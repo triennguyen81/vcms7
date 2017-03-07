@@ -32,21 +32,24 @@
         <div class="box-body">
             <div class="form-group">
                 <label for="banners_title">{% lang banner_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banner_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
+                <input type="text" class="form-control inputSlug" id="banners_title" name="title" placeholder="" value="{{ data.getTitle }}">
             </div>
             {% if ADMIN.isRoot %}
                 <div class="form-group">
                     <label for="banners_key">{% lang banner_key = 'Khoá' %}</label>
-                    <input type="text" class="form-control" id="banners_key" name="banners_key" value="{{ data.getKey }}">
+                    <input type="text" class="form-control" id="banners_key" name="key" value="{{ data.getKey }}">
                     <p class="help-block">{% lang banner_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                 </div>
             {% endif %}
+
+            {% set fileSettingDimension = data.getKey|lower %}
             {% include "File/data.tpl" %}
+
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                 <div class="form-group">
                     <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
                     <div class="input-group">
-                        <input id="banner_{{ data.getId }}" type="text" name="banners_url" value="{{ data.getUrl }}" class="form-control">
+                        <input id="banner_{{ data.getId }}" type="text" name="url" value="{{ data.getUrl }}" class="form-control">
                         <span class="input-group-btn">
                             <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ data.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                 <i class="fa fa-file-video-o"></i>
@@ -71,17 +74,17 @@
                 <label>{% lang global_status = "Trạng thái" %}</label>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="banners_status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                        <input type="radio" name="status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="banners_status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                        <input type="radio" name="status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                     </label>
                 </div>
             </div>
         </div><!-- /.box-body -->
-        {% if data.getId %}<input type="hidden" id="banners_id" name="banners_id" value="{{ data.getId }}" />{% endif %}
+        {% if data.getId %}<input type="hidden" id="banners_id" name="id" value="{{ data.getId }}" />{% endif %}
         {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
         <div class="box-footer"></div><!-- /.box-footer-->
     </div><!-- /.box -->
@@ -132,7 +135,7 @@
                                 </a>
                             {% endif %}
                         </td>
-                        <td><a href="#" id="banners_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
@@ -159,8 +162,8 @@
             {% hasperm 'banner/edit' %}
             <hasperm>
             <div class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = 'Sắp xếp' %}</button>
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = 'Sắp xếp' %}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
             </div>
             </hasperm>
             {% endperm %}

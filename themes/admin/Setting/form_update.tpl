@@ -23,7 +23,7 @@
                         <input id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}" type="text" value="{{ s.getValue }}">
                     {% endif %}
                     {% if s.getFieldType == "textarea" %}
-                        <textarea id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}">{{ s.getValue }}</textarea>
+                        <textarea id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}">{{ s.getValue|raw }}</textarea>
                     {% endif %}
                     {% if s.getFieldType == "rte" %}
                         <textarea id="{{ s.getKey }}" class="form-control vcms-rte" name="{{ s.getKey }}">{{ STRING.htmlDecode(s.getValue) }}</textarea>

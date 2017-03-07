@@ -1,10 +1,12 @@
 <?php
 /**
  * Class VSMail
- * @version   1.5
- * @link      http://github.com/eoghanobrien/php-simple-mail
+ * @category Library
+ * @package Mail
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 require_once VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT;
 
 class VSMail// implements VSInterfaceLibrary
@@ -15,6 +17,9 @@ class VSMail// implements VSInterfaceLibrary
      */
     protected $_wrap           = 78;
     private static $__instance = null;
+
+    private $_setFrom = true;
+
     /**
      * @var array $_to
      */
@@ -95,6 +100,11 @@ class VSMail// implements VSInterfaceLibrary
     }
     });
     }*/
+
+    public function notSetFrom() {
+        $this->_setFrom = false;
+        return $this;
+    }
 
     /**
      * reset
@@ -477,6 +487,7 @@ class VSMail// implements VSInterfaceLibrary
         }
 
         $mail = new PHPMailer();
+        $mail->CharSet = "utf-8";
         $mail->isSMTP(); // Set mailer to use SMTP
         $mail->Host       = VSSetting::s('global_public_email_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
         $mail->SMTPAuth   = true; // Enable SMTP authentication
@@ -485,7 +496,7 @@ class VSMail// implements VSInterfaceLibrary
         $mail->SMTPSecure = VSSetting::s('global_public_email_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $mail->Port       = VSSetting::s('global_public_email_port', '587'); // TCP port to connect to
 
-        $mail->setFrom(VSSetting::s('global_public_email_from_address', 'postmaster@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
+        if($this->_setFrom) $mail->setFrom(VSSetting::s('global_public_email_from_address', 'postmaster@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
 
         // Add to address from array to
         foreach ($this->_to as $v) {
@@ -628,6 +639,7 @@ class VSMail// implements VSInterfaceLibrary
             '<'  => '',
             '>'  => '',
         );
+
         $email = strtr($email, $rule);
         $email = filter_var($email, FILTER_SANITIZE_EMAIL);
         return $email;

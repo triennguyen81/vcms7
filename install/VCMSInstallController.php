@@ -1,8 +1,11 @@
 <?php
 /**
- * Class VSCMSInstallController
- * @version: 1.0
+ * Class VCMSInstallController
+ * @category VCMS Installer
+ * @package Install
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  * Start: December 2015
  */
 
@@ -137,14 +140,14 @@ class VCMSInstallController
 
             // Creating admin user
             $adminData = array(
-                'admin_email'      => $this->session->get('admin_email'),
-                'admin_password'   => $this->session->get('admin_password'),
-                'admin_first_name' => 'Admin',
-                'admin_status'     => '1',
+                'email'      => $this->session->get('admin_email'),
+                'password'   => $this->session->get('admin_password'),
+                'first_name' => 'Admin',
+                'status'     => '1',
             );
             $adminModel = VSModel::getInstance()->load('VSAdminModel');
 
-            $adminModel->insertAdmin($adminData);
+            $adminModel->add($adminData);
 
             $this->setMessage('Tạo tài khoản admin thành công...');
 
@@ -307,12 +310,12 @@ class VCMSInstallController
         $menuOrder = $menuModel->getLastId() + 1;
 
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => 0,
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => $menuIcon,
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => 0,
+            'path'      => $menuPath,
+            'icon'      => $menuIcon,
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         $menuId = $menuModel->add($menuData);
@@ -323,12 +326,12 @@ class VCMSInstallController
 
         foreach (array_slice($menuItems['title'], 1) as $key => $title) {
             $menuData = array(
-                'admin_menus_title'     => $title,
-                'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key + 1],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key + 1],
-                'admin_menus_order'     => ($key - 1),
-                'admin_menus_status'    => 1,
+                'title'     => $title,
+                'parent_id' => $menuId,
+                'path'      => $menuItems['path'][$key + 1],
+                'icon'      => 'fa-' . $menuItems['icon'][$key + 1],
+                'order'     => ($key - 1),
+                'status'    => 1,
             );
 
             if (!$menuModel->add($menuData)) {
@@ -350,7 +353,7 @@ class VCMSInstallController
         );
 
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        $module      = $moduleModel->getEntity($moduleData);
+        $module      = $moduleModel->parseEntity($moduleData);
 
         $module->setTitle($installer->getTitle());
         $module->setDescription($installer->getDescription());

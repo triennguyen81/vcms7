@@ -684,6 +684,9 @@ class GUMP
                 case 'validate_max_numeric':
                     $resp[$field] = "The $field field needs to be a numeric value, equal to, or lower than $param";
                     break;
+                case 'validate_equalsfield':
+                    $resp[$field] = "The $field field does not equal to $param";
+                    break;
                 case 'validate_min_age':
                     $resp[$field] = "The $field field needs to have an age greater than or equal to $param";
                     break;

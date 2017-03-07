@@ -1,9 +1,13 @@
+{% set langPath = "" %}
+{% if not LANG.getContentLanguage.isDefault %}
+{% set langPath = LANG.getContentLanguage.getCode~"/" %}
+{% endif %}
 {% for item in list %}
 <tr>
     <td>{{ item.getId }}</td>
     {% if item.getRedirect == nonredirect %}
     <td>{{ item.getReal }}</td>
-    <td><a href="#" id="paths_alias" class="editableText" data-type="textarea" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
+    <td><a href="#" data-name="alias" class="editable-text" data-type="textarea" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
     {% else %}
     <td>{{ item.getAltReal }}</td>
     <td>{{ item.getAltAlias }}</td>
@@ -13,6 +17,9 @@
         {% else %}
         <a title="{% lang noedit path_type_redirect = "Chuyển hướng" %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>
         {% endif %}
+    </td>
+    <td>
+        <a target="_blank" href="{{ BASE_URL }}{{ langPath }}{{ item.getAlias }}"><i class="fa fa-external-link"></i></a>
     </td>
     <td>
         <a data-objact="delete" data-objname="{{ item.getAlias }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">

@@ -35,6 +35,7 @@ class VSThemeLoader
         $this->modelBanner   = VSModel::getInstance()->load('Banner');
         $this->modelUser     = VSModel::getInstance()->load('User');
         $this->modelFile     = VSFile::getInstance();
+        $this->cartModel     = VSModel::getInstance()->load('Cart');
     }
 
     public function globalLoad($controller)
@@ -46,11 +47,11 @@ class VSThemeLoader
 
             $controller->view->addGlobal('moduleName', $moduleName);
 
-            if ($user = $this->modelUser->getUserLogined()) {
+            if ($user = $this->modelUser->getLoggedIn()) {
                 $controller->view->addGlobal('userLogined', $user);
             }
 
-            $cart            = VSCart::get();
+            $cart            = $this->cartModel->get();
             $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
             $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
             $cartTotalPrice  = 0;
@@ -130,9 +131,7 @@ class VSThemeLoader
             $this->__initProductIndex($controller);
         }
 
-        if ($controller instanceof VSArticlePublicController && VSRequest::vs(0) == 'about') {
-            $this->__initAboutIndex($controller);
-        }
+        
     }
 
     public function postIndex($controller)
@@ -144,7 +143,7 @@ class VSThemeLoader
 
     private function __initProductDetail($controller)
     {
-        if ($user = $this->modelUser->getUserLogined()) {
+        if ($user = $this->modelUser->getLoggedIn()) {
             $id              = intval(VSRequest::vs(2));
             $listProductLike = $this->modelProduct->getByObject('User', $user->getId());
 

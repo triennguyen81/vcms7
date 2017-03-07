@@ -30,33 +30,16 @@ class VSVirtualPublicModel extends VSVirtual
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getModule($className = "") {
-        $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
+    public function getByClass($className = "") {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'class' => $className,
+            $this->_fieldPrefix.'status' => 1
+        ));
 
-        $virtual = $this->getEntity(current($data));
+        if(empty($data)) return false;
+        
+        $virtual = $this->parseEntity(current($data));
 
-        $moduleModel = VSModel::getInstance()->load('Module');
-
-        return $moduleModel->getModuleByClass($virtual->getParentClass());
-    }
-
-    public function getAll($getActive = false)
-    {
-        $elms = array();
-        if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
-        }
-        $elms['order'] = $this->_fieldPrefix.'class';
-
-        $data = $this->getPaging($elms);
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
-        }
-
-        $this->_items = array_merge($items,$this->_items);
-
-        return $items;
+        return $virtual;
     }
 }

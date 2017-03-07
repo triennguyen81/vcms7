@@ -13,3 +13,10 @@
 /tags
 /.tags_swap
 /vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*
+/demo
+/demo/*
+/themes/*
+!/themes/admin
+!/themes/public*
+!/themes/vendor*
+!/themes/customtags*

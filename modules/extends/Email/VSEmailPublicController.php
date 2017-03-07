@@ -15,9 +15,8 @@ class VSEmailPublicController extends VSControllerPublic
     public function postIndex()
     {
         $postData = $this->validate->run($this->request->post(), array(
-            'emails_email' => 'required|valid_email',
+            'email' => 'required|valid_email',
         ));
-
         $listErrors = $this->validate->getErrors($this);
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {

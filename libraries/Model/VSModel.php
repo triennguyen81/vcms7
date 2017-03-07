@@ -7,7 +7,7 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2
  */
 class VSModel
 {
@@ -25,11 +25,18 @@ class VSModel
     protected $_tableName = "";
 
     /**
+     * Table field prefix.
+     * @var string
+     */
+    protected $_fieldPrefix = "";
+
+    /**
      * Primary key field of schema.
      * @var string
      */
     protected $_primaryKey = "";
 
+    public $virtualFilter = true;
     protected $_variables;
     protected static $loadPath = '';
 
@@ -50,6 +57,12 @@ class VSModel
      * @var array
      */
     protected $_pagingElements = array();
+
+    /**
+     * Total rows by paging.
+     * @var integer
+     */
+    protected $_totalRows = 0;
 
     /**
      * Flag to auto process multiple parents.
@@ -90,12 +103,31 @@ class VSModel
     }
 
     /**
+     * Get total rows by paging.
+     * @return integer
+     */
+    public function getTotalRows()
+    {
+        return $this->_totalRows;
+    }
+
+    /**
      * Get paging elements property
      * @return array
      */
     public function getPagingElements()
     {
         return $this->_pagingElements;
+    }
+
+    protected function _buildSortQuery($sort = array())
+    {
+        $sql = "ORDER BY ";
+        foreach ($sort as $key => $order) {
+            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
+        }
+
+        return VSString::removeLast($sql, ", ");
     }
 
     /**
@@ -116,25 +148,67 @@ class VSModel
         $this->__db = $db;
     }
 
-    public function getByIds($ids = array())
+    /**
+     * Parse dataset to entities.
+     * @param  array  $data - List of dataset.
+     * @return array       - List of VSEntity
+     */
+    public function parseEntities($data = array())
+    {
+        if (empty($data)) {
+            return array();
+        }
+
+        $objects = array();
+        foreach ($data as $row) {
+            if (isset($this->_items[$row[$this->_fieldPrefix . 'id']])) {
+                $object = $this->_items[$row[$this->_fieldPrefix . 'id']];
+            } else {
+                $this->_entity->setId(null);
+                $object = clone $this->_entity->init($row);
+            }
+
+            $objects[$object->getId()] = $object;
+        }
+
+        $this->_items += $objects;
+
+        return $objects;
+    }
+
+    /**
+     * get items by lits id
+     * @param  array   $ids      array of item id
+     * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
+     * @return array             array of item entity
+     */
+    public function getByIds($ids = array(), $pageSize = 0)
     {
         if (empty($ids)) {
             return array();
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_primaryKey . " IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . implode(',', $ids) . ')';
 
-        $data  = $this->query($sql);
-        $items = array();
-        foreach ($data as $row) {
-            $item                         = $this->getEntity($row);
-            $items[$item->getId()]        = $item;
+        if (empty($pageSize)) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $pageSize);
         }
 
-        $this->_items += $items;
+        $items = $this->parseEntities($data);
 
         return $items;
+    }
+
+    /**
+     * Get all items stored in caching array.
+     * @return array - List of VSEntity.
+     */
+    public function getItems()
+    {
+        return $this->_items;
     }
 
     /**
@@ -151,16 +225,18 @@ class VSModel
             return $this->_items[$itemId];
         }
 
-        $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
-        if (empty($itemData)) {
-            throw new VSException("Không tìm thấy đối tượng với id được cung cấp", 'global_item_not_exist');
+        $data = $this->get(array(), array($this->_primaryKey => $itemId));
+        if (empty($data)) {
+            $key     = $this->_entity->getModuleName() . "_item_not_exist";
+            $message = "Không tìm thấy đối tượng " . $this->_entity->getModuleName() . " với id được cung cấp";
+            throw new VSException($message, $key);
         }
 
-        $item = clone $this->_entity->init(current($itemData));
+        $item = clone $this->_entity->init(current($data));
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
-            $categories    = $categoryModel->getItemCategories($this, $item->getId());
+            $categories    = $categoryModel->getByItem($this, $item->getId());
 
             $item->addParents($categories);
         }
@@ -170,23 +246,42 @@ class VSModel
         return $item;
     }
 
+    public function parseData($entity = null)
+    {
+        if (empty($entity)) {
+            return array();
+        }
+
+        $data = array();
+        foreach ($entity->getMappingData() as $k => $v) {
+            $data[VSString::replace($k, $this->_fieldPrefix)] = $v;
+        }
+
+        return $data;
+    }
+
     /**
      * Convert raw data to entity.
      * @param  array  $data
      * @return VSEntity
      */
-    public function getEntity($data = array())
+    public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        $item = clone $this->_entity->init($data);
+        if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
+            $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
+        } else {
+            // Reset entity
+            $this->_entity->setId(null);
+            $item                         = clone $this->_entity->init($data, $fieldPrefix);
+            $this->_items[$item->getId()] = $item;
+        }
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
-            $categories    = $categoryModel->getItemCategories($this, $item->getId());
-
-            $item->addParents($categories);
+            $item->addParents($categoryModel->getByItem($this, $item->getId()));
         }
 
-        return $this->_items[$item->getId()] = $item;
+        return $item;
     }
 
     /**
@@ -247,7 +342,7 @@ class VSModel
      * @param  integer $pageSize - Number of records in each page.
      * @return array           - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null)
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = true)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
@@ -260,12 +355,17 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $select = VSString::removeFirst(VSString::removeLast($sql, "FROM "), " ");
-        $altSql = str_replace($select, "COUNT(*) as numrows ", $sql);
+        $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
+        $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
+        $altSql = VSString::removeLast($altSql, " ORDER BY");
+        // $altSql = VSString::removeLast($altSql, " GROUP BY");
 
-        $totalRow = current($this->query($altSql))['numrows'];
-        if ($startRow > $totalRow) {
-            $startRow = $totalRow - $pageSize;
+        $result = $this->query($altSql);
+        if(count($result) > 1) $this->_totalRows = count($result);
+        else $this->_totalRows = current($result)['numrows'];
+
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
         }
 
         if ($startRow < 0) {
@@ -273,8 +373,7 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        // $paging                = VSPaging::getInstance();
-        $this->_pagingElements = VSPaging::build($totalRow, $pageSize);
+        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
 
         return $this->query($sql);
     }
@@ -288,7 +387,7 @@ class VSModel
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
-            $pageSize = VSSetting::s('global_default_pagesize', 15);
+            $pageSize = intval(VSSetting::s('global_default_pagesize', 15));
         }
 
         $currentPage = intval(VSRequest::get('page'));
@@ -306,20 +405,19 @@ class VSModel
         $customSQL = false;
         $count     = 1;
         foreach ($where as $field => $value) {
-            if (strstr(trim($field, " "), " ")) {
-                $f = explode(" ", $field);
+            if (strstr(trim($field, ' '), ' ')) {
+                $f = explode(' ', $field);
                 if (count($f) < 3) {
-                    $whereSQL .= "`" . $f[0] . "`" . $f[1];
+                    $whereSQL .= '`' . $f[0] . '`' . $f[1];
                 } else {
-                    $whereSQL .= " " . $f[0] . " `" . $f[1] . "`" . $f[2];
+                    $whereSQL .= ' ' . $f[0] . ' `' . $f[1] . '`' . $f[2];
                 }
-
                 $customSQL = true;
             } else {
                 if ($count > 1) {
-                    $whereSQL .= " AND ";
+                    $whereSQL .= ' AND ';
                 }
-                $whereSQL .= "`" . $field . "`=";
+                $whereSQL .= '`' . $field . '`=';
             }
 
             $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
@@ -327,34 +425,37 @@ class VSModel
         }
 
         // Virtual data filter
-        if ($count > 1 && $this->_entity->hasField('virtual')) {
+        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
             } else {
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
-
             // For counting
-            $whereSQL .= " AND `" . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           if($count>1)
+                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            else
+                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
-        $totalRow = $this->count($whereSQL);
+        $table            = empty($elms['table']) ? null : $elms['table'];
+        $this->_totalRows = $this->count($whereSQL, $table);
 
-        if ($startRow > $totalRow) {
-            $startRow = $totalRow - $pageSize;
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
         }
 
         if ($startRow < 0) {
             $startRow = 0;
         }
 
-        $sql = $order . " LIMIT " . $startRow . "," . $pageSize;
+        $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging                = VSPaging::getInstance();
-        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
 
-        $result = $this->get($columns, $where, $sql);
+        $result = $this->get($columns, $where, $sql, $table);
 
         return $result;
     }
@@ -370,7 +471,7 @@ class VSModel
     protected function get($columns = array(), $where = array(), $sql = '', $tableName = '')
     {
         if (empty($tableName)) {
-            return $this->__db->get($this->_tableName, $columns, $where, $sql);
+            $tableName = $this->_tableName;
         }
 
         return $this->__db->get($tableName, $columns, $where, $sql);
@@ -508,9 +609,13 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where = "")
+    protected function count($where = "", $tableName = "")
     {
-        return $this->__db->count($this->_tableName, $where);
+        if (empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+
+        return $this->__db->count($tableName, $where);
     }
 
     public function getCountAll()
@@ -577,12 +682,6 @@ class VSModel
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
-
-        foreach ($columns as $col) {
-            $colStr = VSDatabase::getColumnString($this->_fieldPrefix, array($col));
-            $whereSql .= " OR $colStr LIKE '%{$cleanKeyword}%'";
-        }
-
         $whereSql .= ')';
 
         if (isset($extra['order'])) {
@@ -590,13 +689,22 @@ class VSModel
             unset($extra['order']);
         }
 
-        if ($this->_entity->hasField('virtual')) {
-            $extra['virtual'] = VSRequest::vs(0);
+        $type = defined('VS_ADMIN') ? 'admin' : 'public';
+        if (!empty($extra['pagesize'])) {
+            $pageSize = intval($extra['pagesize']);
+            unset($extra['pagesize']);
+        } else {
+            $pageSize = VSSetting::s('global_' . $type . '_default_pagesize', 15);
         }
 
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
+                    continue;
+                }
+
+                if (is_array($value)) {
+                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` IN (" . VSString::implode(",", $value, "'%s'") . ")";
                     continue;
                 }
 
@@ -619,39 +727,31 @@ class VSModel
             $searchSql .= " ORDER BY " . $order;
         }
 
-        $type = defined('VS_ADMIN') ? 'admin' : 'public';
-        // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . "_{$type}_search_pagesize", 0)) {
-            $currentPage = intval(VSRequest::get('page'));
-            if ($currentPage < 1) {
-                $currentPage = 1;
-            }
-
-            $startRow = ($currentPage - 1) * $pageSize;
-            // Counting results
-            $totalRow = $this->count($whereSql);
-            // Reset naughty start row
-            if ($startRow > $totalRow) {
-                $startRow = $totalRow - $pageSize;
-            }
-
-            if ($startRow < 0) {
-                $startRow = 0;
-            }
-            // Setting start row and limit record set
-            $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
-            // Build paging
-            $paging                = VSPaging::getInstance();
-            $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        $currentPage = intval(VSRequest::get('page'));
+        if ($currentPage < 1) {
+            $currentPage = 1;
         }
+
+        $startRow = ($currentPage - 1) * $pageSize;
+        // Counting results
+        $this->_totalRows = $this->count($whereSql);
+        // Reset naughty start row
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
+        }
+
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
+        // Setting start row and limit record set
+        $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+        // Build paging
+        $paging                = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+
         // ddd($searchSql);
         $results = $this->query($searchSql);
-        $data    = array();
-        foreach ($results as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
-        }
+        $data    = $this->parseEntities($results);
 
         return $data;
     }
@@ -724,22 +824,33 @@ class VSModel
         return $modulePath . self::parseBackend($className) . PHP_EXT;
     }
 
+    /**
+     * Parse the custom model name.
+     * @param  string $className   - Class name to parse.
+     * @param  string $callerClass - Caller class to parse.
+     * @return string              - Name of custom class after parsed.
+     */
     private static function __parseCustom($className = "", $callerClass = "")
     {
         $moduleName      = VSModule::parse($callerClass);
         $parsedClassName = VSModule::parse($className);
-        $customName      = str_replace($moduleName, "", $parsedClassName);
+        $customName      = VSString::replace($parsedClassName, $moduleName);
 
-        if (VSModule::getInstance()->checkInstall($parsedClassName)) {
+        if (VSModule::checkInstall($parsedClassName)) {
             $customClass = VS . $customName;
-        } elseif (VSModule::getInstance()->checkInstall($moduleName)) {
+        } elseif (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
         } else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
             $customClass  = VS . $splitedNames[1] . $customName;
         }
 
-        if (strpos($callerClass, MODEL)) {
+        if (VSString::has($callerClass, FRONTEND)
+            && VSString::has($className, MODEL) === false) {
+            $customClass .= FRONTEND;
+        }
+
+        if (VSString::has($callerClass, MODEL)) {
             $customClass .= MODEL;
         }
 
@@ -772,10 +883,26 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $className   = self::__parseCustom($className, $callerClass);
-            $path        = VSDir::getClassPath($callerClass);
-            $modelPath   = $path . DS . $className . PHP_EXT;
-            $loadClass   = $className;
+            $subPath     = "";
+            if ($subPath = VSString::has($className, "/", true)) {
+                $subPath .= DS;
+                $needle = "/";
+                if (VSString::length($subPath) != VSString::length($className)) {
+                    $needle = $subPath;
+                }
+
+                $className = VSString::replace($className, $needle);
+            }
+
+            $className = self::__parseCustom($className, $callerClass);
+            $path      = VSDir::getClassPath($callerClass);
+            $modelPath = $path . DS . $subPath . $className . PHP_EXT;
+            if (!VSFile::exists($modelPath)) {
+                $modelPath = VSString::replace($modelPath, FRONTEND . MODEL, MODEL);
+                $className = VSString::replace($className, FRONTEND . MODEL, MODEL);
+            }
+
+            $loadClass = $className;
         } else {
             // Load main model
             if (is_string($argument)) {

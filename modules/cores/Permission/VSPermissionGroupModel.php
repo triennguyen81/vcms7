@@ -64,7 +64,7 @@ class VSPermissionGroupModel extends VSModelBackend
                     "WHERE gp.groups_permissions_groups_id=".$groupId;
            $permissionData = $this->query($sql);
            foreach($permissionData as $data) {
-               $permission = $this->__permissionModel->getEntity($data);
+               $permission = $this->__permissionModel->parseEntity($data);
                $group->addPermission($permission);
            }
     }

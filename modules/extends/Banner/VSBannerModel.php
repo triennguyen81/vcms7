@@ -48,8 +48,9 @@ class VSBannerModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        $data[$this->_fieldPrefix . 'key']  = VSString::filterDataKey($data[$this->_fieldPrefix . 'title']);
+        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if(empty($data['key']));
+            $data['key']  = VSString::filterDataKey($data['title']);
 
         return parent::add($data);
     }
@@ -68,23 +69,30 @@ class VSBannerModel extends VSModelBackend
 
         $key = VSString::filterDataKey($key);
 
-        if ($banner = $this->get(array(), array(
+        $data = $this->get(array(), array(
             $this->_fieldPrefix . 'key'    => $key,
-            $this->_fieldPrefix . 'status' => 1,
-        ))) {
-            return $this->getItem($banner[0][$this->_primaryKey]);
-        }
+            $this->_fieldPrefix . 'lang'    => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
 
-        try {
-            $newBannerId = $this->add(array(
-                $this->_fieldPrefix . 'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-                $this->_fieldPrefix . 'title' => VSString::convertDataKey2Humanize($key),
-            ));
-        } catch (VSException $e) {
-            VSDebug::logError('Add banner in public error: ' . $e->message());
-            return array();
-        }
+        ));
+        if(empty($data)) {
+            try {
+                $newBannerId = $this->add(array(
+                    'key'   => $key,
+                    'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+                    'title' => VSString::convertDataKey2Humanize($key),
+                    'status' => 1,
+                ));
 
-        return $this->getItem($newBannerId);
+                $banner = $this->getItem($newBannerId);
+            } catch (VSException $e) {
+                VSDebug::logError('Add banner in public error: ' . $e->message());
+                return array();
+            }
+        }
+        else $banner = $this->parseEntity(current($data));
+
+        if(!$banner->getStatus()) return array();
+
+        return $banner;
     }
 }

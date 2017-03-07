@@ -1,71 +1,59 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('order_index_header', "Quản lý đơn hàng") }} {% endblock %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.css">
+<style type="text/css">
+.user-info dt, .user-info dd {
+    float: left;
+}
+.user-info dt {
+    width: 80px;
+    font-weight: normal;
+    font-style:italic;
+    clear: both;
+}
+</style>
+{% endblock %}
+{% block header %}{% lang order_index_header = "Quản lý đơn hàng" %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
     <form id="form_multi_update_orders" action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box box-info">
             <div class="box-header with-border">
-                <h3 class="box-title">{{ LANG.t('order_list_title',"Danh sách đơn hàng") }}</h3>
+                <h3 class="box-title">{% lang order_list_title = "Danh sách đơn hàng" %}</h3>
+                <div class="pull-right">
+                    <div class="form-inline dataTables_length">
+                        <label>{% lang order_time_to_refresh = "Thời gian cập nhật đơn hàng" %} <input id="refresh" style="width: 70px;" class="form-control" type="number" value="{{ SETTING.s('order_list_refresh_time',60) }}" /> {% lang order_refresh_second = "giây" %}</label>
+                        {% if SETTING.s('order_allow_export',0) %}<a class="btn btn-info" title="{% lang order_export_excel = "Xuất đơn hàng ra file Excel" %}" data-toggle="modal" data-target="#modal-export" href="#"><i class="fa fa-download"></i></a>{% endif %}
+                    </div>
+                </div>
             </div>
             <div class="box-body">
                 <div class="table-responsive">
-                    <table class="table">
-                        <tr>
-                            <th>#</th>
-                            <th>{{ LANG.t('order_user', "Thành viên") }}</th>
-                            <th>{{ LANG.t('global_fullname',"Họ Tên") }}</th>
-                            <th>{{ LANG.t('global_email',"Email") }}</th>
-                            <th>{{ LANG.t('global_phone',"Số điện thoại") }}</th>
-                            <th>{{ LANG.t('global_address',"Địa chỉ") }}</th>
-                            <th>{{ LANG.t('order_date', "Ngày đặt hàng") }}</th>
-                            <th style="width: 80px">{{ LANG.t('global_status', "Trạng thái") }}</th>
-                            <th>{{ LANG.t('order_view_detail', "Xem chi tiết") }}</th>
-                        </tr>
-                        {% for orderId,item in items%}
-                        <tr>
-                            <td>{{ item.getId }}</td>
-                            <td>
-                                {% if ordersUsers[orderId] %}
-                                    <span class="label label-primary">
-                                        {{ users[ordersUsers[orderId]].getName }}
-                                    </span>
-                                {% endif %}
-                            </td>
-                            <td>{{ item.getReceiverName }}</td>
-                            <td>{{ item.getReceiverEmail }}</td>
-                            <td>{{ item.getReceiverPhone }}</td>
-                            <td>{{ item.getReceiverAddress }}</td>
-                            <td>{{ item.getOrderDate }}</td>
-                            <td data-value="{{ item.getStatus }}">
-                                {% if item.checkStatusNew %}
-                                    <a href="#" class="order_status" data-type="select" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateStatus" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
-                                        <span class="label label-info">{% lang order_status_new = 'Mới đặt' %}</span>
+                    <table class="table table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    #</a></th>
+                                <th>{% lang order_code = "Mã đơn hàng" %}</th>
+                                <th style="width: 300px;">{% lang order_user = "Người đặt" %}</th>
+                                <th>{% lang order_address = "Địa chỉ" %}</th>
+                                <td>{% lang order_total = "Tổng cộng" %}</th>
+                                <th>
+                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                        {% lang order_date = "Ngày đặt hàng" %}
                                     </a>
-                                {% endif %}
-
-                                {% if item.checkStatusProcessed %}
-                                    <a href="#" class="order_status" data-type="select" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateStatus" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
-                                        <span class="label label-primary">{% lang order_status_processed = 'Đã xử lý' %}</span>
+                                </th>
+                                <th style="width: 150px;">
+                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                        {% lang global_status = "Trạng thái" %}
                                     </a>
-                                {% endif %}
-
-                                {% if item.checkStatusSuccess %}
-                                    <span class="label label-success">{% lang order_status_success = 'Thành công' %}</span>
-                                {% endif %}
-
-                                {% if item.checkStatusCancel %}
-                                    <span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <hasperm>
-                                <button type="button" class="btn btn-warning" title="{{ LANG.t('order_view_detail', "Xem chi tiết đơn hàng") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ item.getId }}" data-title="{{ LANG.t('order_title', "Đơn đặt hàng") }} #{{ item.getId }}" data-width="1000">
-                                    <i class="fa fa-shopping-cart"></i>
-                                </button>
-                                </hasperm>
-                            </td>
-                        </tr>
-                        {% endfor %}
+                                </th>
+                                <th>{% lang order_action = "Tác vụ" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-data">
+                            {% include 'Order/list.tpl' %}
+                        </tbody>
                     </table>
                 </div><!-- .table-responsive -->
             </div><!-- .box-body -->
@@ -75,33 +63,47 @@
         </div>
     </form>
 </div>
-
 {% endblock %}
-
 {% block custom_js %}
+{% if SETTING.s('order_allow_export',0) %}{% include 'Order/export.form.tpl' %}{% endif %}
+{% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        $('.order_status').editable({
-            value: 1,
-            source: [
-            {% for key,value in listOrderStatus %}
-                {value: {{ key }}, text: '{{ value }}'},
-            {% endfor %}
-            ],
-            display: function(value, response) {
-                return false;
-            },
-            success: function(response) {
-                if(response.status == 'error') {
-                    return response.msg;
-                }
-
-                location.reload();
-                // $(this).html(response.value);
-            }
-        });
+{% if REQUEST.get('page') is empty or REQUEST.get('page') < 2 %}
+var $timer = setInterval(function(){ refreshOrder(); },$('#refresh').val()*1000);
+$('#refresh').change(function(){
+    clearInterval($timer);
+    $timer = setInterval(function(){ refreshOrder(); },$('#refresh').val()*1000);
+});
+function refreshOrder() {
+    console.log($('#refresh').val());
+    var $url = "{{ MODULE_URL }}last";
+    var $sort = "{{ REQUEST.get('sort') }}";
+    var $order = "{{ REQUEST.get('order') }}";
+    $.get($url,{ sort: $sort, order: $order })
+    .done(function(data) {
+        if(data.status == true) {
+            $('#order-data').html(data.html);
+        }
+        else notie.alert(3, data.message,3 );
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+}
+{% endif %}
+$('#order-data').on('change','.order-status',function(){
+    var url = "{{ MODULE_URL }}updatestatus";
+    var status = $(this).val();
+    $.post(url,{ orderId: $(this).data('id'), value: $(this).val() })
+    .done(function(data){
+        if(data.status == true) {
+            notie.alert(1,data.message, 3);
+        }
+        else notie.alert(3, data.message,3 );
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
 </script>

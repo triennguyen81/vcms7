@@ -5,12 +5,24 @@
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
-    protected $_tableName       = TABLE_PREFIX . "files";
-    protected $_dataTableName   = TABLE_PREFIX . "file_data";
-    protected $_primaryKey      = "files_id";
-    protected $_fieldPrefix     = "files_";
-    protected $_dataFieldPrefix = "file_data_";
-    private static $__instance  = null;
+    protected $_tableName        = TABLE_PREFIX . "files";
+    protected $_dataTableName    = TABLE_PREFIX . "file_data";
+    protected $_primaryKey       = "files_id";
+    protected $_fieldPrefix      = "files_";
+    protected $_dataFieldPrefix  = "file_data_";
+    private static $__instance   = null;
+    protected $_entityHasParents = true;
+
+    public static function write($path = "", $content = "") {
+        if(empty($path)) return false;
+
+        $fp = fopen($path, 'w');
+        fwrite($fp, $content);
+        fclose($fp);
+        chmod($path, 0644);
+
+        return true;
+    }
 
     /**
      * GetInstance
@@ -185,7 +197,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -208,7 +220,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -230,7 +242,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -256,6 +268,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             $item                 = clone $this->_entity->init($v);
             $data[$item->getId()] = $item;
         }
+
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryObjectModel->loadCategoriesForItems($data, $categoryModel->getModuleCategories('file'));
 
         return $data;
     }
@@ -334,6 +351,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function insertDataInfo($listFileIds, $objectType, $itemId)
     {
+        if(empty($listFileIds)) return;
 
         foreach ($listFileIds as $fid) {
 
@@ -533,11 +551,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      */
     public static function exists($filePath = '')
     {
-        if (isset($filePath[1]) && file_exists($filePath)) {
-            return true;
-        }
-
-        return false;
+        return file_exists($filePath);
     }
 
     /**
@@ -629,7 +643,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Redirect output to a client’s web browser (Excel5)
         header('Content-Type: application/vnd.ms-excel');
         //Set File name
-        header('Content-Disposition: attachment;filename="Report_Email_' . date("Y-m-d") . '.xls"');
+        header('Content-Disposition: attachment;filename="Report_Email_' . date("Y-m-d") . '.xlsx"');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');
@@ -640,7 +654,204 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        ob_end_clean();
+        $objWriter->save('php://output');
+        exit;
+
+    }
+
+    public static function loadExcel($file = "") {
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+
+        return PHPExcel_IOFactory::load($file);
+    }
+
+    public static function exportExcel($data = array(),$columns = array()) {
+        if(empty($data)) return true;
+
+        if(empty($columns)) {
+            // Getting columns
+            $first = current($data);
+            $columns = VSArray::keys($first);
+        }
+
+        // Initialize Excel file
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+
+        // Set document properties
+        $objPHPExcel->getProperties()->setCreator("Viet Solution")
+            ->setLastModifiedBy("Viet Solution")
+            ->setTitle("Office 2007 XLSX Test Document")
+            ->setSubject("Office 2007 XLSX Test Document")
+            ->setDescription("User's list Office 2007 XLSX, generated using PHP classes.")
+            ->setKeywords("office 2007 openxml php")
+            ->setCategory("User list");
+
+        // Add header column
+        $objPHPExcel->setActiveSheetIndex(0);
+
+        $columnRange = range('A','Z');
+        $i = 0;
+        foreach($columns as $column) {
+            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i]."1",$column);
+            $i++;
+        }
+
+        $i = 2;
+        foreach($data as $row) {
+            $j = 0;
+            foreach($row as $cell) {
+                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j].$i,$cell);
+                $j++;
+            }
+            $i++;
+        }
+        // Set name of sheet
+        $objPHPExcel->getActiveSheet()->setTitle('Products');
+
+        // Redirect output to a client’s web browser (Excel5)
+        header('Content-Type: application/vnd.ms-excel');
+        //Set File name
+        header('Content-Disposition: attachment;filename="Report_Data_' . date("Y-m-d") . '.xlsx"');
+        header('Cache-Control: max-age=0');
+        // If you're serving to IE 9, then the following may be needed
+        header('Cache-Control: max-age=1');
+
+        // If you're serving to IE over SSL, then the following may be needed
+        header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
+        header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
+        header('Pragma: public'); // HTTP/1.0
+
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        ob_end_clean();
+        $objWriter->save('php://output');
+        exit;
+    }
+
+    public static function exportUsers($columns = array(),$data = array()) {
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+
+        // Set document properties
+        $objPHPExcel->getProperties()->setCreator("Viet Solution")
+            ->setLastModifiedBy("Viet Solution")
+            ->setTitle("Office 2007 XLSX Test Document")
+            ->setSubject("Office 2007 XLSX Test Document")
+            ->setDescription("User's list Office 2007 XLSX, generated using PHP classes.")
+            ->setKeywords("office 2007 openxml php")
+            ->setCategory("User list");
+
+        // Add header column
+        $objPHPExcel->setActiveSheetIndex(0);
+        $columnRange = range('A','Z');
+        $i = 0;
+        foreach($columns as $key => $column) {
+            if(VSString::has($column,'user_id') || VSString::has($column,'password')) continue;
+            $columnName = VSString::replace($column,'users_');
+            $columnName = VSString::replace($columnName,"_"," ");
+            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i]."1",ucwords($columnName));
+            $i++;
+        }
+
+        $i = 2;
+        $gender = array(1 => 'Nam',2 => 'Nữ',3=>'Khác');
+        foreach($data as $row) {
+            $j = 0;
+            foreach($row as $key => $cell) {
+                if(VSString::has($key,'user_id') || VSString::has($key,'password')) continue;
+                if(VSString::has($key,'gender')) $cell = $gender[$cell];
+                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j].$i,$cell);
+                $j++;
+            }
+            $i++;
+        }
+        // Set name of sheet
+        $objPHPExcel->getActiveSheet()->setTitle('Users');
+
+        // Redirect output to a client’s web browser (Excel5)
+        header('Content-Type: application/vnd.ms-excel');
+        //Set File name
+        header('Content-Disposition: attachment;filename="Report_User_' . date("Y-m-d") . '.xlsx"');
+        header('Cache-Control: max-age=0');
+        // If you're serving to IE 9, then the following may be needed
+        header('Cache-Control: max-age=1');
+
+        // If you're serving to IE over SSL, then the following may be needed
+        header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
+        header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
+        header('Pragma: public'); // HTTP/1.0
+
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        ob_end_clean();
+        $objWriter->save('php://output');
+        exit;
+    }
+
+    /**
+     * [downloadExcel description]
+     * @param  [type] $emails [description]
+     * @return [type]         [description]
+     * @author Le Cao Thanh Tung <tung.lct@vietsol.net>
+     */
+    public static function exportUserPromotion($users,$code)
+    {
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+
+        // Set document properties
+        $objPHPExcel->getProperties()->setCreator("Viet Solution")
+            ->setLastModifiedBy("Viet Solution")
+            ->setTitle("Office 2007 XLSX Test Document")
+            ->setSubject("Office 2007 XLSX Test Document")
+            ->setDescription("Test document for Office 2007 XLSX, generated using PHP classes.")
+            ->setKeywords("office 2007 openxml php")
+            ->setCategory("Test result file");
+
+        // Add header comlum
+         $objPHPExcel->setActiveSheetIndex(0)
+            ->setCellValue('A1', $code)
+        ;
+
+        $objPHPExcel->setActiveSheetIndex(0)
+            ->setCellValue('A2', 'Tên Thành viên')
+            ->setCellValue('B2', 'Email')
+        ;
+
+        //Set name of sheet
+        $objPHPExcel->getActiveSheet()->setTitle('Report_User_' . date("Y-m-d"));
+        $i = 3;
+        foreach ($users as $key => $value) {
+            $objPHPExcel->setActiveSheetIndex(0)
+                ->setCellValue('A' . $i, $value->getName())
+                ->setCellValue('B' . $i, $value->getEmail())
+            ;
+            $i++;
+        }
+
+        // Set active sheet index to the first sheet, so Excel opens this as the first sheet
+        $objPHPExcel->setActiveSheetIndex(0);
+
+        // Redirect output to a client’s web browser (Excel5)
+        header('Content-Type: application/vnd.ms-excel');
+        //Set File name
+        header('Content-Disposition: attachment;filename="Report_User_' . date("Y-m-d") . '.xlsx"');
+        header('Cache-Control: max-age=0');
+        // If you're serving to IE 9, then the following may be needed
+        header('Cache-Control: max-age=1');
+
+        // If you're serving to IE over SSL, then the following may be needed
+        header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
+        header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
+        header('Pragma: public'); // HTTP/1.0
+
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        ob_end_clean();
         $objWriter->save('php://output');
         exit;
 

@@ -2,6 +2,11 @@
 <?php
 /**
  * Class VSContactPublicController
+ * @category Module
+ * @package Contact
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSContactPublicController extends VSControllerPublic
@@ -12,7 +17,6 @@ class VSContactPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model   = VSModel::getInstance()->load($this);
-        $this->captcha = VSCaptcha::getInstance();
     }
 
     public function index()
@@ -24,85 +28,62 @@ class VSContactPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'liên hệ, lien he'));
 
-        $captcha = $this->captcha->createCaptcha();
-        VSSession::set('captcha', $captcha);
+        $captcha = VSCaptcha::create();
 
         $this->view->make(array(
             'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
-            'captcha'        => $captcha['image_src'],
+            'captcha'        => $captcha->imageURL(),
         ));
-    }
-
-    public function captcha()
-    {
-        $this->captcha = VSCaptcha::getInstance();
-
-        $captcha = $this->captcha->createCaptcha();
-        VSSession::set('captcha', $captcha);
-
-        echo "<img src='" . $captcha['image_src'] . "'/>";
     }
 
     public function postIndex()
     {
-        $code = $this->request->post();
+        $data = $this->request->post();
+        $errors = array();
+        $valid = array(
+            'name'    => 'required',
+            'email'   => 'required|valid_email',
+            'title'   => 'required',
+        );
 
-        if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
-            $postData = $this->validate->run($this->request->post(), array(
-                'contacts_name'    => 'required',
-                // 'contacts_phone'   => 'required',
-                'contacts_email'   => 'required|valid_email',
-                'contacts_title'   => 'required',
-                'contacts_content' => 'required',
-            ));
+        if(VSSetting::s('contact_require_phone',0)) {
+            $valid['phone']   = 'required';
+        }
 
-            $captcha = $this->captcha->createCaptcha();
-            VSSession::set('captcha', $captcha);
+        $postData = $this->validate->run($this->request->post(), $valid);
 
-            if ($postData === false) {
-                $this->setErrors($this->validate->getErrors($this));
-                $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
-                    'captcha' => $_SESSION['captcha']['image_src'],
-                ));
+        if($postData === false) {
+            $errors = $this->validate->getErrors($this);
+        }
 
-                return;
-            }
+        if (VSSetting::s('contact_require_captcha',1) && !VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        }
 
+        if(empty($errors)) {
             try {
                 $this->model->add($postData);
-
+                // Send email
                 $mail = VSMail::getInstance();
-                $mail->setTo($postData['contacts_email'], $postData['contacts_name']);
-                $mail->setTo(VSSetting::s('contact_admin_email', 'nguyen.nd@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
-                $mail->setSubject($postData['contacts_title']);
+                $mail->setTo($postData['email'], $postData['name']);
+                $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
+                $mail->setSubject($postData['title']);
                 $mail->setMessage($this->view->render('Contact/email', $postData, false));
                 $mail->send();
 
-                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
-                $this->setErrors($e->message());
-
-                $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
-                    'captcha' => $captcha['image_src'],
-                ));
-
-                return;
+                $errors[] = $e->message();
             }
-
-        } else {
-            $this->setErrors($this->lang->t('error_cap', 'Captcha không đúng!'));
-
-            $captcha = $this->captcha->createCaptcha();
-            VSSession::set('captcha', $captcha);
-
-            $this->view->render('Contact/index', array(
-                'contact' => $this->model->getEntity($this->request->post()),
-                'captcha' => $captcha['image_src'],
-            ));
         }
 
-        VSRedirect::to(VSRequest::vs(0));
+        if(!empty($errors)) {
+            $captcha = VSCaptcha::create();
+            $this->view->render('Contact/index', array(
+                'contact' => $this->model->parseEntity($this->request->post()),
+                'captcha' => $captcha->imageURL(),
+            ));
+        }
     }
 }

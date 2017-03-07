@@ -26,8 +26,13 @@
                     <td><a title="{% lang noedit language_view_public_title = "Xem và chỉnh sủa ngôn ngữ Public" %}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}">{{ language.getName }}</a></td>
                     <td>{{ language.getCode }}</td>
                     <td>{{ language.getNative }}</td>
+<<<<<<< HEAD
                     {% if ADMIN.isRoot %}<td><a title="{% lang noedit language_export_btn = "Xuất dữ liệu" %}" href="{{ MODULE_URL }}export/{{ language.getId }}"><i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
                     <a title="{% lang noedit language_import_btn = "Nhập dữ liệu" %}" data-id="{{ language.getId }}" data-name="{{ language.getName }}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-2x fa-arrow-circle-down text-green"></i></a></td>{% endif %}
+=======
+                    {% if ADMIN.isRoot %}<td><a href="{{ MODULE_URL }}export/{{ language.getId }}"><i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
+                    <a data-id="{{ language.getId }}" data-name="{{ language.getName }}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-2x fa-arrow-circle-down text-green"></i></a></td>{% endif %}
+>>>>>>> c60b5721b131a885fd3d1f54591d74381fd81666
                     {% hasperm 'nolock' 'language/edit' %}
                         <td id="td-{{ language.getId }}"><hasperm>{% if language.getStatus %}<a href="javascript:setStatus({{ language.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ language.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></hasperm></td>
@@ -42,6 +47,7 @@
         </div>
     </div>
 </div>
+<<<<<<< HEAD
 <form enctype="multipart/form-data" id="frm-import" action="{{ MODULE_URL }}import" method="post">
 <input id="import-id" type="hidden" name="language_id" value="" />
 <div id="modal-import" class="modal fade" tabindex="-1" role="dialog">
@@ -110,3 +116,5 @@
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 </form>
+=======
+>>>>>>> c60b5721b131a885fd3d1f54591d74381fd81666

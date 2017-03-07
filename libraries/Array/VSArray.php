@@ -1,13 +1,18 @@
 <?php
 /**
  * Class VSArray
+ * @category Library
+ * @package Array
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
-require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
-use Arrayzy\ArrayImitator as A;
-use JBZoo\Utils\Arr;
-use utilphp\util as util;
+// require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
+// use Arrayzy\ArrayImitator as A;
+// use JBZoo\Utils\Arr;
+// use utilphp\util as util;
 
 class VSArray
 {
@@ -29,6 +34,202 @@ class VSArray
     public function __construct()
     {
         parent::__construct();
+    }
+
+    public static function slice($array, $offset, $length = null, $preserveKeys = false) {
+        return array_slice($array, $offset, $length, $preserveKeys);
+    }
+
+    /**
+     * Pop the element off the end of array.
+     * Same as php array_pop but don't reset they key.
+     * @param  array $array
+     * @return mixed       - Returns the last value of array. If array is empty (or is not an array), NULL will be returned.
+     * @see http://php.net/manual/en/function.array-pop.php
+     */
+    public static function pop(&$array = array()) {
+        if(empty($array) || !is_array($array)) return null;
+
+        $total = count($array);
+        $count = 1;
+        foreach($array as $key => $value) {
+            if($count == $total) {
+                unset($array[$key]);
+                return $value;
+            }
+
+            $count++;
+        }
+    }
+
+    /**
+     * Shift an element off the beginning of array.
+     * Same as php array_shift but don't reset they key.
+     * @param  array $array
+     * @return mixed       - Returns the shifted value, or NULL if array is empty or is not an array.
+     * @see http://php.net/manual/en/function.array-shift.php
+     */
+    public static function shift(&$array = array()) {
+        if(empty($array) || !is_array($array)) return null;
+
+        foreach($array as $key => $value) {
+            unset($array[$key]);
+            return $value;
+        }
+    }
+
+    /**
+     * Remove elements of array by specific keys.
+     * @param  array $array
+     * @param  array  $keys - List of keys to remove.
+     * @return array
+     */
+    public static function removeKeys($array, $keys = array()) {
+        if(empty($keys)) return $array;
+
+        foreach($keys as $key) {
+            if(isset($array[$key])) unset($array[$key]);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Convert each element of array to alphanumeric string.
+     * @param  array  $array
+     * @return array
+     * @see VSString::unicodeAlphaNumeric()
+     */
+    public static function unicodeAlphaNumeric($array = array()) {
+        foreach($array as $key => $value) {
+            $array[$key] = VSString::unicodeAlphaNumeric($value);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Trim each elements of an array.
+     * @param  array  $array
+     * @return array
+     * @see http://php.net/manual/en/function.trim.php
+     */
+    public static function trim($array = array(), $character_mask=" \t\n\r\0\x0B") {
+        foreach($array as $key => $value) {
+            $array[$key] = trim($value);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Remove all empty value of elements in array.
+     * @param  array  $array
+     * @return array
+     */
+    public static function removeEmpty($array = array(), $recursive = false) {
+        if(!is_array($array)) return $array;
+
+        foreach($array as $key => $element) {
+            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
+            if(empty($element)) unset($array[$key]);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Remove all null value (null or '') of element in array.
+     * @param  array  $array
+     * @return array
+     */
+    public static function removeNull($array = array(), $recursive = false) {
+        if(!is_array($array)) return $array;
+
+        foreach($array as $key => $element) {
+            if($recursive && is_array($element)) {
+                $element = self::removeNull($element,$recursive);
+                if(empty($element)) unset($array[$key]);
+                continue;
+
+                $array[$key] = $element;
+                continue;
+            }
+
+            if(is_null($element) || $element == '') unset($array[$key]);
+        }
+
+        return $array;
+    }
+
+    public static function unique($array = array()) {
+        return array_unique($array);
+    }
+
+    /**
+     * Parse all element's value of array to integer.
+     * @param  array  $array - Array to parse its elements.
+     * @return array        - Array with all value parsed to int.
+     */
+    public static function parseInt($array = array(),$removeNull = true, $unique = false) {
+        if(!is_array($array)) return false;
+
+        foreach($array as $k => $v) {
+            if($removeNull && empty($v)) {
+                unset($array[$k]);
+                continue;
+            }
+            $array[$k] = intval($v);
+        }
+
+        if($unique === true) $array = array_unique($array);
+
+        return $array;
+    }
+
+
+    /**
+     * Get values of an array.
+     * @param  array  $array - Array to get its values.
+     * @return array        - Values of array.
+     */
+    public static function values($array = array()) {
+        return array_values($array);
+    }
+
+    /**
+     * Get list keys of an array.
+     * @param  array  $array - Array to get its keys.
+     * @return array        - List of keys.
+     */
+    public static function keys($array = array()) {
+        return array_keys($array);
+    }
+
+    public static function add() {
+        $arguments = func_get_args();
+        $array = array();
+        foreach($arguments as $argument) {
+            if(is_array($argument)) $array += $argument;
+            elseif($argument !== null) $array += array($argument);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Merge all arguments to an array.
+     * @return array - Array after merged.
+     */
+    public static function merge() {
+        $arguments = func_get_args();
+        $array = array();
+        foreach($arguments as $argument) {
+            if(is_array($argument)) $array = array_merge($array,$argument);
+            else $array = array_merge($array,array($argument));
+        }
+
+        return $array;
     }
 
     public static function getVersion($version = "")

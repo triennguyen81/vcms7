@@ -1,12 +1,16 @@
 <?php
 /**
  * Class VSOrderBackendController
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSOrderBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    // private $__labelKey        = 'orderproperties';
 
     /**
      * getInstance
@@ -25,65 +29,189 @@ class VSOrderBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        // $this->labelModel = VSModel::getInstance()->load('Label');
+        $this->modelItem = VSModel::getInstance()->load($this->model,"Item");
     }
 
-    public function index()
-    {
-        $list        = $this->model->getAll();
-        $ordersUsers = array();
-        $users       = array();
+    public function postExport() {
+        $fromDate = $this->request->post('export_from');
+        $toDate = $this->request->post('export_to');
 
-        if (VSModule::checkInstall('User')) {
-            $userModel   = VSModel::getInstance()->load('User');
-            $ordersUsers = $this->model->getObjectId('User', array_keys($list));
-            $users       = $userModel->getByIds(array_values($ordersUsers));
+        try {
+            $dtFrom = VSDatetime::createFromFormat("d/m/Y",$fromDate);
+            $dtTo = VSDatetime::createFromFormat("d/m/Y",$toDate);
+            // Switch date if from is later than to
+            if($dtFrom->isLater($dtTo)) {
+                $dtTmp = $dtFrom;
+                $dtFrom = $dtTo;
+                $dtTo = $dtTmp;
+            }
+
+            $data = $this->model->export($dtFrom, $dtTo);
+            // Rename column name
+            $maps = array(
+                'orders_code' => "Mã ĐH",
+                'orders_name' => "Tên KH",
+                'orders_phone' => "Phone",
+                'orders_email' => "Email",
+                'orders_address' => "Địa chỉ",
+                'orders_total' => "Giá trị đơn hàng",
+                'orders_shipping_fee' => "Phí vận chuyển",
+                'orders_created_at' => "Thời gian đặt hàng",
+                'orders_status' => "Trạng thái",
+                'orders_payment_type' => "Hình thức thanh toán",
+                'users_email' => "Tài khoản sử dụng",
+                'coins_amount' => "Điểm hiện có",
+                'coin_used' => "Đã sử dụng",
+                'promotion_coupon_codes_code' => "Mã khuyến mãi"
+            );
+
+            $fieldNames = VSArray::keys(current($data));
+            $columnNames = array();
+            foreach($fieldNames as $fieldName) {
+                $columnNames[] = isset($maps[$fieldName])?$maps[$fieldName]:$fieldName;
+            }
+
+            VSFile::getInstance()->exportExcel($data,$columnNames);
+        }
+        catch(VSException $e) {
+            $errors[] = $e->message();
+        }
+        catch(InvalidArgumentException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+
+    /**
+     * Get last update of order list
+     */
+    public function last() {
+        $result = array('status' => true,'message' => '');
+
+        $filters = array(
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order')
+        );
+
+        $orders = array();
+        try {
+            $orders        = $this->model->getAll($filters);
+            $html = $this->view->render('Order/list',array(
+                'orders'           => $orders,
+                // 'ordersUsers'     => $ordersUsers,
+                // 'users'           => $users,
+            ),false);
+
+            $result['html'] = $html;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
 
+        // $ordersUsers = array();
+        // $users       = array();
+
+        // if (VSModule::checkInstall('User')) {
+        //     $userModel   = VSModel::getInstance()->load('User');
+        //     $ordersUsers = $this->model->getObjectId('User', array_keys($list));
+        //     $users       = $userModel->getByIds(array_values($ordersUsers));
+        // }
+
+        VSJson::response($result);
+    }
+
+    /**
+     * Instant payment notification response to payment gateway.
+     */
+    public function queryDr()
+    {
+        // $user = $this->checkLogin();
+
+        try {
+            // Payment gateway
+            $gatewayName = $this->request->vs(2);
+            $gateway     = $this->__getGateway($gatewayName);
+            $order       = $gateway->queryDR($this);
+
+        } catch (VSException $e) {
+        }
+    }
+
+    /**
+     * Order listing action.
+     */
+    public function index()
+    {
+        $filters = array(
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order')
+        );
+
+        $orders        = $this->model->getAll($filters);
+        // $ordersUsers = array();
+        // $users       = array();
+
+        // if (VSModule::checkInstall('User')) {
+        //     $userModel   = VSModel::getInstance()->load('User');
+        //     $ordersUsers = $this->model->getObjectId('User', array_keys($list));
+        //     $users       = $userModel->getByIds(array_values($ordersUsers));
+        // }
+
         $this->view->make(array(
-            'items'           => $list,
-            'ordersUsers'     => $ordersUsers,
-            'paging'          => $this->model->getPagingElements(),
-            'users'           => $users,
-            'listOrderStatus' => array(
-                VSOrderModel::STATUS_NEW       => $this->lang->t('order_status_new', 'Mới đặt'),
-                VSOrderModel::STATUS_PROCESSED => $this->lang->t('order_status_processed', 'Đã xử lý'),
-                VSOrderModel::STATUS_SUCCESS   => $this->lang->t('order_status_success', 'Thành công'),
-                VSOrderModel::STATUS_CANCEL    => $this->lang->t('order_status_cancel', 'Hủy'),
-            ),
+            'orders'           => $orders,
+            // 'ordersUsers'     => $ordersUsers,
+            // 'users'           => $users,
         ));
     }
 
     public function detail()
     {
-        $orderId = intval(VSRequest::vs(2));
+        $orderId = intval($this->request->vs(2));
 
         try {
             $order = $this->model->getItem($orderId);
+            // Get order items
+            $items = $this->modelItem->getByOrderId($order->getId());
+            $order->addItems($items);
         } catch (VSException $e) {
-            VSDebug::logError("Xem đơn hàng chi tiết [#{$orderId}] lỗi: " . $e->message());
-            VSRedirect::to(VSRequest::vs(0));
+            $this->setErrors($e->message());
         }
 
         $this->view->make(array(
-            'userOrder' => $order->addObjects($this->model->getObjectById('Product', $orderId)),
+            'order' => $order
         ));
     }
 
     public function postUpdateStatus()
     {
-        $orderId   = intval($this->request->post('pk'));
+        $orderId   = intval($this->request->post('orderId'));
         $newStatus = intval($this->request->post('value'));
+        $text = $this->lang->t('order_status_'.$newStatus, VSOrderStatus::STATUS[$newStatus]);
+
+        $result = array(
+            'status' => true,
+            'message' => sprintf($this->lang->t('order_status_change_success', "Bạn đã chuyển đơn hàng thành công sang trạng thái [%s]"),$text)
+        );
 
         try {
+            $order = $this->model->getItem($orderId);
+            if(!empty($order->getUserId())
+            && $newStatus == VSOrderStatus::FINISHED
+            && VSModule::checkInstall('Coin')) {
+                // Get order user
+                $modelUser = VSModel::getInstance()->load("User");
+                $user = $modelUser->getItem($order->getUserId());
+                // Add coin to user
+                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin->addByOrder($order,$user);
+            }
+
             $this->model->setStatus($orderId, $newStatus);
-            VSJson::response(array('value' => $newStatus));
         } catch (VSException $e) {
-            VSDebug::logError('Update order status error: ' . $e->message());
-            VSJson::response(array(
-                'msg'    => $this->lang->t('order_update_status_fail', 'Cập nhật tình trạng đơn hàng thất bại.'),
-                'status' => 'error',
-            ));
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 }

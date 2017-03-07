@@ -1,7 +1,20 @@
 <?php
 /**
  * Class VSRequest
+ * @category Library
+ * @package Request
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
+
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
 class VSRequest implements VSInterfaceLibrary
 {
@@ -60,6 +73,10 @@ class VSRequest implements VSInterfaceLibrary
         'rss'  => array('application/rss+xml'),
     );
 
+    public static function isCrawler(array $headers = null, $userAgent = null) {
+        $crawlerDetect = new CrawlerDetect($headers, $userAgent);
+        return $crawlerDetect->isCrawler($userAgent);
+    }
     /**
      * GetInstance
      * @return $__instance
@@ -96,6 +113,21 @@ class VSRequest implements VSInterfaceLibrary
                     break;
             }
         });
+    }
+
+    /**
+     * Get path string from index.
+     * @param  integer $index [description]
+     * @return [type]         [description]
+     */
+    public static function from($index = 0) {
+        $path = array();
+        while(!empty(self::$__vs[$index])) {
+            $path[] = self::$__vs[$index];
+            $index++;
+        }
+
+        return $path;
     }
 
     /**
@@ -153,6 +185,27 @@ class VSRequest implements VSInterfaceLibrary
         return VSSession::get('vs_back');
     }
 
+    public static function getQueryUri()
+    {
+        $params = func_get_args();
+
+        $queryString = self::server('QUERY_STRING');
+        $queryArray  = explode('&', $queryString);
+
+        foreach ($queryArray as $k => $v) {
+            $keyValue = explode('=', $v);
+
+            if (count($keyValue) > 1) {
+                if (in_array($keyValue[0], $params) || empty($keyValue[1])) {
+                    // remove param key in query uri string
+                    unset($queryArray[$k]);
+                }
+            }
+        }
+
+        return implode('&', $queryArray);
+    }
+
     /**
      * set query string URI (ex: ?sort=title)
      * @param string $key   $key = sort
@@ -186,12 +239,8 @@ class VSRequest implements VSInterfaceLibrary
     public function getControllerName()
     {
         if (!empty(self::$__vs)) {
-            $moduleName = self::vs(0) ? self::vs(0) : '';
-            if (defined('VS_ADMIN')) {
-                $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
-            } else {
-                $controllerName = VS . ucfirst($moduleName) . FRONTEND . CONTROLLER;
-            }
+            $moduleName     = self::vs(0) ? self::vs(0) : '';
+            $controllerName = ucfirst($moduleName);
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -1084,18 +1133,36 @@ class VSRequest implements VSInterfaceLibrary
         return $var;
     }
 
-    public static function rest($api = "", $data = array()) {
+    public static function rest($api = "", $data = array())
+    {
         // Build rest url
-        $url = VS_REST_URL.$api.DS;
-        $data['secure'] = VSSetting::s("rest_secure_code","");
+        $url             = VS_REST_URL . $api . DS;
+        $data['secure']  = VSSetting::s("rest_secure_code", "");
         $data['website'] = BASE_URL;
-        
-        return self::doPost($data,$url);
+
+        return self::doPost($data, $url);
     }
 
     public static function doPost($data, $url)
     {
-        $response = Requests::post($url, array(), $data);
+        try {
+            $response = Requests::post($url, array(), $data);
+        }
+        catch(Exception $e) {
+            throw new VSException($e->getMessage());
+        }
+
+        return $response;
+    }
+
+    public static function doGet($url, $headers = array(), $options = array()) {
+        try {
+            $response = Requests::get($url,$headers,$options);
+        }
+        catch(Exception $e) {
+            throw new VSException($e->getMessage());
+        }
+
         return $response;
     }
 }

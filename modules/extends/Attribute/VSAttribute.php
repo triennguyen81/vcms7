@@ -1,0 +1,51 @@
+<?php
+/**
+ * Class VSAttribute
+ * @category Module
+ * @package Attribute
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSAttribute {
+    private $__entity = null;
+    private $__value = null;
+
+    public function __toString() {
+        return $this->value();
+    }
+
+    public function name() {
+        if($this->__entity->hasItems()) {
+            $item = $this->__entity->getItem($this->__value);
+            if($item === false) return '';
+        }
+
+        return $item->getTitle();
+    }
+
+    public function value() {
+        if($this->__entity->hasItems()) {
+            return $this->__entity->getItem($this->__value)->getValue();
+        }
+
+        return $this->__value;
+    }
+
+    public function setValue($value = null) {
+        $this->__value = $value;
+    }
+
+    public function entity() {
+        return $this->__entity;
+    }
+
+    public function setEntity(VSEntity $entity) {
+        $this->__entity = $entity;
+    }
+
+    public function key() {
+        return $this->__entity->getKey();
+    }
+}

@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-{% include 'Menu/menuitem_css.tpl' %}
+{% include 'Menu/menuitem.css.tpl' %}
 <style type="text/css">
 #article-result, #categories {
     padding: 5px 0;
@@ -22,7 +22,7 @@
                     <div class="col-md-12">
                     <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
                         <div class="input-group">
-                            <select class="form-control" name="menus_id">
+                            <select class="form-control" name="id">
                             {% for menu in menus %}
                                 <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }} ({{ menu.getKey }})</option>
                             {% endfor %}
@@ -40,7 +40,7 @@
                     <div class="col-md-12">
                         <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                             <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="menus_title" />
+                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="title" />
                                 <span class="input-group-btn">
                                     <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
                                 </span>
@@ -61,9 +61,9 @@
         </div>
         <div class="box-body">
             <div class="box-group" id="accordion">
-                {% include 'Menu/frm_customlink.tpl' %}
-                {% include 'Menu/frm_article.tpl' %}
-                {% include 'Menu/frm_categories.tpl' %}
+                {% include 'Menu/form.customlink.tpl' %}
+                {% include 'Menu/form.article.tpl' %}
+                {% include 'Menu/form.categories.tpl' %}
             </div>
         </div>
     </div>
@@ -81,7 +81,7 @@
                 <div class="form-group menu-edit">
                     <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}edit" method="post">
                     <div class="col-sm-6">
-                        <input class="form-control" type="text" id="c_menus_title" name="menus_title" value="{{ menus[chosenid].getTitle }}" />
+                        <input class="form-control" type="text" id="c_menus_title" name="title" value="{{ menus[chosenid].getTitle }}" />
                     </div>
                     <div class="col-sm-3"><label class="control-label">({{ menus[chosenid].getKey }})</label></div>
                     <div class="col-sm-3">
@@ -113,7 +113,7 @@
 {% include 'partials/binarytree.reset.tpl' %}
 {% endif %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Menu/menuitemhtml_js.tpl' %}
+{% include 'Menu/menuitem.html.js.tpl' %}
 <script type="text/javascript">
 // Drag & drop
 var options = {
@@ -150,73 +150,55 @@ var options = {
 $('#menu-items').sortableLists( options );
 </script>
 <script type="text/javascript">
-$('.menu-content').dblclick(function() {
-    editItem($(this));
+</script>
+<script type="text/javascript">
+initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
+initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
+
+// Custom link validate
+$("#frm-customlink").validate({
+    rules: {
+        menus_title: {
+            required: true
+        },
+        menus_custom_links_url: {
+            required: true
+        }
+    }
 });
-// Get edit item form
-function editItem(obj) {
-    var url = "{{ MODULE_URL }}edititem";
-    var id = obj.attr('data-id');
-    $.get(url,{ item_id: id },function(data) {
-        $('#menu-content-'+id).html(data);
+// Get module categories
+$("#module-category").change(function() {
+    blockPage();
+
+    var key = $(this).val();
+    var url = '{{ MODULE_URL }}category';
+
+    $.get(url,{ key: key })
+    .done(function(data) {
+        $("#categories").html(data);
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-}
-</script>
-<script type="text/javascript">
-checkAll('chkAllCat','chkIdCat');
-checkAll('chkAllArt','chkIdArt');
 
-jQuery(function ($) {
-    $(document).ready(function() {
-        // Custom link validate
-        $("#frm-customlink").validate({
-            rules: {
-                menus_title: {
-                    required: true
-                },
-                menus_custom_links_url: {
-                    required: true
-                }
-            }
-        });
-        // Get module categories
-        $("#module-category").change(function() {
-            blockPage();
+    unBlockPage();
+});
+// Search article
+$('#article-search').click(function() {
+    blockPage();
 
-            var key = $(this).val();
-            var url = '{{ MODULE_URL }}category';
+    var keywords = $('#article-keywords').val();
+    var url = '{{ MODULE_URL }}searcharticle';
 
-            $.get(url,{ key: key })
-            .done(function(data) {
-                $("#categories").html(data);
-            })
-            .fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Request failed: " + textStatus,3 );
-            });
-
-            unBlockPage();
-        });
-        // Search article
-        $('#article-search').click(function() {
-            blockPage();
-
-            var keywords = $('#article-keywords').val();
-            var url = '{{ MODULE_URL }}searcharticle';
-
-            $.post(url,{ keywords: keywords })
-            .done(function(data) {
-                $("#article-result").html(data);
-            })
-            .fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Request failed: " + textStatus,3 );
-            });
-
-            unBlockPage();
-        });
+    $.post(url,{ keywords: keywords })
+    .done(function(data) {
+        $("#article-result").html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
+
+    unBlockPage();
 });
 </script>
 {% endblock custom_js %}

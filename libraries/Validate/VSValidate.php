@@ -1,11 +1,15 @@
 <?php
 /**
  * Class VSValidate
+ * VCMS Validator using GUMP vendor.
+ * @category Library
+ * @package Validate
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
  */
 
-require_once VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT;
-
-class VSValidate
+class VSValidate implements VSInterfaceLibrary
 {
     private static $__instance = null;
     private static $__validator;
@@ -24,8 +28,22 @@ class VSValidate
         return self::$__instance;
     }
 
+    public function autoLoader() {
+        $vendors = array(
+            'GUMP' => VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT,
+        );
+
+        spl_autoload_register(function ($name) use ($vendors) {
+            if (isset($vendors[$name])) {
+                require_once $vendors[$name];
+            }
+        });
+    }
+
     public function __construct()
     {
+        $this->autoLoader();
+
         self::$__validator = new GUMP();
 
         GUMP::add_filter("html_purifier", function ($value, $params = null) {
@@ -87,26 +105,32 @@ class VSValidate
         return $validated;
     }
 
+    /**
+     * Get error result.
+     * @param  VCMS Object $object - Object to identify module.
+     * @return array         - Error message (can be translated).
+     */
     public static function getErrors($object = null)
     {
         if (empty($object)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify class to get errors: " . __LINE__);
+            throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $className  = get_class($object);
-        $moduleName = VSModule::parse($className);
-        $langGroup  = strtolower($moduleName);
+        $langGroup  = VSString::toLower(VSModule::parseModuleName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
-        $errors       = self::$__validator->get_errors_array();
-        $errorsResult = array();
+        $errors    = self::$__validator->errors();
+        $errorMsgs = self::$__validator->get_errors_array();
 
-        foreach ($errors as $k => $v) {
-            // $key            = $langGroup . "_" . str_replace($langGroup . 's', '', strtolower(str_replace(' ', '', $k))) . '_error';
-            $key            = $langGroup . "_" . strtolower(str_replace(' ', '_', $v));
-            $errorsResult[] = self::$__lang->t($key, $v);
+        $errorsResult = array();
+        $count        = 0;
+        foreach ($errorMsgs as $message) {
+            $field    = VSString::removeFirst($errors[$count]['field'], "_", true);
+            $key = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
+            $errorsResult[] = self::$__lang->t($key, $message);
+            $count++;
         }
-        // ddd($errorsResult);
+
         return $errorsResult;
     }
 

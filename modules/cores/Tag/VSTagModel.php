@@ -10,9 +10,17 @@
 class VSTagModel extends VSTag
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'tags';
-    protected $_primaryKey     = 'tags_id';
-    protected $_fieldPrefix    = 'tags_';
+
+    /**
+     * Get suggest tags.
+     * @param  string $keyword
+     * @return array - List of VSTagEntity
+     */
+    public function suggest($keyword = "") {
+        $tags = $this->search($keyword,array(),array('pagesize' => VSSetting::s('tag_suggest_pagesize',30)));
+
+        return $tags;
+    }
 
     private function __has($name = "")
     {
@@ -35,7 +43,7 @@ class VSTagModel extends VSTag
      * @param strin $name keyword to get keyword entity.
      * @return object instance of VSEntity.
      */
-    public function getTagEntity($name = "")
+    public function getByName($name = "")
     {
         if (empty($name)) {
             return false;
@@ -61,27 +69,20 @@ class VSTagModel extends VSTag
      * @return boolean return true if add tags success, throw 1 object VSException if failed
      * @author BabyWolf (Tony Nguyen)
      */
-    public function addTags($object, $itemId = 0, $tagsString = "")
+    public function addTags($object, $itemId = 0, $tags = array())
     {
         if (empty($itemId)) {
             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $itemId     = intval($itemId);
 
         // Beginning transaction
         $this->start();
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_toTable . " WHERE " .
-        "`" . $this->_toPrefix . "object_type`= ? AND `" . $this->_toPrefix . "item_id`= ?";
+        $deleteString = "DELETE FROM " . $this->_tableObject . " WHERE " .
+        "`" . $this->_objectPrefix . "object_type`= ? AND `" . $this->_objectPrefix . "item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
@@ -90,18 +91,15 @@ class VSTagModel extends VSTag
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
 
-        if (!empty($tagsString)) {
-            // Explore tag separated by comma
-            $tags = explode(",", $tagsString);
-
+        if (!empty($tags)) {
             // Make array of tags unique
             $tags = array_unique($tags);
 
             $path = VSPath::getInstance();
 
             $data = array(
-                $this->_toPrefix . 'object_type' => $moduleName,
-                $this->_toPrefix . 'item_id'     => $itemId,
+                $this->_objectPrefix . 'object_type' => $moduleName,
+                $this->_objectPrefix . 'item_id'     => $itemId,
             );
 
             $vlString = array();
@@ -116,12 +114,12 @@ class VSTagModel extends VSTag
                 // Get tag id, first check if tag existed
                 if ($this->__has($tag)) {
                     // Just getting entity and return id
-                    $tagId = $this->getTagEntity($tag)->getId();
+                    $tagId = $this->getByName($tag)->getId();
                 } else {
                     // Insert new tag
                     $tagData = array(
-                        $this->_fieldPrefix . 'name' => $tag,
-                        $this->_fieldPrefix . 'slug' => $path->doSlug($tag),
+                        'name' => $tag,
+                        'slug' => $path->doSlug($tag),
                     );
                     try {
                         $tagId = $this->add($tagData);
@@ -131,12 +129,12 @@ class VSTagModel extends VSTag
                     }
                 }
 
-                $data[$this->_toPrefix . $this->_primaryKey] = $tagId;
+                $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
                 $values                                      = array_merge(array_values($data), $values);
                 $vlString[]                                  = "(?,?,?)";
             }
 
-            $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+            $sqlString = "INSERT INTO " . $this->_tableObject . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
             $sqlString .= " VALUES " . implode(",", $vlString);
 
             $result = $this->query($sqlString, $values);
@@ -239,13 +237,13 @@ class VSTagModel extends VSTag
     public function add($data = array())
     {
         // First checking if tag is duplicated
-        if ($this->__isExisted($data[$this->_fieldPrefix . 'name'])) {
+        if ($this->__isExisted($data['name'])) {
             throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
-        $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
-        if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'])) {
+        $data['slug'] = VSString::slugify($data['slug']);
+        if ($this->__isSlugExisted($data['slug'])) {
             throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
         }
 

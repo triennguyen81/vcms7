@@ -9,10 +9,6 @@
  */
 class VSAdminModel extends VSAdmin
 {
-    protected $_email    = 'admin_email';
-    protected $_password = 'admin_password';
-    protected $_status   = 'admin_status';
-
     private $__data = array();
     private $__moduleModel;
     private $__permissionModel;
@@ -43,7 +39,7 @@ class VSAdminModel extends VSAdmin
         $data   = $this->query($sql);
         $admins = array();
         foreach ($data as $adminData) {
-            $item                         = $this->getEntity($adminData);
+            $item                         = $this->parseEntity($adminData);
             $this->_items[$item->getId()] = $item;
             $admins[$item->getId()]       = $item;
         }
@@ -70,16 +66,22 @@ class VSAdminModel extends VSAdmin
         VSSession::set('admin_login_token', $randomText);
     }
 
+    /**
+     * Login admin.
+     * @param  string $email
+     * @param  string $password - Raw input password. Not encrypted.
+     * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
+     */
     public function login($email, $password)
     {
-        //Root login
+        // Root login
         if (VSAuth::getInstance()->checkRoot($email, $password)) {
             $this->__createSession();
             return true;
         }
 
         //Admin login
-        $admin = $this->getAdminByEmail($email);
+        $admin = $this->getByEmail($email);
         if (empty($admin)) {
             throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');
         }
@@ -112,6 +114,8 @@ class VSAdminModel extends VSAdmin
         $this->__createSession($admin->getId());
         $failedLoginModel->deleteFailedLogin($admin->getId());
         $this->__updateLastLogin($admin->getId());
+
+        return $admin;
     }
 
     private function __updateLastLogin($adminId = 0)
@@ -126,12 +130,14 @@ class VSAdminModel extends VSAdmin
         );
     }
 
-    public function getAll($active=false)
+    public function getAll($active = false)
     {
         $condition = array();
-        if($active) $condition[$this->_fieldPrefix.'status'] = 1;
+        if ($active) {
+            $condition[$this->_fieldPrefix . 'status'] = 1;
+        }
 
-        $results = $this->get(array(),$condition);
+        $results = $this->get(array(), $condition);
 
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);
@@ -155,7 +161,7 @@ class VSAdminModel extends VSAdmin
         "WHERE ag." . $this->_agPrefix . "admin_id=" . $id;
         $groupData = $this->query($sql);
         foreach ($groupData as $data) {
-            $group = $this->__groupModel->getEntity($data);
+            $group = $this->__groupModel->parseEntity($data);
             $admin->addGroup($group);
         }
 
@@ -165,48 +171,62 @@ class VSAdminModel extends VSAdmin
             "WHERE ar.admin_roles_admin_id=" . $id;
         $roleData = $this->query($sql);
         foreach ($roleData as $data) {
-            $role = $this->__roleModel->getEntity($data);
+            $role = $this->__roleModel->parseEntity($data);
             $admin->addRole($role);
         }
 
         return $admin;
     }
 
-    public function getAdminByEmail($email, $status = '')
+    /**
+     * Get admin by specified email.
+     * @param  string $email
+     * @param  string $status
+     * @return VSAdminEntity
+     */
+    public function getByEmail($email = "", $status = '')
     {
-        $where = array($this->_email => $email);
-        if ($status != '') {
-            $where = array_merge($where, array($this->_status => $status));
+        if (empty($email)) {
+            return false;
         }
-        $data = $this->get(array(), $where);
 
+        $where = array($this->_fieldPrefix . 'email' => $email);
+        if ($status != '') {
+            $where[$this->_fieldPrefix . 'status'] = $status;
+        }
+
+        $data = $this->get(array(), $where);
         if (empty($data)) {
             return false;
         }
 
-        $admin                         = $this->getEntity(current($data));
-        $this->_items[$admin->getId()] = $admin;
+        $admin = $this->parseEntity(current($data));
 
         return $admin;
     }
 
-    public function existEmail($email)
+    /**
+     * Check if an admin existed by email.
+     * @param  string $email
+     * @param  integer $ignoreId - Id to ignore checking.
+     * @param  string $status [description]
+     * @return [type]         [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function existEmail($email = "", $ignoreId = 0, $status = '')
     {
-        $where  = $this->_email . "='" . $email . "' AND " . $this->_status . "=1";
-        $result = $this->count($where);
-
-        if ($result < 1) {
-            return false;
+        // Make empty email is existed.
+        if (empty($email)) {
+            return true;
         }
 
-        return true;
-    }
+        $where = $this->_fieldPrefix . "email=" . $this->doQuote($email);
+        if (!empty($ignoreId)) {
+            $where .= " AND " . $this->_primaryKey . "<>" . intval($ignoreId);
+        }
 
-    public function checkExist($email, $id, $status = '')
-    {
-        $where = $this->_primaryKey . "<>" . intval($id) . " AND " . $this->_email . "='" . $email . "'";
         if ($status != '') {
-            $where .= " AND " . $this->_status . "=" . intval($status);
+            $where .= " AND " . $this->_fieldPrefix . "status=" . intval($status);
         }
 
         $result = $this->count($where);
@@ -218,35 +238,35 @@ class VSAdminModel extends VSAdmin
         return true;
     }
 
-    public function insertAdmin($data = array())
+    /**
+     * Override method of parent.
+     * @param  array $data
+     */
+    public function add($data = array())
     {
-        $item = $this->getAdminByEmail($data[$this->_email]);
-
-        if ($item) {
-            throw new VSException("Admin này đã tồn tại!", 'admin_exist_error');
+        $item = $this->getByEmail($data['email']);
+        if ($item instanceof VSAdminEntity) {
+            throw new VSException("Admin với email mà bạn nhập đã tồn tại!", 'admin_exist_error');
         }
-
-        $data[$this->_password] = VSPassword::hash($data[$this->_password]);
-        $item                   = $this->_entity->init($data);
 
         // Starting transaction
         $this->start();
-        $id = $this->insert($item->getMappingData());
-
-        if (!$id) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!", 'admin_insert_error');
-        }
+        parent::setNoCommit();
+        // Encrypt password
+        $data['password'] = VSPassword::hash($data['password']);
+        $adminId = parent::add($data);
 
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
-            return $id;
+            return $adminId;
         }
 
-        $this->__addGroups($id, $data['group_ids']);
-        $this->__addRoles($id, $data['role_ids']);
+        $this->__addGroups($adminId, $data['group_ids']);
+        $this->__addRoles($adminId, $data['role_ids']);
 
         $this->end();
-        return $id;
+
+        return $adminId;
     }
 
     public function deleteAdmin($id = 0)
@@ -351,7 +371,7 @@ class VSAdminModel extends VSAdmin
 
         $admins = array();
         foreach ($data as $v) {
-            $item                         = $this->getEntity($v);
+            $item                         = $this->parseEntity($v);
             $admins[$item->getId()]       = $item;
             $this->_items[$item->getId()] = $item;
         }
@@ -362,34 +382,35 @@ class VSAdminModel extends VSAdmin
             'admin_last_name'  => 'Viet Solution',
             'admin_email'      => 'root@vietsol.net',
         );
-        $root                         = $this->getEntity($rootData);
+        $root                         = $this->parseEntity($rootData);
         $admins[$root->getId()]       = $root;
         $this->_items[$root->getId()] = $root;
 
         return $admins;
     }
 
-    public function updateAdmin($id = 0, $data = array())
+    /**
+     * Edit an admin. Override method of parent.
+     * @param  integer $id
+     * @param  array   $data
+     * @return VSAdminEntity
+     */
+    public function edit($id = 0, $data = array())
     {
         $id = intval($id);
-        if ($this->checkExist($data['admin_email'], $id)) {
+        if ($this->existEmail($data['email'], $id)) {
             throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại", 'admin_update_duplicate_email');
         }
 
         $item = $this->getAdmin($id);
-        if (!empty($data[$this->_password])) {
-            $data[$this->_password] = VSPassword::hash($data[$this->_password]);
-        } else {
-            unset($data[$this->_password]);
+        if (!empty($data['password'])) {
+            $data['password'] = VSPassword::hash($data['password']);
         }
-        $item = $this->_entity->init($data);
+
         // Starting transaction
         $this->start();
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
-        if ($result === false) {
-            $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin", 'admin_update_error');
-        }
+        parent::setNoCommit();
+        parent::edit($id,$data);
 
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
@@ -405,11 +426,28 @@ class VSAdminModel extends VSAdmin
         return true;
     }
 
-    public function updatePassword($email, $password)
+    public function changePassword($data = array())
     {
-        $newPassword = VSPassword::hash($password);
-        $result      = $this->update(array($this->_password => $newPassword), array($this->_email => $email));
+        if (empty($data['email'])) {
+            throw new VSException("Không xác định được email để phụ hồi mật khẩu", "admin_change_password_email_empty");
+        }
 
-        return $result;
+        $admin = $this->getByEmail($data['email']);
+        if ($admin === false) {
+            throw new VSException("Không tìm thấy tài khoản với email được cung cấp", "admin_account_not_exist");
+        }
+
+        $this->start();
+        parent::setNoCommit();
+        parent::edit($admin->getId(), array(
+            'password' => VSPassword::hash($data['password']),
+        ));
+
+        $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
+        $modelPasswordReset->removePasswordReset($data['email']);
+
+        $this->end();
+
+        return true;
     }
 }

@@ -17,19 +17,19 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{% lang global_name = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-                                    <input tabindex=1 class="form-control" type="text" name="support_online_name" value="{{ data.getName }}" />
+                                    <input tabindex=1 class="form-control" type="text" name="name" value="{{ data.getName }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_phone = "Điện thoại" %}</label>
-                                    <input tabindex=3 class="form-control" type="text" name="support_online_phone" value="{{ data.getPhone }}" />
+                                    <input tabindex=3 class="form-control" type="text" name="phone" value="{{ data.getPhone }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_skype = "Skype" %}</label>
-                                    <input tabindex=5 class="form-control" type="text" name="support_online_skype" value="{{ data.getSkype }}" />
+                                    <input tabindex=5 class="form-control" type="text" name="skype" value="{{ data.getSkype }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_zalo = "Zalo" %}</label>
-                                    <input tabindex=5 class="form-control" type="text" name="support_online_zalo" value="{{ data.getZalo }}" />
+                                    <input tabindex=5 class="form-control" type="text" name="zalo" value="{{ data.getZalo }}" />
                                 </div>
                                 <div class="form-group">
                                     <label for="support_online_labels">{% lang supportonline_dep = "Phòng ban/Bộ phận" %} <small class="label bg-red"></small></label>
@@ -40,34 +40,34 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{% lang supportonline_email = "Email" %}</label>
-                                    <input tabindex=2 class="form-control" type="text" name="support_online_email" value="{{ data.getEmail }}" />
+                                    <input tabindex=2 class="form-control" type="text" name="email" value="{{ data.getEmail }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_mobile = "Di động" %}</label>
-                                    <input tabindex=4 class="form-control" type="text" name="support_online_mobile" value="{{ data.getMobile }}" />
+                                    <input tabindex=4 class="form-control" type="text" name="mobile" value="{{ data.getMobile }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_yahoo = "Yahoo" %}</label>
-                                    <input tabindex=6 class="form-control" type="text" name="support_online_yahoo" value="{{ data.getYahoo }}" />
+                                    <input tabindex=6 class="form-control" type="text" name="yahoo" value="{{ data.getYahoo }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_viber = "Viber" %}</label>
-                                    <input tabindex=6 class="form-control" type="text" name="support_online_viber" value="{{ data.getViber }}" />
+                                    <input tabindex=6 class="form-control" type="text" name="viber" value="{{ data.getViber }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_order = "Thứ tự" %}</label>
-                                    <input type="text" class="form-control" name="support_online_order" value="{{ data.getOrder }}" />
+                                    <input type="text" class="form-control" name="order" value="{{ data.getOrder }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang global_status = "Trạng thái" %}</label>
                                     <div class="radio">
                                         <label class="no-padding">
-                                            <input class="minimal" type="radio" name="support_online_status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} /> {% lang global_enable = "Kích hoạt" %}
+                                            <input class="minimal" type="radio" name="status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} /> {% lang global_enable = "Kích hoạt" %}
                                         </label>
                                     </div>
                                     <div class="radio">
                                         <label class="no-padding">
-                                            <input class="minimal" type="radio" name="support_online_status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} /> {% lang global_disable = "Vô hiệu hóa" %}
+                                            <input class="minimal" type="radio" name="status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} /> {% lang global_disable = "Vô hiệu hóa" %}
                                         </label>
                                     </div>
                                 </div>

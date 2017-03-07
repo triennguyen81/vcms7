@@ -1081,6 +1081,12 @@ class PdoWrapper extends PDO
             if ($this->log) {
                 // show executed query with error
                 $this->showQuery();
+                // Trace
+                echo "<pre>";
+                foreach(debug_backtrace() as $k => $v) {
+                    echo $v['class']."::".$v['function']." - ".$v['file'].":".$v['line']."<br />";
+                }
+                echo "</pre>";
                 // die code
                 $this->helper()->errorBox($msg);
             } else {

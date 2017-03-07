@@ -129,6 +129,9 @@ class VSPath extends VSModelBackend
 
         // Getting pure url without language code element
         $vs = $this->pure();
+        // Get page parameter
+        $page = intval(VSRequest::get('page'));
+
         // Redirect from real url to alias
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
@@ -136,7 +139,9 @@ class VSPath extends VSModelBackend
             $requestPath = $this->getByReal($vs, self::NON_REDIRECT);
             // Redirect to alias
             if ($requestPath !== false) {
-                VSRedirect::r301($requestPath->getAlias());
+                $redirectPath = $requestPath->getAlias();
+                if(!empty($page)) $redirectPath .= "?page=".$page;
+                VSRedirect::r301($redirectPath);
                 return;
             }
         }
@@ -161,8 +166,10 @@ class VSPath extends VSModelBackend
                 return;
             }
 
+            $redirectPath = $path->getAlias();
+            if(!empty($page)) $redirectPath .= "?page=".$page;
             // Redirect to non redirect destination
-            VSRedirect::r301($path->getAlias());
+            VSRedirect::r301($redirectPath);
         }
     }
 
@@ -188,6 +195,8 @@ class VSPath extends VSModelBackend
     private function __hasAlias($path = "")
     {
         $this->checkLanguage();
+
+        if(empty($path)) return false;
 
         $result = $this->count(
             $this->_fieldPrefix . "alias=" . $this->doQuote($path) .
@@ -264,8 +273,8 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $where = array(
-            $this->_fieldPrefix . 'real'         => $realPath,
             $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix . 'real'         => $realPath,
         );
 
         if (!empty($type)) {
@@ -322,7 +331,7 @@ class VSPath extends VSModelBackend
         }
 
         try {
-            $path = $this->getByReal($realPath);
+            $path = $this->getByReal($realPath,self::NON_REDIRECT);
 
             if ($path === false) {
                 if ($returnModuleSlug) {
@@ -372,6 +381,7 @@ class VSPath extends VSModelBackend
             return;
         }
         $lastValue = VSString::getLast($slug, "-");
+        // Slug have no hyphen
         if ($lastValue == $slug) {
             return $slug;
         }
@@ -394,7 +404,7 @@ class VSPath extends VSModelBackend
             return '';
         }
 
-        $itemSlug         = VSString::slugify($text)->__toString();
+        $itemSlug         = VSString::slugify($text);
         $itemSlug         = $this->_getOriginalSlug($itemSlug);
         $duplicatedNumber = $this->_getDuplicatedCount($itemSlug);
         if ($duplicatedNumber > 0) {

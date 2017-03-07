@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSContactBackendController
+ * @category Module
+ * @package Contact
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSContactBackendController extends VSControllerBackend
@@ -65,7 +70,7 @@ class VSContactBackendController extends VSControllerBackend
         ));
 
         if ($data->getView() != 3) {
-            $this->model->updateField($id, 'contacts_view', VSContactModel::VIEWED);
+            $this->model->updateField($id, 'view', VSContactModel::VIEWED);
         }
     }
 
@@ -100,8 +105,8 @@ class VSContactBackendController extends VSControllerBackend
             VSRedirect::to('contact');
         }
 
-        $this->model->updateField($info['id'], 'contacts_reply', $info['contact_reply']);
-        $this->model->updateField($info['id'], 'contacts_view', VSContactModel::REPLIED);
+        $this->model->updateField($info['id'], 'reply', $info['contact_reply']);
+        $this->model->updateField($info['id'], 'view', VSContactModel::REPLIED);
 
         VSRedirect::to(VSRequest::vs(0));
     }

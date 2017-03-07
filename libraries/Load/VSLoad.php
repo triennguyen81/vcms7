@@ -1,6 +1,11 @@
 <?php
 /**
- * @author Simon Holywell <treffynnon@php.net>
+ * Class VSLoad
+ * @category Library
+ * @package Load
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 class VSLoad
 {
@@ -31,6 +36,18 @@ class VSLoad
      */
     protected function __construct()
     {
+    }
+
+    /**
+     * Get a loaded class.
+     * @return object - an instance of loaded class.
+     */
+    public function get($className = "") {
+        if (isset($this->__loadedClasses[$className])) {
+            return $this->__loadedClasses[$className];
+        }
+
+        return false;
     }
 
     public function setClassName($__className)

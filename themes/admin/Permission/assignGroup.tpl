@@ -13,15 +13,15 @@
             <input type="hidden" name="group_id" value="{{ group.getId }}" />
             <div class="form-group">
                 <label>{% lang permission_title = "Tên phân quyền" %}</label>
-                <input type="text" class="form-control" name="permissions_title" value="{{ permissiondata.getTitle }}" />
+                <input type="text" class="form-control" name="title" value="{{ permissiondata.getTitle }}" />
             </div>
             <div class="form-group">
                 <label>{% lang permission_desc = "Mô tả" %}</label>
-                <textarea name="permissions_description" class="form-control" row="5">{{ permissiondata.getDescription }}</textarea>
+                <textarea name="description" class="form-control" row="5">{{ permissiondata.getDescription }}</textarea>
             </div>
             <div class="form-group">
                 <label>{% lang permission_path = "Đường dẫn" %}</label>
-                <input type="text" class="form-control" name="permissions_path" value="{{ permissiondata.getPath }}" />
+                <input type="text" class="form-control" name="path" value="{{ permissiondata.getPath }}" />
                 <p class="help-block">{% lang permission_path_help = "Đường dẫn hệ thống. Ví dụ: controllername/action" %}</p>
             </div>
         </div>

@@ -7,7 +7,7 @@
     <title>Admin | {% setting global_cms_title = 'VSCMS 7' %}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    {% include 'partials/header_css.tpl' %}
+    {% include 'partials/header.css.tpl' %}
     {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -58,7 +58,7 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
-    {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
+    {% include 'Helper/helperview.tpl' %}
 </body>
 </html>

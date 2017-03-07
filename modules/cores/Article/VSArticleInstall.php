@@ -31,7 +31,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Bài viết");
         $this->_setDescription("Chức năng quản lý Bài viết.");
         $this->_setClass($this);
-        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
@@ -49,34 +49,40 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-            ->setVersion("1.0")->addTable('articles')
-            ->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
-            ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
-            ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
-            ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
-            ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
-            ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
-            ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
-            ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex('title')->fullText()
-            ->addIndex('slug')->unique()
+        ->setVersion("1.0")
+            ->addTable('articles')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
+                ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
+                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
+                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+                ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
+                ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
+                ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
+                ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
+                ->addIndex('slug')->unique()
 
-            ->setVersion("1.1")->addTable('articles')
+        ->setVersion("1.1")->addTable('articles')
             ->addColumn('published_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
-        // ->dropColumn('order','articles')
             ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
-            ->setVersion("1.2")->addTable('articles')
+        ->setVersion("1.2")->addTable('articles')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
-
-            ->setVersion('1.3')->addTable('article_data')
-            ->addColumn('articles_id')->setInt(11)->unsigned()->notNull()
-            ->addColumn('key')->setVarchar('50')->notNull()->addComment('Key của dữ liệu mở rộng')
-            ->addColumn('value')->setText()->addComment('Giá trị của dữ liệu mở rộng')
-            ->addIndex(array('articles_id', 'key'))->unique()
-            ->addForeignKey('articles_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion('1.3')->addTable('article_data')
+                ->addColumn('articles_id')->setInt(11)->unsigned()->notNull()
+                ->addColumn('key')->setVarchar(50)->notNull()->addComment('Key của dữ liệu mở rộng')
+                ->addColumn('value')->setText()->addComment('Giá trị của dữ liệu mở rộng')
+                ->addIndex(array('articles_id', 'key'))->unique()
+                ->addForeignKey('articles_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion('1.4')
+            ->addTable('articles_objects')
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa bài viết liên quan')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa bài viết liên quan')
+                ->addColumn('article_id')->setInt(11)->notNull()->unsigned()->addComment("ID bài viết liên quan")
+                ->addIndex(array('article_id', 'object_type', 'object_id'))->unique()
+                ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

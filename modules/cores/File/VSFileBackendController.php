@@ -95,16 +95,16 @@ class VSFileBackendController extends VSControllerBackend
         $id       = intval(VSRequest::vs(2));
         $fileType = $id ? $this->modelTypes->getItem($id) : array();
         $this->validate->filterRules(array(
-            'file_types_mime_type' => 'sanitize_string',
-            'file_types_order'     => 'intval',
-            'file_types_status'    => 'intval',
+            'mime_type' => 'sanitize_string',
+            'order'     => 'intval',
+            'status'    => 'intval',
         ));
         $postData = $this->validate->run($this->request->post(),
             array(
-                'file_types_name'      => 'required',
-                'file_types_extension' => 'required|alpha_numeric',
-                'file_types_mime_type' => 'required',
-                'file_types_icon'      => 'required',
+                'name'      => 'required',
+                'extension' => 'required|alpha_numeric',
+                'mime_type' => 'required',
+                'icon'      => 'required',
             )
         );
 
@@ -113,7 +113,7 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->view->make(array(
                 'listTypes' => $this->modelTypes->getAll(),
-                'fileType'  => $this->modelTypes->getEntity($this->request->post()),
+                'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
             ));
 
             return;
@@ -127,7 +127,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->setErrors($e->message());
                 $this->view->make(array(
                     'listTypes' => $this->modelTypes->getAll(),
-                    'fileType'  => $this->modelTypes->getEntity($this->request->post()),
+                    'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
                 ));
 
                 return;
@@ -185,22 +185,26 @@ class VSFileBackendController extends VSControllerBackend
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
         $isRoot     = 0;
 
-        if (VSRequest::vs(2) == 'folder') {
-            $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
-        } else {
-            $indexFolder = $rootFolder;
+        $indexFolder = $rootFolder;
+        try {
+            if (VSRequest::vs(2) == 'folder') {
+                $folderId = intval($this->request->vs(3));
+                $indexFolder = $this->modelCategory->getItem($folderId);
+                // Save folder position for later pop up
+                VSSession::set('file_folder_id',$folderId);
+            } elseif($folderId = VSSession::get('file_folder_id')) {
+                $indexFolder = $this->modelCategory->getItem($folderId);
+            }
         }
-
-        if (!$indexFolder->getId()) {
-            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
-            VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
+        catch(VSException $e) {
+            $indexFolder = $rootFolder;
         }
 
         if ($indexFolder->getId() == $rootFolder->getId()) {
             $isRoot = 1;
         }
 
-        $listFolder     = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+        $listFolder     = $this->modelCategory->getChildren($indexFolder->getId());
         $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
 
         foreach ($listFolderPath as $k => $path) {
@@ -247,17 +251,17 @@ class VSFileBackendController extends VSControllerBackend
                     $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
                     $fileExt      = VSFile::getExtension($fileNameSafe);
                     $dataFiles    = array(
-                        'files_name'          => VSFile::getName($fileNameSafe),
-                        'files_extension'     => $fileExt,
-                        'files_types_id'      => $this->modelTypes->getIdByExt($fileExt),
-                        'files_size'          => intval($inputFiles['size'][$k]),
-                        'files_real_folder'   => date('Y-m-d'),
-                        'files_categories_id' => $folderId,
+                        'name'          => VSFile::getName($fileNameSafe),
+                        'extension'     => $fileExt,
+                        'types_id'      => $this->modelTypes->getIdByExt($fileExt),
+                        'size'          => intval($inputFiles['size'][$k]),
+                        'real_folder'   => date('Y-m-d'),
+                        'categories_id' => $folderId,
                     );
-                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
+                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
 
                     // If file type not exists
-                    if (!$dataFiles['files_types_id']) {
+                    if (!$dataFiles['types_id']) {
                         $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
                         continue;
                     }
@@ -267,17 +271,17 @@ class VSFileBackendController extends VSControllerBackend
                         mkdir($filesDir, 0777, true); // create files folders
                     }
 
-                    $filesPath = $filesDir . $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
+                    $filesPath = $filesDir . $dataFiles['name'] . '.' . $dataFiles['extension'];
 
                     // if file name has exists then rename file name with timestamp suffix
                     if (is_file($filesPath) && file_exists($filesPath)) {
-                        $dataFiles['files_name'] .= '-' . time();
-                        $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
+                        $dataFiles['name'] .= '-' . time();
+                        $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
                         $filesPath    = $filesDir . $fileNameSafe;
                     }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                        if ($this->model->add($dataFiles)) {
+                        if ($this->model->add($dataFiles,true)) {
                             $notError = 1;
                         } else {
                             @unlink($filesPath);
@@ -400,8 +404,8 @@ class VSFileBackendController extends VSControllerBackend
         if ($this->model->remove($file->getId())) {
             $fileName   = $file->getFileName();
             $folderPath = str_replace('-', DS, $file->getRealFolder());
-            $imgPath    = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
-            $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS . DS;
+            $imgPath    = VS_UPLOAD_PATH . $folderPath . DS . $fileName;
+            $thumbPath  = VS_UPLOAD_PATH . $folderPath . DS . IMAGE_THUMBS . DS;
 
             if (is_file($imgPath) && file_exists($imgPath)) {
                 if (!unlink($imgPath)) {
@@ -556,9 +560,9 @@ class VSFileBackendController extends VSControllerBackend
                 echo $this->lang->t(VSRequest::vs(0) . '_folder_name_required', 'Tên thư mục không được để trống');
             } else {
                 $data = array(
-                    'categories_title'     => $folderName,
-                    'categories_slug'      => VSPath::getInstance()->doSlug($folderName),
-                    'categories_parent_id' => $cateParent->getId(),
+                    'title'     => $folderName,
+                    'slug'      => VSPath::getInstance()->doSlug($folderName),
+                    'parent_id' => $cateParent->getId(),
                 );
 
                 if ($this->modelCategory->add($data, false)) {
@@ -587,7 +591,7 @@ class VSFileBackendController extends VSControllerBackend
     private function __removeFolder($id, $urlBack)
     {
         $folder         = $this->modelCategory->getItem($id);
-        $folderChildren = $this->modelCategory->getCategoryChildren($folder->getId());
+        $folderChildren = $this->modelCategory->getChildren($folder->getId());
         $listFiles      = $this->model->getAll($folder->getId());
 
         if (empty($folderChildren) && empty($listFiles)) {
@@ -651,6 +655,7 @@ class VSFileBackendController extends VSControllerBackend
             if (!empty($itemId)) {
                 try {
                     if ($settingFileLimit == 1 && count($listFileIds) == 1) {
+                        
                         $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
                     } else {
                         $this->model->addData($listFileIds, $objectType, $itemId);
@@ -705,188 +710,4 @@ class VSFileBackendController extends VSControllerBackend
 
         echo json_encode($result);
     }
-
-    /*public function info()
-{
-$this->view->make(array(
-'fileId' => intval(VSRequest::vs(2)),
-));
-}
-
-public function postInfo()
-{
-$id    = intval($this->request->post('id')); // file data id
-$title = $this->request->post('title');
-$desc  = $this->request->post('desc');
-$alt   = $this->request->post('alt');
-$url   = $this->request->post('url');
-
-$this->lang->set(VSRequest::vs(0) . "_info_title_$id", $title);
-$this->lang->set(VSRequest::vs(0) . "_info_desc_$id", $desc);
-$this->lang->set(VSRequest::vs(0) . "_info_alt_$id", $alt);
-$this->lang->set(VSRequest::vs(0) . "_info_url_$id", $url);
-
-echo $this->lang->t(VSRequest::vs(0) . '_info_update_success', 'Cập nhật thông tin file thành công');
-}
-
-public function popUp($callFromSearch = false)
-{
-$type       = VSRequest::vs(2);
-$model      = VSRequest::vs(3);
-$itemId     = intval(VSRequest::vs(4));
-$url        = VSRequest::r() . VSRequest::vs(0) . '/' . VSRequest::vs(1) . "/$type/$model/$itemId";
-$dataUrl    = "$type/$model/$itemId";
-$rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
-$isRoot     = 0;
-
-if (VSRequest::vs(5) == 'folder') {
-$indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(6)));
-} else {
-$indexFolder = $rootFolder;
-}
-
-if (!$indexFolder->getId()) {
-$this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
-VSRedirect::to(VSRequest::vs());
-}
-
-if ($indexFolder->getId() == $rootFolder->getId()) {
-$isRoot = 1;
-}
-
-$listFolder = $this->modelCategory->getCategoryChildren($indexFolder->getId());
-$arrModel   = explode('-', $model);
-
-if (count($arrModel) > 1) {
-$mainModel = VSModel::getInstance()->load(VSModel::parse(ucfirst($arrModel[0])));
-$itemModel = VSModel::getInstance()->load($mainModel, VSModel::parse(ucfirst($arrModel[1])));
-} else {
-try {
-$itemModel = VSModel::getInstance()->load(VSModel::parse(ucfirst($arrModel[0])));
-} catch (VSException $e) {
-$modelName = VS . $arrModel[0];
-$itemModel = $modelName::getInstance();
-}
-}
-
-$objItem = $itemModel->getItem($itemId);
-
-$this->view->clearNav();
-$this->view->addNav($objItem->getTitle() . $objItem->getName());
-$this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
-
-switch ($type) {
-case 'image':
-$listFileData = $this->modelData->getFileData($model, $itemId);
-$listFiles    = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
-break;
-}
-
-if ($callFromSearch) {
-$this->__searchFile();
-}
-
-if (isset($listFileData) && isset($listFiles) && !empty($listFileData) && !empty($listFiles)) {
-foreach ($listFileData as $k => $v) {
-if (array_key_exists($v['file']->getId(), $listFiles)) {
-unset($listFiles[$v['file']->getId()]);
-}
-}
-}
-
-$this->view->render('File/popup', array(
-'objItem'       => $objItem,
-'items'         => $listFiles,
-'itemData'      => $listFileData,
-'listFolder'    => $listFolder,
-'indexFolder'   => $indexFolder,
-'isRoot'        => $isRoot,
-'url'           => $url,
-'dataUrl'       => $dataUrl,
-'listFileTitle' => sprintf($this->lang->t(VSRequest::vs(0) . '_data_list_title', 'Danh sách file của đối tượng #%d'), $itemId),
-));
-}
-
-public function postPopUp()
-{
-$indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(6)));
-
-if ($indexFolder->getId()) {
-$this->__processUpload($indexFolder->getId());
-} else {
-$this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
-}
-
-VSRedirect::to(VSRequest::vs());
-}
-
-public function postPopUpSearch()
-{
-$this->popup(true);
-}
-
-public function popUpDelete()
-{
-$type     = VSRequest::vs(5);
-$model    = VSRequest::vs(6);
-$itemId   = intval(VSRequest::vs(7));
-$id       = intval(VSRequest::vs(2));
-$folderId = intval(VSRequest::vs(4));
-
-$this->__deleteFile($id, $folderId);
-
-VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
-}
-
-public function postPopUpMultiUpdate()
-{
-$postData = $this->request->post();
-$type     = VSRequest::vs(2);
-$model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
-$itemId   = intval(VSRequest::vs(4));
-$folderId = intval(VSRequest::vs(6));
-
-if (isset($postData['action_multi_select_file'])) {
-foreach ($postData['chkId'] as $v) {
-$this->modelData->addFileData(intval($v), $model, $itemId);
-}
-
-$this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_add_sucess', 'Thêm file vào #%d thành công'), $itemId));
-} elseif (isset($postData['action_multi_delete_data'])) {
-foreach ($postData['chkId'] as $v) {
-$this->modelData->deleteFileData(intval($v), $model, $itemId);
-}
-
-$this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess', 'Xóa file của đối tượng #%d thành công'), $itemId));
-}
-
-VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
-}
-
-public function postPopUpMultiUpdateData()
-{
-$type     = VSRequest::vs(2);
-$model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
-$itemId   = intval(VSRequest::vs(4));
-$folderId = intval(VSRequest::vs(6));
-
-$this->postMultiUpdate("/popup/$type/$model/$itemId/folder/$folderId", $this->modelData);
-}
-
-public function popUpDeleteData()
-{
-$type     = VSRequest::vs(5);
-$model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(6));
-$itemId   = intval(VSRequest::vs(7));
-$fileId   = intval(VSRequest::vs(2));
-$folderId = intval(VSRequest::vs(4));
-
-$this->modelData->deleteFileData($fileId, $model, $itemId);
-
-$this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess', 'Xóa file của đối tượng #%d thành công'), $itemId));
-
-VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
-}
-
- */
 }

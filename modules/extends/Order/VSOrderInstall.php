@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSOrderInstall
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.2
  */
 
 class VSOrderInstall extends VSInstaller implements VSInstallerInterface
@@ -26,11 +31,10 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        // $this->_setDependencies('', 'Article', 'Label');
-        // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('article'));
+        $this->_setDependencies('Cart','Product','File');
+
         parent::__construct();
     }
 
@@ -46,28 +50,50 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('orders')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
-            ->addColumn('phone')->setVarchar(50)->addComment('Số điện thoại người đặt hàng')
-            ->addColumn('email')->setVarchar(50)->addComment('Email người đặt hàng')
-            ->addColumn('receiver_name')->setVarchar(255)->notNull()->addComment('Tên người đặt hàng')
-            ->addColumn('receiver_phone')->setVarchar(50)->notNull()->addComment('Số điện thoại người đặt hàng')
-            ->addColumn('receiver_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
-            ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
-            ->addColumn('payments')->setVarchar(255)->addComment('Hình thức thanh toán')
-            ->addColumn('status')->setTinyInt(2)->defaultValue(1)->addComment('Tình trạng đơn hàng: 1-Mới đặt chưa xử lý | 2-Đã xử lý | 3-Giao dịch thành công | 4-Hủy')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addTable('orders_objects')
-            ->addColumn('orders_id')->setInt(11)->unsigned()
-            ->addColumn('object_type')->setVarchar(50)->addComment('Loại đối tượng')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết với đơn hàng')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng đặt hàng')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt đối tượng đặt hàng')
-            ->addColumn('image')->setText()->addComment('Hình ảnh minh họa đối tượng đặt hàng')
-            ->addColumn('price')->setInt(11)->unsigned()->addComment('Đơn giá cho đối tượng đặt hàng')
-            ->addColumn('currency')->setVarchar(12)->addComment('Tiền tệ, vd: USD, VND, ...')
-            ->addColumn('amount')->setTinyInt(1)->unsigned()->addComment('Số lượng đối tượng đặt hàng')
-            ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người đặt hàng")
+                ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại người đặt hàng')
+                ->addColumn('email')->setVarchar(64)->addComment('Email người đặt hàng')
+                ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ người đặt hàng')
+                ->addColumn('billing_name')->setVarchar(255)->notNull()->addComment('Tên người đặt hàng')
+                ->addColumn('billing_phone')->setVarchar(50)->notNull()->addComment('Số điện thoại người đặt hàng')
+                ->addColumn('billing_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
+                ->addColumn('billing_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
+                ->addColumn('receiver_name')->setVarchar(255)->notNull()->addComment('Tên người đặt hàng')
+                ->addColumn('receiver_phone')->setVarchar(50)->notNull()->addComment('Số điện thoại người đặt hàng')
+                ->addColumn('receiver_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
+                ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
+                ->addColumn('payment_type')->setTinyInt(1)->unsigned()->addComment('Hình thức thanh toán')
+                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(0)->addComment('Tình trạng đơn hàng')
+                ->addColumn('shipping_fee')->setDecimal()->addComment("Phí shipping")
+                ->addColumn('total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng, chưa bao gồm ship")
+                ->addCreatedAt()->addUpdatedAt()
+
+            ->addTable('orders_products')
+                ->addColumn('order_id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề sản phẩm')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt sản phẩm')
+                ->addColumn('image')->setVarchar(255)->addComment('Hình ảnh minh họa sản phẩm')
+                ->addColumn('price')->setDecimal()->unsigned()->addComment('Đơn giá sản phẩm')
+                ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
+                ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
+                ->addIndex(array('order_id', 'product_id'))->unique()
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->setVersion("1.1")
+            ->addTable('orders')
+                ->addColumn('code')->setVarchar(32)->addComment("Mã đơn hàng")
+                ->addColumn('need_invoice')->setTinyInt(1)->unsigned()->addComment("Yêu cầu xuất hoá đơn")
+                ->addColumn('company_name')->setVarchar(255)->addComment("Tên công ty")
+                ->addColumn('company_address')->setVarchar(255)->addComment("Địa chỉ công ty")
+                ->addColumn('company_tax_code')->setVarchar(12)->addComment("Mã số thuế")
+                ->addColumn('note')->setVarchar(512)->addComment("Ghi chú thêm từ Khách hàng")
+                ->addColumn('token')->setVarchar(60)->addComment("Token liên kết với system cookie")
+        ->setVersion("1.2")
+            ->addTable('orders')
+                ->addColumn('transaction_id')->setVarchar(16)->addComment("Mã giao dịch từ Payment gateway")
+        ;
         parent::_init();
     }
 

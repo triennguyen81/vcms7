@@ -1,0 +1,35 @@
+{% if SETTING.s(REQUEST.vs(0) ~ '_class_allow_select_attribute', 1) %}
+    {% include 'Attribute/form.input.js.tpl' %}
+{% endif %}
+
+{% include 'partials/filer.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+	});
+
+	// Remove an item in option
+	$('#lesson-list').on('click','.remove-lesson',function(){
+	    var removable = true;
+	    var productItem = $(this).parents('.article-item');
+	    // If item is not new one, make ajax delete
+	    if($(this).data('id') > 0) {
+	        var url = '{{ MODULE_URL }}deletelesson/{{ class.getId }}';
+	        $.get(url, { item_id: $(this).data('id')})
+	        .done(function(data){
+	            if(data.result != true) {
+	                notie.alert(3, data.message, 3);
+	            }
+	            else productItem.remove();
+	        })
+	        .fail(function( jqXHR, textStatus ) {console.log('fail');
+	            notie.alert(3, "Request failed: " + textStatus,3 );
+	        });
+	    }
+	    else productItem.remove();
+	});
+</script>
+
+{% include 'partials/date.picker.tpl' %}
+{% include 'partials/time.picker.tpl' %}

@@ -37,14 +37,14 @@
                         <td>
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
                         </td>
-                        <td><a id="support_online_name" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getName }}</a></td>
-                        <td><a id="support_online_email" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getEmail }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getEmail }}</a></td>
-                        <td><a id="support_online_phone" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getPhone }}</a></td>
-                        <td><a id="support_online_mobile" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getMobile }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getMobile }}</a></td>
-                        <td><a id="support_online_skype" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getSkype }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getSkype }}</a></td>
-                        <td><a id="support_online_yahoo" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getYahoo }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getYahoo }}</a></td>
-                        <td><a id="support_online_zalo" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getZalo }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getZalo }}</a></td>
-                        <td><a id="support_online_viber" class="editableText" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getViber }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getViber }}</a></td>
+                        <td><a data-name="name" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getName }}</a></td>
+                        <td><a data-name="email" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getEmail }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getEmail }}</a></td>
+                        <td><a data-name="phone" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getPhone }}</a></td>
+                        <td><a data-name="mobile" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getMobile }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getMobile }}</a></td>
+                        <td><a data-name="skype" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getSkype }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getSkype }}</a></td>
+                        <td><a data-name="yahoo" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getYahoo }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getYahoo }}</a></td>
+                        <td><a data-name="zalo" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getZalo }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getZalo }}</a></td>
+                        <td><a data-name="viber" class="editable-text" data-type="text" data-pk="{{ so.getId }}" data-value="{{ so.getViber }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ so.getViber }}</a></td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ so.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ so.getId }}" />
@@ -66,8 +66,8 @@
         </div>
         <div class="box-footer">
             <div class="btn-group">
-            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = "Sắp xếp" %}</button>
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
+            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = "Sắp xếp" %}</button>
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
         </div>
         </form>
         </div>
@@ -85,6 +85,6 @@ $('#frm-support').modal('show');
 </script>
 {% endif %}
 <script type="text/javascript">
-checkAll();
+initCheckAll();
 </script>
 {% endblock %}

@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSCartInstall
+ * @category Module
+ * @package Cart
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSCartInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
@@ -13,15 +17,10 @@ class VSCartInstall extends VSInstaller implements VSInstallerInterface
      */
     public static function getInstance()
     {
-
         if (null === self::$__instance) {
-
             self::$__instance = new self();
-
         }
-
         return self::$__instance;
-
     }
 
     public function __construct()
@@ -33,7 +32,6 @@ class VSCartInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Product');
-        // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
 
         parent::__construct();

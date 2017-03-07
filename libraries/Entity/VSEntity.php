@@ -73,8 +73,8 @@ class VSEntity
      */
     public function bindXML(SimpleXMLElement $xml)
     {
-        foreach ($this->__vars as $key => $value) {
-            $xml->addChild(lcfirst($key), $value);
+        foreach ($this->__properties as $key => $value) {
+            $xml->addChild(lcfirst($key), $this->{'get' . $key}());
         }
     }
 
@@ -93,6 +93,14 @@ class VSEntity
     }
 
     /**
+     * Retrieve all parents of entity.
+     * @return array
+     */
+    public function parents() {
+        return $this->_parents;
+    }
+
+    /**
      * Add an object as parent of this entity.
      * @param  VSEntity $parent - Object to add as parent.
      */
@@ -103,7 +111,7 @@ class VSEntity
         }
 
         $this->_parents[$parent->getId()] = $parent;
-        $this->_parentIds[]               = $parent->getId();
+        $this->_parentIds[$parent->getId()] = $parent->getId();
     }
 
     /**
@@ -119,6 +127,22 @@ class VSEntity
         $this->_parents   = $parents + $this->_parents;
         $this->_parentIds = array_keys($parents) + $this->_parentIds;
         return true;
+    }
+
+    /**
+     * Get first parent.
+     * @return VSEntity
+     */
+    public function firstParent() {
+        return reset($this->_parents);
+    }
+
+    /**
+     * Get last parent.
+     * @return VSEntity
+     */
+    public function lastParent() {
+        return end($this->_parents);
     }
 
     /**
@@ -164,7 +188,7 @@ class VSEntity
      * Check if entity has multiple parents.
      * @return boolean
      */
-    public function hasParents()
+    public function isMultipleParents()
     {
         return $this->_multipleParents;
     }
@@ -341,14 +365,16 @@ class VSEntity
             if (isset($this->$propertyName)) {
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
-                } elseif ($this->__properties[$property] == 'bool') {
-                    $setVal = 0;
-                    if (!empty($args[0])) {
-                        $setVal = 1;
-                    }
-
-                    $this->$propertyName = $setVal;
-                } else {
+                }
+                //  elseif ($this->__properties[$property] == 'bool') {
+                //     $setVal = 0;
+                //     if (!empty($args[0])) {
+                //         $setVal = 1;
+                //     }
+                 //
+                //     $this->$propertyName = $setVal;
+                // }
+                else {
                     $this->$propertyName = strval($args[0]);
                 }
 
@@ -357,14 +383,16 @@ class VSEntity
 
             if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
-            } elseif ($this->__properties[$property] == 'bool') {
-                $setVal = 0;
-                if (!empty($args[0])) {
-                    $setVal = 1;
-                }
-
-                $this->__vars[$property] = $setVal;
-            } else {
+            }
+            // elseif ($this->__properties[$property] == 'bool') {
+            //     $setVal = 0;
+            //     if (!empty($args[0])) {
+            //         $setVal = 1;
+            //     }
+            //
+            //     $this->__vars[$property] = $setVal;
+            // }
+            else {
                 $this->__vars[$property] = strval($args[0]);
             }
         }
@@ -375,13 +403,14 @@ class VSEntity
      * @param $data (array) - Dataset with field => value.
      * @return VSEntity or inherited class.
      */
-    public function init($data = array())
+    public function init($data = array(), $fieldPrefix = "")
     {
         $this->__vars = array();
 
         foreach ($this->__columns as $k => $v) {
-            if (isset($data[$k])) {
-                $this->{'set' . $v}($data[$k]);
+            $field = VSString::replace($k, $fieldPrefix);
+            if (isset($data[$field])) {
+                $this->{'set' . $v}($data[$field]);
             }
         }
 
@@ -509,9 +538,10 @@ class VSEntity
         $properties  = array();
         foreach ($fieldMeta as $field => $dataType) {
             $type = "string";
-            if ($dataType == 'tinyint(1)') {
-                $type = "bool";
-            } elseif (strpos($dataType, 'int') !== false) {
+            // if ($dataType == 'tinyint(1)') {
+            //     $type = "bool";
+            // } else
+            if (strpos($dataType, 'int') !== false) {
                 $type = "number";
             }
 

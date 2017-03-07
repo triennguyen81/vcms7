@@ -40,9 +40,9 @@ class VSPermissionBackendController extends VSControllerBackend
             }
 
             $permissionData = array(
-                'permissions_title'  => $URL,
-                'permissions_path'   => $path ? $path : $URL,
-                'permissions_status' => 'on',
+                'title'  => $URL,
+                'path'   => $path ? $path : $URL,
+                'status' => 'on',
             );
 
             if ($this->model->checkExist($URL)) {
@@ -93,12 +93,12 @@ class VSPermissionBackendController extends VSControllerBackend
         $groups = $this->groupModel->getAll(true);
 
         $roleData = $this->validate->run($this->request->post(), array(
-            'roles_title' => 'required',
+            'title' => 'required',
         ));
         if ($roleData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('permission/role', array(
-                'roledata' => $this->roleModel->getEntity($this->request->post()),
+                'roledata' => $this->roleModel->parseEntity($this->request->post()),
                 'roles'    => $roles,
                 'groups'   => $groups,
                 'edit'     => true,
@@ -119,7 +119,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('permission/role', array(
-                'roledata' => $this->roleModel->getEntity($roleData),
+                'roledata' => $this->roleModel->parseEntity($roleData),
                 'roles'    => $roles,
                 'groups'   => $groups,
                 'edit'     => true,
@@ -173,7 +173,7 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postRole()
     {
         $roleData = $this->validate->run($this->request->post(), array(
-            'roles_title' => 'required',
+            'title' => 'required',
         ));
 
         $roles  = $this->roleModel->getAll();
@@ -182,7 +182,7 @@ class VSPermissionBackendController extends VSControllerBackend
         if ($roleData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'roledata' => $this->roleModel->getEntity($this->request->post()),
+                'roledata' => $this->roleModel->parseEntity($this->request->post()),
                 'roles'    => $roles,
                 'groups'   => $groups,
             ));
@@ -198,7 +198,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'roledata' => $this->roleModel->getEntity($roleData),
+                'roledata' => $this->roleModel->parseEntity($roleData),
                 'roles'    => $roles,
                 'groups'   => $groups,
             ));
@@ -217,19 +217,19 @@ class VSPermissionBackendController extends VSControllerBackend
     {
         $groupId        = $this->request->post('group_id');
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
 
         if ($permissionData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('permission/assignGroup', array(
-                'permissiondata' => $this->model->getEntity($this->request->post()),
+                'permissiondata' => $this->model->parseEntity($this->request->post()),
             ));
             return;
         }
 
-        $permissionData['permissions_status'] = 'on';
+        $permissionData['status'] = 'on';
 
         try {
             $permissionId = $this->model->add($permissionData);
@@ -240,7 +240,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('permission/assigngroup', array(
-                'permissiondata' => $this->model->getEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($permissionData),
             ));
         }
     }
@@ -328,19 +328,19 @@ class VSPermissionBackendController extends VSControllerBackend
 
         $groups    = $this->groupModel->getAll();
         $groupData = $this->validate->run($this->request->post(), array(
-            'groups_title' => 'required',
+            'title' => 'required',
         ));
         if ($groupData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('permission/group', array(
-                'groupdata' => $this->groupModel->getEntity($this->request->post()),
+                'groupdata' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
                 'edit'      => true,
             ));
             return;
         }
 
-        $groupId = $this->request->post('groups_id');
+        $groupId = $this->request->post('id');
         try {
             $group = $this->groupModel->getItem($groupId);
             $this->groupModel->edit($group->getId(), $groupData);
@@ -352,7 +352,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('permission/group', array(
-                'groupdata' => $this->groupModel->getEntity($groupData),
+                'groupdata' => $this->groupModel->parseEntity($groupData),
                 'groups'    => $groups,
                 'edit'      => true,
             ));
@@ -381,7 +381,7 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postGroup()
     {
         $groupData = $this->validate->run($this->request->post(), array(
-            'groups_title' => 'required',
+            'title' => 'required',
         ));
 
         $groups = $this->groupModel->getAll();
@@ -389,7 +389,7 @@ class VSPermissionBackendController extends VSControllerBackend
         if ($groupData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'groupdata' => $this->groupModel->getEntity($this->request->post()),
+                'groupdata' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
             ));
             return;
@@ -403,7 +403,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'groupdata' => $this->groupModel->getEntity($groupData),
+                'groupdata' => $this->groupModel->parseEntity($groupData),
                 'groups'    => $groups,
             ));
         }
@@ -456,28 +456,6 @@ class VSPermissionBackendController extends VSControllerBackend
         VSRedirect::to('permission');
     }
 
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $permissionId = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($permissionId, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
@@ -487,20 +465,20 @@ class VSPermissionBackendController extends VSControllerBackend
 
         $permissions    = $this->model->getAll();
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
         if ($permissionData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('permission/index', array(
-                'permissiondata' => $this->model->getEntity($this->request->post()),
+                'permissiondata' => $this->model->parseEntity($this->request->post()),
                 'permissions'    => $permissions,
                 'edit'           => true,
             ));
             return;
         }
 
-        $permissionId = $this->request->post('permissions_id');
+        $permissionId = $this->request->post('id');
         try {
             $permissionItem = $this->model->getItem($permissionId);
             $this->model->edit($permissionItem->getId(), $permissionData);
@@ -512,7 +490,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('permission/index', array(
-                'permissiondata' => $this->model->getEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($permissionData),
                 'permissions'    => $permissions,
                 'edit'           => true,
             ));
@@ -541,8 +519,8 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postIndex()
     {
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
 
         $permissions = $this->model->getAll();
@@ -550,7 +528,7 @@ class VSPermissionBackendController extends VSControllerBackend
         if ($permissionData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'permissiondata' => $this->model->getEntity($this->request->post()),
+                'permissiondata' => $this->model->parseEntity($this->request->post()),
                 'permissions'    => $permissions,
             ));
             return;
@@ -564,7 +542,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'permissiondata' => $this->model->getEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($permissionData),
                 'permissions'    => $permissions,
             ));
         }

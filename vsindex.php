@@ -16,6 +16,7 @@ function td()
 
 // Load main file
 require 'main.php';
+VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
 
@@ -28,13 +29,11 @@ if (VSModule::checkInstall('Log')) {
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'VSFrontpagePublicController';
+$controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
-$admin            = VSAdmin::getInstance();
-$adminLoginStatus = $admin->authenticate();
-
+VSAdmin::getInstance()->authenticate();
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
 // If module name is not empty, check if it's installed
@@ -43,7 +42,7 @@ if(!empty($moduleName)) {
         // If requested module is not valid for public
         // Check if module is virtual
         if (VSVirtual::getInstance()->publicCheck($moduleName)) {
-            $controllerName = "VSVirtualPublicController";
+            $controllerName = "Virtual";
             $actionName     = $moduleName;
         } else {
             // Should be page not found
@@ -51,5 +50,9 @@ if(!empty($moduleName)) {
         }
     }
 }
+
+$cache = VSCache::getInstance();
+$cache->load();
 // Add this so the 404 won't do stupid process
 VSController::getInstance()->load($controllerName, $actionName);
+$cache->save();

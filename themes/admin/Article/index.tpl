@@ -1,6 +1,4 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
 {% endblock header %}
@@ -18,51 +16,15 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <div id="datepicker" class="pull-right col-md-10">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-                <div class="col-md-4">
-                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-                </div>
-                <div class="col-md-3">
-                    <select id="search_author" class="select2 form-control">
-                        <option value="">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
-                        {% for author in users %}
-                            <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
-                                {{ author.getFirstName }}, {{ author.getLastName }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </div>
-                        <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </div>
-                        <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
-                    </div>
-                </div>
-                <div class="col-md-1">
-                    <button type="button" class="btn btn-primary btn-search">
-                    {% lang article_search = 'Lọc' %}
-                    </button>
-                </div>
-                {% endif %}
-            </div>
+            {% include 'Article/search.form.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
-                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    {% if ADMIN.isRoot %}<button data-toggle="modal" data-target="#modal-migrate" class="btn btn-info" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>{% endif %}
                 </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -109,6 +71,7 @@
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
                     </tr>
                 </thead>
+                <tbody>
                 {% for key, row in list %}
                     <tr>
                         <td>
@@ -126,7 +89,7 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        <td><a title="{% lang article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
                                 <a title="{% lang article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
@@ -136,7 +99,7 @@
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
-                                {% for category in row.getCategories %}
+                                {% for category in row.getParents %}
                                     <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                         <span class="label label-default">
                                             {{ category.getTitle }}
@@ -146,7 +109,7 @@
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.publishedTime }}</td>
+                            <td>{{ row.getPublishedAt|date('d/m/Y H:i:s') }}</td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>
@@ -156,7 +119,7 @@
                         {% endif %}
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
-                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                             {% else %}
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
@@ -165,6 +128,7 @@
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
+                </tbody>
             </table>
             </form>
         </div><!-- .box-body -->
@@ -175,8 +139,8 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% if ADMIN.isRoot %}{% include 'Article/migrate.modal.tpl' %}{% endif %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'Tag/taginput_js.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}

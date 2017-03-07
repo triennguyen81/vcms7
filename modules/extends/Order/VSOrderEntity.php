@@ -1,101 +1,78 @@
 <?php
 /**
  * Class VSOrderEntity
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSOrderEntity extends VSEntity
 {
-    private $__objects = array();
+    private $__items = array();
 
-    public function __construct()
-    {
-    }
+    public function paymentType() {
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
+        else $lang = VSLanguagePublic::getInstance();
 
-    public function addObjects($data = array())
-    {
-        if (!empty($data)) {
-            foreach ($data as $k => $v) {
-                $this->__objects[$v['item_id']] = $v;
-            }
+        $types = VSPaymentType::TYPE;
+        if(!isset($types[$this->getPaymentType()])) {
+            $text = $lang->t('order_payment_unidentify',"Khách hàng chưa chọn phương thức");
+        }
+        else {
+            $text = $lang->t('order_payment_'.$this->getPaymentType(), VSPaymentType::TYPE[$this->getPaymentType()]);
         }
 
-        return $this;
+        return $text;
     }
 
-    public function getOrderTotal()
-    {
-        if (empty($this->__objects)) {
-            return 0;
-        }
+    public function labelClass() {
+        return VSOrderStatus::LABEL_CLASS[$this->getStatus()];
+    }
 
+    public function status() {
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
+        else $lang = VSLanguagePublic::getInstance();
+
+        $text = $lang->t('order_status_'.$this->getStatus(),VSOrderStatus::STATUS[$this->getStatus()]);
+
+        return $text;
+    }
+
+    /**
+     * The total without any discounted applying.
+     * @return float
+     */
+    public function originalTotal() {
         $total = 0;
-        foreach ($this->__objects as $obj) {
-            $total += ($obj['price'] * $obj['amount']);
+        foreach($this->__items as $item) {
+            $total += $item->getPrice()*$item->getQuantity();
         }
 
         return $total;
     }
 
-    public function getObjects()
-    {
-        if (empty($this->__objects) || !is_array($this->__objects)) {
-            return array();
+    public function sellPriceTotal() {
+        $total = 0;
+        foreach($this->__items as $item) {
+            $total += $item->getSellPrice()*$item->getQuantity();
         }
 
-        return $this->__objects;
+        return $total;
     }
 
-    public function getObjectData($objectId, $data = '')
-    {
-        if (empty($this->__objects)) {
-            return '';
-        }
-
-        if (!isset($this->__objects[$objectId][$data])) {
-            return '';
-        }
-
-        return $this->__objects[$objectId][$data];
+    public function items() {
+        return $this->__items;
     }
 
-    public function getOrderDate()
-    {
-        return date(VSSetting::s('global_date_format_' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), 'd/m/Y'), strtotime($this->getCreatedAt()));
+    public function addItems($items = array()) {
+        if(!is_array($items)) return;
+
+        $this->__items += $items;
     }
 
-    public function checkStatusNew()
-    {
-        if ($this->getStatus() == VSOrderModel::STATUS_NEW) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public function checkStatusProcessed()
-    {
-        if ($this->getStatus() == VSOrderModel::STATUS_PROCESSED) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public function checkStatusSuccess()
-    {
-        if ($this->getStatus() == VSOrderModel::STATUS_SUCCESS) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public function checkStatusCancel()
-    {
-        if ($this->getStatus() == VSOrderModel::STATUS_CANCEL) {
-            return true;
-        }
-
-        return false;
+    public function addItem(VSEntity $item) {
+        $this->__items[$item->getId()] = $item;
     }
 }

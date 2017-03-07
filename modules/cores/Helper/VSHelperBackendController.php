@@ -35,26 +35,25 @@ class VSHelperBackendController extends VSControllerBackend
 
         $helpers = $this->model->getAll();
         $this->validate->filterRules(array(
-            'helpers_content' => 'basic_tags',
+            'content' => 'basic_tags',
         ));
 
         $helperData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ), false);
 
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('helper/index', array(
-                'helperdata' => $this->model->getEntity($this->request->post()),
+                'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
             return;
         }
 
-        $helperId = $this->request->post('helpers_id');
+        $helperId = $this->request->post('id');
 
         try {
             $helper = $this->model->getItem($helperId);
@@ -69,7 +68,6 @@ class VSHelperBackendController extends VSControllerBackend
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
         }
     }
@@ -82,12 +80,10 @@ class VSHelperBackendController extends VSControllerBackend
         try {
             $helper  = $this->model->getItem($helperId);
             $helpers = $this->model->getAll();
-            $paging  = $this->model->getPagingElements();
             $this->view->render('helper/index', array(
                 'helpers'    => $helpers,
                 'helperdata' => $helper,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -100,38 +96,35 @@ class VSHelperBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('helper_nav_index', "Danh sách"));
 
         $helpers = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
 
-        $this->view->make(array('helpers' => $helpers, 'paging' => $paging));
+        $this->view->make(array('helpers' => $helpers));
     }
 
     public function postIndex()
     {
         $this->validate->filterRules(array(
-            'helpers_content' => 'html_purifier',
+            'content' => 'html_purifier',
         ));
 
         $helperData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ), false);
 
         $helpers = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
 
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'helperdata' => $this->model->getEntity($this->request->post()),
+                'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
-                'paging'     => $paging,
             ));
             return;
         }
 
         try {
-            $helperData['helpers_languages_id'] = $this->lang->getLanguage()->getId();
-            $helperData['helpers_status']       = 'on';
+            $helperData['languages_id'] = $this->lang->getLanguage()->getId();
+            $helperData['status']       = 'on';
 
             $this->model->add($helperData);
             $msg = $this->lang->t('helper_add_success', "Thêm hướng dẫn mới thành công");
@@ -148,7 +141,6 @@ class VSHelperBackendController extends VSControllerBackend
             $this->view->make(array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
-                'paging'     => $paging,
             ));
         }
     }

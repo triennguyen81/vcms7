@@ -43,17 +43,16 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-            ->addTable('contacts')
-            ->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
-            ->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
-            ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
-            ->addColumn('email')->setVarchar(100)->addComment('Email')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
-            ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
-            ->addColumn('reply')->setText()->addComment('Nội dung trả lời')
-            ->addColumn('view')->setInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng thông in (Đã xem = 2 | Đã trả lời = 3 | Chưa xem = 1)')
-            ->addCreatedAt()->addUpdatedAt()
+            ->addTable('contacts')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
+                ->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
+                ->addColumn('email')->setVarchar(100)->addComment('Email')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
+                ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
+                ->addColumn('reply')->setText()->addComment('Nội dung trả lời')
+                ->addColumn('view')->setInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng thông in (Đã xem = 2 | Đã trả lời = 3 | Chưa xem = 1)')
+                ->addCreatedAt()->addUpdatedAt()
         ;
 
         // parent::_init();

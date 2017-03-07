@@ -1,21 +1,38 @@
 <?php
 /**
- * Class VSProductModel
+ * Class VSProductPublicModel
+ * @category Module
+ * @package Product
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+require_once "Trait/VSModel.php";
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductPublicModel extends VSModelPublic
 {
-    private static $__instance    = null;
-    protected $_tableName         = TABLE_PREFIX . 'products';
-    protected $_primaryKey        = 'products_id';
-    protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = true;
-    private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
-    private $__objectsFieldPrefix = 'products_objects_';
-    private $__data               = array();
-    private $__labelModel;
-    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix = "categories_objects_";
+    private static $__instance   = null;
+    protected $_tableName        = TABLE_PREFIX . 'products';
+    protected $_primaryKey       = 'products_id';
+    protected $_fieldPrefix      = 'products_';
+    protected $_entityHasParents = true;
+    protected $_tableCategory    = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryPrefix   = "categories_objects_";
+
+    private $__tableObject  = TABLE_PREFIX . 'products_objects';
+    private $__objectPrefix = 'products_objects_';
+
+    private $__data           = array();
+    private $__virtualFilters = array();
+
+    protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
+    protected $_attributeObjectPrefix      = "attributes_objects_";
+    protected $_tableAttributeGroupObject  = TABLE_PREFIX . "attribute_groups_objects";
+    protected $_attributeGroupObjectPrefix = "attribute_groups_objects_";
+
+    const VIEWED = 'viewed_products';
 
     /**
      * GetInstance
@@ -35,318 +52,654 @@ class VSProductPublicModel extends VSModelPublic
     {
         parent::__construct();
 
-        $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
-    }
-
-    private function __addLabels($itemId, $labelIds)
-    {
-        try {
-            $this->__labelModel->setNoCommit();
-            $this->__labelModel->addLabels($this, $itemId, $labelIds);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
-    }
-
-    private function __getJoinOnObjects()
-    {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
-    }
-
-    public function countByLabel($labelId)
-    {
-        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
-
-        if (empty($listLabel)) {
-            return 0;
-        }
-
-        $sql = "SELECT count({$this->_primaryKey}) as total FROM {$this->_tableName} " .
-        "WHERE {$this->_primaryKey} IN (" . implode(',', $listLabel) . ') ';
-
-        $result = $this->query($sql);
-
-        return $result[0]['total'];
-    }
-
-    public function getByFilter($dataFilter = array())
-    {
-        $arrWhere = array();
-
-        if (isset($dataFilter['label']) && !empty($dataFilter['label']) && is_array($dataFilter['label'])) {
-            $listProductIds = $this->__labelModel->getObjectIds('Product', $dataFilter['label']);
-        }
-
-        if (isset($dataFilter['category']) && !empty($dataFilter['category']) && is_array($dataFilter['category'])) {
-            $arrWhere[] = 'co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $dataFilter['category']) . ')';
-        }
-
-        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
-     * get products by label
-     * @param  integer  $labelId label id
-     * @param  integer $limit   limit product will return
-     * @return array array of object product entity
+     * Get products by price range.
+     * @param  array  $range - List of range (min,max).
+     * @return array        - List of VSProductEntity.
      */
-    public function getByLabel($labelId, $limit = 8)
+    public function getByPriceRange($range = array(), $filters = array())
     {
-        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
-
-        if (empty($listLabel)) {
+        if (empty($range)) {
             return array();
         }
 
-        $sqlString = 'SELECT * FROM ' . $this->_tableName . ' AS co ' .
-        'WHERE co.' . $this->_fieldPrefix . 'id IN (' . implode(',', $listLabel) . ') ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order,' . $this->_primaryKey . ' DESC LIMIT 0, ' . $limit;
+        $sql = "SELECT p.* FROM " . $this->_tableName . " p ";
 
-        $list = $this->query($sqlString);
-        $data = array();
+        $condition = "";
+        if (!empty($filters['attribute_groups'])) {
+            $modelAttribute      = VSModel::getInstance()->load("Attribute");
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $attributeGroups     = $modelAttributeGroup->getByKeys($filters['attribute_groups']);
 
-        foreach ($list as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
+            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=p." . $this->_primaryKey . " ";
+            $condition = " AND " . $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", VSArray::keys($attributeGroups)) . ") ";
+            unset($filters['attribute_groups']);
         }
 
-        return $data;
-    }
-
-    public function getByObject($object, $itemId)
-    {
-        if (empty($object) || empty($itemId)) {
-            VSDebug::logError('Get product by object error: object or itemId is empty.');
-            return array();
+        $priceSql   = "WHERE p.".$this->_fieldPrefix."status=1 AND ((p." . $this->_fieldPrefix . "price >= " . $range[0];
+        $specialSql = "OR (p." . $this->_fieldPrefix . "special_from <= NOW() " .
+        "AND (p." . $this->_fieldPrefix . "special_to >= NOW() " .
+        "OR p." . $this->_fieldPrefix . "special_to = '0000-00-00 00:00:00') " .
+        "AND p." . $this->_fieldPrefix . "special_price > " . $range[0];
+        if (!empty($range[1])) {
+            $priceSql .= " AND p." . $this->_fieldPrefix . "price <= " . $range[1];
+            $specialSql .= " AND p." . $this->_fieldPrefix . "special_price <= " . $range[1];
         }
+        $priceSql .= ") ";
+        $specialSql .= "))";
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
+        $sql .= $priceSql . $specialSql . $condition;
+        // Visibility filters
+        if (!empty($filters['visibility'])) {
+            $sql .= "AND p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
+        }
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $className = $object;
+            $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
-        $moduleName = VSModule::parse($className);
-        $itemId     = intval($itemId);
+        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
+        $data  = $this->getPagingByCustomSQL($sql);
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
-        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+        $products = $this->parseEntities($data);
 
-        $list = $this->query($joinSql, array($moduleName, $itemId));
-        $data = array();
-
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-
-        return $data;
+        return $products;
     }
 
+    /**
+     * Get products by an attribute value.
+     * @param  integer $attributeId    - Attribute id.
+     * @param  string  $attributeValue - Value of attribute.
+     * @param  array   $filters    - Data filters.
+     * @return array                  - List of VSProductEntity.
+     */
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $filters = array())
+    {
+        if (empty($attributeId) || empty($attributeValue)) {
+            throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
+        }
+
+        $attributeId = intval($attributeId);
+
+        $sql = "SELECT p.* FROM " . $this->_tableName . " p " .
+            "LEFT JOIN " . $this->_tableAttributeObject . " ao ON p." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
+
+        $condition = array();
+        // Main condition filter
+        $condition[] = "p.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()).
+            " AND p.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId .
+            " AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
+            " AND ao." . $this->_attributeObjectPrefix . "object_type='Product'";
+
+        // Attribute groups filter
+        if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
+            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $this->_attributeObjectPrefix . "object_id ";
+
+            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ")";
+            unset($filters['attribute_groups']);
+        }
+
+        // Visibility filters
+        if (!empty($filters['visibility'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
+        }
+
+        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+
+
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+        } else {
+            $sql .= $this->_buildSortQuery($filters['sort']);
+        }
+
+        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
+        $data  = $this->getPagingByCustomSQL($sql, $limit);
+
+        $products = $this->parseEntities($data);
+
+        return $products;
+    }
+
+    /**
+     * Get min price of an attribute item.
+     * @param  integer $attributeId      - Attribute id.
+     * @param  array   $attributeItemIds - List of attribute items' id.
+     * @return array                    - List of min price (item_id => min_price).
+     */
+    public function getMinPriceOfAttributeItem($attributeId = 0, $attributeItemIds = array())
+    {
+        if (empty($attributeId) || empty($attributeItemIds)) {
+            return array();
+        }
+
+        $attributeObjectPrefix = 'attributes_objects_';
+
+        $sql = "SELECT ap." . $attributeObjectPrefix . "value AS item_id, MIN(ap.products_price) AS min_price FROM " .
+        "(SELECT ao.attributes_objects_value,p.products_price FROM " . $this->_tableName . " p " .
+        "LEFT JOIN " . TABLE_PREFIX . "attributes_objects ao " .
+        "ON p." . $this->_primaryKey . "=ao." . $attributeObjectPrefix . "object_id " .
+        "WHERE p.".$this->_fieldPrefix."status=1 AND ao." . $attributeObjectPrefix . "object_type='Product' " .
+        "AND ao." . $attributeObjectPrefix . "value IN(" . VSString::implode(",", $attributeItemIds) . ") " .
+        "AND ao." . $attributeObjectPrefix . "attribute_id=" . intval($attributeId) . " " .
+            ") ap " .
+            "GROUP BY ap." . $attributeObjectPrefix . "value";
+
+        $data   = $this->query($sql);
+        $result = array();
+        foreach ($data as $row) {
+            $result[$row['item_id']] = $row['min_price'];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Load related products for objects.
+     * @param array $objects
+     * @return array - List of objects after loaded related products.
+     */
+    public function loadRelatedProducts($objects = array())
+    {
+        if (empty($objects)) {
+            return;
+        }
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+
+        $sql = "SELECT p.*,o." . $this->__objectPrefix . "object_id AS id FROM " . $this->_tableName . " p" .
+        " LEFT JOIN " . $this->__tableObject . " o" .
+        " ON p." . $this->_primaryKey . "=o." . $this->__objectPrefix . "product_id" .
+        " WHERE p.".$this->_fieldPrefix."status=1 AND o." . $this->__objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " AND o." . $this->__objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
+        " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql);
+
+        foreach ($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $objects[$row['id']]->addRelatedProduct($product);
+            $this->_items[$product->getId()] = $product;
+        }
+
+        return $objects;
+    }
+
+    /**
+     * Get a product by id.
+     * @param  integer $id     - Id of product.
+     * @param  boolean  $reload - Reload data from database or cache.
+     * @return VSProductEntity
+     */
     public function getItem($id = 0, $reload = false)
     {
-        $item   = parent::getItem($id, $reload);
-        $labels = $this->__labelModel->getItemLabels($this, $item->getId());
+        if ($reload === false && isset($this->_items[$id])) {
+            return $this->_items[$id];
+        }
 
-        $item->addLabels($labels);
+        $item = parent::getItem($id, $reload);
+        if($item->getStatus() == 0) {
+            throw new VSException("Không tìm thấy sản phẩm mà bạn yêu cầu",'product_not_exist');
+        }
+
+        if ($item->getType() == VSProductType::BUNDLE) {
+            // Loading bundle models
+            $bundleOptionModel = VSModel::getInstance()->load($this, 'Bundle/BundleOption');
+            $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
+        }
+
+        $this->loadConfigurableData($item);
+
+        // Get related products
+        $this->loadRelatedProducts(array($item->getId() => $item));
+
+        // Get related articles
+        if(!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $modelArticle = VSModel::getInstance()->load("Article");
+            $modelArticle->loadRelatedArticles(array($item->getId() => $item));
+        }
 
         return $item;
     }
 
-    public function getByIds($listProductIds = array())
+    public function getByIds($productIds = array(), $filters = array())
     {
-        if (empty($listProductIds)) {
+        $productIds = VSArray::parseInt($productIds);
+
+        if (empty($productIds)) {
             return array();
-        }
-
-        foreach ($listProductIds as $k => $id) {
-            if (empty($id)) {
-                unset($listProductIds[$k]);
-                continue;
-            }
-
-            $listProductIds[$k] = intval($id);
         }
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
-        'AND ' . $this->_fieldPrefix . 'lang' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
-        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
+        'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
 
-        $list = $this->query($sql);
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$v[$this->_primaryKey]] = $item;
-            $this->_items[$item->getId()] = $item;
+        if (isset($filters['visibility'])) {
+            $sql .= "AND " . $this->_fieldPrefix . "visibility IN (" . VSString::implode(",", $filters['visibility']) . ") ";
         }
-
-        return $data;
-    }
-
-    public function getAll()
-    {
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
-
-        $elements = array(
-            'where'    => $where,
-            'pagesize' => VSSetting::s('product_public_pagesize', 12),
-        );
 
         /**
          * For sorting
          */
-        $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        if (isset($filters['sort']) && $this->_entity->hasField($filters['sort'])) {
+            $sql .= 'ORDER BY ' . $this->_fieldPrefix . $filters['sort'];
 
-        $list = $this->getPaging($elements);
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+            if (!empty($filters['order'])) {
+                $sql .= ' ' . $filters['order'];
+            }
+        } else {
+            $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         }
 
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-
-        foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+        if (empty($filters['pagesize'])) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $filters['pagesize']);
         }
 
-        return $data;
+        $products = $this->parseEntities($data);
+
+        return $products;
     }
 
-    public function getRecent($limit = '')
+    public function getAll($filters = array())
     {
-        if (empty($limit)) {
-            $limit = VSSetting::s('product_public_recent_limit', 16);
+        $sql = "SELECT p.* FROM " . $this->_tableName . " p ";
+
+        $condition = array();
+        /**
+         * Build condition
+         */
+        $condition   = array();
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote( VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
+        " AND p." . $this->_fieldPrefix . "status=1";
+
+        // Sku & title search
+        $isSearch = false;
+        if(!empty($filters['title']) && $filters['title'] == $filters['sku']) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            unset($filters['sku']);
+            $isSearch = true;
+        }
+        elseif(!empty($filters['title']) && !empty($filter['sku'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['title']." ".$filters['sku'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            unset($filters['sku']);
+            $isSearch = true;
+        }
+        elseif(!empty($filters['title'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title) AGAINST(".
+                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            $isSearch = true;
+        }
+        elseif(!empty($filters['sku'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['sku'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['sku']);
+            $isSearch = true;
         }
 
-        $limit = intval($limit);
-
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
-
-        $list = $this->get(array(), $where,
-            "ORDER BY " . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
-            'LIMIT 0,' . $limit
-        );
-
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
+        // Ignore id
+        if (!empty($filters['ignore_ids'])) {
+            $condition[] = "AND p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            unset($filters['ignore_ids']);
         }
 
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+        // Add category filters
+        if (!empty($filters['categories']) && $categoryIds = $filters['categories']) {
+            $categoryIds = VSArray::removeEmpty($categoryIds);
+            if (!empty($categoryIds)) {
+                $sql .= "LEFT JOIN " . $this->_tableCategory . " co " .
+                "ON co." . $this->_categoryPrefix . "item_id=p." . $this->_primaryKey . " ";
+                $condition[] = "co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ") ";
+            }
 
-        foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+            unset($filters['categories']);
         }
 
-        return $data;
-    }
-
-    public function countByCategory($categoryId = 0)
-    {
-        if (empty($categoryId)) {
-            VSDebug::logError('Count product by cateogry in public error: category id is empty.');
-            return array();
+        // Add attribute group filters
+        if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
+            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $this->_attributeObjectPrefix . "object_id ";
+            $condition[] = "gr." . $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ") ";
+            unset($filters['attribute_groups']);
         }
 
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        // Visibility filters
+        if (!empty($filters['visibility'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
+            unset($filters['visibility']);
+        }
 
-        $sql = 'SELECT count(p.' . $this->_primaryKey . ') as total FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id=' . intval($categoryId);
+        // Has special price
+        if (!empty($filters['special_price'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "special_price > 0 " .
+            "AND p." . $this->_fieldPrefix . "special_from < NOW() " .
+            "AND (p." . $this->_fieldPrefix . "special_to='00-00-0000 00:00:00' " .
+            "OR p." . $this->_fieldPrefix . "special_to > NOW())";
+            unset($filters['special_price']);
+        }
+        // Discount range
+        if(!empty($filters['discount_range'])) {
+            $condition[] = "(100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)>=" .$filters['discount_range'][0].
+            " AND (100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)<=" .$filters['discount_range'][1];
+            unset($filters['discount_range']);
+        }
 
-        $result = $this->query($sql);
+        // No special price
+        if (!empty($filters['no_special_price'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "special_price = 0 " .
+            "OR p." . $this->_fieldPrefix . "special_from > NOW() " .
+            "OR (p." . $this->_fieldPrefix . "special_to != '00-00-0000 00:00:00' " .
+            "AND p." . $this->_fieldPrefix . "special_to < NOW())";
+            unset($filters['no_special_price']);
+        }
 
-        return $result[0]['total'];
+        // Price range filter
+        if (!empty($filters['price_range'])) {
+            $range      = $filters['price_range'];
+            $priceSql   = "((p." . $this->_fieldPrefix . "price >= " . $range[0];
+            $specialSql = "OR (p." . $this->_fieldPrefix . "special_from <= NOW() " .
+            "AND (p." . $this->_fieldPrefix . "special_to >= NOW() " .
+            "OR p." . $this->_fieldPrefix . "special_to = '0000-00-00 00:00:00') " .
+            "AND p." . $this->_fieldPrefix . "special_price > " . $range[0];
+
+            if (!empty($range[1])) {
+                $priceSql .= " AND p." . $this->_fieldPrefix . "price <= " . $range[1];
+                $specialSql .= " AND p." . $this->_fieldPrefix . "special_price <= " . $range[1];
+            }
+
+            $priceSql .= ") ";
+            $specialSql .= "))";
+            $condition[] = $priceSql . $specialSql;
+
+            unset($filters['price_range']);
+        }
+        // Virtual filter
+        if (!empty(VSRequest::vs(0)) && $this->_entity->hasField('virtual')) {
+            $condition[] = "p." . $this->_fieldPrefix . "virtual=" . $this->doQuote(VSRequest::vs(0));
+        }
+
+        // Assign sort
+        $sort = array();
+        if (!empty($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
+        // Assign limit
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        } else {
+            $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
+        }
+
+        // Attribute filters
+        $subSql       = array();
+        $subSqlString = "";
+        if (!empty($filters)) {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $subSqlString   = "SELECT ao1." . $this->_attributeObjectPrefix . "object_id AS " . $this->_primaryKey . " FROM ";
+            $count          = 1;
+            foreach ($filters as $attr => $filter) {
+                // Remove null values
+                $filter = VSArray::removeNull($filter);
+                // If filter value is null, ignore filter
+                if (empty($filter)) {
+                    continue;
+                }
+                // Declare negative statement
+                $not = "";
+                if(VSString::has($attr,"not_")) {
+                    $not = "NOT ";
+                    $attr = VSString::removeFirst($attr,"_");
+                }
+
+                // Get attribute id
+                if (!$attributeId = VSString::removeFirst($attr, "_")) {
+                    // Using key
+                    if ($attribute = $modelAttribute->getByKey($attr)) {
+                        $attributeId = $attribute->getId();
+                    }
+                }
+                // Attribute does not exists, ignore filter
+                if (empty($attributeId)) {
+                    continue;
+                }
+
+                $subSql[$count] = "(SELECT " . $this->_attributeObjectPrefix . "object_id FROM " . $this->_tableAttributeObject .
+                " WHERE " . $this->_attributeObjectPrefix . "attribute_id=" . intval($attributeId) .
+                " AND " . $this->_attributeObjectPrefix . "value ".$not."IN (" . VSString::implode(", ", $filter, "'%s'") . ")" .
+                " AND " . $this->_attributeObjectPrefix . "object_type='Product') ao" . $count;
+                if ($count > 1) {
+                    $subSql[$count] .= " ON ao1." . $this->_attributeObjectPrefix . "object_id=ao" . $count . "." . $this->_attributeObjectPrefix . "object_id";
+                }
+
+                $count++;
+            }
+        }
+
+        if (!empty($subSql)) {
+            $subSqlString .= VSString::implode(" INNER JOIN ", $subSql);
+            $condition[] = "p." . $this->_primaryKey . " IN (" . $subSqlString . ")";
+        }
+
+        if (!empty($condition)) {
+            $sql .= "WHERE " . VSString::implode(" AND ", $condition);
+        }
+
+        // Ordering
+        if($isSearch === false) {
+            if (empty($sort)) {
+                $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+            } else {
+                $sql .= " " . $this->_buildSortQuery($sort);
+            }
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $limit);
+
+        $products = $this->parseEntities($data);
+
+        return $products;
     }
 
     /**
-     * get list product by list category id
+     * Get recently updated products.
+     * @param  integer $limit
+     * @param  integer $ignoreId
+     * @return array - List of VSProductEntity
+     */
+    public function getRecent($limit = 0, $ignoreId = 0)
+    {
+        $filters = array(
+            'sort' => array('created_at' => 'DESC', 'updated_at' => 'DESC', 'order' => 'DESC'),
+            'visibility' => array(VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG),
+        );
+
+        if(!empty($limit)) $filters['limit'] = $limit;
+        if(!empty($ignoreId)) $filters['ignore_ids'] = array($ignoreId);
+
+        $products = $this->getAll($filters);
+
+        return $products;
+    }
+
+    /**
+     * Get products and partialy them by top level categories.
+     * @param array - List of VSCategoryEntity.
+     * @return array - List of VSProductEntity stored in top level categories's id.
+     */
+    public function getByTopLevelCategories($categories = array(), $limit = 10)
+    {
+        if (empty($categories)) {
+            return array();
+        }
+
+        $levels           = array();
+        $previousParentId = 0;
+        foreach ($categories as $category) {
+            if ($category->getLevel() == 0) {
+                $levels[$category->getId()] = array($category->getId());
+                $previousParentId           = $category->getId();
+            } else {
+                $levels[$previousParentId][] = $category->getId();
+            }
+
+        }
+
+        $sql = array();
+        foreach ($levels as $categoryId => $categoryIds) {
+            $sql[] = "SELECT p.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " p " .
+            "LEFT JOIN " . $this->_tableCategory . " co " .
+            "ON co." . $this->_categoryPrefix . "item_id=p." . $this->_primaryKey .
+            " WHERE p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")" .
+            " GROUP BY p." . $this->_primaryKey .
+            " ORDER BY ".$this->_fieldPrefix."updated_at DESC, ".$this->_primaryKey." DESC ".
+            " LIMIT 0," . $limit;
+        }
+        $productSQL = "SELECT a.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS a";
+        $data       = $this->query($productSQL);
+
+        $categories = array();
+        foreach ($data as $row) {
+            $product                           = $this->parseEntity($row);
+            $categories[$row['category_id']][] = $product;
+        }
+
+        return $categories;
+    }
+
+    /**
+     * Get list of products by list of categories' id.
      * @param  array   $ids          list category id
      * @param  integer $limit        limit of number result return
      * @param  integer $ignoreId     product id don't need return
      * @param  boolean $loadCategory load categories in result return or not
      * @return array                 return array of object product entity
      */
-    public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
+    public function getByCategoryIds($ids = array(), $filters = array())
     {
         if (empty($ids)) {
             VSDebug::logError('Get product by category in public error: category id is empty.');
             return array();
         }
 
-        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
-
-        if (!empty($ignoreId)) {
-            $sql .= ' AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        $limit = 12;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
         }
 
-        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-
-        $list = $this->getPagingByCustomSQL($sql, $limit);
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        $loadCategory = false;
+        if (!empty($filters['load_category'])) {
+            $loadCategory = $filters['load_category'];
+            unset($filters['load_category']);
         }
 
-        // Add labels in list product return
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-        foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+        $sql = "SELECT p.* FROM " . $this->_tableName . " p" .
+        " LEFT JOIN " . $this->_tableCategory . " co" .
+        " ON co." . $this->_categoryPrefix . "item_id = p." . $this->_primaryKey;
+
+        $condition   = array();
+        $condition[] = "p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Product') .
+        " AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $ids) . ")" .
+        " AND p." . $this->_fieldPrefix . "visibility IN (" . VSProductVisibility::CATALOG . "," . VSProductVisibility::CATALOG_SEARCH . ")";
+
+        if (!empty($filters['ignore_ids'])) {
+            $condition[] = "AND p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            unset($filters['ignore_ids']);
         }
 
-        // Load categories in list product return
+        $sql .= " WHERE " . VSString::implode(" AND ", $condition) .
+        " GROUP BY p." . $this->_primaryKey;
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
+        } else {
+            $sql .= " " . $this->_buildSortQuery($filters['sort']);
+        }
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        $products = $this->parseEntities($data);
+
+        // Load categories for products
         if ($loadCategory) {
             $categoryModel       = VSModel::getInstance()->load('Category');
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-            $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories($this));
+            $categoryObjectModel->loadCategoriesForItems($products, $categoryModel->getModuleCategories($this));
         }
 
-        return $data;
+        return $products;
     }
 
     public function searchTitle($keyword = '')
     {
-        return $this->search($keyword,
-            array('title', 'code'),
-            array(
-                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
-                'status' => 1,
-                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            )
+        $filters = array(
+            'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
+            'status'     => 1,
+            'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
+
+        return $this->search($keyword, array('title', 'sku'), $filters);
     }
+
+    /**
+     * Get list of viewed products.
+     * @param  integer $limit - Limit products to get.
+     * @return array         - List of VSProductEntity.
+     */
+    public function getViewedProducts($limit = 0)
+    {
+        if (empty($limit)) {
+            $limit = VSSetting::s('product_viewed_limit', 16);
+        }
+
+        $products = $this->getByIds(VSCookie::get(self::VIEWED), array(
+            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+            'pagesize' => $limit
+        ));
+
+        if (empty($products)) {
+            return array();
+        }
+
+        return $products;
+    }
+
+    /**
+     * Set a product to list of viewed products.
+     * @param  integer $productId - Product id.
+     */
+    public function setViewed($productId = 0)
+    {
+        $viewedProducts = VSCookie::get(self::VIEWED);
+
+        if (!is_array($viewedProducts)) {
+            $viewedProducts = array();
+        }
+
+        if (!in_array($productId, $viewedProducts)) {
+            $viewedProducts[] = $productId;
+        }
+
+        $expireTime = 1 * 365 * 24 * 60; // One year
+        VSCookie::set(self::VIEWED, $viewedProducts, $expireTime);
+    }
+
+    use VSProductModelTrait;
 }

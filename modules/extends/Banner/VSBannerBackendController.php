@@ -45,7 +45,7 @@ class VSBannerBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'banners_title' => 'required',
+            'title' => 'required',
         ));
 
         $listFileIds = $this->request->post('hd_file_banner_ids');
@@ -54,7 +54,7 @@ class VSBannerBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($this->request->post()),
+                'data'             => $this->model->parseEntity($this->request->post()),
                 'list'             => $list,
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
@@ -77,7 +77,7 @@ class VSBannerBackendController extends VSControllerBackend
             $this->setErrors($e->message());
 
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($data),
+                'data'             => $this->model->parseEntity($data),
                 'list'             => $list,
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
@@ -107,18 +107,18 @@ class VSBannerBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        $id    = $this->request->post('banners_id');
-        $title = $this->request->post('banners_title');
+        $id    = $this->request->post('id');
+        $title = $this->request->post('title');
         $list  = $this->model->getAll();
         $data  = $this->validate->run($this->request->post(), array(
-            'banners_title' => 'required',
+            'title' => 'required',
         ));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
 
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($this->request->post()),
+                'data'             => $this->model->parseEntity($this->request->post()),
                 'list'             => $list,
                 'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
@@ -168,7 +168,7 @@ class VSBannerBackendController extends VSControllerBackend
 
             $this->model->remove($id);
 
-            $msg = sprintf($this->lang->t('banners_delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $msg = sprintf($this->lang->t('delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
 
             $this->setMessage($msg);
 

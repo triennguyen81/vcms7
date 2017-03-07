@@ -11,7 +11,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#datepicker").datepicker({
+        $(".picker-container").datepicker({
             inputs: $('.datepicker'),
 			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}',
 			language: '{{ LANG.getContentLanguage.getCode }}',

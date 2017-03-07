@@ -4,7 +4,7 @@
         <!-- mini logo for sidebar mini 50x50 pixels -->
         <span class="logo-mini">VCMS</span>
         <!-- logo for regular state and mobile devices -->
-        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 6.0') }}</b></span>
+        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 7.0') }}</b></span>
     </a>
     <!-- Header Navbar: style can be found in header.less -->
     <nav class="navbar navbar-static-top" role="navigation">
@@ -25,7 +25,7 @@
                     {% endfor %}
                     </ul>
                 </li>
-                {% if ADMIN.isRoot %}
+                {% if ADMIN.hasPermission('admin/changemode') %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>

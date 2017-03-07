@@ -47,9 +47,9 @@ class VSLabelBackendController extends VSControllerBackend
     public function index()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
-        $this->view->render('Label/index', array(
+        $this->view->renderWithFile('Label/index', array(
             'list'   => $list,
             'module' => $module,
         ));
@@ -62,11 +62,10 @@ class VSLabelBackendController extends VSControllerBackend
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
             $arrValidate['labels_parent_id'] = 'required';
         }
-
         $data = $this->validate->run($this->request->post(), $arrValidate);
 
         $moduleName = trim($this->request->vs(0), "/");
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
         $listErrors = $this->validate->getErrors($this);
 
@@ -77,11 +76,14 @@ class VSLabelBackendController extends VSControllerBackend
         if (empty($listErrors)) {
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
                 $labelRoot                = reset($list);
-                $data['labels_parent_id'] = $labelRoot->getId();
+                $data['parent_id'] = $labelRoot->getId();
             }
 
             try {
                 $id = $this->model->add($data);
+
+                $fileIds = $this->request->post('hd_file_category_ids');
+                VSFile::getInstance()->addData($fileIds, 'Label', $id);;
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -95,7 +97,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         $this->setErrors($listErrors);
         $this->view->render($moduleName . '/index', array(
-            'data'   => $this->model->getEntity($this->request->post()),
+            'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,
             'module' => $module,
         ));
@@ -104,18 +106,21 @@ class VSLabelBackendController extends VSControllerBackend
     public function edit()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $id         = $this->request->vs(2);
 
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleLabels($moduleName);
-            $this->view->render('Label/index', array(
+
+            $files = VSFile::getInstance()->getDataByListIds('Label', $id);
+            $this->view->renderWithFile('Label/index', array(
                 'list'   => $list,
                 'data'   => $data,
                 'module' => $module,
                 'edit'   => true,
-            ));
+                'listFiles' => $files
+            ),$id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($moduleName . '/index');
@@ -130,7 +135,7 @@ class VSLabelBackendController extends VSControllerBackend
     public function postEdit()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
 
         $arrValidate = array(
@@ -144,8 +149,12 @@ class VSLabelBackendController extends VSControllerBackend
 
         $data       = $this->validate->run(VSRequest::post(), $arrValidate);
         $listErrors = $this->validate->getErrors($this);
-
         if (empty($listErrors)) {
+            if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+                $labelRoot                = reset($list);
+                $data['labels_parent_id'] = $labelRoot->getId();
+            }
+
             try {
                 $label = $this->model->getItem($data['labels_id']);
             } catch (VSException $e) {
@@ -164,6 +173,9 @@ class VSLabelBackendController extends VSControllerBackend
 
             try {
                 $this->model->edit($label->getId(), $data);
+                // Insert images categories to file data
+                $fileIds = $this->request->post('hd_file_label_ids');
+                VSFile::getInstance()->addData($fileIds, 'Label', $label->getId());
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -177,7 +189,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         $this->setErrors($listErrors);
         $this->view->render('Label/index', array(
-            'data'   => $this->model->getEntity($this->request->post()),
+            'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,
             'edit'   => true,
             'module' => $module,
@@ -210,15 +222,15 @@ class VSLabelBackendController extends VSControllerBackend
     {
         try {
             $moduleName = $this->__getModuleName();
-            $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+            $module     = VSVirtual::getInstance()->getByClass($moduleName);
 
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');
             if (empty($value)) {
-                throw new VSException("Tiêu đề %s không được rỗng", 'labels_edit_title_empty', $module->getName());
+                throw new VSException("Tiêu đề %s không được rỗng", 'edit_title_empty', $module->getName());
             }
 
-            $result = $this->model->updateField($id, 'labels_title', $value);
+            $result = $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
             $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
         } catch (VSException $e) {

@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSString
@@ -50,6 +49,56 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function trim($string = "", $character_mask = " \t\n\r\0\x0B") {
+        return trim($string,$character_mask);
+    }
+
+    public static function length($string = "") {
+        return strlen($string);
+    }
+
+    public static function replace($string = "",$needle  = "",$replacement = "") {
+        return str_replace($needle,$replacement,$string);
+    }
+
+    /**
+     * Check if a string has a substring.
+     * @param  string  $string - String to check.
+     * @param  string  $needle  - Sub-string to check.
+     * @param boolean $beforeNeedle - Return portion before or after needle.
+     * @return mixed         - Portion of string, or false if needle is not found.
+     * @see http://php.net/manual/en/function.strstr.php
+     */
+    public static function has($string = "", $needle = "", $beforeNeedle = false) {
+        return strstr($string,$needle,$beforeNeedle);
+    }
+
+    public static function toTitle($string = "") {
+        return ucwords($string);
+    }
+
+    public static function toLower($string = "") {
+        return strtolower($string);
+    }
+
+    public static function toUpper($string = "") {
+        return strtoupper($string);
+    }
+
+    public static function cleanNumericInput($string = "") {
+        $string = str_replace(",","",$string);
+        $parts = explode(" ",$string);
+        $number = 0;
+        foreach($parts as $part) {
+            if(is_numeric($part)) {
+                $number = $part;
+                break;
+            }
+        }
+
+        return $number;
+    }
+
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
@@ -72,9 +121,12 @@ class VSString implements VSInterfaceLibrary
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeFirst($string = "", $sep = ".")
+    public static function removeFirst($string = "", $sep = ".", $notEmpty = false)
     {
-        return trim(strstr($string, $sep), $sep);
+        $subString = trim(strstr($string, $sep), $sep);
+        if(empty($subString) && $notEmpty) return $string;
+
+        return $subString;
     }
 
     /**
@@ -109,6 +161,10 @@ class VSString implements VSInterfaceLibrary
         return substr($string, $lpos + strlen($sep));
     }
 
+    public static function explode($string = "", $sep = "/") {
+        return explode($sep, $string);
+    }
+
     /**
      * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.
@@ -118,6 +174,8 @@ class VSString implements VSInterfaceLibrary
      */
     public static function implode($sep = "", $values = array(), $format = "")
     {
+        if(empty($format)) return implode($sep,$values);
+
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
         $string = vsprintf($string, $values);
@@ -166,7 +224,6 @@ class VSString implements VSInterfaceLibrary
      * Convert string to alpha numeric and unicode characters.
      * @param $string - String to convert.
      * @return string - Clean string with only alpha numeric and unicode characters.
-     * @author Tony Nguyen (BabyWolf)
      */
     public static function unicodeAlphaNumeric($string)
     {
@@ -180,7 +237,6 @@ class VSString implements VSInterfaceLibrary
      * Filter a string and only allow alphanumeric characters.
      * @param  string $string - String to filter.
      * @return string - String after filtered.
-     * @author Tony Nguyen (BabyWolf)
      */
     public static function alphaNumeric($string)
     {
@@ -261,7 +317,13 @@ class VSString implements VSInterfaceLibrary
      */
     public static function slugify($string, $replacement = '-')
     {
-        return S::create($string)->slugify($replacement);
+        // Don't do slugify for non-latin language
+        $ignoreSlugify = explode(",",VSSetting::s('global_slugify_ignore_langcode',"zh,ko,ja"));
+        if(in_array(VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),$ignoreSlugify)) {
+            return $string;
+        }
+
+        return S::create($string)->slugify($replacement)->__toString();
     }
 
     /**
@@ -304,12 +366,19 @@ class VSString implements VSInterfaceLibrary
 
         $unicode = array(
             'a' => 'á|à|ả|ã|ạ|ă|ắ|ặ|ằ|ẳ|ẵ|â|ấ|ầ|ẩ|ẫ|ậ',
-            'd' => 'đ|Đ',
+            'A' => 'Á|À|Ả|Ã|Ạ|Ă|Ắ|Ặ|Ằ|Ẳ|Ẵ|Â|Ấ|Ầ|Ẩ|Ẫ|Ậ',
+            'd' => 'đ',
+            'D' => 'Đ',
             'e' => 'é|è|ẻ|ẽ|ẹ|ê|ế|ề|ể|ễ|ệ',
+            'E' => 'É|È|Ẻ|Ẽ|Ẹ|Ê|Ế|Ề|Ể|Ễ|Ệ',
             'i' => 'í|ì|ỉ|ĩ|ị',
+            'I' => 'Í|Ì|Ỉ|Ĩ|Ị',
             'o' => 'ó|ò|ỏ|õ|ọ|ô|ố|ồ|ổ|ỗ|ộ|ơ|ớ|ờ|ở|ỡ|ợ',
+            'O' => 'Ó|Ò|Ỏ|Õ|Ọ|Ô|Ố|Ồ|Ổ|Ỗ|Ộ|Ơ|Ớ|Ờ|Ở|Ỡ|Ợ',
             'u' => 'ú|ù|ủ|ũ|ụ|ư|ứ|ừ|ử|ữ|ự',
+            'U' => 'Ú|Ù|Ủ|Ũ|Ụ|Ư|Ứ|Ừ|Ử|Ữ|Ự',
             'y' => 'ý|ỳ|ỷ|ỹ|ỵ',
+            'Y' => 'Ý|Ỳ|Ỷ|Ỹ|Ỵ'
         );
         foreach ($unicode as $nonUnicode => $uni) {
             $str = preg_replace("/($uni)/i", $nonUnicode, $str);
@@ -415,7 +484,7 @@ class VSString implements VSInterfaceLibrary
         $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, "UTF-8");
     }
 
-    public static function Split($Char = '', $Str = '')
+    public static function split($Char = '', $Str = '')
     {
         $strResult = explode($Char, $Str);
 
@@ -443,14 +512,14 @@ class VSString implements VSInterfaceLibrary
 
     public static function randomText($len = 10)
     {
-        $str = 'abcdefghijkl0123456789mnopqrstuvwxyzhijklmnopqrs0123456789tuvwxyzABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ01234567ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $str = 'abcdefghijkl123456789mnpqrstuvwxyzhijklmnpqrs123456789tuvwxyzABCDEFGHIJKLM123456789NPQRSTUVWXYZ1234567ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
 
         $str = substr(str_shuffle($str), 0, $len);
 
         return $str;
     }
 
-    public function random($length = 10)
+    public static function random($length = 10)
     {
         $key  = '';
         $keys = array_merge(range(0, 9), range('a', 'z'));

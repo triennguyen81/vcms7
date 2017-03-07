@@ -16,6 +16,8 @@ tinymce.init({
     relative_urls: false,
     convert_urls : false,
     image_dimensions: true,
+    paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
+    paste_retain_style_properties:"all",
     /*content_css: [
         '{% setting rte_content_css = ADMIN_THEME_URL~"assets/css/font.css" %}'
     ],*/
@@ -32,6 +34,13 @@ tinymce.init({
         }, {
             window : win,
             input : field_name
+        });
+    },
+    setup: function (ed) {
+        ed.on('change', function(args) {
+            if (typeof rteChange !== 'undefined' && $.isFunction(rteChange)) {
+                rteChange(args.target);
+            }
         });
     }
 });

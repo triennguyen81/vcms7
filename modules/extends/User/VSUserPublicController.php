@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSUserPublicController
+ * @category Module
+ * @package User
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSUserPublicController extends VSControllerPublic
@@ -24,283 +29,598 @@ class VSUserPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-
-        $this->view->setTitleTag($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'));
+        $this->modelCategory=VSModel::getInstance()->load('Category');
+        $this->view->setTitleTag($this->lang->t('user_page_title', 'Tài khoản của tôi'));
     }
 
     private function __checkLogin()
     {
-        if (!$user = $this->model->getUserLogined()) {
-            VSRedirect::to('/');
+        if (!$user = $this->model->getLoggedIn()) {
+            // Login return URL
+            VSSession::set('login_return',$this->request->vs());
+            $this->setErrors($this->lang->t('user_must_login',"Bạn phải đăng nhập để thực hiện chức năng yêu cầu"));
+            VSRedirect::to('user/login');
         }
 
         return $user;
     }
 
-    public function index()
-    {
-        $userLogined   = $this->__checkLogin();
-        $orderModel    = VSModel::getInstance()->load('Order');
-        $listOrdersNew = array();
+    /**
+     * Process password change. For forgot password.
+     */
+    public function postChangePassword() {
+        $postData = $this->request->post();
+        $user = null;
+        $errors = array();
 
-        if (VSModule::checkInstall('product')) {
-            $listOrdersNew = $orderModel->getByUser('Product', $userLogined->getId(), VSOrderModel::STATUS_NEW);
+        try {
+            // Get user
+            $userId = VSSession::get('change_password_user_id');
+            $user = $this->model->getItem($userId);
+        }
+        catch(VSException $e) {
+            $errors[] = $e->message();
         }
 
-        $this->view->make(array(
-            'listOrdersNew' => $listOrdersNew,
+        // Compile validation rules
+        $valid = array(
+            'password'         => 'required|min_len,6',
+            'confirm_password' => 'equalsfield,password',
+        );
+
+        $postData = $this->validate->run($postData, $valid);
+        $errors   = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $data['password'] = VSPassword::hash($postData['password']);
+
+                $userId = $this->model->edit($user->getId(), $data);
+
+                $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                $this->model->createLoggedInSession($user->getId());
+                VSRedirect::to("user");
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('user/password.change',array('user' => $user));
+        }
+    }
+
+    /**
+     * Change password form.
+     */
+    public function changePassword() {
+        // Get user id
+        $userId = VSSession::get('change_password_user_id');
+        $user = null;
+
+        try {
+            // Get user
+            $user = $this->model->getItem($userId);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+        // Render change password form
+        $this->view->render('user/password.change',array(
+            'user' => $user,
         ));
     }
 
+    public function postResetPassword() {
+        $data = $this->request->post();
+        // Verify captcha
+        if (!VSCaptcha::verify($data['captcha'])) {
+            $this->setErrors($this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng"));
+            VSRedirect::to("user/resetpassword");
+        }
+
+        $token = $this->request->post('token');
+        $email = $this->request->post('email');
+        VSRedirect::to("user/resetpassword/".$token."/".$email);
+    }
+
+    public function resetPassword() {
+        $token = $this->request->vs(2);
+        // If token is empty, redirect to pre-reset password form
+        if(empty($token)) {
+            $this->view->render('user/password.reset');
+            return;
+        }
+
+        try {
+            $email = $this->request->vs(3);
+            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $resetEntity = $modelPasswordReset->getByEmail($email);
+
+            if(!VSPassword::verify($token,$resetEntity->getToken())) {
+                throw new VSException("Mã xác thực không đúng",'user_reset_password_wrong_token');
+            }
+
+            VSSession::set('change_password_user_id',$resetEntity->getUserId());
+            VSRedirect::to('user/changepassword');
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('user/password.reset');
+        }
+    }
+
+    /**
+     * Forgot password process.
+     */
+    public function postForgotPassword() {
+        $data = $this->request->post();
+
+        try {
+            // Verify captcha
+            if (!VSCaptcha::verify($data['captcha'])) {
+                throw new VSException("Mã bảo mật bạn nhập không đúng",'error_wrong_captcha');
+            }
+            // Validate email
+            $valid = $this->validate->run($this->request->post(), array(
+                'email' => 'required|valid_email',
+            ));
+
+            if ($valid === false) {
+                $this->setErrors($this->validate->getErrors($this));
+                VSRedirect::to('user/forgotpassword');
+            }
+            // Create token
+            $token = VSString::random(64);
+            $user = $this->model->getByEmail($data['email']);
+
+            $resetData = array(
+                'user_id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'token' => VSPassword::hash($token)
+            );
+
+            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $modelPasswordReset->add($resetData);
+
+            $mail = VSMail::getInstance();
+            $mail->setTo($user->getEmail(), $user->getName());
+            $mail->setSubject(
+                $this->lang->t('user_forgot_password_email_title',"Phục hồi mật khẩu").
+                " - ".VSSetting::s('global_website_name',"Viet Solution")
+            );
+            $mail->setMessage($this->view->render('user/password.forgot.email', array(
+                'user' => $user,
+                'token' => $token
+            ), false));
+            $mail->send();
+
+            $this->view->render('user/password.forgot.success',array(
+                'user' => $user
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('user/forgotpassword');
+        }
+    }
+
+    /**
+     * Forgot password form.
+     */
+    public function forgotPassword() {
+        $this->view->render('user/password.forgot');
+    }
+
+    /**
+     * Change password process.
+     */
+    public function postPassword()
+    {
+        $this->__checkLogin();
+
+        $postData     = $this->request->post();
+        $userLoggedIn = $this->model->getLoggedIn();
+
+        $condValid = array(
+            'password'         => 'min_len,6',
+            'confirm_password' => 'equalsfield,password',
+        );
+
+        $postData = $this->validate->run($postData, $condValid);
+        $errors   = $this->validate->getErrors($this);
+
+        // Just check when old password is not null (register by 3rd-party)
+        if ($userLoggedIn->getPassword() !== null) {
+            if (!VSPassword::verify($postData['current_password'], $userLoggedIn->getPassword())) {
+                $errors[] = $this->lang->t('user_wrong_current_password', "Mật khẩu hiện tại không đúng.");
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
+            return;
+        }
+
+        $data['password'] = VSPassword::hash($postData['password']);
+
+        try {
+            $userId = $this->model->edit($userLoggedIn->getId(), $data);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
+            return;
+        }
+
+        $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        // VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        $this->view->render('User/account');
+    }
+
+    /**
+     * Change password form.
+     */
+    public function password()
+    {
+        $userLoggedIn = $this->__checkLogin();
+        $this->view->make();
+    }
+
+    public function index()
+    {
+        $userLoggedIn = $this->__checkLogin();
+        $this->view->addNav($this->lang->t('user_index_nav', "Tài khoản của tôi"));
+        $this->view->make(array(
+        ));
+    }
+
+    /**
+     * Login form.
+     */
     public function login()
     {
-        $this->view->make();
+        // Login return URL
+        $loginReturnURL = VSSession::get('login_return');
+        // If user already login, redirect to user control panel
+        $user = $this->model->getLoggedIn();
+        if($user instanceof VSUserEntity) {
+            if(empty($loginReturnURL)) VSRedirect::to('user');
+            else VSRedirect::to($loginReturnURL);
+        }
+
+        if(VSSetting::s('user_use_modal_login',1)) {
+            if(!empty($loginReturnURL)) {
+                VSSessionFlash::set('login_return',$loginReturnURL);
+                VSSessionFlash::set('login_error_messages', array($this->lang->t('user_must_login',"Bạn phải đăng nhập để thực hiện chức năng yêu cầu")));
+            }
+            VSSessionFlash::set('force_login',true);
+            VSRedirect::to('');
+        }
+
+        // Make captcha, just in case login form combined with register
+        $captcha = VSCaptcha::getInstance()->create();
+
+        $this->view->make(array(
+            'returnURL' => $loginReturnURL,
+            'captcha'   => $captcha->imageURL(),
+        ));
     }
 
     public function register()
     {
-        $this->view->make();
+        // Make captcha, just in case login form combined with register
+        $captcha = VSCaptcha::getInstance()->create();
+
+        $this->view->make(array(
+            'captcha' => $captcha->imageURL(),
+        ));
     }
 
     public function postRegister()
     {
         $postData = $this->request->post();
 
+        // Compile birthday
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
-            if ($postData['day'] < 10) {
-                $postData['day'] = "0{$postData['day']}";
+            $day = intval($postData['day']);
+            if ($day < 10) {
+                $postData['day'] = "0{$day}";
             }
-
-            if ($postData['month'] < 10) {
-                $postData['month'] = "0{$postData['month']}";
+            $month = intval($postData['month']);
+            if ($month < 10) {
+                $postData['month'] = "0{$month}";
             }
 
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
+        // Custom validation
+        if(isset($postData['day'])
+        && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+            $errors[] = $this->lang->t('user_register_invalid_day',"Ngày bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['month'])
+        && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+            $errors[] = $this->lang->t('user_register_invalid_month',"Tháng bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['year'])) {
+            $currentYear = intval(date('Y'));
+            if(intval($postData['year']) < ($currentYear-100) || intval($postData['year']) > ($currentYear-13)) {
+                $errors[] = $this->lang->t('user_register_day_error',"Năm bạn nhập vào không hợp lệ");
+            }
+        }
+
+        // Set to female
+        if ($postData['gender'] != 1) {
+            $postData['gender'] = 2;
+        }
+
         $this->validate->filterRules(array(
             'gender' => 'sanitize_numbers',
         ));
-
-        $postData = $this->validate->run($postData,
-            array(
-                'name'             => 'required',
-                'email'            => 'required|valid_email',
-                'password'         => 'required|min_len,6',
-                'confirm_password' => 'required|min_len,6',
-                'birthday'         => 'date',
-            )
+        // Compile validation rules
+        $valid = array(
+            'email'            => 'required|valid_email',
+            'password'         => 'required|min_len,6',
+            'confirm_password' => 'equalsfield,password',
         );
+        // Other custom validation rules
+        if (isset($postData['birthday'])) {
+            $valid['birthday'] = 'date';
+        }
 
-        $listErrors = $this->validate->getErrors($this);
+        if (isset($postData['name'])) {
+            $valid['name'] = 'required';
+        }
 
-        if ($this->request->post('password') != $this->request->post('confirm_password')) {
-            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
-        } else {
-            $postData['password'] = VSPassword::hash($postData['password']);
+        if (isset($postData['first_name'])) {
+            $valid['first_name'] = 'required';
+        }
+
+        if (isset($postData['last_name'])) {
+            $valid['last_name'] = 'required';
+        }
+
+        $postData = $this->validate->run($postData, $valid);
+        // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
+        $errors   = $this->validate->getErrors($this);
+        
+        if (!VSCaptcha::verify($this->request->post('captcha'))) {
+            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
-        if (!empty($listErrors)) {
-            VSSession::set('error_register_messages', $listErrors);
-            VSSession::set('post_data', $this->request->post());
+        if (isset($postData['province']) && !empty($postData['province'])) {
+            if (empty($postData['district'])) {
+                $errors[] = $this->lang->t('order_empty_user_district', "Bạn chựa chọn Quận/Huyện");
+            }
+
+            if (empty($postData['address'])) {
+                $errors[] = $this->lang->t('user_empty_user_address', "Bạn chưa nhập vào địa chỉ");
+            }
+            if (empty($errors)) {
+                // Compile user info
+                // $postData = $this->__buildAddress($postData);
+                if (!empty($postData['district'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['district'])->getTitle();
+                }
+                if (!empty($postData['province'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['province'])->getTitle();
+                }
+            }
+        }
+
+        if (!empty($errors)) {
+
+            $this->setErrors($errors);
+            VSSessionFlash::set('register_data', $this->request->post());
+            VSSessionFlash::set('register_error_message', $errors);
             VSRedirect::to(VSRequest::referrer());
         }
 
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
+        // For version 1.1
+        if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
+            $postData['first_name'] = VSString::getLast($postData['name'], " ");
+            $postData['last_name']  = VSString::getFirst($postData['name'], " ");
         }
 
+        $postData['password'] = VSPassword::hash($postData['password']);
+        $postData['status'] = 1;
+
         try {
-            $userId = $this->model->add($data);
+            $userId = $this->model->add($postData);
         } catch (VSException $e) {
-            VSSession::set('error_register_messages', $e->message());
-            VSSession::set('post_data', $this->request->post());
+            $this->setErrors($e->message());
+            VSSession::set('user_register_data', $this->request->post());
+            VSSession::set('user_register_error', true);
             VSRedirect::to(VSRequest::referrer());
         }
 
         try {
             $user = $this->model->getItem($userId);
-            $this->model->createLoginedSession($user->getId());
+            $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
-            VSDebug::logError('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
+            $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
+            VSSession::set('user_register_error', true);
+            VSRedirect::to(VSRequest::referrer());
         }
 
         $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+
+        if ($returnURL = VSSessionFlash::get('login_return')) {
+            VSRedirect::to($returnURL);
+        }
+
         VSRedirect::to(VSRequest::referrer());
     }
+    private function __buildAddress($data = array())
+    {
+        if (!empty($data['ward'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+        }
 
+        if (!empty($data['district'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+        }
+
+        if (!empty($data['province'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+        }
+
+        return $data;
+    }
     public function postLogin()
     {
-        $postData = $this->validate->run($this->request->post(),
+        $data = $this->request->post();
+
+        $postData = $this->validate->run($data,
             array(
                 'email'    => 'required|valid_email',
                 'password' => 'required|min_len,6',
             )
         );
 
-        $listErrors = $this->validate->getErrors($this);
-
+        $errors = $this->validate->getErrors($this);
+        // Custom validate
         if ($postData !== false) {
-            $user = $this->model->getByEmail($this->request->post('email'));
+            try {
+                $this->model->login($postData);
+                $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
 
-            if (empty($user)) {
-                $listErrors[] = $this->lang->t('user_login_error_email_not_exist', 'Chưa có thành viên nào được đăng ký bằng email này.');
-            } elseif (!$user->getStatus()) {
-                $listErrors[] = $this->lang->t('user_login_account_disable', 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.');
-            } elseif (!VSPassword::verify($postData['password'], $user->getPassword())) {
-                $listErrors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
+                if ($returnURL = VSSessionFlash::get('login_return')) {
+                    VSRedirect::to($returnURL);
+                }
+
+                VSRedirect::to(VSRequest::referrer());
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
             }
         }
 
-        if (!empty($listErrors)) {
-            VSSession::set('error_login_messages', $listErrors);
-            VSSession::set('post_data', $this->request->post());
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            VSSessionFlash::set('login_error_messages', $errors);
+            VSSessionFlash::set('login_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
         }
-
-        $this->model->createLoginedSession($user->getId());
-        $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::referrer());
     }
 
-    public function loginFacebook()
+    /**
+     * Google login callbck action.
+     */
+    public function gLogin()
     {
+        $google = VSGoogle::getInstance();
 
-        $Url      = $_SERVER['REQUEST_URI'];
-        $position = strpos($_SERVER['REQUEST_URI'], '?code=');
+        try {
+            $profile = $google->loginCallback()->getProfile();
 
-        if ($position) {
-            $app_id       = '135518853531864';
-            $app_secret   = 'b736308ccae490b55f661698190198f5';
-            $redirect_uri = urlencode(VSUrl::base() . "user/loginFacebook");
-            $code         = substr($_SERVER['REQUEST_URI'], $position + 6);
-            // Get access token info
-            $facebook_access_token_uri = "https://graph.facebook.com/oauth/access_token?client_id=$app_id&redirect_uri=$redirect_uri&client_secret=$app_secret&code=$code";
-            $ch                        = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $facebook_access_token_uri);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            $response = curl_exec($ch);
-            curl_close($ch);
-            // Get access token
-            $aResponse    = explode("&", $response);
-            $access_token = str_replace('access_token=', '', $aResponse[0]);
-            // Get user infomation
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, "https://graph.facebook.com/me?fields=id,name,email,birthday&access_token=$access_token");
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            $response = curl_exec($ch);
+            // Check if user's email already existed
+            if (empty($this->model->checkExistEmail($profile['email']))) {
+                // Unidentified gender
+                $gender = 3;
 
-            curl_close($ch, true);
-            $user     = json_decode($response);
-            $name     = $user->name;
-            $username = $user->email;
-            $postData =
-            array(
-                'name'             => $name,
-                'email'            => $username,
-                'password'         => VSPassword::hash($user->id),
-                'confirm_password' => VSPassword::hash($user->id),
-            );
-            foreach ($postData as $k => $v) {
-                $data[$this->model->getFieldPrefix() . $k] = $v;
+                $data = array(
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['given_name'],
+                    'last_name'  => $profile['family_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
+                );
+                $userId = $this->model->add($data);
+            } else {
+                $user   = $this->model->getByEmail($profile['email']);
+                $userId = $user->getId();
             }
-            $user = $this->model->getByEmail($username);
-            if ($user) {
-                $this->model->createLoginedSession($user->getId());
-                VSRedirect::to();
+
+            $this->model->createLoggedInSession($userId);
+            $this->setMessage($this->lang->t('user_login_gl_success', "Bạn đã đăng nhập thành công thông qua Google"));
+
+            if($returnURL = VSSessionFlash::get('login_return')) {
+                VSRedirect::to($returnURL);
             }
-            $userId = $this->model->add($data);
-            $user   = $this->model->getItem($userId);
-            $this->model->createLoginedSession($user->getId());
-            VSRedirect::to();
+            else {
+                VSRedirect::to($google->getCalledPath());
+            }
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($google->getCalledPath());
         }
     }
 
-    public function loginGoogle()
+    /**
+     * Facebook login callback action.
+     */
+    public function fbLogin()
     {
+        $fb = VSFacebook::getInstance();
 
-        $url = "https://accounts.google.com/o/oauth2/auth";
+        try {
+            // Check login callback & get facebook public profile
+            $profile = $fb->loginCallback()->getProfile('email,first_name,last_name,gender');
 
-        $params = array(
-            "response_type" => "code",
-            "client_id"     => "796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com",
-            "redirect_uri"  => VSUrl::base() . "user/loginGoogleaccess", //link redirect in google app
-            "scope"         => "https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-        );
+            // Checking if user's email already existed
+            if (empty($this->model->checkExistEmail($profile['email']))) {
+                // Creating new user
+                $gender = 1;
+                if ($profile['gender'] == 'female') {
+                    $gender = 2;
+                } else {
+                    $gender = 3;
+                }
 
-        $request_to = $url . '?' . http_build_query($params);
-        header("Location: " . $request_to);
+                $data = array(
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['first_name'],
+                    'last_name'  => $profile['last_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
+                );
 
-    }
+                $userId = $this->model->add($data);
+            } else {
+                $user   = $this->model->getByEmail($profile['email']);
+                $userId = $user->getId();
+            }
 
-    public function loginGoogleaccess()
-    {
-        $code          = $_GET['code'];
-        $client_id     = '796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com';
-        $client_secret = urlencode('DDyuS0irJsh1nB6xAfk5TvbV');
-        $redirect_uri  = urlencode(VSUrl::base() . "user/loginGoogleaccess");
-        $grant_type    = 'authorization_code';
+            $this->model->createLoggedInSession($userId);
+            $this->setMessage($this->lang->t('user_login_fb_success', "Bạn đã đăng nhập thành công thông qua Facebook"));
 
-        $post_string = "code=$code&client_id={$client_id}&client_secret={$client_secret}&redirect_uri={$redirect_uri}&grant_type={$grant_type}";
-
-        $ch = curl_init();
-        // Get access token
-        curl_setopt($ch, CURLOPT_URL, 'https://accounts.google.com/o/oauth2/token');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $post_string);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        $result       = curl_exec($ch);
-        $errmsg       = curl_error($ch);
-        $aResponse    = json_decode($result, true);
-        $access_token = $aResponse['access_token'];
-        // Get userinfo
-        $userinfo = "https://www.googleapis.com/oauth2/v1/userinfo?access_token=$access_token";
-        $ch       = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $userinfo);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        $response = curl_exec($ch);
-        curl_close($ch);
-        $user     = json_decode($response);
-        $name     = $user->name;
-        $username = $user->email;
-        $postData =
-        array(
-            'name'             => $name,
-            'email'            => $username,
-            'password'         => VSPassword::hash($user->id),
-            'confirm_password' => VSPassword::hash($user->id),
-        );
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
+            if($returnURL = VSSessionFlash::get('login_return')) {
+                VSRedirect::to($returnURL);
+            }
+            else {
+                VSRedirect::to($fb->getCalledPath());
+            }
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($fb->getCalledPath());
         }
-
-        $user = $this->model->getByEmail($username);
-        if ($user) {
-            $this->model->createLoginedSession($user->getId());
-            VSRedirect::to();
-        }
-        $userId = $this->model->add($data);
-        $user   = $this->model->getItem($userId);
-        $this->model->createLoginedSession($user->getId());
-        VSRedirect::to();
-
     }
 
     public function postAccount()
     {
         $this->__checkLogin();
+        $postData     = $this->request->post();
+        $userLoggedIn = $this->model->getLoggedIn();
 
-        $postData    = $this->request->post();
-        $userLogined = $this->model->getUserLogined();
-
+        // $birth = explode('/', $postData['birthday']);
+        // if (is_array($birth)) {
+        //     $postData['day']   = $birth[0];
+        //     $postData['month'] = $birth[1];
+        //     $postData['year']  = $birth[2];
+        // }
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
+
             if ($postData['day'] < 10) {
                 $postData['day'] = "0{$postData['day']}";
             }
@@ -310,6 +630,11 @@ class VSUserPublicController extends VSControllerPublic
             }
 
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
+        }
+
+        // Set to female
+        if (!isset($postData['gender']) || $postData['gender'] != 1) {
+            $postData['gender'] = 2;
         }
 
         $this->validate->filterRules(array(
@@ -317,45 +642,62 @@ class VSUserPublicController extends VSControllerPublic
         ));
 
         $condValid = array(
-            'name'     => 'required',
-            'email'    => 'required|valid_email',
-            'birthday' => 'date',
+            'name'  => 'required',
+            // 'email' => 'required|valid_email',
         );
 
-        if (!empty($postData['password'])) {
-            $condValid['password']         = 'min_len,6';
-            $condValid['confirm_password'] = 'min_len,6';
+        // Just validate when birthday is set
+        if (isset($postData['birthday'])) {
+            $conValid['birthday'] = 'date';
         }
 
-        $postData   = $this->validate->run($postData, $condValid);
-        $listErrors = $this->validate->getErrors($this);
-
-        if (VSRequest::post('password') != VSRequest::post('confirm_password')) {
-            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
-        } elseif (!empty(VSRequest::post('password'))) {
-            $postData['password'] = VSPassword::hash($postData['password']);
+        // Ignore if change password is not set
+        if (isset($postData['change_password'])) {
+            if (!empty($postData['password'])) {
+                $condValid['password']         = 'min_len,6';
+                $condValid['confirm_password'] = 'equalsfield,password';
+            }
         }
 
-        if ($userLogined->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLogined->getEmail())) {
-            $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+        $postData = $this->validate->run($postData, $condValid);
+        $errors   = $this->validate->getErrors($this);
+
+        // Ignore if change password is not set
+        if (isset($postData['change_password'])) {
+            // Check if password is input
+            if (!empty(VSRequest::post('password'))) {
+                $postData['password'] = VSPassword::hash($postData['password']);
+            }
+            // Just check when old password is not null (register by 3rd-party)
+            if ($userLoggedIn->getPassword() !== null) {
+                if (!VSPassword::verify($postData['current_password'], $userLoggedIn->getPassword())) {
+                    $errors[] = $this->lang->t('user_wrong_current_password', "Mật khẩu hiện tại không đúng.");
+                }
+            }
         }
 
-        if (!empty($listErrors)) {
-            $this->setErrors($listErrors);
+        if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
+            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
             $this->view->render('User/account');
             return;
         }
 
-        if (empty($postData['password'])) {
+        if (empty($postData['password']) || !isset($postData['change_password'])) {
             unset($postData['password']);
         }
 
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
+        // For version 1.1
+        if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
+            $postData['first_name'] = VSString::getLast($postData['name'], " ");
+            $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
 
         try {
-            $userId = $this->model->edit($userLogined->getId(), $data);
+            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('User/account');
@@ -369,19 +711,20 @@ class VSUserPublicController extends VSControllerPublic
     public function account()
     {
         $this->__checkLogin();
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_index_nav', 'Tài khoản của tôi'), VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_account_nav', 'Thông tin tài khoản'));
         $this->view->make();
     }
 
     private function __orderDetail($orderId)
     {
-        $userLogined = $this->__checkLogin();
-        $orderModel  = VSModel::getInstance()->load('Order');
+        $userLoggedIn = $this->__checkLogin();
+        $orderModel   = VSModel::getInstance()->load('Order');
 
         try {
             $order = $orderModel->getItem($orderId);
         } catch (VSException $e) {
-            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLogined->getName()} lỗi: " . $e->message());
+            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLoggedIn->getName()} lỗi: " . $e->message());
             VSRedirect::to(VSRequest::vs(0) . '/order');
         }
 
@@ -392,37 +735,18 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    public function order()
-    {
-        if (VSRequest::vs(2)) {
-            $this->__orderDetail(intval(VSRequest::vs(2)));
-            return;
-        }
 
-        $userLogined = $this->__checkLogin();
-        $orderModel  = VSModel::getInstance()->load('Order');
-        $listOrders  = array();
-
-        if (VSModule::checkInstall('product')) {
-            $listOrders = $orderModel->getByUser('Product', $userLogined->getId());
-        }
-
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
-        $this->view->make(array(
-            'listOrders' => $listOrders,
-        ));
-    }
 
     public function object()
     {
-        $userLogined = $this->__checkLogin();
-        $object      = VSRequest::vs(2);
-        $moduleName  = VSModule::parse($object);
-        $listObjects = $listObjectFiles = array();
+        $userLoggedIn = $this->__checkLogin();
+        $object       = VSRequest::vs(2);
+        $moduleName   = VSModule::parse($object);
+        $listObjects  = $listObjectFiles  = array();
 
         if (VSModule::checkInstall('product')) {
             $productModel    = VSModel::getInstance()->load('Product');
-            $listObjects     = $productModel->getByObject($this, $userLogined->getId());
+            $listObjects     = $productModel->getByObject($this, $userLoggedIn->getId());
             $listObjectFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($listObjects));
         }
 
@@ -435,9 +759,9 @@ class VSUserPublicController extends VSControllerPublic
 
     public function objectDelete()
     {
-        $userLogined = $this->__checkLogin();
-        $objectId    = intval(VSRequest::vs(2));
-        $object      = array();
+        $userLoggedIn = $this->__checkLogin();
+        $objectId     = intval(VSRequest::vs(2));
+        $object       = array();
 
         if (VSModule::checkInstall('product')) {
             $productModel = VSModel::getInstance()->load('Product', '', '', false);
@@ -449,7 +773,7 @@ class VSUserPublicController extends VSControllerPublic
                 VSRedirect::to(VSRequest::vs(0) . '/object');
             }
 
-            if ($productModel->deleteObject($this, $userLogined->getId(), array($objectId))) {
+            if ($productModel->deleteObject($this, $userLoggedIn->getId(), array($objectId))) {
                 $this->setMessage($this->lang->t('product_delete_like_success', 'Xóa sản phẩm yêu thích thành công.'));
             } else {
                 $this->setErrors($this->lang->t('product_delete_like_fail', 'Xóa sản phẩm yêu thích thất bại.'));
@@ -461,9 +785,9 @@ class VSUserPublicController extends VSControllerPublic
 
     public function orderCancel()
     {
-        $userLogined = $this->__checkLogin();
-        $orderId     = intval(VSRequest::vs(2));
-        $orderModel  = VSModel::getInstance()->load('Order');
+        $userLoggedIn = $this->__checkLogin();
+        $orderId      = intval(VSRequest::vs(2));
+        $orderModel   = VSModel::getInstance()->load('Order');
 
         if ($orderModel->cancel($orderId)) {
             $this->setMessage($this->lang->t('order_cancel_success', 'Hủy đơn hàng thành công.'));
@@ -476,7 +800,14 @@ class VSUserPublicController extends VSControllerPublic
 
     public function logout()
     {
-        $this->model->removeLogined();
+        $to = $this->request->get('to');
+        $this->model->removeLoggedIn();
+
+        if(!empty($to)) {
+            if($to == 'home') VSRedirect::to('');
+            VSRedirect::to($to);
+        }
+
         VSRedirect::to(VSRequest::referrer());
     }
 }

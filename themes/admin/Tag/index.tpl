@@ -13,29 +13,29 @@
             </h3>
         </div>
         <div class="box-body">
-            {% if data.getId %}<input type="hidden" name="tags_id" value="{{ data.getId }}" />{% endif %}
+            {% if data.getId %}<input type="hidden" name="id" value="{{ data.getId }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang tag_name = "Tên thẻ" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control inputSlug" name="tags_name" value="{{ data.getName }}" />
+                <input type="text" class="form-control inputSlug" name="name" value="{{ data.getName }}" />
             </div>
             <div class="form-group">
                 <label>{% lang tag_slug = "Slug" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control returnSlug" name="tags_slug" value="{{ data.getSlug }}" />
+                <input type="text" class="form-control returnSlug" name="slug" value="{{ data.getSlug }}" />
                 <p class="help-block">{% lang tag_slug_help = "Slug hiển thị trên đường dẫn URL khi xem nội dung tag. Ví dụ: tag-name." %}</p>
             </div>
             <div class="form-group">
                 <label for="tags_description">{% lang tag_description = 'Mô tả' %}</label>
-                <textarea rows="3" class="form-control" id="tags_description" name="tags_description">{{ data.getDescription }}</textarea>
+                <textarea rows="3" class="form-control" id="tags_description" name="description">{{ data.getDescription }}</textarea>
                 <p class="help-block">{% lang tag_description_help = "Nội dung mô tả trên web, xuất hiện trên web cho người dùng." %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang tag_meta_title = "Thẻ HTML title" %}</label>
-                <input type="text" class="form-control" name="tags_meta_title" value="{{ data.getMetaTitle }}" />
+                <input type="text" class="form-control" name="meta_title" value="{{ data.getMetaTitle }}" />
                 <p class="help-block">{% lang tag_title_help = "Thẻ tiêu đề (HTML title tag) hiển thị trên trình duyệt." %}</p>
             </div>
             <div class="form-group">
                 <label for="tags_description">{% lang tag_meta_description = 'Meta description' %}</label>
-                <textarea rows="3" class="form-control" id="tags_meta_description" name="tags_meta_description">{{ data.getMetaDescription }}</textarea>
+                <textarea rows="3" class="form-control" id="tags_meta_description" name="meta_description">{{ data.getMetaDescription }}</textarea>
                 <p class="help-block">{% lang tag_meta_description_help = "Thẻ Meta description xuất hiện nội dung mô tả trên máy tìm kiếm." %}</p>
             </div>
         </div><!-- .box-body -->
@@ -73,9 +73,9 @@
                     <td>
                         <input name="chkId[]" class="minimal chkTag" type="checkbox" value="{{ item.getId }}">
                     </td>
-                    <td><b><a id="tags_name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
-                    <td><a id="tags_meta_title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
-                    <td><a id="tags_slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editableText"> {{ item.getSlug }}</a></td>
+                    <td><b><a data-name="name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
+                    <td><a data-name="title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
+                    <td><a data-name="slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editable-text"> {{ item.getSlug }}</a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
@@ -84,7 +84,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="btn-group">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
             </div>
             {% include 'partials/paging.tpl' %}
         </div>

@@ -1,0 +1,258 @@
+<?php
+/**
+ * Class VSPromotionBackendController
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSPromotionBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model        = VSModel::getInstance()->load($this);
+        $this->modelProduct = VSModel::getInstance()->load('Product');
+
+        $this->modelFile       = VSFile::getInstance();
+        $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
+    }
+
+    public function search()
+    {
+        $title = $this->request->get('title');
+        // Other filters
+        $extra = array(
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to')
+        );
+
+        try {
+            $promotions = $this->model->search($title, array(), $extra);
+            $this->view->render('promotion/index', array(
+                'promotions'      => $promotions,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('promotion');
+        }
+    }
+
+    /**
+     * Remove object action.
+     */
+    public function remove()
+    {
+        $type   = $this->request->vs(2);
+        $result = array(
+            'status'  => true,
+            'message' => "",
+        );
+
+        try {
+            if ($type == 'couponcode') {
+                $objectType = $this->request->vs(3);
+                $itemId     = $this->request->get('itemId');
+
+                $couponCode = $this->modelCouponCode->getItem($this->request->get('couponCodeId'));
+
+                $this->modelCouponCode->removeObject($couponCode->getId(), $objectType, $itemId);
+            }
+        } catch (VSException $e) {
+            $result['status']  = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    /**
+     * Index action.
+     */
+    public function index()
+    {
+        $promotions = $this->model->getAll();
+        $this->modelCouponCode->loadForPromotions($promotions);
+
+        $this->view->make(array(
+            'promotions'   => $promotions,
+        ));
+    }
+
+    public function create()
+    {
+        $listProduct = $this->modelProduct->getAll();
+        $listFiles   = $this->modelFile->getRepresentative('product', array_keys($listProduct));
+        $this->view->renderWithFile('Promotion/form', array(
+            'types'       => VSPromotionType::getTypes(),
+            // 'typeCode' => $this->getTypeCode(),
+            'listProduct' => $listProduct,
+            'listFiles'   => $listFiles,
+        ));
+    }
+
+    /**
+     * Edit form action.
+     */
+    public function edit()
+    {
+        $id = intval($this->request->vs(2));
+
+        try {
+            $promotion   = $this->model->getItem($id);
+            // Get product images if type is coupon codes
+            $productImgs = array();
+            if($promotion->getType() == VSPromotionType::COUPON_CODE) {
+                $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
+            }
+
+            $this->view->renderWithFile('Promotion/form', array(
+                'promotion'   => $promotion,
+                'productImgs' => $productImgs,
+                'listFiles'  => $this->modelFile->getDataByListIds('promotion', $id)
+            ), $id);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
+
+    public function postSave()
+    {
+        $data = $this->request->post();
+        $promotionId    = $this->request->vs(2);
+
+        // Parse and validate time
+        if (!empty($data['start_date'])) {
+            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['start_date'] . " " . $data['start_time'] . ":00");
+        }
+        if(!empty($data['end_date'])) {
+            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['end_date'] . " " . $data['end_time'] . ":00");
+        }
+
+        if(isset($startTime) && isset($endTime) && $startTime->isLater($endTime)) {
+            $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
+        }
+
+        $data = $this->validate->run($data, array(
+            'title'      => 'required',
+            'start_date' => 'required',
+            'end_date'   => 'required',
+        ), false);
+
+        $errors = array();
+        if ($data === false) {
+            $errors = $this->validate->getErrors($this);
+        }
+
+        // Only check if product's empty for coupon code type
+        if ($data['type'] == VSPromotionType::COUPON_CODE
+        && empty($promotionId)) {
+            $productIds = $this->request->post('product_ids');
+            if (empty($productIds)) {
+                $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
+            }
+
+            if(empty($data['coupon_code'])) {
+                $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
+            }
+
+            if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+                $userIds = $this->request->post('user_ids');
+                if(empty($userIds)) {
+                    $errors[] = $this->lang->t('promotion_user_empty',"Bạn chưa chọn thành viên nào");
+                }
+            }
+        }
+
+        if (empty($errors)) {
+            try {
+                $data['start'] = $startTime->toDateTimeString();
+                $data['end']   = $endTime->toDateTimeString();
+
+                $title = $this->request->post('title');
+
+                if (empty($promotionId)) {
+                    $promotionId = $this->model->add($data);
+                } else {
+                    $this->model->edit($promotionId, $data);
+                }
+
+                if ($fileIds = $this->request->post('hd_file_promotion_ids')) {
+                    VSFile::getInstance()->addData($fileIds, 'promotion', $promotionId);
+                }
+
+                $msg = sprintf($this->lang->t('promotion_save_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $promotionId);
+                $this->setMessage($msg);
+                VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+
+            $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
+            if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
+            if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
+
+            $this->view->renderWithFile('Promotion/form', array(
+                'promotion' => $promotion
+            ));
+        }
+    }
+
+    /**
+     * Action called for generate coupon code.
+     * @return Json data
+     */
+    public function generateCouponCode()
+    {
+        $quantity = $this->request->vs(2);
+        if (empty($quantity)) {
+            $quantity = 1;
+        }
+
+        $codes      = array();
+        $codeLength = VSSetting::s('promotion_coupon_code_length', 6);
+        for ($i = 0; $i < $quantity; $i++) {
+            $codes[] = VSString::randomText($codeLength);
+        }
+
+        VSJson::response($codes);
+    }
+
+    public function export(){
+
+        $id = intval($this->request->vs(2));
+
+        try {
+            $promotion   = $this->model->getItem($id);
+            VSFile::exportUserPromotion($promotion->couponCode()->users(),$promotion->couponCode()->getCode());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+    }
+}

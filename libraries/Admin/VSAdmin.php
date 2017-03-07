@@ -23,6 +23,11 @@ class VSAdmin extends VSModelBackend
     protected $_gpTable  = TABLE_PREFIX . "groups_permissions";
 
     private static $__instance   = null;
+
+    /**
+     * Authenticated admin
+     * @var VSAdminEntity or null
+     */
     private $_authenticatedAdmin = null;
     private $_login;
 
@@ -84,7 +89,7 @@ class VSAdmin extends VSModelBackend
                 'admin_email'      => 'root@vietsol.net',
                 'admin_first_name' => 'Root',
             );
-            $this->_authenticatedAdmin = $this->getEntity($adminData);
+            $this->_authenticatedAdmin = $this->parseEntity($adminData);
             return;
         }
 
@@ -102,11 +107,9 @@ class VSAdmin extends VSModelBackend
         $adminId = VSSession::get('admin_id');
         $token   = VSSession::get('admin_login_token');
 
-        if (defined('VS_ADMIN')) {
-            $result = $this->_login->validate($adminId, $token);
-            if ($result === false) {
-                return false;
-            }
+        $result = $this->_login->validate($adminId, $token);
+        if ($result === false) {
+            return false;
         }
 
         $this->__loadAdmin();

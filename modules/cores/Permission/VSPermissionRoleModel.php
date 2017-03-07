@@ -62,7 +62,7 @@ class VSPermissionRoleModel extends VSModelBackend
                     "WHERE gr.groups_roles_roles_id=".$roleId;
            $groupData = $this->query($sql);
            foreach($groupData as $data) {
-               $group = $this->__groupModel->getEntity($data);
+               $group = $this->__groupModel->parseEntity($data);
                $role->addGroup($group);
            }
     }
@@ -123,7 +123,7 @@ class VSPermissionRoleModel extends VSModelBackend
            $groupData = $this->query($sql);
 
            foreach($groupData as $data) {
-               $group = $this->__groupModel->getEntity($data);
+               $group = $this->__groupModel->parseEntity($data);
                $this->_items[$data['role_id']]->addGroup($group);
            }
 

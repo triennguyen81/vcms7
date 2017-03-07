@@ -1,18 +1,55 @@
 <?php
 /**
  * Class VSModule
+ * @category Library
+ * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSModule extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';
     protected $_fieldPrefix = 'modules_';
 
+    /**
+     * Store the checked install result of modules
+     * @var array
+     */
+    protected static $_installed = array();
+
+    /**
+     * Json file name contain list of modules.
+     * @var string
+     */
     protected static $_jsonName = 'modules';
+
+    /**
+     * Decoded json cache.
+     * @var array
+     */
     private static $__decodedJson;
+
     private static $__instance = null;
+
+    public function getByClass($className = "")
+    {
+        if (empty($className)) {
+            throw new VSException(__METHOD__ . " - Class name cannot be empty");
+        }
+
+        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        if (empty($data)) {
+            return false;
+        }
+
+        $module = $this->parseEntity(current($data));
+
+        $this->_items[$module->getId()] = $module;
+
+        return $module;
+    }
 
     /**
      * Get module URI with specified class name
@@ -50,7 +87,6 @@ class VSModule extends VSModelBackend
             } else {
                 return false;
             }
-
         }
 
         $path = VS_EXTEND_PATH . $moduleName . DS;
@@ -62,20 +98,35 @@ class VSModule extends VSModelBackend
     }
 
     /**
+     * Parse an object or class name to module name.
+     * @return string - Module name.
+     */
+    public static function parseModuleName($object) {
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        return self::parse($className);
+    }
+
+    /**
      * Parse a class name to module name.
      * @param  $className (string) - name of class to parse to module name.
      * @return string - Module name.
      */
     public static function parse($className = '')
     {
-        return ucfirst(str_replace(array(
+        return ucfirst(VSString::replace($className,array(
             VS,
             INSTALL,
             BACKEND,
             FRONTEND,
             CONTROLLER,
             MODEL,
-            ENTITY), "", $className));
+            ENTITY)));
     }
 
     /**
@@ -142,18 +193,24 @@ class VSModule extends VSModelBackend
      */
     public static function checkInstall($moduleClass = "")
     {
+        // Absolutely false if module class is empty
         if (empty($moduleClass)) {
             return false;
         }
 
-        $result = self::getInstance()->count(
-            self::getInstance()->_fieldPrefix . "class=" . self::getInstance()->doQuote(ucfirst($moduleClass)));
+        if(isset(self::$_installed[$moduleClass])) return self::$_installed[$moduleClass];
 
-        if ($result > 0) {
-            return true;
-        }
+        $result = false;
+        $static = self::getInstance();
 
-        return false;
+        $count = $static->count(
+            $static->_fieldPrefix . "class=" . $static->doQuote(ucfirst($moduleClass)));
+
+        if ($count > 0) $result = true;
+
+        self::$_installed[$moduleClass] = $result;
+
+        return $result;
     }
 
     /**
@@ -172,7 +229,6 @@ class VSModule extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        // No need entity here
-        // $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 }

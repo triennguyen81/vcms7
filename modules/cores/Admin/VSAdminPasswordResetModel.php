@@ -13,7 +13,6 @@ class VSAdminPasswordResetModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'admin_password_resets';
     protected $_primaryKey     = 'admin_password_resets_id';
     protected $_fieldPrefix    = 'admin_password_resets_';
-    private $__data            = array();
 
     /**
      * GetInstance
@@ -35,26 +34,45 @@ class VSAdminPasswordResetModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function insertPasswordReset($email, $token)
-    {
-        $data = array(
-            $this->_fieldPrefix . 'email' => $email,
-            $this->_fieldPrefix . 'token' => $token,
-        );
-        return $this->add($data);
-    }
+    /**
+     * Get password reset information by email.
+     * @param  string $email
+     * @return VSAdminPasswordResetEntity
+     */
+    public function getByEmail($email = "") {
+        // In hour, default 1 day
+        $expiredLimit = VSSetting::s('admin_reset_password_expired_limit',1);
+        // First delete expired record
+        $deleteSql = "DELETE FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."created_at < (NOW() - INTERVAL ? HOUR)";
+        $this->query($deleteSql,array($expiredLimit));
 
-    public function existPasswordReset($email, $token)
-    {
-        $where  = $this->_fieldPrefix . "email='" . $email . "' AND " . $this->_fieldPrefix . "token='" . $token . "'";
-        $result = $this->count($where);
-        if ($result < 1) {
-            return false;
+        if(empty($email)) {
+            throw new VSException("Không xác định được thông tin email",'admin_reset_password_empty_email');
         }
 
-        return true;
+        // Then get the last record matched email
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix."email" => $email
+        ),"ORDER BY ".$this->_primaryKey." DESC LIMIT 0,1");
+
+        if(empty($data)) {
+            throw new VSException(
+                "Thông tin phục hồi mật khẩu với email mà bạn cung cấp không tồn tại hoặc đã hết hiệu lực",
+                'admin_reset_password_no_record'
+            );
+        }
+
+        $reset = $this->parseEntity(current($data));
+
+        return $reset;
     }
 
+    /**
+     * Remove all reset password information of an email.
+     * @param  string $email
+     * @return integer - Affected rows.
+     */
     public function removePasswordReset($email)
     {
         $where  = array($this->_fieldPrefix . "email" => $email);

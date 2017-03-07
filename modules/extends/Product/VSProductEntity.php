@@ -1,13 +1,253 @@
 <?php
 /**
  * Class VSProductEntity
+ * @category Module
+ * @package Product
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__labelIds        = array();
-    private $__labels          = array();
+
+    private $__articles = array();
+
+    private $__tierPrices = array();
+
+    private $__userGroupPrices = array();
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes    = array();
+    /**
+     * Attributes of configurable product.
+     * @var array - List of VSAttributeEntity.
+     */
+    private $__configurableAttributes = array();
+    /**
+     * List of configurable products.
+     * @var array - List of VSProductEntity
+     */
+    private $__configurableProducts = array();
+
+    /**
+     * Attribute group that product belong to.
+     * @var VSAttributeGroupEntity
+     */
+    private $__attributeGroup = null;
+    private $__bundleOptions = array();
+    private $__options       = array();
+    private $__relatedProducts = array();
+    private $__lowestPrice = 1000000000000;
+    private $__highestPrice = 0;
+
+    public function addArticle(VSArticleEntity $article) {
+        $this->__articles[$article->getId()] = $article;
+    }
+
+    public function articles() {
+        return $this->__articles;
+    }
+
+    public function addArticles($articles = array()) {
+        $this->__articles = $articles;
+    }
+
+    public function tierPrices() {
+        return $this->__tierPrices;
+    }
+
+    public function addTierPrices($prices = array()) {
+        $this->__tierPrices = $prices;
+    }
+
+    public function userGroupPrice() {
+        return current($this->__userGroupPrices);
+    }
+
+    public function addUserGroupPrice(VSEntity $price) {
+        $this->__userGroupPrices[$price->getId()] = $price;
+    }
+
+    public function addUserGroupPrices($prices = array()) {
+        $this->__userGroupPrices = $prices;
+    }
+
+    public function attributeGroup() {
+        return $this->__attributeGroup;
+    }
+
+    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+        $this->__attributeGroup = $group;
+    }
+
+    /**
+     * Product sell price. Auto identify sell price from original or special price.
+     * @return string - Price string as decimal type from database.
+     */
+    public function sellPrice() {
+        if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
+
+        if(!empty($this->userGroupPrice())) return $this->userGroupPrice()->getPrice();
+
+        return $this->getPrice();
+    }
+
+    public function highestPrice() {
+        return $this->__highestPrice;
+    }
+
+    public function lowestPrice() {
+        return $this->__lowestPrice;
+    }
+
+    public function setLowestPrice($price = 0) {
+        $this->__lowestPrice = $price;
+    }
+
+    public function setHighestPrice($price = 0) {
+        $this->__highestPrice = $price;
+    }
+
+    public function getRelatedProducts() {
+        return $this->__relatedProducts;
+    }
+
+    public function addRelatedProduct(VSProductEntity $product) {
+        $this->__relatedProducts[$product->getId()] = $product;
+    }
+
+    public function addRelatedProducts($products = array()) {
+        // Don't add if options is not array
+        if (!is_array($products) || empty($products)) {
+            return;
+        }
+
+        $this->__relatedProducts += $products;
+    }
+
+    public function attributes() {
+        return $this->__attributes;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function configurableProducts() {
+        return $this->__configurableProducts;
+    }
+    public function addConfigurableProducts($products = array()) {
+        $this->__configurableProducts = $products;
+    }
+    /**
+     * Retrieve configurable attributes of an configurable product.
+     * @return array - List of VSAttributeEntity.
+     */
+    public function configurableAttributes() {
+        return $this->__configurableAttributes;
+    }
+    /**
+     * Add configurable attributes of an configurable product.
+     * @param  array $attributes
+     */
+    public function addConfigurableAttributes($attributes = array()) {
+        $this->__configurableAttributes = $attributes;
+    }
+
+    public function addAttributes($attributes = array())
+    {
+        $this->__attributes = $attributes;
+    }
+
+    public function getOptions()
+    {
+        if ($this->getType() == VSProductType::GROUPED) {
+            return;
+        }
+        return $this->__options;
+    }
+
+    public function addOptions($options = array())
+    {
+        if ($this->getType() == VSProductType::GROUPED) {
+            throw new VSException(__METHOD__ . " - Grouped product can't add options");
+        }
+
+        // Don't add if options is not array
+        if (!is_array($options) || empty($options)) {
+            return;
+        }
+
+        $this->__options += $options;
+    }
+
+    /**
+     * Get a bundle option by specific key.
+     * @param  string $key - Key to get bundle option.
+     * @return VSProductBundleOptionEntity
+     */
+    public function getBundleOption($key = "")
+    {
+        if ($this->getType() != VSProductType::BUNDLE
+            || empty($key)) {
+            return;
+        }
+
+        foreach ($this->__bundleOptions as $option) {
+            if ($option->getKey() == $key) {
+                return $option;
+            }
+        }
+    }
+
+    public function getBundleOptions()
+    {
+        if ($this->getType() != VSProductType::BUNDLE) {
+            return;
+        }
+        return $this->__bundleOptions;
+    }
+
+    public function addBundleOption(VSProductBundleOptionEntity $option) {
+        $this->__bundleOptions[$option->getId()] = $option;
+    }
+
+    /**
+     * Add list of bundle options to product.
+     * @param  array $options - List of VSProductBundleOptionEntity.
+     */
+    public function addBundleOptions($options = array())
+    {
+        if ($this->getType() != VSProductType::BUNDLE) {
+            throw new VSException(__METHOD__ . " - Only bundle product can add bundle options");
+        }
+
+        // Don't add if options is not array
+        if (!is_array($options) || empty($options)) {
+            return;
+        }
+
+        $this->__bundleOptions += $options;
+    }
 
     /**
      * GetInstance
@@ -24,49 +264,73 @@ class VSProductEntity extends VSEntity
 
     public function __construct()
     {
-
     }
 
-    public function isInLabel($id)
+    public function discountPercent() {
+        return (1-$this->getSpecialPrice()/$this->getPrice())*100;
+    }
+    /**
+     * Check if product has special price now.
+     * @return boolean
+     */
+    public function hasSpecialPriceNow()
     {
-        if (in_array($id, $this->__labelIds)) {
+        // Special price is empty?
+        if (empty(floatval(self::getSpecialPrice()))) {
+            return false;
+        }
+
+        $currentTime = VSDatetime::create();
+        // Special from is later than now
+        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
+            return false;
+        }
+
+        // No special to input but got special price and later than special from.
+        if (empty(self::specialTo())) {
             return true;
         }
 
-        return false;
-    }
-
-    public function addLabels($labels = array())
-    {
-        if (!is_array($labels)) {
-            return;
+        // But if it is earlier, mean special price expired
+        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialTo())->isEarlier($currentTime)) {
+            return false;
         }
 
-        $this->__labels   = array_merge($labels, $this->__labels);
-        $this->__labelIds = array_merge(array_keys($labels), $this->__labelIds);
+        return true;
     }
 
-    public function getSalesPrice()
+    public function specialFrom()
     {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getDiscountPrice();
-        }
-
-        return $this->getPrice();
+        return VSDatetime::parseOutputDate($this->getSpecialFrom());
     }
 
-    public function getBasePrice()
+    public function specialTo()
     {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getPrice();
-        }
-
-        return '';
+        return VSDatetime::parseOutputDate($this->getSpecialTo());
     }
 
-    public function getDate()
+    public function newTo()
     {
-        $arr = explode(" ", $this->getCreatedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
+        return VSDatetime::parseOutputDate($this->getNewTo());
+    }
+
+    public function newFrom()
+    {
+        return VSDatetime::parseOutputDate($this->getNewFrom());
+    }
+
+    // Just alias of getHasWeight
+    public function hasWeight()
+    {
+        return self::getHasWeight();
+    }
+
+    public function getTypeName()
+    {
+        $lang     = VSLanguageBackend::getInstance();
+        $type     = self::getType();
+        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
+
+        return $typeName;
     }
 }

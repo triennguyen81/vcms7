@@ -37,6 +37,12 @@ class VSVirtual extends VSModelBackend
         // $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * Check if current path running by a virtual module,
+     * then revert path to real module path.
+     * @param  string $path - Path to check.
+     * @return string       - Path after revert process.
+     */
     public function revertPath($path = "")
     {
         if (empty($path)) {
@@ -45,7 +51,9 @@ class VSVirtual extends VSModelBackend
 
         $parts = explode("/", $path);
         try {
-            $module   = $this->getModuleByClass(current($parts));
+            $module   = $this->getByClass(current($parts));
+            if($module === false) return $path;
+
             $parts[0] = $module->getParentClass();
         } catch (VSException $e) {
             return $path;
@@ -114,7 +122,6 @@ class VSVirtual extends VSModelBackend
      * Get theme path of virtual module.
      * @param  string $functionName - Function name to identify path to template.
      * @return string               - Path to template.
-     * @author BabyWolf (Tony Nguyen)
      */
     private function __getTemplatePath($functionName = "")
     {
@@ -162,17 +169,18 @@ class VSVirtual extends VSModelBackend
         return false;
     }
 
-    public function getModuleByClass($className = "")
+    public function getByClass($className = "")
     {
         if (empty($className)) {
             throw new VSException(__METHOD__ . " - Class name cannot be empty");
         }
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
         if (empty($data)) {
-            throw new VSException("Không tìm thấy đối tượng với class được truyền vào", 'virtual_get_class_error');
+            return false;
         }
+
         $this->_entity                = VSEntity::getInstance()->load($this);
-        $item                         = $this->getEntity(current($data));
+        $item                         = $this->parseEntity(current($data));
         $this->_items[$item->getId()] = $item;
 
         return $item;

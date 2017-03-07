@@ -1,0 +1,171 @@
+<?php
+/**
+ * Class VSPromotionModel
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+require_once __DIR__.DS.'Type'.DS.'VSLoader.php';
+
+class VSPromotionModel extends VSModelBackend
+{
+    protected $_tableName  = TABLE_PREFIX . 'promotions';
+    protected $_primaryKey = 'promotions_id';
+    protected $_fieldPrefix    = 'promotions_';
+    protected $_objectTableName    = TABLE_PREFIX . 'promotions_objects';
+    protected $_objectFieldPrefix  = 'promotions_objects_';
+    protected $_codeObjectTableName    = TABLE_PREFIX . 'codes_objects';
+    protected $_codeObjectFieldPrefix  = 'codes_objects_';
+    protected $_promotions = array();
+
+    private $__modelCouponCode = null;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
+        $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
+    }
+
+    public function getItem($id = 0, $reload = false) {
+        $promotion = parent::getItem($id,$reload);
+        if($promotion->getType()==VSPromotionType::COUPON_CODE) {
+            $this->__modelCouponCode->loadForPromotion($promotion);
+        }
+
+        return $promotion;
+    }
+
+    public function getAll()
+    {
+        $elements = array();
+
+        $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
+
+        $data     = $this->getPaging($elements);
+
+        $promotions = array();
+        foreach ($data as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
+        }
+        return $promotions;
+    }
+
+    public function edit($promotionId = 0, $data = array()) {
+        $this->start();
+        parent::setNoCommit();
+
+        $promotion = parent::edit($promotionId,$data);
+        if($promotion->getType() == VSPromotionType::COUPON_CODE) {
+            $couponCode = $this->__modelCouponCode->getByPromotionId($promotionId);
+
+            if($couponCode instanceof VSPromotionCouponCodeEntity) {
+                $this->__modelCouponCode->edit($couponCode->getId(),$data);
+            }
+        }
+
+        $this->end();
+
+        return $promotion;
+    }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     * @return integer - Promotion id.
+     */
+    public function add($data = array())
+    {
+        $this->start();
+        parent::setNoCommit();
+        $promotionId = parent::add($data);
+        $data['id'] = $promotionId;
+
+        if($data['type'] == VSPromotionType::COUPON_CODE) {
+            $this->__modelCouponCode->add($data);
+        }
+
+        $this->end();
+
+        return $promotionId;
+    }
+
+    public function search($title = "", $columns = array(), $extra = array())
+    {
+        // If title is not empty, using fulltext search for title
+        if (empty($title) && empty($extra['from']) && empty($extra['to'])) {
+            throw new VSException(
+                "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả khuyến mãi",
+                'promotion_filter_empty'
+            );
+        }
+        // Check keyword length
+        if(!empty($title)) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+            $noSpace      = VSString::replace($cleanKeyword," ");
+            if (strlen($noSpace) < 3) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'search_keyword_length_error'
+                );
+            }
+        }
+
+        // Converting datetime input value
+        if (isset($extra['from'])) {
+            $from = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+        }
+
+        if (isset($extra['to'])) {
+            $to = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        }
+
+        $sql = "SELECT * FROM " . $this->_tableName;
+        $conditions = array();
+
+        if(!empty($title)) {
+            $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+        }
+
+        $timeConditions = array();
+        // Build condition if user input from
+        if (!empty($extra['from'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."start>=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."start<=".$this->doQuote($to).")";
+        }
+        // Build condition if user input to
+        if (!empty($extra['to'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."end<=".$this->doQuote($to).")";
+        }
+
+        // And if user input both
+        if(!empty($extra['from']) && !empty($extra['to'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."start<=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."end>=".$this->doQuote($to).")";
+        }
+
+        if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" OR ",$timeConditions).")";
+
+        $sql .= " WHERE ".VSString::implode(" AND ",$conditions);
+        $sql .= " ORDER BY ".$this->_fieldPrefix."end,".$this->_primaryKey." DESC ";
+
+        $data = $this->getPagingByCustomSQL($sql);
+        if(empty($data)) {
+            throw new VSException(
+                "Không có kết quả nào được tìm thấy với thông số bạn cần truy xuất",
+                'search_result_empty'
+            );
+        }
+
+        $promotions = $this->parseEntities($data);
+
+        return $promotions;
+    }
+}

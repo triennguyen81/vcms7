@@ -29,24 +29,6 @@ class VSModuleModel extends VSModule
         }
     }
 
-    public function getModuleByClass($className = "")
-    {
-        if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Class name cannot be empty");
-        }
-
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
-        if (empty($data)) {
-            return false;
-        }
-
-        $module = $this->getEntity(current($data));
-
-        $this->_items[$module->getId()] = $module;
-
-        return $module;
-    }
-
     public function uninstall($moduleId = 0)
     {
         $moduleId = intval($moduleId);
@@ -158,12 +140,12 @@ class VSModuleModel extends VSModule
         $menuOrder = $menuModel->count() + 100;
 
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => 0,
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => $menuIcon,
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => 0,
+            'path'      => $menuPath,
+            'icon'      => $menuIcon,
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         $menuModel->setNoCommit();
@@ -188,15 +170,15 @@ class VSModuleModel extends VSModule
             }
 
             $menuData = array(
-                'admin_menus_title'     => $title,
-                'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
-                'admin_menus_order'     => ($count - 1),
-                'admin_menus_status'    => 1,
+                'title'     => $title,
+                'parent_id' => $menuId,
+                'path'      => $menuItems['path'][$key],
+                'icon'      => 'fa-' . $menuItems['icon'][$key],
+                'order'     => ($count - 1),
+                'status'    => 1,
             );
 
-            $menuResult = $menuModel->count("admin_menus_path='" . $menuData['admin_menus_path'] . "'");
+            $menuResult = $menuModel->count("admin_menus_path='" . $menuData['path'] . "'");
             if ($menuResult < 1) {
                 if (!$menuModel->add($menuData)) {
                     $installer->back();
@@ -286,12 +268,12 @@ class VSModuleModel extends VSModule
         $menuOrder = $menuModel->count() + 100;
 
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => 0,
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => $menuIcon,
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => 0,
+            'path'      => $menuPath,
+            'icon'      => $menuIcon,
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         $menuId = $menuModel->add($menuData);
@@ -305,12 +287,12 @@ class VSModuleModel extends VSModule
 
         foreach (array_slice($menuItems['title'], 1) as $key => $title) {
             $menuData = array(
-                'admin_menus_title'     => $title,
-                'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key + 1],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key + 1],
-                'admin_menus_order'     => ($key - 1),
-                'admin_menus_status'    => 1,
+                'title'     => $title,
+                'parent_id' => $menuId,
+                'path'      => $menuItems['path'][$key + 1],
+                'icon'      => 'fa-' . $menuItems['icon'][$key + 1],
+                'order'     => ($key - 1),
+                'status'    => 1,
             );
 
             if (!$menuModel->add($menuData)) {
@@ -439,6 +421,7 @@ class VSModuleModel extends VSModule
         $coreModules = $this->getCores();
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
+        // ddd("go here");
         $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);
 
         $uninstalledModules = array();
@@ -450,10 +433,9 @@ class VSModuleModel extends VSModule
 
             $installerClass = VSInstaller::parse($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
-            if (file_exists($installerPath)) {
-                $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
-            }
+            if (!file_exists($installerPath)) continue;
 
+            $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
         }
 
         return $uninstalledModules;
@@ -530,12 +512,12 @@ class VSModuleModel extends VSModule
         if (empty($parentMenu)) {
             // Creating it
             $parentMenuData = array(
-                'admin_menus_title'     => $this->__lang->t('adminmenu_vcmsother', "Chức năng khác"),
-                'admin_menus_parent_id' => 0,
-                'admin_menus_path'      => 'vcmsothers',
-                'admin_menus_icon'      => 'fa-chevron-circle-down',
-                'admin_menus_order'     => 1000,
-                'admin_menus_status'    => 1,
+                'title'     => $this->__lang->t('adminmenu_vcmsother', "Chức năng khác"),
+                'parent_id' => 0,
+                'path'      => 'vcmsothers',
+                'icon'      => 'fa-chevron-circle-down',
+                'order'     => 1000,
+                'status'    => 1,
             );
 
             if (!$parentMenuId = $menuModel->add($parentMenuData)) {
@@ -550,12 +532,12 @@ class VSModuleModel extends VSModule
 
         // Creating menu for this module
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => $parentMenu->getId(),
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => 'fa-cube',
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => $parentMenu->getId(),
+            'path'      => $menuPath,
+            'icon'      => 'fa-cube',
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         if (!$menuModel->add($menuData)) {
@@ -648,19 +630,43 @@ class VSModuleModel extends VSModule
         return true;
     }
 
-    public function getAll($checkUpdate = true)
-    {
-        $modulesData = $this->get(array(), array(), "ORDER BY modules_class");
+    /**
+     * Get all modules that active for public.
+     * @return VSModuleEntity - List of modules active for public.
+     */
+    public function getPublic() {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'is_public' => 1,
+            $this->_fieldPrefix.'status' => 1
+        ),"ORDER BY ".$this->_fieldPrefix."class");
 
-        foreach ($modulesData as $k => $v) {
-            $moduleItem = clone $this->_entity->init($v);
-            if ($checkUpdate) {
-                $moduleItem->checkUpdate();
-            }
-
-            $this->_items[$moduleItem->getId()] = $moduleItem;
+        $modules = array();
+        foreach ($data as $k => $v) {
+            $module = clone $this->_entity->init($v);
+            $modules[$module->getId()] = $module;
         }
 
-        return $this->_items;
+        $this->_items += $modules;
+
+        return $modules;
+    }
+
+    public function getAll($checkUpdate = true)
+    {
+        $data = $this->get(array(), array(), "ORDER BY modules_class");
+
+        $modules = array();
+        foreach ($data as $row) {
+            $module = clone $this->_entity->init($row);
+            if ($checkUpdate) {
+                $module->checkUpdate();
+            }
+
+            $modules[$module->getId()] = $module;
+        }
+
+        $this->_items += $modules;
+
+        return $modules;
     }
 }

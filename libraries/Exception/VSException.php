@@ -22,6 +22,11 @@ class VSException extends Exception {
                 $this->__vars[] = $argument;
             }
         }
+
+        if(ERROR_LOG) {
+            VSDebug::logError($this->getMessage());
+            VSDebug::logError($this->getTraceAsString());
+        }
     }
 
     /**
@@ -37,6 +42,8 @@ class VSException extends Exception {
             }
         }
         else $msg = $this->getMessage().": ".$this->getLine();
+
+        if(DEBUG_TRACE) $msg .= $this->getTraceAsString();
 
         return $msg;
     }

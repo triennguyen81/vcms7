@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSMenuModel
+ * @category Module
+ * @package Menu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSMenuModel extends VSMenu
@@ -67,6 +72,8 @@ class VSMenuModel extends VSMenu
     }
 
     public function addCategories($menuId = 0, $categoryIds = array()) {
+        if(empty($categoryIds)) return;
+
         // Checking if chosen menu exist
         try {
             $menu = $this->_getNode($menuId);
@@ -112,16 +119,15 @@ class VSMenuModel extends VSMenu
             $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
             $customLinkId = $customLinkModel->add($data);
             // Setting data
-            $data[$this->_fieldPrefix.'object_type'] = $this->_customLinkObjectName;
-            $data[$this->_fieldPrefix.'item_id'] = $customLinkId;
-            $data[$this->_fieldPrefix.'parent_id'] = $menuId;
+            $menuData[$this->_fieldPrefix.'title'] = $data['title'];
+            $menuData[$this->_fieldPrefix.'object_type'] = $this->_customLinkObjectName;
+            $menuData[$this->_fieldPrefix.'item_id'] = $customLinkId;
+            $menuData[$this->_fieldPrefix.'parent_id'] = $menuId;
 
-            $item = clone $this->_entity->init($data);
-
-            $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+            $id = $this->_appendChild($menuId, $menuData);
 
             if (!$id) {
-                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_add_customlink_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menu_add_customlink_error');
             }
 
             $this->_entity->setId($id);
@@ -191,8 +197,7 @@ class VSMenuModel extends VSMenu
      */
     public function add($data = array())
     {
-        $item = clone $this->_entity->init($data);
-
+        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
         $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
@@ -209,13 +214,13 @@ class VSMenuModel extends VSMenu
      */
     public function edit($id = 0, $data = array())
     {
-        $item = clone $this->_entity->init($data);
+        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
 
         try
         {
             $result = $this->_updateNode($id, $item->getMappingData());
             if ($result === false) {
-                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
             }
         } catch (VSException $e) {
             throw $e;

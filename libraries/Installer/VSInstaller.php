@@ -1,37 +1,100 @@
 <?php
 /**
- * Class VSInstaller
+ * Class VSInstaller - Module installation.
+ * This class is VCMS Installer library to handle module installation.
+ * PHP version 5.6
+ * @category Library
+ * @package Installer
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSInstaller
 {
+    /**
+     * Module title.
+     * @var string
+     */
     private $__title       = "";
+
+    /**
+     * Module description.
+     * @var string
+     */
     private $__description = "";
+
+    /**
+     * Module class.
+     * @var string
+     */
     private $__class       = "";
+
+    /**
+     * Parent class of module.
+     * Can be understood that this module is child module of another module.
+     * @var string
+     */
     private $__parentClass = "";
+
+    /**
+     * Module version.
+     * @var string
+     */
     private $__version     = "";
+
+    /**
+     * VCMS version, the version that this module is compatible with.
+     * @var string
+     */
     private $__cmsVersion  = "";
 
+    /**
+     * Dependent modules that this module depend on.
+     * @var array
+     */
     private $__dependencies = array();
 
     private static $__instance = null;
+
+    /**
+     * Object to control Installer schema.
+     * @var VSInstallerData
+     */
     protected $_installerData  = null;
 
+    /**
+     * List menus of this module.
+     * @var array
+     */
     private $__menuItems   = array();
+
+    /**
+     * Caching array to store loaded class. Just for better performance.
+     * @var array
+     */
     private $__loadedClass = array();
 
+    /**
+     * Get the installer class of module.
+     * @param  string $moduleName - Module name to get installer class.
+     * @return string             - Installer class name.
+     */
     public static function getInstallerClass($moduleName = "")
     {
         return VS . ucfirst($moduleName) . INSTALL;
     }
 
+    /**
+     * Init installer data, mainly for pulling schema of dependencies to validate.
+     */
     protected function _init()
     {
         // Getting schema of dependencies
         if (count($this->__dependencies)) {
             foreach ($this->__dependencies as $dependency) {
                 $installerClass = $this->getInstallerClass($dependency);
-                $dep            = $this->load($installerClass);
+                $dep            = VSInstaller::getInstance()->load($installerClass);
                 $dep->init();
                 $tables  = $dep->_installerData->getTables();
                 $columns = $dep->_installerData->getColumns();
@@ -48,33 +111,58 @@ class VSInstaller
         $this->_installerData->start();
     }
 
+    /**
+     * Rollback the transaction.
+     */
     public function back()
     {
         $this->_installerData->back();
     }
 
+    /**
+     * Commit the transaction.
+     * @return [type] [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function end()
     {
         $this->_installerData->end();
     }
 
+    /**
+     * Get list menus of this module.
+     * @return array - List of menu items.
+     */
     public function getMenuItems()
     {
         return $this->__menuItems;
     }
 
+    /**
+     * Get the first menu title of this module.
+     * @return string - Title of menu.
+     */
     public function getMenu()
     {
         reset($this->__menuItems);
         return current($this->__menuItems['title']);
     }
 
+    /**
+     * Set icon for current menu.
+     * @param  string $icon - Icon name.
+     */
     public function setIcon($icon)
     {
         $this->__menuItems['icon'][] = $icon;
         return $this;
     }
 
+    /**
+     * Add admin menu for this module.
+     * @param  string $name - Menu name.
+     * @param  string $path - Path of menu.
+     */
     public function addMenu($name, $path = "")
     {
         $this->__addMenuItem($name, $path);
@@ -82,37 +170,67 @@ class VSInstaller
         return $this;
     }
 
+    /**
+     * Add a menu item.
+     * @param  string $name - Name of menu.
+     * @param  string $path - Path of menu.
+     */
     private function __addMenuItem($name, $path)
     {
         $this->__menuItems['path'][]  = $path;
         $this->__menuItems['title'][] = $name;
     }
 
+    /**
+     * Uninstall module.
+     * @return boolean - true or false.
+     */
     public function uninstall()
     {
         return $this->_installerData->uninstall();
     }
 
+    /**
+     * Upgrade module.
+     * @return boolean - true or false.
+     */
     public function upgrade()
     {
         return $this->_installerData->runQueries();
     }
 
+    /**
+     * Install module.
+     * @return boolean - true or false.
+     */
     public function install()
     {
         return $this->_installerData->runQueries();
     }
 
+    /**
+     * Getting installation errors.
+     * @return array - Error messages.
+     */
     public function getErrors()
     {
         return $this->_installerData->getErrors();
     }
 
+    /**
+     * Validate module for upgrading.
+     * @param  string $fromVersion - Module current version.
+     * @return boolean             - Installer valid or not.
+     */
     public function validateUpgrade($fromVersion)
     {
         return $this->_installerData->validateUpgrade($fromVersion);
     }
 
+    /**
+     * Validate module for installing.
+     * @return boolean - Installer valid or not.
+     */
     public function validateInstall()
     {
         return $this->_installerData->validateInstall();
@@ -136,6 +254,10 @@ class VSInstaller
         $this->_installerData = new VSInstallerData();
     }
 
+    /**
+     * Check if this module has denpendencies.
+     * @return boolean - true or false.
+     */
     public function hasDependencies()
     {
         if (count($this->__dependencies) > 0) {
@@ -145,6 +267,10 @@ class VSInstaller
         return false;
     }
 
+    /**
+     * Check if this module is compatible with current VCMS version.
+     * @return boolean - true or false.
+     */
     public function isCompatible()
     {
         list($cMajor, $cMinor) = VSArray::getVersion(VERSION);
@@ -161,36 +287,64 @@ class VSInstaller
         return true;
     }
 
+    /**
+     * Get VCMS version that this module compatible with.
+     * @return string - VCMS version.
+     */
     public function getCMSVersion()
     {
         return $this->__cmsVersion;
     }
 
+    /**
+     * Get dependencies property.
+     * @return array - List of dependent modules.
+     */
     public function getDependencies()
     {
         return $this->__dependencies;
     }
 
+    /**
+     * Get parent class property.
+     * @return string - Name of parent class.
+     */
     public function getParentClass()
     {
         return $this->__parentClass;
     }
 
+    /**
+     * Get module's version property.
+     * @return string - Version.
+     */
     public function getVersion()
     {
         return $this->__version;
     }
 
+    /**
+     * Get description of module.
+     * @return string - Module description.
+     */
     public function getDescription()
     {
         return $this->__description;
     }
 
+    /**
+     * Get title property.
+     * @return string - Module title.
+     */
     public function getTitle()
     {
         return $this->__title;
     }
 
+    /**
+     * Get class property.
+     * @return string - Class name.
+     */
     public function getClass()
     {
         return $this->__class;
@@ -211,6 +365,10 @@ class VSInstaller
         return false;
     }
 
+    /**
+     * Set dependent modules of this module.
+     * @param mixed - (String, [string]) or array of modules' name.
+     */
     protected function _setDependencies()
     {
         $args = func_get_args();
@@ -227,6 +385,10 @@ class VSInstaller
         }
     }
 
+    /**
+     * Set version of VCMS that the module is compatible with.
+     * @param  string $version - Version of VCMS.
+     */
     protected function _setCMSVersion($version)
     {
         $this->__cmsVersion = $version;
@@ -247,6 +409,10 @@ class VSInstaller
         $this->__class = VSModule::parse($moduleClass);
     }
 
+    /**
+     * Set parent class of module. For dependencies and inheritances checking.
+     * @param  string $parentClass - Parent class of module.
+     */
     protected function _setParentClass($parentClass)
     {
         $parentClass = VSModule::parse($parentClass);
@@ -255,16 +421,28 @@ class VSInstaller
         $this->__parentClass    = $parentClass;
     }
 
+    /**
+     * Set module description.
+     * @param  string $description - Module description.
+     */
     protected function _setDescription($description)
     {
         $this->__description = $description;
     }
 
+    /**
+     * Set module title.
+     * @param  string $title - Module title.
+     */
     protected function _setTitle($title)
     {
         $this->__title = $title;
     }
 
+    /**
+     * Module set the module version for version checking to notify module update.
+     * @param  string $version - Verstion tring
+     */
     protected function _setVersion($version)
     {
         $versionNum = floatval($version);

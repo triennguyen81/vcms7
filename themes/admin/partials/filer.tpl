@@ -203,13 +203,34 @@ function showSettingFiles(setting, img_url)
 {
     if (img_url != '' && img_url != undefined) {
         if ($('#' + setting).length) {
-            $('#' + setting).val(img_url);
+            $('#' + setting).val(img_url).trigger('change');
             var imgThumb = $('#frm_' + setting).find('.thumbnail img');
 
             if (imgThumb.length) {
                 imgThumb.attr('src', img_url);
             } else {
                 $('#' + setting).parent().before('<div class="thumbnail"><img src="' + img_url + '" class="img-responsive"></div>');
+            }
+        }
+    } else {
+        var msg = '{% lang file_data_select_empty = "Không có file nào được chọn" %}';
+        notie.alert(3, msg, 3);
+    }
+
+    $('.vbox-close, .vbox-overlay').trigger('click');
+}
+
+function showAttributeFiles(setting, img_url)
+{
+    if (img_url != '' && img_url != undefined) {
+        if ($('#' + setting).length) {
+            $('#' + setting).val(img_url).trigger('change');
+            var imgThumb = $('#frm_' + setting).find('.thumbnail img');
+
+            if (imgThumb.length) {
+                imgThumb.attr('src', img_url);
+            } else {
+                $('#frm_' + setting).html('<div class="thumbnail"><img src="' + img_url + '" class="img-responsive"></div>');
             }
         }
     } else {

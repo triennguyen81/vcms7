@@ -1,15 +1,28 @@
 <?php
 /**
  * Class VSCategoryEntity
+ * @category Library
+ * @package Category
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    protected $_object         = null;
     private $__data            = '';
+    private $__children = array();
+
+    public function children() {
+        return $this->__children;
+    }
+
+    public function addChild(VSEntity $child) {
+        $this->__children[$child->getId()] = $child;
+    }
 
     /**
      * GetInstance

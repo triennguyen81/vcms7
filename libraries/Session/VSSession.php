@@ -1,10 +1,13 @@
 <?php
-
 /**
- * VSSession class
- *
- * handles the session stuff. creates session when no one exists, sets and gets values, and closes the session
- * properly (=logout). Not to forget the check if the user is logged in or not.
+ * Class VSSession
+ * Class to handle PHP session.
+ * @category Library
+ * @package Session
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author Nam Nguyen Viet
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 class VSSession
 {
@@ -23,8 +26,12 @@ class VSSession
         return self::$__instance;
     }
 
+    public static function all() {
+        return $_SESSION;
+    }
+
     /**
-     * starts the session
+     * Start session.
      */
     public static function init()
     {
@@ -35,8 +42,7 @@ class VSSession
     }
 
     /**
-     * sets a specific value to a specific key of the session
-     *
+     * Sets a specific value to a specific key of the session
      * @param mixed $key key
      * @param mixed $value value
      */
@@ -46,7 +52,7 @@ class VSSession
     }
 
     /**
-     * sets a specific value to a specific key of the session
+     * Sets a specific value to a specific key of the session
      *
      * @param mixed $key key
      */
@@ -56,7 +62,7 @@ class VSSession
     }
 
     /**
-     * gets/returns the value of a specific key of the session
+     * Gets/returns the value of a specific key of the session
      *
      * @param mixed $key Usually a string, right ?
      * @return mixed the key's value or nothing
@@ -90,66 +96,5 @@ class VSSession
     public static function destroy()
     {
         session_destroy();
-    }
-
-    /**
-     * update session id in database
-     *
-     * @access public
-     * @static static method
-     * @param  string $userId
-     * @param  string $sessionId
-     * @return string
-     */
-    public static function updateSessionId($userId, $sessionId = null)
-    {
-    }
-
-    /**
-     * checks for session concurrency
-     *
-     * This is done as the following:
-     * UserA logs in with his session id('123') and it will be stored in the database.
-     * Then, UserB logs in also using the same email and password of UserA from another PC,
-     * and also store the session id('456') in the database
-     *
-     * Now, Whenever UserA performs any action,
-     * You then check the session_id() against the last one stored in the database('456'),
-     * If they don't match then log both of them out.
-     *
-     * @access public
-     * @static static method
-     * @return bool
-     * @see VSSession::updateSessionId()
-     * @see http://stackoverflow.com/questions/6126285/php-stop-concurrent-user-logins
-     */
-    public static function isConcurrentSessionExists()
-    {
-    }
-
-    /**
-     * UserLoggedIn
-     */
-    public static function userLoggedIn()
-    {
-        self::set('user_logged_in', true);
-    }
-
-    /**
-     * AdminLoggedOut
-     */
-    public static function adminLoggedOut()
-    {
-        self::forget('admin_logged_in');
-    }
-
-    /**
-     * Checks if the user is logged in or not
-     *
-     * @return bool user's login status
-     */
-    public static function userIsLoggedIn()
-    {
-        return (self::get('user_logged_in') ? true : false);
     }
 }

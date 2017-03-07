@@ -117,48 +117,48 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $permission  = VSPermission::getInstance();
         $permissions = array(
             array(
-                'permissions_title' => 'Thêm ngôn ngữ mới',
-                'permissions_path'  => 'language/add',
+                'title' => 'Thêm ngôn ngữ mới',
+                'path'  => 'language/add',
             ),
             array(
-                'permissions_title' => 'Vô hiệu hóa ngôn ngữ',
-                'permissions_path'  => 'language/setstatus',
+                'title' => 'Vô hiệu hóa ngôn ngữ',
+                'path'  => 'language/setstatus',
             ),
             array(
-                'permissions_title' => 'Quản lý module',
-                'permissions_path'  => 'module',
+                'title' => 'Quản lý module',
+                'path'  => 'module',
             ),
             array(
-                'permissions_title' => 'Quản trị phân quyền',
-                'permissions_path'  => 'permission',
+                'title' => 'Quản trị phân quyền',
+                'path'  => 'permission',
             ),
             array(
-                'permissions_title' => 'Quản lý module ảo',
-                'permissions_path'  => 'virtual',
+                'title' => 'Quản lý module ảo',
+                'path'  => 'virtual',
             ),
             array(
-                'permissions_title' => 'Quản lý menu admin',
-                'permissions_path'  => 'adminmenu',
+                'title' => 'Quản lý menu admin',
+                'path'  => 'adminmenu',
             ),
             array(
-                'permissions_title' => 'Quản lý nội dung hướng dẫn sử dụng',
-                'permissions_path'  => 'helper',
+                'title' => 'Quản lý nội dung hướng dẫn sử dụng',
+                'path'  => 'helper',
             ),
             array(
-                'permissions_title' => 'Quản lý bài viết',
-                'permissions_path'  => 'article',
+                'title' => 'Quản lý bài viết',
+                'path'  => 'article',
             ),
             array(
-                'permissions_title' => 'Quản lý tag',
-                'permissions_path'  => 'tag',
+                'title' => 'Quản lý tag',
+                'path'  => 'tag',
             ),
             array(
-                'permissions_title' => 'Cấu hình các thông số lập trình',
-                'permissions_path'  => 'setting/dev',
+                'title' => 'Cấu hình các thông số lập trình',
+                'path'  => 'setting/dev',
             ),
             array(
-                'permissions_title' => 'Xem danh sách loại file',
-                'permissions_path'  => 'file/types',
+                'title' => 'Xem danh sách loại file',
+                'path'  => 'file/types',
             ),
         );
 

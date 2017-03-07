@@ -1,12 +1,15 @@
 <?php
 /**
- * Class VSHelperModel
+ * Class VSVirtualModel
+ * @category Module
+ * @package Virtual
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSVirtualModel extends VSVirtual
 {
-    public $lang;
-
     /**
      * GetInstance
      * @return $__instance
@@ -24,16 +27,43 @@ class VSVirtualModel extends VSVirtual
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->lang    = VSLanguageBackend::getInstance();
     }
 
+    /**
+     * Get list of virtual modules by parent class.
+     * @param  string $class
+     * @return array of VSVirtualEntity
+     */
+    public function getByParentClass($class = "") {
+        if(empty($class))  return array();
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'parent_class' => $class
+        ));
+
+        $modules = $this->parseEntities($data);
+
+        return $modules;
+    }
+    
+    /**
+     * Overwrite add method of VSModel (parent).
+     * @param array $data - Data to add.
+     * @param boolean $createMenu - Create menu or not.
+     * @return Return of parent::add() method.
+     */
     public function add($data = array(), $createMenu = true)
     {
         // Init virtual module
-        $virtual = $this->getEntity($data);
+        $virtual = $this->parseEntity($data, $this->_fieldPrefix);
+
+        if($this->hasModule($virtual->getClass())) {
+            throw new VSException("Tên lớp module mà bạn muốn tạo đã tồn tại",'virtual_class_existed');
+        }
+
         // Getting parent model
         $parentModel  = VSModel::getInstance()->load($virtual->getParentClass());
-        $parentEntity = $parentModel->getEntity(array());
+        $parentEntity = $parentModel->parseEntity(array());
 
         // Begin transaction
         $this->start();
@@ -65,32 +95,33 @@ class VSVirtualModel extends VSVirtual
             if ($createMenu) {
                 $menuModel = VSModel::getInstance()->load('Adminmenu');
                 $menuData  = array(
-                    'admin_menus_title'  => $virtual->getName(),
-                    'admin_menus_path'   => strtolower($virtual->getClass()),
-                    'admin_menus_icon'   => 'fa-android',
-                    'admin_menus_status' => 'on',
+                    'title'  => $virtual->getName(),
+                    'path'   => strtolower($virtual->getClass()),
+                    'icon'   => 'fa-android',
+                    'status' => '1',
                 );
 
                 $menuParentId = $menuModel->add($menuData);
 
                 // Identify if module has category
                 if ($parentModel->entityHasParents() || $parentEntity->hasField('categories_id')) {
+                    $language = VSLanguageBackend::getInstance();
                     // Category menu
                     $menuData = array(
-                        'admin_menus_title'     => $this->lang->t('global_category', "Danh mục"),
-                        'admin_menus_path'      => 'category/index/' . strtolower($virtual->getClass()),
-                        'admin_menus_icon'      => 'fa-bars',
-                        'admin_menus_status'    => 'on',
-                        'admin_menus_parent_id' => $menuParentId,
+                        'title'     => $language->t('global_category', "Danh mục"),
+                        'path'      => 'category/index/' . strtolower($virtual->getClass()),
+                        'icon'      => 'fa-bars',
+                        'status'    => '1',
+                        'parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                     // List menu
                     $menuData = array(
-                        'admin_menus_title'     => $this->lang->t('global_list', "Danh sách"),
-                        'admin_menus_path'      => strtolower($virtual->getClass()) . '/index',
-                        'admin_menus_icon'      => 'fa-list',
-                        'admin_menus_status'    => 'on',
-                        'admin_menus_parent_id' => $menuParentId,
+                        'title'     => $language->t('global_list', "Danh sách"),
+                        'path'      => strtolower($virtual->getClass()) . '/index',
+                        'icon'      => 'fa-list',
+                        'status'    => 'on',
+                        'parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                 }
@@ -112,14 +143,19 @@ class VSVirtualModel extends VSVirtual
     {
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
 
-        $virtual = $this->getEntity(current($data));
+        $virtual = $this->parseEntity(current($data));
 
         $moduleModel = VSModel::getInstance()->load('Module');
 
-        return $moduleModel->getModuleByClass($virtual->getParentClass());
+        return $moduleModel->getByClass($virtual->getParentClass());
     }
 
-    public function getAll($getActive = false)
+    /**
+     * Get list of virtual modules.
+     * @param  boolean $getActive - Just get active module or all.
+     * @return array of VSVirtualEntity - List of virtual modules.
+     */
+    public function getAll($all = false, $getActive = false)
     {
         $elms = array();
         if ($getActive) {
@@ -127,15 +163,19 @@ class VSVirtualModel extends VSVirtual
         }
         $elms['order'] = $this->_fieldPrefix . 'class';
 
-        $data  = $this->getPaging($elms);
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
-        }
+        if($all) $data = $this->get(array(),$where, $elms['order']);
+        else $data  = $this->getPaging($elms);
 
-        $this->_items = array_merge($items, $this->_items);
+        $modules = $this->parseEntities($data);
 
-        return $items;
+        return $modules;
+    }
+
+    public function all()
+    {
+        $data = parent::all();
+
+        $modules = $this->parseEntities($data);
+        return $modules;
     }
 }

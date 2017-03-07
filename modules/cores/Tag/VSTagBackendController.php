@@ -33,11 +33,37 @@ class VSTagBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
+    /**
+     * Tag suggestion from remote data.
+     * Called from themes/Admin/input.js.tpl
+     */
+    public function suggest() {
+        $result = array();
+        try {
+            $keyword = $this->request->get('keyword');
+
+            $tags = $this->model->suggest($keyword);
+
+            foreach($tags as $tag) {
+                $item['id'] = $tag->getName();
+                $item['text'] = $tag->getName();
+                $result['items'][] = $item;
+            }
+        }
+        catch(VSException $e) {
+
+        }
+
+        $result['total'] = $this->model->getTotalRows();
+
+        VSJson::response($result);
+    }
+
     public function postUpdateField($model = '')
     {
         $name = $this->request->post('name');
         // Normal text update, just pass to parent
-        if ($name != 'tags_slug') {
+        if ($name != 'slug') {
             parent::postUpdateField();
             return;
         }
@@ -57,39 +83,37 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
         $this->view->render('Tag/index', array(
             'list'   => $list,
-            'paging' => $this->model->getPagingElements(),
         ));
     }
 
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name' => 'required',
-            'tags_slug' => 'required',
+            'name' => 'required',
+            'slug' => 'required',
         ));
 
         $list = $this->model->getAll();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $item = $this->model->getEntity($this->request->post());
+            $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Tag/index', array(
                 'data'   => $item,
                 'list'   => $list,
-                'paging' => $this->model->getPagingElements(),
             ));
             return;
         }
 
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('tags_add_success', "Thêm thẻ %s mới thành công!"), $data['tags_name']);
+            $msg = sprintf($this->lang->t('add_success', "Thêm thẻ %s mới thành công!"), $data['name']);
             $this->setMessage($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('tag/index', array(
-                'data' => $this->model->getEntity($data),
+                'data' => $this->model->parseEntity($data),
                 'list' => $list,
             ));
         }
@@ -106,7 +130,6 @@ class VSTagBackendController extends VSControllerBackend
                 'list'   => $list,
                 'data'   => $data,
                 'edit'   => true,
-                'paging' => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -119,27 +142,26 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name' => 'required',
-            'tags_slug' => 'required',
+            'name' => 'required',
+            'slug' => 'required',
         ));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Tag/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
+                'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
-                'paging' => $this->model->getPagingElements(),
                 'edit'   => true,
             ));
             return;
         }
 
-        $id    = $data['tags_id'];
-        $title = $data['tags_name'];
+        $id    = $data['id'];
+        $title = $data['name'];
 
         try {
             $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('tags_edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {

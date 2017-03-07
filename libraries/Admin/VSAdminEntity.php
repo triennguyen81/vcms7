@@ -143,6 +143,10 @@ class VSAdminEntity extends VSEntity
         // return $this->__permissions[$path];
     }
 
+    /**
+     * Check if admin is VCMS super root.
+     * @return boolean
+     */
     public function isRoot()
     {
         if ($this->getEmail() == 'root@vietsol.net' && $this->getFirstName() == 'Root') {
@@ -152,6 +156,11 @@ class VSAdminEntity extends VSEntity
         return false;
     }
 
+    /**
+     * Check if a permission has been setup.
+     * @param  string  $path - Path to check permission.
+     * @return boolean
+     */
     public function isPermissionSetup($path)
     {
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
@@ -186,21 +195,19 @@ class VSAdminEntity extends VSEntity
         return false;
     }
 
-    public function addRole($role)
-    {
-        if (!$role instanceof VSPermissionRoleEntity) {
-            throw new VSException(__METHOD__ . " - Role must be instance of VSPermissionRoleEntity");
-        }
-
+    /**
+     * Add role to admin.
+     * @param  VSPermissionRoleEntity $role
+     */
+    public function addRole(VSPermissionRoleEntity $role) {
         $this->__roles[$role->getId()] = $role;
     }
 
-    public function addGroup($group)
-    {
-        if (!$group instanceof VSPermissionGroupEntity) {
-            throw new VSException(__METHOD__ . " - Group must be instance of VSPermissionGroupModel");
-        }
-
+    /**
+     * Add group to admin.
+     * @param  VSPermissionGroupEntity $group
+     */
+    public function addGroup(VSPermissionGroupEntity $group) {
         $this->__groups[$group->getId()] = $group;
     }
 }

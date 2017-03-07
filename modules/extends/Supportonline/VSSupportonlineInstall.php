@@ -53,6 +53,7 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('zalo')->setVarchar(50)->addComment('Tài khoản Zalo')
             ->addColumn('viber')->setVarchar(50)->addComment('Tài khoản Viber')
             ->addColumn('order')->setSmallInt(6)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
+            ->addColumn('lang')->setVarchar(2)->addComment('Ngôn ngữ hiển thị')
             ->addStatus()
         ;
 
@@ -75,11 +76,11 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
     {
         $virtualModel = VSModel::getInstance()->load('Virtual');
         $virtualModel->add(array(
-            'virtuals_name'         => "Bộ phận hỗ trợ",
-            'virtuals_into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
-            'virtuals_class'        => "spdepartment",
-            'virtuals_parent_class' => "Label",
-            'virtuals_status'       => 1,
+            'name'         => "Bộ phận hỗ trợ",
+            'into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
+            'class'        => "spdepartment",
+            'parent_class' => "Label",
+            'status'       => 1,
         ), false);
     }
 }

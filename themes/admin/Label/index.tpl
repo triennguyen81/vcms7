@@ -44,10 +44,13 @@
                     <label for="labels_intro">{{ LANG.t(REQUEST.vs(0) ~ '_intro', 'Mô tả') }}</label>
                     <textarea rows="3" class="form-control" id="labels_intro" name="labels_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
+                {% if SETTING.s(REQUEST.vs(0) ~ '_label_file_image' , '0') %}
+                    {% include "File/data.tpl" %}
+                {% endif %}
                 <div class="row">
                     <div class="col-xs-4"><label>{% lang label_status = 'Trạng thái' %}</label>
                         <div class="checkbox">
-                            <input type="hidden" name="labels_status" value="0">
+                            <!-- <input type="hidden" name="labels_status" value="0"> -->
                             <input type="checkbox" id="labels_status" name="labels_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang label_active = 'Kích hoạt' %}
                         </div>
                     </div>
@@ -80,6 +83,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/filer.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}

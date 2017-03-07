@@ -37,8 +37,8 @@
                                     <input id="chkAllAttribute" name="chkAll" class="minimal" type="checkbox">
                                 </span>
                                 <span class="input-group-btn">
-                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                                 </span>
                             </div>
 
@@ -46,6 +46,7 @@
                     {% endperm %}
                     <th>ID</th>
                     <th>{% lang attribute_title = 'Tiêu đề' %}</th>
+                    <th>{% lang attribute_public_title = 'Tiêu đề public' %}</th>
                     {% if SETTING.s('attribute_show_image', 0) %}
                         <th>{% lang attribute_image = 'Hình minh họa' %}</th>
                     {% endif %}
@@ -67,7 +68,8 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="attributes_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a title="{{ row.getIntro }}" href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getTitle }}</a></td>
+                        <td><a title="{{ row.getIntro }}" href="#" data-name="public_title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPublicTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getPublicTitle }}</a></td>
                         {% if SETTING.s('attribute_show_image', 0) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}
@@ -105,8 +107,8 @@
         <div class="box-footer">
             {% hasperm 'attribute/edit' %}
             {#<div class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_button_order = 'Sắp xếp' %}</button>
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_btn_order = 'Sắp xếp' %}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
             </div>#}
             {% endperm %}
             {% include 'partials/paging.tpl' %}
@@ -115,7 +117,6 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Tag/taginput_js.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}

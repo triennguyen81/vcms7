@@ -1,8 +1,12 @@
 <?php
-
 /**
  * Class VSView
- * The part that handles all the output
+ * Handle VCMS presentation.
+ * @category Library
+ * @package View
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
@@ -29,12 +33,15 @@ class VSView
         return self::$__path;
     }
 
-    public function getModuleTitle($object)
+    public function getModuleTitle()
     {
-        $moduleName = VSModule::parse(get_class($object));
         try {
             $requestModule = VSRequest::vs(0);
-            $module        = VSVirtual::getInstance()->getModuleByClass($requestModule);
+            if(VSVirtual::getInstance()->isInVirtualApp())
+                $module        = VSVirtual::getInstance()->getByClass($requestModule);
+            else
+                $module = VSModule::getInstance()->getByClass($requestModule);
+
             $moduleName    = $module->getName();
         } catch (VSException $e) {
 
@@ -65,7 +72,13 @@ class VSView
 
     public function setCanonical($url = "")
     {
-        $urlPaging         = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+        $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+
+        if (empty($urlPaging)) {
+            self::$__canonical = $url;
+            return;
+        }
+
         self::$__canonical = strpos($url, '?') === false ? "{$url}?$urlPaging" : "{$url}&$urlPaging";
     }
 
@@ -73,7 +86,7 @@ class VSView
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
@@ -83,7 +96,7 @@ class VSView
         return self::$__instance;
     }
 
-    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (!self::$__loader && !self::$__templateEngine) {
             Twig_Autoloader::register();
@@ -106,7 +119,9 @@ class VSView
 
     /**
      * Adding navagtion item to breadcrumb.
-     * @author Tony Nguyen
+     * @param  string $title - Title of navigation item.
+     * @param  string $path  - Path of navigation item.
+     * @param  string $icon  - Navigation item's icon.
      */
     public static function addNav($title, $path = "", $icon = "")
     {
@@ -156,6 +171,12 @@ class VSView
         return $template->render($viewData);
     }
 
+    /**
+     * Render output for controllers' function
+     * with auto identify template by function name.
+     * @param  array  $viewData - View variable.
+     * @return string   - Output result. @see VSView::__doOutput().
+     */
     public function make($viewData = array(), $output = true)
     {
         $trace     = debug_backtrace();
@@ -169,35 +190,22 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSModule::parse($className);
-        // Commented by Tony Nguyen
-        // $baseModule = VSModule::getURI(VSRequest::vs(0));
-        // VSSession::set('MODULE_NAME', strtolower($moduleName));
-        // self::addGlobal('BASE_MODULE', $baseModule);
 
-        // self::addGlobal('BASE_ACTION', $functionName);
-
-        $result = $this->__doOutput($moduleName, $functionName, $viewData, $output);
-
-        if ($output) {
-            echo $result;
-            return;
-        }
-
-        return $result;
+        return $this->__doOutput($moduleName, $functionName, $viewData, $output);
     }
 
+    /**
+     * Render output with specified custom template.
+     * @param  string $viewFile - Template file path.
+     * @param  array  $viewData - View variables.
+     * @return string   - Output result. @see VSView::__doOutput().
+     */
     public function render($viewFile, $viewData = array(), $output = true)
     {
-        $views = explode("/", $viewFile);
+        $path = VSString::removeLast($viewFile,"/");
+        $fileName = VSString::getLast($viewFile);
 
-        $result = $this->__doOutput($views[0], $views[1], $viewData, $output);
-
-        if ($output) {
-            echo $result;
-            return;
-        }
-
-        return $result;
+        return $this->__doOutput($path, $fileName, $viewData, $output);
     }
 
     /**
@@ -228,16 +236,10 @@ class VSView
         $viewData['fileSettingGroup'] = $settingGroup;
         $viewData['listFileTypes']    = VSFileType::getInstance()->getAllIcon();
 
-        $result = $this->render($viewFile, $viewData, $echo);
-
-        if ($echo) {
-            echo $result;
-        } else {
-            return $result;
-        }
+        return $this->render($viewFile, $viewData, $echo);
     }
 
-    private function __doOutput($moduleName, $functionName, $viewData)
+    private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
@@ -246,6 +248,8 @@ class VSView
             self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . SLASH);
 
         }
+
+        self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render
         if ($errors = VSSessionFlash::get('errors')) {
@@ -261,33 +265,55 @@ class VSView
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-
-        if (empty(self::$__title)) {
-            if (defined('VS_VCMS')) {
-                self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
-            }
+        // If title is empty, set default title
+        if (empty(self::$__title) && defined('VS_VCMS')) {
+            self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
         }
         self::addGlobal('TITLE', self::$__title);
-
+        // If title tag is empty, set default is title
         if (empty(self::$__titleTag)) {
             self::$__titleTag = self::$__title;
         }
-        self::addGlobal('TITLETAG', self::$__titleTag);
 
-        if (defined('VS_VCMS')) {
+        if(defined('VS_VCMS')) {
+            if(intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+            }
+
+            if(VSSetting::s('seo_title_include_sitename',1)) {
+                self::$__titleTag .= " | ".VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            }
+
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
             self::addGlobal('CANONICAL', self::$__canonical);
+        }
+
+        self::addGlobal('TITLETAG', self::$__titleTag);
+
+        // Inject final process
+        if(!defined('VS_INSTALL')) {
+            $controllerName = VSController::parse($moduleName);
+            $controller = VSLoad::getInstance()->get($controllerName);
+            if($controller instanceof VSController) $controller->finalize();
         }
 
         if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
-        // load template
+
+        // Load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
-        // render template
-        return $template->render($viewData);
+        // Render template
+        $result = $template->render($viewData);
+
+        if ($output) {
+            echo $result;
+            return;
+        }
+
+        return $result;
     }
 
 }

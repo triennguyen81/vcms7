@@ -42,8 +42,35 @@ class VSLabelPublicModel extends VSBinaryTree
     }
 
     /**
+     * Get top level lable of a module.
+     * @param  string $moduleName - Module name
+     * @return array             - List of VSLabelEntity
+     */
+    public function getModuleTopLevelLabels($moduleName = "") {
+        $rootLabel = $this->getModuleRootLabel($moduleName);
+        return $this->getChildren($rootLabel->getId());
+    }
+
+    /**
+     * Get children of a label.
+     * @param  integer $parentId - Id of label to get its children.
+     * @return array            - List of VSLabelEntity.
+     */
+    public function getChildren($parentId = 0)
+    {
+        $childrenIds = $this->_getChildren($parentId);
+        $labels      = array();
+
+        foreach ($childrenIds as $id) {
+            $labels[$id] = $this->_items[$id];
+        }
+
+        return $labels;
+    }
+
+    /**
      * Getting root label of a module.
-     * @return VSLabelEntity - root label of module.
+     * @return VSLabelEntity - Root label of module.
      */
     public function getModuleRootLabel($moduleName = "")
     {
@@ -202,12 +229,12 @@ class VSLabelPublicModel extends VSBinaryTree
         $moduleName     = VSModule::parse($className);
         $this->_loTable = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id' .
-        ' FROM ' . $this->_loTable .
-        ' WHERE ' . $this->_loPrefix . "object_type='$moduleName'" .
-        ' AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id ' .
+        'FROM ' . $this->_loTable . ' ' .
+        'WHERE ' . $this->_loPrefix . 'object_type = ? ' .
+        'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
 
-        $results = $this->query($sqlString);
+        $results = $this->query($sqlString, array($moduleName));
         $data    = array();
 
         foreach ($results as $v) {
@@ -252,7 +279,8 @@ class VSLabelPublicModel extends VSBinaryTree
             foreach ($levels as $id => $level) {
                 $node = $this->_items[$id];
 
-                if (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) {
+                if (!$node->getStatus() || (isset($this->_items[$node->getParentId()])
+                && !$this->_items[$node->getParentId()]->getStatus())) {
                     $node->setStatus(0);
                     continue;
                 }

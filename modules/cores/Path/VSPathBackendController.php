@@ -193,23 +193,23 @@ class VSPathBackendController extends VSControllerBackend
         ));
     }
 
-    public function postUpdateField($model = '')
-    {
-        if (empty($model) || !($model instanceof VSModelBackend)) {
-            $model = $this->model;
-        }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $value = $model->editField($id, $name, $value);
-            VSJson::response(array('value' => $value));
-        } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
-        }
-    }
+    // public function postUpdateField($model = '')
+    // {
+    //     if (empty($model) || !($model instanceof VSModelBackend)) {
+    //         $model = $this->model;
+    //     }
+    //
+    //     $id    = $this->request->post('pk');
+    //     $name  = $this->request->post('name');
+    //     $value = $this->request->post('value');
+    //
+    //     try {
+    //         $value = $model->editField($id, $name, $value);
+    //         VSJson::response(array('value' => $value));
+    //     } catch (VSException $e) {
+    //         VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+    //     }
+    // }
 
     public function postSearch()
     {
@@ -224,12 +224,10 @@ class VSPathBackendController extends VSControllerBackend
     {
         $keyword = VSSession::get('path_search_keyword');
         $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
-        $paging  = $this->model->getPagingElements();
 
         $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
         $this->view->render("Path/index", array(
             'list'          => $list,
-            'paging'        => $paging,
             'nonredirect'   => VSPath::NON_REDIRECT,
             'searchKeyword' => $keyword,
         ));
@@ -239,11 +237,9 @@ class VSPathBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('path_nav_index', "Danh sách"));
         $list   = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
 
         $this->view->make(array(
             'list'        => $list,
-            'paging'      => $paging,
             'nonredirect' => VSPath::NON_REDIRECT,
         ));
     }
@@ -251,19 +247,17 @@ class VSPathBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'paths_real'  => 'required',
-            'paths_alias' => 'required',
+            'real'  => 'required',
+            'alias' => 'required',
         ));
 
         $list   = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'        => $this->model->getEntity($this->request->post()),
+                'data'        => $this->model->parseEntity($this->request->post()),
                 'list'        => $list,
-                'paging'      => $paging,
                 'edit'        => true,
                 'nonredirect' => VSPath::NON_REDIRECT,
             ));
@@ -271,7 +265,10 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
-            $data = $this->model->validate($data['paths_real'], $data['paths_alias']);
+            $data['alias'] = trim($data['alias'],"/ \t\n\r\0\x0B");
+            if(empty($data['alias'])) $data['alias'] = "home";
+
+            $data = $this->model->validate($data['real'], $data['alias']);
             if ($data !== true) {
                 $this->model->add($data);
             }
@@ -280,10 +277,9 @@ class VSPathBackendController extends VSControllerBackend
             VSRedirect::to('path');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
-                'data'        => $this->model->getEntity($data),
+            $this->view->render('Path/index',array(
+                'data'        => $this->model->parseEntity($data),
                 'list'        => $list,
-                'paging'      => $paging,
                 'edit'        => true,
                 'nonredirect' => VSPath::NON_REDIRECT,
             ));

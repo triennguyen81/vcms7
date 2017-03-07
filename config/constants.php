@@ -4,12 +4,14 @@
  */
 
 define('VERSION', '7.0');
-//VietSol prefix
+// VietSol prefix
 define('VS', 'VS');
+// Debug flags
 define('DEBUG_BAR', true);
 define('ERROR_LOG', true);
 define('SQL_DEBUG', true);
 define('TEMPLATE_DEBUG', true);
+define('DEBUG_TRACE',true);
 //PHP extension constant
 define('PHP_EXT', '.php');
 //Ini extension constant
@@ -85,7 +87,6 @@ define('VS_LANG_PATH', VS_ROOT_PATH . 'languages' . DS);
 //Cache path constant
 define('VS_CACHE_PATH', VS_ROOT_PATH . 'cache' . DS);
 //View Cache path constant
-define('VS_VIEWS_CACHE_PATH', VS_CACHE_PATH . 'views' . DS);
 define('VS_THEMES_CACHE_PATH', VS_CACHE_PATH . 'themes' . DS);
 define('VS_ADMIN_CACHE_PATH', VS_THEMES_CACHE_PATH . 'admin' . DS);
 //View Settings path constant

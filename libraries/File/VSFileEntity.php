@@ -6,9 +6,10 @@
 class VSFileEntity extends VSEntity
 {
     // private $__lang;
-    private static $__instance = null;
-    private $__imageExts       = array();
-    private $__data            = array();
+    private static $__instance  = null;
+    private $__imageExts        = array();
+    private $__data             = array();
+    protected $_multipleParents = true;
 
     /**
      * GetInstance
@@ -31,9 +32,9 @@ class VSFileEntity extends VSEntity
         $this->__imageExts = explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
     }
 
-    public function init($data = array(), $dataFieldPrefix = '')
+    public function init($data = array(), $fieldPrefix = "", $dataFieldPrefix = "")
     {
-        parent::init($data);
+        parent::init($data, $fieldPrefix);
 
         $this->__data = array();
 
@@ -63,11 +64,28 @@ class VSFileEntity extends VSEntity
         return null;
     }
 
+    public function isRepresentative()
+    {
+        if ($this->getData('representative') == 2) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function getSizeFormatBytes($precision = 2)
     {
         return VSFile::formatSize($this->getSize(), $precision);
     }
 
+    /**
+     * Get file thumbnail
+     * @param  integer $width   - Width of file to resize.
+     * @param  integer $height  - Height of file to resize.
+     * @param  integer $mode    - Crop method. @see /vendors/Zebra_Image::resize()
+     * @param  string  $bgColor - Background color of resized image.
+     * @return string          - URL of thumbnail.
+     */
     public function getImageThumbUrl($width = 0, $height = 0, $mode = 0, $bgColor = '')
     {
         $ext = $this->getExtension();

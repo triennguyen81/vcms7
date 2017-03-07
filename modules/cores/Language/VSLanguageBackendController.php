@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSLanguageBackendController
+ * @category Module
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSLanguageBackendController extends VSControllerBackend
@@ -164,12 +169,9 @@ class VSLanguageBackendController extends VSControllerBackend
 
         try {
             $langItems = $this->model->searchValue($keyword, $langType, $languageId);
-            $paging    = $this->model->getPagingElements();
             $languages = $this->model->getAll(true);
 
             $this->view->render('language/search', array(
-                'paging'     => $paging,
-                'getParams'  => array('keyword=' . $keyword, 'type=' . $langType, 'languageid=' . $languageId),
                 'langtype'   => $langType,
                 'languages'  => $languages,
                 'langitems'  => $langItems,
@@ -202,9 +204,9 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->__doSearching($keyword, $langType, $languageId);
     }
 
-    public function postDeleteItem()
+    public function deleteItem()
     {
-        $itemId = $this->request->post('itemid');
+        $itemId = $this->request->get('itemid');
         $data   = array(
             'result'  => true,
             'message' => '',
@@ -261,9 +263,9 @@ class VSLanguageBackendController extends VSControllerBackend
             }
 
             // Load language items of default language
-            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $langGroup);
+            $defaultLangItems = $this->model->getItemsByGroup($defaultLanguage->getId(), $langType, $langGroup);
             // Load language items of language want to edit
-            $langItems = $this->model->getItems($languageId, $langType, $langGroup);
+            $langItems = $this->model->getItemsByGroup($languageId, $langType, $langGroup);
             foreach ($langItems as $item) {
                 $item->setTranslated();
             }
@@ -306,9 +308,9 @@ class VSLanguageBackendController extends VSControllerBackend
             $firstGroup = current($langGroups);
 
             // Load language items of default language
-            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $firstGroup);
+            $defaultLangItems = $this->model->getItemsByGroup($defaultLanguage->getId(), $langType, $firstGroup);
             // Load language items of language want to edit
-            $langItems = $this->model->getItems($languageId, $langType, $firstGroup);
+            $langItems = $this->model->getItemsByGroup($languageId, $langType, $firstGroup);
             foreach ($langItems as $item) {
                 $item->setTranslated();
             }
@@ -351,9 +353,9 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $languages    = $this->model->getAll();
         $languageData = $this->validate->run($this->request->post(), array(
-            'languages_name'   => 'required',
-            'languages_code'   => 'required',
-            'languages_native' => 'required',
+            'name'   => 'required',
+            'code'   => 'required',
+            'native' => 'required',
         ));
         if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -365,7 +367,7 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        $languageId = $this->request->post('languages_id');
+        $languageId = $this->request->post('id');
         try {
             $languageItem = $this->model->getItem($languageId);
             $this->model->edit($languageItem->getId(), $languageData);
@@ -415,9 +417,9 @@ class VSLanguageBackendController extends VSControllerBackend
     public function postIndex()
     {
         $languageData = $this->validate->run($this->request->post(), array(
-            'languages_name'   => 'required',
-            'languages_code'   => 'required',
-            'languages_native' => 'required',
+            'name'   => 'required',
+            'code'   => 'required',
+            'native' => 'required',
         ));
 
         $languages = $this->model->getAll();
@@ -425,7 +427,7 @@ class VSLanguageBackendController extends VSControllerBackend
         if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'languagedata' => $this->model->getEntity($this->request->post()),
+                'languagedata' => $this->model->parseEntity($this->request->post()),
                 'languages'    => $languages,
             ));
             return;
@@ -437,7 +439,7 @@ class VSLanguageBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'languagedata' => $this->model->getEntity($languageData),
+                'languagedata' => $this->model->parseEntity($languageData),
                 'languages'    => $languages,
             ));
             return;

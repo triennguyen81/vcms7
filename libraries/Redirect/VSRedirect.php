@@ -1,10 +1,14 @@
 <?php
-
 /**
  * Class VSRedirect
- *
- * Simple abstraction for redirecting the user to a certain page
+ * Simple abstraction for redirecting the user to a certain page.
+ * @category Library
+ * @package Redirect
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 class VSRedirect
 {
     /**
@@ -41,6 +45,14 @@ class VSRedirect
     {
         // Checking for virtual module
         $path = VSVirtual::getInstance()->translatePath($path);
+
+        // Inject final process
+        if(defined('VS_VCMS')) {
+            $controllerName = VSController::parse(VSVirtual::getInstance()->translatePath(VSRequest::vs(0)));
+            $controller = VSLoad::getInstance()->get($controllerName);
+            if($controller instanceof VSControllerPublic) $controller->finalize();
+        }
+
         if (strpos($path, VSRequest::scheme(), 0) !== false) {
             header("location: " . $path);
             exit();

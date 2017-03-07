@@ -1,8 +1,13 @@
 <?php
-
 /**
  * Class VSArticleEntity
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
@@ -10,6 +15,63 @@ class VSArticleEntity extends VSEntity
     protected $_multipleParents = true;
     private $__tagNames         = array();
     private $__data             = array();
+
+    protected $__products = array();
+    private $__articles = array();
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes    = array();
+
+    public function attributes() {
+        return $this->__attributes;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function articles() {
+        return $this->__articles;
+    }
+
+    public function addArticle(VSArticleEntity $article) {
+        $this->__articles[$article->getId()] = $article;
+    }
+
+    public function addArticles($articles = array()) {
+        $this->__articles = $articles;
+    }
+
+    public function products() {
+        return $this->__products;
+    }
+
+    public function addProducts($products = array()) {
+        if(empty($products)) return;
+
+        $this->__products += $products;
+    }
+
+    public function addRelatedProduct(VSProductEntity $product) {
+        $this->__products[$product->getId()] = $product;
+    }
 
     public function addData($key, $value)
     {
@@ -25,19 +87,26 @@ class VSArticleEntity extends VSEntity
         return '';
     }
 
+    /**
+     * Check if this entity is new
+     * @return boolean
+     */
+    public function isNew() {
+        $module = VSRequest::vs(0);
+        if(empty($module)) $module = 'article';
+
+        $newDuration = VSSetting::s($module."_new_duration",7);
+        $duration = time()-$this->unixTime();
+        if($duration < $newDuration*86400) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function unixTime()
     {
         return strtotime($this->getPublishedAt());
-    }
-
-    public function publicPublishedTime()
-    {
-        return date(VSSetting::s('article_public_published_time', "d/m/Y"), strtotime($this->getPublishedAt()));
-    }
-
-    public function publishedTime()
-    {
-        return date("d/m/Y H:i", strtotime($this->getPublishedAt()));
     }
 
     public function getLang()
@@ -80,9 +149,16 @@ class VSArticleEntity extends VSEntity
 
     public function __construct()
     {
+        if(!empty(VSRequest::vs(0)) && empty(VSSetting::s(VSRequest::vs(0)."_show_category"))) {
+            $this->_multipleParents = false;
+        }
     }
+    public function getFiles(){
 
-    public function getDate()
+       return VSFile::getInstance()->getDataByListIds('article',$this->getId());
+
+    }
+    public function getCreatedDate()
     {
         $arr = explode(" ", $this->getCreatedAt());
         return !empty($arr[0]) ? $arr[0] : '';
@@ -92,5 +168,15 @@ class VSArticleEntity extends VSEntity
     {
         $arr = explode(" ", $this->getPublishedAt());
         return !empty($arr[0]) ? $arr[0] : '';
+    }
+
+    public function getMetaDescription()
+    {
+        return $this->getDescription();
+    }
+
+    public function getMetaKeyword()
+    {
+        return $this->getKeyword();
     }
 }
