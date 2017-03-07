@@ -17,7 +17,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="admin_email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
+                                    <label for="admin_email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                     <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.getEmail }}">
                                     <p class="help-block">{% lang admin_email_help = "Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu." %}</p>
                                 </div>

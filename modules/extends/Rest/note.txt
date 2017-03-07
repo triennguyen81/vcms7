@@ -1,0 +1,7 @@
+1. Site name: Tên website gọi đến REST.
+2. Domain name: Tên miền website.
+3. Description: mô tả website.
+
+// Note request from ip
+'HTTP_X_REAL_IP' => string(13) "115.79.39.164"
+'HTTP_X_FORWARDED_FOR' => string(13) "115.79.39.164"

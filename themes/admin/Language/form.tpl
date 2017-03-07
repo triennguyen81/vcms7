@@ -11,17 +11,17 @@
             <div class="box-body">
                 {% if languagedata.getId %}<input type="hidden" name="languages_id" value="{{ languagedata.getId }}" />{% endif %}
                 <div class="form-group">
-                    <label>{% lang language_name = "Ngôn ngữ" %}</label>
+                    <label>{% lang language_name = "Ngôn ngữ" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" name="languages_name" value="{{ languagedata.getName }}" />
                     <p class="help-block">{% lang language_name_help = "Tên ngôn ngữ bằng tiếng Anh. Ví dụ: English, Vietnamese,..." %}</p>
                 </div>
                 <div class="form-group">
-                    <label>{% lang language_code = "Mã ngôn ngữ" %}</label>
+                    <label>{% lang language_code = "Mã ngôn ngữ" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" name="languages_code" value="{{ languagedata.getCode }}" />
                     <p class="help-block">{% lang language_code_help = "Mã ngôn ngữ theo chuẩn quốc tế. Ví dụ: en, vi,..." %}</p>
                 </div>
                 <div class="form-group">
-                    <label>{% lang language_native = "Tên theo ngôn ngữ" %}</label>
+                    <label>{% lang language_native = "Tên theo ngôn ngữ" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" name="languages_native" value="{{ languagedata.getNative }}" />
                     <p class="help-block">{% lang language_native_help = "Tên ngôn ngữ theo ngôn ngữ đó. Ví dụ: Tiếng Việt,..." %}</p>
                 </div>
