@@ -23,6 +23,8 @@ class VSForumBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelComment = VSModel::getInstance()->load($this->model,'ForumComment');
+        $this->modelUser = VSModel::getInstance()->load('User');
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
     }
 
@@ -119,4 +121,38 @@ class VSForumBackendController extends VSControllerBackend
             ));
         }
     }
+
+    public function comment(){
+        $topic = $this->_checkEditId();
+
+        try{
+            $topicId = $this->request->vs(2);
+            $userList = $this->modelUser->getAll();
+            $comment = $this->modelComment->getCommentTopic($topicId);
+            $arrData = array('topic' =>$topic,
+                'comment' => $comment,
+                'user'  => $userList
+                );
+            $this->view->renderWithFile('Forum/comment', $arrData);
+        } catch(VSException $e){
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
+
+    public function deleteComment(){
+        $commentId = $this->request->get('id');
+        $commentItem = $this->modelComment->getItem($commentId);
+        $topicId = $commentItem->getTopicsId();
+        if($this->modelComment->remove($commentId)){
+            $TopicsItem = $this->model->getItem($topicId);
+            $dataTopic['comment'] = intval($TopicsItem->getComment()) - 1;
+            $this->model->edit($topicId, $dataTopic);
+           echo $dataTopic['comment'];
+        } else{
+            echo "DEL_FAIL";
+        }
+        return;
+    }
+    
 }

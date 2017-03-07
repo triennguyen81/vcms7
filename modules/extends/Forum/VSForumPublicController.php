@@ -22,6 +22,12 @@ class VSForumPublicController extends VSControllerPublic
 
     public function category()
     {
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum');
+            VSRedirect::to('user/login');
+        }
         $id = intval($this->request->vs(2));
         // Get category
         try {
@@ -76,7 +82,14 @@ class VSForumPublicController extends VSControllerPublic
     }
 
     public function detail(){
+
         $topicId = VSRequest::vs(2);
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum/detail/' . $topicId);
+            VSRedirect::to('user/login');
+        }
         $itemTopic = $this->model->getItem($topicId);
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
         $userList = $this->modelUser->getAll();
@@ -94,6 +107,13 @@ class VSForumPublicController extends VSControllerPublic
         $data['parent_id'] = 0;
         $data['user_id'] = VSSession::get('users_id');
         $data['content'] = $this->request->get('comment');
+
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            echo "NO_LOGIN";
+            return;
+        }
+
         $idComment = $this->modelComment->add($data);
         if(isset($idComment) && is_numeric($idComment)){
             $TopicsItem = $this->model->getItem($data['topics_id']);
@@ -120,6 +140,7 @@ class VSForumPublicController extends VSControllerPublic
     }
 
     public function deleteComment(){
+       
         $commentId = $this->request->get('id');
         $commentItem = $this->modelComment->getItem($commentId);
         $topicId = $commentItem->getTopicsId();
@@ -135,6 +156,7 @@ class VSForumPublicController extends VSControllerPublic
     }
 
     public function editComment(){
+        
         $commentId = $this->request->get('id');
         $data['content'] = $this->request->get('comment');
         $id = $this->modelComment->edit($commentId, $data);
