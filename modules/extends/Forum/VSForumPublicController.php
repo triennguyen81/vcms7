@@ -15,9 +15,19 @@ class VSForumPublicController extends VSControllerPublic
    
     public function index()
     {
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum');
+            VSRedirect::to('user/login');
+        }
+        $cate = $this->modelCategory->getModuleRootCategory('Forum');
+        $categories   = $this->modelCategory->getChildren($cate->getId());
+        $thumbnailCategory = VSFile::getInstance()->getRepresentative('category', 
+               array_keys($categories));
         $this->view->make(array(
-            'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
-        ));
+            'categories' => $categories,
+            'thumbnailCategory' =>$thumbnailCategory));
     }
 
     public function category()
@@ -94,10 +104,23 @@ class VSForumPublicController extends VSControllerPublic
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
         $userList = $this->modelUser->getAll();
 
+        try{
+            $userCreateId = $itemTopic->getAdminId();
+            $adminUser = VSModel::getInstance()->load('Admin');
+            if($userCreateId){
+                $userCreate =$adminUser->getAdmin($userCreateId);
+            } else{
+                $userCreate = 0;
+            }
+        }catch (Exceptions $e){
+
+        }
+        
         $this->view->render('Forum/detailtopic', array(
             'topic'      => $itemTopic,
             'comment'  => $commentTopic,
-            'user'  => $userList
+            'user'  => $userList,
+            'userCreate' => $userCreate
         ));
     }
 
