@@ -74,7 +74,7 @@ class VSModelBackend extends VSModel
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
 
-        if (!$itemId) {
+        if ($itemId===false) {
             $this->back();
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",

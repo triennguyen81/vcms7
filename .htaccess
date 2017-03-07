@@ -37,7 +37,7 @@ AddOutputFilterByType DEFLATE application/x-shockwave-flash
 
 order allow,deny
 allow from all
-<FilesMatch "\.(php|pl|py|jsp|asp|htm|shtml|sh|cgi)$">
+<FilesMatch "\.(php|pl|py|jsp|asp|htm|shtml|sh|cgi|ini)$">
 deny from all
 </FilesMatch>
 <Files vsindex.php>

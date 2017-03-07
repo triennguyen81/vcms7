@@ -60,7 +60,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu')
                 ->addColumn('birthday')->setDate()->addComment('Ngày sinh')
-                ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
+                ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')                
                 ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('first_name','last_name'))->fullText()
@@ -93,6 +93,12 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addIndex(array('email','token'))
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                
+        ->setVersion("1.2")
+            ->addTable('users')
+            ->addColumn('province')->setInt(11)
+            ->addColumn('district')->setInt(11)
+            ->addColumn('ward')->setInt(11)
         ;
 
         parent::_init();
