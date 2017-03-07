@@ -33,7 +33,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Language','Adminmenu');
+        $this->_setDependencies('Language');
         parent::__construct();
     }
 

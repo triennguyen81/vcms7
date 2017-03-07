@@ -19,13 +19,13 @@
             <div class="form-group">
                 <label for="captcha">{% lang global_captcha = "Mã bảo mật" %}</label>
                 <div class="row">
-                    <div class="col-sm-5">
+                    <div class="col-xs-6">
                         <div class="input-group">
                             <input type="text" class="form-control" name="captcha" />
                             <a class="input-group-addon" id="reload-captcha"><i class="fa fa-refresh" aria-hidden="true"></i></a>
                         </div>
                     </div>
-                    <div class="col-sm-6" id="captcha-container"><img src="{{ captcha }}" /></div>
+                    <div class="col-xs-6" id="captcha-container"><img src="{{ captcha }}" /></div>
                 </div>
             </div>
             <div class="row">
