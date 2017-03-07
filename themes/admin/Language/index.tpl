@@ -10,12 +10,8 @@
         {% include 'Language/form.tpl' %}
     {% endperm %}
 {% endif %}
-<<<<<<< HEAD
-{% include 'Language/list.tpl' %}
-=======
     {% include 'Language/list.tpl' %}
     {% include 'Language/form.import.tpl' %}
->>>>>>> c60b5721b131a885fd3d1f54591d74381fd81666
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/setStatus.tpl' %}
@@ -32,7 +28,7 @@ $('#modal-import').on('show.bs.modal', function (event) {
 });
 $('#frm-import').submit(function(){
     if($('#import-file').val()=='') {
-        $('#file-msg').html("{% lang noedit language_import_file_empty = "Bạn chưa chọn file nào để upload" %}");
+        $('#file-msg').html("{% lang language_import_file_empty = "Bạn chưa chọn file nào để upload" %}");
         return false;
     }
 });

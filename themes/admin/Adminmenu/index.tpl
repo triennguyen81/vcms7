@@ -5,10 +5,6 @@
 {% endblock %}
 {% block header %}{% lang adminmenu_index_header = "Quản lý menu admin" %} {% endblock %}
 {% block body %}
-<<<<<<< HEAD
-    {% include 'Adminmenu/form.tpl' %}
-    {% include 'Adminmenu/list.tpl' %}
-=======
 {% if ADMIN.hasPermission('adminmenu/index') %}
 <div class="col-md-4">
     {% include 'Adminmenu/form.tpl' %}
@@ -76,7 +72,6 @@
     </div><!-- .box-info -->
     </form>
 </div>
->>>>>>> c60b5721b131a885fd3d1f54591d74381fd81666
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
