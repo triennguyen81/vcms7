@@ -84,38 +84,43 @@ class VSRestBackendController extends VSControllerBackend
         ));
     }
 
-    public function postIndex() {
+    /**
+     * Saving REST from submited from.
+     */
+    public function postSave() {
+        $rest = $this->_checkEditId();
+
         $data = $this->validate->run($this->request->post(), array(
-            'rests_name' => 'required',
-            'rests_secure'  => 'required',
+            'name' => 'required',
+            'secure'  => 'required',
         ), false);
 
-        $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $errors = $this->validate->getErrors($this);
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
-                'data' => $this->model->getEntity($this->request->post()),
-                'list'    => $list,
-                'paging'     => $paging,
-            ));
-            return;
+        if($data !== false) {
+            try {
+                if($rest === false) {
+                    $this->model->add($data);
+                    $msg = $this->lang->t('rest_add_success', "Thêm REST mới thành công");
+                }
+                else {
+                    $this->model->edit($rest->getId(),$data);
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('rest');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
         }
 
-        try {
-            $this->model->add($data);
-
-            $msg = $this->lang->t('rest_add_success', "Thêm REST mới thành công");
-            $this->setMessage($msg);
-            VSRedirect::to('rest');
-        }
-        catch(VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'data' => $this->model->getEntity($data),
-                'list'    => $list,
-                'paging'     => $paging,
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $rests = $this->model->getAll();
+            $this->view->render('Rest/index',array(
+                'rest' => $this->model->parseEntity($data),
+                'items'    => $rests,
             ));
         }
     }
@@ -127,16 +132,5 @@ class VSRestBackendController extends VSControllerBackend
         $string = VSString::randomText(32);
         echo $string;
         exit();
-    }
-
-    public function index()
-    {
-        $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
-
-        $this->view->make(array(
-            'list' => $list,
-            'paging' => $paging
-        ));
     }
 }

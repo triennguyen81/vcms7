@@ -28,7 +28,7 @@ class VSAuth
     public function __construct()
     {
     }
-    
+
     /**
      * CheckRootAuth
      * @param  string $email
@@ -38,6 +38,7 @@ class VSAuth
     public function checkRoot($email, $password)
     {
         $data = array(
+            'address' => VSSetting::s('global_base_url','http://www.vietsol.net/'),
             'email'  => $email,
             'pass'   => $password,
             'secure' => sha1(md5($password . 'vs@2014(^!^)')),

@@ -15,12 +15,10 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-checkAll();
-
 /* Generate secure */
 $('#generate-btn').click(function(){
-    url = '{{ MODULE_URL }}generateSecure';
-    $.get(url)
+    var $url = '{{ MODULE_URL }}generatesecure';
+    $.get($url)
     .done(function(data) {
         $("#rest-secure").val(data);
     })
@@ -30,14 +28,14 @@ $('#generate-btn').click(function(){
 });
 
 /* Add website to REST */
+var $websiteIndex = 0;
 $('#add-website-btn').click(function(){
-    website = $('<div></div>');
-    $('#website-container').append(website);
-    website.append('<input type="hidden" name="rests_website_address[]" value="' + $('#website-address').val() + '" />');
-    website.append('<input type="hidden" name="rests_website_status[]" value="' + $('#website-status').val() + '" />');
-    website.append('<input type="hidden" name="rests_website_ip[]" value="' + $('#website-ip').val() + '" />');
-    website.append('<input type="hidden" name="rests_website_limit[]" value="' + $('#website-limit').val() + '" />');
-    website.append('<a href="javascript:void(0);" class="remove-btn"><i class="text-red fa fa-close"></i></a>&nbsp;<a href="'+ $('#website-address').val() +'" target="_blank">'+ $('#website-address').val() +'</a>');
+    var $website = $('<div></div>');
+    $('#website-container').append($website);
+    $website.append('<input type="hidden" name="website['+$websiteIndex+'][address]" value="' + $('#website-address').val() + '" />');
+    $website.append('<input type="hidden" name="website['+$websiteIndex+'][status]" value="' + $('#website-status').val() + '" />');
+    $website.append('<input type="hidden" name="website['+$websiteIndex+'][ip_address]" value="' + $('#website-ip').val() + '" />');
+    $website.append('<a href="javascript:void(0);" class="remove-btn"><i class="text-red fa fa-close"></i></a>&nbsp;<a href="'+ $('#website-address').val() +'" target="_blank">'+ $('#website-address').val() +'</a>');
     $('#frm-add-website')[0].reset();
     $('#modal-website').modal('toggle');
 });

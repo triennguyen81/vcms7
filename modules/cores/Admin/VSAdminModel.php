@@ -80,7 +80,7 @@ class VSAdminModel extends VSAdmin
             return true;
         }
 
-        //Admin login
+        // Admin login
         $admin = $this->getByEmail($email);
         if (empty($admin)) {
             throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');

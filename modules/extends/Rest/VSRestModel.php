@@ -7,21 +7,18 @@ class VSRestModel extends VSModelBackend {
      //protected $_multipleCategory = true;
 
      public function add($data = array()) {
-         $this->_noCommit = true;
-         parent::setNoCommit();
-
          $this->start();
+         parent::setNoCommit();
          $itemId = parent::add($data);
          // Adding website to REST
          // First make address clean
-         foreach($data['rest_sites_address'] as $key => $value) {
-             $value = str_replace("http://","",trim($value,"/"));
-             $data['rest_sites_address'][$key] = $value;
+         $modelRestWebsite = VSModel::getInstance()->load($this,"Website");
+         foreach($data['website'] as $key => $website) {
+             $website['address'] = VSString::replace(trim($website['address'],"/"),"http://");
+             $website['rest_id'] = $itemId;
+             $modelRestWebsite->add($website);
          }
 
-         
-         $this->back();
-         ddd($data);
          $this->end();
 
          return $itemId;

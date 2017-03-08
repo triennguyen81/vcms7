@@ -15,7 +15,7 @@
                     <th style="width: 40px">{% lang rest_edit_action = "Sửa" %}</th>
                     <th style="width: 40px">{% lang rest_delete_action = "Xoá" %}</th>
                 </tr>
-                {% for item in list %}
+                {% for item in items %}
                 <tr>
                     <td>
                         <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">

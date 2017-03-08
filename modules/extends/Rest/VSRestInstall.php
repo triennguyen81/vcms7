@@ -45,6 +45,9 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
+        /**
+         * Table store REST account. One rest account will have API key and name.
+         */
             ->addTable('rests')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment('Tên hệ thống truy cập')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả hệ thống')
@@ -52,26 +55,37 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('name')->fullText()
                 ->addIndex('secure')->fullText()
-        // Sites
-            ->addTable('rest_sites')
-                ->addColumn('rests_id')->setInt(11)->unsigned()->addComment('Rest id')
+        /**
+         * Table store list of website using REST. Each REST account can have many website.
+         */
+            ->addTable('rest_sites')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('rest_id')->setInt(11)->unsigned()->addComment('Rest id')
                 ->addColumn('address')->setVarchar(255)->addComment('Đường dẫn website')
                 ->addColumn('ip_address')->setVarchar(45)->addComment('Ip website')
-                ->addColumn('requests')->setInt(11)->addComment('Số lượng requests')
-                ->addColumn('limit')->setInt(11)->addComment('Giới hạn requests')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('rests_id', 'id', 'rests')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addIndex('rests_id','address')
+                ->addForeignKey('rest_id', 'id', 'rests')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('rest_id','address')
                 ->addIndex('address','ip_address')->fullText()
-            ->addTable('rest_logs')
+        /**
+         * Table store allowed path for each website
+         */
+            ->addTable('rest_permissions')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn REST cho phép')
+                ->addColumn('site_id')->setInt(11)->unsigned()->addComment('Website tương ứng')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('site_id', 'id', 'rest_sites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        /**
+         * Table store logs from request to REST.
+         */
+            ->addTable('rest_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('code')->setInt(11)->unsigned()->addComment('Mã log')
-                ->addColumn('path')->setVarchar(255)->addComment('Chi tiết logs')
+                ->addColumn('called_path')->setVarchar(255)->addComment('Đường dẫn REST được gọi')
                 ->addColumn('message')->setVarchar(255)->addComment('Chi tiết logs')
                 ->addColumn('address')->setVarchar(255)->addComment('Đường dẫn website')
                 ->addColumn('ip_address')->setVarchar(45)->addComment('Ip website')
                 ->addCreatedAt()
                 ->addIndex('code')
-                ->addIndex('message','address','ip_address')->fullText()
+                ->addIndex('ip_address','address','message')->fullText()
         ;
 
         parent::_init();
