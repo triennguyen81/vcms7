@@ -40,20 +40,21 @@ class VSAuth
         $data = array(
             'address' => VSSetting::s('global_base_url','http://www.vietsol.net/'),
             'email'  => $email,
-            'pass'   => $password,
+            'password'   => $password,
             'secure' => sha1(md5($password . 'vs@2014(^!^)')),
         );
+
         try {
-            $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
+            $response = VSRequest::rest('admin/login',$data);
         } catch (Exception $e) {
             return false;
         }
 
-        $result = json_decode($response->body, true);
-        //s($result);exit;
-        if ($result['email'] == 'root@vietsol.net' && !empty($result['pass']) && !empty($result['secure'])) {
-            return true;
+        $result = VSJson::decode($response->body, true);
+        if($result['status'] === true) {
+            return $result['data'];
         }
+
         return false;
     }
 }

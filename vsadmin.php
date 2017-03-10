@@ -44,6 +44,11 @@ if ($adminLoginStatus === true) {
         VSSession::set('content_language_code', $languageCode);
     }
 
+    if($loggedAdmin->getId() > 0 && $loggedAdmin->getForceChangePassword()==1
+    && $controllerName != 'Admin' && $actionName != 'forceChangePassword') {
+        VSRedirect::to('admin/forcechangepassword');
+    }
+
     // Check if module is installed
     $moduleName = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)

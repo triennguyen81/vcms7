@@ -90,10 +90,16 @@
                         </div>
                         {% endif %}
                         <div class="row">
-                            <div class="col-xs-4"><label>{% lang admin_status = 'Trạng thái' %}</label>
+                            <div class="col-xs-6"><label>{% lang admin_status = 'Trạng thái' %}</label>
                                 <div class="checkbox">
                                     <input type="hidden" name="status" value="0">
                                     <input type="checkbox" id="status" name="status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
+                                </div>
+                            </div>
+                            <div class="col-xs-6"><label>{% lang admin_force_change_password = "Yêu cầu thay đổi mật khẩu" %}</label>
+                                <div class="checkbox">
+                                    <input type="hidden" name="force_change_password" value="0">
+                                    <input type="checkbox" name="force_change_password" class="minimal" value="1" {% if not data or data.getForceChangePassword %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
                                 </div>
                             </div>
                         </div>

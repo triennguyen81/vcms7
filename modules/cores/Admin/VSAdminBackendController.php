@@ -31,6 +31,53 @@ class VSAdminBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postForceChangePassword() {
+        $errors = array();
+        $data   = $this->validate->run($this->request->post(), array(
+            'password'         => 'required|min_len,6',
+            'confirm_password' => 'equalsfield,password',
+        ));
+
+        if ($data === false) {
+            $errors = $this->validate->getErrors($this);
+        }
+
+        if (empty($errors)) {
+            try {
+                $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+
+                $data['email'] = $admin->getEmail();
+
+                $this->model->changePassword($data);
+                $this->model->updateField($admin->getId(),'force_change_password',0);
+
+                $msg = $this->lang->t('admin_change_password_success', "Thay đổi mật khẩu thành công!");
+                $this->setMessage($msg);
+                VSRedirect::to('/');
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            VSRedirect::to("admin/forcechangepassword");
+        }
+    }
+
+    /**
+     * Force an admin to change password page.
+     */
+    public function forceChangePassword() {
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        // Just allow who forced change password using this function
+        if($admin->getForceChangePassword() == 0) {
+            VSRedirect::to('/');
+        }
+
+        $this->view->render('Admin/password.forcechange');
+    }
+
     /**
      * Switch admin mode function: language, permission,etc.
      */

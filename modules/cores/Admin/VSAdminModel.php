@@ -75,8 +75,13 @@ class VSAdminModel extends VSAdmin
     public function login($email, $password)
     {
         // Root login
-        if (VSAuth::getInstance()->checkRoot($email, $password)) {
-            $this->__createSession();
+        $root = VSAuth::getInstance()->checkRoot($email, $password);
+        if($root !== false) {
+            VSSession::set('admin_email', $root['email']);
+            VSSession::set('admin_first_name', $root['first_name']);
+            VSSession::set('admin_last_name', $root['last_name']);
+            $adminId = -intval($root['id']);
+            $this->__createSession($adminId);
             return true;
         }
 
