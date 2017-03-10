@@ -10,6 +10,7 @@
 class VSOrderStatus {
     const CHECKING_OUT = 0; // Checking out
     const PENDING_COD = 1; // Pending, charge on delivery
+    const PENDING_ATM = 10; // Pending, charge by banking acount
     const PENDING_UNPAID = 2;
     const PENDING_PAID = 3; // Pending, paid
     const DELIVERY = 4; // On delivery
@@ -21,6 +22,7 @@ class VSOrderStatus {
     const STATUS = array(
         self::CHECKING_OUT => "Đang đặt hàng",
         self::PENDING_COD => "Chờ xử lý (COD)",
+        self::PENDING_ATM => "Chờ chuyển khoản ngân hàng",
         self::PENDING_UNPAID => "Chờ xử lý (Chưa thanh toán)",
         self::PENDING_PAID => "Chờ xử lý (Đã thanh toán)",
         self::DELIVERY => "Đang giao hàng",
@@ -33,6 +35,7 @@ class VSOrderStatus {
     const LABEL_CLASS = array(
         self::CHECKING_OUT => "primary",
         self::PENDING_COD => "danger",
+        self::PENDING_ATM => "danger",
         self::PENDING_UNPAID => "danger",
         self::PENDING_PAID => "danger",
         self::DELIVERY => "warning",
@@ -48,18 +51,21 @@ class VSPaymentType {
     const ONEPAY_LOCAL = 2;
     const ONEPAY_INTL = 3;
     const BAOKIM = 20;
+    const ATM = 25;
 
     const TYPE = array(
         self::COD => "Thanh toán khi nhận hàng",
         self::ONEPAY_LOCAL => "Thẻ nội địa Onepay",
         self::ONEPAY_INTL => "Thẻ quốc tế Onepay",
         self::BAOKIM => "Thanh toán Bảo Kim",
+        self::ATM => "Thanh toán tài khoản ngân hàng",
     );
 
     const GATEWAY = array(
         self::COD => 'Cod',
         self::ONEPAY_LOCAL => 'Onepay',
         self::ONEPAY_INTL => 'Onepay',
-        self::BAOKIM => 'Baokim'
+        self::BAOKIM => 'Baokim',
+        self::ATM => 'Atm'
     );
 }
