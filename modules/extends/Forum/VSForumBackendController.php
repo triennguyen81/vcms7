@@ -45,6 +45,7 @@ class VSForumBackendController extends VSControllerBackend
         ));
     }
 
+
     /**
      * Creating lesson form.
      */
@@ -127,10 +128,12 @@ class VSForumBackendController extends VSControllerBackend
 
         try{
             $topicId = $this->request->vs(2);
-            $userList = $this->modelUser->getAll();
+            $filters['unlimit'] ='unlimit';
+            $userList = $this->modelUser->getAll($filters);
             $comment = $this->modelComment->getCommentTopic($topicId);
             $arrData = array('topic' =>$topic,
                 'comment' => $comment,
+                'paging' => $this->modelComment->getPagingElements(),
                 'user'  => $userList
                 );
             $this->view->renderWithFile('Forum/comment', $arrData);
@@ -155,4 +158,14 @@ class VSForumBackendController extends VSControllerBackend
         return;
     }
     
-}
+    public function readComment(){
+        $commentId = $this->request->get('id');
+        $data['read'] = 1;
+        if($this->modelComment->edit($commentId, $data)){
+            echo "READ";
+        } else{
+            echo "READ_FAIL";
+        }
+        return;
+    }
+}   

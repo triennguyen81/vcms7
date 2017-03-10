@@ -55,7 +55,6 @@ class VSForumPublicController extends VSControllerPublic
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
         }
 
-
         // Set meta information
         // Title tag
         $titleTag = $category->getTitleTag();
@@ -83,8 +82,8 @@ class VSForumPublicController extends VSControllerPublic
 
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
-        
-        $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
+        $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
+        $products    = $this->model->getByCategoryIds(array($id), $filters);
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
@@ -102,7 +101,8 @@ class VSForumPublicController extends VSControllerPublic
         }
         $itemTopic = $this->model->getItem($topicId);
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
-        $userList = $this->modelUser->getAll();
+        $filters['unlimit'] ='unlimit';
+        $userList = $this->modelUser->getAll($filters);
 
         try{
             $userCreateId = $itemTopic->getAdminId();
@@ -120,6 +120,7 @@ class VSForumPublicController extends VSControllerPublic
             'topic'      => $itemTopic,
             'comment'  => $commentTopic,
             'user'  => $userList,
+            'paging' => $this->modelComment->getPagingElements(),
             'userCreate' => $userCreate
         ));
     }

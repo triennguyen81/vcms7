@@ -37,7 +37,7 @@ class VSForumPublicModel extends VSModelPublic
             return array();
         }
 
-        $limit = 12;
+        
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
             unset($filters['limit']);
@@ -70,7 +70,7 @@ class VSForumPublicModel extends VSModelPublic
         } else {
             $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
-
+        
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $topics = $this->parseEntities($data);
 

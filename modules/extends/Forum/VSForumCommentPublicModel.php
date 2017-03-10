@@ -28,8 +28,9 @@ class VSForumCommentPublicModel extends VSModelPublic
     }
 
     public function getCommentTopic($topicId){
-        $limit = 10;
+        
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix."topics_id = $topicId ORDER BY " . $this->_fieldPrefix . 'created_at desc';
+        $limit = VSSetting::s('forum_category_limit', 24);
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $comment = $this->parseEntities($data);
         return $comment;

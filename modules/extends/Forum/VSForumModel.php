@@ -49,8 +49,39 @@ class VSForumModel extends VSModelBackend
          $elements['where'] = $where;
 
          $data     = $this->getPaging($elements);
-         $lessons  = $this->parseEntities($data);
+         $topics  = $this->parseEntities($data);
 
-         return $lessons;
+         return $topics;
+    }
+
+    public function getByCategory($id = 0)
+     {
+         $categoryModel       = VSModel::getInstance()->load('Category');
+         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+         $categories = $categoryModel->getModuleCategories('Elearning');
+         if(empty($categories)) return array();
+
+         $sql = "SELECT l.* FROM " . $this->_tableName . " l " .
+         "LEFT JOIN " . $this->_categoryObjectTable . " co " .
+         "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
+         " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Forum').
+         " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id);
+
+         $data     = $this->getPagingByCustomSQL($sql);
+         $topics = $this->parseEntities($data);
+
+         $categoryObjectModel->loadCategoriesForItems($topics, $categories);
+
+         return $topics;
+     }
+
+    public function getCommentTopic($topicId){
+        
+        $sql = "SELECT * FROM vcms_comment_topics WHERE comment_topics_topics_id = $topicId ORDER BY comment_topics_created_at desc";
+        
+        $data     = $this->getPagingByCustomSQL($sql);
+        $comment = $this->parseEntities($data);
+        return $comment;
     }
 }

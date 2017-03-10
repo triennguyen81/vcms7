@@ -55,6 +55,12 @@
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
+        <footer class="main-footer">
+            <div class="pull-right hidden-xs">
+                <b>Version</b> 7.2
+            </div>
+            <strong>Copyright &copy; 2004-{{ now|date('Y') }} <a href="http://www.vietsol.net/" title="Công ty TNHH TMDT Giải Pháp Việt">Viet Solution</a></strong>. All rights reserved.
+        </footer>
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}

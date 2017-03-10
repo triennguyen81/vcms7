@@ -32,7 +32,7 @@ class VSForumCommentModel extends VSModelBackend
         
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix."topics_id = $topicId ORDER BY " . $this->_fieldPrefix . 'created_at desc';
         
-        $data     = $this->getPagingByCustomSQL($sql);
+        $data     = $this->getPagingByCustomSQL($sql, $limit);
         $comment = $this->parseEntities($data);
         return $comment;
     }
