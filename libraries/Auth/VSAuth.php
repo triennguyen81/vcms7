@@ -38,6 +38,7 @@ class VSAuth
     public function checkRoot($email, $password)
     {
         $data = array(
+            'address' => VSSetting::s('global_base_url','http://www.vietsol.net/'),
             'email'  => $email,
             'password'   => $password,
             'secure' => sha1(md5($password . 'vs@2014(^!^)')),

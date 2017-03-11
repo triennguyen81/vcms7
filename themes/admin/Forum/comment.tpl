@@ -10,6 +10,9 @@
 .customer-noread{
     background-color: rgba(95,184, 241, 0.8) !important;
 }
+.customer-read{
+    background-color: rgba(95,184, 241, 0.8) !important;
+}
 </style>
 {% endblock %}
 {% block header %}{{ LANG.t('forum_header',"Diễn đàn Nội Bộ") }} {% endblock %}

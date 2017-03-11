@@ -24,6 +24,33 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getShippingController() {
+        $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
+        $shippingClassName = "VS" . $shippingName."Shipping";
+        $shippingControllerPath      = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
+
+        if (!VSFile::exists($shippingControllerPath)) {
+            throw new VSException(
+                "Hệ thống không hỗ trợ hình thức shipping mà bạn chọn",
+                'order_shipping_not_supported'
+            );
+        }
+
+        // Require necessary files
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingInterface" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShipping" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntity" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
+        require_once $shippingControllerPath;
+
+        $shippingController = new $shippingClassName;
+        if (!$shippingController instanceof VSShippingInterface) {
+            throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
+        }
+
+        return $shippingController;
+    }
+
     public function export(Datetime $dtFrom, Datetime $dtTo) {
         $fields = array('code','name','phone','email','address','total','shipping_fee','created_at','status','payment_type');
         $sql = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields).",u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM ".$this->_tableName." o ".

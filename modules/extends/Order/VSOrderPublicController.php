@@ -318,17 +318,40 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildAddress($data = array())
     {
-        if (!empty($data['ward'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
-        }
+        if(VSSetting::s('order_address_shipchung', 0)){
+            $shipping=$this->__getShippingController();
+            $provinces = $shipping->getProvinces();
+            $district=$shipping->getAreas($data['province'],'province');
+            $ward=$shipping->getAreas($data['district'],'ward');
 
-        if (!empty($data['district'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+            if (!empty($data['province'])) {
+                $provinces= $provinces[$data['province']]->getTitle();
+            }
+            
+            if (!empty($data['district'])) {
+                $district=$district[$data['district']]->getTitle();
+            }
+            
+            if (!empty($data['ward'])) {
+                $ward=$ward[$data['ward']]->getTitle();
+                // $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+            }
+            $data['address'].=", ".$ward.', '.$district.', '.$provinces;
         }
+        else{
+           if (!empty($data['ward'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+            }
 
-        if (!empty($data['province'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+            if (!empty($data['district'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+            }
+
+            if (!empty($data['province'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+            } 
         }
+           
 
         return $data;
     }
@@ -382,7 +405,6 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
 
         $data = $this->request->post();
-
         $errors = array();
         // Validate user input info when user choose province
         $userInfo = array();
@@ -826,12 +848,13 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function postPayment()
     {
+
         $user = $this->checkLogin();
 
         try {
             // Payment gateway
             $gatewayName = $this->request->post('gateway');
-
+            
             $gateway = $this->__getGateway($gatewayName);
             $gateway->process($this);
         } catch (VSException $e) {
