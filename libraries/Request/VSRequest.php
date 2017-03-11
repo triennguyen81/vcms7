@@ -154,13 +154,13 @@ class VSRequest implements VSInterfaceLibrary
 
     private static function __setVS()
     {
-        $vsParam = trim(self::get('vs'), "/");
-        // For public
+        $vsParam = trim(self::get('vs'), SLASH);
+        // if public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
-            /*$vs = explode("/", $vsParam);
+            /*$vs = explode(SLASH, $vsParam);
 
             if ($lang = VSLanguagePublic::getInstance()->getLanguageByCode($vs[0])) {
-            $vsParam = VSString::removeFirst($vsParam, "/");
+            $vsParam = VSString::removeFirst($vsParam, SLASH);
             }*/
 
             $vsParam = VSPath::getInstance()->getReal($vsParam);
@@ -171,7 +171,7 @@ class VSRequest implements VSInterfaceLibrary
             self::$__vs       = array();
         } else {
             self::$__vsString = $vsParam;
-            self::$__vs       = explode("/", $vsParam);
+            self::$__vs       = explode(SLASH, $vsParam);
         }
     }
 
@@ -1136,8 +1136,11 @@ class VSRequest implements VSInterfaceLibrary
     public static function rest($api = "", $data = array())
     {
         // Build rest url
+        if(VS_REST_URL === false) {
+            throw new VSException(__METHOD__." - Rest URL is empty");
+        }
+
         $url             = VS_REST_URL . $api . DS;
-        $data['secure']  = VSSetting::s("rest_secure_code", "");
         $data['website'] = BASE_URL;
 
         return self::doPost($data, $url);
