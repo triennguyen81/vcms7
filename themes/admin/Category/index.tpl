@@ -47,7 +47,7 @@
             </div>
             <div class="form-group">
                 <label for="intro">{% lang category_intro = 'Intro' %}</label>
-                <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
+                <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
             </div>
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '0') %}
                 {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}

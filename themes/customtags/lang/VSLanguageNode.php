@@ -66,7 +66,7 @@ class VSLanguageNode extends \Twig_Node
 
         if (!empty($admin)) {
             if ($admin->mode() == 'language' && !$noEdit) {
-                echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="' .
+                echo '<a href="#" id="lang_key" class="editable-text" data-type="text" data-pk="' .
                     $key . '" data-value="' . $text . '" data-url="' . BASE_URL . BASE_ADMIN . '?vs=language/quickedit">' .
                     $text . "</a>";
                 return;

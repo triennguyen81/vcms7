@@ -10,17 +10,28 @@
 
 class VSCache
 {
+    private static $__instance = null;
 
-    private static $cacheStatus = 'disabled';
-
-    private static $__liveTime = 3600; // In second
-    private static $__path = VS_CACHE_PATH."html/";
+    private $__liveTime = 3600; // In second
+    private $__path = VS_CACHE_PATH."html/";
 
     /**
-     * Initialize for caching.
+     * GetInstance
+     * @return $__instance
      */
-    public static function init() {
-        if(VSRequest::isPOST() || empty(VSSetting::s('global_html_cache',0))) return;
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        if(VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable',0))) return;
+        $this->__liveTime = intval(VSSetting::s('cache_live_time',3600));
         // Start output buffering
         ob_start();
     }
@@ -29,7 +40,7 @@ class VSCache
      * Get key name.
      * @return string - Key name.
      */
-    public static function getFilePath() {
+    public function getFilePath() {
         $keyName = VSRequest::vs();
         $keyName = empty($keyName)?'home':$keyName;
         $page = intval(VSRequest::get('page'));
@@ -43,12 +54,12 @@ class VSCache
     /**
      * Save cache page.
      */
-    public static function save()
+    public function save()
     {
-        if(VSRequest::isPOST() || empty(VSSetting::s('global_html_cache',0))) return;
+        if($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable',0))) return;
 
-        $filePath = self::getFilePath();
-        $savePath = self::$__path.$filePath;
+        $filePath = $this->getFilePath();
+        $savePath = $this->__path.$filePath;
 
         $dir = VSString::removeLast($savePath,"/");
         if (!VSDir::exists($dir)) {
@@ -63,17 +74,17 @@ class VSCache
         VSFile::write($savePath,$output);
     }
 
-    public static function load()
+    public function load()
     {
-        if(VSRequest::isPOST() || empty(VSSetting::s('global_html_cache',0))) return;
+        if($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable',0))) return;
 
-        $filePath = self::getFilePath();
-        $cachePath = self::$__path.$filePath;
+        $filePath = $this->getFilePath();
+        $cachePath = $this->__path.$filePath;
 
         if(!VSFile::exists($cachePath)) return;
 
         $fileTime = filemtime($cachePath);
-        if($fileTime < time()-self::$__liveTime) {
+        if($fileTime < time()-$this->__liveTime) {
             unlink($cachePath);
             return;
         }

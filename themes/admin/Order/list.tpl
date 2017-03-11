@@ -2,7 +2,11 @@
 {% for orderId,order in orders %}
 <tr>
     <td>{{ order.getId }}</td>
-    <td>{{ order.getCode }}</td>
+    <td>{{ order.getCode }}
+        {% if order.getUserId %}
+        <i title="{% lang order_registered_user = "Đơn hàng có đăng ký thành viên" %}" class="fa fa-2x fa-user text-aqua"></i>
+        {% endif %}
+    </td>
     <td><dl class="user-info">
             <dt>{% lang order_user_name = "Tên" %}</dt><dd>: {{ order.getName }}</dd>
             <dt>Email</dt><dd>: {{ order.getEmail }}</dd>

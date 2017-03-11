@@ -149,7 +149,7 @@ class VSAdminEntity extends VSEntity
      */
     public function isRoot()
     {
-        if ($this->getEmail() == 'root@vietsol.net' && $this->getFirstName() == 'Root') {
+        if ($this->getId() < 0 || $this->getId()==1) {
             return true;
         }
 

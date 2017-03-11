@@ -197,13 +197,7 @@ class VSModel
             $data = $this->getPagingByCustomSQL($sql, $pageSize);
         }
 
-        $items = array();
-        foreach ($data as $row) {
-            $item                  = $this->parseEntity($row);
-            $items[$item->getId()] = $item;
-        }
-
-        $this->_items += $items;
+        $items = $this->parseEntities($data);
 
         return $items;
     }
@@ -348,7 +342,7 @@ class VSModel
      * @param  integer $pageSize - Number of records in each page.
      * @return array           - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null)
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = true)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
@@ -379,8 +373,8 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
-
+        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        
         return $this->query($sql);
     }
 
@@ -393,7 +387,7 @@ class VSModel
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
-            $pageSize = VSSetting::s('global_default_pagesize', 15);
+            $pageSize = intval(VSSetting::s('global_default_pagesize', 15));
         }
 
         $currentPage = intval(VSRequest::get('page'));

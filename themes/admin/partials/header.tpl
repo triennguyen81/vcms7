@@ -4,7 +4,7 @@
         <!-- mini logo for sidebar mini 50x50 pixels -->
         <span class="logo-mini">VCMS</span>
         <!-- logo for regular state and mobile devices -->
-        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 6.0') }}</b></span>
+        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 7.0') }}</b></span>
     </a>
     <!-- Header Navbar: style can be found in header.less -->
     <nav class="navbar navbar-static-top" role="navigation">

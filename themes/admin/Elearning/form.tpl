@@ -38,16 +38,16 @@
                         <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang elearning_tab_attribute = "Thuộc tính"%}</a>
                     </li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_exercises',0) %}
                     <li>
-                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang article_tab_realted = "Bài viết liên quan"%}</a>
+                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang elearning_exercises_tab_realted = "Bài tập liên quan"%}</a>
                     </li>
                     {% endif %}
                 </ul>
                 <div class="tab-content">
                     {% include 'Elearning/form.tab.info.tpl' %}
                     {% include 'Article/form.tab.attribute.tpl' %}
-                    {% include 'Article/form.tab.related.tpl' %}
+                    {% include 'Elearning/form.tab.related.tpl' %}
                 </div>
             </div>
         </div><!-- /.box-body -->

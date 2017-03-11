@@ -66,15 +66,26 @@ class VSAdminModel extends VSAdmin
         VSSession::set('admin_login_token', $randomText);
     }
 
+    /**
+     * Login admin.
+     * @param  string $email
+     * @param  string $password - Raw input password. Not encrypted.
+     * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
+     */
     public function login($email, $password)
     {
         // Root login
-        if (VSAuth::getInstance()->checkRoot($email, $password)) {
-            $this->__createSession();
+        $root = VSAuth::getInstance()->checkRoot($email, $password);
+        if($root !== false) {
+            VSSession::set('admin_email', $root['email']);
+            VSSession::set('admin_first_name', $root['first_name']);
+            VSSession::set('admin_last_name', $root['last_name']);
+            $adminId = -intval($root['id']);
+            $this->__createSession($adminId);
             return true;
         }
 
-        //Admin login
+        // Admin login
         $admin = $this->getByEmail($email);
         if (empty($admin)) {
             throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');

@@ -260,7 +260,7 @@ $('.item-autosave').change(function(){
 $('input[name="groups[]"').on('ifChecked ifUnchecked',function(e) {
     var url = '';
     if(e.type == 'ifChecked') {
-        url = '{{ MODULE_URL }}addAttributeToGroup';
+        url = '{{ MODULE_URL }}addGroup';
     }
     else {
         url = "{{ MODULE_URL }}removeGroup";

@@ -17,7 +17,7 @@ class VSUserModel extends VSModelBackend
 
     protected $_tableGroup = TABLE_PREFIX.'users_groups';
     protected $_groupPrefix = 'users_groups_';
-
+    protected $users = array();
     public function __construct()
     {
         parent::__construct();
@@ -320,6 +320,7 @@ class VSUserModel extends VSModelBackend
         }
 
         $data = $this->query($sql);
+        $data = $this->parseEntities($data);
         return $data;
     }
 

@@ -1,0 +1,194 @@
+<?php
+class VSForumPublicController extends VSControllerPublic
+{
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelCategory = VSModel::getInstance()->load('Category');
+        $this->modelFile     = VSFile::getInstance();
+        $this->modelUser = VSModel::getInstance()->load('User');
+        $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
+    }
+   
+    public function index()
+    {
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum');
+            VSRedirect::to('user/login');
+        }
+        $cate = $this->modelCategory->getModuleRootCategory('Forum');
+        $categories   = $this->modelCategory->getChildren($cate->getId());
+        $thumbnailCategory = VSFile::getInstance()->getRepresentative('category', 
+               array_keys($categories));
+        $this->view->make(array(
+            'categories' => $categories,
+            'thumbnailCategory' =>$thumbnailCategory));
+    }
+
+    public function category()
+    {
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum');
+            VSRedirect::to('user/login');
+        }
+        $id = intval($this->request->vs(2));
+        // Get category
+        try {
+            $category = $this->modelCategory->getItem($id);
+        } catch (VSException $e) {
+            $this->error404();
+        }
+
+        // Get category path to build breadcrumb
+        $categoryPath = $this->modelCategory->getPath($id);
+        if(!empty($categoryPath)) VSArray::shift($categoryPath);
+        if(!empty($categoryPath)) VSArray::pop($categoryPath);
+        // Build breadcrumb
+        foreach ($categoryPath as $pathItem) {
+            $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
+        }
+
+        // Set meta information
+        // Title tag
+        $titleTag = $category->getTitleTag();
+        if(empty($titleTag)) $titleTag = $category->getTitle();
+        $this->view->setTitleTag($titleTag);
+
+        // Meta description
+        $description = $category->getDescription();
+        if(empty($description)) {
+            $defaultText = $this->lang->t('product_default_category_meta_description',"Sản phẩm %s cao cấp chất lượng");
+            $categoryText = $titleTag;
+            $parentTitles = array();
+            foreach($categoryPath as $pathItem) {
+                $parentTitles[] = $pathItem->getTitle();
+            }
+            $categoryText = $titleTag;
+            if(!empty($parentTitles)) $categoryText .= " (".VSString::implode(" - ", $parentTitles).")";
+
+            $description = sprintf($defaultText,$categoryText);
+        }
+        if(intval($this->request->get('page')) > 1) {
+            $description .= ". ".$this->lang->t('global_page',"Trang")." ".$this->request->get('page');
+        }
+        $this->view->setMetaDescription($description);
+
+        $this->view->setMetaKeyword($category->getKeyword());
+        // Get products
+        $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
+        $products    = $this->model->getByCategoryIds(array($id), $filters);
+        $this->view->make(array(
+            'products'        => $products,
+            'productCategory' => $category,
+        ));
+    }
+
+    public function detail(){
+
+        $topicId = VSRequest::vs(2);
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', 'forum/detail/' . $topicId);
+            VSRedirect::to('user/login');
+        }
+        $itemTopic = $this->model->getItem($topicId);
+        $commentTopic = $this->modelComment->getCommentTopic($topicId);
+        $filters['unlimit'] ='unlimit';
+        $userList = $this->modelUser->getAll($filters);
+
+        try{
+            $userCreateId = $itemTopic->getAdminId();
+            $adminUser = VSModel::getInstance()->load('Admin');
+            if($userCreateId){
+                $userCreate =$adminUser->getAdmin($userCreateId);
+            } else{
+                $userCreate = 0;
+            }
+        }catch (Exceptions $e){
+
+        }
+        
+        $this->view->render('Forum/detailtopic', array(
+            'topic'      => $itemTopic,
+            'comment'  => $commentTopic,
+            'user'  => $userList,
+            'paging' => $this->modelComment->getPagingElements(),
+            'userCreate' => $userCreate
+        ));
+    }
+
+    public function replycomment(){
+
+        $data['topics_id'] = $this->request->get('id');
+        $data['parent_id'] = 0;
+        $data['user_id'] = VSSession::get('users_id');
+        $data['content'] = $this->request->get('comment');
+
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            echo "NO_LOGIN";
+            return;
+        }
+
+        $idComment = $this->modelComment->add($data);
+        if(isset($idComment) && is_numeric($idComment)){
+            $TopicsItem = $this->model->getItem($data['topics_id']);
+            $dataTopic['comment'] = intval($TopicsItem->getComment()) + 1;
+
+            $this->model->edit($data['topics_id'], $dataTopic); 
+            echo $dataTopic['comment'];
+            return;
+        }
+        echo "INSERT_FAIL";
+    }
+
+    public function clickLike(){
+        $data['topics_id'] = $this->request->get('id');
+        $TopicsItem = $this->model->getItem($data['topics_id']);
+        $dataTopic['like'] = intval($TopicsItem->getLike()) + 1;
+        $id = $this->model->edit($data['topics_id'], $dataTopic);
+        if(isset($id) && is_numeric($id->getId())){
+            echo $dataTopic['like'];
+        }else{
+           echo "INSERT_FAIL";
+        }
+        return;
+    }
+
+    public function deleteComment(){
+       
+        $commentId = $this->request->get('id');
+        $commentItem = $this->modelComment->getItem($commentId);
+        $topicId = $commentItem->getTopicsId();
+        if($this->modelComment->remove($commentId)){
+            $TopicsItem = $this->model->getItem($topicId);
+            $dataTopic['comment'] = intval($TopicsItem->getComment()) - 1;
+            $this->model->edit($topicId, $dataTopic);
+            echo $dataTopic['comment'];
+        }else{
+            echo "DEL_FAIL";
+        }
+        return;
+    }
+
+    public function editComment(){
+        
+        $commentId = $this->request->get('id');
+        $data['content'] = $this->request->get('comment');
+        $id = $this->modelComment->edit($commentId, $data);
+        if(isset($id) && !empty($id)){
+            echo "EDIT_SUCCESSFULL";
+        }else{
+            echo "EDIT_FAIL";
+        }
+        return;
+    }
+}

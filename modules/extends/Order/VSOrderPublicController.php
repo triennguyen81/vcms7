@@ -115,7 +115,6 @@ class VSOrderPublicController extends VSControllerPublic
         // Get locations
         $shippingController = $this->__getShippingController();
         $provinces = $shippingController->getProvinces();
-
         // Clean all checking out cart
         $this->model->cleanCheckingOut();
 
@@ -319,17 +318,40 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildAddress($data = array())
     {
-        if (!empty($data['ward'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
-        }
+        if(VSSetting::s('order_address_shipchung', 0)){
+            $shipping=$this->__getShippingController();
+            $provinces = $shipping->getProvinces();
+            $district=$shipping->getAreas($data['province'],'province');
+            $ward=$shipping->getAreas($data['district'],'ward');
 
-        if (!empty($data['district'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+            if (!empty($data['province'])) {
+                $provinces= $provinces[$data['province']]->getTitle();
+            }
+            
+            if (!empty($data['district'])) {
+                $district=$district[$data['district']]->getTitle();
+            }
+            
+            if (!empty($data['ward'])) {
+                $ward=$ward[$data['ward']]->getTitle();
+                // $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+            }
+            $data['address'].=", ".$ward.', '.$district.', '.$provinces;
         }
+        else{
+           if (!empty($data['ward'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+            }
 
-        if (!empty($data['province'])) {
-            $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+            if (!empty($data['district'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+            }
+
+            if (!empty($data['province'])) {
+                $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+            } 
         }
+           
 
         return $data;
     }
@@ -365,15 +387,14 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __getShippingFee($data = array()) {
         $shippingController = $this->__getShippingController();
-
         $shippingData['provinceId'] = $data['receiver']['province'];
         $shippingData['districtId'] = $data['receiver']['district'];
         $shippingData['wardId'] = $data['receiver']['ward'];
         $shippingData['amount'] = $data['total'];
         $shippingData['weight'] = $data['weight'];
         $shippingData['boxSize'] = $data['boxsize'];
-        $shipping = $shippingController->calculate($shippingData);
-        ddd($shipping);
+        $shipping = $shippingController->create($data);
+        return $shipping['data']['MoneyCollect'];
     }
 
     /**
@@ -384,7 +405,6 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
 
         $data = $this->request->post();
-
         $errors = array();
         // Validate user input info when user choose province
         $userInfo = array();
@@ -586,13 +606,23 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['total']        = $cart->total() - $usedCoinValue;
                 // Shipping fee
                 if(empty($data['receiver'])) $data['receiver'] = $this->request->post('receiver');
-                $data['shipping_fee'] = $this->__getShippingFee($data);
+
+               
 
                 $data['token']        = VSCookie::system();
                 $orderId              = $this->model->add($data);
 
-                if ($user instanceof VSUserEntity) {
-                    $order = $this->model->getItem($orderId);
+                $order = $this->model->getItem($orderId);
+                
+
+                if(VSSetting::s('order_shipping_create_bill', 0)){
+                    $data['code']=$data['code'].$order->getId();
+                    $data['shipping_fee'] = $this->__getShippingFee($data);
+                    $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
+                }
+                
+
+                if ($user instanceof VSUserEntity) {                    
                     // Adding promotion logs
                     if(VSModule::checkInstall('Promotion')) {
                         $modelPromotion           = VSModel::getInstance()->load("Promotion");
@@ -705,6 +735,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
+
             $items       = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
             // Clearing cart
@@ -746,7 +777,6 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
-
         $this->view->render('order/return', array(
             'order' => $order,
         ));
@@ -818,12 +848,13 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function postPayment()
     {
+
         $user = $this->checkLogin();
 
         try {
             // Payment gateway
             $gatewayName = $this->request->post('gateway');
-
+            
             $gateway = $this->__getGateway($gatewayName);
             $gateway->process($this);
         } catch (VSException $e) {

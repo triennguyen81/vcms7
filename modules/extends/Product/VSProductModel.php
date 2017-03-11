@@ -443,7 +443,6 @@ class VSProductModel extends VSModelBackend
                 'user_group_id' => 0,
                 'price' => $data['user_group_price']['price']
             );
-
             $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
             $modelUserGroupPrice->add($userGroupPriceData);
         }
