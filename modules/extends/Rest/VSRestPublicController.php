@@ -45,7 +45,7 @@ class VSRestPublicController extends VSControllerPublic
         $moduleName = ucfirst($module);
         $class      = VS . $moduleName . CONTROLLER;
 
-        $restModulePath = $path . VSString::toUpper($moduleName) . DS . $class . PHP_EXT;
+        $restModulePath = $path . $moduleName . DS . $class . PHP_EXT;
         if(!VSFile::exists($restModulePath)) {
             throw new VSException(__METHOD__." - Rest file not found: ".$restModulePath);
         }
