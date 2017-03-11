@@ -258,7 +258,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        // VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        // VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
         $this->view->render('User/account');
     }
 
@@ -389,7 +389,7 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
         $errors   = $this->validate->getErrors($this);
-        
+
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
@@ -705,7 +705,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
     public function account()
