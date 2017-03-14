@@ -73,20 +73,6 @@ class VSArticleEntity extends VSEntity
         $this->__products[$product->getId()] = $product;
     }
 
-    public function addData($key, $value)
-    {
-        $this->__data[$key] = $value;
-    }
-
-    public function getData($key)
-    {
-        if (isset($this->__data[$key])) {
-            return $this->__data[$key];
-        }
-
-        return '';
-    }
-
     /**
      * Check if this entity is new
      * @return boolean

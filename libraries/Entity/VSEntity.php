@@ -93,6 +93,14 @@ class VSEntity
     }
 
     /**
+     * Get list of parent id.
+     * @return array
+     */
+    public function parentIds() {
+        return $this->_parentIds;
+    }
+
+    /**
      * Retrieve all parents of entity.
      * @return array
      */
