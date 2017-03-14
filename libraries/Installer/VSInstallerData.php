@@ -1292,7 +1292,8 @@ class VSInstallerData
         if($key === false) return $this;
 
         $this->__modifyColumns[$versionKey][$tableKey][] = $fieldName;
-
+        unset($this->__columnProperties[$fieldName]);
+        
         // Make sure modifying is on
         $this->__isModifying = true;
         $this->__isRenaming = false;

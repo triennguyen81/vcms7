@@ -42,7 +42,8 @@ class VSAdminLogin extends VSModelBackend
 
         $adminId = intval($adminId);
 
-        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId));
+        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId),
+        "ORDER BY ".$this->_primaryKey." DESC");
 
         if (empty($loginData)) {
             return false;
