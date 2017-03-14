@@ -427,16 +427,7 @@ class VSInstallerData
         // Getting drop columns just with version need to upgrade
 
         $intersectDropColumns = array_intersect_key($this->__dropColumns, $versionKeys);
-        // $dropColumnsResult    = $this->__getDropColumns($fullTables, $intersectDropColumns);
-        // if ($dropColumnsResult['type'] === false) {
-        //     $result = false;
-        // }
-        // $dropColumns = $dropColumnsResult['data'];
-        // ddd($intersectDropColumns,$this->__dropColumns,$versionKeys);
         foreach ($intersectDropColumns as $version => $tbls) {
-            // Ignore previous versions
-            // if(!in_array($version, $versionKeys)) continue;
-
             foreach ($tbls as $table => $columns) {
                 // Check if the table exists
                 if (!in_array($table, $tables)) {
@@ -451,32 +442,6 @@ class VSInstallerData
                     $result              = false;
                     continue;
                 }
-
-                // Check if columns want to drop exists
-                // $intersectCols = array_intersect($columns, $this->__columns[$table]);ddd($intersectCols,$columns, $this->__columns[$table]);
-                // if (count($columns) != count($intersectCols)) {
-                //     $notExistColumns     = array_diff($columns, $intersectCols);
-                //     $this->__errorMsgs[] = $this->__buildMessage('install_drop_column_not_exists', "Cột (Column) %s không tồn tại để drop", implode(", ", $notExistColumns));
-                //     $result              = false;
-                //     continue;
-                // }
-
-                // Start building drop columns queries
-                // foreach ($this->__dropColumns as $dcTables) {
-                //     foreach ($dcTables as $dcTable => $dcColumns) {
-                //         if ($dcTable != $table) {
-                //             continue;
-                //         }
-                //
-                //         $intersectDropColumns = array_intersect($dcColumns, $diffDropColumns);
-                //         if (count($intersectDropColumns) > 0) {
-                // $columnString = "DROP COLUMN `" . implode("`, DROP COLUMN `", $columns) . "`";//ddd($columnString);
-                // $sqlTable          = $this->__getQuery('alter_table');
-                // $this->__queries[] = sprintf($sqlTable, $table, $columnString);
-                //         }
-                //
-                //     }
-                // }
 
                 $dropColumns[$table] = $columns;
             }
@@ -508,7 +473,6 @@ class VSInstallerData
             );
 
         $intersectModifyColumns = array_intersect_key($this->__modifyColumns, $versionKeys);
-        // ddd($intersectModifyColumns);
         foreach ($intersectModifyColumns as $version => $tbls) {
             foreach ($tbls as $table => $columns) {
                 // Check if the table exists
@@ -560,16 +524,7 @@ class VSInstallerData
         );
 
         $intersectRenameColumns = array_intersect_key($this->__renameColumns, $versionKeys);
-        // $renameColumnsResult    = $this->__getRenameColumns($fullTables, $intersectRenameColumns);
-        // if ($renameColumnsResult['type'] === false) {
-        //     $result = false;
-        // }
-        // $renameColumns = $renameColumnsResult['data'];
-        // ddd($intersectRenameColumns,$this->__renameColumns,$versionKeys);
         foreach ($intersectRenameColumns as $version => $tbls) {
-            // Ignore previous versions
-            // if(!in_array($version, $versionKeys)) continue;
-
             foreach ($tbls as $table => $column) {
                 // Check if the table exists
                 if (!in_array($table, $tables)) {
@@ -587,43 +542,6 @@ class VSInstallerData
 
                 $renameColumns[$table] = array();
                 $renameColumns[$table] += $column;
-                // foreach ($columns as $column) {
-                //     // Check if columns want to drop exists
-                //     // if (!in_array($column[0], $this->__columns[$table])) {
-                //     //     $this->__errorMsgs[] = $this->__buildMessage('install_rename_column_not_exists', "Cột (Column) %s không tồn tại để thay đổi tên", $column[0]);
-                //     //     $result              = false;
-                //     //     continue;
-                //     // }
-                //
-                //     $renameColumns['old']           += array($column[0]);
-                //     $renameColumns['new'][$column[0]] = $column[1];
-                //     // $columnString[] = "CHANGE COLUMN `".$column[0]."` `".$column[1]."` ".$this->__getColumnDefinition($column[1],$table);
-                //     // ddd($columnString);
-                // }
-
-                // Start building rename columns queries
-                // foreach ($this->__renameColumns as $rcTables) {
-                //     foreach ($rcTables as $rcTable => $rcColumns) {
-                //         if ($rcTable != $table) {
-                //             continue;
-                //         }
-                //
-                //         foreach ($rcColumns as $rcColumn) {
-                //             if (!in_array($rcColumn[0], $diffRenameColumns)) {
-                //                 continue;
-                //             }
-                //
-                //             $columnType  = $this->__columnProperties[$rcColumn[0]]['type'];
-                //             $columnLimit = $this->__columnProperties[$rcColumn[0]]['limit'];
-                //             // ddd($this->__columnProperties[$rcColumn[0]]['limit']);
-                //             $sqlRename = "CHANGE COLUMN `" . implode("` `", $rcColumn) . "` " . $columnType;
-                //             $sqlRename .= empty($columnLimit) ? "" : "(" . $columnLimit . ")";
-                //             $columnStrings[] = $sqlRename;
-                //         }
-                //     }
-                // }
-                // $sqlTable          = $this->__getQuery('alter_table');
-                // $this->__queries[] = sprintf($sqlTable, $table, implode(", ",$columnString));
             }
         }
 
@@ -686,57 +604,15 @@ class VSInstallerData
             $result = $tblResult;
         }
 
-        // Build queries for drop columns
-        // $dropResult = $this->__buildDropColumnQueries($fullTables, $versionKeys);
-        // if ($dropResult === false) {
-        //     $result = $dropResult;
-        // }
-        //
-        // // Build queries for rename columns
-        // $renameResult = $this->__buildRenameColumnQueries($fullTables,$versionKeys);
-        // if($renameResult === false) {
-        //     $result = $renameResult;
-        // }
-
         // Build queries for table need to alter
         $alterTables = array_diff($tables, $newTables);
-        // ddd($alterTables);
         $alterResult = $this->__buildAlterTableQueries($versionKeys, $alterTables, $fullTables);//, $dropColumns, $renameColumns);
         if ($alterResult === false) {
             $result = $alterResult;
         }
 
-        // Build queries for modify columns
-        // $modifyResult = $this->__buildModifyColumnQueries();
-        // ddd($this->__queries);
-
         return $result;
     }
-
-    // private function __buildModifyColumnQueries() {
-    //     $result = true;
-    //
-    //     // Getting column will be modify in all versions
-    //     $modifyColumns = array();
-    //     $modifyColumnsResult = $this->__getModifyColumns($this->__modifyColumns);
-    //     if($modifyColumnsResult['type'] === false) {
-    //         $result = false;
-    //     }
-    //
-    //     $modifyColumns = $modifyColumnsResult['data'];
-    //     foreach($modifyColumns as $table => $modifies) {
-    //         $sqlModify = "";
-    //         foreach($modifies as $column => $definition) {
-    //             $sqlModify .= "MODIFY `".$column."` ".$definition.", ";
-    //         }
-    //         $sqlModify = trim($sqlModify,", ");
-    //         $sqlAlter = $this->__getQuery('alter_table');
-    //         $this->__queries[] = sprintf($sqlAlter,$table,$sqlModify);
-    //     }
-    //
-    //     return $result;
-    // }
-
 
     /**
      * Get current columns in a table.
@@ -805,7 +681,6 @@ class VSInstallerData
             $result = $renameResult['type'];
         }
         $renameColumns = $renameResult['data'];
-        // ddd($renameColumns);
 
         // Get modify columns
         $modifyResult = $this->__getModifyColumnsFromVersions($fullTables, $versionKeys);
@@ -1293,7 +1168,7 @@ class VSInstallerData
 
         $this->__modifyColumns[$versionKey][$tableKey][] = $fieldName;
         unset($this->__columnProperties[$fieldName]);
-        
+
         // Make sure modifying is on
         $this->__isModifying = true;
         $this->__isRenaming = false;

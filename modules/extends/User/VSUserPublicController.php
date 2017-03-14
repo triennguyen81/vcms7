@@ -386,6 +386,11 @@ class VSUserPublicController extends VSControllerPublic
             $valid['last_name'] = 'required';
         }
 
+        if(isset($postData['province']) && empty($postData['province'])) $valid['province'] = 'required';
+        if(isset($postData['district']) && empty($postData['province'])) $valid['district'] = 'required';
+        if(isset($postData['ward']) && empty($postData['province'])) $valid['ward'] = 'required';
+        if(isset($postData['address'])) $valid['address'] = 'required';
+
         $postData = $this->validate->run($postData, $valid);
         // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
         $errors   = $this->validate->getErrors($this);
@@ -396,26 +401,6 @@ class VSUserPublicController extends VSControllerPublic
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
-        }
-
-        if (isset($postData['province']) && !empty($postData['province'])) {
-            if (empty($postData['district'])) {
-                $errors[] = $this->lang->t('order_empty_user_district', "Bạn chựa chọn Quận/Huyện");
-            }
-
-            if (empty($postData['address'])) {
-                $errors[] = $this->lang->t('user_empty_user_address', "Bạn chưa nhập vào địa chỉ");
-            }
-            if (empty($errors)) {
-                // Compile user info
-                // $postData = $this->__buildAddress($postData);
-                if (!empty($postData['district'])) {
-                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['district'])->getTitle();
-                }
-                if (!empty($postData['province'])) {
-                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['province'])->getTitle();
-                }
-            }
         }
 
         if (!empty($errors)) {
