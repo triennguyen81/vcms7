@@ -4,7 +4,7 @@
 {% block body %}
 <div class="login-box">
     <div class="login-logo">
-        <b>Viet Solution</b> CMS {{ SETTING.s('vcms_version', "7.0") }}
+        <b>Viet Solution</b> CMS 7.2
     </div>
     {% include 'partials/messages.tpl' %}
     <!-- /.login-logo -->
