@@ -243,9 +243,9 @@ class VSView
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . "/");
         } else {
-            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . "/");
 
         }
 

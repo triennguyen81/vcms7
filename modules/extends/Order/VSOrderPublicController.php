@@ -12,7 +12,7 @@ class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;
     const ORDER_IMG_PATH       = VS_UPLOAD_PATH . 'orders' . DS;
-    const ORDER_IMG_URL        = VS_UPLOAD_URL . 'orders' . SLASH;
+    const ORDER_IMG_URL        = VS_UPLOAD_URL . "orders/";
 
     /**
      * getInstance

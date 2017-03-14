@@ -342,7 +342,7 @@ class VSModel
      * @param  integer $pageSize - Number of records in each page.
      * @return array           - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = true)
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = false)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);

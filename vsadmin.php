@@ -1,13 +1,16 @@
 <?php
 /**
- * @Project VCMS
- * @CreatedDate 2015-11
+ * Admin index file.
+ * Control Admin application.
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2017 VCMS Group.
+ * @since 7.0
  */
 
 // Define admin application constant
 define('VS_ADMIN', true);
-//Load file main
-require 'main.php';
+// Load main
+require_once 'vsmain.php';
 
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();

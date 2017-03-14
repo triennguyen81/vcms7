@@ -97,7 +97,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
 
         if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
-            $menuPath = str_replace($langCode . SLASH, '', $menuPath);
+            $menuPath = VSString::replace($menuPath,$langCode . "/");
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
@@ -106,6 +106,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $menuPath = $path->getReal();
         }
 
-        return VSString::getFirst($menuPath, SLASH);
+        return VSString::getFirst($menuPath, "/");
     }
 }

@@ -54,7 +54,7 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function index()
     {
-        VSRedirect::to(VSRequest::vs(0) . SLASH . 'dev');
+        VSRedirect::to(VSRequest::vs(0) . "/" . 'dev');
     }
 
     public function add()
@@ -345,7 +345,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
 
-        VSRedirect::to(VSRequest::vs(0) . SLASH . $group->getKey());
+        VSRedirect::to(VSRequest::vs(0) . "/" . $group->getKey());
     }
 
     public function postUpdateSingle()

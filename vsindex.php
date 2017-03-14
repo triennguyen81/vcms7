@@ -15,7 +15,7 @@ function td()
 }
 
 // Load main file
-require 'main.php';
+require_once 'vsmain.php';
 VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();

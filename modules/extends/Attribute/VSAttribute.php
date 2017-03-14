@@ -27,7 +27,10 @@ class VSAttribute {
 
     public function value() {
         if($this->__entity->hasItems()) {
-            return $this->__entity->getItem($this->__value)->getValue();
+            $item = $this->__entity->getItem($this->__value);
+            if($item === false) return '';
+
+            return $item->getValue();
         }
 
         return $this->__value;

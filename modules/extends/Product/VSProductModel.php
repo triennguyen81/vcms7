@@ -36,7 +36,7 @@ class VSProductModel extends VSModelBackend
 
         foreach($attr as $key => $attrValue) {
             if(!isset($attributes[$key])) continue;
-            
+
             $attribute = $attributes[$key];
             if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
                 $attributeItem = $this->get(array('attribute_items_id'),array(
@@ -330,7 +330,7 @@ class VSProductModel extends VSModelBackend
         }
 
         if ($this->hasSKU($sku, $ignoreId)) {
-            return $sku . "-1";
+            $sku .= "-1";
         }
 
         return $sku;
@@ -850,7 +850,7 @@ class VSProductModel extends VSModelBackend
             $pageSize = $filters['limit'];
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+        $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $products = $this->parseEntities($data);
 
         // Get categories

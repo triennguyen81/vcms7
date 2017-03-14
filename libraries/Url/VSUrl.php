@@ -42,7 +42,7 @@ class VSUrl
         if (!defined("VS_ADMIN")) {
             $language = VSLanguagePublic::getInstance()->getLanguage();
             if (!$language->isDefault()) {
-                $baseURL .= $language->getCode() . SLASH;
+                $baseURL .= $language->getCode() . "/";
             }
         }
 

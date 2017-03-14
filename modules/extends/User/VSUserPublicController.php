@@ -258,7 +258,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        // VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        // VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
         $this->view->render('User/account');
     }
 
@@ -389,7 +389,7 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
         $errors   = $this->validate->getErrors($this);
-        
+
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
@@ -695,7 +695,48 @@ class VSUserPublicController extends VSControllerPublic
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
+        $this->modelTypes    = VSFileType::getInstance();
+        $inputFiles = $this->request->files('file');
+        $notError   = 0;
+        if (is_array($inputFiles) && !empty($inputFiles)) {
+            if ($inputFiles['error'] == UPLOAD_ERR_OK) {
+                $fileNameSafe = VSFile::filterFileName($inputFiles['name']);
+                $fileExt      = VSFile::getExtension($fileNameSafe);
+                $dataFiles    = array(
+                    'name'          => VSFile::getName($fileNameSafe),
+                    'extension'     => $fileExt,
+                    'types_id'      => $this->modelTypes->getIdByExt($fileExt),
+                    'size'          => intval($inputFiles['size'][$k]),
+                    'real_folder'   => date('Y-m-d'),
+                    'categories_id' => $folderId,
+                );
+                $filesDir = VS_UPLOAD_PATH . "avatar". DS;
 
+                // If file type not exists
+                if (!$dataFiles['types_id']) {
+                    $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
+                }
+
+                // if file folders not exists then create it
+                if (!is_dir($filesDir) || !file_exists($filesDir)) {
+                    mkdir($filesDir, 0777, true); // create files folders
+                }
+
+                $filesPath = $filesDir . $dataFiles['name'] . '.' . $dataFiles['extension'];
+                // if file name has exists then rename file name with timestamp suffix
+                if (is_file($filesPath) && file_exists($filesPath)) {
+                    $dataFiles['name'] .= '-' . time();
+                    $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
+                    $filesPath    = $filesDir . $fileNameSafe;
+                }
+
+                if (move_uploaded_file($inputFiles['tmp_name'], $filesPath)) {
+                    $postData['avatar'] = $fileNameSafe;
+                } else {
+                    VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
+                }
+            }
+        }
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
@@ -705,7 +746,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
     public function account()

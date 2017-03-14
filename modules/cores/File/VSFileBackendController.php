@@ -153,7 +153,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->setMessage($msg);
 
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
     public function postUpdateMultiTypes()
@@ -177,7 +177,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
     public function index()
@@ -655,7 +655,7 @@ class VSFileBackendController extends VSControllerBackend
             if (!empty($itemId)) {
                 try {
                     if ($settingFileLimit == 1 && count($listFileIds) == 1) {
-                        
+
                         $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
                     } else {
                         $this->model->addData($listFileIds, $objectType, $itemId);

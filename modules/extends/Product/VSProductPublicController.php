@@ -102,7 +102,8 @@ class VSProductPublicController extends VSControllerPublic
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-            'limit' => VSSetting::s(VSRequest::vs(0)."_pagesize",12)
+            'limit' => VSSetting::s(VSRequest::vs(0)."_pagesize",12),
+            'paging' => true
         );
 
         $products     = $this->model->getAll($filters);
@@ -113,8 +114,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listProducts'    => $products,
-            'listProductImgs' => $listProductImgs,
+            'listProducts'    => $products
         ));
     }
 
@@ -191,7 +191,11 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
-        $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
+        $products    = $this->model->getByCategoryIds(array($id), array(
+            'limit' => VSSetting::s($this->request->vs(0) . '_category_limit', 24),
+            'paging' => true
+        ));
+
         $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {

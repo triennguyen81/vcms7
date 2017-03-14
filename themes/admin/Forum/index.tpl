@@ -34,7 +34,6 @@
                         <th>ID</th>
                         <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>{% lang topics_category = "Chuyên mục" %}</th>
-                        <th>{% lang topics_user = 'Người tạo' %}</th>
                         <th>{% lang topics_like = "Lượt like" %}</th>
                         <th style="width: 80px">{% lang topics_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang topics_comment = 'comment' %}</th>
@@ -59,10 +58,8 @@
                                 </a><br>
                             {% endfor %}
                         </td>
-                        <td>
-                            
-                        </td>
-                        <td>{{row.like}}</td>
+                        
+                        <td>{{row.getLike}}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -72,7 +69,8 @@
                         </td>
                         <td align="center">
                             {% if row.getComment %}
-                            <i class="fa fa-comment" aria-hidden="true"></i>
+                            <a title="{% lang topics_btn_detail = "Chi tiết Comment" %}" href="{{ MODULE_URL }}comment/{{ row.getId }}">
+                            <i class="fa fa-comment" aria-hidden="true"></i></a>
                             {% else %}
                             <i class="fa fa-comment-o" aria-hidden="true"></i>
                             {% endif %}
