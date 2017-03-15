@@ -224,7 +224,7 @@ class VSCategoryModel extends VSCategory
         $rootCategory = $this->getModuleRootCategory($moduleName);
         $rootCategory->setKey('@' . $moduleName);
         $levels = $this->_getLevels($rootCategory->getId());
-
+        
         $categories = array();
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
