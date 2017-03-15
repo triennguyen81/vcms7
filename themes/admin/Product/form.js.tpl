@@ -91,7 +91,7 @@ $(document).ready(function() {
             },
             sku: {
                 required: true,
-                {% if not product.getId %}remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"{% endif %}
+                remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"
             },
             slug: {
                 required: true

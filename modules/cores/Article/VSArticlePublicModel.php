@@ -228,7 +228,7 @@ class VSArticlePublicModel extends VSModelPublic
         return $this;
     }
 
-    public function getRecent($limit = 0, $loadCategory = false, $ignoreIds = array(), $paging = true)
+    public function getRecent($limit = 0, $loadCategory = false, $ignoreIds = array(), $paging = false)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
@@ -239,7 +239,7 @@ class VSArticlePublicModel extends VSModelPublic
             'load_category' => $loadCategory,
             'ignore_ids'    => $ignoreIds,
             'sort'          => array('published_at' => 'DESC'),
-            'paging'        => $paging,
+            'paging'        => $paging
         );
 
         if (!empty($this->__virtualFilters)) {
@@ -301,16 +301,17 @@ class VSArticlePublicModel extends VSModelPublic
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
     {
         $item    = $this->getItem($id);
-        $filters = array(
-            'limit'         => $limit,
-            'load_category' => $loadCategory,
-        );
-
-        if (empty($item->getParents())) {
+        if (empty($item->parentIds())) {
             return array();
         }
 
-        return $this->getByCategories(array_keys($item->getParents()), $filters, $item->getId(), $loadCategory);
+        $filters = array(
+            'limit'         => $limit,
+            'load_category' => $loadCategory,
+            'ignore_id' => $item->getId()
+        );
+
+        return $this->getByCategories($item->parentIds(), $filters);
     }
 
     /**
@@ -346,7 +347,10 @@ class VSArticlePublicModel extends VSModelPublic
             $filters['limit'] = 12;
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $filters['limit']);
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
+
+        $data     = $this->getPagingByCustomSQL($sql, $filters['limit'], $paging);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -456,11 +460,8 @@ class VSArticlePublicModel extends VSModelPublic
 
         $sql .= "WHERE " . VSString::implode(" AND ", $condition) . " " . $order;
         // Paging flag
-        if (!isset($filters['paging'])) {
-            $paging = true;
-        } else {
-            $paging = $filters['paging'];
-        }
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
 
         // Limited
         $limit = null;

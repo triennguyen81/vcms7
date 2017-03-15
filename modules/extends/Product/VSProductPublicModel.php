@@ -511,7 +511,10 @@ class VSProductPublicModel extends VSModelPublic
             }
         }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit);
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $products = $this->parseEntities($data);
 
@@ -634,7 +637,11 @@ class VSProductPublicModel extends VSModelPublic
             $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        // Paging flag
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $products = $this->parseEntities($data);
 
         // Load categories for products

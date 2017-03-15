@@ -1,13 +1,6 @@
 <?php
 /**
  * Class VSDebug
- * This class using 'tracy' vendor.
- * @category Library
- * @package Debug
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
- * @since 7.0
  */
 
 require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
@@ -15,12 +8,11 @@ use Tracy\Debugger;
 
 class VSDebug
 {
-    /**
-     * Enable debugging.
-     */
     public static function enable()
     {
-        VSDir::make(VS_LOGS_PATH);
+        if (!VSDir::exists(VS_LOGS_PATH)) {
+            @mkdir(VS_LOGS_PATH, 0755, true);
+        }
 
         if (DEBUG_BAR) {
             Debugger::enable(Debugger::DEVELOPMENT, VS_LOGS_PATH);

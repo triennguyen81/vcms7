@@ -65,7 +65,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting recent articles
             $loadCategory = VSSetting::s($this->request->vs(0).'_public_view_index_recent_load_category', 0);
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
-                ->getRecent($limit, $loadCategory);
+                ->getRecent($limit, $loadCategory,array(),true);
         }
 
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
@@ -91,7 +91,8 @@ class VSArticlePublicController extends VSControllerPublic
         $category  = $this->modelCategory->getItem($id);
 
         $filters = array(
-            'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8)
+            'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8),
+            'paging' => true
         );
 
         $articles  = $this->model->getByCategories(array($id), $filters);

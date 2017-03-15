@@ -23,7 +23,7 @@ class VSUserModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
-    public function getByIds($ids=array()){
+    public function getByIds($ids=array(), $pageSize = 0){
         if(empty($ids)) return array();
 
         $sql = "SELECT u.* FROM ".$this->_tableName." u ".
