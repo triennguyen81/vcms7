@@ -157,19 +157,6 @@ class VSCategoryBackendController extends VSControllerBackend
         VSRedirect::to('category/index/' . $moduleName);
     }
 
-    private function __saveAttributeGroup($cateId)
-    {
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupPosted         = intval(VSRequest::post('attribute_group'));
-
-            if ($groupPosted) {
-                $attributeGroupModel->addObject($this, $cateId, $groupPosted);
-            }
-        }
-    }
-
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
@@ -188,16 +175,54 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model->setDataSetting($this->__dataSetting);
     }
 
+    private function __attributeInit() {
+        if(!VSModule::checkInstall('Attribute')) return false;
+        if(!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) return false;
+
+        return true;
+    }
+
+    private function __addInitAttribute() {
+        if($this->__attributeInit() === false) return;
+
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
+
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+
+        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(2));
+        $this->view->addGlobal('attributeSets', $attributeGroups);
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                $this->setErrors($e->message());
+            }
+        }
+    }
+
     public function index()
     {
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
-        }
+        $this->__addInitAttribute();
 
         $list = $this->model->getModuleCategories($moduleName);
         $this->view->renderWithFile('Category/index', array(
@@ -213,24 +238,16 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $san = true;
-
-        if ($this->__dataSetting) {
-            $this->validate->filterRules(array(
-                'category_data_content' => 'html_purifier',
-            ));
-            $san = false;
-        }
-
         $data = $this->validate->run($this->request->post(), array(
             'title'     => 'required',
             'slug'      => 'required',
             'parent_id' => 'required',
-        ), $san);
+        ), true);
 
         $list = $this->model->getModuleCategories($moduleName);
 
         if ($data === false) {
+            $this->__addInitAttribute();
             $this->setErrors($this->validate->getErrors($this));
             $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Category/index', array(
@@ -251,21 +268,66 @@ class VSCategoryBackendController extends VSControllerBackend
 
                 $fileModel->addData($listFileIds, 'category', $id);
                 $fileModel->addData($listIconIds, 'category_icon', $id);
-
-                // Link attribute group to category
-                $this->__saveAttributeGroup($id);
             }
 
             $msg = $this->lang->t('add_success', "Thêm Danh mục mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
+            $this->__addInitAttribute();
             $this->setErrors($e->message());
             $this->view->render('Category/index', array(
                 'data'   => $this->model->parseEntity($data),
                 'list'   => $list,
                 'module' => $moduleName,
             ));
+        }
+    }
+
+    private function __editInitAttribute($item = null)
+    {
+        if($this->__attributeInit() === false) return;
+
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // On adding action, group have been selected
+        if ($attributeGroup = $attributeGroupModel->getByObject($item)) {
+            $attributeGroup->setObject($item);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
+            $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
+            $this->view->addGlobal('types', $attributeModel->getTypes());
+            $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($item));
+            return;
+        }
+
+        // Group haven't been selected on adding action
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
+
+        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(2)));
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
+            }
         }
     }
 
@@ -278,13 +340,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $data = $this->model->getItem($id);
-
-            if (VSModule::checkInstall('Attribute')) {
-                $attributeModel      = VSModel::getInstance()->load('Attribute');
-                $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-                $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
-                $this->view->addGlobal('attributeGroupSelected', $attributeGroupModel->getByObject($this, $data->getId()));
-            }
+            $this->__editInitAttribute($data);
 
             $list = $this->model->getModuleCategories($moduleName);
             $this->view->renderWithFile('Category/index', array(
@@ -311,22 +367,16 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->__validateModule($moduleName);
 
         $list = $this->model->getModuleCategories($moduleName);
-        $san  = true;
-
-        if ($this->__dataSetting) {
-            $this->validate->filterRules(array(
-                'category_data_content' => 'html_purifier',
-            ));
-            $san = false;
-        }
 
         $data = $this->validate->run($this->request->post(), array(
             'title'     => 'required',
             'slug'      => 'required',
             'parent_id' => 'required',
-        ), $san);
+        ), true);
 
         if ($data === false) {
+            $category = $this->getItem($data['id']);
+            $this->__editInitAttribute($category);
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
@@ -352,14 +402,13 @@ class VSCategoryBackendController extends VSControllerBackend
             $fileModel->addData($listFileIds, 'category', $id);
             $fileModel->addData($listIconIds, 'category_icon', $id);
 
-            // Link attribute group to category
-            $this->__saveAttributeGroup($id);
-
             $msg = sprintf($this->lang->t('edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
 
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
+            $category = $this->getItem($data['id']);
+            $this->__editInitAttribute($category);
             $this->setErrors($e->message());
             $this->view->renderWithFile('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),

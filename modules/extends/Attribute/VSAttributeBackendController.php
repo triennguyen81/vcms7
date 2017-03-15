@@ -330,12 +330,15 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function selectGroup()
     {
-        $moduleName = $this->request->vs(2);
+        // $moduleName = $this->request->vs(2);
 
         $groupId = $this->request->get('groupId');
+        $templateName = $this->request->get('tmpl');
+        if(empty($templateName)) $templateName = 'Attribute/form.input.items';
+        
         $attributes = $this->model->getByGroupId($groupId);
 
-        $this->view->render('Attribute/form.input.items', array(
+        $this->view->render($templateName, array(
             'attributes' => $attributes,
             'types'      => $this->model->getTypes(),
             'callByAjax' => true,
