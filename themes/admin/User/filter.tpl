@@ -1,3 +1,10 @@
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/datepicker3.css">
+<style type="text/css">
+    #frmDatepicker{position: relative !important;}
+    .datepicker .dropdown-menu {position: absolute !important; top: 360px !important; left: 0 !important;}
+</style>
+{% endblock custom_css %}
 <div class="col-md-12">
     <form action="{{ MODULE_URL }}" method="post">
         <div class="box box-info collapsed-box">
@@ -99,7 +106,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 form-group">
+                    <!-- <div class="col-md-4 form-group">
                         <label for="search-coin-earned-from">{% lang user_filter_coin_earning = "Số Sapa xu tích luỹ" %}</label>
                         <div class="form-inline">
                             {% lang user_filter_from = "Từ" %}:
@@ -113,7 +120,7 @@
                                 <span class="input-group-addon">xu</span>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="col-md-4 form-group">
                         <label for="search-order-time-from">{% lang user_filter_order_total_time = "Số lần mua hàng" %}</label>
                         <div class="form-inline">
@@ -154,20 +161,15 @@
                                 {% endfor %}
                             </select>
                             Hoặc {% lang user_filter_from = "Từ" %}:
-                            <div class="input-group">
-                                <div class="input-group-addon">
-                                    <i class="fa fa-calendar"></i>
-                                </div>
-                                <input style="width: 120px;" readonly name="date_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
-                            </div>
-                            {% lang user_filter_to = "Đến" %}:
-                            <div class="input-group">
-                                <div class="input-group-addon">
-                                    <i class="fa fa-calendar"></i>
-                                </div>
-                                <input style="width: 120px;" readonly name="date_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
-                            </div>
-                        </div>
+                            <div class="item-date-des" id="frmDatepicker">
+                    <div class="col-md-5 item-date-pix">
+                        <input type="text" placeholder="{% lang order_form='Từ ngày:'%}" class="form-control" data-provide="datepicker" id="date-out" name="order_from" value="{{ REQUEST.get('order_from') }}"/>
+                    </div>
+                    <div class="col-md-5 col-md-offset-2 item-date-pix">
+                        <input type="text" placeholder="{% lang order_to='Đến ngày:'%}" class="form-control" data-provide="datepicker" id="date-in" name="order_to" value="{{ REQUEST.get('order_to') }}"/>
+                    </div>
+                    </div>
+                </div>
                     </div>
                     <div class="col-md-12">
                         <div class="pull-right">
