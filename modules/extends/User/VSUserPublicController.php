@@ -79,7 +79,7 @@ class VSUserPublicController extends VSControllerPublic
 
                 $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
                 $this->model->createLoggedInSession($user->getId());
-                VSRedirect::to("user");
+                VSRedirect::to("user/account");
             }
             catch(VSException $e) {
                 $errors[] = $e->message();
