@@ -37,8 +37,12 @@ class VSCategoryPublicController extends VSControllerPublic {
             $categories = $this->model->getChildren($id);
 
             $data = array();
+            $count = 0;
             foreach($categories as $category) {
-                $data[$category->getId()] = $category->getTitle();
+                $data[$count++] = array(
+                    'id' => $category->getId(),
+                    'title' => $category->getTitle()
+                );
             }
 
             $result['categories'] = $data;
