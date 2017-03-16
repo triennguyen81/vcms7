@@ -313,7 +313,10 @@ class VSUserModel extends VSModelBackend
                 $pageSize = $filters['limit'];
             }
 
-            $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+            $paging = false;
+            if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+            $data     = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
             $users = $this->parseEntities($data);
 
             return $users;

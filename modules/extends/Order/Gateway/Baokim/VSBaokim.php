@@ -246,7 +246,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
             'merchant_id'		=>	strval($this->__merchantId),
 			'order_id'			=>	strval($order->getCode()),
 			'business'			=>	strval($this->__email),
-			'total_amount'		=>	strval(number_format($order->getTotal(),2)),
+			'total_amount'		=>	strval(number_format($order->getTotal(),2,".","")),
 			'shipping_fee'		=>  strval($shippingFee),
 			'tax_fee'			=>  strval('0'),
 			'order_description'	=>	strval('Thanh toán đơn hàng từ Website '. VSSetting::s('global_base_url','http://www.vietsol.net') . ' với mã đơn hàng ' . $order->getCode()),

@@ -697,7 +697,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
 
-        $this->view->renderWithFile('Product/form', array(
+        $vars = array(
             'categories'      => $categories,
             'categorySize' => $rootCategory->size(),
             'product'         => $product,
@@ -706,7 +706,21 @@ class VSProductBackendController extends VSControllerBackend
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
-        ), $product->getId());
+        );
+
+        // Load configurable group id
+        if($product->getType() == VSProductType::CONFIGURABLE) {
+            $firstConfigurableProduct = current($product->configurableProducts());
+
+            if(false !== $firstConfigurableProduct) {
+                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+                $attributeGroup = $modelAttributeGroup->getByObject($firstConfigurableProduct);
+                $vars['attributeGroupId'] = $attributeGroup->getId();
+            }
+        }
+
+        $this->view->renderWithFile('Product/form', $vars, $product->getId());
     }
 
     public function postUpdateBundleItemOrder()

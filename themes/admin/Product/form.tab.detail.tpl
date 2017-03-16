@@ -10,50 +10,7 @@
             <input type="text" class="form-control" id="product-sku" name="sku" placeholder="" value="{{ product.getSku }}">
             <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>
         </div>
-        <div class="form-group col-md-3">
-            <label>{% lang product_status = "Trạng thái" %}</label>
-            <div class="radio">
-                <label class="no-padding">
-                    <input type="radio" name="status" value="1"{{ product.getStatus or product.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                </label>
-            </div>
-            <div class="radio">
-                <label class="no-padding">
-                    <input type="radio" name="status" value="0"{{ product.getStatus is defined and product.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                </label>
-            </div>
-        </div>
-        <div class="form-group col-md-3">
-            <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
-            <select id="product-visibility" name="visibility" class="form-control">
-                {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
-                <option value="{{ key }}"{% if (product and product.getVisibility == key) or (not product and loop.index==1) %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
-                {% endfor %}
-            </select>
-            <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
-        </div>
-        <div class="col-md-3">
-            <label for="product-new_from">{% lang product_new_from = "Mới từ ngày" %}</label>
-            <div class="input-group">
-                <div class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                </div>
-                <input id="product-new_from" type="text" value="{{ product.newFrom }}" name="new_from" readonly class="form-control datepicker" />
-            </div>
-        </div>
-        <div class="col-md-3">
-            <label for="product-new_to">{% lang product_new_to = "Đến ngày" %}</label>
-            <div class="input-group">
-                <div class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                </div>
-                <input id="product-new_to" type="text" value="{{ product.newTo }}" name="new_to" readonly class="form-control datepicker" />
-            </div>
-        </div>
-        <div class="col-md-6">
-            <p class="help-block">{% lang product_new_help = "Ngày để xác định sản phẩm là sản phẩm mới" %}.</p>
-        </div>
-    </div><!-- .row -->
+    </div>
     <div class="row picker-container">
     {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
         <div class="form-group col-md-3">
@@ -91,21 +48,66 @@
             </div>
         </div>
     {% endif %}
-    {% if SETTING.s('product_use_user_group_price', 0)==1 %}
-        <div class="form-group col-md-3">
-            <label for="user-group_price">{% lang product_user_group_price = "Giá thành viên" %}</label>
-            <div class="input-group">
-                <input type="hidden" name="user_group_price[id]" value="{{ product.userGroupPrice.getId }}" />
-                <input id="user-group_price" type="text" class="form-control vsnumber" name="user_group_price[price]" placeholder="" value="{{ product.userGroupPrice.getPrice }}" style="text-align: right;" />
-                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
-            </div>
-            <p class="help-block">{% lang product_user_group_price_hint = "Giá ưu đãi dành cho thành viên" %}.</p>
-        </div>
-    {% endif %}
     </div><!-- .row -->
     <div class="row">
         <div class="col-md-6">
             <div class="row">
+                {% if SETTING.s('product_new_tracking',0)==1 %}
+                <div class="col-md-6">
+                    <label for="product-new_from">{% lang product_new_from = "Mới từ ngày" %}</label>
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input id="product-new_from" type="text" value="{{ product.newFrom }}" name="new_from" readonly class="form-control datepicker" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="product-new_to">{% lang product_new_to = "Đến ngày" %}</label>
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input id="product-new_to" type="text" value="{{ product.newTo }}" name="new_to" readonly class="form-control datepicker" />
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <p class="help-block">{% lang product_new_help = "Ngày để xác định sản phẩm là sản phẩm mới" %}.</p>
+                </div>
+                {% endif %}
+                {% if SETTING.s('product_use_user_group_price', 0)==1 %}
+                    <div class="form-group col-md-6">
+                        <label for="user-group_price">{% lang product_user_group_price = "Giá thành viên" %}</label>
+                        <div class="input-group">
+                            <input type="hidden" name="user_group_price[id]" value="{{ product.userGroupPrice.getId }}" />
+                            <input id="user-group_price" type="text" class="form-control vsnumber" name="user_group_price[price]" placeholder="" value="{{ product.userGroupPrice.getPrice }}" style="text-align: right;" />
+                            <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                        </div>
+                        <p class="help-block">{% lang product_user_group_price_hint = "Giá ưu đãi dành cho thành viên" %}.</p>
+                    </div>
+                {% endif %}
+                <div class="form-group col-md-6">
+                    <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
+                    <select id="product-visibility" name="visibility" class="form-control">
+                        {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
+                        <option value="{{ key }}"{% if (product and product.getVisibility == key) or (not product and loop.index==1) %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
+                </div>
+                <div class="form-group col-md-6">
+                    <label>{% lang product_status = "Trạng thái" %}</label>
+                    <div class="radio">
+                        <label class="no-padding">
+                            <input type="radio" name="status" value="1"{{ product.getStatus or product.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                        </label>
+                    </div>
+                    <div class="radio">
+                        <label class="no-padding">
+                            <input type="radio" name="status" value="0"{{ product.getStatus is defined and product.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                        </label>
+                    </div>
+                </div>
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <div class="form-group col-md-6">
                     <label for="product-quantity">{% lang product_quantity = "Số lượng" %}</label>
