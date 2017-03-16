@@ -82,7 +82,7 @@ class VSFavoritePublicController extends VSControllerPublic {
 
         try {
             $item = $this->modelItem->getItem($itemId);
-            $favorite = $this->model->getItemOfUser($user,$item->getFavoriteId());
+            //$favorite = $this->model->getItemOfUser($user,$item->getFavoriteId());
 
             $this->modelItem->remove($item->getId());
         }

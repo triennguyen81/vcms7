@@ -12,7 +12,7 @@
 define('VS_ADMIN', true);
 define('VS_INSTALL', true);
 // Load main file
-require '../main.php';
+require '../vsmain.php';
 // If VCMS is already installed, redirect to home to prevent refresh data
 if(file_exists('install.lock')) VSRedirect::home();
 

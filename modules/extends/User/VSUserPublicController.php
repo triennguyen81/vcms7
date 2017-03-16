@@ -734,6 +734,58 @@ class VSUserPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
+
+    public function postInfo()
+    {
+        $this->__checkLogin();
+        $postData     = $this->request->post();
+        $userLoggedIn = $this->model->getLoggedIn();
+
+       
+
+        
+
+        $condValid = array(
+            'name'  => 'required',
+            // 'email' => 'required|valid_email',
+        );
+
+        
+
+        $postData = $this->validate->run($postData, $condValid);
+        $errors   = $this->validate->getErrors($this);
+
+        
+
+        if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
+            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('User/info');
+            return;
+        }
+
+       
+
+        // For version 1.1
+        if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
+            $postData['first_name'] = VSString::getLast($postData['name'], " ");
+            $postData['last_name']  = VSString::removeLast($postData['name'], " ");
+        }
+        
+        try {
+            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('User/info');
+            return;
+        }
+
+        $this->setMessage($this->lang->t('user_update_ship_success', 'Cập nhật thông tin giao hàng thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
+    }
     public function account()
     {
         $this->__checkLogin();
