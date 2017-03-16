@@ -36,6 +36,10 @@ class VSContactPublicController extends VSControllerPublic
         ));
     }
 
+    public function postSend() {
+        $this->postIndex();
+    }
+
     public function postIndex()
     {
         $data = $this->request->post();
