@@ -59,17 +59,10 @@
                 {% set listFiles = listFilesIcon %}
                 {% include "File/data.tpl" %}
             {% endif %}
-            {% if listAttributeGroups is not empty and SETTING.s(REQUEST.vs(2) ~ '_category_allow_attribute', 0) %}
-                <div class="form-group">
-                    <label>{% lang category_select_attribute_group = 'Chọn nhóm thuộc tính' %}</label>
-                    <select name="attribute_group" class="form-control">
-                    {% for groupId,group in listAttributeGroups %}
-                        <option value="{{ group.getId }}"{{ attributeGroupSelected.getId == group.getId ? ' selected="selected"' }}>
-                            {{ group.getTitle }}
-                        </option>
-                    {% endfor %}
-                    </select>
-                </div>
+            {% if SETTING.s(REQUEST.vs(2) ~ '_allow_select_attribute', 0) %}
+            <div id="product_attributes" class="tab-pane">
+            	{% include 'Category/attribute.tpl' %}
+            </div><!-- #product_attributes -->
             {% endif %}
             <div class="form-group">
                 <label for="title_tag">{% lang category_title_tag = 'Tag tiêu đề' %}</label>
@@ -91,15 +84,7 @@
                     </div>
                 </div>
             </div>
-            {% if datasetting %}
-            {% include 'Category/category.data.tpl' %}
-            {% endif %}
             </div><!-- .box-body -->
-            {#<div class="box-footer">
-                <button type="submit" class="btn btn-primary">{% lang category_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang category_cancel = 'Bỏ qua' %}</button>
-            </div>
-            <!-- /.box-footer-->#}
     </div>
     </form>
     <!-- /.box -->
@@ -125,6 +110,11 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% if SETTING.s(REQUEST.vs(2) ~ '_allow_select_attribute', 0) %}
+<div id="product_attributes" class="tab-pane">
+    {% include 'Category/attribute.js.tpl' %}
+</div><!-- #product_attributes -->
+{% endif %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% if not edit %}
 {% include 'partials/slug.tpl' %}

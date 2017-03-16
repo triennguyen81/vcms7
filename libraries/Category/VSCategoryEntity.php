@@ -13,8 +13,48 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__data            = '';
     private $__children = array();
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes    = array();
+
+    public function addAttributes($attributes = array())
+    {
+        $this->__attributes = $attributes;
+    }
+    
+    public function attributes() {
+        return $this->__attributes;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function attributeGroup() {
+        return $this->__attributeGroup;
+    }
+
+    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+        $this->__attributeGroup = $group;
+    }
 
     public function children() {
         return $this->__children;
@@ -57,20 +97,6 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $realPath     = $rootCategory->getKey() . '/category/' . $this->getId();
 
         return $realPath;
-    }
-
-    public function addData($data)
-    {
-        if (!$data instanceof VSCategoryDataEntity) {
-            throw new VSException("Data object must be instance of VSCategoryDataEntity");
-        }
-
-        $this->__data = $data;
-    }
-
-    public function getData()
-    {
-        return $this->__data;
     }
 
     public function getPath()

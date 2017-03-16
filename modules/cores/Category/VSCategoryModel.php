@@ -303,6 +303,38 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
+    private function __saveAttribute($itemId = 0, $data = array())
+    {
+        if(empty($data['attribute_group_select'])
+        || !VSModule::checkInstall('Attribute')
+        || !VSSetting::s(VSRequest::vs(2) . '_allow_select_attribute', 1)) {
+            return;
+        }
+
+        $item = $this->getItem($itemId);
+
+        $attributeGroupId    = $data['attribute_group_select'];
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // Link product to group
+        $attributeGroupModel->addObject($attributeGroupId, $item);
+        // Get attributes of selected group
+        $attributes      = $attributeModel->getByGroupId($attributeGroupId);
+        $attributeValues = array();
+
+        foreach ($attributes as $attribute) {
+            if (!isset($data['attribute_' . $attribute->getId()])) {
+                continue;
+            }
+
+            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+        }
+
+        $attributeModel->addObjectValues($item, null, $attributeValues);
+    }
+
     public function add($data = array(), $addPath = true)
     {
         $item = clone $this->_entity->init($data,$this->_fieldPrefix);
@@ -316,6 +348,7 @@ class VSCategoryModel extends VSCategory
         }
 
         $this->_entity->setId($id);
+        $this->__saveAttribute($id, $data);
 
         if ($addPath) {
             VSModel::getInstance()->load('Path')->addPath($this->_entity);
@@ -366,21 +399,8 @@ class VSCategoryModel extends VSCategory
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
         }
 
-        // Updating category data
-        if ($this->dataSetting) {
-            try {
-                $dataItem = $this->_dataModel->getCategoryData($id);
-                if ($dataItem) {
-                    $this->_dataModel->edit($id, $data);
-                } else {
-                    $this->_dataModel->add($id, $data);
-                }
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
-        }
-
+        $this->__saveAttribute($id,$data);
+        
         VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
 
         $this->end();
