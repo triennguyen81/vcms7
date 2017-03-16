@@ -57,11 +57,16 @@ class VSFavoritePublicModel extends VSModelBackend {
              $this->_fieldPrefix.'user_id' => $user->getId(),
              $this->_primaryKey => $id
          ));
-
+         
          if(empty($data)) {
-             throw new VSException(__METHOD__." - Could not find user favorite");
+              $data =  array('user_id'=> $user->getId(),
+                            'shared'=> 0,
+                            ); 
+              $favorite = $this->add($data);
+              return $this->getItem($favorite);
+             //throw new VSException(__METHOD__." - Could not find user favorite");
          }
-
+         
          $favorite = $this->parseEntity(current($data));
 
          return $favorite;
