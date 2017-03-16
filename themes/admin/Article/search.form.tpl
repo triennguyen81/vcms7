@@ -18,7 +18,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+            <input id="search_from" name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
         </div>
     </div>
     <div class="col-md-2">
@@ -26,7 +26,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+            <input id="search_to" name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
         </div>
     </div>
     <div class="col-md-1">
