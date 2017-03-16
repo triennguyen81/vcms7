@@ -30,7 +30,7 @@
             <p class="help-block">{% lang attribute_group_choose_help = "Chọn nhóm thuộc tính để bắt đầu thiết lập sản phẩm cấu hình" %}</p>
         </div>
         {% else %}
-        <input type="hidden" name="attribute_group" value="{{ attributeGroup.getId }}" />
+        <input type="hidden" name="attribute_group" value="{{ attributeGroupId }}" />
         {% endif %}
         <div id="configurable-attributes" class="col-md-12 form-group">
             {% include 'Product/Configurable/attributes.tpl' %}
@@ -39,6 +39,14 @@
 </form>
 <script type="text/javascript">
 initVSSelect();
+var $checkedAttributeItemCount = 0;
+$('#configurable-attributes').on("ifChecked ifUnchecked",'.attribute-item', function(e) {
+    if(e.type=='ifChecked') $checkedAttributeItemCount++;
+    else $checkedAttributeItemCount--;
+    if($checkedAttributeItemCount > 0) $('#btn-review-container').show();
+    else $('#btn-review-container').hide();
+});
+// Handle select attribute group
 $('#attribute-group').change(function() {
     // Trigger first time selected
     if($(this).data('select')==0) {
@@ -48,10 +56,10 @@ $('#attribute-group').change(function() {
 
     blockPage();
 
-    var url = '{{ MODULE_URL }}configurable/attributegroup';
-    var group = $(this).val();
+    var $url = '{{ MODULE_URL }}configurable/attributegroup';
+    var $groupId = $(this).val();
 
-    $.get(url,{ groupId: group })
+    $.get($url,{ groupId: $groupId })
     .done(function(data) {
         $("#configurable-attributes").html(data);
     })

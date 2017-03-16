@@ -102,7 +102,7 @@ class VSProductPublicController extends VSControllerPublic
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-            'limit' => VSSetting::s(VSRequest::vs(0)."_pagesize",12),
+            'limit' => VSSetting::s(VSRequest::vs(0)."_public_limit",12),
             'paging' => true
         );
 

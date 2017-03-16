@@ -100,11 +100,11 @@ class VSCoinPublicController extends VSControllerPublic {
         $limit  = VSSetting::s("coin_history_pagesize", 25);
         $logs = $this->modelLog->getByUser($user,$filters,$limit);
         try{
-            $account = $this->model->getByUser($user);    
+            $account = $this->model->getByUser($user);
         }catch(VSException $e){
             $account=0;
         }
-        
+
 
         $this->view->make(array(
             'user' => $user,

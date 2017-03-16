@@ -363,6 +363,8 @@ class VSUserBackendController extends VSControllerBackend
 
     public function index() {
         $filters = $this->request->get();
+        $filters['paging'] = true;
+        
         $users = $this->model->getAll($filters);
         $this->view->make(array(
             'items' => $users,
