@@ -52,21 +52,22 @@ class VSFavoritePublicModel extends VSModelBackend {
       * @param  integer      $id   [description]
       * @return VSFavoriteEntity
       */
-     public function getItemOfUser(VSUserEntity $user, $id =0) {
-
-        $data = $this->get(array(),array(
-         $this->_fieldPrefix.'user_id' => $user->getId(),
-         $this->_primaryKey => $id
+    public function getItemOfUser(VSUserEntity $user) {
+      $data = $this->get(array(),array(
+             $this->_fieldPrefix.'user_id' => $user->getId(),
          ));
+      if(empty($data)) {
+          $data = array('user_id' => $user->getId(),
+                      'title' => 'Sản phẩm ưa thích',
+                      'shared' => 0
+                      );
+          $favorite = $this->add($data);
+          return $this->getItem($favorite);
+      }
 
-         if(empty($data)) {
-             throw new VSException(__METHOD__." - Could not find user favorite");
-         }
-
-         $favorite = $this->parseEntity(current($data));
-
-         return $favorite;
-     }
+      $favorite = $this->parseEntity(current($data));
+      return $favorite;
+    }
 
      /**
       * Get instance of object for Singleton.
