@@ -321,7 +321,7 @@ class VSOrderPublicController extends VSControllerPublic
         if(VSSetting::s('order_address_shipchung', 0)){
             $shipping=$this->__getShippingController();
             $provinces = $shipping->getProvinces();
-            $district=$shipping->getAreas($data['province'],'province');
+            $district=$shipping->getAreas($data['province'],'district');
             $ward=$shipping->getAreas($data['district'],'ward');
 
             if (!empty($data['province'])) {
@@ -748,7 +748,7 @@ class VSOrderPublicController extends VSControllerPublic
             $shippingFee = $shippingController->create($order);
             $this->model->edit($order->getId(),array('shipping_fee' => $shippingFee));
             $order->setShippingFee($shippingFee);
-            
+
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             } else {

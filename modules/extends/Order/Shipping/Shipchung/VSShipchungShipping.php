@@ -50,7 +50,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
 
     public function getAreas($areaId = 0, $customVar = null) {
         switch($customVar) {
-            case 'province':
+            case 'district':
                 $url = VSSetting::s('shipping_shipchung_province_url',"http://services.shipchung.vn/api/merchant/rest/lading/province/");
                 $varPrefix = "Province";
                 break;
@@ -65,10 +65,10 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
         }
 
         if(0 == intval($areaId)) $url = VSSetting::s('shipping_shipchung_city_url',"http://services.shipchung.vn/api/merchant/rest/lading/city");
-        else $url .= $areaId;
+        else $url .= "/".$areaId;
 
         $response = VSRequest::doGet($url);
-        if($response->status_code != 200) {
+        if($response->status_code != 200) {ddd($response);
             throw new VSException("Lỗi kết nối API ShipChung: ".$response->status_code,'shipping_shipchung_connection_error');
         }
 

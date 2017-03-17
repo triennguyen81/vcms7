@@ -93,7 +93,6 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addIndex(array('email','token'))
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
         ->setVersion("1.2")
             ->addTable('users')
                 ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")

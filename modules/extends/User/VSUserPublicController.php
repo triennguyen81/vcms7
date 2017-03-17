@@ -29,8 +29,13 @@ class VSUserPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelCategory=VSModel::getInstance()->load('Category');
-        $this->view->setTitleTag($this->lang->t('user_page_title', 'Tài khoản của tôi'));
+        $this->modelCategory = VSModel::getInstance()->load('Category');
+
+        // Module breadcrumb
+        if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
+            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+        }
     }
 
     private function __checkLogin()
@@ -274,9 +279,12 @@ class VSUserPublicController extends VSControllerPublic
     public function index()
     {
         $userLoggedIn = $this->__checkLogin();
-        $this->view->addNav($this->lang->t('user_index_nav', "Tài khoản của tôi"));
-        $this->view->make(array(
-        ));
+
+        if(empty(VSSetting::s('user_use_index',1))) {
+            VSRedirect::to('user/account');
+        }
+
+        $this->view->make();
     }
 
     /**
@@ -741,21 +749,13 @@ class VSUserPublicController extends VSControllerPublic
         $postData     = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
 
-       
-
-        
-
         $condValid = array(
             'name'  => 'required',
             // 'email' => 'required|valid_email',
         );
 
-        
-
         $postData = $this->validate->run($postData, $condValid);
         $errors   = $this->validate->getErrors($this);
-
-        
 
         if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
@@ -767,14 +767,12 @@ class VSUserPublicController extends VSControllerPublic
             return;
         }
 
-       
-
         // For version 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
-        
+
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
@@ -786,94 +784,16 @@ class VSUserPublicController extends VSControllerPublic
         $this->setMessage($this->lang->t('user_update_ship_success', 'Cập nhật thông tin giao hàng thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
         VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
+
+    /**
+     * Edit account info form.
+     */
     public function account()
     {
         $this->__checkLogin();
-        $this->view->addNav($this->lang->t('user_index_nav', 'Tài khoản của tôi'), VSRequest::vs(0));
+
         $this->view->addNav($this->lang->t('user_account_nav', 'Thông tin tài khoản'));
         $this->view->make();
-    }
-
-    private function __orderDetail($orderId)
-    {
-        $userLoggedIn = $this->__checkLogin();
-        $orderModel   = VSModel::getInstance()->load('Order');
-
-        try {
-            $order = $orderModel->getItem($orderId);
-        } catch (VSException $e) {
-            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLoggedIn->getName()} lỗi: " . $e->message());
-            VSRedirect::to(VSRequest::vs(0) . '/order');
-        }
-
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
-        $this->view->addNav($this->lang->t('user_order_management', 'Quản lý đơn hàng'), VSRequest::vs(0) . '/order');
-        $this->view->render('User/order_detail', array(
-            'userOrder' => $order->addObjects($orderModel->getObjectById('Product', $orderId)),
-        ));
-    }
-
-
-
-    public function object()
-    {
-        $userLoggedIn = $this->__checkLogin();
-        $object       = VSRequest::vs(2);
-        $moduleName   = VSModule::parse($object);
-        $listObjects  = $listObjectFiles  = array();
-
-        if (VSModule::checkInstall('product')) {
-            $productModel    = VSModel::getInstance()->load('Product');
-            $listObjects     = $productModel->getByObject($this, $userLoggedIn->getId());
-            $listObjectFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($listObjects));
-        }
-
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
-        $this->view->make(array(
-            'listObjects'     => $listObjects,
-            'listObjectFiles' => $listObjectFiles,
-        ));
-    }
-
-    public function objectDelete()
-    {
-        $userLoggedIn = $this->__checkLogin();
-        $objectId     = intval(VSRequest::vs(2));
-        $object       = array();
-
-        if (VSModule::checkInstall('product')) {
-            $productModel = VSModel::getInstance()->load('Product', '', '', false);
-
-            try {
-                $object = $productModel->getItem($objectId);
-            } catch (VSException $e) {
-                VSDebug::logError('Lỗi lấy thông tin sản phẩm: ' . $e->message());
-                VSRedirect::to(VSRequest::vs(0) . '/object');
-            }
-
-            if ($productModel->deleteObject($this, $userLoggedIn->getId(), array($objectId))) {
-                $this->setMessage($this->lang->t('product_delete_like_success', 'Xóa sản phẩm yêu thích thành công.'));
-            } else {
-                $this->setErrors($this->lang->t('product_delete_like_fail', 'Xóa sản phẩm yêu thích thất bại.'));
-            }
-
-            VSRedirect::to(VSRequest::vs(0) . '/object');
-        }
-    }
-
-    public function orderCancel()
-    {
-        $userLoggedIn = $this->__checkLogin();
-        $orderId      = intval(VSRequest::vs(2));
-        $orderModel   = VSModel::getInstance()->load('Order');
-
-        if ($orderModel->cancel($orderId)) {
-            $this->setMessage($this->lang->t('order_cancel_success', 'Hủy đơn hàng thành công.'));
-        } else {
-            $this->setErrors($this->lang->t('order_cancel_fail', 'Hủy đơn hàng thất bại.'));
-        }
-
-        VSRedirect::to(VSRequest::referrer());
     }
 
     public function logout()

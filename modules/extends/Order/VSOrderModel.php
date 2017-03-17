@@ -43,7 +43,7 @@ class VSOrderModel extends VSModelBackend
         require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
         require_once $shippingControllerPath;
 
-        $shippingController = new $shippingClassName;
+        $shippingController = VSLoad::getInstance()->load($shippingClassName,$shippingControllerPath);
         if (!$shippingController instanceof VSShippingInterface) {
             throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
         }

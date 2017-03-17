@@ -37,14 +37,7 @@ class VSLocationPublicController extends VSControllerPublic {
         $result = array('status' => true, 'message' => '');
 
         try {
-            $customVar = "city";
-            // Switch value map to shipchung
-            switch($type) {
-                case 'district': $customVar = "province"; break;
-                case 'ward': $customVar = "ward"; break;
-            }
-
-            $areas = $this->__getAreas($parentId, $customVar);
+            $areas = $this->__getAreas($parentId, $type);
             $data = array();
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();
@@ -66,16 +59,12 @@ class VSLocationPublicController extends VSControllerPublic {
         $result = array('status' => true, 'message' => '');
 
         try {
-            switch($type) {
-                case 'district': $customVar = 'province'; break;
-                case 'ward': $customVar = 'ward'; break;
-            }
-            $areas = $this->__getAreas($parentId, $customVar);
+            $areas = $this->__getAreas($parentId, $type);
             $data = array();
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();
             }
-ddd("go here");
+
             $result['areas'] = $data;
         }
         catch(VSException $e) {
@@ -94,7 +83,7 @@ ddd("go here");
      */
     private function __getAreas($areaId = 0, $customVar = null) {
         switch($customVar) {
-            case 'province':
+            case 'district':
                 $url = VSSetting::s('shipping_shipchung_province_url',"http://services.shipchung.vn/api/merchant/rest/lading/province/");
                 $varPrefix = "Province";
                 break;
