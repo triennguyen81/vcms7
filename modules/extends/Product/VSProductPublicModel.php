@@ -307,7 +307,10 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $products = $this->parseEntities($data);
-
+        foreach ($products as $key => $value) {
+            $this->loadRelatedProducts(array($value->getId() => $value));
+        }
+        
         return $products;
     }
 

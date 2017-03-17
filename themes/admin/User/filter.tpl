@@ -153,13 +153,14 @@
                     </div>
                     <div class="col-md-7 form-group">
                         <label>{% lang user_filter_order_time = "Giao dịch trong thời gian" %}</label>
-                        <div class="form-inline">
-                            <select name="within_month" class="select2" style="width: 90px;">
+                        <div class="form-inline row">
+                            <select name="within_month" class="select2 col-md-3" style="width: 90px;">
                                 <option value="0">{% lang noedit user_filter_any = "Bất kỳ" %}</option>
                                 {% for i in 1..12 %}
                                 <option value="{{ i }}">{{ i }} {% lang noedit user_filter_month = "tháng" %}</option>
                                 {% endfor %}
                             </select>
+<<<<<<< HEAD
                             Hoặc {% lang user_filter_from = "Từ" %}:
                             <div class="item-date-des" id="frmDatepicker">
                     <div class="col-md-5 item-date-pix">
@@ -170,6 +171,25 @@
                     </div>
                     </div>
                 </div>
+=======
+                            <div class="picker-container">
+                                Hoặc {% lang user_filter_from = "Từ" %}:
+                                <div class="input-group col-md-3">
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input style="width: 120px;" name="date_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                                </div>
+                                {% lang user_filter_to = "Đến" %}:
+                                <div class="input-group col-md-3">
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input style="width: 120px;" name="date_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                                </div>
+                            </div>
+                        </div>
+>>>>>>> f772c8a8e5f0dc8e026bdbfac331e85e452a6613
                     </div>
                     <div class="col-md-12">
                         <div class="pull-right">

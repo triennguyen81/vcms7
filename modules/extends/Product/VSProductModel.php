@@ -336,6 +336,11 @@ class VSProductModel extends VSModelBackend
         return $sku;
     }
 
+    /**
+     * Add simple products to configurable product.
+     * @param  integer $productId - Configurable product id.
+     * @param  array  $data      - List of products as configurable attributes.
+     */
     private function __addConfigurableProducts($productId, $data = array()) {
         if($data['type'] != VSProductType::CONFIGURABLE
         || empty($data['configurable_attributes'])
@@ -475,6 +480,8 @@ class VSProductModel extends VSModelBackend
 
         // Product option processing
         $this->__addOptions($id, $data);
+        // Configurable product processing
+        $this->__addConfigurableProducts($id,$data);
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($id, $data);

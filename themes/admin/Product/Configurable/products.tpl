@@ -1,6 +1,4 @@
-{% for attribute in configurableAttributes %}
-<input class="configurable-attribute" type="hidden" name="configurable_attributes[]" value="{{ attribute.getId }}" />
-{% endfor %}
+<input id="configurable-attribute-group" type="hidden" name="configurable_attribute_group" value="{{ attributeGroupId }}" />
 <table class="table table-hover table-striped">
     <thead>
         <tr>
@@ -15,11 +13,16 @@
         </tr>
     </thead>
     <tbody id="table-configurable-product-body">
+        {% if not product.getId %}
+            {% for attribute in configurableAttributes %}
+            <input class="configurable-attribute" type="hidden" name="configurable_attributes[]" value="{{ attribute.getId }}" />
+            {% endfor %}
+        {% endif %}
         {% for configurableProduct in configurableProducts %}
         <tr>
             <td>{{ configurableProduct.getId }}</td>
             <td>{{ configurableProduct.getTitle }}
-                <input class="configurable-product-ids" type="hidden" name="configurable_product_ids[]" value="{{ configurableProduct.getId }}" />
+                {% if not product.getId %}<input class="configurable-product-ids" type="hidden" name="configurable_product_ids[]" value="{{ configurableProduct.getId }}" />{% endif %}
             </td>
             <td>{{ configurableProduct.getSku }}</td>
             {% for attribute in configurableAttributes %}

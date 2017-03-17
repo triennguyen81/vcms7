@@ -208,6 +208,26 @@ class VSUserModel extends VSModelBackend
             $needOrderJoin = true;
         }
 
+        if(!empty($filters['within_month'])) {
+            $condition[] = $alias.$orderPrefix."created_at>=(NOW() - INTERVAL ".$filters['within_month']." MONTH)";
+            $needOrderJoin = true;
+        }
+        else {
+            if(!empty($filters['date_from'])) {
+                $dateFrom = VSDatetime::createFromFormat('d/m/Y',$filters['date_from']);
+                $condition[] = $alias.$orderPrefix."created_at>=".$this->doQuote($dateFrom->format('Y-m-d H:i:s'));
+                $needOrderJoin = true;
+            } else $dateFrom = VSDatetime::create();
+
+            if(!empty($filters['date_to'])) {
+                $dateTo = VSDatetime::createFromFormat('d/m/Y',$filters['date_to']);
+                if($dateFrom->isEarlier($dateTo)) {
+                    $condition[] = $alias.$orderPrefix."created_at<=".$this->doQuote($dateTo->format('Y-m-d H:i:s'));
+                    $needOrderJoin = true;
+                }
+            }
+        }
+
         // Join orders table sql
         $joinSql = "";
         if($needOrderJoin) {
@@ -260,23 +280,6 @@ class VSUserModel extends VSModelBackend
             $alias = "cl.";
         }
 
-        if(!empty($filters['within_month'])) {
-            $condition[] = $alias.$orderPrefix."created_at>=(NOW() - INTERVAL ".$filters['within_month']." MONTH)";
-        }
-        else {
-            if(!empty($filters['date_from'])) {
-                $dateFrom = VSDatetime::createFromFormat('d/m/Y',$filters['date_from']);
-                $condition[] = $alias.$orderPrefix."created_at>=".$this->doQuote($dateFrom->format('Y-m-d H:i:s'));
-            } else $dateFrom = VSDatetime::create();
-
-            if(!empty($filters['date_to'])) {
-                $dateTo = VSDatetime::createFromFormat('d/m/Y',$filters['date_to']);
-                if($dateFrom->isEarlier($dateTo)) {
-                    $condition[] = $alias.$orderPrefix."created_at<=".$this->doQuote($dateTo->format('Y-m-d H:i:s'));
-                }
-            }
-        }
-
         // Sorting
         // Default sort
         $order = "u." . $this->_primaryKey . " DESC";
@@ -313,7 +316,10 @@ class VSUserModel extends VSModelBackend
                 $pageSize = $filters['limit'];
             }
 
-            $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+            $paging = false;
+            if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+            $data     = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
             $users = $this->parseEntities($data);
 
             return $users;

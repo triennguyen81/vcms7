@@ -31,7 +31,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Cart','Product','File');
 
@@ -93,6 +93,11 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         ->setVersion("1.2")
             ->addTable('orders')
                 ->addColumn('transaction_id')->setVarchar(16)->addComment("Mã giao dịch từ Payment gateway")
+        ->setVersion("1.3")
+            ->addTable('orders')
+                ->addColumn('receiver_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
+                ->addColumn('receiver_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
+                ->addColumn('receiver_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
         ;
         parent::_init();
     }

@@ -111,4 +111,5 @@ jQuery(function ($) {
     });
 });
 </script>
+{% include 'partials/daterange.picker.tpl' %}
 {% endblock custom_js %}
