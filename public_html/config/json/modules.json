@@ -1,0 +1,26 @@
+{
+    "modules_cores": [
+        "Admin",
+        "Adminmenu",
+        "Setting",
+        "Module",
+        "Language",
+        "Menu",
+        "Category",
+        "Helper",
+        "Article",
+        "Path",
+        "Permission",
+        "File",
+        "Frontpage",
+        "Virtual",
+        "Tag",
+        "Log"
+    ],
+    "allow_alias": [
+        "Article",
+        "Label",
+        "Banner",
+        "Product"
+    ]
+}
