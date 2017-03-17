@@ -123,6 +123,12 @@ class VSArticlePublicController extends VSControllerPublic
             $article            = $this->model->getItem($id);
             $articleIds      = array($article->getId());
 
+            if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
+                && VSModule::checkInstall("Product")) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $modelProduct->loadRelatedProducts(array($article->getId() => $article));
+            }
+
             if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::getInstance()->load("Attribute");
                 $modelAttribute->loadForObjects(array($article->getId() => $article));

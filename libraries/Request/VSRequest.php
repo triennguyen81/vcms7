@@ -1140,7 +1140,8 @@ class VSRequest implements VSInterfaceLibrary
             throw new VSException(__METHOD__." - Rest URL is empty");
         }
 
-        $url             = VS_REST_URL . $api . DS;
+        $url             = VS_REST_URL . $api . '/';
+        
         $data['website'] = BASE_URL;
 
         return self::doPost($data, $url);

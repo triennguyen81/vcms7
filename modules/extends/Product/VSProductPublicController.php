@@ -224,7 +224,7 @@ class VSProductPublicController extends VSControllerPublic
         }
         // Set viewed
         $this->model->setViewed($product->getId());
-
+        
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {

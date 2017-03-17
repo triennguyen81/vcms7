@@ -174,7 +174,7 @@ class VSArticlePublicModel extends VSModelPublic
      */
     public function getItem($id = 0, $reload = false)
     {
-        if (isset($this->_items[$id])) {
+        if (false === $reload && isset($this->_items[$id])) {
             $item = $this->_items[$id];
             if (empty($item->getParents())) {
                 $this->__addCategories($item);
@@ -194,12 +194,6 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $this->__addCategories($item);
-
-        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
-            && VSModule::checkInstall("Product")) {
-            $modelProduct = VSModel::getInstance()->load("Product");
-            $modelProduct->loadRelatedProducts(array($item->getId() => $item));
-        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $articles = $this->getRelatedArticles("Article", $item->getId());

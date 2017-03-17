@@ -116,7 +116,7 @@ class VSFavoritePublicController extends VSControllerPublic {
         try {
             // Get favorite list
             if(empty($favoriteId)) $favorite = $this->model->getDefault();
-            else $favorite = $this->model->getItemOfUser($user, $favoriteId);
+            else $favorite = $this->model->getItemByUser($user, $favoriteId);
 
             $result['itemId'] = $this->modelItem->addToFavorite($favorite,$data);
         }
