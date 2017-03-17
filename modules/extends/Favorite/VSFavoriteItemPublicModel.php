@@ -15,6 +15,30 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
      protected $_fieldPrefix    = 'favorite_items_';
      protected $_user = null;
 
+     public function getObjectIdsByUser(VSUserEntity $user, $object = NULL) {
+         $moduleName = VSModule::parseModuleName($object);
+
+         $favorTable = TABLE_PREFIX."favorites";
+         $favorPrefix = "favorites_";
+         $sql = "SELECT DISTINCT(fi.".$this->_fieldPrefix."object_id) AS object_id,fi.".$this->_primaryKey." AS id FROM ".$this->_tableName." fi ".
+            "RIGHT JOIN ".$favorTable." f ON f.".$favorPrefix."id=fi.".$this->_fieldPrefix."favorite_id ".
+            "WHERE f.".$favorPrefix."user_id=".$user->getId();
+
+        if(!empty($moduleName)) {
+            $sql .= " AND ".$this->_fieldPrefix."object_type=".$this->doQuote($moduleName);
+        }
+
+        $data = $this->query($sql);
+        if(empty($data)) return array();
+
+        $objectIds = array();
+        foreach($data as $row) {
+            $objectIds[$row['object_id']] = $row['id'];
+        }
+
+        return $objectIds;
+     }
+
      public function getByUser(VSUserEntity $user, $limit = 9) {
          $favorTable = TABLE_PREFIX."favorites";
          $favorPrefix = "favorites_";
@@ -66,6 +90,9 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
          }
 
          $data['favorite_id'] = $favorite->getId();
+         if(empty($data['favorite_id'])) {
+             throw new VSException(__METHOD__." - Favorite id is empty");
+         }
 
          $itemId = parent::add($data);
 

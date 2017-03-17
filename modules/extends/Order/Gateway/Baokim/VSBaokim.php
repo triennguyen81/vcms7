@@ -147,6 +147,9 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         return $order;
     }
 
+    public function ipnError(VSOrderPublicController $controller) {
+    }
+
     /**
      * IPN response data process from payment gateway.
      * @param  VSOrderPublicController $controller
@@ -175,13 +178,13 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
 	public function verifyResponseURL($params = array())
 	{
 		if(empty($params['checksum'])){
-			throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksum');
+			throw new VSException("Dữ liệu trả về từ cổng thanh toán rỗng",'order_baokim_empty_checksum');
 		}
 
 		$checksum = $params['checksum'];
 		unset($params['checksum']);
 		ksort($params);
-
+// ddd($checksum,$params,$this->__makeHash($params));
 		if(strcasecmp($checksum,$this->__makeHash($params))!==0) {
             throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksum');
         }
@@ -196,20 +199,38 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
     {
         // Get response data
         $responseData = $controller->request->get();
+        unset($responseData['vs']);
+
         // Verify checksum
         $this->verifyResponseURL($responseData);
-
         $orderId = $this->null2unknown($responseData["order_id"]);
         $order     = $this->checkOrder($controller, $orderId);
         // Set baokim payment type
         $data = array();
+        // Check order status
+        switch($responseData['transaction_status']) {
+            // Need to check the order process case
+            case '1': case '2': case '3':
+                $data['status'] = VSOrderStatus::PENDING_UNPAID;
+                break;
+            // Order complete
+            case '4': case '13':
+                $data['status'] = VSOrderStatus::PENDING_PAID;
+                break;
+            default:
+                $msg = $this->__getResponseDescription($responseData['transaction_status']);
+                throw new VSException($msg);
+                break;
+        }
+
         $data['payment_type'] = VSPaymentType::BAOKIM;
         $data['transaction_id'] = $responseData['transaction_id'];
 
-        // Update payment type
+        // Update payment type & status
         $controller->model->edit($order->getId(), $data);
         $order->setPaymentType($data['payment_type']);
         $order->setTransactionId($data['transaction_id']);
+        $order->setStatus($data['status']);
 
         return $order;
     }
@@ -238,7 +259,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
 
         // Amount calculating with shipping fee
         $shippingFee = 0;
-        if($order->getShippingFee() > 0) $shippingFee = $order->getShippingFee();
+        if(VSSetting::s('payment_gateway_include_shipping_fee',1) && $order->getShippingFee() > 0) $shippingFee = $order->getShippingFee();
 
         $returnURL = VSUrl::base() . VSSetting::s('payment_gateway_baokim_return_url', "order/paymentreturn/baokim");
 
@@ -246,7 +267,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
             'merchant_id'		=>	strval($this->__merchantId),
 			'order_id'			=>	strval($order->getCode()),
 			'business'			=>	strval($this->__email),
-			'total_amount'		=>	strval(number_format($order->getTotal(),2,".","")),
+			'total_amount'		=>	strval(number_format($order->getTotal(),0,".","")),
 			'shipping_fee'		=>  strval($shippingFee),
 			'tax_fee'			=>  strval('0'),
 			'order_description'	=>	strval('Thanh toán đơn hàng từ Website '. VSSetting::s('global_base_url','http://www.vietsol.net') . ' với mã đơn hàng ' . $order->getCode()),
@@ -262,7 +283,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         ksort($params);
 
         $params['checksum'] = $this->__makeHash($params);
-
+// ddd($params);
         //Kiểm tra  biến $redirectURL xem có '?' không, nếu không có thì bổ sung vào
 		$redirectURL = $this->__URL;// . BAOKIM_API_PAYMENT;
 		if (strpos($redirectURL, '?') === false)
