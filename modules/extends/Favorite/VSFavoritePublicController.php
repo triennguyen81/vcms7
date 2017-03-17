@@ -71,6 +71,33 @@ class VSFavoritePublicController extends VSControllerPublic {
         }
     }
 
+    /**
+     * Remove favorite item process
+     */
+    public function remove() {
+        $user = $this->checkLogin();
+        $itemId = $this->request->vs(2);
+
+        try {
+            // Getting item
+            $item = $this->modelItem->getItem($itemId);
+            $favorite = $this->model->getItemByUser($user,$item->getFavoriteId());
+
+            $this->modelItem->remove($item->getId());
+
+            $msg = $this->lang->t('favorite_remove_item_success',"Xoá đối tượng khỏi danh mục ưa thích thành công");
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to("favorite");
+    }
+
+    /**
+     * Ajax remove.
+     */
     public function postRemove() {
         $user = $this->checkLogin();
         $itemId = $this->request->post('id');
