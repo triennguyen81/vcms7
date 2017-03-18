@@ -179,7 +179,10 @@ class VSOrderModel extends VSModelBackend
         $sql .= " WHERE ".VSString::implode(" ",$condition);
         $sql .= " ORDER BY ".$this->_primaryKey." DESC";
 
-        $data = $this->getPagingByCustomSQL($sql,$limit);
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $orders = $this->parseEntities($data);
 
         return $orders;

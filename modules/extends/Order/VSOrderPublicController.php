@@ -40,6 +40,12 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelCategory = VSModel::getInstance()->load('category');
         $this->modelCart     = VSModel::getInstance()->load('cart');
         $this->modelUser     = VSModel::getInstance()->load('User');
+
+        // Module breadcrumb
+        if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
+            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+        }
     }
 
     /**
@@ -188,7 +194,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
-        $filters   = array();
+        $filters   = array('paging' => true);
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
             $from                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
@@ -204,6 +210,7 @@ class VSOrderPublicController extends VSControllerPublic
         $limit  = VSSetting::s("order_history_pagesize", 25);
         $orders = $this->model->getByUser($user, $filters, $limit);
 
+        $this->view->addNav($this->lang->t('order_history_nav', 'Lịch sử đơn hàng'));
         $this->view->make(array(
             'orders' => $orders,
         ));

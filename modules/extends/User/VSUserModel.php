@@ -326,7 +326,7 @@ class VSUserModel extends VSModelBackend
         }
 
         $data = $this->query($sql);
-        $data = $this->parseEntities($data);
+        // $data = $this->parseEntities($data);
         return $data;
     }
 
