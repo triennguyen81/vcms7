@@ -137,7 +137,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
                 'Payment' => $data['payment']
             ),
             'Courier'     => "1", //Id chuyen phat nhanh
-            'Domain'     => ROOT_URL,
+            'Domain'     => $_SERVER['HTTP_HOST'],
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key',"merchant_key_setting_value")
         );
 
