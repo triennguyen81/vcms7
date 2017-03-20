@@ -77,6 +77,25 @@
 		</thead>
 		<tbody>
 		{% for item in order.items %}
+			{% if item.product.isConfigurable %}
+				{% for subItem in item.items %}
+				<tr>
+					<td>{{ item.getProductId }}</td>
+					<td>{{ item.getTitle }}
+						<p class="help-block">{{ subItem.product.getSku }}</p>
+					</td>
+					<td>
+						{% if item.getImage %}
+							<img src="{{ constant("VS_UPLOAD_URL") }}orders/{{ item.getImage }}" alt="{{ item.title }}" class="img-responsive" style="max-width: 100px">
+						{% endif %}
+					</td>
+					<td>{{ subItem.getDescription | raw }}</td>
+					<td style="text-align:right;">{{ subItem.getPrice | number_format }} {% lang global_currency = "VNĐ" %}</td>
+					<td>{{ subItem.getQuantity }}</td>
+					<td style="text-align:right;"><strong>{{ subItem.total|number_format }} {% lang global_currency = "VNĐ" %}</strong></td>
+				</tr>
+				{% endfor %}
+			{% else %}
 			<tr>
 				<td>{{ item.getProductId }}</td>
 				<td>{{ item.getTitle }}
@@ -92,21 +111,35 @@
 				<td>{{ item.getQuantity }}</td>
 				<td style="text-align:right;"><strong>{{ item.total|number_format }} {% lang global_currency = "VNĐ" %}</strong></td>
 			</tr>
+			{% endif %}
 		{% endfor %}
 		</tbody>
 		<tfoot>
+			<tr>
+				<td colspan="6">
+					<strong class="pull-right">{% lang order_shipping_fee = "Phí vận chuyển" %}</strong>
+				</td>
+				<td>
+					<h3 style="margin:0">
+						<span class="label label-danger">{{ order.getShippingFee | number_format }} VND</span>
+					</h3>
+				</td>
+			</tr>
 			<tr>
 				<td class="success" colspan="6">
 					<strong class="pull-right">{% lang order_total_money = 'Tổng tiền' %}</strong>
 				</td>
 				<td>
 					<h3 style="margin:0">
-						<span class="label label-danger">{{ order.getTotal | number_format }} VND</span>
+						{% set shippingFee = 0 %}
+						{% if order.getShippingFee > 0 %}{% set shippingFee = order.getShippingFee %}{% endif %}
+						<span class="label label-danger">{{ (order.getTotal+shippingFee)|number_format }} VND</span>
 					</h3>
 				</td>
 			</tr>
 		</tfoot>
 	</table>
+	{% if SETTING.s('order_admin_detail_view_additional_info', 0)==1 %}
 	<div class="row">
 		<div class="col-md-12 more-info">
 			<h5 class="bg-green">Thông tin thêm</h5>
@@ -121,4 +154,5 @@
 			</dl>
 		</div>
 	</div>
+	{% endif %}
 </div><!-- .table-responsive -->
