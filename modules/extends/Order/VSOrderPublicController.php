@@ -124,33 +124,38 @@ class VSOrderPublicController extends VSControllerPublic
             $captchaImg = VSCaptcha::create()->imageURL();
         }
 
-        // Get locations
-        $shippingController = $this->__getShippingController();
-        $provinces          = $shippingController->getProvinces();
-        // Process for logged in user
-        $districts   = array();
-        $wards       = array();
-        $shippingFee = null;
-        if (false !== $user) {
-            // Get districts from user's province
-            $districts = $shippingController->getAreas($user->getProvince(), 'district');
-            // Get wards from user's district
-            $wards = $shippingController->getAreas($user->getDistrict(), 'ward');
-            // Calculate shipping fee
-            if (!empty($user->getWard())) {
-                $data = array(
-                    'provinceId' => $user->getProvince(),
-                    'districtId' => $user->getDistrict(),
-                    'wardId'     => $user->getWard(),
-                    'amount'     => $cart->total(),
-                );
+        try {
+            // Get locations
+            $shippingController = $this->__getShippingController();
+            $provinces          = $shippingController->getProvinces();
+            // Process for logged in user
+            $districts   = array();
+            $wards       = array();
+            $shippingFee = null;
+            if (false !== $user) {
+                // Get districts from user's province
+                $districts = $shippingController->getAreas($user->getProvince(), 'district');
+                // Get wards from user's district
+                $wards = $shippingController->getAreas($user->getDistrict(), 'ward');
+                // Calculate shipping fee
+                if (!empty($user->getWard())) {
+                    $data = array(
+                        'provinceId' => $user->getProvince(),
+                        'districtId' => $user->getDistrict(),
+                        'wardId'     => $user->getWard(),
+                        'amount'     => $cart->total(),
+                    );
 
-                $shippingFee = $shippingController->calculate($data);
+                    $shippingFee = $shippingController->calculate($data);
+                }
             }
-        }
 
-        // Clean all checking out cart
-        $this->model->cleanCheckingOut();
+            // Clean all checking out cart
+            $this->model->cleanCheckingOut();
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
 
         $this->view->make(array(
             'cart'               => $cart,
@@ -288,6 +293,12 @@ class VSOrderPublicController extends VSControllerPublic
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 $this->view->addGlobal('coinUsing', $coinUsing);
             }
+        }
+
+        // Load product attributes
+        if (!empty($products) && VSModule::checkInstall('Attribute')) {
+            $attributeModel = VSModel::getInstance()->load('Attribute');
+            $attributeModel->loadForObjects($products);
         }
 
         $cart->calculateTotal();

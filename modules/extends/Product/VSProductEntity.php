@@ -91,7 +91,10 @@ class VSProductEntity extends VSEntity
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
 
-        if(!empty($this->userGroupPrice())) return $this->userGroupPrice()->getPrice();
+        if(!empty($this->userGroupPrice())) {
+            $userGroupPrice = $this->userGroupPrice();
+            if($userGroupPrice->getPrice() > 0) return $userGroupPrice->getPrice();
+        }
 
         return $this->getPrice();
     }
