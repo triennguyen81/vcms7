@@ -192,6 +192,8 @@ class VSOrderPublicController extends VSControllerPublic
             }
             // Get order items
             $items = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $modelSubItem->loadSubItems($items);
             $order->addItems($items);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -329,7 +331,7 @@ class VSOrderPublicController extends VSControllerPublic
             if (!$item instanceof VSCartItemEntity) {
                 continue;
             }
-
+            // If item has no product
             if (!$item->product() instanceof VSProductEntity) {
                 continue;
             }
@@ -352,7 +354,29 @@ class VSOrderPublicController extends VSControllerPublic
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
+
             $sellPrice = $item->product()->sellPrice() - $discount;
+
+            $subItems = array();
+            foreach($item->subItems() as $subProductId => $subItem) {
+                $subSellPrice = $subItem->product()->sellPrice() - $discount;
+
+                $desc = array();
+                $desc[]= $subItem->product()->getSku();
+                foreach($subItem->product()->attributes() as $attribute) {
+                    $desc[] = $attribute->entity()->publicTitle().": ".$attribute->name();
+                }
+
+                $subItems[] = array(
+                    'product_id'  => $subProductId,
+                    'title'       => $subItem->product()->getTitle(),
+                    'description' => VSString::implode(". ", $desc),
+                    'image'       => $orderImgName,
+                    'price'       => $subItem->product()->getPrice(),
+                    'sell_price'  => $subSellPrice,
+                    'quantity'    => $subItem->quantity(),
+                );
+            }
 
             $orderItems[] = array(
                 'product_id'  => $productId,
@@ -362,6 +386,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'price'       => $item->product()->getPrice(),
                 'sell_price'  => $sellPrice,
                 'quantity'    => $item->quantity(),
+                'subItems' => $subItems
             );
         }
 
@@ -788,6 +813,9 @@ class VSOrderPublicController extends VSControllerPublic
         try {
             $order = $this->model->getLastCheckingOut();
             $items = $this->modelItem->getByOrderId($order->getId());
+
+            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 
             // Calculate shipping fee
@@ -852,6 +880,8 @@ class VSOrderPublicController extends VSControllerPublic
             $order       = $gateway->finalize($this);
 
             $items = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $modelSubItem->loadSubItems($items);
             $order->addItems($items);
             // Clearing cart
             $this->modelCart->clear();

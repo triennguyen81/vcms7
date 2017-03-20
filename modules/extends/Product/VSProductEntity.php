@@ -44,6 +44,10 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
 
+    public function isConfigurable() {
+        return $this->getType() == VSProductType::CONFIGURABLE;
+    }
+
     public function addArticle(VSArticleEntity $article) {
         $this->__articles[$article->getId()] = $article;
     }

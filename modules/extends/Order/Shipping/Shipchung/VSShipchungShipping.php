@@ -68,7 +68,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
         else $url .= "/".$areaId;
 
         $response = VSRequest::doGet($url);
-        if($response->status_code != 200) {ddd($response);
+        if($response->status_code != 200) {
             throw new VSException("Lỗi kết nối API ShipChung: ".$response->status_code,'shipping_shipchung_connection_error');
         }
 

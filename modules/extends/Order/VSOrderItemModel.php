@@ -28,14 +28,14 @@
          $productIds = array();
          foreach($data as $row) {
              $item = $this->parseEntity($row);
-             $items[$item->getProductId()] = $item;
+             $items[$item->getId()] = $item;
              $productIds[] = $item->getProductId();
          }
 
          $modelProduct = VSModel::getInstance()->load("Product");
          $products = $modelProduct->getByIds($productIds);
-         foreach($products as $product) {
-            $items[$product->getId()]->setProduct($product);
+         foreach($items as $item) {
+            $item->setProduct($products[$item->getProductId()]);
          }
 
          $this->_items += $items;

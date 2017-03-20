@@ -41,6 +41,10 @@ class VSCoinPublicController extends VSControllerPublic {
             $user = $this->__checkLogin(VSRequest::referrer());
             $coinAccount = $this->model->getByUser($user);
 
+            if(false === $coinAccount) {
+                throw new VSException("Bạn không có tài khoản điểm để sử dụng",'coin_use_no_account');
+            }
+
             if($coinAccount->getStatus() == 0) {
                 throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
             }

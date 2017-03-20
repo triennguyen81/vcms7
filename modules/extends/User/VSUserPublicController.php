@@ -38,6 +38,10 @@ class VSUserPublicController extends VSControllerPublic
         }
     }
 
+    /**
+     * Check user login.
+     * @return VSUserEntity - Or redirect to login.
+     */
     private function __checkLogin()
     {
         if (!$user = $this->model->getLoggedIn()) {
@@ -790,10 +794,30 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function account()
     {
-        $this->__checkLogin();
+        $user = $this->__checkLogin();
+
+        $provinces = array();
+        $district = array();
+        $wards = array();
+        if(VSSetting::s('user_use_location_module', 0) == 1) {
+            try {
+                $modelLocation = VSModel::getInstance()->load("Location");
+                $locController = $modelLocation->getAPIController();
+                $provinces = $locController->getProvinces();
+                $districts = $locController->getAreas($user->getProvince(), 'district');
+                $wards = $locController->getAreas($user->getDistrict(), 'ward');
+            }
+            catch(VSException $e) {
+                $this->setErrors($e->message());
+            }
+        }
 
         $this->view->addNav($this->lang->t('user_account_nav', 'Thông tin tài khoản'));
-        $this->view->make();
+        $this->view->make(array(
+            'provinces' => $provinces,
+            'districts' => $districts,
+            'wards' => $wards
+        ));
     }
 
     public function logout()
