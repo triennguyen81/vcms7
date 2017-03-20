@@ -102,15 +102,16 @@ class VSCartModel
      * Add a product to cart.
      * @param  integer $productId - Product Id.
      * @param  integer $amount    - Amount.
+     * @param array $productItems - Selected children of bought product.
      * @return VSCartItemEntity - Added cart item.
      */
-    public function add(VSProductEntity $product, $quantity = 1)
+    public function add(VSProductEntity $product, $quantity = 1, $productItems = array())
     {
         if (empty($quantity)) {
             return false;
         }
 
-        $item = $this->__entity->add($product, $quantity);
+        $item = $this->__entity->add($product, $quantity, $productItems);
         $this->save();
 
         return $item;

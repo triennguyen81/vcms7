@@ -88,23 +88,44 @@ class VSCartPublicController extends VSControllerPublic
     {
         $productId = $this->request->post('product_id');
         // Check if current request is from ajax
-        $isAjax = empty($this->request->get('ajax')) ? false : true;
+        $isAjax = empty($this->request->post('ajax'))?false:true;
         if ($isAjax) {
             $result = array('status' => true, 'message' => '');
         }
 
         try {
             $product = $this->modelProduct->getItem($productId);
+            // For configurable or bundle
+            $productItems = array();
+            // Configurable product process
             if ($product->getType() == VSProductType::CONFIGURABLE) {
-                $productId = $this->request->post('configurable_product_id');
-                $product   = $this->modelProduct->getItem($productId);
+                $configurableId = $this->request->post('configurable_id');
+                // If configurable id is empty
+                if(empty($configurableId)) {
+                    // Ajax pop up to choose configurable attribute
+                    if($isAjax) {
+                        $result['config'] = true;
+                        $result['html'] = $this->view->render('Cart/configure',array(
+                            'product' => $product
+                        ), false);
+
+                        VSJson::response($result);
+                    }
+                    else {
+                        // Throw exception
+                        throw new VSException("Bạn chưa chọn chi tiết sản phẩm cần mua",'cart_configuration_empty');
+                    }
+                }
+
+                $configurableProduct = $this->modelProduct->getItem($configurableId);
+                $productItems[$configurableProduct->getId()] = $configurableProduct;
             }
 
             $quantity = intval($this->request->post('quantity'));
             $quantity = empty($quantity) ? 1 : $quantity;
 
             // Add to cart
-            $cartItem = $this->model->add($product, $quantity);
+            $cartItem = $this->model->add($product, $quantity, $productItems);
 
             $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
 
@@ -128,7 +149,7 @@ class VSCartPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
-            $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
+            $errorMsg = $e->message();
             if (!$isAjax) {
                 $this->setErrors($errorMsg);
                 // If return parameter is not passed
@@ -145,60 +166,60 @@ class VSCartPublicController extends VSControllerPublic
         }
     }
 
-    public function add()
-    {
-        $productId = intval($this->request->vs(2));
-        // Check if current request is from ajax
-        $isAjax = empty($this->request->get('ajax')) ? false : true;
-        if ($isAjax) {
-            $result = array('status' => true, 'message' => '');
-        }
-
-        try {
-            $product = $this->modelProduct->getItem($productId);
-
-            $quantity = $this->request->vs(3) ? intval($this->request->vs(3)) : 1;
-            // Add to cart
-            $cartItem = $this->model->add($product, $quantity);
-
-            $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
-
-            // If request is not ajax calling, make redirection
-            if (!$isAjax) {
-                $this->setMessage($successMsg);
-                // If return parameter is not passed
-                if (empty($this->request->get('return'))) {
-                    VSRedirect::to($this->request->vs(0));
-                }
-
-                VSRedirect::to(VSRequest::referrer());
-            }
-
-            $cart = $this->model->get();
-            // If request is ajax calling
-            $result['message']    = $successMsg;
-            $result['quantity']   = $cart->quantity();
-            $result['totalitems'] = $cart->totalItems();
-            VSJson::response($result);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
-            if (!$isAjax) {
-                $this->setErrors($errorMsg);
-                // If return parameter is not passed
-                if (empty($this->request->get('return'))) {
-                    VSRedirect::to($this->request->vs(0));
-                }
-
-                VSRedirect::to(VSRequest::referrer());
-            }
-
-            $result['status']  = false;
-            $result['message'] = $errorMsg;
-            VSJson::response($result);
-        }
-    }
+    // public function add()
+    // {
+    //     $productId = intval($this->request->vs(2));
+    //     // Check if current request is from ajax
+    //     $isAjax = empty($this->request->get('ajax')) ? false : true;
+    //     if ($isAjax) {
+    //         $result = array('status' => true, 'message' => '');
+    //     }
+    //
+    //     try {
+    //         $product = $this->modelProduct->getItem($productId);
+    //
+    //         $quantity = $this->request->vs(3) ? intval($this->request->vs(3)) : 1;
+    //         // Add to cart
+    //         $cartItem = $this->model->add($product, $quantity);
+    //
+    //         $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
+    //
+    //         // If request is not ajax calling, make redirection
+    //         if (!$isAjax) {
+    //             $this->setMessage($successMsg);
+    //             // If return parameter is not passed
+    //             if (empty($this->request->get('return'))) {
+    //                 VSRedirect::to($this->request->vs(0));
+    //             }
+    //
+    //             VSRedirect::to(VSRequest::referrer());
+    //         }
+    //
+    //         $cart = $this->model->get();
+    //         // If request is ajax calling
+    //         $result['message']    = $successMsg;
+    //         $result['quantity']   = $cart->quantity();
+    //         $result['totalitems'] = $cart->totalItems();
+    //         VSJson::response($result);
+    //     } catch (VSException $e) {
+    //         VSDebug::logError($e->message());
+    //
+    //         $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
+    //         if (!$isAjax) {
+    //             $this->setErrors($errorMsg);
+    //             // If return parameter is not passed
+    //             if (empty($this->request->get('return'))) {
+    //                 VSRedirect::to($this->request->vs(0));
+    //             }
+    //
+    //             VSRedirect::to(VSRequest::referrer());
+    //         }
+    //
+    //         $result['status']  = false;
+    //         $result['message'] = $errorMsg;
+    //         VSJson::response($result);
+    //     }
+    // }
 
     /**
      * Remove an item in cart.

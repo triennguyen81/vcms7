@@ -21,6 +21,32 @@ class VSCartItemEntity {
      */
     private $__items = array();
 
+    public function getItem($itemId = 0) {
+        if(!isset($this->__items[$itemId])) return false;
+
+        return $this->__items[$itemId];
+    }
+
+    /**
+     * Get list of sub items.
+     * @return array
+     */
+    public function subItems() {
+        return $this->__items;
+    }
+
+    public function addItem(VSCartItemEntity $item) {
+        $this->__items[$item->id()] = $item;
+    }
+
+    /**
+     * Add sub items.
+     * @param  array $items - List of VSCartItemEntity
+     */
+    public function addItems($items = array()) {
+        $this->__items += $items;
+    }
+
     /**
      * Get total of cart item.
      * @param float $discount - External discount amount. E.g coupon code.
