@@ -430,28 +430,6 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    /**
-     * Check edit id
-     * @return VSProductEntity product entity of edit id
-     */
-    private function __checkEditId()
-    {
-        $id = intval($this->request->vs(2));
-
-        if (empty($id)) {
-            return false;
-        }
-
-        try {
-            $product = $this->model->getItem($id);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('product');
-        }
-
-        return $product;
-    }
-
     public function index()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
@@ -678,7 +656,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $product    = $this->__checkEditId();
+        $product    = $this->_checkEditId();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {
@@ -864,7 +842,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $product   = $this->__checkEditId();
+        $product   = $this->_checkEditId();
         $productId = 0;
         if ($product instanceof VSProductEntity) {
             $productId = $product->getId();
@@ -925,6 +903,12 @@ class VSProductBackendController extends VSControllerBackend
                     $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->setMessage($this->lang->t('add_success', "Thêm Sản phẩm mới thành công!"));
                 }
+
+                if(false === $product) $product = $this->model->getItem($productId);
+                if($product->isConfigurable() && VSSetting::s($this->request->vs(0).'_configuration_price', 0) == 0) {
+                    $this->model->syncConfigurablePrice($product);
+                }
+
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }

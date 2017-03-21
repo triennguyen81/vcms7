@@ -32,7 +32,7 @@
             {% endfor %}
             {% if SETTING.s(REQUEST.vs(0)~'_configuration_price', 0)==1 %}<td><input type="text" value="{{ configurableProduct.getPrice }}" /></td>{% endif %}
             <td>
-                <button title="{% lang noedit product_configurable_item_unplug = "Gỡ sản phẩm ra khỏi cấu hình" %}" type="button" class="btn-unplug btn btn-danger"><i class="fa fa-close"></i></button>
+                {% if SETTING.s(REQUEST.vs(0)~'_configurable_hide_unplug_button', 1) == 1 %}<button title="{% lang noedit product_configurable_item_unplug = "Gỡ sản phẩm ra khỏi cấu hình" %}" type="button" class="btn-unplug btn btn-danger"><i class="fa fa-close"></i></button>{% endif %}
                 <button data-id="{{ configurableProduct.getId }}" title="{% lang noedit product_configurable_item_remove = "Xoá sản phẩm khỏi hệ thống" %}" type="button" class="btn-remove btn btn-danger"><i class="fa fa-trash"></i></button>
             </td>
         </tr>

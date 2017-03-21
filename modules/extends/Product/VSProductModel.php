@@ -333,6 +333,66 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
+     * Synchronize configurable price of child products.
+     * @param  VSProductEntity $product - Parent product entity.
+     */
+    public function syncConfigurablePrice(VSProductEntity $product) {
+        // Get list of children id
+        $itemPrefix = 'product_configurable_products_';
+
+        $sql = "SELECT ".$itemPrefix."item_id AS id FROM ".TABLE_PREFIX."product_configurable_products ".
+            "WHERE ".$itemPrefix."product_id=".$product->getId();
+        $data = $this->query($sql);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        $sqlUpdate = "UPDATE ".$this->_tableName." SET ".
+            $this->_fieldPrefix."price = ?,".
+            $this->_fieldPrefix."special_price = ?,".
+            $this->_fieldPrefix."special_from = ?,".
+            $this->_fieldPrefix."special_to = ? ".
+            "WHERE ".$this->_primaryKey." IN (".VSString::implode(",",$ids).")";
+
+        $result = $this->query($sqlUpdate,array(
+            $product->getPrice(),
+            $product->getSpecialPrice(),
+            $product->getSpecialFrom(),
+            $product->getSpecialTo()
+        ));
+
+        if(false === $result) {
+            throw new VSException(__METHOD__." - There was an error while synchronizing configurable price");
+        }
+
+        $userGroupPrice = $product->userGroupPrice();
+        if(empty($userGroupPrice)) return;
+
+        $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+        $products = $this->getByIds($ids);
+
+        foreach($products as $configurationProduct) {
+            $ugPrices = $modelUserGroupPrice->getByProduct($configurationProduct);
+            foreach($ugPrices as $ugPrice) {
+                $userGroupPriceData = array(
+                    'product_id' => $product->getId(),
+                    'user_group_id' => 0,
+                    'price' => $userGroupPrice->getPrice()
+                );
+
+                if(false === $ugPrice) {
+                    $modelUserGroupPrice->add($userGroupPriceData);
+                    continue;
+                }
+
+                $modelUserGroupPrice->edit($ugPrice->getId(), $userGroupPriceData);
+            }
+        }
+    }
+
+    /**
      * Add simple products to configurable product.
      * @param  integer $productId - Configurable product id.
      * @param  array  $data      - List of products as configurable attributes.
