@@ -96,9 +96,12 @@ class VSArticlePublicController extends VSControllerPublic
         );
 
         $articles  = $this->model->getByCategories(array($id), $filters);
+        $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
+
         $vars = array(
             'category'  => $category,
-            'articles'  => $articles
+            'articles'  => $articles,
+            'articleImgs' => $articleImgs
         );
 
         if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
@@ -153,7 +156,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'recentArticles' => $recentArticles
             );
 
-            // $arrData['articleImgs']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['articleImgs']  = $this->modelFile->getRepresentative('article', VSArray::keys($this->model->getItems()));
             $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
 
             // Setting title & title tag

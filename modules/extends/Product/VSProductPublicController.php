@@ -224,7 +224,7 @@ class VSProductPublicController extends VSControllerPublic
         }
         // Set viewed
         $this->model->setViewed($product->getId());
-        
+
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
@@ -449,6 +449,7 @@ class VSProductPublicController extends VSControllerPublic
         if($limit = $this->request->get('pagesize')) $filters['limit'] = $limit;
         else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_filter_limit", 12);
 
+        $filters['paging'] = true;
         $products = $this->model->getAll($filters);
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
