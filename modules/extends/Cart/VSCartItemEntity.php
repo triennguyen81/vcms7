@@ -21,6 +21,20 @@ class VSCartItemEntity {
      */
     private $__items = array();
 
+    /**
+     * Remove a sub item.
+     * @param  integer $itemId
+     * @return VSCartItemEntity - Removed item.
+     */
+    public function removeItem($itemId = 0) {
+        if(!isset($this->__items[$itemId])) return false;
+
+        $item = $this->__items[$itemId];
+        unset($this->__items[$itemId]);
+
+        return $item;
+    }
+
     public function getItem($itemId = 0) {
         if(!isset($this->__items[$itemId])) return false;
 
@@ -59,7 +73,7 @@ class VSCartItemEntity {
             $total += $subItem->total($discount);
             $count++;
         }
-        
+
         if($count > 0) return $total;
 
         if(!$this->__product instanceof VSProductEntity) return 0;

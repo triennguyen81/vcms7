@@ -57,8 +57,8 @@ class VSCartModel
      * @param  integer $id - Cart item id.
      * @return VSCartItemEntity - Removed cart item.
      */
-    public function remove($id = 0) {
-        $item = $this->__entity->removeItem($id);
+    public function remove($id = 0, $subId = 0) {
+        $item = $this->__entity->removeItem($id, $subId);
         $this->save();
 
         return $item;

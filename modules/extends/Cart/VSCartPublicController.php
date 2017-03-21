@@ -227,9 +227,10 @@ class VSCartPublicController extends VSControllerPublic
     public function remove()
     {
         $id = intval($this->request->vs(2));
+        $subId = intval($this->request->vs(3));
 
         try {
-            $this->model->remove($id);
+            $this->model->remove($id, $subId);
             $cart = $this->model->get();
 
             // Clear all cart data if there is no item

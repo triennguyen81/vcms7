@@ -232,8 +232,16 @@ class VSCartEntity {
      * @param  integer $id - Cart item id.
      * @return VSCartItemEntity - Removed Item.
      */
-    public function removeItem($id = 0) {
+    public function removeItem($id = 0, $subId = 0) {
+        // Check if main item existed
         if(!isset($this->__items[$id])) return false;
+
+        $item = $this->__items[$id];
+        if(!empty($subId)) {
+            $subItem = $item->removeItem($subId);
+            // If main item still have sub item, just return here
+            if(count($item->subItems()) > 0) return $subItem;
+        }
 
         $item = $this->__items[$id];
         unset($this->__items[$id]);
