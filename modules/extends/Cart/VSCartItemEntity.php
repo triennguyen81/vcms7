@@ -22,6 +22,14 @@ class VSCartItemEntity {
     private $__items = array();
 
     /**
+     * Check if this has sub item.
+     * @return boolean
+     */
+    public function hasItems() {
+        return count($this->__items) > 0;
+    }
+
+    /**
      * Remove a sub item.
      * @param  integer $itemId
      * @return VSCartItemEntity - Removed item.

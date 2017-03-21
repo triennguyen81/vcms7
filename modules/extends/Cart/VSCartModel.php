@@ -41,11 +41,22 @@ class VSCartModel
      * @return VSCartEntity - Cart after updated.
      */
     public function update($data = array()) {
-        foreach($data as $id => $quantity) {
+        foreach($data as $id => $itemData) {
             $item = $this->__entity->item($id);
             if($item===false) continue;
 
-            $item->setQuantity($quantity);
+            if(is_array($itemData)) {
+                foreach($itemData as $id => $quantity) {
+                    $subItem = $item->getItem($id);
+                    if($subItem === false) continue;
+
+                    $subItem->setQuantity($quantity);
+                }
+
+                continue;
+            }
+
+            $item->setQuantity($itemData);
         }
 
         $this->save();
