@@ -67,13 +67,15 @@ class VSContactPublicController extends VSControllerPublic
         if(empty($errors)) {
             try {
                 $this->model->add($postData);
-                // Send email
-                $mail = VSMail::getInstance();
-                $mail->setTo($postData['email'], $postData['name']);
-                $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
-                $mail->setSubject($postData['title']);
-                $mail->setMessage($this->view->render('Contact/email', $postData, false));
-                $mail->send();
+
+                if(VSSetting::s('contact_notify_admin_by_email', 0)) {
+                    // Send notification to admin email
+                    $mail = VSMail::getInstance();
+                    $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
+                    $mail->setSubject($postData['title']);
+                    $mail->setMessage($this->view->render('Contact/email.notify', $postData, false));
+                    $mail->send();
+                }
 
                 $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
                 VSRedirect::to(VSRequest::vs(0));

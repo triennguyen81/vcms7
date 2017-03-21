@@ -44,6 +44,10 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
 
+    public function isConfigurable() {
+        return $this->getType() == VSProductType::CONFIGURABLE;
+    }
+
     public function addArticle(VSArticleEntity $article) {
         $this->__articles[$article->getId()] = $article;
     }
@@ -91,7 +95,10 @@ class VSProductEntity extends VSEntity
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
 
-        if(!empty($this->userGroupPrice())) return $this->userGroupPrice()->getPrice();
+        if(!empty($this->userGroupPrice())) {
+            $userGroupPrice = $this->userGroupPrice();
+            if($userGroupPrice->getPrice() > 0) return $userGroupPrice->getPrice();
+        }
 
         return $this->getPrice();
     }

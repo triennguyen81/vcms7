@@ -14,6 +14,34 @@ class VSLocationModel extends VSModelBackend {
      protected $_primaryKey     = 'locations_id';
      protected $_fieldPrefix    = 'locations_';
 
+     public function getAPIController()
+     {
+         $apiName           = VSString::toTitle(VSSetting::s('location_api', 'Internal'));
+         $apiClassName      = "VS" . $apiName . "Location";
+         $apiControllerPath = __DIR__ . DS . "API" . DS . $apiName . DS . $apiClassName . PHP_EXT;
+
+         if (!VSFile::exists($apiControllerPath)) {
+             throw new VSException(
+                 "Hệ thống không hỗ trợ hình thức api mà bạn chọn",
+                 'location_api_not_supported'
+             );
+         }
+
+         // Require necessary files
+         require_once __DIR__ . DS . "API" . DS . "VSLocationInterface" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocation" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocationEntity" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocationEntityInterface" . PHP_EXT;
+         require_once $apiControllerPath;
+
+         $apiController = new $apiClassName;
+         if (!$apiController instanceof VSLocationInterface) {
+             throw new VSException("Hình thức api không hợp lệ", 'location_invalid_api');
+         }
+
+         return $apiController;
+     }
+
      public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {
          if(empty($objectType) || empty($itemId)) {
              throw new VSException(__METHOD__." - Object type and item id cannot be empty");

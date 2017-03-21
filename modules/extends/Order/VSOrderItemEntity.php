@@ -11,6 +11,15 @@
 class VSOrderItemEntity extends VSEntity
 {
     private $__product = null;
+    private $__items = array();
+    
+    public function items() {
+        return $this->__items;
+    }
+
+    public function addItem(VSEntity $item) {
+        $this->__items[] = $item;
+    }
 
     public function total() {
         return $this->getSellPrice()*$this->getQuantity();

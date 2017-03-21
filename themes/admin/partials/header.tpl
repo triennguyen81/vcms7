@@ -1,10 +1,18 @@
 <header class="main-header">
     <!-- Logo -->
-    <a href="{{ BASE_URL }}" class="logo" target="_blank">
+    <a href="{{ BASE_URL }}{{ BASE_ADMIN }}" class="logo">
         <!-- mini logo for sidebar mini 50x50 pixels -->
-        <span class="logo-mini">VCMS</span>
+        <span class="logo-mini">
+            {% if SETTING.s('global_cms_logo_mini','') is not empty %}
+            <img src="{{ SETTING.s('global_cms_logo_mini','') }}" />
+            {% else %}VCMS{% endif %}
+        </span>
         <!-- logo for regular state and mobile devices -->
-        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 7.0') }}</b></span>
+        <span class="logo-lg">
+            {% if SETTING.s('global_cms_logo','') is not empty %}
+            <img src="{{ SETTING.s('global_cms_logo','') }}" />
+            {% else %}<b>{{ SETTING.s('global_cms_title', 'VCMS 7.0') }}</b>{% endif %}
+        </span>
     </a>
     <!-- Header Navbar: style can be found in header.less -->
     <nav class="navbar navbar-static-top" role="navigation">
@@ -17,7 +25,8 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle">{{ LANG.getContentLanguage.getNative }}</a>
+                <li class="dropdown"><a href="{{ BASE_URL }}" target="_blank" title="{% lang noedit global_visit_website_title = "Xem trang chủ website của bạn" %}"><i class="fa fa-globe"></i> {% lang global_visit_website = "Xem website" %}</a></li>
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
                     {% for language in LANG.getAll(true) %}
@@ -52,7 +61,7 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
+                        <i class="fa fa-user"></i> <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
                     </a>
                     <ul class="dropdown-menu">
                         <!-- Menu Footer-->

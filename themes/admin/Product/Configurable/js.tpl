@@ -20,6 +20,7 @@ $('#btn-create-configurable').click(function(){
     $params += '&title='+$('#product-title').val()+'&sku='+$('#product-sku').val();
     // Get current configurable products' id
     if($('.configurable-product-ids').length > 0) $params += '&'+$('.configurable-product-ids').serialize();
+    if($('.configurable-attribute-item-ids').length > 0) $params += '&'+$('.configurable-attribute-item-ids').serialize();
     // Get current configurable attributes
     if($('.configurable-attribute').length > 0) $params += '&'+$('.configurable-attribute').serialize();
     if($('#configurable-attribute-group').length > 0) $params += '&'+$('#configurable-attribute-group').serialize();

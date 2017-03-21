@@ -172,6 +172,8 @@ class VSOrderBackendController extends VSControllerBackend
             $order = $this->model->getItem($orderId);
             // Get order items
             $items = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $modelSubItem->loadSubItems($items);
             $order->addItems($items);
         } catch (VSException $e) {
             $this->setErrors($e->message());

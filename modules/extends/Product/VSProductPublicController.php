@@ -224,7 +224,7 @@ class VSProductPublicController extends VSControllerPublic
         }
         // Set viewed
         $this->model->setViewed($product->getId());
-        
+
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
@@ -273,26 +273,6 @@ class VSProductPublicController extends VSControllerPublic
             'product'     => $product,
             'productImgs' => VSFile::getInstance()->getDataByListIds('Product', $id),
         ));
-    }
-
-    /**
-     * Add favorite product.
-     */
-    public function addObject()
-    {
-        $moduleName = VSModule::parse($this->request->vs(2));
-        $itemId     = $this->request->vs(3);
-        $productId  = intval($this->request->vs(4));
-
-        $listProductsObjects = $this->model->getByObject($moduleName, $itemId);
-
-        if (!array_key_exists($productId, $listProductsObjects)) {
-            if ($this->modelBackend->addObjects($moduleName, $itemId, array($productId))) {
-                $this->setMessage($this->lang->t('product_add_object_' . strtolower($moduleName), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
-            }
-        }
-
-        VSRedirect::to($this->request->referrer());
     }
 
     public function postSearch()
@@ -449,6 +429,7 @@ class VSProductPublicController extends VSControllerPublic
         if($limit = $this->request->get('pagesize')) $filters['limit'] = $limit;
         else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_filter_limit", 12);
 
+        $filters['paging'] = true;
         $products = $this->model->getAll($filters);
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 

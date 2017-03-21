@@ -1,6 +1,6 @@
 <?php
 
-class VSAreaEntity {
+class VSLocationEntity {
     private $__id = 0;
     private $__title = "";
 
