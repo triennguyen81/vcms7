@@ -125,6 +125,10 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         try {
+            $modelReceiver = VSModel::getInstance()->load($this->modelUser,"Receiver");
+            $receiver = $modelReceiver->getByUser($user);
+            if(false === $receiver) $receiver = $user;
+
             // Get locations
             $shippingController = $this->__getShippingController();
             $provinces          = $shippingController->getProvinces();
@@ -132,13 +136,13 @@ class VSOrderPublicController extends VSControllerPublic
             $districts   = array();
             $wards       = array();
             $shippingFee = null;
-            if (false !== $user) {
+            if (false !== $receiver) {
                 // Get districts from user's province
-                $districts = $shippingController->getAreas($user->getProvince(), 'district');
+                $districts = $shippingController->getAreas($receiver->getProvince(), 'district');
                 // Get wards from user's district
-                $wards = $shippingController->getAreas($user->getDistrict(), 'ward');
+                $wards = $shippingController->getAreas($receiver->getDistrict(), 'ward');
                 // Calculate shipping fee
-                if (!empty($user->getWard())) {
+                if (!empty($receiver->getWard())) {
                     $data = array(
                         'provinceId' => $user->getProvince(),
                         'districtId' => $user->getDistrict(),
@@ -159,6 +163,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $this->view->make(array(
             'cart'               => $cart,
+            'receiver'           => $receiver,
             'provinces'          => $provinces,
             'districts'          => $districts,
             'receiver_districts' => $districts,
