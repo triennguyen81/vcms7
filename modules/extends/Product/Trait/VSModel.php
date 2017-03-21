@@ -12,7 +12,7 @@ trait VSProductModelTrait {
     /**
      * Load configurable data to a configurable product.
      * @param  VSProductEntity $product
-     * @return VSProductEntity - Product after loaded data.
+     * @return array - List of configuration products.
      */
     public function loadConfigurableData(VSProductEntity $product) {
         if($product->getType() != VSProductType::CONFIGURABLE) return;
@@ -45,6 +45,6 @@ trait VSProductModelTrait {
 
         $modelAttribute->loadForObjects($products);
 
-        return $product;
+        return $products;
     }
 }

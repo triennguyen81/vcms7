@@ -105,6 +105,21 @@ class VSProductModel extends VSModelBackend
         return self::$__instance;
     }
 
+    public function __removeConfigurationProducts(VSProductEntity $product) {
+        if(false === $product->isConfigurable()) return;
+
+        $products = $this->loadConfigurableData($product);
+        $sql = "DELETE FROM ".$this->_tableName.
+            " WHERE ".$this->_primaryKey." IN (".VSString::implode(", ", VSArray::keys($products)).")".
+            " AND ".$this->_fieldPrefix."is_configuration = ?";
+
+        $result = $this->query($sql,array(1));
+        if(false === $result) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu cấu hình",'product_delete_configuration_error');
+        }
+    }
+
     /**
      * Remove a product. Override method of parent.
      * @param  integer $id - Product id.
@@ -118,16 +133,15 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
+        // Delete configuration on delete main product
+        if(VSSetting::s('product_remove_configuration_on_delete', 0)) {
+            $product = $this->getItem($id);
+            $this->__removeConfigurationProducts($product);
+        }
+
         parent::remove($id);
         // Delete related products
         $this->removeObject('Product', $id);
-        // Delete attributes
-        if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
-            $modelAttribute->removeObject($this, $id);
-            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
-            $modelAttributeGroup->removeObject($this, $id);
-        }
 
         $this->end();
     }
@@ -842,6 +856,16 @@ class VSProductModel extends VSModelBackend
         if (isset($filters['min_quantity']) && !empty($filters['min_quantity'])) {
             $condition[] = "p." . $this->_fieldPrefix . "quantity >= " . $this->doQuote($filters['min_quantity']);
         }
+
+        // Simple filters
+        if(isset($filters['simple'])) {
+            foreach($filters['simple'] as $field => $value) {
+                if(is_int($value)) $value = intval($value);
+                else $value = $this->doQuote($value);
+                $condition[] = "p.".$this->_fieldPrefix.$field." = ".$value;
+            }
+        }
+
         // Category filter
         $joinSql = "";
         if (isset($filters['categories']) && !empty($filters['categories'])) {

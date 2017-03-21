@@ -264,7 +264,8 @@ class VSProductConfigurable {
                 $productData['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
                 $productData['status'] = 1;
                 $productData['has_weight'] = 1;
-
+                $productData['is_configuration'] = 1;
+                
                 $productIds[] = $this->model->add($productData);
             }
 

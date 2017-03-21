@@ -437,6 +437,11 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+
+            if(VSSetting::s('product_admin_hide_configuration_product',0) == 1) {
+                $filters['simple'] = array('is_configuration' => 0);
+            }
+
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());

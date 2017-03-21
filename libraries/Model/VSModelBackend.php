@@ -228,9 +228,9 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Remove
+     * Remove an item.
      * @param  integer $itemId
-     * @return boolean
+     * @return VSEntity - Return removed item if successful.
      */
     public function remove($itemId = 0)
     {
@@ -244,13 +244,21 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
         }
 
+        // Delete attributes
+        if (VSModule::checkInstall("Attribute")) {
+            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute->removeObject($this, $itemId);
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $modelAttributeGroup->removeObject($this, $itemId);
+        }
+
         $this->_removePath();
         $this->_removeFileData($itemId);
 
         if($this->_noCommit === false)
             $this->end();
 
-        return true;
+        return $item;
     }
 
     protected function _removeFileData($itemId)
