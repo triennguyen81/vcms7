@@ -28,9 +28,9 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 $('#btn-review-container').hide();
 // Handle attribute checked
 $('.attribute').on("ifChecked ifUnchecked", function(e) {
-    var $url = '{{ MODULE_URL }}configurable/attribute';
+    var $url = '{{ MODULE_URL }}configurable/attribute/'+$(this).val();
     if(e.type=='ifChecked') {
-        $.get($url,{ attributeId: $(this).val() })
+        $.get($url, $(".attribute-item-ids").serialize())
         .done(function(data){
             $('#attribute-items').append(data);
         })

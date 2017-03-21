@@ -16,6 +16,12 @@ class VSAttribute {
         return $this->value();
     }
 
+    public function itemId() {
+        if(!$this->__entity->hasItems()) return false;
+
+        return $this->__value;
+    }
+
     public function name() {
         if($this->__entity->hasItems()) {
             $item = $this->__entity->getItem($this->__value);

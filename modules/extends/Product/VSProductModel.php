@@ -137,10 +137,6 @@ class VSProductModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
-    private function __getJoinOnObjects()
-    {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__tableObject . '.' . $this->__objectPrefix . $this->_primaryKey;
-    }
 
     private function __addOptions($itemId = 0, $data = array())
     {
@@ -640,39 +636,6 @@ class VSProductModel extends VSModelBackend
         $products = $this->parseEntities($data);
 
         return $products;
-    }
-
-    public function getByObject($object, $itemId)
-    {
-        if (empty($object) || empty($itemId)) {
-            VSDebug::logError('Get product by object error: object or itemId is empty.');
-            return array();
-        }
-
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $itemId     = intval($itemId);
-
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__tableObject . ' ON ' . $this->__getJoinOnObjects() . ' ' .
-        'WHERE ' . $this->__objectPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectPrefix . 'item_id = ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-
-        $list = $this->query($joinSql, array($moduleName, $itemId));
-        $data = array();
-
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-
-        return $data;
     }
 
     public function countByCategory($categoryId = 0)

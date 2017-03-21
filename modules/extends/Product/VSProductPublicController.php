@@ -275,26 +275,6 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
-    /**
-     * Add favorite product.
-     */
-    public function addObject()
-    {
-        $moduleName = VSModule::parse($this->request->vs(2));
-        $itemId     = $this->request->vs(3);
-        $productId  = intval($this->request->vs(4));
-
-        $listProductsObjects = $this->model->getByObject($moduleName, $itemId);
-
-        if (!array_key_exists($productId, $listProductsObjects)) {
-            if ($this->modelBackend->addObjects($moduleName, $itemId, array($productId))) {
-                $this->setMessage($this->lang->t('product_add_object_' . strtolower($moduleName), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
-            }
-        }
-
-        VSRedirect::to($this->request->referrer());
-    }
-
     public function postSearch()
     {
         $params = $this->request->post();

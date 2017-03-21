@@ -46,6 +46,9 @@ class VSProductConfigurable {
         $isAttributeInstalled = false;
         // Get current products'id as configurable options
         $productIds = $this->request->get('configurable_product_ids');
+        // Get current attribute items' id that added
+        $attributeItemIds = $this->request->get('configurable_attribute_item_ids');
+
         // Initialize the title and sku
         $product = null;
         if(empty($productIds)) {
@@ -95,7 +98,8 @@ class VSProductConfigurable {
             'productSku'           => $sku,
             'attributeGroups'      => $attributeGroups,
             'attributeGroupId' => $attributeGroupId,
-            'attributes' => $attributes
+            'attributes' => $attributes,
+            'attributeItemIds' => $attributeItemIds
         ));
     }
 
@@ -122,13 +126,19 @@ class VSProductConfigurable {
 
     private function __getAttributeItem()
     {
-        $attributeId        = $this->request->get('attributeId');
+        $attributeId        = $this->request->vs('3');
+        $attributeItemIds = $this->request->get('attribute_item_ids');
         $modelAttribute     = VSModel::getInstance()->load('Attribute');
         $modelAttributeItem = VSModel::getInstance()->load($modelAttribute, "Item");
 
         try {
             $attribute      = $modelAttribute->getItem($attributeId);
             $attributeItems = $modelAttributeItem->getByAttributeId($attributeId);
+
+            foreach($attributeItemIds as $attributeItemId) {
+                if(isset($attributeItems[$attributeItemId])) unset($attributeItems[$attributeItemId]);
+            }
+
         } catch (VSException $e) {
             $attribute      = null;
             $attributeItems = array();

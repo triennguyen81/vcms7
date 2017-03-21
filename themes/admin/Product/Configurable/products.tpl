@@ -26,7 +26,9 @@
             </td>
             <td>{{ configurableProduct.getSku }}</td>
             {% for attribute in configurableAttributes %}
-            <td>{{ configurableProduct.attribute(attribute.getKey).name }}</td>
+            <td>{{ configurableProduct.attribute(attribute.getKey).name }}
+                <input class="configurable-attribute-item-ids" type="hidden" name="configurable_attribute_item_ids[]" value="{{ configurableProduct.attribute(attribute.getKey).itemId }}" />
+            </td>
             {% endfor %}
             {% if SETTING.s(REQUEST.vs(0)~'_configuration_price', 0)==1 %}<td><input type="text" value="{{ configurableProduct.getPrice }}" /></td>{% endif %}
             <td>

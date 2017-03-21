@@ -30,15 +30,13 @@ class VSAttributeEntity extends VSEntity
     }
 
     public function hasItems() {
-        if(empty($this->__items)) return false;
-
-        return true;
+        return !empty($this->__items);
     }
 
     public function addItems($items = array()) {
         $this->__items = $items;
     }
-    
+
     public function addItem(VSAttributeItemEntity $item) {
         $this->__items[$item->getId()] = $item;
     }

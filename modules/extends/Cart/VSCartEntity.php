@@ -260,6 +260,13 @@ class VSCartEntity {
     public function quantity() {
         $quantity = 0;
         foreach($this->__items as $id => $item) {
+            if($item->hasItems()) {
+                foreach($item->subItems() as $subItem) {
+                    $quantity += $subItem->quantity();
+                }
+                continue;
+            }
+            
             $quantity += $item->quantity();
         }
 
