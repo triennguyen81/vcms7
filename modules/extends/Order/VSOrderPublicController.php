@@ -444,7 +444,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         if (isset($data['ward'])) {
-            $wards = $shippingController->getAreas($data['province'], 'ward');
+            $wards = $shippingController->getAreas($data['district'], 'ward');
             if (!empty($wards) && isset($wards[$data['ward']])) {
                 $areas[] = $wards[$data['ward']]->getTitle();
             }
@@ -532,29 +532,16 @@ class VSOrderPublicController extends VSControllerPublic
         $userInfo = array();
         if (isset($data['user'])) {
             $errors = $this->__validateOrderAreas($data['user']);
-
-            if (empty($errors)) {
-                // Compile user info
-                $userInfo = $this->__buildAddress($data['user']);
-            }
         }
 
         if ($user instanceof VSUserEntity) {
-            if (empty($userInfo['name'])) {
-                $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
-            }
-
-            if (empty($userInfo['phone'])) {
-                $userInfo['phone'] = $user->getPhone();
-            }
-
-            if (empty($userInfo['email'])) {
-                $userInfo['email'] = $user->getEmail();
-            }
-
-            if (empty($userInfo['address'])) {
-                $userInfo['address'] = $user->getAddress();
-            }
+            if (empty($userInfo['name'])) $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
+            if (empty($userInfo['phone'])) $userInfo['phone'] = $user->getPhone();
+            if (empty($userInfo['email'])) $userInfo['email'] = $user->getEmail();
+            if (empty($userInfo['address'])) $userInfo['address'] = $user->getAddress();
+            if(empty($userInfo['province'])) $userInfo['province'] = $user->getProvince();
+            if(empty($userInfo['district'])) $userInfo['district'] = $user->getDistrict();
+            if(empty($userInfo['ward'])) $userInfo['ward'] = $user->getWard();
 
             $data['user_id'] = $user->getId();
             // Coin using
@@ -606,6 +593,12 @@ class VSOrderPublicController extends VSControllerPublic
             $valid['billing_email']   = 'required|valid_email';
             $valid['billing_phone']   = 'required';
             $valid['billing_address'] = 'required';
+        }
+
+        // Compile user info
+        if (empty($errors)){
+            if(!isset($data['user'])) $userInfo = $this->__buildAddress($userInfo);
+            else $userInfo = $this->__buildAddress($data['user']);
         }
 
         // Compile receiver info
