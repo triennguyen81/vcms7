@@ -35,7 +35,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Thành Viên");
         $this->_setDescription("Module quản trị thành viên public");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         parent::__construct();
     }
@@ -98,6 +98,22 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
                 ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
                 ->addColumn('ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
+        ->setVersion("1.3")
+            ->addTable('user_order_receivers')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id thành viên")
+                ->addColumn('first_name')->setVarchar(20)->notNull()->addComment('Tên thành viên')
+                ->addColumn('last_name')->setVarchar(40)->notNull()->addComment('Họ')
+                ->addColumn('gender')->setTinyInt(2)->defaultValue(3)->addComment('Giới tính: 1-Nam | 2-Nữ | 3-Khác')
+                ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
+                ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
+                ->addColumn('birthday')->setDate()->addComment('Ngày sinh')
+                ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
+                ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
+                ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
+                ->addColumn('ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('user_id')
         ;
 
         parent::_init();

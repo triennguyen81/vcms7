@@ -88,7 +88,7 @@ class VSUserPublicController extends VSControllerPublic
 
                 $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
                 $this->model->createLoggedInSession($user->getId());
-                VSRedirect::to("user/account");
+                VSRedirect::to("user");
             }
             catch(VSException $e) {
                 $errors[] = $e->message();
@@ -225,6 +225,7 @@ class VSUserPublicController extends VSControllerPublic
 
     /**
      * Change password process.
+     * This process usually called from logged in user change password form.
      */
     public function postPassword()
     {
@@ -248,27 +249,22 @@ class VSUserPublicController extends VSControllerPublic
             }
         }
 
-        if (!empty($errors)) {
-            $this->setErrors($errors);
-            // $this->view->render('User/password');
-            $this->view->render('User/account');
-            return;
+        if (empty($errors)) {
+            try {
+                $data['password'] = VSPassword::hash($postData['password']);
+
+                $userId = $this->model->edit($userLoggedIn->getId(), $data);
+                $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+
+                VSRedirect::to('user');
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+
+            }
         }
 
-        $data['password'] = VSPassword::hash($postData['password']);
-
-        try {
-            $userId = $this->model->edit($userLoggedIn->getId(), $data);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            // $this->view->render('User/password');
-            $this->view->render('User/account');
-            return;
-        }
-
-        $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        // VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
-        $this->view->render('User/account');
+        $this->setErrors($errors);
+        $this->view->render('User/password');
     }
 
     /**
@@ -747,46 +743,146 @@ class VSUserPublicController extends VSControllerPublic
     }
 
 
-    public function postInfo()
+    /**
+     * Process update receiver data.
+     */
+    public function postReceiver()
     {
-        $this->__checkLogin();
+        $user = $this->__checkLogin();
         $postData     = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
+        $errors = array();
 
-        $condValid = array(
-            'name'  => 'required',
-            // 'email' => 'required|valid_email',
+        // Compile birthday info
+        if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
+
+            if ($postData['day'] < 10) {
+                $postData['day'] = "0{$postData['day']}";
+            }
+
+            if ($postData['month'] < 10) {
+                $postData['month'] = "0{$postData['month']}";
+            }
+
+            $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
+        }
+
+        // Custom validation
+        if(isset($postData['day'])
+        && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+            $errors[] = $this->lang->t('user_info_invalid_day',"Ngày bạn nhập vào không hợp lệ.");
+        }
+        if(isset($postData['month'])
+        && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+            $errors[] = $this->lang->t('user_info_invalid_month',"Tháng bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['year'])) {
+            $currentYear = intval(date('Y'));
+            if(intval($postData['year']) < ($currentYear-100) || intval($postData['year']) > ($currentYear-13)) {
+                $errors[] = $this->lang->t('user_info_day_error',"Năm bạn nhập vào không hợp lệ");
+            }
+        }
+
+        // Set to female
+        if (!isset($postData['gender']) || $postData['gender'] != 1) {
+            $postData['gender'] = 2;
+        }
+
+        $this->validate->filterRules(array(
+            'gender' => 'sanitize_numbers',
+        ));
+
+        $valid = array(
+            'address' => 'required',
+            'phone' => 'required'
         );
 
-        $postData = $this->validate->run($postData, $condValid);
+        // Other custom validation rules
+        if (isset($postData['birthday'])) {
+            $valid['birthday'] = 'date';
+        }
+        // Just one case
+        if (isset($postData['name'])) {
+            $valid['name'] = 'required';
+        }
+        else {
+            $valid['first_name'] = 'required';
+            $valid['last_name'] = 'required';
+        }
+
+        // Location validate
+        if(VSSetting::s('user_receiver_force_input_area', 0) == 1) {
+            $valid['province'] = 'required';
+            $valid['district'] = 'required';
+            $valid['ward'] = 'required';
+        }
+
+        $postData = $this->validate->run($postData, $valid);
         $errors   = $this->validate->getErrors($this);
 
-        if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
-            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+        if(empty($errors)) {
+            try {
+                // Compile first and last name from name
+                if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
+                    $postData['first_name'] = VSString::getLast($postData['name'], " ");
+                    $postData['last_name']  = VSString::removeLast($postData['name'], " ");
+                }
+
+                $modelReceiver = VSModel::getInstance()->load($this->model,"Receiver");
+                $receiver = $modelReceiver->getByUser($user);
+
+                $postData['user_id'] = $user->getId();
+                if(false === $receiver) $modelReceiver->add($postData);
+                else $modelReceiver->edit($receiver->getId(),$postData);
+
+                $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                VSRedirect::to('User/receiver');
+
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
         }
 
-        if (!empty($errors)) {
-            $this->setErrors($errors);
-            $this->view->render('User/info');
-            return;
+        $this->setErrors($errors);
+        $this->view->render('User/receiver');
+    }
+
+    /**
+     * Update receiver info for order.
+     */
+    public function receiver() {
+        $user = $this->__checkLogin();
+
+        $modelReceiver = VSModel::getInstance()->load($this->model,"Receiver");
+        $receiver = $modelReceiver->getByUser($user);
+
+        // Make receiver default info is user info
+        if(false === $receiver) $receiver = $user;
+
+        $provinces = array();
+        $district = array();
+        $wards = array();
+        if(VSSetting::s('user_use_location_module', 0) == 1) {
+            try {
+                $modelLocation = VSModel::getInstance()->load("Location");
+                $locController = $modelLocation->getAPIController();
+                $provinces = $locController->getProvinces();
+                $districts = $locController->getAreas($receiver->getProvince(), 'district');
+                $wards = $locController->getAreas($receiver->getDistrict(), 'ward');
+            }
+            catch(VSException $e) {
+                $this->setErrors($e->message());
+            }
         }
 
-        // For version 1.1
-        if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
-            $postData['first_name'] = VSString::getLast($postData['name'], " ");
-            $postData['last_name']  = VSString::removeLast($postData['name'], " ");
-        }
+        $this->view->addNav($this->lang->t('user_receiver_nav', 'Thông tin giao hàng'));
 
-        try {
-            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('User/info');
-            return;
-        }
-
-        $this->setMessage($this->lang->t('user_update_ship_success', 'Cập nhật thông tin giao hàng thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
+        $this->view->render('User/receiver', array(
+            'receiver' => $receiver,
+            'provinces' => $provinces,
+            'districts' => $districts,
+            'wards' => $wards
+        ));
     }
 
     /**
