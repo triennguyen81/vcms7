@@ -13,7 +13,7 @@
                 <div class="row">
                 <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
                 <div class="pull-right">
-                    <button data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
+                    <button data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger remove-lesson"><i class="fa fa-trash"></i></button>
                 </div>
                 </div>
             </div>
@@ -23,14 +23,14 @@
         <div class="col-md-6">
             <label>Ngày mở: </label>
             <div class="input-group">
-                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                <div class="input-group-addon remove-lesson"><i class="fa fa-calendar"></i></div>
                 <input class="datepicker form-control" type="text" name="start_times[]" value="" />                
             </div>
         </div>
         <div class="col-md-6">
             <label>Ngày đóng: </label>
             <div class="input-group">
-                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                <div class="input-group-addon remove-lesson"><i class="fa fa-calendar"></i></div>
                 <input class="datepicker form-control" type="text" name="end_times[]" value="" />
             </div>
         </div>

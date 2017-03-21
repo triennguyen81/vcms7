@@ -130,6 +130,7 @@ class VSUserModel extends VSModelBackend
             "LEFT JOIN ".$this->_tableGroup." ug ".
             "ON ug.".$this->_groupPrefix."user_id=u.".$this->_primaryKey.
             " WHERE ug.".$this->_groupPrefix."group_id=".$groupId;
+        
         $data = $this->query($sql);
         $users = $this->parseEntities($data);
 

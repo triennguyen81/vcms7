@@ -8,6 +8,7 @@ class VSElearningClassEntity extends VSEntity
 
 	protected $__teachers=array();
 	protected $__lessons=array();
+    protected $__students = array();
     /**
      * GetInstance
      * @return $__instance
@@ -32,6 +33,13 @@ class VSElearningClassEntity extends VSEntity
         if(empty($lessons)) return;
         
         $this->__lessons += $lessons;
+    }
+    public function addStudents($students = array()){
+        if(empty($students)) return;
+        $this->__students = $students;
+    }
+    public function students(){
+        return $this->__students;
     }
     public function teachers() {
         return $this->__teachers;

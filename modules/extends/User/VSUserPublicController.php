@@ -730,6 +730,49 @@ class VSUserPublicController extends VSControllerPublic
                 }
             }
         }
+
+        $this->modelTypes    = VSFileType::getInstance();
+        $inputFiles = $this->request->files('file');
+        $notError   = 0;
+        if (is_array($inputFiles) && !empty($inputFiles)) {
+            if ($inputFiles['error'] == UPLOAD_ERR_OK) {
+                $fileNameSafe = VSFile::filterFileName($inputFiles['name']);
+                $fileExt      = VSFile::getExtension($fileNameSafe);
+                $dataFiles    = array(
+                    'name'          => VSFile::getName($fileNameSafe),
+                    'extension'     => $fileExt,
+                    'types_id'      => $this->modelTypes->getIdByExt($fileExt),
+                    'size'          => intval($inputFiles['size'][$k]),
+                    'real_folder'   => date('Y-m-d'),
+                    'categories_id' => $folderId,
+                );
+                $filesDir = VS_UPLOAD_PATH . "avatar". DS;
+
+                // If file type not exists
+                if (!$dataFiles['types_id']) {
+                    $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
+                }
+
+                // if file folders not exists then create it
+                if (!is_dir($filesDir) || !file_exists($filesDir)) {
+                    mkdir($filesDir, 0777, true); // create files folders
+                }
+
+                $filesPath = $filesDir . $dataFiles['name'] . '.' . $dataFiles['extension'];
+                // if file name has exists then rename file name with timestamp suffix
+                if (is_file($filesPath) && file_exists($filesPath)) {
+                    $dataFiles['name'] .= '-' . time();
+                    $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
+                    $filesPath    = $filesDir . $fileNameSafe;
+                }
+
+                if (move_uploaded_file($inputFiles['tmp_name'], $filesPath)) {
+                    $postData['avatar'] = $fileNameSafe;
+                } else {
+                    VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
+                }
+            }
+        }
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
