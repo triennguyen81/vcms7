@@ -17,12 +17,14 @@ class VSContactPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model   = VSModel::getInstance()->load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), $link);
     }
 
     public function index()
     {
-        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), $link);
+
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Liên hệ'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Liên hệ'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
@@ -54,7 +56,7 @@ class VSContactPublicController extends VSControllerPublic
             $valid['phone']   = 'required';
         }
 
-        $postData = $this->validate->run($this->request->post(), $valid);
+        $postData = $this->validate->run($this->request->post(), $valid, false);
 
         if($postData === false) {
             $errors = $this->validate->getErrors($this);

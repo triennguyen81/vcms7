@@ -13,7 +13,8 @@
              	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
              	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
              	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
-                <p> {% lang contact_view_content = 'Nội dung: ' %}{{ data.getContent | raw}} </p>
+                <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
+                <p> {{ data.getContent|raw}} </p>
 
                 <div class="col-md-12">
 
