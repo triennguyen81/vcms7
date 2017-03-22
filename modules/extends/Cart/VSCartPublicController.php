@@ -56,6 +56,12 @@ class VSCartPublicController extends VSControllerPublic
                 if (false !== $user && !empty($products)) {
                     $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
                     $modelUserGroupPrice->loadForProducts($products);
+
+                    if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
+                        $modelOrder = VSModel::getInstance()->load("Order");
+                        $productIds = $modelOrder->getUserBoughtProductIds($user);
+                        $vars['boughtProducts'] = $this->modelProduct->getByIds($productIds);
+                    }
                 }
             }
 

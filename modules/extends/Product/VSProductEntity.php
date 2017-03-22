@@ -337,12 +337,18 @@ class VSProductEntity extends VSEntity
 
     public function newTo()
     {
-        return VSDatetime::parseOutputDate($this->getNewTo());
+        $dtTo = VSDatetime::createFromFormat("Y-m-d",$this->getNewTo());
+        if($dtTo->isEmpty()) return '';
+
+        return $dtTo->format('d/m/Y');
     }
 
     public function newFrom()
     {
-        return VSDatetime::parseOutputDate($this->getNewFrom());
+        $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+        if($dtFrom->isEmpty()) return '';
+
+        return $dtFrom->format('d/m/Y');
     }
 
     // Just alias of getHasWeight
