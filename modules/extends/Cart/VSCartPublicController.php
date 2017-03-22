@@ -60,7 +60,7 @@ class VSCartPublicController extends VSControllerPublic
                     if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
                         $modelOrder = VSModel::getInstance()->load("Order");
                         $productIds = $modelOrder->getUserBoughtProductIds($user);
-                        $vars['boughtProducts'] = $this->modelProduct->getByIds($productIds);
+                        $vars['boughtProducts'] = $this->modelProduct->getByIds($productIds,array('limit' => VSSetting::s('cart_recommended_bought_product_limit',8)));
                     }
                 }
             }
