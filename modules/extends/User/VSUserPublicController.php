@@ -922,9 +922,9 @@ class VSUserPublicController extends VSControllerPublic
 
         $this->view->render('User/receiver', array(
             'receiver' => $receiver,
-            'provinces' => $provinces,
-            'districts' => $districts,
-            'wards' => $wards
+            'receiver_provinces' => $provinces,
+            'receiver_districts' => $districts,
+            'receiver_wards' => $wards
         ));
     }
 

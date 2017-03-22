@@ -306,6 +306,25 @@ class VSProductEntity extends VSEntity
         return true;
     }
 
+    /**
+     * Check if product has special price now.
+     * @return boolean
+     */
+    public function isNew()
+    {
+        $currentTime = VSDatetime::create();
+        $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+        $dtTo = VSDatetime::createFromFormat("Y-m-d", self::getNewTo());
+        // New from is earlier than now
+        if($dtFrom->isLater($currentTime)) return false;
+        if($dtTo->isEmpty()) {
+            if($dtFrom->isEmpty()) return false;
+        }
+        elseif($dtTo->isEarlier($currentTime)) return false;
+
+        return true;
+    }
+
     public function specialFrom()
     {
         return VSDatetime::parseOutputDate($this->getSpecialFrom());

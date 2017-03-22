@@ -161,16 +161,6 @@ jQuery(function ($) {
             frm.attr('action',url);
             frm.submit();
         });*/
-
-        $('.btn-search').click(function(){
-            var sTitle = $('#search_title').val();
-            var sAuthor = $('#search_author').val();
-            var sFrom = $('#search_from').val();
-            var sTo = $('#search_to').val();
-
-            var url = '{{ MODULE_URL }}search&title='+sTitle+'&author='+sAuthor+'&from='+sFrom+'&to='+sTo;
-            $(location).attr('href',url);
-        });
     });
 });
 
