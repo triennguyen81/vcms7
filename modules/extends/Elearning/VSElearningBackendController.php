@@ -68,7 +68,7 @@ class VSElearningBackendController extends VSControllerBackend
      */
     public function selectListExercise()
     {
-        $containerId = $this->request->get('containerId');
+        $containerId = $this->request->get('containerExerciseId');
 
         $filters               = $this->request->get();
 
@@ -125,6 +125,28 @@ class VSElearningBackendController extends VSControllerBackend
          VSRedirect::to(VSRequest::referrer());
     }
     
+    public function deleteExerciseObjects(){
+
+        $classId   = $this->request->vs(2);
+        $exerciseId  = $this->request->get('item_id');
+        $exerciseObject  = $this->request->get('item_type');
+
+        $response = array('result' => true, 'message' => 'Xoá bài tập liên quan thành công!');
+        if(!isset($classId) || is_null($classId))
+        {
+           VSJson::response($response); 
+        }
+        
+        try {
+            $this->modelExercise->removeFromItem($exerciseObject, $classId, $exerciseId);
+            $response['message'] = $this->lang->t('elearning_delete_exercise_success', "Xoá bài tập liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
     public function statusExercise(){
         $itemId = $this->request->get('item_id');
         $status = $this->request->get('status');

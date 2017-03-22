@@ -60,6 +60,14 @@ class VSElearningClassModel extends VSModelBackend {
 
          // Add user to class
          if($data['user_ids']) $this->__addUsers($classId, $data);
+
+         if($data['exercise_ids'] && $data['end_times_exercise']){
+
+            $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
+            $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+            $modelExercise->addToItems('class', $classId, $data_exercise);
+         }
+         
          $this->end();
      }
 
@@ -95,8 +103,8 @@ class VSElearningClassModel extends VSModelBackend {
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
 
-         $data     = $this->getPaging($elements);
-         $classes = $this->parseEntities($data);
+        $data     = $this->getPaging($elements);
+        $classes = $this->parseEntities($data);
 
          return $classes;
      }
@@ -121,12 +129,16 @@ class VSElearningClassModel extends VSModelBackend {
             $student = $modelUser->getByIds($listids);
             $class->addStudents($student);
        }
+
         if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {
             $modelLesson= VSModel::getInstance()->load('Elearning');
             $lessons = $modelLesson->getByClassId($class->getId());
             $class->addLessons($lessons);
         }
 
+        $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+        $exercise = $modelExercise->getExerciseObjects('class', $class->getId());
+        $class->addExercises($exercise);
         return $class;
     }
       /**
@@ -309,7 +321,7 @@ class VSElearningClassModel extends VSModelBackend {
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Add lessions to class error");
+            throw new VSException(__METHOD__." - Add user to class error");
         }
         return true;
 
