@@ -52,7 +52,7 @@ class VSOrderEntity extends VSEntity
         $originalTotal = 0;
         $sellPriceTotal = 0;
         foreach($this->__items as $item) {
-            if($item->product()->isConfigurable()) {
+            if($item->hasItems()) {
                 foreach($item->items() as $subItem) {
                     $originalTotal += $subItem->getPrice()*$subItem->getQuantity();
                     $sellPriceTotal += $subItem->getSellPrice()*$subItem->getQuantity();

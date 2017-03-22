@@ -21,6 +21,7 @@ class VSRequest implements VSInterfaceLibrary
     private static $__instance = null;
     private static $__vs       = null;
     private static $__vsString = "";
+    private static $__post = null;
 
     /**
      * The key that indicates an 'overridden' request method.
@@ -373,6 +374,10 @@ class VSRequest implements VSInterfaceLibrary
         return static::lookup($_GET, $key, $default);
     }
 
+    public static function setPost($key, $value = "") {
+        self::$__post[$key] = $value;
+    }
+
     /**
      * Get the value of an item in the $_POST array.
      *
@@ -382,7 +387,10 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function post($key = null, $default = null)
     {
-        return static::lookup($_POST, $key, $default);
+        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
+        if($key === null) return self::$__post;
+
+        return self::$__post[$key];
     }
 
     /**
@@ -1141,7 +1149,7 @@ class VSRequest implements VSInterfaceLibrary
         }
 
         $url             = VS_REST_URL . $api . '/';
-        
+
         $data['website'] = BASE_URL;
 
         return self::doPost($data, $url);

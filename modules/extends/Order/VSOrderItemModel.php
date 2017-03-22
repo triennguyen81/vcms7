@@ -35,6 +35,8 @@
          $modelProduct = VSModel::getInstance()->load("Product");
          $products = $modelProduct->getByIds($productIds);
          foreach($items as $item) {
+             if(!isset($products[$item->getProductId()])) continue;
+
             $item->setProduct($products[$item->getProductId()]);
          }
 

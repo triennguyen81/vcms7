@@ -12,7 +12,11 @@ class VSOrderItemEntity extends VSEntity
 {
     private $__product = null;
     private $__items = array();
-    
+
+    public function hasItems() {
+        return !empty($this->__items);
+    }
+
     public function items() {
         return $this->__items;
     }

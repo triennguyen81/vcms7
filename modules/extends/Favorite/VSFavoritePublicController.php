@@ -61,14 +61,15 @@ class VSFavoritePublicController extends VSControllerPublic {
         try {
             $limit = VSSetting::s('favorite_index_pagesize',9);
 
-            $favoriteItems = $this->modelItem->getByUser($user, $limit);
-            $this->view->render('Favorite/home', array(
-                'favoriteItems' => $favoriteItems
-            ));
+            $favoriteItems = $this->modelItem->getByUser($user, $limit, true);
         }
         catch(VSException $e) {
-
+            $this->setErrors($e->message());
         }
+
+        $this->view->render('Favorite/home', array(
+            'favoriteItems' => $favoriteItems
+        ));
     }
 
     /**

@@ -300,17 +300,17 @@ class VSProductPublicModel extends VSModelPublic
             $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         }
 
-        if (empty($filters['pagesize'])) {
+        if (empty($filters['limit'])) {
             $data = $this->query($sql);
         } else {
-            $data = $this->getPagingByCustomSQL($sql, $filters['pagesize']);
+            $data = $this->getPagingByCustomSQL($sql, $filters['limit']);
         }
 
         $products = $this->parseEntities($data);
         foreach ($products as $key => $value) {
             $this->loadRelatedProducts(array($value->getId() => $value));
         }
-        
+
         return $products;
     }
 

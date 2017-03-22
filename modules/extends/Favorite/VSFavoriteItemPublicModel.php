@@ -39,7 +39,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         return $objectIds;
      }
 
-     public function getByUser(VSUserEntity $user, $limit = 9) {
+     public function getByUser(VSUserEntity $user, $limit = 9, $paging = false) {
          $favorTable = TABLE_PREFIX."favorites";
          $favorPrefix = "favorites_";
          $sql = "SELECT fi.* FROM ".$this->_tableName." fi ".

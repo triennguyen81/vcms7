@@ -24,6 +24,21 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getUserBoughtProductIds(VSUserEntity $user) {
+        $sql = "SELECT DISTINCT(p.".$this->_productFieldPrefix."product_id) AS id FROM ".$this->_tableName." o ".
+            "LEFT JOIN ".$this->_tableProduct." p ".
+            "ON p.".$this->_productFieldPrefix."order_id=o.".$this->_primaryKey.
+            " WHERE o.".$this->_fieldPrefix."user_id=".$user->getId();
+        $data = $this->query($sql);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return $ids;
+    }
+
     public function getShippingController() {
         $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
         $shippingClassName = "VS" . $shippingName."Shipping";

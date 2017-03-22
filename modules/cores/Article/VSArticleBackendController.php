@@ -280,6 +280,11 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
+    public function postSearch() {
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
     public function search()
     {
         $title = $this->request->get('title');

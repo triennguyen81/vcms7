@@ -88,6 +88,8 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
     }
 
     public function create(VSOrderEntity $order, $data=array()){
+        if(VSSetting::s('shipping_shipchung_enable', 1) == 0) return 0;
+        
         if(empty($data['cod'])) $data['cod'] = VSSetting::s('shipping_shipchung_cod',2);
         if(empty($data['service'])) $data['service'] = VSSetting::s('shipping_shipchung_service',2); // 1: slow, 2: fast
         if(empty($data['protected'])) $data['protected'] = VSSetting::s('shipping_shipchung_protected',2);

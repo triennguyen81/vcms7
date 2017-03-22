@@ -51,7 +51,7 @@
     </div><!-- .row -->
     <div class="row">
         <div class="col-md-6">
-            <div class="row">
+            <div class="row picker-container">
                 {% if SETTING.s('product_new_tracking',0)==1 %}
                 <div class="col-md-6">
                     <label for="product-new_from">{% lang product_new_from = "Mới từ ngày" %}</label>
