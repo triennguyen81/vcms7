@@ -139,6 +139,7 @@ class VSElearningClassModel extends VSModelBackend {
         $modelExercise = VSModel::getInstance()->load($this, "Exercise");
         $exercise = $modelExercise->getExerciseObjects('class', $class->getId());
         $class->addExercises($exercise);
+        
         return $class;
     }
       /**

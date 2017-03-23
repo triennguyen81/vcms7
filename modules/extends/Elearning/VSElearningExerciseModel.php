@@ -112,21 +112,19 @@ class VSElearningExerciseModel extends VSModelBackend {
         return true;
     }
 
-    public function removeFromItem($object, $classId = 0, $exerciseId = 0) {
+    public function removeFromItem($object, $itemId = 0, $exerciseId = 0) {
         if(empty($object) || empty($itemId)) {
             throw new VSException(__METHOD__." - Object, item id is empty");
         }
         if(empty($exerciseId) || !isset($exerciseId)){
-            $result = $this->massDelete(array(
-            $this->_oPrefix.'object_type' => $object,
-            $this->_oPrefix.'object_id' => $itemId));
+            $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=?";
+            $arr_value = array($object, $itemId);
         }else{
-            $result = $this->massDelete(array(
-            $this->_oPrefix.'object_type' => $object,
-            $this->_oPrefix.'object_id' => $itemId,
-            $this->_oPrefix.'exercise_id' => $exerciseId));
+            $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=? AND " . $this->_oPrefix . "exercise_id=?";
+            $arr_value = array($object, $itemId,$exerciseId);
         }
-
+        
+        $result = $this->query($sqlString, $arr_value);
         if($result===false) {
             throw new VSException(__METHOD__." - Remove exercise error");
         }
