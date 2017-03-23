@@ -57,4 +57,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'Elearning/form.js.tpl' %}
+{% include 'Elearning/class.form.js.tpl' %}
 {% endblock %}

@@ -42,6 +42,13 @@ class VSElearningClassModel extends VSModelBackend {
             $this->__deleteUser($id);
             $this->__addUsers($id, $data);
         }
+
+        if($data['exercise_ids'] && $data['end_times_exercise']){
+            $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
+            $modelExercise = VSModel::getInstance()->load($this, 'Exercise');
+            $modelExercise->removeFromItem('class',$id);
+            $modelExercise->addToItems('class',$id, $data_exercise);
+        }
         $this->end();
 
         return true;

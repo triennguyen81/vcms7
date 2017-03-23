@@ -74,7 +74,7 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td align="center"><i class="fa fa-envelope-o" aria-hidden="true"></i></td>
+                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = "Send mã vào lớp" %}"><i class="fa fa-envelope-o" aria-hidden="true"></i></a></td>
                         <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
@@ -176,6 +176,28 @@ function setStatus(itemId, status, suffix) {
                 html = '<a href="javascript:setStatus(' + itemId + ',\'disable\')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
             }
 
+            notie.alert(1,data.message,3);
+            $('#td-'+itemId).html(html);
+        } else {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    unBlockPage();
+}
+function sendEmail(classid){
+    blockPage();
+
+    var url = '{{ MODULE_URL }}sendemail/' + classid;
+    $.get(url,{classid: classid}).done(function(data) {
+        // data = JSON.parse(data);
+        if (data.status == true) {
+            if(status == 'disable') {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
+            }
             notie.alert(1,data.message,3);
             $('#td-'+itemId).html(html);
         } else {

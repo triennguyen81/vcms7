@@ -93,8 +93,13 @@ class VSElearningExerciseModel extends VSModelBackend {
 
         $arrValues = $arrBind = array();
         foreach ($exercisesArray as $key=>$val ) {
-            $date = VSDatetime::createFromFormat('d/m/Y',$val);
-            $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');;
+            if($val =='' || empty($val)){
+                $data[$this->_oPrefix . 'end_time'] = date('Y-m-d',time()+30*86400);
+            }else{
+                $date = VSDatetime::createFromFormat('d/m/Y',$val);
+                $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');
+            }
+            
             $data[$this->_oPrefix . 'exercise_id'] = intval($key);
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?,?)';
@@ -134,12 +139,20 @@ class VSElearningExerciseModel extends VSModelBackend {
 
     public function getExerciseObjects($object, $itemId){
 
-        $sqtString = "SELECT e.* FROM " . $this->_tableName . ' AS e ' . 
+        require_once 'VSExercise.php';
+
+        $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' . 
         ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' . 
         ' WHERE o.' . $this->_oPrefix . "object_id=? AND " . $this->_oPrefix ."object_type=?";
-
+        
         $data = $this->query($sqtString, array($itemId, $object));
-        $exercises = $this->parseEntities($data);
+        $exercises=array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $exercise=new VSExercise($item,$row);
+            $exercises[$item->getId()]=$exercise;
+        }
+
         return $exercises;
     }   
 }

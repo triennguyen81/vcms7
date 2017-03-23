@@ -9,7 +9,7 @@
             </div>
             <div class="col-md-7">
                 <div class="row">
-                <label class="article-item-title"><a href="{{ ROOT_URL }}vsadmin.php?vs=elearning/editexercises/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
+                <label class="article-item-title"><a href="{{ ROOT_URL }}vsadmin.php?vs=elearning/editexercises/{{ item.getId }}" target="_blank" title="{% lang exercises_view_detail="Xem chi tiết bài tập" %}">{{ item.getTitle }}</a></label>
                 <div class="pull-right">
                     <button data-id="{{ item.getId }}" data-type='class' type="button" class=" btn btn-xs btn-danger remove-exercises"><i class="fa fa-trash"></i></button>
                 </div>
@@ -30,4 +30,4 @@
 {% endfor %}
 </div>
 
-{% include 'partials/daterange.picker.tpl' %}
+{% include 'partials/date.picker.tpl' %}
