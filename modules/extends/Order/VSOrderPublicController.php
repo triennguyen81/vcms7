@@ -1010,7 +1010,23 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to("order/payment");
         }
     }
-}
-{
 
+    public function postbookclass(){
+       $user      = $modelUser->getLoggedIn();
+        if ($user === false) {
+            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            VSSession::set('login_return', 'cart');
+            VSRedirect::to('user/login');
+        }
+       $data   = $this->request->post();
+
+       if (!VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+        }
+    }
 }
+
