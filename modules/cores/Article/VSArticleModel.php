@@ -470,8 +470,14 @@ class VSArticleModel extends VSModelBackend
              }
          }
 
+         $limit = VSSetting::s('article_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+         $paging = false;
+         if(!empty($filters['paging'])) $paging = $filters['paging'];
+
          $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
-         $data = $this->getPagingByCustomSQL($sql);
+         $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
         $articles = $this->parseEntities($data);
 
         $categoryObjectModel->loadCategoriesForItems($articles, $categories);
