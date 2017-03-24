@@ -11,7 +11,7 @@
             </div>
             <div class="col-md-7">
                 <div class="row">
-                <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
+                <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang exercises_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
                 <div class="pull-right">
                     <button data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger remove-lesson"><i class="fa fa-trash"></i></button>
                 </div>

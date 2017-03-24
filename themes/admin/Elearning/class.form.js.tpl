@@ -30,6 +30,27 @@
 	    else productItem.remove();
 	});
 
+	// Remove an item in option
+	$('#exercises-list').on('click','.remove-exercises',function(){
+	    var removable = true;
+	    var exercisesItem = $(this).parents('.exercises-item');
+	    // If item is not new one, make ajax delete
+	    if($(this).data('id') > 0) {
+	        var url = '{{ MODULE_URL }}deleteexerciseobjects/{{ class.getId }}{{ lesson.getId }}';
+	        
+	        $.get(url, { item_id: $(this).data('id'), item_type:$(this).data('type')})
+	        .done(function(data){
+	            if(data.result != true) {
+	                notie.alert(3, data.message, 3);
+	            }
+	            else exercisesItem.remove();
+	        })
+	        .fail(function( jqXHR, textStatus ) {console.log('fail');
+	            notie.alert(3, "Request failed: " + textStatus,3 );
+	        });
+	    }
+	    else exercisesItem.remove();
+	});
 	// Remove an student in list
 	$('#user-list').on('click','.remove-user',function(){
 	    var removable = true;

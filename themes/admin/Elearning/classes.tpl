@@ -34,20 +34,20 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
                             <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang lesson_teacher = 'Giảng viên' %}
                             </a>
                         </th>
-                        <th>{% lang lesson_category = "Môn học" %}</th>
                         <th style="width: 100px">
-                            <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang global_order = 'Thứ tự' %}
-                            </a>
+                            {% lang classe_register = 'Mở đăng ký' %}
+                        </th>
+                        <th style="width: 100px">
+                            {% lang classe_start = 'Ngày mở lớp' %}
                         </th>
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
+                        <th style="width: 80px">{% lang classe_send_email = 'Send Email' %}</th>
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
                     </tr>
@@ -59,32 +59,14 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
-                        </td>
                         <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                            <td>
-                                <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
-                                    {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
-                                </a>
-                            </td>
-                            <td>
-                                {% for category in row.getParents %}
-                                    <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                        <span class="label label-default">
-                                            {{ category.getTitle }}
-                                        </span>
-                                    </a><br>
-                                {% endfor %}
-                            </td>
                         <td>
-                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                        </td>
+                            <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                                {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
+                            </a>
+                        </td>                            
+                        <td>{{row.getRegisterTime|date('d/m/Y')}}</td>
+                        <td>{{row.getStartTime|date('d/m/Y')}}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -92,6 +74,7 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
+                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = "Send mã vào lớp" %}"><i class="fa fa-envelope-o" aria-hidden="true"></i></a></td>
                         <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
@@ -193,6 +176,28 @@ function setStatus(itemId, status, suffix) {
                 html = '<a href="javascript:setStatus(' + itemId + ',\'disable\')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
             }
 
+            notie.alert(1,data.message,3);
+            $('#td-'+itemId).html(html);
+        } else {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    unBlockPage();
+}
+function sendEmail(classid){
+    blockPage();
+
+    var url = '{{ MODULE_URL }}sendemail/' + classid;
+    $.get(url,{classid: classid}).done(function(data) {
+        // data = JSON.parse(data);
+        if (data.status == true) {
+            if(status == 'disable') {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
+            }
             notie.alert(1,data.message,3);
             $('#td-'+itemId).html(html);
         } else {

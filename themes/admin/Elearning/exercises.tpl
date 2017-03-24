@@ -7,7 +7,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang exercise_list = 'Danh sách Bài tập' %}</h3>
+            <h3 class="box-title">{% lang exercises_list = 'Danh sách Bài tập' %}</h3>
             <div class="pull-right">
                 {% if filters is not empty %}
                 <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>

@@ -57,8 +57,8 @@ class VSElearningModel extends VSModelBackend {
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
-        $objectId   = intval($objectId);
+        $moduleName = VSModule::parseModuleName($classId);
+        $classId   = intval($classId);
 
         $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .
         "LEFT JOIN " . $this->_clTableName . " o " .
@@ -118,4 +118,13 @@ class VSElearningModel extends VSModelBackend {
 
          return $lessons;
      }
+     
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $lesson = parent::getItem($itemId, $reload);
+        $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+        $exercise = $modelExercise->getExerciseObjects('lesson', $lesson->getId());
+        $lesson->addExercises($exercise);
+        return $lesson;
+    }
 }
