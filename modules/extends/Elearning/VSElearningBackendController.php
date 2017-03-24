@@ -695,6 +695,38 @@ class VSElearningBackendController extends VSControllerBackend
     }
 
     public function sendEmail(){
-        $this->view->render('Elearning/sendemail');
+        $classId = $this->request->vs(2);
+        $response = array('result' => true, 'message'=>'Send email cho học viên thành công');
+        $class = $this->modelClass->getItem($classId);
+        if($class) {
+            $arr_user_class = $this->modelClass->getUserById($classId);
+            if(is_array($arr_user_class) && count($arr_user_class)){
+                $modelUser = VSModel::getInstance()->load('User');
+
+                foreach($arr_user_class as $key=>$val ){
+                    try{
+                       $detailUser = $modelUser->getItem($val);
+                       if($detailUser){ 
+                            $enroll_code = $this->modelClass->getEnrollUser($classId,$detailUser->getId());
+                            
+                            $data = array('enroll_code' => $enroll_code);
+                            $mail = VSMail::getInstance();
+                            $mail->setTo($detailUser->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
+                            $mail->setSubject('Send mã vào lớp');
+                            $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
+                            $mail->send();                        
+                       }
+                   } catch (VSException $e){
+                        $response = array('result' => false, 'message'=>'Send email không thành công');    
+                   }                    
+                }
+            } else {
+                $response = array('result' => false, 'message'=>'Chưa có học viên trong lớp học'); 
+            }
+        } else {
+            $response = array('result' => false, 'message'=>'Lớp học này không tồn tại');
+        }
+
+        VSJson::response($response);
     }
 }

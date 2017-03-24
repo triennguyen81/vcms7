@@ -49,7 +49,7 @@ class VSEmailBackendController extends VSControllerBackend
             }
             else {
                 $mail = VSMail::getInstance();
-                $mail->notSetFrom();
+                
                 $mail->setFrom($data['from'], $data['from_name']);
                 $mail->setTo($data['to'], $data['to_name']);
                 $mail->setSubject($data['title']);

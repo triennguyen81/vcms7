@@ -188,18 +188,15 @@ function setStatus(itemId, status, suffix) {
 
     unBlockPage();
 }
+
 function sendEmail(classid){
     blockPage();
-
     var url = '{{ MODULE_URL }}sendemail/' + classid;
     $.get(url,{classid: classid}).done(function(data) {
-        // data = JSON.parse(data);
-        if (data.status == true) {
-            if(status == 'disable') {
-                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
+        
+        if (data.result == true) {
             notie.alert(1,data.message,3);
-            $('#td-'+itemId).html(html);
+            //$('#td-'+itemId).html(html);
         } else {
             notie.alert(3, data.message, 3);
         }
@@ -207,7 +204,6 @@ function sendEmail(classid){
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-
     unBlockPage();
 }
 </script>
