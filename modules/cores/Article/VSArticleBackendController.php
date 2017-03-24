@@ -205,6 +205,7 @@ class VSArticleBackendController extends VSControllerBackend
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
             'category' => $this->request->get('category'),
+            'paging' => true
         );
 
         $list   = $this->model->getAll($filters);
