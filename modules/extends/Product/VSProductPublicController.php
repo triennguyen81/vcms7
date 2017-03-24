@@ -219,6 +219,15 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product = $this->model->getItem($id, true);
+            $productImages = array();
+            $productImages[$id] = VSFile::getInstance()->getDataByListIds('Product', $id);
+            // Loading children images
+            if($product->isConfigurable()) {
+                $productIds = VSArray::keys($product->configurableProducts());
+                foreach($productIds as $productId) {
+                    $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
+                }
+            }
         } catch (VSException $e) {
             $this->error404();
         }
@@ -252,7 +261,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->make(array(
                 'product'                 => $product,
-                'productImages'           => VSFile::getInstance()->getDataByListIds('Product', $id),
+                'productImages'           => $productImages,
             ));
         } catch (VSException $e) {
             VSRedirect::to($this->request->vs(0));

@@ -337,17 +337,27 @@ class VSProductEntity extends VSEntity
 
     public function newTo()
     {
-        $dtTo = VSDatetime::createFromFormat("Y-m-d",$this->getNewTo());
-        if($dtTo->isEmpty()) return '';
+        try {
+            $dtTo = VSDatetime::createFromFormat("Y-m-d",$this->getNewTo());
+            if($dtTo->isEmpty()) return '';
+        }
+        catch(Exception $e) {
+            return '';
+        }
 
         return $dtTo->format('d/m/Y');
     }
 
     public function newFrom()
     {
-        $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
-        if($dtFrom->isEmpty()) return '';
-
+        try {
+            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+            if($dtFrom->isEmpty()) return '';
+        }
+        catch(Exception $e) {
+            return '';
+        }
+        
         return $dtFrom->format('d/m/Y');
     }
 
