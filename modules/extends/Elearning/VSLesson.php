@@ -10,6 +10,7 @@ class VSLesson
     private $__start;
     private $__end;
     private $__order;
+    private $__Expires;
     protected $_fieldPrefix='classes_lessons_';
     
     public function init($data=array()){
@@ -28,18 +29,22 @@ class VSLesson
         $this->__entity=$entity;
         $this->init($data);
     }
+
     public function getId(){
         if(!$this->__entity instanceof VSElearningEntity)
             return 0;
 
         return $this->__entity->getId();
     }
+
     public function getStart(){
         return $this->__start;
     }
+
     public function getEnd(){
         return $this->__end;
     }
+    
     public function getOrder(){
         return $this->__order;
     }
