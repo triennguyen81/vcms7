@@ -140,20 +140,39 @@ class VSArticlePublicController extends VSControllerPublic
             $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
             // Getting related article
             $sameCategoryArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 1)) {
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
             }
 
             // Get recent articles
             $recentArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 1)) {
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+            }
+
+            // Get older articles
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
+                $filters = array(
+                    'limit' => $limit,
+                    'category_ids' => $article->parentIds(),
+                    'modules' => array($this->request->vs(0)),
+                    'other' => array(
+                        'id' => "<".$article->getId()
+                    )
+                );
+
+                $olderArticles = $this->model->getAll($filters);
+                $noOfOlderArticles = count($olderArticles);
+                if($noOfOlderArticles < $limit) {
+                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit-$noOfOlderArticles);
+                }
             }
 
             $arrData = array(
                 'article' => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
-                'recentArticles' => $recentArticles
+                'recentArticles' => $recentArticles,
+                'olderArticles' => $olderArticles
             );
 
             $arrData['articleImgs']  = $this->modelFile->getRepresentative('article', VSArray::keys($this->model->getItems()));

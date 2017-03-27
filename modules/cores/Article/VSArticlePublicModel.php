@@ -405,12 +405,6 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getAll($filters = array())
     {
-        if (isset($filters['category'])) {
-            if (is_numeric($filters['category'])) {
-                return $this->getByCategory($filters['category']);
-            }
-        }
-
         $isSearch = false;
         $sql      = "SELECT a.* FROM " . $this->_tableName . " a ";
 
@@ -440,6 +434,18 @@ class VSArticlePublicModel extends VSModelPublic
             $condition[] = "a." . $this->_fieldPrefix . "author_id=" . intval($filters['author']);
         }
 
+        if(!empty($filters['other'])) {
+            foreach($filters['other'] as $field => $value) {
+                $condition[] = "a.".$this->_fieldPrefix.$field.$value;
+            }
+        }
+
+        $needCategoryJoin = false;
+        if(!empty($filters['category_ids'])) {
+            $condition[] = "co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $filters['category_ids']) . ")";
+            $needCategoryJoin = true;ddd("go here");
+        }
+
         /**
          * For sorting
          */
@@ -452,7 +458,13 @@ class VSArticlePublicModel extends VSModelPublic
             }
         }
 
-        $sql .= "WHERE " . VSString::implode(" AND ", $condition) . " " . $order;
+        if($needCategoryJoin) {
+            $sql .= "LEFT JOIN " . $this->_tableCategory . " co " .
+                "ON co." . $this->_categoryPrefix . "item_id=a." . $this->_primaryKey . " " .
+                "AND co." . $this->_categoryPrefix . "object_type=" . $this->doQuote("Article");
+        }
+
+        $sql .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $order;
         // Paging flag
         $paging = false;
         if(isset($filters['paging'])) $paging = $filters['paging'];
