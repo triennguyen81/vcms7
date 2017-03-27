@@ -164,7 +164,10 @@ class VSArticlePublicController extends VSControllerPublic
                 $olderArticles = $this->model->getAll($filters);
                 $noOfOlderArticles = count($olderArticles);
                 if($noOfOlderArticles < $limit) {
-                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit-$noOfOlderArticles);
+                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(
+                        $limit-$noOfOlderArticles,
+                        false, array($article->getId())
+                    );
                 }
             }
 

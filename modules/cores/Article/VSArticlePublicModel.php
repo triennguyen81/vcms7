@@ -443,7 +443,7 @@ class VSArticlePublicModel extends VSModelPublic
         $needCategoryJoin = false;
         if(!empty($filters['category_ids'])) {
             $condition[] = "co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $filters['category_ids']) . ")";
-            $needCategoryJoin = true;ddd("go here");
+            $needCategoryJoin = true;
         }
 
         /**
