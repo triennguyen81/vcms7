@@ -116,10 +116,8 @@ class VSArticleModel extends VSModelBackend
      */
     public function edit($itemId = 0, $data = array())
     {
-        $this->_noCommit = true;
         $itemId          = intval($itemId);
 
-        $this->start();
         // Check if modified slug duplicated with others
         $slug = $data['slug'];
         if ($this->__hasSlug($slug, $itemId)) {
@@ -135,6 +133,14 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
+        return true;
+    }
+
+    /**
+     * This is a hook function called in parent model for edit process.
+     * @see VSModelBackend::edit()
+     */
+    protected function _editHookProcess() {
         if (isset($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
         }
@@ -149,10 +155,6 @@ class VSArticleModel extends VSModelBackend
         && !empty($data['article_ids'])) {
             $this->addToObject('Article',$itemId,$data['article_ids']);
         }
-
-        $this->end();
-
-        return true;
     }
 
     /**

@@ -18,9 +18,10 @@ tinymce.init({
     image_dimensions: true,
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
     paste_retain_style_properties:"all",
-    /*content_css: [
-        '{% setting rte_content_css = ADMIN_THEME_URL~"assets/css/font.css" %}'
-    ],*/
+    {% if SETTING.s('article_content_css','') is not empty %}
+    content_css: [
+        '{{ SETTING.s('article_content_css','') }}'
+    ],{% endif %}
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
             file : '{{ REQUEST.r }}file/index/&call-from=rte',
