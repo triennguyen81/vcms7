@@ -197,15 +197,31 @@ class VSOrderBackendController extends VSControllerBackend
 
         try {
             $order = $this->model->getItem($orderId);
-            if(!empty($order->getUserId())
-            && $newStatus == VSOrderStatus::FINISHED
-            && VSModule::checkInstall('Coin')) {
-                // Get order user
-                $modelUser = VSModel::getInstance()->load("User");
-                $user = $modelUser->getItem($order->getUserId());
-                // Add coin to user
-                $modelCoin = VSModel::getInstance()->load("Coin");
-                $modelCoin->addByOrder($order,$user);
+            // Some process for finished status
+            if($newStatus == VSOrderStatus::FINISHED) {
+                // Coin update
+                if(!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
+                    // Get order user
+                    $modelUser = VSModel::getInstance()->load("User");
+                    $user = $modelUser->getItem($order->getUserId());
+                    // Add coin to user
+                    $modelCoin = VSModel::getInstance()->load("Coin");
+                    $modelCoin->addByOrder($order,$user);
+                }
+
+                // Product bought quantity update
+                $modelProduct = VSModel::getInstance()->load("Product");
+                // Get order items
+                $items = $this->modelItem->getByOrderId($order->getId());
+                $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+                $modelSubItem->loadSubItems($items);
+
+                foreach($items as $item) {
+                    $modelProduct->increaseBought($item->getProductId(),$item->getQuantity());
+                    foreach($item->items() as $subItem) {
+                        $modelProduct->increaseBought($subItem->getProductId(),$subItem->getQuantity());
+                    }
+                }
             }
 
             $this->model->setStatus($orderId, $newStatus);
