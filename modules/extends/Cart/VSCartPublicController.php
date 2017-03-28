@@ -52,11 +52,11 @@ class VSCartPublicController extends VSControllerPublic
             if (VSModule::checkInstall("User")) {
                 $modelUser = VSModel::getInstance()->load("User");
                 $user      = $modelUser->getLoggedIn();
-                if ($user === false) {
-                    $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-                    VSSession::set('login_return', 'cart');
-                    VSRedirect::to('user/login');
-                }
+                // if ($user === false) {
+                //     $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+                //     VSSession::set('login_return', 'cart');
+                //     VSRedirect::to('user/login');
+                // }
 
                 if (false !== $user && !empty($products)) {
                     $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
@@ -96,7 +96,7 @@ class VSCartPublicController extends VSControllerPublic
     }
 
     public function postAdd()
-    {  
+    {
         $productId = $this->request->post('product_id');
         // Check if current request is from ajax
         $isAjax = empty($this->request->post('ajax'))?false:true;

@@ -416,4 +416,42 @@ class VSElearningClassModel extends VSModelBackend {
         $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
         return $dt->format('Y-m-d');
     }
+
+    public function getClassOfUser(VSUserEntity $user){
+        $sqlString = "SELECT cl.* FROM " . $this->_tableName ." AS cl LEFT JOIN " . $this->_ucTableName . " AS uc ON cl." . $this->_fieldPrefix . "id = uc." . $this->_ucPrefix . "class_id WHERE uc." . $this->_ucPrefix . "user_id =" . $user->getId();
+        $data = $this->query($sqlString);
+        
+        $class = array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $class[$item->getId()]=$item;
+        }
+        return $class;
+    }
+
+    //get status user Enrolled
+    public function isEnrolled(VSUserEntity $user, VSElearningClassEntity $class){
+        $sqlString = "SELECT " . $this->_ucPrefix ."is_enrolled FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." LIMIT 1";
+        $data = $this->query($sqlString);
+        $enrolled = current($data)['users_classes_is_enrolled'];
+        if(!$enrolled) return false;
+
+        return true; 
+    }
+
+    //check Enrolled input
+
+    public function checkInputEnrolled(VSUserEntity $user, VSElearningClassEntity $class, $code){
+        $sqlString = "SELECT * FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." AND " . $this->_ucPrefix . "enroll_code ='$code'  LIMIT 1";
+        $data = $this->query($sqlString);
+        if(count($data)){
+            //updata status Enroll
+            $sql = "UPDATE " . $this->_ucTableName . " SET " . $this->_ucPrefix ."is_enrolled =1 WHERE " . $this->_ucPrefix ."user_id=? AND " . $this->_ucPrefix . "class_id =? AND " . $this->_ucPrefix . "enroll_code =" . '?';
+
+            $data = $this->query($sql, array($user->getId(), $class->getId(), $code));  
+            return true;
+        }
+        return false;    
+    }
+
 }
