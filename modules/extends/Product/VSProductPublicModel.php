@@ -32,6 +32,9 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . "attribute_groups_objects";
     protected $_attributeGroupObjectPrefix = "attribute_groups_objects_";
 
+    protected $_tableUserGroupPrice     = TABLE_PREFIX . 'product_user_group_price';
+    protected $_userGroupPricePrefix    = 'product_user_group_price_';
+
     const VIEWED = 'viewed_products';
 
     /**
@@ -68,7 +71,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = "SELECT p.* FROM " . $this->_tableName . " p ";
 
-        $condition = "";
+        $condition = array();
         if (!empty($filters['attribute_groups'])) {
             $modelAttribute      = VSModel::getInstance()->load("Attribute");
             $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
@@ -76,27 +79,53 @@ class VSProductPublicModel extends VSModelPublic
 
             $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
             "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=p." . $this->_primaryKey . " ";
-            $condition = " AND " . $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", VSArray::keys($attributeGroups)) . ") ";
+            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", VSArray::keys($attributeGroups)) . ") ";
             unset($filters['attribute_groups']);
         }
 
-        $priceSql   = "WHERE p.".$this->_fieldPrefix."status=1 AND ((p." . $this->_fieldPrefix . "price >= " . $range[0];
-        $specialSql = "OR (p." . $this->_fieldPrefix . "special_from <= NOW() " .
+        // User price
+        $userPriceSql = "";
+        if(VSSetting::s('product_use_user_group_price',0) == 1) {
+            $modelUser = VSModel::getInstance()->load("User");
+            $user = $modelUser->getLoggedIn();
+            if(false !== $user) {
+                $sql .= "LEFT JOIN " . $this->_tableUserGroupPrice." up " .
+                "ON up." . $this->_userGroupPricePrefix . "product_id=p." . $this->_primaryKey . " ";
+                $userPriceSql = "(up.".$this->_userGroupPricePrefix."price >= ".$range[0];
+                if(!empty($range[1])) {
+                    $userPriceSql .= " AND up.".$this->_userGroupPricePrefix."price <= ".$range[1];
+                }
+
+                $userPriceSql .= ")";
+            }
+        }
+
+        $mainSql = "WHERE p.".$this->_fieldPrefix."status=1  AND p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $priceSql   = "(p." . $this->_fieldPrefix . "price >= " . $range[0];
+        $specialSql = "(p." . $this->_fieldPrefix . "special_from <= NOW() " .
         "AND (p." . $this->_fieldPrefix . "special_to >= NOW() " .
         "OR p." . $this->_fieldPrefix . "special_to = '0000-00-00 00:00:00') " .
-        "AND p." . $this->_fieldPrefix . "special_price > " . $range[0];
+        "AND p." . $this->_fieldPrefix . "special_price >= " . $range[0];
         if (!empty($range[1])) {
             $priceSql .= " AND p." . $this->_fieldPrefix . "price <= " . $range[1];
             $specialSql .= " AND p." . $this->_fieldPrefix . "special_price <= " . $range[1];
         }
-        $priceSql .= ") ";
-        $specialSql .= "))";
+        $priceSql .= ")";
+        $specialSql .= ")";
 
-        $sql .= $priceSql . $specialSql . $condition;
+        $sql .= $mainSql." AND (".$priceSql ." OR ".$specialSql;
+        if(!empty($userPriceSql)) $sql .= " OR ".$userPriceSql;
+        $sql .= ")";
+
         // Visibility filters
         if (!empty($filters['visibility'])) {
-            $sql .= "AND p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
+            $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
         }
+
+        if(!empty($condition)) {
+            $sql .= " AND ".VSString::implode(" AND ",$condition);
+        }
+
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";

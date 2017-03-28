@@ -184,6 +184,7 @@ class VSModel
      */
     public function getByIds($ids = array(), $pageSize = 0)
     {
+        $ids = VSArray::removeNull($ids);
         if (empty($ids)) {
             return array();
         }
