@@ -49,43 +49,63 @@ class VSCartPublicController extends VSControllerPublic
 
         try {
             $user = null;
+            // Cart recommended bought product
+            $productLimit = VSSetting::s('cart_recommended_bought_product_limit',8);
+            $boughtProducts = array();
             if (VSModule::checkInstall("User")) {
                 $modelUser = VSModel::getInstance()->load("User");
                 $user      = $modelUser->getLoggedIn();
-                // if ($user === false) {
-                //     $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-                //     VSSession::set('login_return', 'cart');
-                //     VSRedirect::to('user/login');
-                // }
+                // Process with logged in user
+                if (false !== $user) {
+                    // Loading coin
+                    if(VSModule::checkInstall("Coin")) {
+                        // Get coin account
+                        $modelCoin           = VSModel::getInstance()->load("Coin");
+                        $coinAccount         = $modelCoin->getByUser($user);
+                        $vars['coinAccount'] = $coinAccount;
 
-                if (false !== $user && !empty($products)) {
-                    $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
-                    $modelUserGroupPrice->loadForProducts($products);
-
+                        // Get coin using of user
+                        $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                        $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
+                        $vars['coinUsing'] = $coinUsing;
+                    }
+                    // Get cart recommended bought products
                     if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
                         $modelOrder = VSModel::getInstance()->load("Order");
                         $productIds = $modelOrder->getUserBoughtProductIds($user);
-                        $vars['boughtProducts'] = $this->modelProduct->getByIds($productIds,array('limit' => VSSetting::s('cart_recommended_bought_product_limit',8)));
+                        $boughtProducts = $this->modelProduct->getByIds($productIds,array('limit' => $productLimit));
                     }
                 }
             }
 
-            if ($user instanceof VSUserEntity && VSModule::checkInstall("Coin")) {
-                // Get coin account
-                $modelCoin           = VSModel::getInstance()->load("Coin");
-                $coinAccount         = $modelCoin->getByUser($user);
-                $vars['coinAccount'] = $coinAccount;
+            if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
+                $productQuantity = count($boughtProducts);
+                if($productQuantity < $productLimit) {
+                    // Get more products to let quantity same as limit
+                    $filters = array(
+                        'limit' => $productLimit-$productQuantity,
+                        'visibility' => array(VSProductVisibility::CATALOG,VSProductVisibility::CATALOG_SEARCH),
+                        'sort' => array('bought' => 'DESC'),
+                         'virtual' => array('Product')
+                    );
+                    
+                    $boughtProducts += $this->modelProduct->getAll($filters);
+                }
 
-                // Get coin using of user
-                $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
-                $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
-                $vars['coinUsing'] = $coinUsing;
+                $vars['boughtProducts'] = $boughtProducts;
+            }
+
+            $allProducts = $boughtProducts+$products;
+            // Load user group price
+            if($user instanceof VSUserEntity && !empty($allProducts)) {
+                $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice->loadForProducts($allProducts);
             }
 
             // Load product attributes
-            if (!empty($products) && VSModule::checkInstall('Attribute')) {
+            if (!empty($allProducts) && VSModule::checkInstall('Attribute')) {
                 $attributeModel = VSModel::getInstance()->load('Attribute');
-                $attributeModel->loadForObjects($products);
+                $attributeModel->loadForObjects($allProducts);
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());

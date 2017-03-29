@@ -24,9 +24,6 @@ class VSProductPublicModel extends VSModelPublic
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
-    private $__data           = array();
-    private $__virtualFilters = array();
-
     protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
     protected $_attributeObjectPrefix      = "attributes_objects_";
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . "attribute_groups_objects";
@@ -461,8 +458,13 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['price_range']);
         }
         // Virtual filter
-        if (!empty(VSRequest::vs(0)) && $this->_entity->hasField('virtual')) {
-            $condition[] = "p." . $this->_fieldPrefix . "virtual=" . $this->doQuote(VSRequest::vs(0));
+        if($this->_entity->hasField('virtual')) {
+            if (!empty(VSRequest::vs(0)) && empty($filters['virtual'])) {
+                $condition[] = "p." . $this->_fieldPrefix . "virtual=" . $this->doQuote(VSRequest::vs(0));
+            }
+            elseif(!empty($filters['virtual'])) {
+                $condition[] = "p.".$this->_fieldPrefix."virtual IN (".VSString::implode(',',$filters['virtual'],"'%s'").")";
+            }
         }
 
         // Assign sort
