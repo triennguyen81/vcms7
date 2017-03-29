@@ -39,15 +39,21 @@ class VSElearningPublicController extends VSControllerPublic
             if($class instanceof VSElearningClassEntity){
                if(!$this->modelClass->isEnrolled($user, $class)){
                  $this->view->render('elearning/input.Enroll', array('classid'=>$classId));
+
                }
                $lesson = $this->request->get('lesson');
                if(isset($lesson) && is_numeric($lesson)){
                     $lessionDetail = $this->model->getItem($lesson);
+                    $videoLesson = VSFile::getInstance()->getRepresentative('elearning', array($lesson));
+                    $teacherId = $lessionDetail->getTeacherId();
+                    $teacher = $this->modelUser->getItem($teacherId);
+
                }
                $this->view->render('elearning/detail',
-                array('class' =>$class, 
+                array('class' =>$class,
+                    'teacher' => $teacher, 
                     'lessionDetail'=>$lessionDetail,
-                    'videoLesson' => VSFile::getInstance()->getRepresentative('elearning', array($lesson))
+                    'videoLesson' => $videoLesson
                     )
                 );
             }

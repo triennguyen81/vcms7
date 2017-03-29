@@ -48,6 +48,36 @@ class VSLesson
     public function getOrder(){
         return $this->__order;
     }
+    
+    public function isExpires(){
+        $currentTime = date('Y-m-d h:i:s');
+        $start_time = self::getStart();
+        $end_time = self::getEnd();
+
+        if(empty($start_time) && empty($end_time))
+        {
+            return true;
+        }
+
+        if(empty($start_time))
+        {
+            if($currentTime <= $end_time){
+                return true;
+            }
+        }
+
+        if(empty($end_time)){
+            if($currentTime > $start_time){
+                return true;
+            }
+        }
+
+        if(($start_time <= $currentTime) && ($currentTime <=$end_time)){
+            return true;
+        }
+        
+        return false;
+    }
 
     public function entity(){
         return $this->__entity;

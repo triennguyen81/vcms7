@@ -600,7 +600,7 @@ class VSProductPublicModel extends VSModelPublic
      */
     public function getByCategoryIds($ids = array(), $filters = array())
     {
-        VSSession::forget('vscart');
+        
         if (empty($ids)) {
             VSDebug::logError('Get product by category in public error: category id is empty.');
             return array();

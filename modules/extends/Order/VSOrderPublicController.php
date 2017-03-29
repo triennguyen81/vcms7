@@ -1030,9 +1030,9 @@ class VSOrderPublicController extends VSControllerPublic
         $data['user_id'] = $user->getId();
         $errors = $this->validate->getErrors($this);
 
-        if (!VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-        }
+        // if (!VSCaptcha::verify($data['captcha'])) {
+        //     $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        // }
 
         if(!empty($errors)) {
             $this->setErrors($errors);
