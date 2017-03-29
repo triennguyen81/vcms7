@@ -66,12 +66,12 @@ class VSCoinPublicController extends VSControllerPublic {
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
 
-            $finalTotal = $cart->total()+$coinUsingAmount*$coinAcount->coinToValue();
+            $finalTotal = $cart->total()+$coinUsingAmount*$coinAccount->coinToValue();
             $maxCoin = $finalTotal/$coinAccount->coinToValue();
             if($usingAmount > $maxCoin) {
                 throw new VSException("Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",'coin_cart_max_use',$maxCoin);
             }
-            
+
             // Initialize data
             $data = array(
                 'user_id' => $user->getId(),

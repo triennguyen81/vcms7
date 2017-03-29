@@ -28,15 +28,15 @@
             $subItem = $this->parseEntity($row);
             $items[$subItem->getParentId()]->addItem($subItem);
             $subItems[] = $subItem;
-            $productIds[$subItem->getProductId()] = $subItem->getProductId();
+            // $productIds[$subItem->getProductId()] = $subItem->getProductId();
         }
 
-        $modelProduct = VSModel::getInstance()->load("Product");
-        $products = $modelProduct->getByIds($productIds);
-        foreach($subItems as $subItem) {
-            if(!isset($products[$subItem->getProductId()])) continue;
-           $subItem->setProduct($products[$subItem->getProductId()]);
-        }
+        // $modelProduct = VSModel::getInstance()->load("Product");
+        // $products = $modelProduct->getByIds($productIds);
+        // foreach($subItems as $subItem) {
+        //     if(!isset($products[$subItem->getProductId()])) continue;
+        //    $subItem->setProduct($products[$subItem->getProductId()]);
+        // }
 
         return $subItems;
      }

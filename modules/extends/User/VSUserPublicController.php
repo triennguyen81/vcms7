@@ -439,6 +439,12 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             $user = $this->model->getItem($userId);
+
+            if(VSModule::checkInstall("Coin") && VSSetting::s('coin_add_account_on_register',0) == 1) {
+                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin->addAccount($user);
+            }
+
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
             $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));

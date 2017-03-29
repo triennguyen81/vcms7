@@ -125,9 +125,11 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         try {
-            $modelReceiver = VSModel::getInstance()->load($this->modelUser,"Receiver");
-            $receiver = $modelReceiver->getByUser($user);
-            if(false === $receiver) $receiver = $user;
+            $modelReceiver = VSModel::getInstance()->load($this->modelUser, "Receiver");
+            $receiver      = $modelReceiver->getByUser($user);
+            if (false === $receiver) {
+                $receiver = $user;
+            }
 
             // Get locations
             $shippingController = $this->__getShippingController();
@@ -156,8 +158,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Clean all checking out cart
             $this->model->cleanCheckingOut();
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
@@ -196,8 +197,8 @@ class VSOrderPublicController extends VSControllerPublic
                 throw new VSException("Đơn hàng mà bạn muốn xem không tồn tại", 'order_not_exist');
             }
             // Get order items
-            $items = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $items        = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
         } catch (VSException $e) {
@@ -363,19 +364,20 @@ class VSOrderPublicController extends VSControllerPublic
             $sellPrice = $item->product()->sellPrice() - $discount;
 
             $subItems = array();
-            foreach($item->subItems() as $subProductId => $subItem) {
+            foreach ($item->subItems() as $subProductId => $subItem) {
                 $subSellPrice = $subItem->product()->sellPrice() - $discount;
 
-                $desc = array();
-                $desc[]= $subItem->product()->getSku();
-                foreach($subItem->product()->attributes() as $attribute) {
-                    $desc[] = $attribute->entity()->publicTitle().": ".$attribute->name();
+                $desc   = array();
+                $desc[] = $subItem->product()->getSku();
+                foreach ($subItem->product()->attributes() as $attribute) {
+                    $desc[] = $attribute->entity()->publicTitle() . ": " . $attribute->name();
                 }
 
                 $subItems[] = array(
                     'product_id'  => $subProductId,
                     'title'       => $subItem->product()->getTitle(),
                     'description' => VSString::implode(". ", $desc),
+                    'sku'         => $subItem->product()->getSku(),
                     'image'       => $orderImgName,
                     'price'       => $subItem->product()->getPrice(),
                     'sell_price'  => $subSellPrice,
@@ -386,12 +388,14 @@ class VSOrderPublicController extends VSControllerPublic
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
-                'description' => $item->product()->getSku(),
+                'description' => $item->product()->getIntro(),
+                'sku'         => $item->product()->getSku(),
                 'image'       => $orderImgName,
                 'price'       => $item->product()->getPrice(),
                 'sell_price'  => $sellPrice,
                 'quantity'    => $item->quantity(),
-                'subItems' => $subItems
+                'type'        => $item->product()->getType(),
+                'subItems'    => $subItems,
             );
         }
 
@@ -535,13 +539,33 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         if ($user instanceof VSUserEntity) {
-            if (empty($userInfo['name'])) $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
-            if (empty($userInfo['phone'])) $userInfo['phone'] = $user->getPhone();
-            if (empty($userInfo['email'])) $userInfo['email'] = $user->getEmail();
-            if (empty($userInfo['address'])) $userInfo['address'] = $user->getAddress();
-            if(empty($userInfo['province'])) $userInfo['province'] = $user->getProvince();
-            if(empty($userInfo['district'])) $userInfo['district'] = $user->getDistrict();
-            if(empty($userInfo['ward'])) $userInfo['ward'] = $user->getWard();
+            if (empty($userInfo['name'])) {
+                $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
+            }
+
+            if (empty($userInfo['phone'])) {
+                $userInfo['phone'] = $user->getPhone();
+            }
+
+            if (empty($userInfo['email'])) {
+                $userInfo['email'] = $user->getEmail();
+            }
+
+            if (empty($userInfo['address'])) {
+                $userInfo['address'] = $user->getAddress();
+            }
+
+            if (empty($userInfo['province'])) {
+                $userInfo['province'] = $user->getProvince();
+            }
+
+            if (empty($userInfo['district'])) {
+                $userInfo['district'] = $user->getDistrict();
+            }
+
+            if (empty($userInfo['ward'])) {
+                $userInfo['ward'] = $user->getWard();
+            }
 
             $data['user_id'] = $user->getId();
             // Coin using
@@ -596,9 +620,13 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         // Compile user info
-        if (empty($errors)){
-            if(!isset($data['user'])) $userInfo = $this->__buildAddress($userInfo);
-            else $userInfo = $this->__buildAddress($data['user']);
+        if (empty($errors)) {
+            if (!isset($data['user'])) {
+                $userInfo = $this->__buildAddress($userInfo);
+            } else {
+                $userInfo = $this->__buildAddress($data['user']);
+            }
+
         }
 
         // Compile receiver info
@@ -812,7 +840,7 @@ class VSOrderPublicController extends VSControllerPublic
             $order = $this->model->getLastCheckingOut();
             $items = $this->modelItem->getByOrderId($order->getId());
 
-            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 
@@ -877,8 +905,8 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
 
-            $items = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+            $items        = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
             // Clearing cart
@@ -1011,56 +1039,55 @@ class VSOrderPublicController extends VSControllerPublic
         }
     }
 
-    public function postbookclass(){
-        
-        $modelUser = VSModel::getInstance()->load("User");
-        $user      = $modelUser->getLoggedIn();
-        if ($user === false) {
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-            VSSession::set('login_return', 'cart');
-            VSRedirect::to('user/login');
-        }
-
-        $data = $this->validate->run($this->request->post(),
-                 array(
-                        'name' => 'required',
-                        'email' => 'required|valid_email',
-                        'phone' => 'required'
-                    ), false);
-        $data['user_id'] = $user->getId();
-        $errors = $this->validate->getErrors($this);
-
-        // if (!VSCaptcha::verify($data['captcha'])) {
-        //     $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-        // }
-
-        if(!empty($errors)) {
-            $this->setErrors($errors);
-            VSRedirect::to(VSRequest::referrer());
-        }
-
-        $cart = $this->__loadCart($user);
-        if (empty($errors)) {
-            try {
-                // Build order items' data
-                $data['items'] = $this->__buildOrderItems($cart);
-
-                // Build order code
-                $data['code']   = $this->__buildCode($data);
-                $data['status'] = VSOrderStatus::CHECKING_OUT;
-                $data['total']  = $cart->total() - $usedCoinValue;
-                
-                $data['token'] = VSCookie::system();
-                $orderId       = $this->model->add($data);
-
-                $order = $this->model->getItem($orderId);
-
-                $this->modelCart->clear();
-                VSRedirect::to('order/payment');
-            } catch (VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-    }
+    // public function postbookclass(){
+    //
+    //     $modelUser = VSModel::getInstance()->load("User");
+    //     $user      = $modelUser->getLoggedIn();
+    //     if ($user === false) {
+    //         $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+    //         VSSession::set('login_return', 'cart');
+    //         VSRedirect::to('user/login');
+    //     }
+    //
+    //     $data = $this->validate->run($this->request->post(),
+    //              array(
+    //                     'name' => 'required',
+    //                     'email' => 'required|valid_email',
+    //                     'phone' => 'required'
+    //                 ), false);
+    //     $data['user_id'] = $user->getId();
+    //     $errors = $this->validate->getErrors($this);
+    //
+    //     if (!VSCaptcha::verify($data['captcha'])) {
+    //         $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+    //     }
+    //
+    //     if(!empty($errors)) {
+    //         $this->setErrors($errors);
+    //         VSRedirect::to(VSRequest::referrer());
+    //     }
+    //
+    //     $cart = $this->__loadCart($user);
+    //     if (empty($errors)) {
+    //         try {
+    //             // Build order items' data
+    //             $data['items'] = $this->__buildOrderItems($cart);
+    //
+    //             // Build order code
+    //             $data['code']   = $this->__buildCode($data);
+    //             $data['status'] = VSOrderStatus::CHECKING_OUT;
+    //             $data['total']  = $cart->total() - $usedCoinValue;
+    //
+    //             $data['token'] = VSCookie::system();
+    //             $orderId       = $this->model->add($data);
+    //
+    //             $order = $this->model->getItem($orderId);
+    //
+    //             $this->modelCart->clear();
+    //             VSRedirect::to('order/payment');
+    //         } catch (VSException $e) {
+    //             $errors[] = $e->message();
+    //         }
+    //     }
+    // }
 }
-

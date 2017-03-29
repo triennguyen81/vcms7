@@ -47,12 +47,12 @@
                             </td>
                             <td>{{ item.getId }}</td>
                             <td>
-                                <a data-name="lastname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="last_name" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getLastName }}
                                 </a>
                             </td>
                             <td>
-                                <a data-name="firstname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="first_name" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getFirstName }}
                                 </a>
                             </td>
