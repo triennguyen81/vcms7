@@ -117,7 +117,7 @@ class VSModule extends VSModelBackend
      * @param  $className (string) - name of class to parse to module name.
      * @return string - Module name.
      */
-    public static function parse($className = '')
+    public static function parse($className = '', $forceBackend = false)
     {
         return ucfirst(VSString::replace($className,array(
             VS,
