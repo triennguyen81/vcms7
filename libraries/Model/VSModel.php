@@ -872,7 +872,7 @@ class VSModel
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
             $subPath     = "";
             if ($subPath = VSString::has($className, "/", true)) {
-                $subPath .= DS;
+                $subPath .= '/';
                 $needle = "/";
                 if (VSString::length($subPath) != VSString::length($className)) {
                     $needle = $subPath;
