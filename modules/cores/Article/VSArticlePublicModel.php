@@ -228,11 +228,16 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = VSSetting::s('article_recent_limit', 15);
         }
 
+        $sortKey = 'published_at';
+        if(!empty(VSRequest::vs(0))) {
+            $sortKey = VSSetting::s(VSRequest::vs(0).'_order_by','published_at');
+        }
+
         $filters = array(
             'limit'         => $limit,
             'load_category' => $loadCategory,
             'ignore_ids'    => $ignoreIds,
-            'sort'          => array('published_at' => 'DESC'),
+            'sort'          => array($sortKey => 'DESC'),
             'paging'        => $paging
         );
 

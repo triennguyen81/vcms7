@@ -189,6 +189,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $id = $this->request->vs(2);
+        $vars = array();
 
         try {
             // Get & checking if order is valid
@@ -201,13 +202,21 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
+            $vars['order'] = $order;
+
+            if (VSModule::checkInstall("Coin")) {
+                // Get coin account
+                $modelCoin   = VSModel::getInstance()->load("Coin");
+                $vars['coinAccount'] = $modelCoin->getByUser($user);
+
+                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $vars['coinUsing']      = $modelCoinUsing->getByOrderId($order->getId());
+            }
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
-        $this->view->make(array(
-            'order' => $order,
-        ));
+        $this->view->make($vars);
     }
 
     /**

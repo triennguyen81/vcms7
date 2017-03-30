@@ -8,15 +8,16 @@
  * @version 1.0
  */
 
+require_once VS_EXTEND_PATH."Product".DS."Type".DS."VSProduct".PHP_EXT;
 class VSOrderItemEntity extends VSEntity
 {
     private $__product = null;
     private $__items = array();
 
     public function isConfigurable() {
-        //return $this->getType() = VSProductType::CONFIGURABLE;
+        return $this->getType() == VSProductType::CONFIGURABLE;
     }
-    
+
     public function hasItems() {
         return !empty($this->__items);
     }

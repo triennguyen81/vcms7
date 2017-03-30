@@ -59,6 +59,12 @@ class VSCoinPublicController extends VSControllerPublic {
 
             $modelCart = VSModel::getInstance()->load("Cart");
             $cart = $modelCart->get();
+            if(empty($cart->total())) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $products = $modelProduct->getByIds($cart->productIds());
+                $cart->addProducts($products);
+                $cart->calculateTotal();
+            }
 
             // Get coin using entity
             $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");

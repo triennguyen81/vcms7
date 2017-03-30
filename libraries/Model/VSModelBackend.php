@@ -248,7 +248,7 @@ class VSModelBackend extends VSModel
 
         // Delete attributes
         if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute = VSModel::getInstance()->load('Attribute','',true);
             $modelAttribute->removeObject($this, $itemId);
             $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
             $modelAttributeGroup->removeObject($this, $itemId);
