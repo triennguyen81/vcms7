@@ -16,15 +16,6 @@ class VSStoreModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSStoreEntity');
     }
 
-    public function getAlls() {
-        $storesData = $this->get(array(),array(),"LIMIT 0,10");
-        foreach($storesData as $k => $v) {
-            $storeItem = clone $this->_entity->init($v);
-            $this->_stores[$storeItem->getId()] = $storeItem;
-        }
-
-        return $this->_stores;
-    }
 
     public function getAll($filters = array())
      {        

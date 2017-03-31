@@ -60,32 +60,32 @@
                 </div>
             </div><!-- .box-header -->
         <div class="box-body">
-            {% if edit %} <input type="hidden" name="stores_id" value="{{data.getId}}"> {% endif %}
+            {% if edit %} <input type="hidden" name="id" value="{{data.getId}}"> {% endif %}
             <div class="row">
                 <div class="form-group col-md-6">
                     <label>{% lang store_name_input='Tên cửa hàng' %}</label>
-                    <input class="form-control" type="text" name="stores_name" value="{{data.getName}}">
+                    <input class="form-control" type="text" name="name" value="{{data.getName}}">
                 </div>
                 <div class="form-group col-md-6">
                     <label>{% lang store_phone_input='Số điện thoại' %}</label>
-                    <input class="form-control" type="text" name="stores_phone" value="{{data.getPhone}}">
+                    <input class="form-control" type="text" name="phone" value="{{data.getPhone}}">
                 </div>
             </div>
             <div class="row">
                 <div class="form-group col-md-6">
                     <label>{% lang store_address_input='Địa chỉ' %}</label>
-                    <input class="form-control" type="text" name="stores_address" value="{{data.getAddress}}">
+                    <input class="form-control" type="text" name="address" value="{{data.getAddress}}">
                 </div>
                 <div class="form-group col-md-6">
                     <label>{% lang store_description_input='Mô tả' %}</label>
-                    <textarea rows="3" class="form-control" id="description" name="stores_description" placeholder="">{{data.getDescription}}</textarea>
+                    <textarea rows="3" class="form-control" id="description" name="description" placeholder="">{{data.getDescription}}</textarea>
                 </div>                 
             </div>
             <div class="row">
                 <div class="form-group col-md-4">
                 {% set managerArr = data.getManagerId|split('|') %}
                     <label>{% lang store_manager_input='User Manager' %}</label>
-                    <select id="stores_manager_id" name="stores_manager[]" class="form-control" multiple="multiple" size="4" tabindex="1">
+                    <select id="stores_manager_id" name="manager[]" class="form-control" multiple="multiple" size="4" tabindex="1">
                         {% for row in list_user %}
                             {% if row.groups_title == 'Manager' %} 
                                 {% if row.admin_id in managerArr %}
@@ -100,7 +100,7 @@
                 <div class="form-group col-md-4">
                     {% set cashierArr = data.getCasherId|split('|') %}
                     <label>{% lang store_cashier_input='User Cashier' %}</label>
-                    <select id="stores_casher_id" name="stores_casher[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
+                    <select id="stores_casher_id" name="casher[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
                         {% for row in list_user %}
                             {% if row.groups_title == 'Cashier' %}
                                 {% if row.admin_id in cashierArr %}
@@ -115,7 +115,7 @@
                 <div class="form-group col-md-4">
                     {% set staffArr = data.getStaffId|split('|') %}
                     <label>{% lang store_staff_input='User Staff' %}</label>
-                    <select id="stores_staff_id" name="stores_staff[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
+                    <select id="stores_staff_id" name="staff[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
                         {% for row in list_user %}
                             {% if row.groups_title == 'Staff' %} 
                                 {% if row.admin_id in staffArr %}

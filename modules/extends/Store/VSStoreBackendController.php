@@ -73,10 +73,10 @@ class VSStoreBackendController extends VSControllerBackend
     public function create(){
         $adminModel = VSModel::getInstance()->load('VSAdminModel');
         $list_user = $adminModel->getListUserByGroup();
+
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $products = $this->modeProduct->getAll($dataFilter);
-        $adminModel = VSModel::getInstance()->load('VSAdminModel');
-        $list_user = $adminModel->getListUserByGroup();
+
         $this->view->renderWithFile('Store/form', 
                 array('products'=>$products,
                     'list_user'=>$list_user
@@ -87,11 +87,11 @@ class VSStoreBackendController extends VSControllerBackend
         $data = $this->request->post();
 
         $postData = $this->validate->run($data, array(
-            'stores_name' => 'required',
-            'stores_address' => 'required',
-            'stores_manager' =>'required',
-            'stores_casher' =>'required',
-            'stores_staff' =>'required',
+            'name' => 'required',
+            'address' => 'required',
+            'manager' =>'required',
+            'casher' =>'required',
+            'staff' =>'required',
         ), false);
 
 
@@ -99,38 +99,42 @@ class VSStoreBackendController extends VSControllerBackend
         $list_user = $adminModel->getListUserByGroup();
 
         if ($postData === false) {
+
+            $dataFilter['type'] = array(VSProductType::BUNDLE);
+            $products = $this->modeProduct->getAll($dataFilter);
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Store/form', array(
                 'data'       => $this->model->parseEntity($this->request->post()),
+                'products' => $products,
                 'list_user'=>$list_user
             ));
             return;
         }
 
-        $data['stores_manager_id'] ='';
-        foreach($data['stores_manager'] as $k=>$v ){
-            if($data['stores_manager_id'] ==''){
-                $data['stores_manager_id'] = $v;
+        $data['manager_id'] ='';
+        foreach($data['manager'] as $k=>$v ){
+            if($data['manager_id'] ==''){
+                $data['manager_id'] = $v;
             }else{
-                $data['stores_manager_id'] .= '|' . $v;
+                $data['manager_id'] .= '|' . $v;
             }
         }
 
-        $data['stores_casher_id'] ='';
-        foreach($data['stores_casher'] as $k=>$v ){
-            if($data['stores_casher_id'] ==''){
-                $data['stores_casher_id'] = $v;
+        $data['casher_id'] ='';
+        foreach($data['casher'] as $k=>$v ){
+            if($data['casher_id'] ==''){
+                $data['casher_id'] = $v;
             }else{
-                $data['stores_casher_id'] .= '|' . $v;
+                $data['casher_id'] .= '|' . $v;
             }
         }
 
-        $data['stores_staff_id'] ='';
-        foreach($data['stores_staff'] as $k=>$v ){
-            if($data['stores_staff_id'] ==''){
-                $data['stores_staff_id'] = $v;
+        $data['staff_id'] ='';
+        foreach($data['staff'] as $k=>$v ){
+            if($data['staff_id'] ==''){
+                $data['staff_id'] = $v;
             }else{
-                $data['stores_staff_id'] .= '|' . $v;
+                $data['staff_id'] .= '|' . $v;
             }
         }
 
@@ -196,15 +200,15 @@ class VSStoreBackendController extends VSControllerBackend
         $products = $this->modeProduct->getAll($dataFilter);
 
         $data = $this->validate->run($this->request->post(), array(
-            'stores_name' => 'required',
-            'stores_address' => 'required',
-            'stores_manager' =>'required',
-            'stores_casher' =>'required',
-            'stores_staff' =>'required',
+            'name' => 'required',
+            'address' => 'required',
+            'manager' =>'required',
+            'casher' =>'required',
+            'staff' =>'required',
         ), false);
 
-        $id  = $this->request->post('stores_id');
-        $name  = $this->request->post('stores_name');
+        $id  = $this->request->post('id');
+        $name  = $this->request->post('name');
         
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -218,30 +222,30 @@ class VSStoreBackendController extends VSControllerBackend
             return;
         }
         
-        $data['stores_manager_id'] ='';
-        foreach($data['stores_manager'] as $k=>$v ){
-            if($data['stores_manager_id'] ==''){
-                $data['stores_manager_id'] = $v;
+        $data['manager_id'] ='';
+        foreach($data['manager'] as $k=>$v ){
+            if($data['manager_id'] ==''){
+                $data['manager_id'] = $v;
             }else{
-                $data['stores_manager_id'] .= '|' . $v;
+                $data['manager_id'] .= '|' . $v;
             }
         }
 
-        $data['stores_casher_id'] ='';
-        foreach($data['stores_casher'] as $k=>$v ){
-            if($data['stores_casher_id'] ==''){
-                $data['stores_casher_id'] = $v;
+        $data['casher_id'] ='';
+        foreach($data['casher'] as $k=>$v ){
+            if($data['casher_id'] ==''){
+                $data['casher_id'] = $v;
             }else{
-                $data['stores_casher_id'] .= '|' . $v;
+                $data['casher_id'] .= '|' . $v;
             }
         }
 
-        $data['stores_staff_id'] ='';
-        foreach($data['stores_staff'] as $k=>$v ){
-            if($data['stores_staff_id'] ==''){
-                $data['stores_staff_id'] = $v;
+        $data['staff_id'] ='';
+        foreach($data['staff'] as $k=>$v ){
+            if($data['staff_id'] ==''){
+                $data['staff_id'] = $v;
             }else{
-                $data['stores_staff_id'] .= '|' . $v;
+                $data['staff_id'] .= '|' . $v;
             }
         }
 
