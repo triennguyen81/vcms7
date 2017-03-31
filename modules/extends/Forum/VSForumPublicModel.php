@@ -70,7 +70,6 @@ class VSForumPublicModel extends VSModelBackend
         } else {
             $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
-        
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $topics = $this->parseEntities($data);
 
