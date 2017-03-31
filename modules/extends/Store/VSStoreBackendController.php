@@ -23,38 +23,131 @@ class VSStoreBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelStoreProduct = VSModel::getInstance()->load($this->model, "StoreProduct");
+        $this->modeProduct = VSModel::getInstance()->load('product');
     }
 
     public function index() {
-        $listStore=$this->model->getAll();
+        $modelAdmin = VSModel::getInstance()->load('VSAdminModel');
+        //ddd($modelAdmin->getAdmin(1));
+        $filters['status'] = true;
+        $listStore = $this->model->getAll($filters);
+        $storeUser = array();
+        
+        foreach($listStore as $k=>$v){
+                $listManagerId = explode('|', $v->getManagerId());
+                foreach($listManagerId as $km => $vm){
+                    try{
+                       $storeUser[$k]['manager'][$km] = $modelAdmin->getAdmin($vm);
+                    }catch(VSException $e){
+                        
+                    }
+                }
+            $listCasherId = explode('|', $v->getCasherId());                       
+            foreach($listCasherId as $kc => $vc){
+                try{
+                       $storeUser[$k]['cashier'][$kc] = $modelAdmin->getAdmin($vc);
+                }catch(VSException $e){
+                    
+                }
+            }
+            
+            $listStaffId = explode('|', $v->getStaffId());            
+            foreach($listStaffId as $ks => $vs){
+                try{
+                       $storeUser[$k]['staff'][$ks] = $modelAdmin->getAdmin($vs);
+                }catch(VSException $e){
+                    
+                }
+            }            
+        }
+
         $outputData = array(
             'list' => $listStore,
+            'user' => $storeUser,
             'listFiles' => VSFile::getInstance()->getRepresentative('store', array_keys($listStore)),
         );
-        $this->view->make($outputData);
+        $this->view->make($outputData);    
     }
+
     public function create(){
-        $this->view->renderWithFile('Store/form', array(
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        $list_user = $adminModel->getListUserByGroup();
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modeProduct->getAll($dataFilter);
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        $list_user = $adminModel->getListUserByGroup();
+        $this->view->renderWithFile('Store/form', 
+                array('products'=>$products,
+                    'list_user'=>$list_user
         ));
     }
+
     public function postNew(){
-        $data=$this->request->post();
+        $data = $this->request->post();
+
         $postData = $this->validate->run($data, array(
             'stores_name' => 'required',
             'stores_address' => 'required',
+            'stores_manager' =>'required',
+            'stores_casher' =>'required',
+            'stores_staff' =>'required',
         ), false);
+
+
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        $list_user = $adminModel->getListUserByGroup();
 
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Store/form', array(
-                'data'       => $this->model->parseEntity($this->request->post())
+                'data'       => $this->model->parseEntity($this->request->post()),
+                'list_user'=>$list_user
             ));
             return;
         }
 
-        try {
-            $articleId = $this->model->add($data);           
+        $data['stores_manager_id'] ='';
+        foreach($data['stores_manager'] as $k=>$v ){
+            if($data['stores_manager_id'] ==''){
+                $data['stores_manager_id'] = $v;
+            }else{
+                $data['stores_manager_id'] .= '|' . $v;
+            }
+        }
 
+        $data['stores_casher_id'] ='';
+        foreach($data['stores_casher'] as $k=>$v ){
+            if($data['stores_casher_id'] ==''){
+                $data['stores_casher_id'] = $v;
+            }else{
+                $data['stores_casher_id'] .= '|' . $v;
+            }
+        }
+
+        $data['stores_staff_id'] ='';
+        foreach($data['stores_staff'] as $k=>$v ){
+            if($data['stores_staff_id'] ==''){
+                $data['stores_staff_id'] = $v;
+            }else{
+                $data['stores_staff_id'] .= '|' . $v;
+            }
+        }
+
+        try {
+            $storeId = $this->model->add($data);   
+
+            if ($storeId) {
+                if ($listFileIds = $this->request->post('hd_file_store_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'store', $storeId);
+                }
+
+                if ($listFileIds = $this->request->post('hd_file_store_docs_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'store_docs', $storeId);
+                }
+            }
+
+            
             $msg = $this->lang->t('store_add_success', "Thêm cửa hàng mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('store' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
@@ -72,10 +165,17 @@ class VSStoreBackendController extends VSControllerBackend
     {
         $id = intval($this->request->vs(2));
 
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        $list_user = $adminModel->getListUserByGroup();
+
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modeProduct->getAll($dataFilter);
         try {
             $data       = $this->model->getItem($id);
             $arrData    = array(
                 'data'       => $data,
+                'products' => $products,
+                'list_user' => $list_user,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('store', $id),
             );           
@@ -89,24 +189,62 @@ class VSStoreBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        $list       = $this->model->getAll();
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        $list_user = $adminModel->getListUserByGroup();
+
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modeProduct->getAll($dataFilter);
 
         $data = $this->validate->run($this->request->post(), array(
             'stores_name' => 'required',
             'stores_address' => 'required',
+            'stores_manager' =>'required',
+            'stores_casher' =>'required',
+            'stores_staff' =>'required',
         ), false);
 
+        $id  = $this->request->post('stores_id');
+        $name  = $this->request->post('stores_name');
+        
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
+            $data       = $this->model->getItem($id);
             $this->view->renderWithFile('Store/form', array(
-                'data'       => $this->model->parseEntity($this->request->post()),
-                'list'       => $list,
+                'data'       => $data,
+                'products' => $products,
+                'list_user' => $list_user,
                 'edit'       => true,
             ));
             return;
         }
-        $id  = $this->request->post('id');
-        $name  = $this->request->post('stores_name');
+        
+        $data['stores_manager_id'] ='';
+        foreach($data['stores_manager'] as $k=>$v ){
+            if($data['stores_manager_id'] ==''){
+                $data['stores_manager_id'] = $v;
+            }else{
+                $data['stores_manager_id'] .= '|' . $v;
+            }
+        }
+
+        $data['stores_casher_id'] ='';
+        foreach($data['stores_casher'] as $k=>$v ){
+            if($data['stores_casher_id'] ==''){
+                $data['stores_casher_id'] = $v;
+            }else{
+                $data['stores_casher_id'] .= '|' . $v;
+            }
+        }
+
+        $data['stores_staff_id'] ='';
+        foreach($data['stores_staff'] as $k=>$v ){
+            if($data['stores_staff_id'] ==''){
+                $data['stores_staff_id'] = $v;
+            }else{
+                $data['stores_staff_id'] .= '|' . $v;
+            }
+        }
+
         try {
             $this->model->edit($id, $data);
             
@@ -117,9 +255,19 @@ class VSStoreBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             $this->view->renderWithFile('Store/form', array(
                 'data'       => $this->model->parseEntity($data),
-                'list'       => $list,
                 'edit'       => true,
             ), $id);
         }
+    }
+
+    public function removestore(){
+        $storeId = intval($this->request->vs(2));
+        $store = $this->model->getItem($storeId);
+        $status =1;
+        if($store->getStatus()){
+            $status =0;    
+        }
+        $this->model->setStatus($storeId, $status);
+        VSRedirect::to(VSRequest::vs(0));
     }
 }

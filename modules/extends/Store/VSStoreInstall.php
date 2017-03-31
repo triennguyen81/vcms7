@@ -32,6 +32,7 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies('Product');
         parent::__construct();
     }
 
@@ -48,6 +49,19 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
                 ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
                 ->addColumn('description')->setText()->addComment('Mô tả cửa hàng')
+                ->addColumn('manager_id')->setVarchar(128)->addComment('ID user manager')
+                ->addColumn('casher_id')->setVarchar(128)->addComment('ID user casher')
+                ->addColumn('staff_id')->setVarchar(128)->addComment('ID user staff')
+                ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
+                ->addCreatedAt()->addUpdatedAt()
+                // ->addIndex(array('name','short_name','english_name'))->fulltext()
+                ->addIndex('name')->fulltext()
+        /**
+         * store product table
+         */
+            ->addTable('store_product')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('store_id')->setInt(11)->notNull()->addComment('Id bảng stores')->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id product")
                 ->addColumn('monday')->setInt(5)->addComment('Thứ hai')
                 ->addColumn('tuesday')->setInt(5)->addComment('Thứ ba')
                 ->addColumn('wednesday')->setInt(5)->addComment('Thứ tư')
@@ -55,19 +69,21 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('friday')->setInt(5)->addComment('Thứ sáu')
                 ->addColumn('saturday')->setInt(5)->addComment('Thứ bảy')
                 ->addColumn('sunday')->setInt(5)->addComment('Chủ nhật')
-                ->addColumn('manager_id')->setInt(11)->addComment('ID user manager')
-                ->addColumn('casher_id')->setInt(11)->addComment('ID user casher')
-                ->addColumn('staff_id')->setInt(11)->addComment('ID user staff')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                // ->addIndex(array('name','short_name','english_name'))->fulltext()
-                ->addIndex('name')->fulltext()
-            // ->addTable('business_fields')->setPrimaryKey('id')->setInt(11)->unsigned()
-            //     ->addColumn('business_id')->setInt(11)->unsigned()
-            //     ->addColumn('key')->setVarchar(32)->addComment('Tên field')
-            //     ->addColumn('value')->setVarchar(128)->addComment('Dữ liệu field')
-            //     ->addStatus()->addCreatedAt()->addUpdatedAt()
-            //     ->addForeignKey('business_id', 'id', 'businesses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ;
+                ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('store_id', 'id', 'stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            /**
+             * store admin table
+             */
+            // ->addTable('store_admin')->setPrimaryKey('id')->setInt(11)->unsigned()
+            //     ->addColumn('store_id')->setInt(11)->notNull()->addComment('Id bảng stores')->unsigned()
+            //     ->addColumn('admin_id')->setInt(11)->unsigned()->addComment("Id admin")
+            //     ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
+            //     ->addCreatedAt()->addUpdatedAt()
+            //     ->addForeignKey('store_id', 'id', 'stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            //     ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ;
 
         parent::_init();
     }
