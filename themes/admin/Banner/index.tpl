@@ -167,6 +167,7 @@
             </div>
             </hasperm>
             {% endperm %}
+            {% include 'partials/paging.tpl' %}
         </div>
     </div>
     <!-- /.box -->
