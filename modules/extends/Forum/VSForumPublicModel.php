@@ -1,5 +1,5 @@
 <?php
-class VSForumPublicModel extends VSModelPublic
+class VSForumPublicModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'topics';

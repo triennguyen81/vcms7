@@ -113,10 +113,10 @@ class VSElearningPublicController extends VSControllerPublic
                     $teacher = $this->modelUser->getItem($teacherId);                   
                }
 
-                $this->view->setTitle($lessionDetail->getTitle());
-                $this->view->setTitleTag($lessionDetail->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
-                $this->view->setMetaDescription($lessionDetail->getMetaDescription());
-                $this->view->setMetaKeyword($lessionDetail->getMetaKeyword());
+                $this->view->setTitle($class->getTitle());
+                $this->view->setTitleTag($class->getTitleTag() ? $class->getTitleTag() : $class->getTitle());
+                $this->view->setMetaDescription($class->getMetaDescription());
+                $this->view->setMetaKeyword($class->getMetaKeyword());
 
                $this->view->render('elearning/detail',
                 array('class' =>$class,
@@ -159,7 +159,7 @@ class VSElearningPublicController extends VSControllerPublic
         $user = $this->modelUser->getLoggedIn();
 
         if($user === false){
-            $controller->setErrors($controller->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'elearning/detail/' . $classId);
             VSRedirect::to('user/login');
         }
