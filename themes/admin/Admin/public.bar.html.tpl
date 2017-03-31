@@ -1,0 +1,119 @@
+<link href="{{ ADMIN_THEME_URL }}assets/css/admin.css" rel="stylesheet"/>
+<div class="admin-panel">
+    <ul>
+        <li><a href="{{ MODULE_URL }}"><i class="fa fa-sign-in"></i> {% lang admin_page = "Trang quản trị" %}</a></li>
+        <li><a id="new-link" href="#"><i class="fa fa-plus"></i> {% lang admin_new = "Thêm mới" %}</a>
+            <div id="new-panel">
+                <ul>
+                    <li><a href="{{ ADMIN_URL }}article/create">{% lang admin_article_new = "Bài viết" %}</a></li>
+                    {% for module in virtualModules %}
+                    <li><a href="{{ ADMIN_URL }}{{ module.getClass|lower }}/create">{{ module.getName }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </li>
+        {% if paths[1] == 'detail' %}
+        <li><a href="{{ ADMIN_URL }}{{ paths[0] }}/edit/{{ paths[2] }}"><i class="fa fa-edit"></i> {% lang admin_panel_edit_detail = "Chỉnh sửa nội dung này" %}</a></li>
+        {% endif %}
+        {% if hasSEO %}<li><a id="seo-link" href="#"><i class="fa fa-search"></i> SEO</a></li>{% endif %}
+    </ul>
+    {% if hasSEO %}
+    <div id="seo-panel">
+        <form id="frm-seo" action="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=seo/publicsave">
+            <input type="hidden" name="path" value="{{ path }}" />
+            <input type="hidden" name="from" value="{{ realPath }}" />
+            <input type="hidden" name="code" value="{{ langCode }}" />
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>{% lang seo_title_tag = "Thẻ tiêu đề" %}</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-title_count">{{ seo['title']|length }}</span></strong>/70</div>
+                    <input id="seo-title" data-max-length="70" name="title" value="{{ seo['title'] }}" type="text" class="ch-count form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Meta keywords</label>
+                    <input name="keywords" value="{{ seo['keywords'] }}" type="text" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Meta description</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-description_count">{{ seo['description']|length }}</span></strong>/150</div>
+                    <textarea id="seo-description" data-max-length="150" name="description" rows="5" class="ch-count form-control">{{ seo['description'] }}</textarea>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="pull-right">
+                    <span id="seo-message"></span>
+                    <button id="seo-cancel" type="button" class="btn btn-danger"><i class="fa fa-close"></i> {% lang admin_panel_cancel = "Bỏ qua" %}</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang admin_panel_save = "Lưu" %}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+    <div class="pull-right admin-user">
+        <a target="_blank" href="{% if ADMIN.getId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getId|abs }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a>
+    </div>
+</div>
+<script type="text/javascript">
+$('#new-link').hover(function(){
+    $('#new-panel').show()
+}, function(){
+    $('#new-panel').hide();
+});
+$('#new-panel').hover(function(){
+    $('#new-panel').show()
+}, function(){
+    $('#new-panel').hide();
+});
+{% if hasSEO %}
+$('#seo-link').click(function(e){
+    $('#seo-panel').toggle('slow');
+    e.preventDefault();
+});
+$('#frm-seo').submit(function(e){
+    var $url = $(this).attr('action');
+    $.post($url,$(this).serialize())
+    .done(function(data){
+        if(data.status == true) {
+            $('#seo-message').removeClass('text-danger');
+            $('#seo-message').addClass('text-success');
+        }
+        else {
+            $('#seo-message').removeClass('text-success');
+            $('#seo-message').addClass('text-danger');
+        }
+
+        $('#seo-message').text(data.message);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        $('#seo-message').removeClass('text-success');
+        $('#seo-message').addClass('text-danger');
+        $('#seo-message').text(textStatus);
+    });
+    e.preventDefault();
+});
+$(document).click(function(e){
+    if($(e.target).closest('#seo-link').length!=0) return;
+    if($(e.target).closest('#seo-panel').length == 0) {
+        if($('#seo-panel').is(':visible')) $('#seo-panel').hide('slow');
+    }
+});
+$('#seo-cancel').click(function(){
+    $('#seo-panel').hide('slow');
+});
+$('.ch-count').keyup(function(){
+    var $id = $(this).attr('id');
+    var $maxLength = $(this).data('max-length');
+    var $length = $(this).val().length;
+    var $counter = $('#'+$id+'_count');
+    $counter.text($length);
+    if($length > $maxLength) {
+        $counter.removeClass('text-success');
+        $counter.addClass('text-danger');
+    }
+    else {
+        $counter.removeClass('text-danger');
+        $counter.addClass('text-success');
+    }
+});
+{% endif %}
+</script>
