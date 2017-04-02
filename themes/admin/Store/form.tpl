@@ -149,33 +149,54 @@
                                 <div class="form-group col-md-3"></div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_monday_input='Monday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="monday{{item.getId}}" name="monday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getMonday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="monday{{item.getId}}" name="monday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getMonday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_tuesday_input='Tuesday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="tuesday{{item.getId()}}" name="tuesday{{item.getId()}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getTuesday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="tuesday{{item.getId()}}" name="tuesday{{item.getId()}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getTuesday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_wednesday_input='Wednesday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="wednesday{{item.getId}}" name="wednesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getWednesday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="wednesday{{item.getId}}" name="wednesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getWednesday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_thursday_input='Thursday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="thursday{{item.getId}}" name="thursday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getThursday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="thursday{{item.getId}}" name="thursday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getThursday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_friday_input='Friday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="friday{{item.getId}}" name="friday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getFriday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="friday{{item.getId}}" name="friday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getFriday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_saturday_input='Saturday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="saturday{{item.getId}}" name="saturday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSaturday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="saturday{{item.getId}}" name="saturday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSaturday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_sunday_input='Sunday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="sunday{{item.getId}}" name="sunday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSunday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="sunday{{item.getId}}" name="sunday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSunday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 
                             </div>
@@ -187,33 +208,54 @@
                                 <div class="form-group col-md-3"></div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_monday_input='Monday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="monday{{item.getId}}" name="monday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getMonday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="monday{{item.getId}}" name="monday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getMonday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_tuesday_input='Tuesday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="tuesday{{item.getId}}" name="tuesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getTuesday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="tuesday{{item.getId}}" name="tuesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getTuesday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_wednesday_input='Wednesday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="wednesday{{item.getId()}}" name="wednesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getWednesday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="wednesday{{item.getId()}}" name="wednesday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getWednesday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_thursday_input='Thursday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="thursday{{item.getId}}" name="thursday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getThursday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="thursday{{item.getId}}" name="thursday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getThursday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_friday_input='Friday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="friday{{item.getId}}" name="friday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getFriday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="friday{{item.getId}}" name="friday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getFriday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_saturday_input='Saturday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="saturday{{item.getId}}" name="saturday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSaturday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="saturday{{item.getId}}" name="saturday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSaturday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 <div class="form-group col-md-3">
                                     <label>{% lang store_sunday_input='Sunday' %}</label>
-                                    <input type="text" class="form-control vsnumber" id="sunday{{item.getId}}" name="sunday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSunday}}" style="text-align: right;">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control vsnumber" id="sunday{{item.getId}}" name="sunday{{item.getId}}" data-v-min="0" data-v-max="1000000000000" placeholder="" value="{{data.Product[item.getId].getSunday}}" style="text-align: right;">
+                                        <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
+                                    </div>
                                 </div>
                                 
                             </div>
