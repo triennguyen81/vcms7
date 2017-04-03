@@ -69,11 +69,12 @@ class VSUserBackendController extends VSControllerBackend
     public function selectList()
     {
         $containerId              = $this->request->get('containerId');
-        $dataFilter               = $this->request->get();
-        $dataFilter['ignore_ids'] = $this->request->get('ignore_user_ids');
-
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
+        $filters['paging'] = true;
+        
         try {
-            $users = $this->model->getAll($dataFilter);
+            $users = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
@@ -81,7 +82,7 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->render('User/list.select', array(
             'users'       => $users,
             'containerId' => $containerId,
-            'filters'     => $dataFilter,
+            'filters'     => $filters,
         ));
     }
 
@@ -364,7 +365,7 @@ class VSUserBackendController extends VSControllerBackend
     public function index() {
         $filters = $this->request->get();
         $filters['paging'] = true;
-        
+
         $users = $this->model->getAll($filters);
         $this->view->make(array(
             'items' => $users,

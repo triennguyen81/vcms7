@@ -73,4 +73,31 @@ class VSStoreModel extends VSModelBackend
         return $store;
     }
 
+    public function getStoreUser(){
+       
+        $adminId = VSSession::get('admin_id');
+        $filters['status'] = true;
+        if($adminId < 0) return $this->getAll($filters);
+
+        $modelAdmin = VSModel::getInstance()->load('VSAdminModel'); 
+        $group = $modelAdmin->getAdmin($adminId)->Groups()->getTitle();
+        if( $group == 'admin') return $this->getAll($filters);
+        
+        $clauseSqlManager = "(stores_manager_id LIKE '$adminId' OR stores_manager_id LIKE '%$adminId|%' OR stores_manager_id LIKE '%|$adminId|%' OR stores_manager_id LIKE '%|$adminId%')";
+
+        $clauseSqlCasher = "(stores_casher_id LIKE '$adminId' OR stores_casher_id LIKE '%$adminId|%' OR stores_casher_id LIKE '%|$adminId|%' OR stores_casher_id LIKE '%|$adminId%')";
+
+        $clauseSqlStaff = "(stores_staff_id LIKE '$adminId' OR stores_staff_id LIKE '%$adminId|%' OR stores_staff_id LIKE '%|$adminId|%' OR stores_staff_id LIKE '%|$adminId%')";
+
+        $sql = 'SELECT ' . $this->_tableName 
+               . '.* FROM ' . $this->_tableName 
+               . " WHERE  $clauseSqlManager OR $clauseSqlCasher OR $clauseSqlStaff";
+        
+        $data = $this->query($sql);
+        foreach ($data as $key => $value) {
+            $storeItem =clone $this->_entity->init($value);
+            $this->_stores[$storeItem->getId()] = $storeItem;
+        }
+        return $this->_stores;
+    }
 }

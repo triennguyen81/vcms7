@@ -25,6 +25,7 @@ class VSStoreBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
         $this->modelStoreProduct = VSModel::getInstance()->load($this->model, "StoreProduct");
         $this->modeProduct = VSModel::getInstance()->load('product');
+        $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
     }
 
     public function index() {
@@ -76,6 +77,7 @@ class VSStoreBackendController extends VSControllerBackend
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $products = $this->modeProduct->getAll($dataFilter);
+        $this->modelAttribute->loadForObjects($products);
 
         $this->view->renderWithFile('Store/form', 
                 array('products'=>$products,
@@ -102,6 +104,8 @@ class VSStoreBackendController extends VSControllerBackend
 
             $dataFilter['type'] = array(VSProductType::BUNDLE);
             $products = $this->modeProduct->getAll($dataFilter);
+            $this->modelAttribute->loadForObjects($products);
+
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Store/form', array(
                 'data'       => $this->model->parseEntity($this->request->post()),
@@ -174,6 +178,8 @@ class VSStoreBackendController extends VSControllerBackend
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $products = $this->modeProduct->getAll($dataFilter);
+        $this->modelAttribute->loadForObjects($products);
+
         try {
             $data       = $this->model->getItem($id);
             $arrData    = array(
@@ -198,7 +204,8 @@ class VSStoreBackendController extends VSControllerBackend
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $products = $this->modeProduct->getAll($dataFilter);
-
+        $this->modelAttribute->loadForObjects($products);
+        
         $data = $this->validate->run($this->request->post(), array(
             'name' => 'required',
             'address' => 'required',
