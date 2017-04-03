@@ -43,12 +43,17 @@
                     <li class="active">
                         <a id="tab-product-info" href="#product-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
                     </li>
-                    {% if productType == 3 %}
+                    {% if productType == constant('VSProductType::CONFIGURABLE') %}
                     <li>
                         <a href="#product-configurable" data-toggle="tab">{% lang product_configurable = 'Sản phẩm cấu hình' %}</a>
                     </li>
                     {% endif %}
-                    {% if productType == 5 %}
+                    {% if productType == constant('VSProductType::GROUPED') %}
+                    <li>
+                        <a href="#product-grouped" data-toggle="tab">{% lang product_grouped = 'Sản phẩm nhóm' %}</a>
+                    </li>
+                    {% endif %}
+                    {% if productType == constant('VSProductType::BUNDLE') %}
                     <li>
                         <a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
                     </li>
@@ -72,9 +77,11 @@
                     <li>
                         <a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a>
                     </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
                     <li>
                         <a href="#product_related" data-toggle="tab">{% lang product_related = 'Sản phẩm liên quan' %}</a>
                     </li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
                     <li>
                         <a href="#article_related" data-toggle="tab">{% lang product_related_article = 'Bài viết liên quan' %}</a>
@@ -83,12 +90,9 @@
                 </ul><!-- .nav nav-tabs -->
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
-                    {% if productType == 5 %}
-                        {% include 'Product/Bundle/form.tab.tpl' %}
-                    {% endif %}
-                    {% if productType == 3 %}
-                        {% include 'Product/Configurable/form.tab.tpl' %}
-                    {% endif %}
+                    {% if productType == constant('VSProductType::CONFIGURABLE') %}{% include 'Product/Configurable/form.tab.tpl' %}{% endif %}
+                    {% if productType == constant('VSProductType::GROUPED') %}{% include 'Product/Grouped/form.tab.tpl' %}{% endif %}
+                    {% if productType == constant('VSProductType::BUNDLE') %}{% include 'Product/Bundle/form.tab.tpl' %}{% endif %}
                     {% include 'Product/form.tab.attribute.tpl' %}
                     {% include 'Product/form.tab.option.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}

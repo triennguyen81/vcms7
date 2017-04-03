@@ -419,10 +419,10 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::referrer());
         }
 
-        // For version 1.1
+        // For version  >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
-            $postData['last_name']  = VSString::getFirst($postData['name'], " ");
+            $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
 
         $postData['password'] = VSPassword::hash($postData['password']);
@@ -689,7 +689,7 @@ class VSUserPublicController extends VSControllerPublic
             unset($postData['password']);
         }
 
-        // For version 1.1
+        // For version >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");
