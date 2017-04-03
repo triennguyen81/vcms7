@@ -149,6 +149,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_article_ids');
+        $filters['paging'] = true;
 
         try {
             // Flag to get all article, no virtual module filter
@@ -205,6 +206,7 @@ class VSArticleBackendController extends VSControllerBackend
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
             'category' => $this->request->get('category'),
+            'paging' => true
         );
 
         $list   = $this->model->getAll($filters);
