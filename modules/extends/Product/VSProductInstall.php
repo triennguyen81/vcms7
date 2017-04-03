@@ -144,6 +144,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         ->setVersion("1.2")
             ->addTable('products')
                 ->addColumn('bought')->setInt(11)->unsigned()->addComment("Số lần được mua")
+                ->addColumn('is_configuration')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment("Flag configuration product")
+                ->addIndex(array('is_configuration'))
             ->addTable('product_configurable_attributes')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm configurable")
                 ->addColumn('attribute_id')->setInt(11)->unsigned()->addComment("Thuộc tính sử dụng")

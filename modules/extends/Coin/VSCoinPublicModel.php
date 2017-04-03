@@ -33,13 +33,13 @@ class VSCoinPublicModel extends VSModelBackend {
       * @param  VSUserEntity $user
       * @return VSCoinEntity
       */
-     public function addAccount(VSUserEntity $user) {
+     public function addAccount(VSUserEntity $user, $initAmount = 0) {
          if($this->hasAccount($user)) return;
 
          $data = array(
              'user_id' => $user->getId(),
              'status' => 1,
-             'amount' => 0
+             'amount' => intval(VSSetting::s('coin_init_amount',0))
          );
 
          $accountId = parent::add($data);
@@ -58,12 +58,7 @@ class VSCoinPublicModel extends VSModelBackend {
              $this->_fieldPrefix.'user_id' => $user->getId()
          ));
 
-         if(empty($data)) {
-            throw new VSException(
-                "Không xác định được thông tin tài khoản của người dùng %s",
-                'coin_unidentify_user_account', $user->getName()
-            );
-         }
+         if(empty($data)) return false;
 
          return $this->parseEntity(current($data));
      }

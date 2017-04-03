@@ -68,7 +68,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
         else $url .= "/".$areaId;
 
         $response = VSRequest::doGet($url);
-        if($response->status_code != 200) {ddd($response);
+        if($response->status_code != 200) {
             throw new VSException("Lỗi kết nối API ShipChung: ".$response->status_code,'shipping_shipchung_connection_error');
         }
 
@@ -88,6 +88,8 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
     }
 
     public function create(VSOrderEntity $order, $data=array()){
+        if(VSSetting::s('shipping_shipchung_enable', 1) == 0) return 0;
+        
         if(empty($data['cod'])) $data['cod'] = VSSetting::s('shipping_shipchung_cod',2);
         if(empty($data['service'])) $data['service'] = VSSetting::s('shipping_shipchung_service',2); // 1: slow, 2: fast
         if(empty($data['protected'])) $data['protected'] = VSSetting::s('shipping_shipchung_protected',2);
@@ -137,7 +139,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
                 'Payment' => $data['payment']
             ),
             'Courier'     => "1", //Id chuyen phat nhanh
-            'Domain'     => ROOT_URL,
+            'Domain'     => $_SERVER['HTTP_HOST'],
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key',"merchant_key_setting_value")
         );
 

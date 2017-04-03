@@ -41,11 +41,22 @@ class VSCartModel
      * @return VSCartEntity - Cart after updated.
      */
     public function update($data = array()) {
-        foreach($data as $id => $quantity) {
+        foreach($data as $id => $itemData) {
             $item = $this->__entity->item($id);
             if($item===false) continue;
 
-            $item->setQuantity($quantity);
+            if(is_array($itemData)) {
+                foreach($itemData as $id => $quantity) {
+                    $subItem = $item->getItem($id);
+                    if($subItem === false) continue;
+
+                    $subItem->setQuantity($quantity);
+                }
+
+                continue;
+            }
+
+            $item->setQuantity($itemData);
         }
 
         $this->save();
@@ -57,8 +68,8 @@ class VSCartModel
      * @param  integer $id - Cart item id.
      * @return VSCartItemEntity - Removed cart item.
      */
-    public function remove($id = 0) {
-        $item = $this->__entity->removeItem($id);
+    public function remove($id = 0, $subId = 0) {
+        $item = $this->__entity->removeItem($id, $subId);
         $this->save();
 
         return $item;
@@ -102,15 +113,16 @@ class VSCartModel
      * Add a product to cart.
      * @param  integer $productId - Product Id.
      * @param  integer $amount    - Amount.
+     * @param array $productItems - Selected children of bought product.
      * @return VSCartItemEntity - Added cart item.
      */
-    public function add(VSProductEntity $product, $quantity = 1)
+    public function add(VSProductEntity $product, $quantity = 1, $productItems = array())
     {
         if (empty($quantity)) {
             return false;
         }
 
-        $item = $this->__entity->add($product, $quantity);
+        $item = $this->__entity->add($product, $quantity, $productItems);
         $this->save();
 
         return $item;

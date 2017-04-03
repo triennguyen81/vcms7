@@ -55,7 +55,7 @@ class VSElearningExerciseModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-         $elements = array();
+        $elements = array();
         //  $where    = array($this->_fieldPrefix . '' => );
         //  if ($active) {
         //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
@@ -67,5 +67,92 @@ class VSElearningExerciseModel extends VSModelBackend {
          $exercises = $this->parseEntities($data);
 
          return $exercises;
-    }    
+    }
+
+    public function addToItems($object, $classId = 0, $exercisesArray = array())
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
+        }
+
+        $classId = intval($classId);
+
+        // If exercises' ids is empty, nothing to do next
+        if (empty($exercisesArray) || !is_array($exercisesArray)) {
+            return;
+        }
+
+        if(empty($object) || !isset($object)){
+            return;
+        }
+        // Start building mass insert query
+        $data = array(
+            $this->_oPrefix . 'object_type' => $object,
+            $this->_oPrefix . 'object_id'     => $classId,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($exercisesArray as $key=>$val ) {
+            if($val =='' || empty($val)){
+                $data[$this->_oPrefix . 'end_time'] = date('Y-m-d',time()+30*86400);
+            }else{
+                $date = VSDatetime::createFromFormat('d/m/Y',$val);
+                $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');
+            }
+            
+            $data[$this->_oPrefix . 'exercise_id'] = intval($key);
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?,?,?)';
+        }
+
+        $insertSql = 'INSERT INTO ' . $this->_oTableName . ' ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Add exercises to class error");
+        }
+        return true;
+    }
+
+    public function removeFromItem($object, $itemId = 0, $exerciseId = 0) {
+        if(empty($object) || empty($itemId)) {
+            throw new VSException(__METHOD__." - Object, item id is empty");
+        }
+        if(empty($exerciseId) || !isset($exerciseId)){
+            $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=?";
+            $arr_value = array($object, $itemId);
+        }else{
+            $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=? AND " . $this->_oPrefix . "exercise_id=?";
+            $arr_value = array($object, $itemId,$exerciseId);
+        }
+        
+        $result = $this->query($sqlString, $arr_value);
+        if($result===false) {
+            throw new VSException(__METHOD__." - Remove exercise error");
+        }
+
+        return true;
+    }
+
+    public function getExerciseObjects($object, $itemId=array()){
+
+        require_once 'VSExercise.php';
+
+        $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' . 
+        ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' . 
+        ' WHERE o.' . $this->_oPrefix . "object_id in (" . VSString::implode(",", $itemId) . ") AND " . $this->_oPrefix ."object_type=?";
+        
+        $data = $this->query($sqtString, array($object));
+        $exercises=array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $exercise=new VSExercise($item,$row);
+            $exercises[$item->getId()]=$exercise;
+        }
+
+        return $exercises;
+    }   
 }

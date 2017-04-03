@@ -8,8 +8,6 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSAreaEntity.php";
-
 class VSLocationPublicController extends VSControllerPublic {
     private static $__instance = null;
 
@@ -29,6 +27,7 @@ class VSLocationPublicController extends VSControllerPublic {
     public function __construct()
     {
         parent::__construct();
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     public function postChildren() {
@@ -37,7 +36,8 @@ class VSLocationPublicController extends VSControllerPublic {
         $result = array('status' => true, 'message' => '');
 
         try {
-            $areas = $this->__getAreas($parentId, $type);
+            $locController = $this->model->getAPIController();
+            $areas = $locController->getAreas($parentId, $type);
             $data = array();
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();
@@ -73,46 +73,5 @@ class VSLocationPublicController extends VSControllerPublic {
         }
 
         VSJson::response($result);
-    }
-    /**
-     * Using Shipchung API
-     * This function is just temporary. Need to place them to API Controller later.
-     * @param  integer $areaId - Parent area id to get children.
-     * @param  string  $customVar - Type of area.
-     * @return array - List of area entity.
-     */
-    private function __getAreas($areaId = 0, $customVar = null) {
-        switch($customVar) {
-            case 'district':
-                $url = VSSetting::s('shipping_shipchung_province_url',"http://services.shipchung.vn/api/merchant/rest/lading/province/");
-                $varPrefix = "Province";
-                break;
-            case 'ward':
-                $url = VSSetting::s('shipping_shipchung_ward_url',"http://services.shipchung.vn/api/merchant/rest/lading/ward/");
-                $varPrefix = "Ward";
-                break;
-            default:
-                $url = VSSetting::s('shipping_shipchung_city_url',"http://services.shipchung.vn/api/merchant/rest/lading/city");
-                $varPrefix = "City";
-                break;
-        }
-
-        if(0 == intval($areaId)) $url = VSSetting::s('shipping_shipchung_city_url',"http://services.shipchung.vn/api/merchant/rest/lading/city");
-        else $url .= $areaId;
-
-        $response = VSRequest::doGet($url);
-        if($response->status_code != 200) {
-            throw new VSException("Lỗi kết nối API ShipChung: ".$response->status_code,'shipping_shipchung_connection_error');
-        }
-
-        $body = VSJson::decode($response->body);
-
-        $areas = array();
-        foreach($body['data'] as $row) {
-            $area = new VSAreaEntity($row[$varPrefix.'Id'], $row[$varPrefix.'Name']);
-            $areas[$area->getId()] = $area;
-        }
-
-        return $areas;
     }
 }

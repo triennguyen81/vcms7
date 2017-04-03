@@ -57,8 +57,8 @@ class VSElearningModel extends VSModelBackend {
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
-        $objectId   = intval($objectId);
+        $moduleName = VSModule::parseModuleName($classId);
+        $classId   = intval($classId);
 
         $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .
         "LEFT JOIN " . $this->_clTableName . " o " .
@@ -87,7 +87,7 @@ class VSElearningModel extends VSModelBackend {
          "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
          " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning').
          " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id).
-         " ORDER BY l." . $this->_fieldPrefix . "order DESC";
+         " ORDER BY l." . $this->_fieldPrefix . "id DESC";
 
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
@@ -118,4 +118,13 @@ class VSElearningModel extends VSModelBackend {
 
          return $lessons;
      }
+     
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $lesson = parent::getItem($itemId, $reload);
+        $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+        $exercise = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
+        $lesson->addExercises($exercise);
+        return $lesson;
+    }
 }

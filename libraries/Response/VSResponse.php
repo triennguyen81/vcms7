@@ -149,7 +149,7 @@ class VSResponse
 
     public static function json($jsonData = '')
     {
-        VSJason::response($jsonData);
+        VSJson::response($jsonData);
     }
 
     public static function download($filePath = '', $fileName = null)

@@ -31,7 +31,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Cart','Product','File');
 
@@ -95,9 +95,32 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('transaction_id')->setVarchar(16)->addComment("Mã giao dịch từ Payment gateway")
         ->setVersion("1.3")
             ->addTable('orders')
+                ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
+                ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
+                ->addColumn('ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
                 ->addColumn('receiver_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
                 ->addColumn('receiver_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
                 ->addColumn('receiver_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
+                ->addColumn('billing_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
+                ->addColumn('billing_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
+                ->addColumn('billing_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
+        ->setVersion("1.4")
+            ->addTable('orders_products')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('type')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment("Loại sản phẩm: Simple, Virtual, Configuration, Bundle, Group, Downloadable")
+                ->addColumn('sku')->setVarchar(50)->addComment('Mã sản phẩm')
+            ->addTable('order_product_items')
+                ->addColumn('parent_id')->setInt(11)->unsigned()->addComment("Id sản phẩm cha")
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề sản phẩm')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt sản phẩm')
+                ->addColumn('sku')->setVarchar(50)->addComment('Mã sản phẩm')
+                ->addColumn('image')->setVarchar(255)->addComment('Hình ảnh minh họa sản phẩm')
+                ->addColumn('price')->setDecimal()->unsigned()->addComment('Đơn giá sản phẩm')
+                ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
+                ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
+                ->addIndex(array('parent_id', 'product_id'))->unique()
+                // ->addForeignKey('parent_id', 'id', 'orders_products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

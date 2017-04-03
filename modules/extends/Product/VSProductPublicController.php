@@ -69,7 +69,11 @@ class VSProductPublicController extends VSControllerPublic
         $rangeString = $this->request->vs(2);
         $filters     = $this->__buildFiltersFromUrl(3);
 
-        $range = VSArray::parseInt(VSString::explode($rangeString, "-"), false);
+        if(!empty($rangeString)) $range = VSArray::parseInt(VSString::explode($rangeString, "-"), false);
+        else {
+            $range[0] = $this->request->get('from');
+            $range[1] = $this->request->get('to');
+        }
 
         try {
             $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
@@ -84,9 +88,12 @@ class VSProductPublicController extends VSControllerPublic
                 $modelAttribute->loadForObjects($products);
             }
 
-            $this->view->make(array(
+            $this->view->render('product/pricerange',array(
                 'products'    => $products,
                 'productImgs' => $productImgs,
+                'totalRows' => $this->model->getTotalRows(),
+                'from' => $range[0],
+                'to' => $range[1]
             ));
         } catch (VSException $e) {
             VSRedirect::to('Product');
@@ -114,7 +121,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listProducts'    => $products
+            'products'    => $products
         ));
     }
 
@@ -219,12 +226,21 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product = $this->model->getItem($id, true);
+            $productImages = array();
+            $productImages[$id] = VSFile::getInstance()->getDataByListIds('Product', $id);
+            // Loading children images
+            if($product->isConfigurable()) {
+                $productIds = VSArray::keys($product->configurableProducts());
+                foreach($productIds as $productId) {
+                    $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
+                }
+            }
         } catch (VSException $e) {
             $this->error404();
         }
         // Set viewed
         $this->model->setViewed($product->getId());
-        
+
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
@@ -252,7 +268,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->make(array(
                 'product'                 => $product,
-                'productImages'           => VSFile::getInstance()->getDataByListIds('Product', $id),
+                'productImages'           => $productImages,
             ));
         } catch (VSException $e) {
             VSRedirect::to($this->request->vs(0));
@@ -273,26 +289,6 @@ class VSProductPublicController extends VSControllerPublic
             'product'     => $product,
             'productImgs' => VSFile::getInstance()->getDataByListIds('Product', $id),
         ));
-    }
-
-    /**
-     * Add favorite product.
-     */
-    public function addObject()
-    {
-        $moduleName = VSModule::parse($this->request->vs(2));
-        $itemId     = $this->request->vs(3);
-        $productId  = intval($this->request->vs(4));
-
-        $listProductsObjects = $this->model->getByObject($moduleName, $itemId);
-
-        if (!array_key_exists($productId, $listProductsObjects)) {
-            if ($this->modelBackend->addObjects($moduleName, $itemId, array($productId))) {
-                $this->setMessage($this->lang->t('product_add_object_' . strtolower($moduleName), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
-            }
-        }
-
-        VSRedirect::to($this->request->referrer());
     }
 
     public function postSearch()
@@ -449,6 +445,7 @@ class VSProductPublicController extends VSControllerPublic
         if($limit = $this->request->get('pagesize')) $filters['limit'] = $limit;
         else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_filter_limit", 12);
 
+        $filters['paging'] = true;
         $products = $this->model->getAll($filters);
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 

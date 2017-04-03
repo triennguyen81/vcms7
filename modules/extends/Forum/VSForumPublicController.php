@@ -12,7 +12,60 @@ class VSForumPublicController extends VSControllerPublic
         $this->modelUser = VSModel::getInstance()->load('User');
         $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
     }
-   
+
+    public function newest(){
+        $categoryIds = intval(VSRequest::get('id'));
+        $filters=array();
+        $filters['sort']=array('id'=>'DESC');
+        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
+        $this->view->render('Forum/item',array('topics'=>$topics));
+    }
+
+    public function commentest(){
+        $categoryIds = intval(VSRequest::get('id'));
+        $filters=array();
+        $filters['sort']=array('comment'=>'DESC');
+        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
+        $this->view->render('Forum/item',array('topics'=>$topics));
+    }
+
+    public function likest(){
+        $categoryIds = intval(VSRequest::get('id'));
+        $filters=array();
+        $filters['sort']=array('like'=>'DESC');
+        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
+        $this->view->render('Forum/item',array('topics'=>$topics));
+    }
+    
+    public function postTopic(){
+
+        $data = $this->validate->run(VSRequest::post(), array(
+            'title' => 'required',
+            'content' => 'required',
+        ), false);
+        $errors = $this->validate->getErrors($this);
+        if (empty($errors)) {
+            try {               
+                $topicId = $this->model->add($data);   
+
+                $modelCategory = VSModel::getInstance()->load('Category');
+                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+                $categoryIds   = $data['topics_categories'];
+                $modelCategoryObject->addToItems('Forum', $topicId, $categoryIds);
+
+                $this->setMessage($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSRedirect::to($data['return']);
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            VSRedirect::to($data['return']);
+        }
+    }
+
     public function index()
     {
         $user=$this->modelUser->getLoggedIn();
@@ -83,10 +136,10 @@ class VSForumPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
-        $products    = $this->model->getByCategoryIds(array($id), $filters);
+        $topics    = $this->model->getByCategoryIds(array($id), $filters);
         $this->view->make(array(
-            'products'        => $products,
-            'productCategory' => $category,
+            'topics'        => $topics,
+            'category' => $category,
         ));
     }
 

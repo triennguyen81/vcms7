@@ -65,7 +65,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting recent articles
             $loadCategory = VSSetting::s($this->request->vs(0).'_public_view_index_recent_load_category', 0);
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
-                ->getRecent($limit, $loadCategory,array(),true);
+                ->getRecent($limit, $loadCategory, array(), true);
         }
 
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
@@ -96,9 +96,12 @@ class VSArticlePublicController extends VSControllerPublic
         );
 
         $articles  = $this->model->getByCategories(array($id), $filters);
+        $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
+
         $vars = array(
             'category'  => $category,
-            'articles'  => $articles
+            'articles'  => $articles,
+            'articleImgs' => $articleImgs
         );
 
         if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
@@ -137,23 +140,45 @@ class VSArticlePublicController extends VSControllerPublic
             $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
             // Getting related article
             $sameCategoryArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 1)) {
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
             }
 
             // Get recent articles
             $recentArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 1)) {
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+            }
+
+            // Get older articles
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
+                $filters = array(
+                    'limit' => $limit,
+                    'category_ids' => $article->parentIds(),
+                    'modules' => array($this->request->vs(0)),
+                    'other' => array(
+                        'id' => "<".$article->getId()
+                    )
+                );
+
+                $olderArticles = $this->model->getAll($filters);
+                $noOfOlderArticles = count($olderArticles);
+                if($noOfOlderArticles < $limit) {
+                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(
+                        $limit-$noOfOlderArticles,
+                        false, array($article->getId())
+                    );
+                }
             }
 
             $arrData = array(
                 'article' => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
-                'recentArticles' => $recentArticles
+                'recentArticles' => $recentArticles,
+                'olderArticles' => $olderArticles
             );
 
-            // $arrData['articleImgs']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['articleImgs']  = $this->modelFile->getRepresentative('article', VSArray::keys($this->model->getItems()));
             $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
 
             // Setting title & title tag
@@ -161,6 +186,9 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
+            // Set canonical URL
+            $this->view->setCanonical(VSUrl::base().$article->getItemSlug());
+            
             // Set category nav
             if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
                 $categories  = $article->getParents();
@@ -182,8 +210,9 @@ class VSArticlePublicController extends VSControllerPublic
 
             $this->view->make($arrData);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            VSRedirect::to('/');
+            // VSDebug::logError($e->message());
+            // VSRedirect::to('/');
+            $this->error404($e->message());
         }
     }
 

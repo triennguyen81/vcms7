@@ -9,7 +9,7 @@ $('#product_related').on('click','.add-related-product',function(){
 });
 // Remove an item in option
 $('#product_related').on('click','.remove-product',function(){
-    var removable = true;
+    var removable = true
     var productItem = $(this).parents('.product-item');
     // If item is not new one, make ajax delete
     if($(this).data('id') > 0) {

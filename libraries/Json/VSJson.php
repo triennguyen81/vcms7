@@ -165,6 +165,7 @@ class VSJson
     {
         header('Content-Type: application/json');
         echo self::encode($data);
+        exit();
     }
 
     /**

@@ -326,7 +326,7 @@ class VSProductBackendController extends VSControllerBackend
             $items           = $optionItemModel->getByIds($itemIds);
         }
 
-        $this->view->render('Product/bundle.option', array(
+        $this->view->render('Product/Bundle/bundle.option', array(
             'items'    => $items,
             'optionId' => $optionId,
             'ajax'     => true,
@@ -421,35 +421,13 @@ class VSProductBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        $this->view->make(array(
+        $this->view->render('Product/Bundle/bundle', array(
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
             'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'optionId'  => $optionId,
             'addType'   => $addType,
         ));
-    }
-
-    /**
-     * Check edit id
-     * @return VSProductEntity product entity of edit id
-     */
-    private function __checkEditId()
-    {
-        $id = intval($this->request->vs(2));
-
-        if (empty($id)) {
-            return false;
-        }
-
-        try {
-            $product = $this->model->getItem($id);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('product');
-        }
-
-        return $product;
     }
 
     public function index()
@@ -459,6 +437,11 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+
+            if(VSSetting::s('product_admin_hide_configuration_product',0) == 1) {
+                $filters['simple'] = array('is_configuration' => 0);
+            }
+
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -678,7 +661,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $product    = $this->__checkEditId();
+        $product    = $this->_checkEditId();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {
@@ -864,7 +847,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $product   = $this->__checkEditId();
+        $product   = $this->_checkEditId();
         $productId = 0;
         if ($product instanceof VSProductEntity) {
             $productId = $product->getId();
@@ -925,6 +908,12 @@ class VSProductBackendController extends VSControllerBackend
                     $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->setMessage($this->lang->t('add_success', "Thêm Sản phẩm mới thành công!"));
                 }
+
+                if(false === $product) $product = $this->model->getItem($productId);
+                if($product->isConfigurable() && VSSetting::s($this->request->vs(0).'_configuration_price', 0) == 0) {
+                    $this->model->syncConfigurablePrice($product);
+                }
+
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }

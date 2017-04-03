@@ -17,6 +17,9 @@
 <form id="frm-configurable-attribute" action="{{ MODULE_URL }}configurable/review" method="post">
     <input type="hidden" name="product_title" value="{{ productTitle }}"/>
     <input type="hidden" name="product_sku" value="{{ productSku }}"/>
+    {% for attributeItemId in attributeItemIds %}
+    <input class="attribute-item-ids" type="hidden" name="attribute_item_ids[]" value="{{ attributeItemId }}"/>
+    {% endfor %}
     <div class="row">
         {% if attributes is empty %}
         <div class="col-md-12 form-group">

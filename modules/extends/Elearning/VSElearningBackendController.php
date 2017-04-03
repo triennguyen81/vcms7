@@ -68,7 +68,7 @@ class VSElearningBackendController extends VSControllerBackend
      */
     public function selectListExercise()
     {
-        $containerId = $this->request->get('containerId');
+        $containerId = $this->request->get('containerExerciseId');
 
         $filters               = $this->request->get();
 
@@ -125,6 +125,28 @@ class VSElearningBackendController extends VSControllerBackend
          VSRedirect::to(VSRequest::referrer());
     }
     
+    public function deleteExerciseObjects(){
+
+        $classId   = $this->request->vs(2);
+        $exerciseId  = $this->request->get('item_id');
+        $exerciseObject  = $this->request->get('item_type');
+
+        $response = array('result' => true, 'message' => 'Xoá bài tập liên quan thành công!');
+        if(!isset($classId) || is_null($classId))
+        {
+           VSJson::response($response); 
+        }
+        
+        try {
+            $this->modelExercise->removeFromItem($exerciseObject, $classId, $exerciseId);
+            $response['message'] = $this->lang->t('elearning_delete_exercise_success', "Xoá bài tập liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
     public function statusExercise(){
         $itemId = $this->request->get('item_id');
         $status = $this->request->get('status');
@@ -317,7 +339,7 @@ class VSElearningBackendController extends VSControllerBackend
                 else {
                     $data['end_time'] = $data['end_date']." ".$data['register_time'].":00";
                 }
-                // ddd($data);
+                
                 if($class === false) {
                     $modelClass->add($data);
                     $msg = $this->lang->t('elearning_add_class_success', "Lớp học được thêm thành công");
@@ -442,8 +464,12 @@ class VSElearningBackendController extends VSControllerBackend
                     $elearningId = $this->model->add($data);
                     $msg         = $this->lang->t('elearning_add_success', "Thêm Bài giảng mới thành công!");
                 }
-
                 if ($elearningId) {
+                    if($data['exercise_ids'] && $data['end_times_exercise']){
+                        $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
+                        $this->modelExercise->removeFromItem('lesson',$elearningId);
+                        $this->modelExercise->addToItems('lesson',$elearningId, $data_exercise);
+                    }
                     if ($fileIds = $this->request->post('hd_file_elearning_ids')) {
                         VSFile::getInstance()->addData($fileIds, 'elearning', $elearningId);
                     }
@@ -536,10 +562,9 @@ class VSElearningBackendController extends VSControllerBackend
     public function editClass()
     {
         $id = intval($this->request->vs(2));
-        
-
         try {
             $class=$this->modelClass->getItem($id);
+
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));           
@@ -614,4 +639,94 @@ class VSElearningBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
+    /**
+     * Listing user for admin add to class (an HTML container).
+     */
+    public function listUser()
+    {
+        $containerId = $this->request->get('containerUserId');
+
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
+        
+        try {
+            // Get student
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_users_group_id', 2));
+            
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->render('Elearning/list.user', array(
+            'users' => $users,
+            'containerId' => $containerId
+        ));
+    }
+
+    public function postListUser()
+    {
+        $itemIds = $this->request->post('chkId');
+        $modelUser = VSModel::getInstance()->load("User");
+        $items   = $modelUser->getByIds($itemIds);
+
+        $this->view->render('Elearning/list.users', array(
+            'items'       => $items,
+            'ajax'        => true,
+        ));
+    }
+
+    public function deleteUser()
+    {
+        $classId   = $this->request->vs(2);
+        $userId  = $this->request->get('item_id');
+
+        $response = array('result' => true, 'message' => '');
+
+        try {
+            $this->modelClass->deleteUser($classId, $userId);
+            $response['message'] = $this->lang->t('elearning_delete_user_success', "Xoá user liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
+
+    public function sendEmail(){
+        $classId = $this->request->vs(2);
+        $response = array('result' => true, 'message'=>'Send email cho học viên thành công');
+        $class = $this->modelClass->getItem($classId);
+        if($class) {
+            $arr_user_class = $this->modelClass->getUserById($classId);
+            if(is_array($arr_user_class) && count($arr_user_class)){
+                $modelUser = VSModel::getInstance()->load('User');
+
+                foreach($arr_user_class as $key=>$val ){
+                    try{
+                       $detailUser = $modelUser->getItem($val);
+                       if($detailUser){ 
+                            $enroll_code = $this->modelClass->getEnrollUser($classId,$detailUser->getId());
+                            
+                            $data = array('enroll_code' => $enroll_code);
+                            $mail = VSMail::getInstance();
+                            $mail->setTo($detailUser->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
+                            $mail->setSubject('Send mã vào lớp');
+                            $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
+                            $mail->send();                        
+                       }
+                   } catch (VSException $e){
+                        $response = array('result' => false, 'message'=>'Send email không thành công');    
+                   }                    
+                }
+            } else {
+                $response = array('result' => false, 'message'=>'Chưa có học viên trong lớp học'); 
+            }
+        } else {
+            $response = array('result' => false, 'message'=>'Lớp học này không tồn tại');
+        }
+
+        VSJson::response($response);
+    }
 }

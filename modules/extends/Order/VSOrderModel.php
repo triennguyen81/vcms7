@@ -24,6 +24,21 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getUserBoughtProductIds(VSUserEntity $user) {
+        $sql = "SELECT DISTINCT(p.".$this->_productFieldPrefix."product_id) AS id FROM ".$this->_tableName." o ".
+            "LEFT JOIN ".$this->_tableProduct." p ".
+            "ON p.".$this->_productFieldPrefix."order_id=o.".$this->_primaryKey.
+            " WHERE o.".$this->_fieldPrefix."user_id=".$user->getId();
+        $data = $this->query($sql);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return $ids;
+    }
+
     public function getShippingController() {
         $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
         $shippingClassName = "VS" . $shippingName."Shipping";
@@ -179,7 +194,10 @@ class VSOrderModel extends VSModelBackend
         $sql .= " WHERE ".VSString::implode(" ",$condition);
         $sql .= " ORDER BY ".$this->_primaryKey." DESC";
 
-        $data = $this->getPagingByCustomSQL($sql,$limit);
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $orders = $this->parseEntities($data);
 
         return $orders;
@@ -313,35 +331,33 @@ class VSOrderModel extends VSModelBackend
             );
         }
 
-        // Start building mass insert query
-        $data = array(
-            $this->_productFieldPrefix . 'order_id' => intval($orderId),
-        );
-        $arrValues = $arrBind = array();
+        $modelOrderItem = VSModel::getInstance()->load($this,"Item");
+        $modelOrderSubItem = VSModel::getInstance()->load($this,"SubItem");
         foreach ($orderItems as $item) {
-            $data[$this->_productFieldPrefix.'product_id'] = $item['product_id'];
-            $data[$this->_productFieldPrefix.'title'] = $item['title'];
-            $data[$this->_productFieldPrefix.'description'] = $item['description'];
-            $data[$this->_productFieldPrefix.'image'] = $item['image'];
-            $data[$this->_productFieldPrefix.'price'] = number_format($item['price'],6,'.','');
-            $data[$this->_productFieldPrefix.'sell_price'] = number_format($item['sell_price'],6,'.','');
-            $data[$this->_productFieldPrefix.'quantity'] = $item['quantity'];
+            $item['order_id'] = $orderId;
+            $orderItemId = $modelOrderItem->add($item);
+            if ($orderItemId === false) {
+                $this->back();
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
+                    'order_add_items_error'
+                );
+            }
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?,?,?,?,?)';
-        }
+            if(count($item['subItems']) > 0) {
+                foreach($item['subItems'] as $subItem) {
+                    $subItem['parent_id'] = $orderItemId;
+                    $result = $modelOrderSubItem->add($subItem);
 
-        $insertSql = "INSERT INTO `" . $this->_tableProduct . "` " .
-        "(" . VSDatabase::getColumnString("", VSArray::keys($data)) . ")" .
-        " VALUES " . VSString::implode(",", $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
-                'order_add_items_error'
-            );
+                    if ($result === false) {
+                        $this->back();
+                        throw new VSException(
+                            "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
+                            'order_add_items_error'
+                        );
+                    }
+                }
+            }
         }
 
         return true;

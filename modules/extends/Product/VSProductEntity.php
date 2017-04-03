@@ -44,6 +44,10 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
 
+    public function isConfigurable() {
+        return $this->getType() == VSProductType::CONFIGURABLE;
+    }
+
     public function addArticle(VSArticleEntity $article) {
         $this->__articles[$article->getId()] = $article;
     }
@@ -91,7 +95,10 @@ class VSProductEntity extends VSEntity
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
 
-        if(!empty($this->userGroupPrice())) return $this->userGroupPrice()->getPrice();
+        if(!empty($this->userGroupPrice())) {
+            $userGroupPrice = $this->userGroupPrice();
+            if($userGroupPrice->getPrice() > 0) return $userGroupPrice->getPrice();
+        }
 
         return $this->getPrice();
     }
@@ -299,6 +306,28 @@ class VSProductEntity extends VSEntity
         return true;
     }
 
+    /**
+     * Check if product has special price now.
+     * @return boolean
+     */
+    public function isNew()
+    {
+        try {
+            $currentTime = VSDatetime::create();
+            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+            $dtTo = VSDatetime::createFromFormat("Y-m-d", $this->getNewTo());
+            // New from is earlier than now
+            if($dtFrom->isLater($currentTime)) return false;
+            if($dtTo->isEmpty()) {
+                if($dtFrom->isEmpty()) return false;
+            }
+            elseif($dtTo->isEarlier($currentTime)) return false;
+        }
+        catch(Exception $e) { return false; }
+
+        return true;
+    }
+
     public function specialFrom()
     {
         return VSDatetime::parseOutputDate($this->getSpecialFrom());
@@ -311,12 +340,28 @@ class VSProductEntity extends VSEntity
 
     public function newTo()
     {
-        return VSDatetime::parseOutputDate($this->getNewTo());
+        try {
+            $dtTo = VSDatetime::createFromFormat("Y-m-d",$this->getNewTo());
+            if($dtTo->isEmpty()) return '';
+        }
+        catch(Exception $e) {
+            return '';
+        }
+
+        return $dtTo->format('d/m/Y');
     }
 
     public function newFrom()
     {
-        return VSDatetime::parseOutputDate($this->getNewFrom());
+        try {
+            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+            if($dtFrom->isEmpty()) return '';
+        }
+        catch(Exception $e) {
+            return '';
+        }
+
+        return $dtFrom->format('d/m/Y');
     }
 
     // Just alias of getHasWeight

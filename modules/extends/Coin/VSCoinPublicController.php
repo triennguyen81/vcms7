@@ -41,6 +41,10 @@ class VSCoinPublicController extends VSControllerPublic {
             $user = $this->__checkLogin(VSRequest::referrer());
             $coinAccount = $this->model->getByUser($user);
 
+            if(false === $coinAccount) {
+                throw new VSException("Bạn không có tài khoản điểm để sử dụng",'coin_use_no_account');
+            }
+
             if($coinAccount->getStatus() == 0) {
                 throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
             }
@@ -52,13 +56,34 @@ class VSCoinPublicController extends VSControllerPublic {
             if($usingAmount > $coinAccount->getAmount()) {
                 throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
             }
+
+            $modelCart = VSModel::getInstance()->load("Cart");
+            $cart = $modelCart->get();
+            if(empty($cart->total())) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $products = $modelProduct->getByIds($cart->productIds());
+                $cart->addProducts($products);
+                $cart->calculateTotal();
+            }
+
+            // Get coin using entity
+            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+            $coinUsing = $modelCoinUsing->getByUserId($user->getId());
+            $coinUsingAmount = 0;
+            if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
+
+            $finalTotal = $cart->total()+$coinUsingAmount*$coinAccount->coinToValue();
+            $maxCoin = $finalTotal/$coinAccount->coinToValue();
+            if($usingAmount > $maxCoin) {
+                throw new VSException("Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",'coin_cart_max_use',$maxCoin);
+            }
+
             // Initialize data
             $data = array(
                 'user_id' => $user->getId(),
                 'amount' => $usingAmount
             );
-            // Get coin using entity
-            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+
             $modelCoinUsing->add($data);
             // Update coin account
             $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);

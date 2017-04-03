@@ -2,7 +2,7 @@
 /**
  * Class VSCommentForumPublicModel
  */
-class VSForumCommentPublicModel extends VSModelPublic
+class VSForumCommentPublicModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'comment_topics';
