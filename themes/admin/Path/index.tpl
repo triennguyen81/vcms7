@@ -44,7 +44,6 @@
             {% else %}
                 {% include 'Path/redirect.tpl' %}
             {% endif %}
-
             </table>
         </div>
         <div class="box-footer">
