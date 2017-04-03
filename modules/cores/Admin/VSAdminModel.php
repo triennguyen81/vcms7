@@ -47,6 +47,15 @@ class VSAdminModel extends VSAdmin
         return $admins;
     }
 
+    public function getListUserByGroup(){
+        $sql ="SELECT a.* , g.*  FROM " . $this->_tableName . " a " .
+        "INNER JOIN " . $this->_agTable . " ag ON a." . $this->_fieldPrefix . "id=ag." . $this->_agPrefix ."admin_id " . 
+        "INNER JOIN " . $this->_gTable . " g ON g." . $this->_gPrefix . "id=ag." . $this->_agPrefix ."groups_id";
+
+        $data   = $this->query($sql);
+        return $data;
+    }
+
     public function logout()
     {
         $adminId = VSSession::get('admin_id');

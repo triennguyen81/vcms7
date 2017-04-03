@@ -186,6 +186,9 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
+            // Set canonical URL
+            $this->view->setCanonical(VSUrl::base().$article->getItemSlug());
+            
             // Set category nav
             if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
                 $categories  = $article->getParents();
@@ -207,8 +210,9 @@ class VSArticlePublicController extends VSControllerPublic
 
             $this->view->make($arrData);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            VSRedirect::to('/');
+            // VSDebug::logError($e->message());
+            // VSRedirect::to('/');
+            $this->error404($e->message());
         }
     }
 

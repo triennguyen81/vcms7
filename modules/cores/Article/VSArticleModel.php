@@ -119,7 +119,7 @@ class VSArticleModel extends VSModelBackend
         $itemId          = intval($itemId);
 
         // Check if modified slug duplicated with others
-        $slug = $data['slug'];
+        $slug = $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__hasSlug($slug, $itemId)) {
             $data['slug'] = VSPath::getInstance()->doSlug($slug);
         }

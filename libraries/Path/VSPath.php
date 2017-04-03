@@ -149,10 +149,6 @@ class VSPath extends VSModelBackend
         // Check if this request path has alias
         if ($this->__hasAlias($vs) === true) {
             $requestPath = $this->getByAlias($vs);
-            // No need to check this, the hasAlias already did it
-            // if ($requestPath === false) {
-            //     return;
-            // }
 
             // If this path is non redirect, just return, no need to do anything else
             if ($requestPath->getRedirect() == self::NON_REDIRECT) {
@@ -307,7 +303,7 @@ class VSPath extends VSModelBackend
 
         // Custom link special case
         if ($entity instanceof VSMenuCustomLinkEntity) {
-            $path = $this->getByReal($entity->getUrl());
+            $path = $this->getByReal($entity->getUrl(),self::NON_REDIRECT);
             if ($path !== false) {
                 $itemSlug = $path->getAlias();
             } else {
