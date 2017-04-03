@@ -70,8 +70,13 @@ class VSView
         self::$__metaKeyword = $kw;
     }
 
+    /**
+     * Set canonical URL. For Google SEO.
+     * @param  string $url - URL to set as canonical.
+     */
     public function setCanonical($url = "")
     {
+        // For pagination
         $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
 
         if (empty($urlPaging)) {
@@ -79,7 +84,7 @@ class VSView
             return;
         }
 
-        self::$__canonical = strpos($url, '?') === false ? "{$url}?$urlPaging" : "{$url}&$urlPaging";
+        self::$__canonical = strpos($url, '?') === false ? $url."?".$urlPaging:$url."&".$urlPaging;
     }
 
     /**
@@ -278,6 +283,7 @@ class VSView
         if(defined('VS_VCMS')) {
             if(intval(VSRequest::get('page')) > 1) {
                 self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+                self::$__metaDescription .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
             }
 
             if(VSSetting::s('seo_title_include_sitename',1)) {
