@@ -524,6 +524,12 @@ class VSPathModel extends VSPath
         return $paths;
     }
 
+    /**
+     * Validate the input real and alias path
+     * @param  string $real - Real or source path.
+     * @param  string $alias - Alias or destination path.
+     * @return boolean
+     */
     public function validate($real = "", $alias = "")
     {
         if (empty($real) || empty($alias)) {
@@ -535,7 +541,6 @@ class VSPathModel extends VSPath
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
-
         if ($real == $alias) {
             throw new VSException(
                 "Đường dẫn nguồn và đích trùng nhau",

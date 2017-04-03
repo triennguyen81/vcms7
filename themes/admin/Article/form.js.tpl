@@ -66,7 +66,7 @@ $('#product-list').on('click','.remove-product',function(){
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-    $('.ch-count').keyup(function(){console.log('here');
+    $('.ch-count').keyup(function(){
         var $id = $(this).attr('id');
         var $maxLength = $(this).data('max-length');
         var $length = $(this).val().length;

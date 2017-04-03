@@ -11,7 +11,7 @@ class VSJS
 	'link'=>'facegddf'
 	))->get();
 
-	JS::select('div.box')		
+	JS::select('div.box')
 
 	*/
 
@@ -22,8 +22,13 @@ class VSJS
 
 	private static $dbCMD=array();
 
+	public static function response($data) {
+		header('Content-Type: application/javascript');
+        echo $data;
+        exit();
+	}
 
-	// public static function 
+	// public static function
 
 	public static function select($keyName)
 	{
@@ -55,34 +60,28 @@ class VSJS
 		self::$dbCMD['effect']['setFadein']['value']='';
 		self::$dbCMD['effect']['setFadein']['action']='callnovalue';
 
-		return $this;		
+		return $this;
 	}
 
 	public static function text()
 	{
 		self::$dbCMD['effect']['getText']['value']='';
 		self::$dbCMD['effect']['getText']['action']='callnovalue';
-		return $this;		
+		return $this;
 	}
 
 	public static function html()
 	{
 		self::$dbCMD['effect']['getText']['value']='';
 		self::$dbCMD['effect']['getText']['action']='callnovalue';
-		return $this;		
+		return $this;
 	}
 
 	public static function addClass()
 	{
 		self::$dbCMD['effect']['addClass']['value']='';
 		self::$dbCMD['effect']['addClass']['action']='callnovalue';
-		return $this;		
-	}
-	public static function addClass()
-	{
-		self::$dbCMD['effect']['addClass']['value']='';
-		self::$dbCMD['effect']['addClass']['action']='callnovalue';
-		return $this;		
+		return $this;
 	}
 
 	public static function make($keyName,$keyValue='')
@@ -105,7 +104,7 @@ class VSJS
 
 	public static function get($show=0)
 	{
-		// print_r(self::$dbCMD);die();		
+		// print_r(self::$dbCMD);die();
 		$result=$this->parseQuery();
 
 		if((int)$show==1)
@@ -137,7 +136,7 @@ class VSJS
 			case 'select':
 				$result=$this->parseSelect();
 				break;
-			
+
 		}
 
 		return $result;
@@ -175,13 +174,13 @@ class VSJS
 
 			if(is_numeric($keyValue))
 			{
-				$li.="var $keyName=$keyValue;\r\n";	
+				$li.="var $keyName=$keyValue;\r\n";
 			}
 			else
 			{
-				$li.="var $keyName='$keyValue';\r\n";	
+				$li.="var $keyName='$keyValue';\r\n";
 			}
-			
+
 		}
 
 		return $li;

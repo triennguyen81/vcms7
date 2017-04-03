@@ -137,15 +137,15 @@ class VSElearningExerciseModel extends VSModelBackend {
         return true;
     }
 
-    public function getExerciseObjects($object, $itemId){
+    public function getExerciseObjects($object, $itemId=array()){
 
         require_once 'VSExercise.php';
 
         $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' . 
         ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' . 
-        ' WHERE o.' . $this->_oPrefix . "object_id=? AND " . $this->_oPrefix ."object_type=?";
+        ' WHERE o.' . $this->_oPrefix . "object_id in (" . VSString::implode(",", $itemId) . ") AND " . $this->_oPrefix ."object_type=?";
         
-        $data = $this->query($sqtString, array($itemId, $object));
+        $data = $this->query($sqtString, array($object));
         $exercises=array();
         foreach ($data as $row) {
             $item=$this->parseEntity($row);

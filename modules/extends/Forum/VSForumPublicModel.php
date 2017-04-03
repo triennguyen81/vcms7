@@ -1,5 +1,5 @@
 <?php
-class VSForumPublicModel extends VSModelPublic
+class VSForumPublicModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'topics';
@@ -70,7 +70,6 @@ class VSForumPublicModel extends VSModelPublic
         } else {
             $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
-        
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $topics = $this->parseEntities($data);
 

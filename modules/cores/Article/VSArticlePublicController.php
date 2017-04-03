@@ -207,8 +207,9 @@ class VSArticlePublicController extends VSControllerPublic
 
             $this->view->make($arrData);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            VSRedirect::to('/');
+            // VSDebug::logError($e->message());
+            // VSRedirect::to('/');
+            $this->error404($e->message());
         }
     }
 
