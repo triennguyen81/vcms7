@@ -64,28 +64,6 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('title')->fullText()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         /**
-        * Table store exercise data. related to class and lesson
-        */
-            ->addTable('exercises')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment("Id người giảng viên")
-                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
-                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
-                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('title')->fullText()
-                ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        /**
-        * Table store list of teacher in a class.
-        */
-            ->addTable('exercises_objects')
-                ->addColumn('exercise_id')->setInt(11)->unsigned()->addComment('Id bài tập')
-                ->addColumn('object_id')->setInt(11)->unsigned()->addComment("Id đối tượng liên kết với bài tập")
-                ->addColumn('object_type')->setVarchar(128)->addComment("Tên đối tượng")
-                ->addColumn('intro')->setText()->addComment('Mô tả riêng về bài tập và đối tượng')
-                ->addColumn('end_time')->setDateTime()->addComment("Thời gian kết thúc")
-                ->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('exercise_id','id','exercises')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        /**
          * Table store classes data. A class included lessions and time for lessons visible.
          * @see refererence table classes_lessons table below.
          */
@@ -126,13 +104,49 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('class_id','id','classes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Table store list of teacher in a class.
-         */
+        */
             ->addTable('teachers_classes')
                 ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment('Id giảng viên của lớp')
                 ->addColumn('class_id')->setInt(11)->unsigned()->addComment("Id lớp học")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('class_id','id','classes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+        /**
+        * Table store exercise data. related to class and lesson
+        */
+            ->addTable('exercises')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment("Id người giảng viên")
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
+                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
+                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+                ->addColumn('comment')->setInt(11)->addComment("Số lượng comment")
+                ->addColumn('like')->setInt(11)->addComment("Số lượng like")
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
+                ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        /**
+        * Table store exercises relate objects.
+        */
+            ->addTable('exercises_objects')
+                ->addColumn('exercise_id')->setInt(11)->unsigned()->addComment('Id bài tập')
+                ->addColumn('object_id')->setInt(11)->unsigned()->addComment("Id đối tượng liên kết với bài tập")
+                ->addColumn('object_type')->setVarchar(128)->addComment("Tên đối tượng")
+                ->addColumn('intro')->setText()->addComment('Mô tả riêng về bài tập và đối tượng')
+                ->addColumn('end_time')->setDateTime()->addComment("Thời gian kết thúc")
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('exercise_id','id','exercises')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        /**
+        * Table store answers of exercises.
+        */
+            ->addTable('answers')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('content')->setText()->addComment('Nội dung')
+                ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
+                ->addColumn('object_type')->setVarchar(128)->addComment("Tên đối tượng")
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id user')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
         ;
         parent::_init();
     }

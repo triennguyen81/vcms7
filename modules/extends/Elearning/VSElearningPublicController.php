@@ -8,7 +8,85 @@ class VSElearningPublicController extends VSControllerPublic
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelClass = VSModel::getInstance()->load($this->model,'ElearningClass');
         $this->modelExercise = VSModel::getInstance()->load($this->model,'ElearningExercise');
+        $this->modelAnswer = VSModel::getInstance()->load($this->model,'ElearningAnswer');
         $this->modelUser     = VSModel::getInstance()->load('User');
+    }
+
+    public function postGetReply(){
+        $answers=$this->modelAnswer->getByObjects('answer',array(intval(VSRequest::post('id'))));
+        
+        if(empty($answers)){
+            echo $this->lang->t('elearning_reply_not_found','Không có trả lời mới nào từ giảng viên');
+            exit;
+        }
+        $userIds=array();
+            if($answers){
+                foreach ($answers as $key => $value) {
+                    $userIds[]=$value->getUserId();
+                }
+            }
+        $users=$this->modelUser->getByIds($userIds);
+
+        $this->view->render('elearning/answer.item',array(
+            'answers'=>$answers,
+            'users'  => $users
+        ));
+        exit;
+    }
+
+    public function postAnswer(){
+        $user=$this->__checkUser();
+        $data=VSRequest::post();
+        $postData = $this->validate->run($data, array(
+            'content' => 'required',
+        ), false);
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try{
+                $postData['user_id']=$user->getId();
+                $postData['object_id']=intval($postData['object_id']);
+
+                $answerId = $this->modelAnswer->add($postData);
+                $msg=$this->lang->t('elearning_answer-add_success','Thêm trả lời thành công');
+                $this->setMessage($msg);
+
+                $exerciseId=$postData['exercise'] ? intval($postData['exercise']) : intval($postData['object_id']);
+                $answer=$this->modelAnswer->getItem($answerId);
+                $exercise=$this->modelExercise->getItem($exerciseId);
+                $teacher=$this->modelUser->getItem($exercise->getTeacherId());
+                $answers=$this->modelAnswer->getByObjects('exercise',array($exercise->getId()));
+                $exercise->addAnswers($answers);
+
+                $userIds=array();
+                if($answers){
+                    foreach ($answers as $key => $value) {
+                        $userIds[]=$value->getUserId();
+                    }
+                }
+                $users=$this->modelUser->getByIds($userIds);
+
+                $this->view->setTitle($exercise->getTitle());
+                $this->view->setTitleTag($exercise->getTitle(). $titleTagSuffix);
+                $this->view->setMetaDescription($exercise->getTitle());
+                $this->view->setMetaKeyword($exercise->getTitle());
+
+                $this->view->renderWithFile('Elearning/exercise.detail', array(
+                    'exercise' =>$exercise,
+                    'teacher'  =>$teacher,
+                    'users'    => $users
+                ));
+            }catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->renderWithFile('Elearning/exercise.detail', array(
+                // 'answer'     => $this->model->parseEntity($data),
+            ));
+        }
     }
 
     public function exerciseDetail(){
@@ -24,9 +102,21 @@ class VSElearningPublicController extends VSControllerPublic
             $this->view->setMetaDescription($exercise->getTitle());
             $this->view->setMetaKeyword($exercise->getTitle());
 
-            $this->view->render('elearning/exercise.detail',array(
+            $answers=$this->modelAnswer->getByObjects('exercise',array($exercise->getId()));
+            $exercise->addAnswers($answers);
+
+            $userIds=array();
+            if($answers){
+                foreach ($answers as $key => $value) {
+                    $userIds[]=$value->getUserId();
+                }
+            }
+            $users=$this->modelUser->getByIds($userIds);
+
+            $this->view->render('Elearning/exercise.detail',array(
                 'exercise'=>$exercise,
-                'teacher' =>$teacher
+                'teacher' =>$teacher,
+                'users'=>$users
             ));
         }catch(Exception  $e){
             VSRedirect::to('elearning');

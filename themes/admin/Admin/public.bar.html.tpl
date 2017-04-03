@@ -50,7 +50,8 @@
     </div>
     {% endif %}
     <div class="pull-right admin-user">
-        <a target="_blank" href="{% if ADMIN.getId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getId|abs }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a>
+        <ul><li><a target="_blank" href="{% if ADMIN.getId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getId|abs }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a></li>
+        <li><a href="{{ ADMIN_URL }}admin/logout"><i class="fa fa-sign-out"></i> {% lang admin_logout = "Thoát" %}</a></ul>
     </div>
 </div>
 <script type="text/javascript">
