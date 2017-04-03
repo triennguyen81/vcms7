@@ -30,7 +30,7 @@ class VSStoreBackendController extends VSControllerBackend
 
     public function index() {
         $modelAdmin = VSModel::getInstance()->load('VSAdminModel');
-        //ddd($modelAdmin->getAdmin(1));
+        
         $filters['status'] = true;
         $listStore = $this->model->getAll($filters);
         $storeUser = array();

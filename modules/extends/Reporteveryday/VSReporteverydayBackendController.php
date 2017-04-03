@@ -62,8 +62,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
             'changemoney_coins' => 'required',
             'changemoney_name' => 'required',
             'changemoney_store_id' => 'required',
-            'changemoney_firstday' => 'required',
-            
+            'changemoney_firstday' => 'required', 
         ), false);
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
