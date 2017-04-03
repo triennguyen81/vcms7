@@ -64,7 +64,7 @@ class VSBannerModel extends VSModelBackend
     {
         if (empty($key)) {
             VSDebug::logError('Get banner fail because key is empty');
-            return array();
+            return false;
         }
 
         $key = VSString::filterDataKey($key);
@@ -86,12 +86,12 @@ class VSBannerModel extends VSModelBackend
                 $banner = $this->getItem($newBannerId);
             } catch (VSException $e) {
                 VSDebug::logError('Add banner in public error: ' . $e->message());
-                return array();
+                return false;
             }
         }
         else $banner = $this->parseEntity(current($data));
 
-        if(!$banner->getStatus()) return array();
+        if(!$banner->getStatus()) return false;
 
         return $banner;
     }

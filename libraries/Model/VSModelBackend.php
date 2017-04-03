@@ -176,6 +176,8 @@ class VSModelBackend extends VSModel
         // Save attribute
         $this->__saveAttribute($itemId,$data);
 
+        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess();
+
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
             $this->end();
@@ -246,7 +248,7 @@ class VSModelBackend extends VSModel
 
         // Delete attributes
         if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute = VSModel::getInstance()->load('Attribute','',true);
             $modelAttribute->removeObject($this, $itemId);
             $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
             $modelAttributeGroup->removeObject($this, $itemId);

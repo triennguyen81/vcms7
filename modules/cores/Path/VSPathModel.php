@@ -13,6 +13,22 @@ class VSPathModel extends VSPath
     private $__validate = false;
     private $__jsonName = 'path';
 
+    public function search($keyword = "", $fields = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName." WHERE ";
+        $condition = array();
+        foreach($fields as $field) {
+            $condition[] = $this->_fieldPrefix.$field." LIKE '%".$keyword."%'";
+        }
+
+        $sql .= VSString::implode(" OR ",$condition);
+        $limit = VSSetting::s('path_admin_pagezie',15);
+        if(empty($limit)) $limit = 15;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit,true);
+
+        return $this->parseEntities($data);
+    }
+
     public function setValidate()
     {
         $this->__validate = true;
@@ -508,6 +524,12 @@ class VSPathModel extends VSPath
         return $paths;
     }
 
+    /**
+     * Validate the input real and alias path
+     * @param  string $real - Real or source path.
+     * @param  string $alias - Alias or destination path.
+     * @return boolean
+     */
     public function validate($real = "", $alias = "")
     {
         if (empty($real) || empty($alias)) {
@@ -519,7 +541,6 @@ class VSPathModel extends VSPath
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
-
         if ($real == $alias) {
             throw new VSException(
                 "Đường dẫn nguồn và đích trùng nhau",

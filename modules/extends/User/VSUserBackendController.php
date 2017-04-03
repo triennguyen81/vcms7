@@ -282,9 +282,9 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         // Phone number checking
-        if (!empty(VSRequest::post('phone'))) {
-            $condValid['phone'] = 'phone_number';
-        }
+        // if (!empty(VSRequest::post('phone'))) {
+        //     $condValid['phone'] = 'phone_number';
+        // }
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);

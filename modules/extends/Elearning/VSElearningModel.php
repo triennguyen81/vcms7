@@ -87,7 +87,7 @@ class VSElearningModel extends VSModelBackend {
          "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
          " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning').
          " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id).
-         " ORDER BY l." . $this->_fieldPrefix . "order DESC";
+         " ORDER BY l." . $this->_fieldPrefix . "id DESC";
 
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
@@ -123,7 +123,7 @@ class VSElearningModel extends VSModelBackend {
     {
         $lesson = parent::getItem($itemId, $reload);
         $modelExercise = VSModel::getInstance()->load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('lesson', $lesson->getId());
+        $exercise = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
         $lesson->addExercises($exercise);
         return $lesson;
     }

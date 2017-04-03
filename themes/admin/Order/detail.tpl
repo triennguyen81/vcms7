@@ -77,12 +77,12 @@
 		</thead>
 		<tbody>
 		{% for item in order.items %}
-			{% if item.product.isConfigurable %}
+			{% if item.isConfigurable %}
 				{% for subItem in item.items %}
 				<tr>
 					<td>{{ item.getProductId }}</td>
 					<td>{{ item.getTitle }}
-						<p class="help-block">{{ subItem.product.getSku }}</p>
+						<p class="help-block">{{ subItem.getSku }}</p>
 					</td>
 					<td>
 						{% if item.getImage %}
@@ -99,7 +99,7 @@
 			<tr>
 				<td>{{ item.getProductId }}</td>
 				<td>{{ item.getTitle }}
-					<p class="help-block">{{ item.product.getSku }}</p>
+					<p class="help-block">{{ item.getSku }}</p>
 				</td>
 				<td>
 					{% if item.getImage %}
@@ -142,10 +142,10 @@
 	{% if SETTING.s('order_admin_detail_view_additional_info', 0)==1 %}
 	<div class="row">
 		<div class="col-md-12 more-info">
-			<h5 class="bg-green">Thông tin thêm</h5>
+			<h5 class="bg-green">{% lang order_additional_info = "Thông tin thêm" %}</h5>
 			<dl class="dl-horizontal">
+				{% if SETTING.s('order_admin_detail_view_invoice_info',0)==1 and order.getNeedInvoice==1 %}
 				<dt>{% lang order_need_invoice = "Yêu cầu xuất hoá đơn" %}:</dt><dd>{% if order.getNeedInvoice==1 %}{% lang global_yes = "Có" %}{% else%}{% lang global_no = "Không" %}{% endif %}</dd>
-				{% if order.getNeedInvoice==1 %}
 				<dt>{% lang order_company_name = "Tên công ty" %}:</dt><dd>{{ order.getCompanyName }}</dd>
 				<dt>{% lang order_company_address = "Địa chỉ công ty" %}:</dt><dd>{{ order.getCompanyAddress }}</dd>
 				<dt>{% lang order_company_tax_code = "Mã số thuế" %}:</dt><dd>{{ order.getCompanyTaxCode }}</dd>

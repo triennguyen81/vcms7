@@ -1,9 +1,6 @@
 <?php
-/**
- * Class VSElearningEntity
- */
 
-class VSExerciseEntity extends VSEntity
+class VSStoreProductEntity extends VSEntity
 {	
     /**
      * GetInstance

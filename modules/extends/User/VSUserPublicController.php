@@ -419,10 +419,10 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::referrer());
         }
 
-        // For version 1.1
+        // For version  >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
-            $postData['last_name']  = VSString::getFirst($postData['name'], " ");
+            $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
 
         $postData['password'] = VSPassword::hash($postData['password']);
@@ -439,6 +439,12 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             $user = $this->model->getItem($userId);
+
+            if(VSModule::checkInstall("Coin") && VSSetting::s('coin_add_account_on_register',0) == 1) {
+                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin->addAccount($user);
+            }
+
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
             $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
@@ -683,7 +689,7 @@ class VSUserPublicController extends VSControllerPublic
             unset($postData['password']);
         }
 
-        // For version 1.1
+        // For version >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], " ");
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");

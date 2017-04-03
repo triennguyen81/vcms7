@@ -144,7 +144,7 @@ class VSElearningClassModel extends VSModelBackend {
         }
 
         $modelExercise = VSModel::getInstance()->load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('class', $class->getId());
+        $exercise = $modelExercise->getExerciseObjects('class', array($class->getId()));
         $class->addExercises($exercise);
         
         return $class;
@@ -395,10 +395,63 @@ class VSElearningClassModel extends VSModelBackend {
             $userIds[]=$value['users_classes_user_id'];        
         }
         return $userIds;
-     }
+    }
+
+    public function getEnrollUser($classId, $userId){
+        if(empty($classId) || empty($userId)){
+            throw new VSException(__METHOD__ . "Class id or User id is empty");
+        }
+        $sqlString = 'SELECT a.'. $this->_ucPrefix .'enroll_code FROM '. $this->_ucTableName . ' AS a ' . 
+        "WHERE " . $this->_ucPrefix . "class_id=?  AND " . $this->_ucPrefix .'user_id =?' ;
+        
+        $data = $this->query($sqlString, array($classId, $userId));
+
+        foreach ($data as $key => $value) {
+            $enroll_code=$value['users_classes_enroll_code'];        
+        }
+        return $enroll_code;
+    }
 
     private function __formatDate($date){
         $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
         return $dt->format('Y-m-d');
     }
+
+    public function getClassOfUser(VSUserEntity $user){
+        $sqlString = "SELECT cl.* FROM " . $this->_tableName ." AS cl LEFT JOIN " . $this->_ucTableName . " AS uc ON cl." . $this->_fieldPrefix . "id = uc." . $this->_ucPrefix . "class_id WHERE uc." . $this->_ucPrefix . "user_id =" . $user->getId();
+        $data = $this->query($sqlString);
+        
+        $class = array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $class[$item->getId()]=$item;
+        }
+        return $class;
+    }
+
+    //get status user Enrolled
+    public function isEnrolled(VSUserEntity $user, VSElearningClassEntity $class){
+        $sqlString = "SELECT " . $this->_ucPrefix ."is_enrolled FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." LIMIT 1";
+        $data = $this->query($sqlString);
+        $enrolled = current($data)['users_classes_is_enrolled'];
+        if(!$enrolled) return false;
+
+        return true; 
+    }
+
+    //check Enrolled input
+
+    public function checkInputEnrolled(VSUserEntity $user, VSElearningClassEntity $class, $code){
+        $sqlString = "SELECT * FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." AND " . $this->_ucPrefix . "enroll_code ='$code'  LIMIT 1";
+        $data = $this->query($sqlString);
+        if(count($data)){
+            //updata status Enroll
+            $sql = "UPDATE " . $this->_ucTableName . " SET " . $this->_ucPrefix ."is_enrolled =1 WHERE " . $this->_ucPrefix ."user_id=? AND " . $this->_ucPrefix . "class_id =? AND " . $this->_ucPrefix . "enroll_code =" . '?';
+
+            $data = $this->query($sql, array($user->getId(), $class->getId(), $code));  
+            return true;
+        }
+        return false;    
+    }
+
 }
