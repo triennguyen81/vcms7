@@ -118,5 +118,6 @@ class VSReporteverydayDetailModel extends VSModelBackend {
             $reportDetail[$item->getId()]=$item;
         }
         return $reportDetail;
-    }   
+    }
+
 }

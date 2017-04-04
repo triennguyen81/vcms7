@@ -24,10 +24,13 @@ class VSReporteverydayBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelChangemoney = VSModel::getInstance()->load($this,"Changemoney");
+
         $this->modelStore = VSModel::getInstance()->load('Store');
         $this->modelStoreProduct = VSModel::getInstance()->load($this->modelStore, 'StoreProduct');
+
         $this->modelProduct = VSModel::getInstance()->load('VSProductModel');
         $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
+
     }
     public function changemoney(){
         $listChangemoney = $this->modelChangemoney->getAll();
@@ -391,5 +394,40 @@ class VSReporteverydayBackendController extends VSControllerBackend
             }            
         }            
         return true;
+    }
+
+    public function general(){
+        
+        $filters = $this->request->get();
+
+        $currentTime = time();
+        $fromTime = $currentTime - 7*86400;
+        
+        if(!isset($filters['from']) || empty($filters['from'])){
+            $filters['from'] = date("Y-m-d", $fromTime) .' 00:00:00';
+        }
+
+        if(!isset($filters['to']) || empty($filters['to'])){
+            $filters['to'] = date("Y-m-d", $currentTime) .' 23:59:59';
+        }
+
+        if(!isset($filters['store']) || empty($filters['store'])){
+                
+        }
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modelProduct->getAll($dataFilter);
+        $this->modelAttribute->loadForObjects($products);
+
+        $modelPurchase = VSModel::getInstance()->load('Purchase');
+        $modelPropose = VSModel::getInstance()->load($modelPurchase,'PurchasePropose');
+        $Proposes = $modelPropose->getProposesByProduct($filters);
+        
+        $saleManager = $this->model->getManagerSales($filters);
+
+        $this->view->renderWithFile('Reporteveryday/general', 
+                    array('proposes' => $Proposes,
+                        'salemanager' => $saleManager,
+                        'products' => $products
+                        ));
     }
 }

@@ -11,7 +11,7 @@
   
 </style>
 {% endblock custom_css %}
-{% block header %}{% lang purchase_header_input = 'Quản lý nhập hàng' %}{% endblock %}
+{% block header %}{% lang purchase_header_propose = 'Quản lý đề xuất thêm hàng' %}{% endblock %}
 {% block body %}
 <div class="col-md-7">
     <!-- Default box -->
@@ -23,7 +23,7 @@
         <div class="box-header with-border">
             <i class="fa fa-plus-circle text-light-blue text-light-red"></i>
             <h3 class="box-title">
-                {% lang purchase_create_title = 'Đặt hàng mới' %}
+                {% lang purchase_propose_create_title = 'Đề xuất thêm hàng' %}
             </h3>
 
             <div id="sticker" class="btn-group pull-right">
@@ -76,7 +76,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang purchase_list_input = 'Danh sách nhập hàng' %}</h3>
+            <h3 class="box-title">{% lang purchase_propose_list = 'Danh sách đề xuất' %}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
@@ -132,6 +132,22 @@
 
     $("#date").change(function(){
             $("#stores_id").trigger("change");
+        })
+
+    $('.detail_purchasePropose').on('click',function(){
+            var store = $(this).attr("data-id");
+            var date = $(this).attr("data-type");
+            var url = '{{ MODULE_URL }}proposeDetail';;
+            $.ajax({
+                url: url,
+                type: 'GET',
+                data: {store:store,date:date},
+                dataType:'html',
+                success:function(data){
+                    $('.modal-body').html(data);
+                    $('#myModal').modal('show');
+                }
+            });
         })
 </script>
 {% endblock custom_js %}

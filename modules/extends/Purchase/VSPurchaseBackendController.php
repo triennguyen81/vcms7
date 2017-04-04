@@ -233,7 +233,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         $date = date('d/m/Y') ;
         $store = $this->modelStore->getStoreUser();
-        $propose = $this->modelPropose->getTotalPurchaseProposes($store);
+        $propose = $this->modelPropose->getTotalProposes($store);
 
         $this->view->renderWithFile('Purchase/propose', 
                     array('purchasePropose'=>$propose,
@@ -294,6 +294,27 @@ class VSPurchaseBackendController extends VSControllerBackend
 
     }
 
+    public function proposeDetail(){
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $purchaseProducts = $this->modelProduct->getAll($dataFilter);
+        $this->modelAttribute->loadForObjects($purchaseProducts);
+
+        $storeId = $this->request->get('store');
+        $store = $this->modelStore->getItem($storeId);
+        $date = $this->request->get("date");
+
+        $filters['store'] = array($storeId);
+        $filters['from'] = VSDatetime::getDateTimeString(
+                    VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 00:00:00');
+        $filters['to']  = VSDatetime::getDateTimeString(
+                    VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 23:59:59');
+        $proposeDetail = $this->modelPropose->getProposesByProduct($filters);
+        $this->view->renderWithFile('Purchase/propose.detail',
+         array( 'store'=>$store,
+                'date' => $date,
+                'proposeDetail'=> $proposeDetail, 
+                'purchaseProducts'=>$purchaseProducts));
+    }
     public function getListPurchasePropose(){
 
         $storeId = $this->request->get('store');
@@ -335,6 +356,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         }
         echo json_encode($purchaseProposeInfor);
     }
+
     /**
     this is function edit input purchases
     */

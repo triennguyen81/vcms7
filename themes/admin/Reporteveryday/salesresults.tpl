@@ -10,7 +10,7 @@
 {% endblock custom_css %}
 {% block header %}{% lang reporteveryday_header = 'Báo Cáo Kết Quả Kinh Doanh' %}{% endblock %}
 {% block body %}
-<div class="row"><marquee behavior="alternate" class='marquee' scrolldelay=150>{% lang global_notification = 'Để quá trình đặt hàng tự động chính xác, cần khai báo tồn kho trước khi báo cáo kết quả kinh doanh' %}</marquee></div>
+<!-- <div class="row"><marquee behavior="alternate" class='marquee' scrolldelay=150>{% lang global_notification = 'Để quá trình đặt hàng tự động chính xác, cần khai báo tồn kho trước khi báo cáo kết quả kinh doanh' %}</marquee></div> -->
 <div class="col-md-12">
     <!-- Default box -->
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}salesresults" method="post" enctype="multipart/form-data">

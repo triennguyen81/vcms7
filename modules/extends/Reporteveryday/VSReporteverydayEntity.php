@@ -4,7 +4,6 @@
  */
 
 class VSReporteverydayEntity extends VSEntity {
-	
     public function __construct()  {
     }
 }

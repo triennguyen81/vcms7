@@ -7,6 +7,7 @@ class VSReporteverydayModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'reporteverydays';
     protected $_primaryKey = 'reporteverydays_id';
+    protected $_fieldPrefix ='reporteverydays_';
     protected $_reporteverydays = array();
 
     public function __construct()
@@ -151,5 +152,37 @@ class VSReporteverydayModel extends VSModelBackend
             $statisticalSales[$item->getId()]       = $item;
         }
         return $statisticalSales;
+    }
+
+    public function getManagerSales($filters = array()){
+        $sqlQuery ="SELECT rd.reporteveryday_details_product_id, rd.reporteveryday_details_id, SUM(reporteveryday_details_quantity) AS reporteveryday_details_quantity, SUM(reporteveryday_details_quantity_require) AS reporteveryday_details_quantity_require, SUM(reporteveryday_details_quantity * reporteveryday_details_price) AS reporteveryday_details_price FROM vcms_reporteveryday_details AS rd INNER JOIN " . $this->_tableName . " AS r  ON rd.reporteveryday_details_reporteveryday_id = r." . $this->_primaryKey;
+
+        $condition = array();
+        if(!empty($filters['store'])){
+            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
+        }
+
+        if(!empty($filters['from'])){
+            $condition[] = "r." . $this->_fieldPrefix ."report_at >='". $filters['from'] . "'";
+        }
+
+        if(!empty($filters['to'])){
+            $condition[] = "r." . $this->_fieldPrefix ."report_at <='" . $filters['to']. "'";
+        }
+
+        $GroupBy = 'GROUP BY rd.reporteveryday_details_product_id, r.reporteverydays_stores_id';
+        $orderBy = 'ORDER BY reporteveryday_report_at DESC';
+        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $order;  
+
+        $data = $this->Query($sqlQuery);
+
+        $managerSales = array();
+        $modelReporteverydayDetail = VSModel::getInstance()->load($this, 'ReporteverydayDetail');
+        foreach ($data as $reportData) {
+            $item                         = $modelReporteverydayDetail->parseEntity($reportData);
+            $this->_items[$item->getId()] = $item;
+            $managerSales[$item->getId()]       = $item;
+        }
+        return $managerSales;
     }
 }
