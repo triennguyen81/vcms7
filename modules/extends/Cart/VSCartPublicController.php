@@ -88,7 +88,7 @@ class VSCartPublicController extends VSControllerPublic
                         'sort' => array('bought' => 'DESC'),
                          'virtual' => array('Product')
                     );
-                    
+
                     $boughtProducts += $this->modelProduct->getAll($filters);
                 }
 
@@ -259,16 +259,43 @@ class VSCartPublicController extends VSControllerPublic
     {
         $id = intval($this->request->vs(2));
         $subId = intval($this->request->vs(3));
+        $errors = array();
 
         try {
             $this->model->remove($id, $subId);
             $cart = $this->model->get();
 
+            // Clear applied coupon code if cart total is not valid.
+            if(VSModule::checkInstall("Promotion")) {
+                $couponCodes = $cart->couponCodes();
+                if(!empty($couponCodes)) {
+                    $products = $this->modelProduct->getByIds($cart->productIds());
+                    $cart->addProducts($products);
+                    $cart->calculateTotal();
+
+                    $modelPromotion = VSModel::getInstance()->load("Promotion");
+                    foreach($couponCodes as $couponCode) {
+                        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+                        $minValueText = number_format($promotion->getMinValue())." ".$this->lang->t('global_currency',"VNĐ");
+                        if($promotion->getMinValue() > $cart->total()) {
+                            $cart->removeCouponCode($couponCode);
+                            $errors[] = sprintf(
+                                $this->lang->t('cart_coupon_code_removed',"Mã khuyến mãi %s đã bị gỡ bỏ do không đủ điều kiện áp dụng với giá trị đơn hàng. Giá trị tối thiểu để áp dụng là %s."),
+                                $couponCode->getCode(), $minValueText
+                            );
+                        }
+                    }
+                }
+            }
+
             // Clear all cart data if there is no item
             if (empty($cart->items())) {
                 $this->model->clear();
             }
-
+            if(!empty($errors)) {
+                $this->setErrors($errors);
+                $this->model->save();
+            }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             $this->setErrors($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));
