@@ -50,7 +50,7 @@ class VSPurchaseProposeModel extends VSModelBackend
         if(!empty($filters['to'])){
             $condition[] = "p." . $this->_fieldPrefix ."date_at <='" . $filters['to']. "'";
         }
-        $GroupBy = 'GROUP BY purchases_proposes_product_id, purchases_proposes_stores_id';
+        $GroupBy = 'GROUP BY purchases_proposes_product_id';
         $orderBy = 'ORDER BY purchases_proposes_date_at DESC';
         $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $order;
 
@@ -59,7 +59,7 @@ class VSPurchaseProposeModel extends VSModelBackend
         foreach ($data as $proposesData) {
             $item    = $this->parseEntity($proposesData);
             $this->_items[$item->getId()] = $item;
-            $purchaseProposesDetail[$item->getId()]       = $item;
+            $purchaseProposesDetail[$item->getProductId()]       = $item;
         }
         return $purchaseProposesDetail;
     }

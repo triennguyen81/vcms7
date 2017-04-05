@@ -69,15 +69,16 @@ class VSReporteverydayDetailModel extends VSModelBackend {
 
         $arrValues = $arrBind = array();
         foreach ($productArray['product'] as $key=>$val ) {
-            
-            $dataInsert[$this->_fieldPrefix . 'product_id'] = intval($val);
-            $dataInsert[$this->_fieldPrefix . 'quantity'] = $productArray['quantity' . $val];
+            if($productArray['quantity' . $val]){
+                $dataInsert[$this->_fieldPrefix . 'product_id'] = intval($val);
+                $dataInsert[$this->_fieldPrefix . 'quantity'] = $productArray['quantity' . $val];
 
-            $dataInsert[$this->_fieldPrefix . 'quantity_require'] = $productArray['quantity_require' . $val];
-            $dataInsert[$this->_fieldPrefix . 'price'] = $productArray['price' . $val];
-
-            $arrValues = array_merge(array_values($dataInsert), $arrValues);
-            $arrBind[] = '(?,?,?,?,?)';
+                $dataInsert[$this->_fieldPrefix . 'quantity_require'] = $productArray['quantity_require' . $val];
+                $dataInsert[$this->_fieldPrefix . 'price'] = $productArray['price' . $val];
+                $dataInsert[$this->_fieldPrefix . 'report_at'] = $productArray['report_at'];
+                $arrValues = array_merge(array_values($dataInsert), $arrValues);
+                $arrBind[] = '(?,?,?,?,?,?)';
+            }
         }
 
         $insertSql = 'INSERT INTO ' . $this->_tableName . ' ' .

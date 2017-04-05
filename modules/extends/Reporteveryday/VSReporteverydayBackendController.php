@@ -167,7 +167,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
 
     public function postSalesresults(){
         $data = $this->validate->run($this->request->post(), array(          
-            'reporteverydays_money'  => 'required'
+            'money'  => 'required'
         ), false);
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
@@ -189,20 +189,20 @@ class VSReporteverydayBackendController extends VSControllerBackend
         }
 
         try {
-            if (!empty($data['reporteverydays_report_at'])) {
-                $reportDatetime = $data['reporteverydays_report_at'] . " " . date("H:i:s");
+            if (!empty($data['report_at'])) {
+                $reportDatetime = $data['report_at'] . " " . date("H:i:s");
                 $datetime      = VSDatetime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $reportDatetime);
-                $data['reporteverydays_report_at'] = $datetime;
+                $data['report_at'] = $datetime;
             }
 
-            $data['reporteverydays_quantity'] = 0;
-            $data['reporteverydays_quantity_require'] = 0;
+            $data['quantity'] = 0;
+            $data['quantity_require'] = 0;
 
             if(!empty($data['product']) && is_array($data['product'])){
                 foreach($data['product'] as $k=>$v){
-                    $data['reporteverydays_quantity'] += $data["quantity" . $v];
-                    $data['reporteverydays_quantity_require'] += $data["quantity_require" . $v];
+                    $data['quantity'] += $data["quantity" . $v];
+                    $data['quantity_require'] += $data["quantity_require" . $v];
                 }
             }
 
@@ -398,36 +398,55 @@ class VSReporteverydayBackendController extends VSControllerBackend
 
     public function general(){
         
-        $filters = $this->request->get();
+        $data = $this->request->get();
 
         $currentTime = time();
         $fromTime = $currentTime - 7*86400;
         
-        if(!isset($filters['from']) || empty($filters['from'])){
+        if(!isset($data['from']) || empty($data['from'])){
             $filters['from'] = date("Y-m-d", $fromTime) .' 00:00:00';
+        } else {
+
+            $filters['from']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['from'] . " 00:00:00");
+            $filters['from'] = $filters['from']->toDateTimeString();
         }
 
-        if(!isset($filters['to']) || empty($filters['to'])){
+        if(!isset($data['to']) || empty($data['to'])){
             $filters['to'] = date("Y-m-d", $currentTime) .' 23:59:59';
+        } else {
+            $filters['to']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['to'] . " 23:59:59");
+            $filters['to'] = $filters['to']->toDateTimeString();
         }
 
-        if(!isset($filters['store']) || empty($filters['store'])){
-                
+        if(isset($data['store']) && !empty($data['store']) && $data['store'] !='all'){
+            $filters['store'] = array($data['store']);     
         }
+        
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $products = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadForObjects($products);
 
         $modelPurchase = VSModel::getInstance()->load('Purchase');
         $modelPropose = VSModel::getInstance()->load($modelPurchase,'PurchasePropose');
-        $Proposes = $modelPropose->getProposesByProduct($filters);
+        $Proposes = $modelPropose->getProposesByProduct($filters, $total);
+        $saleManager = $this->model->getManagerSales($filters, $total);
+        $listPriceProduct = $this->model->getListPriceProduct($filters);
         
-        $saleManager = $this->model->getManagerSales($filters);
+        $parsePriceProduct = array();
+        foreach($listPriceProduct as $k=>$v){
+
+        }
+
+        $store = $this->modelStore->getStoreUser();
 
         $this->view->renderWithFile('Reporteveryday/general', 
                     array('proposes' => $Proposes,
                         'salemanager' => $saleManager,
-                        'products' => $products
+                        'products' => $products,
+                        'totalSale' => $total,
+                        'store' => $store,
+                        'storeId' => $data['store'],
+                        'filters' => $filters
                         ));
     }
 }
