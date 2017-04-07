@@ -18,7 +18,7 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             {% include 'Article/search.form.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateClasses" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
@@ -64,7 +64,7 @@
                             <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
                             </a>
-                        </td>                            
+                        </td>
                         <td>{{row.getRegisterTime|date('d/m/Y')}}</td>
                         <td>{{row.getStartTime|date('d/m/Y')}}</td>
                         <td id="td-{{ row.getId }}">
@@ -193,7 +193,7 @@ function sendEmail(classid){
     blockPage();
     var url = '{{ MODULE_URL }}sendemail/' + classid;
     $.get(url,{classid: classid}).done(function(data) {
-        
+
         if (data.result == true) {
             notie.alert(1,data.message,3);
             //$('#td-'+itemId).html(html);
