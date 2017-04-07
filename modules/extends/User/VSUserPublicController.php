@@ -410,9 +410,8 @@ class VSUserPublicController extends VSControllerPublic
         if ($this->model->checkExistEmail($this->request->post('email'))) {
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
-
+        // Validation fail, save data and error messages to session.
         if (!empty($errors)) {
-
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
             VSSessionFlash::set('register_error_message', $errors);
@@ -432,8 +431,8 @@ class VSUserPublicController extends VSControllerPublic
             $userId = $this->model->add($postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSSession::set('user_register_data', $this->request->post());
-            VSSession::set('user_register_error', true);
+            VSSession::set('register_data', $this->request->post());
+            VSSession::set('register_error_message', $e->message());
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -447,19 +446,20 @@ class VSUserPublicController extends VSControllerPublic
 
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
-            $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
-            VSSession::set('user_register_error', true);
+            $errorMsg = $this->lang->t('user_register_auto_login_error',"Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ") . $this->request->post('email');
+            $this->setErrors($errorMsg);
+            VSSession::set('register_error_message', $errorMsg);
             VSRedirect::to(VSRequest::referrer());
         }
 
         $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-
         if ($returnURL = VSSessionFlash::get('login_return')) {
             VSRedirect::to($returnURL);
         }
 
         VSRedirect::to(VSRequest::referrer());
     }
+
     private function __buildAddress($data = array())
     {
         if (!empty($data['ward'])) {
@@ -476,6 +476,10 @@ class VSUserPublicController extends VSControllerPublic
 
         return $data;
     }
+
+    /**
+     * Process user login.
+     */
     public function postLogin()
     {
         $data = $this->request->post();

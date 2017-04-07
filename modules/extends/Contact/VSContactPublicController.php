@@ -38,6 +38,9 @@ class VSContactPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Just an alias of postIndex. Should use this instead of postIndex because of url rewrite.
+     */
     public function postSend() {
         $this->postIndex();
     }
@@ -90,6 +93,7 @@ class VSContactPublicController extends VSControllerPublic
             $this->setErrors($errors);
             $captcha = VSCaptcha::create();
             $this->view->render('Contact/index', array(
+                'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
                 'contact' => $this->model->parseEntity($this->request->post()),
                 'captcha' => $captcha->imageURL(),
             ));
