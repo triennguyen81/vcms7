@@ -51,7 +51,15 @@
                             <td class="vsnumber">{{row.getQuantityRequire}}</td>
                             <td class="vsnumber">{{proposes[row.getProductId].getQuantity}}</td>
                             <td class="vsnumber">{{row.getQuantity}}</td>
-                            <td class="vsnumber">{{price}}</td>
+                            <td>
+                                <ul class="list-inline">
+                                {% set infoPrice = '' %}
+                                {% for key, value in parsePriceProduct[row.getProductId] %}
+                                    {% set infoPrice = infoPrice ~ value['start_date']|date('d/m/Y')  ~ '-' ~ value['end_date']|date('d/m/Y') ~ ' : ' ~  value['price']  ~ '<br>' %}
+                                {% endfor %}
+                                    <li><a href="#" data-toggle="tooltip" data-placement="top" data-html="true" title="{{infoPrice}}"><span class="vsnumber">{{price}}</span></a></li>
+                                </ul>
+                            </td>
                             <td class="vsnumber">{{row.getPrice}}</td>
                         </tr>
                         {% endfor %}

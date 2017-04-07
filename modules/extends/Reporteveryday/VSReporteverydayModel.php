@@ -41,6 +41,14 @@ class VSReporteverydayModel extends VSModelBackend
         $this->end();
     }
 
+    public function delete($id = 0){
+        $this->start();
+        parent::setNoCommit();
+        parent::delete($id);
+        $modelReporteverydayDetail = VSModel::getInstance()->load($this, "ReporteverydayDetail");
+            $modelReporteverydayDetail->removeItem($id);
+        $this->end();
+    }
     // this is function get sales result veryday
     public function getSalesReportStore(){
 
@@ -187,34 +195,4 @@ class VSReporteverydayModel extends VSModelBackend
         return $managerSales;
     }
 
-    public function getListPriceProduct($filters = array()){
-        $sqlQuery = "SELECT rd.reporteveryday_details_product_id, rd.reporteveryday_details_id,rd.reporteveryday_details_price, rd.reporteveryday_details_report_at FROM vcms_reporteveryday_details AS rd INNER JOIN " . $this->_tableName . " AS r  ON rd.reporteveryday_details_reporteveryday_id = r." . $this->_primaryKey;
-
-        $condition = array();
-        if(!empty($filters['store'])){
-            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
-        }
-
-        if(!empty($filters['from'])){
-            $condition[] = "r." . $this->_fieldPrefix ."report_at >='". $filters['from'] . "'";
-        }
-
-        if(!empty($filters['to'])){
-            $condition[] = "r." . $this->_fieldPrefix ."report_at <='" . $filters['to']. "'";
-        }
-
-        $GroupBy = 'GROUP BY rd.reporteveryday_details_price, rd.reporteveryday_details_product_id';
-        $orderBy = 'ORDER BY rd.reporteveryday_details_product_id ASC, rd.reporteveryday_details_report_at ASC';
-        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $orderBy;
-        $data = $this->Query($sqlQuery);
-
-        $listPriceProduct = array();
-        $modelReporteverydayDetail = VSModel::getInstance()->load($this, 'ReporteverydayDetail');
-        foreach ($data as $priceData) {
-            $item                         = $modelReporteverydayDetail->parseEntity($priceData);
-            $this->_items[$item->getId()] = $item;
-            $listPriceProduct[$item->getId()]       = $item;
-        }
-        return $listPriceProduct;
-    }
 }

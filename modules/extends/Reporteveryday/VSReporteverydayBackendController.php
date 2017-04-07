@@ -23,6 +23,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelDetail = VSModel::getInstance()->load($this->model, 'Detail');
         $this->modelChangemoney = VSModel::getInstance()->load($this,"Changemoney");
 
         $this->modelStore = VSModel::getInstance()->load('Store');
@@ -422,30 +423,68 @@ class VSReporteverydayBackendController extends VSControllerBackend
             $filters['store'] = array($data['store']);     
         }
         
-        $dataFilter['type'] = array(VSProductType::BUNDLE);
-        $products = $this->modelProduct->getAll($dataFilter);
+        //$dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modelProduct->getAll();
         $this->modelAttribute->loadForObjects($products);
 
         $modelPurchase = VSModel::getInstance()->load('Purchase');
         $modelPropose = VSModel::getInstance()->load($modelPurchase,'PurchasePropose');
         $Proposes = $modelPropose->getProposesByProduct($filters, $total);
         $saleManager = $this->model->getManagerSales($filters, $total);
-        $listPriceProduct = $this->model->getListPriceProduct($filters);
-        
+
+        $listPriceProduct = $this->modelDetail->getListPriceProduct($filters);
+        //ddd($listPriceProduct);
         $parsePriceProduct = array();
-        foreach($listPriceProduct as $k=>$v){
-
+        $tmpProductId = 0;
+        $tmpPrice = 0;
+        
+        foreach($listPriceProduct as $k=>$v){            
+            if($v['product_id'] != $tmpProductId){
+                $index=0;
+                $parsePriceProduct[$v['product_id']][$index]['price'] = $v['price'];
+                $parsePriceProduct[$v['product_id']][$index]['start_date'] = $v['report_at'];
+            };
+            if($v['product_id'] == $tmpProductId){
+                
+                if($v['price'] == $tmpPrice){                    
+                    $parsePriceProduct[$v['product_id']][$index]['end_date'] = $v['report_at'];
+                } else {
+                    if(!isset($parsePriceProduct[$v['product_id']][$index]['end_date'])){
+                        $parsePriceProduct[$v['product_id']][$index]['end_date'] = $tmpdate;
+                    }
+                    $index++;
+                    $parsePriceProduct[$v['product_id']][$index]['price'] = $v['price'];
+                    $parsePriceProduct[$v['product_id']][$index]['start_date'] = $v['report_at'];
+                }
+            }
+            $tmpdate = $v['report_at'];
+            $tmpPrice = $v['price'];
+            $tmpProductId = $v['product_id'];
         }
-
+        
         $store = $this->modelStore->getStoreUser();
+
+        //Get info Order Purchase
+        $modelPurchase = VSModel::getInstance()->load('VSPurchaseModel');
+        $modelPurchaseDetail = VSModel::getInstance()->load($modelPurchase,'VSPurchaseDetailModel');
+
+        $filters['type'] = 3;
+        $listInputPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
+
+        $filters['type'] = 2;
+        $listOrderPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
+
 
         $this->view->renderWithFile('Reporteveryday/general', 
                     array('proposes' => $Proposes,
                         'salemanager' => $saleManager,
+                        'parsePriceProduct' => $parsePriceProduct,
                         'products' => $products,
                         'totalSale' => $total,
                         'store' => $store,
                         'storeId' => $data['store'],
+                        'inputPurchase' => $listInputPurchase,
+                        'orderPurchase' => $listOrderPurchase,
                         'filters' => $filters
                         ));
     }
