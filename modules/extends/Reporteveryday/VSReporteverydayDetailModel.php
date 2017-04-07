@@ -69,15 +69,16 @@ class VSReporteverydayDetailModel extends VSModelBackend {
 
         $arrValues = $arrBind = array();
         foreach ($productArray['product'] as $key=>$val ) {
-            
-            $dataInsert[$this->_fieldPrefix . 'product_id'] = intval($val);
-            $dataInsert[$this->_fieldPrefix . 'quantity'] = $productArray['quantity' . $val];
+            if($productArray['quantity' . $val]){
+                $dataInsert[$this->_fieldPrefix . 'product_id'] = intval($val);
+                $dataInsert[$this->_fieldPrefix . 'quantity'] = $productArray['quantity' . $val];
 
-            $dataInsert[$this->_fieldPrefix . 'quantity_require'] = $productArray['quantity_require' . $val];
-            $dataInsert[$this->_fieldPrefix . 'price'] = $productArray['price' . $val];
-
-            $arrValues = array_merge(array_values($dataInsert), $arrValues);
-            $arrBind[] = '(?,?,?,?,?)';
+                $dataInsert[$this->_fieldPrefix . 'quantity_require'] = $productArray['quantity_require' . $val];
+                $dataInsert[$this->_fieldPrefix . 'price'] = $productArray['price' . $val];
+                $dataInsert[$this->_fieldPrefix . 'report_at'] = $productArray['report_at'];
+                $arrValues = array_merge(array_values($dataInsert), $arrValues);
+                $arrBind[] = '(?,?,?,?,?,?)';
+            }
         }
 
         $insertSql = 'INSERT INTO ' . $this->_tableName . ' ' .
@@ -93,7 +94,7 @@ class VSReporteverydayDetailModel extends VSModelBackend {
     }
 
     public function removeItem($reportId = 0) {
-        if(empty($storeId)) {
+        if(empty($reportId)) {
             throw new VSException(__METHOD__." - report id is empty");
         }
         $sqlString = "DELETE FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix ."reporteveryday_id=?";
@@ -118,5 +119,29 @@ class VSReporteverydayDetailModel extends VSModelBackend {
             $reportDetail[$item->getId()]=$item;
         }
         return $reportDetail;
-    }   
+    }
+
+    public function getListPriceProduct($filters = array()){
+        $sqlQuery = "SELECT rd.reporteveryday_details_id AS detail_id, rd.reporteveryday_details_product_id AS product_id, rd.reporteveryday_details_price AS price, rd.reporteveryday_details_report_at AS report_at FROM " . $this->_tableName . " AS rd INNER JOIN " . TABLE_PREFIX . "reporteverydays AS r  ON rd." . $this->_fieldPrefix . "reporteveryday_id = r.reporteverydays_id";
+
+        $condition = array();
+        if(!empty($filters['store'])){
+            $condition[] = "r.reporteverydays_stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
+        }
+
+        if(!empty($filters['from'])){
+            $condition[] = "r.reporteverydays_report_at >='". $filters['from'] . "'";
+        }
+
+        if(!empty($filters['to'])){
+            $condition[] = "r.reporteverydays_report_at <='" . $filters['to']. "'";
+        }
+
+        $orderBy = 'ORDER BY rd.' . $this->_fieldPrefix . 'product_id ASC,' . ' rd.' . $this->_fieldPrefix .'report_at ASC';
+        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $orderBy;
+        $listPriceProduct = $this->Query($sqlQuery);
+
+        return $listPriceProduct;
+    }
+
 }

@@ -99,4 +99,44 @@ class VSPurchaseDetailModel extends VSModelBackend
         $data = $this->query($sql);
         return reset(reset($data));
     }
+
+    /**
+     * Get info purchase for general report .
+     * @param  array $filters - date, store_id, type purchase.
+     * @return array purchase detail
+     */
+    public function getPurchaseManager($filters = array()){
+        $sql ="SELECT purchases_details_id, purchases_details_purchase_id,  purchases_details_product_id, SUM(purchases_details_quantity) AS purchases_details_quantity 
+            FROM " . $this->_tableName .  
+            " AS pu_de INNER JOIN vcms_purchases AS pu ON pu.purchases_id = pu_de.purchases_details_purchase_id ";
+
+        $condition = array();
+        if(!empty($filters['from']))  {
+            $condition[] = "pu_de.purchases_details_created_at >=".$this->doQuote($filters['from']);
+        }
+
+        if(!empty($filters['to'])) {
+            $condition[] = "pu_de.purchases_details_created_at <=".$this->doQuote($filters['to']);
+        }
+
+        if(!empty($filters['store'])){
+            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
+        }
+
+        if(!empty($filters['type'])) {
+            $condition[] = "pu.purchases_type =".$this->doQuote($filters['type']);
+        }
+
+        $sql .= " WHERE ".VSString::implode(" AND ",$condition) . " GROUP BY(pu_de.purchases_details_product_id)" ;
+        
+        $result = $this->query($sql);
+        $purchaseManager = array();
+        
+        foreach( $result as $data){           
+            $item                         = $this->parseEntity($data);
+            $this->_items[$item->getId()] = $item;
+            $purchaseManager[$item->getId()]       = $item;
+        }
+        return $purchaseManager;
+    }
 }

@@ -543,9 +543,11 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate user input info
         $userInfo = array();
-        if (isset($data['user'])) {
-            $errors = $this->__validateOrderAreas($data['user']);
-        }
+        if(VSSetting::s('order_check_area', 1))
+            if (isset($data['user'])) {
+                $errors = $this->__validateOrderAreas($data['user']);
+            }
+        
 
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {

@@ -142,9 +142,11 @@ class VSResponse
 
     }
 
-    public static function rss()
+    public static function xml($xml = "")
     {
         header("Content-Type: application/xml; charset=UTF-8");
+
+        if(!empty($xml)) echo $xml;
     }
 
     public static function json($jsonData = '')

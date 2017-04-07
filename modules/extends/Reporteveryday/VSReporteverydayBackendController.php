@@ -23,11 +23,15 @@ class VSReporteverydayBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelDetail = VSModel::getInstance()->load($this->model, 'Detail');
         $this->modelChangemoney = VSModel::getInstance()->load($this,"Changemoney");
+
         $this->modelStore = VSModel::getInstance()->load('Store');
         $this->modelStoreProduct = VSModel::getInstance()->load($this->modelStore, 'StoreProduct');
+
         $this->modelProduct = VSModel::getInstance()->load('VSProductModel');
         $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
+
     }
     public function changemoney(){
         $listChangemoney = $this->modelChangemoney->getAll();
@@ -164,7 +168,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
 
     public function postSalesresults(){
         $data = $this->validate->run($this->request->post(), array(          
-            'reporteverydays_money'  => 'required'
+            'money'  => 'required'
         ), false);
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
@@ -186,20 +190,20 @@ class VSReporteverydayBackendController extends VSControllerBackend
         }
 
         try {
-            if (!empty($data['reporteverydays_report_at'])) {
-                $reportDatetime = $data['reporteverydays_report_at'] . " " . date("H:i:s");
+            if (!empty($data['report_at'])) {
+                $reportDatetime = $data['report_at'] . " " . date("H:i:s");
                 $datetime      = VSDatetime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $reportDatetime);
-                $data['reporteverydays_report_at'] = $datetime;
+                $data['report_at'] = $datetime;
             }
 
-            $data['reporteverydays_quantity'] = 0;
-            $data['reporteverydays_quantity_require'] = 0;
+            $data['quantity'] = 0;
+            $data['quantity_require'] = 0;
 
             if(!empty($data['product']) && is_array($data['product'])){
                 foreach($data['product'] as $k=>$v){
-                    $data['reporteverydays_quantity'] += $data["quantity" . $v];
-                    $data['reporteverydays_quantity_require'] += $data["quantity_require" . $v];
+                    $data['quantity'] += $data["quantity" . $v];
+                    $data['quantity_require'] += $data["quantity_require" . $v];
                 }
             }
 
@@ -391,5 +395,97 @@ class VSReporteverydayBackendController extends VSControllerBackend
             }            
         }            
         return true;
+    }
+
+    public function general(){
+        
+        $data = $this->request->get();
+
+        $currentTime = time();
+        $fromTime = $currentTime - 7*86400;
+        
+        if(!isset($data['from']) || empty($data['from'])){
+            $filters['from'] = date("Y-m-d", $fromTime) .' 00:00:00';
+        } else {
+
+            $filters['from']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['from'] . " 00:00:00");
+            $filters['from'] = $filters['from']->toDateTimeString();
+        }
+
+        if(!isset($data['to']) || empty($data['to'])){
+            $filters['to'] = date("Y-m-d", $currentTime) .' 23:59:59';
+        } else {
+            $filters['to']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['to'] . " 23:59:59");
+            $filters['to'] = $filters['to']->toDateTimeString();
+        }
+
+        if(isset($data['store']) && !empty($data['store']) && $data['store'] !='all'){
+            $filters['store'] = array($data['store']);     
+        }
+        
+        //$dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modelProduct->getAll();
+        $this->modelAttribute->loadForObjects($products);
+
+        $modelPurchase = VSModel::getInstance()->load('Purchase');
+        $modelPropose = VSModel::getInstance()->load($modelPurchase,'PurchasePropose');
+        $Proposes = $modelPropose->getProposesByProduct($filters, $total);
+        $saleManager = $this->model->getManagerSales($filters, $total);
+
+        $listPriceProduct = $this->modelDetail->getListPriceProduct($filters);
+        //ddd($listPriceProduct);
+        $parsePriceProduct = array();
+        $tmpProductId = 0;
+        $tmpPrice = 0;
+        
+        foreach($listPriceProduct as $k=>$v){            
+            if($v['product_id'] != $tmpProductId){
+                $index=0;
+                $parsePriceProduct[$v['product_id']][$index]['price'] = $v['price'];
+                $parsePriceProduct[$v['product_id']][$index]['start_date'] = $v['report_at'];
+            };
+            if($v['product_id'] == $tmpProductId){
+                
+                if($v['price'] == $tmpPrice){                    
+                    $parsePriceProduct[$v['product_id']][$index]['end_date'] = $v['report_at'];
+                } else {
+                    if(!isset($parsePriceProduct[$v['product_id']][$index]['end_date'])){
+                        $parsePriceProduct[$v['product_id']][$index]['end_date'] = $tmpdate;
+                    }
+                    $index++;
+                    $parsePriceProduct[$v['product_id']][$index]['price'] = $v['price'];
+                    $parsePriceProduct[$v['product_id']][$index]['start_date'] = $v['report_at'];
+                }
+            }
+            $tmpdate = $v['report_at'];
+            $tmpPrice = $v['price'];
+            $tmpProductId = $v['product_id'];
+        }
+        
+        $store = $this->modelStore->getStoreUser();
+
+        //Get info Order Purchase
+        $modelPurchase = VSModel::getInstance()->load('VSPurchaseModel');
+        $modelPurchaseDetail = VSModel::getInstance()->load($modelPurchase,'VSPurchaseDetailModel');
+
+        $filters['type'] = 3;
+        $listInputPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
+
+        $filters['type'] = 2;
+        $listOrderPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
+
+
+        $this->view->renderWithFile('Reporteveryday/general', 
+                    array('proposes' => $Proposes,
+                        'salemanager' => $saleManager,
+                        'parsePriceProduct' => $parsePriceProduct,
+                        'products' => $products,
+                        'totalSale' => $total,
+                        'store' => $store,
+                        'storeId' => $data['store'],
+                        'inputPurchase' => $listInputPurchase,
+                        'orderPurchase' => $listOrderPurchase,
+                        'filters' => $filters
+                        ));
     }
 }

@@ -10,7 +10,7 @@
 {% endblock custom_css %}
 {% block header %}{% lang reporteveryday_header = 'Báo Cáo Kết Quả Kinh Doanh' %}{% endblock %}
 {% block body %}
-<div class="row"><marquee behavior="alternate" class='marquee' scrolldelay=150>{% lang global_notification = 'Để quá trình đặt hàng tự động chính xác, cần khai báo tồn kho trước khi báo cáo kết quả kinh doanh' %}</marquee></div>
+<!-- <div class="row"><marquee behavior="alternate" class='marquee' scrolldelay=150>{% lang global_notification = 'Để quá trình đặt hàng tự động chính xác, cần khai báo tồn kho trước khi báo cáo kết quả kinh doanh' %}</marquee></div> -->
 <div class="col-md-12">
     <!-- Default box -->
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}salesresults" method="post" enctype="multipart/form-data">
@@ -35,13 +35,13 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="date" readonly name="reporteverydays_report_at" type="text" class="form-control datepicker valid" value="{{ date}}" />
+                        <input id="date" readonly name="report_at" type="text" class="form-control datepicker valid" value="{{ date}}" />
                     </div>
                 </div>
                 <div class="form-group col-sm-4">
                     <label for="title">{% lang reporteveryday_select_store = 'Chọn cửa hàng' %}
                     <small class="label bg-red">{% lang reporteveryday_required = 'Bắt buộc' %}</small></label>
-                    <select class="form-control" id="stores_id" name="reporteverydays_stores_id">
+                    <select class="form-control" id="stores_id" name="stores_id">
                         <option value="">--Select store--</option>
                         {% for key, row in list_store %}
                         <option value="{{ row.getId }}">{{ row.getName }}</option>
@@ -52,7 +52,7 @@
                     <label for="title">{% lang reporteveryday_money = 'Số tiền thu về' %}
                     <small class="label bg-red">{% lang reporteveryday_required = 'Bắt buộc' %}</small></label>
                     <div class="input-group">
-                        <input type="text" class="form-control vsnumber valid" name="reporteverydays_money" value="">
+                        <input type="text" class="form-control vsnumber valid" name="money" value="">
                         <span class="input-group-addon">đ</span>
                     </div>
                 </div>
