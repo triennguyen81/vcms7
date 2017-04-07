@@ -41,6 +41,14 @@ class VSReporteverydayModel extends VSModelBackend
         $this->end();
     }
 
+    public function delete($id = 0){
+        $this->start();
+        parent::setNoCommit();
+        parent::delete($id);
+        $modelReporteverydayDetail = VSModel::getInstance()->load($this, "ReporteverydayDetail");
+            $modelReporteverydayDetail->removeItem($id);
+        $this->end();
+    }
     // this is function get sales result veryday
     public function getSalesReportStore(){
 
@@ -154,7 +162,7 @@ class VSReporteverydayModel extends VSModelBackend
         return $statisticalSales;
     }
 
-    public function getManagerSales($filters = array()){
+    public function getManagerSales($filters = array(), &$total){
         $sqlQuery ="SELECT rd.reporteveryday_details_product_id, rd.reporteveryday_details_id, SUM(reporteveryday_details_quantity) AS reporteveryday_details_quantity, SUM(reporteveryday_details_quantity_require) AS reporteveryday_details_quantity_require, SUM(reporteveryday_details_quantity * reporteveryday_details_price) AS reporteveryday_details_price FROM vcms_reporteveryday_details AS rd INNER JOIN " . $this->_tableName . " AS r  ON rd.reporteveryday_details_reporteveryday_id = r." . $this->_primaryKey;
 
         $condition = array();
@@ -170,9 +178,9 @@ class VSReporteverydayModel extends VSModelBackend
             $condition[] = "r." . $this->_fieldPrefix ."report_at <='" . $filters['to']. "'";
         }
 
-        $GroupBy = 'GROUP BY rd.reporteveryday_details_product_id, r.reporteverydays_stores_id';
-        $orderBy = 'ORDER BY reporteveryday_report_at DESC';
-        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $order;  
+        $GroupBy = 'GROUP BY rd.reporteveryday_details_product_id';
+        $OrderBy = 'ORDER BY r.reporteverydays_report_at DESC';
+        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $OrderBy;  
 
         $data = $this->Query($sqlQuery);
 
@@ -181,8 +189,10 @@ class VSReporteverydayModel extends VSModelBackend
         foreach ($data as $reportData) {
             $item                         = $modelReporteverydayDetail->parseEntity($reportData);
             $this->_items[$item->getId()] = $item;
+            $total += $item->getPrice();
             $managerSales[$item->getId()]       = $item;
         }
         return $managerSales;
     }
+
 }

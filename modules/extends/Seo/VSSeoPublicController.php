@@ -10,6 +10,8 @@
 
 class VSSeoPublicController extends VSControllerPublic {
     private $__instance = null;
+    private $__cachePath = VS_CACHE_PATH."sitemap/";
+    private $__cacheLiveTime = 86400; // One day, in second
 
     /**
      * getInstance
@@ -51,12 +53,29 @@ class VSSeoPublicController extends VSControllerPublic {
         exit();
     }
 
+    private function __loadCache($path = "") {
+        if(!VSFile::exists($path)) return;
+
+        $fileTime = filemtime($path);
+        if($fileTime < time()-$this->__cacheLiveTime) {
+            unlink($path);
+            return;
+        }
+
+        $sitemapContent = gzuncompress(file_get_contents($path));
+        VSResponse::xml($sitemapContent);
+        exit();
+    }
+
     private function __xmlSitemap($fileName = "") {
+        $sitemapCachePath = $this->__cachePath.VSString::toLower($fileName).".xml";
+        $this->__loadCache($sitemapCachePath);
+
         $moduleName = ucfirst($fileName);
         if(!VSModule::checkInstall($moduleName)) {
             $this->__sitemapError();
         }
-        
+
         $model = VSModel::getInstance()->load($moduleName);
 
         if(!method_exists($model, 'getForSitemap')) {
@@ -72,6 +91,13 @@ class VSSeoPublicController extends VSControllerPublic {
             'items' => $items,
             'setPriority' => $setPriority
         ), false);
+
+        $dir = VSString::removeLast($sitemapCachePath,"/");
+        if (!VSDir::exists($dir)) {
+            VSDir::create($dir);
+        }
+
+        VSFile::write($sitemapCachePath, gzcompress($xml, 5));
 
         VSResponse::xml($xml);
     }

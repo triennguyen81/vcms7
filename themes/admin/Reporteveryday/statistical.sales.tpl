@@ -33,13 +33,7 @@
                 {% for key, row in statistical %}
                     <tr>
                         <td>{{loop.index}}</td>
-                        <td>
-                            {% for key, rows in list_store %}
-				                {% if row.getStoresId  == key  %} 
-				                    {{ rows.getName }}
-				                {% endif %}   
-				            {% endfor %}
-                        </td>                        
+                        <td>{{list_store[row.getStoresId].getName}}</td>                        
                         <td>{{ row.getReportAt|date('d/m/Y H:i') }}</td>                        
                         <td class="vsnumber">{{ row.getQuantity }}</td>                                                
                         <td class="vsnumber">{{ row.getQuantityRequire }}</td>
