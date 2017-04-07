@@ -29,6 +29,7 @@ class VSEmailPublicController extends VSControllerPublic
         }
 
         try {
+            $postData['status']=1;
             $this->model->add($postData);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
