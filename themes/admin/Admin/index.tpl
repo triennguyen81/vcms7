@@ -1,15 +1,13 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
-{% block header %}{% lang admin_header = 'Quản lý Admin' %}{% endblock %}
+{% block header %}{% lang admin_header = 'Quản lý Tài khoản Quản trị viên' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang admin_list = 'Danh sách' %}</h3>
+            <h3 class="box-title">{% lang admin_list = 'Danh sách Quản trị viên' %}</h3>
             <div class="pull-right">
-                <button data-toggle="modal" data-target="#frm-admin" class="btn btn-default"><i class="fa fa-plus"></i></button>
+                <button data-toggle="modal" data-target="#frm-admin" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang admin_add_button = "Tạo tài khoản mới" %}</button>
             </div>
         </div>
         <!-- /.box-header -->
