@@ -1,4 +1,4 @@
-<div class="pull-right col-md-4">
+<div class="pull-right">
     <div class="input-group">
         <select class="form-control selectbox" id="stores_id" name="stores_id">
             <option value="all">Lựa chọn cửa hàng</option>

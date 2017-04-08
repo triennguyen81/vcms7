@@ -120,7 +120,7 @@ class VSPurchaseDetailModel extends VSModelBackend
         }
 
         if(!empty($filters['store'])){
-            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
+            $condition[] = "pu.". "purchases_stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
         }
 
         if(!empty($filters['type'])) {
@@ -135,7 +135,7 @@ class VSPurchaseDetailModel extends VSModelBackend
         foreach( $result as $data){           
             $item                         = $this->parseEntity($data);
             $this->_items[$item->getId()] = $item;
-            $purchaseManager[$item->getId()]       = $item;
+            $purchaseManager[$item->getProductId()]       = $item;
         }
         return $purchaseManager;
     }

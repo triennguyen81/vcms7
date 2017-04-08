@@ -195,4 +195,30 @@ class VSReporteverydayModel extends VSModelBackend
         return $managerSales;
     }
 
+    public function getSalesByStores($filters = array()){
+        $sqlQuery ="SELECT r.reporteverydays_stores_id AS stores_id, SUM(rd.reporteveryday_details_quantity) AS quantity, SUM(rd.reporteveryday_details_quantity_require) AS quantity_require, SUM(rd.reporteveryday_details_quantity * rd.reporteveryday_details_price) AS sale, SUM(rd.reporteveryday_details_quantity_require * rd.reporteveryday_details_price) AS sale_require FROM " . $this->_tableName . " AS r INNER JOIN vcms_reporteveryday_details AS rd ON rd.reporteveryday_details_reporteveryday_id = r." . $this->_primaryKey;
+
+        $condition = array();
+        if(!empty($filters['storeid'])){
+            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['storeid']) . ")"; 
+        }
+
+        if(!empty($filters['from'])){
+            $condition[] = "r." . $this->_fieldPrefix ."report_at >='". $filters['from'] . "'";
+        }
+
+        if(!empty($filters['to'])){
+            $condition[] = "r." . $this->_fieldPrefix ."report_at <='" . $filters['to']. "'";
+        }
+
+        $GroupBy = 'GROUP BY r.reporteverydays_stores_id';
+        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $OrderBy;  
+
+        $data = $this->Query($sqlQuery);
+        $saleStore = array();
+        foreach ($data as $row) {
+            $saleStore[$row['stores_id']]       = $row;
+        }
+        return $saleStore;
+    }
 }
