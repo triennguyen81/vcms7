@@ -102,6 +102,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         try {
             $exercise=$this->modelExercise->getItem($id);
+            
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -118,6 +119,12 @@ class VSElearningBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
     }
+
+    public function postMultiUpdateExercise()
+    {
+        parent::postMultiUpdate('/exercises',$this->modelExercise);
+    }
+
     public function deleteExercise(){
 
         $itemId      = $this->request->vs(2);
@@ -315,6 +322,11 @@ class VSElearningBackendController extends VSControllerBackend
         ));
     }
 
+    public function postMultiUpdateClass()
+    {
+        parent::postMultiUpdate('/classes',$this->modelClass);
+    }
+
     public function postSaveClass() {
         $modelClass = VSModel::getInstance()->load($this->model,"Class");
         $class = $this->_checkEditId($modelClass);
@@ -334,21 +346,25 @@ class VSElearningBackendController extends VSControllerBackend
                 // Date & time parsing
                 // If register date is empty, set it ten days after current day
                 if(empty($data['register_date'])) $data['register_date'] = date('Y-m-d',time()+10*86400);
+                $data['register_date']=$this->__formatDate($data['register_date']);
                 $data['register_time'] = $data['register_date']." ".$data['register_time'].":00";
 
                 // If start date is empty, set it fifteen days after current day
                 if(empty($data['start_date'])) $data['start_date'] = date('Y-m-d',time()+15*86400);
+                $data['start_date']=$this->__formatDate($data['start_date']);
                 $data['start_time'] = $data['start_date']." ".$data['start_time'].":00";
 
                 // If end date is zero, make end time zero, mean no closed time
                 if(empty($data['end_date'])) {
-                    $data['end_time'] = date('Y-m-d',0)." 00:00:00";
+                    $data['end_date'] = date('Y-m-d',0)." 00:00:00";
                 }
                 else {
-                    $data['end_time'] = $data['end_date']." ".$data['register_time'].":00";
+                    $data['end_date']=$this->__formatDate($data['end_date']);
+                    $data['end_time'] = $data['end_date']." ".$data['end_time'].":00";
                 }
 
                 if($class === false) {
+                    $data['status']=1;
                     $modelClass->add($data);
                     $msg = $this->lang->t('elearning_add_class_success', "Lớp học được thêm thành công");
                 }
@@ -376,7 +392,10 @@ class VSElearningBackendController extends VSControllerBackend
 
         }
     }
-
+    private function __formatDate($date){
+        $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
+        return $dt->format('Y-m-d');
+    }
     public function createClass() {
         // Get teachers
         $modelUser = VSModel::getInstance()->load("User");

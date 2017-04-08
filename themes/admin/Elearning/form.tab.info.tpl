@@ -21,7 +21,7 @@
                     <div>
                         <input type="radio" id="status" name="status" class="minimal" value="0" {% if lesson.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                         <br/>
-                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or lesson.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not lesson or lesson.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                         {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
                         <br/>
                         <input type="radio" id="status" name="status" class="minimal" value="2" {% if lesson.getStatus==2 %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
