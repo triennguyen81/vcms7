@@ -72,7 +72,7 @@ class VSUserBackendController extends VSControllerBackend
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
         $filters['paging'] = true;
-        
+
         try {
             $users = $this->model->getAll($filters);
         } catch (VSException $e) {
@@ -344,6 +344,11 @@ class VSUserBackendController extends VSControllerBackend
     }
 
     public function export() {
+        if(VSSetting::s('user_allow_excel_export', 0) == 0) {
+            $this->setErrors($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
+            VSRedirect::to('user');
+        }
+        
         $filters = $this->request->get();
         $filters['all'] = true;
         $filters['unlimit'] = true;
@@ -362,13 +367,21 @@ class VSUserBackendController extends VSControllerBackend
         VSRedirect::to("user&".VSUrl::serialize($filters));
     }
 
+    /**
+     * Rendering index page.
+     */
     public function index() {
         $filters = $this->request->get();
         $filters['paging'] = true;
-
+        // Get list of users
         $users = $this->model->getAll($filters);
+
+        $hasCoinFilters = false;
+        if(VSModule::checkInstall("Coin")) $hasCoinFilters = true;
+
         $this->view->make(array(
             'items' => $users,
+            'hasCoinFilters' => $hasCoinFilters,
             'exportVars' => VSUrl::serialize(VSArray::removeKeys($filters,array('vs','page')))
         ));
     }

@@ -11,24 +11,49 @@
     margin-top: 10px !important;
     margin-right: 10px !important;
 }
+.bg-left{
+    background-color: #aaa;
+    text-align: center;
+    padding-top: 20px ;
+    padding-bottom: 240px;
+}
+.box-chose .title{
+    font-size: 22px;
+    color: #000; 
+    font-weight: 500;
+    text-transform: uppercase;
+}
+.box-chose .title:after{
+    content: '';
+    display: inline-block;
+    width: 100px;
+    height: 3px;
+    background-color:#000;
+    margin-top: 10px;
+}
+.box-chose .vsnumber{
+    font-size: 14px;
+    color: #000; 
+}
 </style>	
 {% endblock custom_css %}
 {% block header %}&nbsp{% endblock %}
 {% block body %}
 
 <div class="col-md-12">
-	<div class="box">
-		<div class="box-header with-border">
-			<div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
-			<div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
-            <div class="clearfix"></div>
-		</div>
+	<div class="box box-chose">
+		
         <div class="box-body table-responsive no-padding">
-            <div class="col-md-2">
-                QUẢN LÝ BÁN HÀNG
+            <div class="col-md-3 col-sm-3 col-xs-12 bg-left">
+                <h3 class="title">QUẢN LÝ BÁN HÀNG</h3>
                 <span class="vsnumber">{{totalSale}}</span>
             </div>
-            <div class="col-md-10">
+            <div class="col-md-9 col-sm-9 col-xs-12">
+                <div class="box-header with-border">
+                    <div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
+                    <div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
+                    <div class="clearfix"></div>
+                </div>
                 <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
@@ -69,18 +94,18 @@
         </div>
 	</div>
 
-    <div class="box">
-        <div class="box-header with-border">
-            <div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
-            <div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
-            <div class="clearfix"></div>
-        </div>
+    <div class="box box-chose">
+        
         <div class="box-body table-responsive no-padding">
-            <div class="col-md-2">
-                QUẢN LÝ ĐẶT HÀNG
-                <span class="vsnumber">{{totalSale}}</span>
+            <div class="col-md-3 col-sm-3 col-xs-12 bg-left">
+                <h3 class="title">QUẢN LÝ ĐẶT HÀNG</h3>
             </div>
-            <div class="col-md-10">
+            <div class="col-md-9 col-sm-9 col-xs-12">
+                <div class="box-header with-border">
+                    <div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
+                    <div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
+                    <div class="clearfix"></div>
+                </div>
                 <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
@@ -93,16 +118,56 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for key, row in purchesOrder %}
-                        {% set price = row.getPrice / row.getQuantity %}
-                        {% set total = total + row.getPrice %}
+                        {% for key, row in material %}
                         <tr>
                             <td>{{loop.index}}</td>
-                            <td>{{products[row.getProductId].getTitle}}</td>
-                            <td class="vsnumber">{{row.getQuantityRequire}}</td>
-                            <td class="vsnumber">{{proposes[row.getProductId].getQuantity}}</td>
-                            <td class="vsnumber">{{row.getQuantity}}</td>
-                            <td class="vsnumber">{{price}}</td>
+                            <td>{{row.getTitle}}</td>
+                            <td class="vsnumber">Ton</td>
+                            <td class="vsnumber">{{orderPurchase[row.getId].getQuantity}}</td>
+                            <td class="vsnumber">{{inputPurchase[row.getId].getQuantity}}</td>
+                            <td>{{row.attribute('donvi').name}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="box-header with-border">
+            <div class="row">
+                <div class="col-md-3">Báo cáo doanh số & tổng chi phí</div>
+                <div class="col-md-9">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="box-body table-responsive no-padding">
+            <div class="col-md-12">
+                <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th> 
+                            <th>{% lang reporteveryday_store = 'Tên cửa hàng' %}</th>                        
+                            <th>{% lang reporteveryday_money_change = 'Số tiền $' %}</th>
+                            <th>{% lang reporteveryday_money_coin = 'Số tiền xu '%}</th>
+                            <th>{% lang reporteveryday_cost = 'Chi phí' %}</th>
+                            <th>{% lang reporteveryday_sales_require = 'Doanh số quy định'%}</th>
+                            <th>{% lang reporteveryday_sale = 'Doanh số thực tế'%}</th>
+                            <th align="center" style="width: 80px">{% lang reporteveryday_chart = 'Biểu đồ'%}</th>                 
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, row in store %}
+                        <tr>
+                            <td>{{loop.index}}</td>
+                            <td>{{row.getName}}</td>
+                            <td class="vsnumber">{{changeMoneyStore[row.getId].getPapers}}</td>
+                            <td class="vsnumber">{{changeMoneyStore[row.getId].getCoins}}</td>
+                            <td class="vsnumber">{{costStore[row.getId].getValue}}</td>
+                            <td class="vsnumber">{{saleStore[row.getId]['sale_require']}}</td>
+                            <td class="vsnumber">{{saleStore[row.getId]['sale']}}</td>
+                            <td align="center"><a class="chartDetail" data-id="{{row.getId}}"><i class="fa fa-eye"></i></a></td>
                         </tr>
                         {% endfor %}
                     </tbody>

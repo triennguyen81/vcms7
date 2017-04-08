@@ -32,4 +32,29 @@ class VSReporteverydayChangemoney extends VSModelBackend
        
         return true;
     }
+
+    public function getChangemenyStore($fillters = array()){
+        $sqlQuery = "SELECT changemoney_id, changemoney_store_id, SUM(changemoney_firstday) AS changemoney_firstday, SUM(changemoney_papers) AS changemoney_papers, SUM(changemoney_coins) AS changemoney_coins FROM " . $this->_tableName;
+
+        $condition = array();
+        if(!empty($fillters['from'])){
+            $condition[] = "changemoney_created_at >='". $fillters['from'] . "'";
+        }
+
+        if(!empty($fillters['to'])){
+            $condition[] = "changemoney_created_at <='" . $fillters['to']. "'";
+        }
+        $groupBy = "Group By changemoney_store_id";
+        $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) .' '. $groupBy;
+
+        $data = $this->Query($sqlQuery);
+
+        $changeStore =array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $changeStore[$item->getStoreId()]=$item;
+        }
+
+        return $changeStore;
+    }
 }

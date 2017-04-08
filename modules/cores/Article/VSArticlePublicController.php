@@ -188,7 +188,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
             $this->view->setCanonical(VSUrl::base().$article->getItemSlug());
-            
+
             // Set category nav
             if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
                 $categories  = $article->getParents();
@@ -216,37 +216,40 @@ class VSArticlePublicController extends VSControllerPublic
         }
     }
 
+    /**
+     * Post search processing.
+     */
     public function postSearch()
     {
-        $kw   = $this->request->post('kw');
-        $cate = $this->request->post('cate');
+        $keyword   = $this->request->post('keyword');
 
-        VSSession::set($this->request->vs(0) . '_search_keyword', $kw);
-        VSRedirect::to($this->request->vs(0) . '/searching');
+        VSSession::set($this->request->vs(0) . '_search_keyword', $keyword);
+        VSRedirect::to($this->request->vs(0) . '/search');
     }
 
-    public function searching()
+    public function search()
     {
-        $searchKw = VSSession::get($this->request->vs(0) . '_search_keyword');
+        $keyword = VSSession::get($this->request->vs(0) . '_search_keyword');
 
         try {
-            $data = $this->model->searchTitle($searchKw);
+            $articles = $this->model->searchTitle($keyword);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
-        if (count($data) > 0) {
-            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được %d bài viết.'), count($data)));
+        $articleQuantity = count($articles);
+        if ($articleQuantity > 0) {
+            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
         } else {
-            $this->setMessage($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với yêu cầu tìm kiếm.'));
+            $this->setMessage(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'),$keyword));
         }
 
-        $paging = $this->model->getPagingElements();
+        $articleImgs = $this->modelFile->getRepresentative('article', VSArray::keys($articles));
 
-        $this->view->addGlobal('articleSearchKeyword', $searchKw);
-        $this->view->renderWithFile('Article/searching', array(
-            'articles'  => $data,
-            'listFiles' => $this->modelFile->getRepresentative('article', array_keys($data)),
+        $this->view->renderWithFile('Article/search', array(
+            'articles'  => $articles,
+            'keyword' => $keyword,
+            'articleImgs' => $articleImgs,
         ));
     }
 }

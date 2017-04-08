@@ -423,8 +423,8 @@ class VSReporteverydayBackendController extends VSControllerBackend
             $filters['store'] = array($data['store']);     
         }
         
-        //$dataFilter['type'] = array(VSProductType::BUNDLE);
-        $products = $this->modelProduct->getAll();
+        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $products = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadForObjects($products);
 
         $modelPurchase = VSModel::getInstance()->load('Purchase');
@@ -465,6 +465,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $store = $this->modelStore->getStoreUser();
 
         //Get info Order Purchase
+        $dataFilter['type'] = array(VSProductType::SIMPLE);
+        $material = $this->modelProduct->getAll($dataFilter);
+        $this->modelAttribute->loadForObjects($material);
+        
         $modelPurchase = VSModel::getInstance()->load('VSPurchaseModel');
         $modelPurchaseDetail = VSModel::getInstance()->load($modelPurchase,'VSPurchaseDetailModel');
 
@@ -474,6 +478,12 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $filters['type'] = 2;
         $listOrderPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
 
+        //Report sales and costs 
+        $changeMoneyStore = $this->modelChangemoney->getChangemenyStore($filters);
+        //$modelCost
+        $modelCost = VSModel::getInstance()->load('cost');
+        $costStore = $modelCost->getCostByStore($filters);
+        $saleStore = $this->model->getSalesByStores($filters);
 
         $this->view->renderWithFile('Reporteveryday/general', 
                     array('proposes' => $Proposes,
@@ -483,8 +493,12 @@ class VSReporteverydayBackendController extends VSControllerBackend
                         'totalSale' => $total,
                         'store' => $store,
                         'storeId' => $data['store'],
+                        'material' => $material,
                         'inputPurchase' => $listInputPurchase,
                         'orderPurchase' => $listOrderPurchase,
+                        'changeMoneyStore' => $changeMoneyStore,
+                        'costStore' => $costStore,
+                        'saleStore' => $saleStore,
                         'filters' => $filters
                         ));
     }

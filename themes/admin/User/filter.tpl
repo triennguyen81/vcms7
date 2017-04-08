@@ -84,6 +84,7 @@
                             </div>
                         </div>
                     </div>
+                    {% if hasCoinFilters %}
                     <div class="col-md-4 form-group">
                         <label for="search-current-coin-from">{% lang user_filter_current_coin = "Số điểm hiện có" %}</label>
                         <div class="form-inline">
@@ -114,6 +115,7 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
                     <div class="col-md-4 form-group">
                         <label for="search-order-time-from">{% lang user_filter_order_total_time = "Số lần mua hàng" %}</label>
                         <div class="form-inline">
