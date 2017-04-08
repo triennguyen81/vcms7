@@ -111,9 +111,16 @@ class VSElearningClassModel extends VSModelBackend {
         //  $elements['pagesize'] = ;
 
         $data     = $this->getPaging($elements);
-        $classes = $this->parseEntities($data);
 
-         return $classes;
+        $classes = $this->parseEntities($data);
+         //Load Teacher for class(need help upgrade this code)
+        $modelUser = VSModel::getInstance()->load("User");
+        foreach ($classes as $key => $value) {
+            $idTeachers=$this->getTeacherById($value->getId());
+            $teachers = $modelUser->getByIds($idTeachers);
+            $value->addTeachers($teachers);
+        }
+        return $classes;
      }
      /**
      * GetItem
@@ -128,13 +135,13 @@ class VSElearningClassModel extends VSModelBackend {
         if(VSSetting::s(VSRequest::vs(0).'_has_related_user',0)
         && VSModule::checkInstall("User")) {
             $modelUser = VSModel::getInstance()->load("User");
-            $ids=$this->getTeacherById($class->getId());
-            $users = $modelUser->getByIds($ids);
-            $class->addTeachers($users);
+            $idTeachers=$this->getTeacherById($class->getId());
+            $teachers = $modelUser->getByIds($idTeachers);
+            $class->addTeachers($teachers);
 
-            $listids=$this->getUserById($class->getId());
-            $student = $modelUser->getByIds($listids);
-            $class->addStudents($student);
+            $userIds=$this->getUserById($class->getId());
+            $students = $modelUser->getByIds($userIds);
+            $class->addStudents($students);
        }
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {

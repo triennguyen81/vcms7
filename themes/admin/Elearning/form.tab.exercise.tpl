@@ -21,7 +21,7 @@
                     <div>
                         <input type="radio" id="status" name="status" class="minimal" value="0" {% if exercise.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                         <br/>
-                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or exercise.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %} 
+                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not exercise or exercise.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %} 
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+            {% if SETTING.s('exercise_show_image', 1) %}
                 {% include 'File/data.tpl' %}
             {% endif %}
         </div>

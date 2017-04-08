@@ -33,7 +33,6 @@ class VSForumBackendController extends VSControllerBackend
 
         $topics = $this->model->getAll($filters);
         $userModel = VSModel::getInstance()->load('User');
-
         $categories = $this->modelCategory->getModuleCategories('Forum');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
         $modelCategoryObject->loadCategoriesForItems($topics,$categories);
@@ -167,5 +166,42 @@ class VSForumBackendController extends VSControllerBackend
             echo "READ_FAIL";
         }
         return;
+    }
+    public function postSearch() {
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search()
+    {
+        $title = $this->request->get('title');
+        // Other filters
+        $extra = array(
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to')
+        );
+        try {
+            
+            $topics = $this->model->search($title, array(), $extra);
+            $adminModel = VSModel::getInstance()->load('Admin');
+            if (!empty($topics)) {
+                // Get authors
+                $authorIds = array();
+                foreach ($topics as $article) {
+                    $authorIds[] = intval($article->getAuthorId());
+                }
+                $authorIds = array_unique($authorIds);
+                $authors   = $adminModel->getAdmins($authorIds);
+            }
+
+            $users = $adminModel->getAll(true);
+
+            $this->view->renderWithFile('forum/index', array(
+                'topics'      => $topics,                
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('forum');
+        }
     }
 }   

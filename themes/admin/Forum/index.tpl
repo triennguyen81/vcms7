@@ -35,8 +35,10 @@
                         <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>{% lang topics_category = "Chuyên mục" %}</th>
                         <th>{% lang topics_like = "Lượt like" %}</th>
+                        <th>{% lang topics_cate_post = 'Ngày đăng' %}</th>
                         <th style="width: 80px">{% lang topics_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang topics_comment = 'comment' %}</th>
+                       
                         <th style="width: 40px">{% lang topics_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang topics_delete = 'Xoá' %}</th>
                     </tr>
@@ -50,7 +52,7 @@
                         <td>{{ row.getId }}</td>
                         <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
-                        {% for category in row.getParents %}
+                            {% for category in row.getParents %}
                                 <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-default">
                                         {{ category.getTitle }}
@@ -60,6 +62,9 @@
                         </td>
                         
                         <td>{{row.getLike}}</td>
+                        <td>
+                            {{row.getCreatedAt | date('d/m/Y - h:m')}}
+                        </td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -75,6 +80,7 @@
                             <i class="fa fa-comment-o" aria-hidden="true"></i>
                             {% endif %}
                         </td>
+                        
                         <td><a title="{% lang topics_btn_edit_hint = "Sửa chủ đề này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang lesson_btn_delete_hint = "Xoá chủ đề này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
