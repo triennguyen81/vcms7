@@ -35,6 +35,7 @@
     font-size: 14px;
     color: #000; 
 }
+
 </style>	
 {% endblock custom_css %}
 {% block header %}&nbsp{% endblock %}
@@ -175,6 +176,27 @@
             </div>
         </div>
     </div>
+    <div class="col-md-12">
+    
+</div>
+</div>
+
+<!-- Modal -->
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">{% lang purchase_propose_detail_title ='Chi Tiết đề xuất thêm hàng' %}</h4>
+      </div>
+      <div class="modal-body"> </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
 </div>
 {% endblock %}
 {% block custom_js %}
@@ -196,7 +218,26 @@ jQuery(function ($) {
             $(location).attr('href',url);
         });
     });
+
+    $('.chartDetail').on('click',function(){
+            var store = $(this).attr("data-id");
+            var from = $('#search_from').val();
+            var to = $('#search_to').val();
+            var url = '{{ MODULE_URL }}barchartGeneralStore';
+            $.ajax({
+                url: url,
+                type: 'GET',
+                data: {store:store,from:from,to:to},
+                dataType:'html',
+                success:function(data){
+                    $('.modal-body').css('width', '950px');
+                    $('.modal-body').html(data);
+                    $('#myModal').modal('show');
+                }
+            });
+        })
 });
 
 </script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/chartjs/Chart.js"></script>
 {% endblock custom_js %}

@@ -77,6 +77,11 @@ class VSCostModel extends VSModelBackend
         $sqlQuery = "SELECT costs_id,costs_stores_id, SUM(costs_value) AS costs_value  FROM " . $this->_tableName;
 
         $condition = array();
+
+        if(!empty($filters['store'])){
+            $condition[] = $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
+        }
+
         if(!empty($filters['from'])){
             $condition[] = "costs_created_at >='". $filters['from'] . "'";
         }
@@ -84,6 +89,7 @@ class VSCostModel extends VSModelBackend
         if(!empty($filters['to'])){
             $condition[] = "costs_created_at <='" . $filters['to']. "'";
         }
+
         $groupBy = "Group By costs_stores_id";
         $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . ' ' . $groupBy;
         
