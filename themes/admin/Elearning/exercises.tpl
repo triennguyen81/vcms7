@@ -18,7 +18,7 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             {% include 'Article/search.form.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateExercises" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
@@ -67,7 +67,7 @@
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
                             </a>
                         </td>
-                        <td><a href="#"><i class="fa fa-comments" aria-hidden="true"></i></a></td>  
+                        <td><a href="#"><i class="fa fa-comments" aria-hidden="true"></i></a></td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
