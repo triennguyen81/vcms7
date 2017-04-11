@@ -65,7 +65,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
                 break;
         }
 
-        $areaData = $this->__loadAreaData($url, $areaId);
+        $areaData = $this->__loadAreaData($url, $areaId, $varPrefix);
 
         $areas = array();
         foreach($areaData as $row) {
@@ -76,7 +76,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
         return $areas;
     }
 
-    private function __loadAreaData($url = "", $areaId = 0) {
+    private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City") {
         // Identify cache path
         if(VSSetting::s('shipping_shipchung_enable_cache',1)) {
             $jsonPath = $this->__cachePath.$varPrefix;

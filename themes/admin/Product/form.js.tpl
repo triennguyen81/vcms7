@@ -120,6 +120,7 @@ $(document).ready(function() {
 </script>
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
+{% if SETTING.s('product_sku_auto_input',1) %}
 <script type="text/javascript">
     // Make sku auto input
     var triggerSkuInput = false;
@@ -133,4 +134,5 @@ $(document).ready(function() {
         triggerSkuInput = true;
     });
 </script>
+{% endif %}
 {% endif %}
