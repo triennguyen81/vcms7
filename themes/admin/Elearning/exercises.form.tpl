@@ -24,7 +24,7 @@
             </h3>
             <div id="sticker" class="btn-group pull-right">
                 <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang global_cancel = "Bỏ qua" %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~'exercises'~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang global_cancel = "Bỏ qua" %}</button>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">

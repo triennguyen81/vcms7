@@ -10,6 +10,43 @@ class VSElearningPublicController extends VSControllerPublic
         $this->modelExercise = VSModel::getInstance()->load($this->model,'ElearningExercise');
         $this->modelAnswer = VSModel::getInstance()->load($this->model,'ElearningAnswer');
         $this->modelUser     = VSModel::getInstance()->load('User');
+        $this->modelCategory     = VSModel::getInstance()->load('VSCategoryModel');
+        $this->modelFile     = VSFile::getInstance();
+    }
+
+    public function category(){
+        $id        = intval($this->request->vs(2));
+        $category  = $this->modelCategory->getItem($id);
+        
+        $lessons  = $this->model->getByCategory($id);
+
+        $this->view->setTitle($category->getTitle());
+        $this->view->setTitleTag($category->getTitleTag());
+
+        $this->view->make(array(
+            'category' => $category,
+            'lessons'  => $lessons
+        ));
+    }
+
+    public function subjects(){
+        $categories=$this->modelCategory->getModuleCategories('elearning');
+        array_shift($categories);
+        $ids=array();
+        foreach ($categories as $key => $value) {
+            $ids[]=$value->getId();
+        }
+        $categoryImgs=$this->modelFile->getRepresentative('category',$ids);
+
+        $this->view->setTitle($this->lang->t($this->request->vs(0) . "subject_page_title", 'Môn học'));
+        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "subject_page_title_tag", 'Môn học') . $titleTagSuffix);
+        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . 'subject_meta_description', 'Môn học trực tuyến'));
+        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'subject_meta_keyword', 'Môn học, đào tạo, trực tuyến'));
+
+        $this->view->make(array(
+            'categories'=> $categories,
+            'categoryImgs' => $categoryImgs
+        ));
     }
 
     public function postGetReply(){

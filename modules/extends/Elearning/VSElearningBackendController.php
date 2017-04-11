@@ -38,14 +38,39 @@ class VSElearningBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
     }
 
-    public function postMultiUpdateClasses() {
-        $this->postMultiUpdate('/classes', $this->modelClass);
+    // public function postMultiUpdateClasses() {
+    //     $this->postMultiUpdate('/classes', $this->modelClass);
+    // }
+
+    // public function postMultiUpdateExcercises() {
+    //     $this->postMultiUpdate('/exercises', $this->modelExercise);
+    // }
+    public function postSearchClass() {
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/searchclass&' . $paramsString);
     }
 
-    public function postMultiUpdateExcercises() {
-        $this->postMultiUpdate('/exercises', $this->modelExercise);
-    }
+    public function searchClass()
+    {
+        $title = $this->request->get('title');
+        // Other filters
+        $extra = array(
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to')
+        );
+        try {
+            
+            $classes = $this->modelClass->search($title, array(), $extra);
+            
 
+            $this->view->renderWithFile('elearning/classes', array(
+                'classes'      => $classes,                
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('elearning/classes');
+        }
+    }
     /**
      * Action called when select product to add to a bundle option.
      */
@@ -517,6 +542,11 @@ class VSElearningBackendController extends VSControllerBackend
                 'categories' => $categories,
             ));
         }
+    }
+
+     public function postSearch() {
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
     public function search()
