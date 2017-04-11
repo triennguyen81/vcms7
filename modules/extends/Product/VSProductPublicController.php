@@ -69,7 +69,11 @@ class VSProductPublicController extends VSControllerPublic
         $rangeString = $this->request->vs(2);
         $filters     = $this->__buildFiltersFromUrl(3);
 
-        $range = VSArray::parseInt(VSString::explode($rangeString, "-"), false);
+        if(!empty($rangeString)) $range = VSArray::parseInt(VSString::explode($rangeString, "-"), false);
+        else {
+            $range[0] = $this->request->get('from');
+            $range[1] = $this->request->get('to');
+        }
 
         try {
             $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
@@ -84,9 +88,12 @@ class VSProductPublicController extends VSControllerPublic
                 $modelAttribute->loadForObjects($products);
             }
 
-            $this->view->make(array(
+            $this->view->render('product/pricerange',array(
                 'products'    => $products,
                 'productImgs' => $productImgs,
+                'totalRows' => $this->model->getTotalRows(),
+                'from' => $range[0],
+                'to' => $range[1]
             ));
         } catch (VSException $e) {
             VSRedirect::to('Product');
@@ -114,7 +121,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listProducts'    => $products
+            'products'    => $products
         ));
     }
 

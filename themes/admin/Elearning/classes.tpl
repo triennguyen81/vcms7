@@ -17,8 +17,8 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            {% include 'Article/search.form.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            {% include 'Elearning/class.search.tpl' %}
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateClass" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
@@ -34,11 +34,9 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}classes&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
-                            <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang lesson_teacher = 'Giảng viên' %}
-                            </a>
                         </th>
                         <th style="width: 100px">
                             {% lang classe_register = 'Mở đăng ký' %}
@@ -61,9 +59,12 @@
                         <td>{{ row.getId }}</td>
                         <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
-                            <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                            <!-- <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
-                            </a>
+                            </a> -->
+                            {% for teacher in row.teachers %}
+                            <span class="label label-default">{{teacher.getName}}</span>
+                            {% endfor %}
                         </td>                            
                         <td>{{row.getRegisterTime|date('d/m/Y')}}</td>
                         <td>{{row.getStartTime|date('d/m/Y')}}</td>
@@ -188,18 +189,15 @@ function setStatus(itemId, status, suffix) {
 
     unBlockPage();
 }
+
 function sendEmail(classid){
     blockPage();
-
     var url = '{{ MODULE_URL }}sendemail/' + classid;
     $.get(url,{classid: classid}).done(function(data) {
-        // data = JSON.parse(data);
-        if (data.status == true) {
-            if(status == 'disable') {
-                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
+        
+        if (data.result == true) {
             notie.alert(1,data.message,3);
-            $('#td-'+itemId).html(html);
+            //$('#td-'+itemId).html(html);
         } else {
             notie.alert(3, data.message, 3);
         }
@@ -207,7 +205,6 @@ function sendEmail(classid){
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-
     unBlockPage();
 }
 </script>

@@ -12,16 +12,16 @@
                 <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
             </div>
             <div class="row">
-                <div class="form-group col-md-6">
+                <!-- <div class="form-group col-md-6">
                     <label>{% lang article_order = "Thứ tự" %}</label>
                     <input type="number" value="{{ lesson.getOrder }}" name="order" class="form-control" />
-                </div>
+                </div> -->
                 <div class="form-group col-md-6">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
                     <div>
                         <input type="radio" id="status" name="status" class="minimal" value="0" {% if lesson.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                         <br/>
-                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or lesson.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not lesson or lesson.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                         {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
                         <br/>
                         <input type="radio" id="status" name="status" class="minimal" value="2" {% if lesson.getStatus==2 %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}

@@ -116,12 +116,10 @@ class VSArticleModel extends VSModelBackend
      */
     public function edit($itemId = 0, $data = array())
     {
-        $this->_noCommit = true;
         $itemId          = intval($itemId);
 
-        $this->start();
         // Check if modified slug duplicated with others
-        $slug = $data['slug'];
+        $slug = $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__hasSlug($slug, $itemId)) {
             $data['slug'] = VSPath::getInstance()->doSlug($slug);
         }
@@ -135,6 +133,14 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
+        return true;
+    }
+
+    /**
+     * This is a hook function called in parent model for edit process.
+     * @see VSModelBackend::edit()
+     */
+    protected function _editHookProcess() {
         if (isset($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
         }
@@ -149,10 +155,6 @@ class VSArticleModel extends VSModelBackend
         && !empty($data['article_ids'])) {
             $this->addToObject('Article',$itemId,$data['article_ids']);
         }
-
-        $this->end();
-
-        return true;
     }
 
     /**
@@ -470,8 +472,14 @@ class VSArticleModel extends VSModelBackend
              }
          }
 
+         $limit = VSSetting::s('article_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+         $paging = false;
+         if(!empty($filters['paging'])) $paging = $filters['paging'];
+
          $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
-         $data = $this->getPagingByCustomSQL($sql);
+         $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
         $articles = $this->parseEntities($data);
 
         $categoryObjectModel->loadCategoriesForItems($articles, $categories);

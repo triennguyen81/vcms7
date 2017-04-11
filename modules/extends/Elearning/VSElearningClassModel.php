@@ -23,6 +23,95 @@ class VSElearningClassModel extends VSModelBackend {
     protected $_ucTableName = TABLE_PREFIX . 'users_classes';
     protected $_ucPrefix = 'users_classes_';
 
+    public function search($title = "", $columns = array(), $extra = array())
+    {
+        $result = array();
+        // Adding language filter to extra conditions
+        // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        // Converting datetime input value
+        if (isset($extra['from'])) {
+            $from = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+        }
+
+        if (isset($extra['to'])) {
+            $to = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        }
+
+        // If title is not empty, using fulltext search for title
+        if (!empty($title)) {
+            // $conditions['lang'] = $languageCode;
+
+            // if (isset($extra['author'])) {
+            //     $conditions['author_id'] = $extra['author'];
+            // }
+
+            if (isset($extra['from'])) {
+                $conditions['created_at >='] = $from;
+            }
+
+            if (isset($extra['to'])) {
+                $conditions['created_at <='] = $to;
+            }
+
+            // Just for expanding search and ignore virtual module filter
+            // if (isset($extra['virtual'])) {
+            //     $conditions['virtual'] = $extra['virtual'];
+            // }
+
+            $result = parent::search($title, $columns, $conditions);
+        } else {
+            if (empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
+                throw new VSException(
+                    "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết",
+                    'article_filter_empty'
+                );
+            }
+
+            $sql = "SELECT * FROM " . $this->_tableName . " WHERE 1=1 ";
+            // $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
+
+            // if ($this->_entity->hasField('virtual')) {
+            //     $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
+            // }
+
+            if (!empty($extra['from'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'start_time>=' . $this->doQuote($from) . " ";
+            }
+
+            if (!empty($extra['to'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'start_time<=' . $this->doQuote($to) . " ";
+            }
+
+            $result = $this->getPagingByCustomSQL($sql);
+        }
+
+        $items = array();
+        if (!empty($result)) {
+            if (empty($title)) {
+                foreach ($result as $data) {
+                    $item                         = clone $this->_entity->init($data);
+                    $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+                }
+            } else {
+                $items = $result;
+            }
+
+            // Get categories
+            $categoryModel       = VSModel::getInstance()->load('Category');
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $requestModule       = VSRequest::vs(0);
+            $categories          = array();
+            if (!empty($requestModule)) {
+                $categories = $categoryModel->getModuleCategories($requestModule);
+            }
+            $categoryObjectModel->loadCategoriesForItems($items, $categories);
+        }
+
+        return $items;
+    }
+
     public function edit($id = 0, $data = array())
     {
         // Beginning transaction
@@ -107,13 +196,21 @@ class VSElearningClassModel extends VSModelBackend {
         //  if ($active) {
         //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         //  }
-        //  $elements['where'] = $where;
+         $elements['order'] = $this->_primaryKey.' desc';
+         if(VSRequest::get('sort'))
+            $elements['order'] = $this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
         //  $elements['pagesize'] = ;
-
         $data     = $this->getPaging($elements);
-        $classes = $this->parseEntities($data);
 
-         return $classes;
+        $classes = $this->parseEntities($data);
+         //Load Teacher for class(need help upgrade this code to optimize)
+        $modelUser = VSModel::getInstance()->load("User");
+        foreach ($classes as $key => $value) {
+            $idTeachers=$this->getTeacherById($value->getId());
+            $teachers = $modelUser->getByIds($idTeachers);
+            $value->addTeachers($teachers);
+        }
+        return $classes;
      }
      /**
      * GetItem
@@ -128,13 +225,13 @@ class VSElearningClassModel extends VSModelBackend {
         if(VSSetting::s(VSRequest::vs(0).'_has_related_user',0)
         && VSModule::checkInstall("User")) {
             $modelUser = VSModel::getInstance()->load("User");
-            $ids=$this->getTeacherById($class->getId());
-            $users = $modelUser->getByIds($ids);
-            $class->addTeachers($users);
+            $idTeachers=$this->getTeacherById($class->getId());
+            $teachers = $modelUser->getByIds($idTeachers);
+            $class->addTeachers($teachers);
 
-            $listids=$this->getUserById($class->getId());
-            $student = $modelUser->getByIds($listids);
-            $class->addStudents($student);
+            $userIds=$this->getUserById($class->getId());
+            $students = $modelUser->getByIds($userIds);
+            $class->addStudents($students);
        }
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {
@@ -144,7 +241,7 @@ class VSElearningClassModel extends VSModelBackend {
         }
 
         $modelExercise = VSModel::getInstance()->load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('class', $class->getId());
+        $exercise = $modelExercise->getExerciseObjects('class', array($class->getId()));
         $class->addExercises($exercise);
         
         return $class;
@@ -395,10 +492,63 @@ class VSElearningClassModel extends VSModelBackend {
             $userIds[]=$value['users_classes_user_id'];        
         }
         return $userIds;
-     }
+    }
+
+    public function getEnrollUser($classId, $userId){
+        if(empty($classId) || empty($userId)){
+            throw new VSException(__METHOD__ . "Class id or User id is empty");
+        }
+        $sqlString = 'SELECT a.'. $this->_ucPrefix .'enroll_code FROM '. $this->_ucTableName . ' AS a ' . 
+        "WHERE " . $this->_ucPrefix . "class_id=?  AND " . $this->_ucPrefix .'user_id =?' ;
+        
+        $data = $this->query($sqlString, array($classId, $userId));
+
+        foreach ($data as $key => $value) {
+            $enroll_code=$value['users_classes_enroll_code'];        
+        }
+        return $enroll_code;
+    }
 
     private function __formatDate($date){
         $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
         return $dt->format('Y-m-d');
     }
+
+    public function getClassOfUser(VSUserEntity $user){
+        $sqlString = "SELECT cl.* FROM " . $this->_tableName ." AS cl LEFT JOIN " . $this->_ucTableName . " AS uc ON cl." . $this->_fieldPrefix . "id = uc." . $this->_ucPrefix . "class_id WHERE uc." . $this->_ucPrefix . "user_id =" . $user->getId();
+        $data = $this->query($sqlString);
+        
+        $class = array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $class[$item->getId()]=$item;
+        }
+        return $class;
+    }
+
+    //get status user Enrolled
+    public function isEnrolled(VSUserEntity $user, VSElearningClassEntity $class){
+        $sqlString = "SELECT " . $this->_ucPrefix ."is_enrolled FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." LIMIT 1";
+        $data = $this->query($sqlString);
+        $enrolled = current($data)['users_classes_is_enrolled'];
+        if(!$enrolled) return false;
+
+        return true; 
+    }
+
+    //check Enrolled input
+
+    public function checkInputEnrolled(VSUserEntity $user, VSElearningClassEntity $class, $code){
+        $sqlString = "SELECT * FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." AND " . $this->_ucPrefix . "enroll_code ='$code'  LIMIT 1";
+        $data = $this->query($sqlString);
+        if(count($data)){
+            //updata status Enroll
+            $sql = "UPDATE " . $this->_ucTableName . " SET " . $this->_ucPrefix ."is_enrolled =1 WHERE " . $this->_ucPrefix ."user_id=? AND " . $this->_ucPrefix . "class_id =? AND " . $this->_ucPrefix . "enroll_code =" . '?';
+
+            $data = $this->query($sql, array($user->getId(), $class->getId(), $code));  
+            return true;
+        }
+        return false;    
+    }
+
 }

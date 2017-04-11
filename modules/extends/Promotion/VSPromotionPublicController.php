@@ -80,8 +80,21 @@ class VSPromotionPublicController extends VSControllerPublic
                 }
             }
 
+
             $modelCart = VSModel::getInstance()->load("Cart");
             $cart = $modelCart->get();
+            // Load products to cart
+            $products = $this->modelProduct->getByIds($cart->productIds());
+            $cart->addProducts($products);
+            $cart->calculateTotal();
+
+            $minValueText = number_format($promotion->getMinValue())." ".$this->lang->t('global_currency','VNĐ');
+            if($cart->total() < $promotion->getMinValue()) {
+                throw new VSException(
+                    "Giá trị đơn hàng chưa đủ điều kiện áp dụng mã khuyến mãi %s. Để áp dụng mã này, đơn hàng của bạn phải có giá trị tối thiểu %s.",
+                    'promotion_min_value_not_meet', $code, $minValueText
+                );
+            }
 
             if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
                 $this->modelCouponCode->loadProducts($couponCode);

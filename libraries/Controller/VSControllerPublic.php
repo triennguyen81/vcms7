@@ -124,14 +124,51 @@ class VSControllerPublic extends VSController
      * show a well-designed error message or something more useful for your users).
      * You can see this in action in action in /core/Application.php -> __construct
      */
-    public function error404()
+    public function error404($message = "")
     {
         if (!$this instanceof VSVirtualPublicController) {
+            // Find down the reason
+            // Check if module is installed
+            // $reason = $this->__get404ReasonCode();
+            // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
             $this->view->render('Error/404');
             exit;
         }
     }
+
+    // private function __get404ReasonCode() {
+    //     $moduleName = ucfirst(VSRequest::vs(0));
+    //     $className = get_class($this);
+    //     // Error from main routing, no alias, no item, module or action
+    //     if($className == 'VSControllerPublic') return 100;
+    //     // Module checking
+    //     $virtual = VSVirtual::getInstance();
+    //     $realModuleName = $virtual->revertPath($moduleName);
+    //     if(!VSModule::checkInstall($realModuleName)) return 110; // Module not installed
+    //     if(!VSModule::publicCheck($realModuleName)) return 111; // Module is not enabled for public
+    //
+    //     $action = VSRequest::vs(1);
+    //     if($action == 'category') {
+    //         $categoryId = VSRequest::vs(2);
+    //         $modelCategory = VSModel::getInstance()->load("Category");
+    //         try {
+    //             $category = $modelCategory->getItem($categoryId);
+    //         }
+    //         catch(VSException $e) { return 110; } // Category does not existed
+    //
+    //         if($category->getStatus() < 1) return 111; // Category is not enabled
+    //     }
+    //
+    //     if($action == 'detail') {
+    //         $model = VSModel::getInstance()->load($realModuleName);
+    //         try {
+    //             $item = $model->getItem($item);
+    //         } catch(VSException $e) { return 120; } // Item not existed
+    //
+    //         if($item->getStatus() < 1) return 121; // Item does not enabled
+    //     }
+    // }
 
     public function __call($method, $args)
     {

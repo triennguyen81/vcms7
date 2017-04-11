@@ -1,0 +1,90 @@
+<?php
+/**
+ * Class VSSeoBackendController
+ * @category Module
+ * @package Seo
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSSeoBackendController extends VSControllerBackend {
+    private $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model         = VSModel::getInstance()->load($this);
+    }
+
+    public function postPublicSave() {
+        $result = array(
+            'status' => true,
+            'message'=> $this->lang->t('seo_public_save_success',"Lưu thông tin SEO thành công")
+        );
+
+        $from = $this->request->post('from');
+        $langCode = $this->request->post('code');
+
+        $fromParts = array();
+        if(!empty($from)) $fromParts = VSString::explode($from);
+
+        $title = $this->request->post('title');
+        $keywords = $this->request->post('keywords');
+        $description = $this->request->post('description');
+
+        try {
+            // For home
+            if(count($fromParts) < 2) {
+                if(empty($from)) $key = 'home';
+                else $key = $fromParts[0].'_public';
+
+                $lang = VSLanguagePublic::getInstance($langCode);
+                $lang->set($key.'_title_tag', $title);
+                $lang->set($key.'_meta_keyword', $keywords);
+                $lang->set($key.'_meta_description', $description);
+            }
+            else {
+                if($fromParts[1] == 'detail') {
+                    // Item id
+                    $itemId = $fromParts[2];
+                    // Make sure revert path to real module path
+                    $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($fromParts[0]));
+                    // Get model
+                    $model = VSModel::getInstance()->load($moduleName);
+                    // Get item
+                    $item = $model->getItem($itemId);
+                    // Set meta information
+                    $model->updateField($item->getId(),'title_tag',$title);
+                    if($item->hasField('keyword')) $model->updateField($item->getId(),'keyword',$keywords);
+                    if($item->hasField('meta_keyword')) $model->updateField($item->getId(),'meta_keyword',$keywords);
+                    if($item->hasField('description')) $model->updateField($item->getId(),'description',$description);
+                    if($item->hasField('meta_description')) $model->updateField($item->getId(),'meta_description',$description);
+                }
+                if($fromParts[1] == 'category') {
+
+                }
+            }
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+}

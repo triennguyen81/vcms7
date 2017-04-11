@@ -13,6 +13,23 @@ class VSPathModel extends VSPath
     private $__validate = false;
     private $__jsonName = 'path';
 
+    public function search($keyword = "", $fields = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."languages_id=".$this->_language->getId();
+        $condition = array();
+        foreach($fields as $field) {
+            $condition[] = $this->_fieldPrefix.$field." LIKE '%".$keyword."%'";
+        }
+
+        $sql .= " AND ".VSString::implode(" OR ",$condition);
+        $limit = VSSetting::s('path_admin_pagezie',15);
+        if(empty($limit)) $limit = 15;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit,true);
+
+        return $this->parseEntities($data);
+    }
+
     public function setValidate()
     {
         $this->__validate = true;
@@ -22,8 +39,7 @@ class VSPathModel extends VSPath
     {
         return $this->massDelete(array(
             $this->_fieldPrefix . 'real' => $real,
-            // No need, because real path is unique with specified language
-            // $this->_fieldPrefix.'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix.'languages_id' => $this->_language->getId(),
         ));
     }
 
@@ -508,6 +524,12 @@ class VSPathModel extends VSPath
         return $paths;
     }
 
+    /**
+     * Validate the input real and alias path
+     * @param  string $real - Real or source path.
+     * @param  string $alias - Alias or destination path.
+     * @return boolean
+     */
     public function validate($real = "", $alias = "")
     {
         if (empty($real) || empty($alias)) {
@@ -516,10 +538,12 @@ class VSPathModel extends VSPath
                 'path_real_alias_empty'
             );
         }
+        // Remove base URL
+        $real = VSString::replace($real,VSUrl::base());
+        $alias = VSString::replace($alias,VSUrl::base());
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
-
         if ($real == $alias) {
             throw new VSException(
                 "Đường dẫn nguồn và đích trùng nhau",
@@ -838,6 +862,13 @@ class VSPathModel extends VSPath
             );
         }
 
+        if(empty($this->_language->getId())) {
+            throw new VSException(
+                "Không xác định được ngôn ngữ để thiết lập đường dẫn",
+                'path_add_language_empty'
+            );
+        }
+        
         $data['languages_id'] = $this->_language->getId();
 
         // Identify item slug field if this field value not passed

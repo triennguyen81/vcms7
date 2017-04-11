@@ -41,5 +41,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'Category/checklist.js.tpl' %}
 {% include 'Elearning/form.js.tpl' %}
+
 {% endblock %}

@@ -5,6 +5,7 @@
 
 class VSElearningExerciseEntity extends VSEntity
 {	
+	protected $__answers=array();
     /**
      * GetInstance
      * @return $__instance
@@ -13,5 +14,12 @@ class VSElearningExerciseEntity extends VSEntity
     {
 
     }
- 
+ 	
+ 	public function answers(){
+ 		return $this->__answers;
+ 	}
+ 	public function addAnswers($answers = array()){
+        if(empty($answers)) return;
+        $this->__answers = $answers;
+    }
 }

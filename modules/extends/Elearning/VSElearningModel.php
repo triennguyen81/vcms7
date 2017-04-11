@@ -44,6 +44,95 @@ class VSElearningModel extends VSModelBackend {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
      }
+
+     public function search($title = "", $columns = array(), $extra = array())
+    {
+        $result = array();
+        // Adding language filter to extra conditions
+        // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        // Converting datetime input value
+        if (isset($extra['from'])) {
+            $from = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+        }
+
+        if (isset($extra['to'])) {
+            $to = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        }
+
+        // If title is not empty, using fulltext search for title
+        if (!empty($title)) {
+            // $conditions['lang'] = $languageCode;
+
+            // if (isset($extra['author'])) {
+            //     $conditions['author_id'] = $extra['author'];
+            // }
+
+            if (isset($extra['from'])) {
+                $conditions['created_at >='] = $from;
+            }
+
+            if (isset($extra['to'])) {
+                $conditions['created_at <='] = $to;
+            }
+
+            // Just for expanding search and ignore virtual module filter
+            // if (isset($extra['virtual'])) {
+            //     $conditions['virtual'] = $extra['virtual'];
+            // }
+
+            $result = parent::search($title, $columns, $conditions);
+        } else {
+            if (empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
+                throw new VSException(
+                    "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết",
+                    'article_filter_empty'
+                );
+            }
+
+            $sql = "SELECT * FROM " . $this->_tableName . " WHERE 1=1 ";
+            // $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
+
+            // if ($this->_entity->hasField('virtual')) {
+            //     $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
+            // }
+
+            if (!empty($extra['from'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($from) . " ";
+            }
+
+            if (!empty($extra['to'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($to) . " ";
+            }
+
+            $result = $this->getPagingByCustomSQL($sql);
+        }
+
+        $items = array();
+        if (!empty($result)) {
+            if (empty($title)) {
+                foreach ($result as $data) {
+                    $item                         = clone $this->_entity->init($data);
+                    $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+                }
+            } else {
+                $items = $result;
+            }
+
+            // Get categories
+            $categoryModel       = VSModel::getInstance()->load('Category');
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $requestModule       = VSRequest::vs(0);
+            $categories          = array();
+            if (!empty($requestModule)) {
+                $categories = $categoryModel->getModuleCategories($requestModule);
+            }
+            $categoryObjectModel->loadCategoriesForItems($items, $categories);
+        }
+        return $items;
+    }
+
      /**
      * Get related articles of an object.
      * @param  integer $classId
@@ -87,7 +176,7 @@ class VSElearningModel extends VSModelBackend {
          "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
          " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning').
          " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id).
-         " ORDER BY l." . $this->_fieldPrefix . "order DESC";
+         " ORDER BY l." . $this->_fieldPrefix . "id DESC";
 
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
@@ -113,6 +202,10 @@ class VSElearningModel extends VSModelBackend {
 
          $elements['where'] = $where;
 
+          $elements['order'] = $this->_primaryKey.' desc';
+         if(VSRequest::get('sort'))
+            $elements['order'] = $this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+        
          $data     = $this->getPaging($elements);
          $lessons  = $this->parseEntities($data);
 
@@ -123,7 +216,7 @@ class VSElearningModel extends VSModelBackend {
     {
         $lesson = parent::getItem($itemId, $reload);
         $modelExercise = VSModel::getInstance()->load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('lesson', $lesson->getId());
+        $exercise = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
         $lesson->addExercises($exercise);
         return $lesson;
     }

@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSContactPublicController
+ * Class VSEmailPublicController
+ * @category Module
+ * @package Email
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSEmailPublicController extends VSControllerPublic
@@ -14,29 +19,34 @@ class VSEmailPublicController extends VSControllerPublic
 
     public function postIndex()
     {
-        $postData = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), array(
             'email' => 'required|valid_email',
         ));
-        $listErrors = $this->validate->getErrors($this);
+
+        $errors = $this->validate->getErrors($this);
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $listErrors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được sử dụng.');
+            $errors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được đăng ký.');
         }
 
-        if (!empty($listErrors)) {
-            $this->setErrors($listErrors);
-            VSRedirect::to(VSRequest::referrer());
+        if(empty($errors)) {
+            try {
+                $this->model->add($data);
+
+                $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
+                $this->setMessage($message);
+                VSSessionFlash::set('email_subscribe_success_message', $message);
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
+                $errors[] = $this->lang->t('email_add_fail', 'Đăng ký email nhận tin thất bại.');
+            }
         }
 
-        try {
-            $this->model->add($postData);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $this->setErrors($this->lang->t('email_add_fail', 'Đăng ký email nhận tin thất bại.'));
-            return;
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            VSSessionFlash::set('email_subscribe_error_message', $errors);
         }
 
-        $this->setMessage($this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.'));
         VSRedirect::to(VSRequest::referrer());
     }
 }

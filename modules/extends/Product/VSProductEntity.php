@@ -312,15 +312,18 @@ class VSProductEntity extends VSEntity
      */
     public function isNew()
     {
-        $currentTime = VSDatetime::create();
-        $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
-        $dtTo = VSDatetime::createFromFormat("Y-m-d", self::getNewTo());
-        // New from is earlier than now
-        if($dtFrom->isLater($currentTime)) return false;
-        if($dtTo->isEmpty()) {
-            if($dtFrom->isEmpty()) return false;
+        try {
+            $currentTime = VSDatetime::create();
+            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+            $dtTo = VSDatetime::createFromFormat("Y-m-d", $this->getNewTo());
+            // New from is earlier than now
+            if($dtFrom->isLater($currentTime)) return false;
+            if($dtTo->isEmpty()) {
+                if($dtFrom->isEmpty()) return false;
+            }
+            elseif($dtTo->isEarlier($currentTime)) return false;
         }
-        elseif($dtTo->isEarlier($currentTime)) return false;
+        catch(Exception $e) { return false; }
 
         return true;
     }
@@ -357,7 +360,7 @@ class VSProductEntity extends VSEntity
         catch(Exception $e) {
             return '';
         }
-        
+
         return $dtFrom->format('d/m/Y');
     }
 

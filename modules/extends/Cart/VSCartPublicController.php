@@ -49,38 +49,63 @@ class VSCartPublicController extends VSControllerPublic
 
         try {
             $user = null;
+            // Cart recommended bought product
+            $productLimit = VSSetting::s('cart_recommended_bought_product_limit',8);
+            $boughtProducts = array();
             if (VSModule::checkInstall("User")) {
                 $modelUser = VSModel::getInstance()->load("User");
                 $user      = $modelUser->getLoggedIn();
+                // Process with logged in user
+                if (false !== $user) {
+                    // Loading coin
+                    if(VSModule::checkInstall("Coin")) {
+                        // Get coin account
+                        $modelCoin           = VSModel::getInstance()->load("Coin");
+                        $coinAccount         = $modelCoin->getByUser($user);
+                        $vars['coinAccount'] = $coinAccount;
 
-                if (false !== $user && !empty($products)) {
-                    $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
-                    $modelUserGroupPrice->loadForProducts($products);
-
+                        // Get coin using of user
+                        $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                        $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
+                        $vars['coinUsing'] = $coinUsing;
+                    }
+                    // Get cart recommended bought products
                     if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
                         $modelOrder = VSModel::getInstance()->load("Order");
                         $productIds = $modelOrder->getUserBoughtProductIds($user);
-                        $vars['boughtProducts'] = $this->modelProduct->getByIds($productIds,array('limit' => VSSetting::s('cart_recommended_bought_product_limit',8)));
+                        $boughtProducts = $this->modelProduct->getByIds($productIds,array('limit' => $productLimit));
                     }
                 }
             }
 
-            if ($user instanceof VSUserEntity && VSModule::checkInstall("Coin")) {
-                // Get coin account
-                $modelCoin           = VSModel::getInstance()->load("Coin");
-                $coinAccount         = $modelCoin->getByUser($user);
-                $vars['coinAccount'] = $coinAccount;
+            if(VSSetting::s('cart_recommended_bought_product',0) == 1) {
+                $productQuantity = count($boughtProducts);
+                if($productQuantity < $productLimit) {
+                    // Get more products to let quantity same as limit
+                    $filters = array(
+                        'limit' => $productLimit-$productQuantity,
+                        'visibility' => array(VSProductVisibility::CATALOG,VSProductVisibility::CATALOG_SEARCH),
+                        'sort' => array('bought' => 'DESC'),
+                         'virtual' => array('Product')
+                    );
 
-                // Get coin using of user
-                $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
-                $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
-                $vars['coinUsing'] = $coinUsing;
+                    $boughtProducts += $this->modelProduct->getAll($filters);
+                }
+
+                $vars['boughtProducts'] = $boughtProducts;
+            }
+
+            $allProducts = $boughtProducts+$products;
+            // Load user group price
+            if($user instanceof VSUserEntity && !empty($allProducts)) {
+                $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice->loadForProducts($allProducts);
             }
 
             // Load product attributes
-            if (!empty($products) && VSModule::checkInstall('Attribute')) {
+            if (!empty($allProducts) && VSModule::checkInstall('Attribute')) {
                 $attributeModel = VSModel::getInstance()->load('Attribute');
-                $attributeModel->loadForObjects($products);
+                $attributeModel->loadForObjects($allProducts);
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -234,16 +259,43 @@ class VSCartPublicController extends VSControllerPublic
     {
         $id = intval($this->request->vs(2));
         $subId = intval($this->request->vs(3));
+        $errors = array();
 
         try {
             $this->model->remove($id, $subId);
             $cart = $this->model->get();
 
+            // Clear applied coupon code if cart total is not valid.
+            if(VSModule::checkInstall("Promotion")) {
+                $couponCodes = $cart->couponCodes();
+                if(!empty($couponCodes)) {
+                    $products = $this->modelProduct->getByIds($cart->productIds());
+                    $cart->addProducts($products);
+                    $cart->calculateTotal();
+
+                    $modelPromotion = VSModel::getInstance()->load("Promotion");
+                    foreach($couponCodes as $couponCode) {
+                        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+                        $minValueText = number_format($promotion->getMinValue())." ".$this->lang->t('global_currency',"VNĐ");
+                        if($promotion->getMinValue() > $cart->total()) {
+                            $cart->removeCouponCode($couponCode);
+                            $errors[] = sprintf(
+                                $this->lang->t('cart_coupon_code_removed',"Mã khuyến mãi %s đã bị gỡ bỏ do không đủ điều kiện áp dụng với giá trị đơn hàng. Giá trị tối thiểu để áp dụng là %s."),
+                                $couponCode->getCode(), $minValueText
+                            );
+                        }
+                    }
+                }
+            }
+
             // Clear all cart data if there is no item
             if (empty($cart->items())) {
                 $this->model->clear();
             }
-
+            if(!empty($errors)) {
+                $this->setErrors($errors);
+                $this->model->save();
+            }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             $this->setErrors($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));

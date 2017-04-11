@@ -149,6 +149,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_article_ids');
+        $filters['paging'] = true;
 
         try {
             // Flag to get all article, no virtual module filter
@@ -402,9 +403,12 @@ class VSArticleBackendController extends VSControllerBackend
                 }
             }
 
-            $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
+            $publicURL = $this->request->vs(0)."/detail/".$id;
+            $msg = sprintf(
+                $this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công! <a href=\"%s\" target=\"_blank\">Xem nội dung ngoài website</a>."),
+                $title, $id, $publicURL);
             $this->setMessage($msg);
-            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Article/form', array(

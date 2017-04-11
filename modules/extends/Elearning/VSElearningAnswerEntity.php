@@ -1,10 +1,11 @@
 <?php
 /**
- * Class VSElearningEntity
+ * Class VSElearningAnswerEntity
  */
 
-class VSExerciseEntity extends VSEntity
+class VSElearningAnswerEntity extends VSEntity
 {	
+	
     /**
      * GetInstance
      * @return $__instance
@@ -12,6 +13,5 @@ class VSExerciseEntity extends VSEntity
     public function __construct()
     {
 
-    }
- 
+    } 	
 }
