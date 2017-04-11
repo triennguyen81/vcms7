@@ -12,6 +12,7 @@
 					<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 					<p class="help-block">{{ file.getFileName }}</p>
 				{% endif %}
+				<input name="hd_file_banner_ids[]" type="hidden" value="{{ fid }}" />
 				<div class="remove_data">
 					<button class="btn btn-danger btn-sm delete_file_data" title="{% lang file_delete_file = 'Xóa file' %}" data-file="{{ file.getId }}" data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}" type="button">
 						<i class="fa fa-close"></i>
@@ -38,10 +39,11 @@
 				    <input name="file_{{ fileObjectType }}_alt_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_alt' }}" value="{{ file.getData('alt') }}" data-file="{{ file.getId }}" data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}"/>
 				</div>
 				{% endif %}
+				{% if SETTING.s('banner_time_tracking',0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang banner_image_from = "Từ ngày" %}</span>
 					{% if banner.images(fid) is not empty %}
-				    <input type="text" class="image-autosave datepicker form-control" value="{{ banner.images(fid).from }}" data-is-init="false" data-field="from" data-id="{{ banner.images(fid).getId }}" />
+				    <input type="text" class="image-autosave datepicker form-control" value="{{ banner.images(fid).from }}" data-field="from" data-id="{{ banner.images(fid).getId }}" />
 					{% else %}
 					<input name="banner_images[{{ fid }}][from]" type="text" class="datepicker form-control" />
 					{% endif %}
@@ -52,7 +54,7 @@
                 <div class="input-group">
 				    <span class="input-group-addon">{% lang banner_image_to = "Đến ngày" %}</span>
 					{% if banner.images(fid) is not empty %}
-				    <input type="text" class="image-autosave datepicker form-control" value="{{ banner.images(fid).to }}" data-is-init="false" data-field="to" data-id="{{ banner.images(fid).getId }}" />
+				    <input type="text" class="image-autosave datepicker form-control" value="{{ banner.images(fid).to }}" data-field="to" data-id="{{ banner.images(fid).getId }}" />
 					{% else %}
 					<input name="banner_images[{{ fid }}][to]" type="text" class="datepicker form-control" />
 					{% endif %}
@@ -60,6 +62,7 @@
 	                    <i class="fa fa-calendar"></i>
 	                </div>
 				</div>
+				{% endif %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
 				    <input name="file_{{ fileObjectType }}_url_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_url' }}" value="{{ file.getData('url') }}" data-file="{{ file.getId }}" data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}"/>
@@ -77,3 +80,6 @@
 	{{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
 {% endfor %}
 </div><!-- .row -->
+{% if banner is empty %}
+{% include 'partials/date.picker.tpl' %}
+{% endif %}

@@ -95,13 +95,7 @@
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 <script type="text/javascript">
-$('#list_files_banner').on('changeDate','.image-autosave',function(){
-    // Prevent datepicker initialize
-    if($(this).data('is-init') == false) {
-        $(this).data('is-init',true);
-        return;
-    }
-
+$('#list_files_banner').on('select','.image-autosave',function(){
     var $url = "{{ MODULE_URL }}updatetime";
     var $id = $(this).data('id');
     var $field = $(this).data('field');
