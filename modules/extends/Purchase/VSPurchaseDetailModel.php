@@ -111,9 +111,12 @@ class VSPurchaseDetailModel extends VSModelBackend
             " AS pu_de INNER JOIN vcms_purchases AS pu ON pu.purchases_id = pu_de.purchases_details_purchase_id ";
 
         $condition = array();
-        if(!empty($filters['from']))  {
+        if(!isset($filters['from_limit']) || !$filters['from_limit']){
+            if(!empty($filters['from']))  {
             $condition[] = "pu_de.purchases_details_created_at >=".$this->doQuote($filters['from']);
+            }
         }
+        
 
         if(!empty($filters['to'])) {
             $condition[] = "pu_de.purchases_details_created_at <=".$this->doQuote($filters['to']);

@@ -2,12 +2,12 @@
 <script id="templateAddProduct" type="text/x-handlebars-template">
 <tr class="class_{ID}" data-id="{ID}">
     <td>{TITLE}<div style="display: none"><input type="hidden" name="product_id[]"  value="{ID}"></div></td>
-    {% if REQUEST.vs(1) != 'inventory' %}
+    {% if REQUEST.vs(1) != 'inventory' and REQUEST.vs(1) != 'inventorywater' %}
     <td><input type="text" class="form-control vsnumber" name="price[]" readonly="" value="{PRICE}" data-id="{ID}"></td>
     {% endif %}
     <td><input type="text" class="form-control vsnumber valid" data-v-min="0" data-v-max="1000000000000" size="6" name="quantity[]" value="{QUANTITY}" data-id="{ID}"></td>
     <td>{DVT}</td>
-    {% if REQUEST.vs(1) != 'inventory' %}
+    {% if REQUEST.vs(1) != 'inventory' and REQUEST.vs(1) != 'inventorywater' %}
     <td id="total_{ID}" class="form-control vsnumber">{TOTAL}</td>
     {% endif %}
     <td><i data-id="{ID}" class="text-red fa-2x fa fa-close remove_product" style="cursor: pointer"></i></td> 
@@ -74,14 +74,14 @@ jQuery(function ($) {
             var flag = false;
             var msg ="";
             if(store == null || store =="" || !$.isNumeric(store) ){
-                msg ="Chọn cửa hàng trước khi đặt hàng\n";
+                msg ="Chưa có cửa hàng nào được chọn\n";
                 flag = true;
             }
 
             var rowCount = $('#table_add_product tbody tr').length;
 
             if(!rowCount){
-                msg +="Chưa có sản phẩm nào được đặt hàng\n";
+                msg +="Chưa có nguyên liệu nào được chọn\n";
                 flag = true;
             }
 
