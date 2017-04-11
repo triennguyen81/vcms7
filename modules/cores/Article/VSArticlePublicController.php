@@ -135,6 +135,7 @@ class VSArticlePublicController extends VSControllerPublic
             if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::getInstance()->load("Attribute");
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
+                // ddd($article);
             }
 
             $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);

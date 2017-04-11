@@ -8,114 +8,34 @@
 {% endblock custom_css %}
 
 {% block body %}
-{% hasperm 'banner/add' 'banner/edit' %}
-<div class="col-md-5">
-    <hasperm>
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
-    <div class="box">
-        <div class="box-header with-border">
-            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
-            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-            <h3 class="box-title">
-                {% if not edit %}
-                    {{ LANG.t(REQUEST.vs(0) ~  '_create_title', 'Tạo Banner mới') }}
-                {% else %}
-                    {{ LANG.t(REQUEST.vs(0) ~ '_edit_title', 'Chỉnh sửa Banner: ') }} <b>{{ data.getTitle }}</b>
-                {% endif %}
-            </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang banner_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang banner_cancel = 'Bỏ qua' %}</button>
-            </div>
-        </div>
-        <div class="box-body">
-            <div class="form-group">
-                <label for="banners_title">{% lang banner_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banner_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control inputSlug" id="banners_title" name="title" placeholder="" value="{{ data.getTitle }}">
-            </div>
-            {% if ADMIN.isRoot %}
-                <div class="form-group">
-                    <label for="banners_key">{% lang banner_key = 'Khoá' %}</label>
-                    <input type="text" class="form-control" id="banners_key" name="key" value="{{ data.getKey }}">
-                    <p class="help-block">{% lang banner_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
-                </div>
-            {% endif %}
-
-            {% set fileSettingDimension = data.getKey|lower %}
-            {% include "File/data.tpl" %}
-
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
-                <div class="form-group">
-                    <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
-                    <div class="input-group">
-                        <input id="banner_{{ data.getId }}" type="text" name="url" value="{{ data.getUrl }}" class="form-control">
-                        <span class="input-group-btn">
-                            <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ data.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                                <i class="fa fa-file-video-o"></i>
-                            </a>
-                        </span>
-                    </div>
-                    <p class="help-block">
-                        {{ LANG.t(REQUEST.vs(0) ~ '_url_helper', 'Chọn file video từ danh sách hoặc nhập link url của video') }}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
-                            <br/>{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') ~ '_extension_allow') }}</small>
-                        {% endif %}
-                    </p>
-                    {% if data.getUrl and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
-                        <video controls>
-                            <source src="{{ data.getUrl }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
-                            {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
-                        </video>
-                    {% endif %}
-                </div>
-            {% endif %}
-            <div class="form-group">
-                <label>{% lang global_status = "Trạng thái" %}</label>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                    </label>
-                </div>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                    </label>
-                </div>
-            </div>
-        </div><!-- /.box-body -->
-        {% if data.getId %}<input type="hidden" id="banners_id" name="id" value="{{ data.getId }}" />{% endif %}
-        {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
-        <div class="box-footer"></div><!-- /.box-footer-->
-    </div><!-- /.box -->
-    </form>
-    </hasperm>
-</div>
-{% endperm %}
-<div class="col-md-7">
+<div class="col-md-12">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_banners">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_list', 'Danh sách Banner') }}</h3>
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}add" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang banner_btn_add = "Thêm Banner mới" %}</a>
+            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     {% hasperm 'banner/edit' %}
-                    <th style="width: 20px"><hasperm><input id="chkAllBanners" name="chkAll" class="minimal" type="checkbox"></hasperm></th>
+                    <th style="width:20px"><hasperm><input id="chkAllBanners" name="chkAll" class="minimal" type="checkbox"></hasperm></th>
                     {% endperm %}
-                    <th>ID</th>
-                    <th>{% lang banner_avatar = 'Avatar' %}</th>
-                    <th>{% lang banner_title = 'Tiêu đề' %}</th>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:150px;">{% lang banner_photo = "Hình ảnh" %}</th>
+                    <th style="width:250px">{% lang banner_title = 'Tiêu đề' %}</th>
+                    <th>{% lang banner_description = "Mô tả" %}</th>
                     {% hasperm 'banner/edit' %}
-                    <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                    <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
+                    <th style="width:100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
+                    <th style="width:80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
+                    <th style="width:40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'banner/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
+                    <th style="width:40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                     {% endperm %}
                 </tr>
                 {% for key, row in list %}
@@ -136,6 +56,7 @@
                             {% endif %}
                         </td>
                         <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td>{{ row.getDescription }}</td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />

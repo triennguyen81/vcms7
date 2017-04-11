@@ -30,6 +30,38 @@ class VSImporterBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function custom() {
+        $customToolPath = __DIR__.DS."CustomTools".DS;
+        $toolName = ucfirst(VSString::removeLast($this->request->vs(2),"?"));
+        $toolClass = VS.$toolName."Converter";
+        $toolFilename = VS.$toolName.PHP_EXT;
+        $toolPath = $customToolPath.$toolFilename;
+
+        try {
+            if(!VSFile::exists($toolPath)) {
+                throw new VSException(__METHOD__." - File not found: ".$toolPath);
+            }
+
+            require_once $toolPath;
+            if(!class_exists($toolClass)) {
+                throw new VSException(__METHOD__." - Class not found: ".$toolClass);
+            }
+
+            $converter = new $toolClass;
+            if(!method_exists($converter,'run')) {
+                throw new VSException(__METHOD__." - Method not found: ".$toolClass."::run");
+            }
+
+            $converter->run($this);
+            $this->setMessage("Converting by custom tool [".$toolName."] successfully!");
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to("importer");
+    }
+
     public function convert() {
         try {
             $data = VSSession::get('import_data');

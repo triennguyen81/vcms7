@@ -134,14 +134,24 @@ class VSModelBackend extends VSModel
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
-        $attributeValues = array();
 
+        $attributeValues = array();
         foreach ($attributes as $attribute) {
-            if (!isset($data['attribute_' . $attribute->getId()])) {
+            if($attribute->getType() != VSAttributeType::DATE_TIME) {
+                if(!isset($data['attribute_' . $attribute->getId()])) {
+                    continue;
+                }
+                $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 continue;
             }
 
-            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+            if(!isset($data['attribute_'.$attribute->getId().'_date'])
+            || !isset($data['attribute_'.$attribute->getId().'_time'])) {
+                continue;
+            }
+            $dtString = $data['attribute_' . $attribute->getId().'_date']." ".$data['attribute_' . $attribute->getId().'_time'];
+            $dt = VSDatetime::createFromFormat('d/m/Y H:i', $dtString);
+            $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
         }
 
         $attributeModel->addObjectValues($item, null, $attributeValues);

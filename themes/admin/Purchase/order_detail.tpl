@@ -15,7 +15,7 @@
     <table id="treetable" class="table table-responsive table-hover table-striped">
         <tr>
             <th>{% lang global_stt = '#' %}</th>
-            <th>{% lang global_product_name = 'Tên sản phẩm' %}</th>
+            <th>{% lang global_material_name = 'Nguyên liệu' %}</th>
             <th class="title_quanlity">{% lang global_product_quanlity = 'Số lượng' %}</th>
             <th class="title_unit">{% lang global_product_unit = 'Đơn vị' %}</th>
             {% if type != 2 %}
@@ -52,7 +52,7 @@
         <th>{% lang global_product_name = 'Tên sản phẩm' %}</th>
         <th class="title_quanlity">{% lang global_product_quanlity = 'Số lượng' %}</th>
         <th class="title_unit">{% lang global_product_unit = 'Đơn vị' %}</th>
-        {% if type != 2 %}
+        {% if type != 2 and type != 5 %}
         <th style="text-align: right">{% lang  purchase_detail_price= 'Giá Thành' %}</th>
         <th style="text-align: right">{% lang purchase_detail_total = 'Thành tiền' %}</th>
         {% endif %}
@@ -64,14 +64,14 @@
         <td>{{product[row.getProductId].getTitle}}</td>
         <td align="right" class="vsnumber">{{row.getQuantity}}</td>
         <td align="right">{{product[row.getProductId].attribute('donvi').name()}}</td>
-        {% if type != 2 %}
+        {% if type != 2 and type != 5 %}
         <td align="right" class="vsnumber">{{row.getPrice}}</td>
         <td align="right" class="vsnumber">{{row.getQuantity * row.getPrice}}</td>
         {% set total = total +  row.getQuantity * row.getPrice %}
         {% endif %}
     </tr>
     {% endfor %}
-    {% if type != 2 %}
+    {% if type != 2 and type != 5 %}
     <tr>
         <td colspan="5" style="font-weight: bold;">Tỗng cộng</td>
         <td align="right" class="vsnumber">{{total}}</td>

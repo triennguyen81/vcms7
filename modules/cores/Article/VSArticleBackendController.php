@@ -203,8 +203,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $filters = array(
             'author'   => $this->request->get('author'),
-            'sort'     => $this->request->get('sort'),
-            'order'    => $this->request->get('order'),
+            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
             'category' => $this->request->get('category'),
             'paging' => true
         );

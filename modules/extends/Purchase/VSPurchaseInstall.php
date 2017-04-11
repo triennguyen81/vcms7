@@ -36,11 +36,13 @@ class VSPurchaseInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Hàng hóa', 'purchase')->setIcon('shopping-cart')
+        $this->addMenu('Quản lý nguyên liệu', 'purchase')->setIcon('shopping-cart')
             ->addMenu('Đặt nguyên liệu', 'purchase/order')->setIcon('angle-right')
             ->addMenu('Nhập nguyên liệu', 'purchase/input')->setIcon('angle-right')
             ->addMenu('Nguyên liệu thực tế dùng', 'purchase/Inventory')->setIcon('angle-right')
-            ->addMenu('Đề xuất thêm hàng', 'purchase/propose')->setIcon('angle-right')
+            ->addMenu('Đề xuất thêm nguyên liệu', 'purchase/propose')->setIcon('angle-right')
+            ->addMenu('Nhập nước uống', 'purchase/inputwater')->setIcon('angle-right')
+            ->addMenu('Nước uống còn tồn', 'purchase/inventorywater')->setIcon('angle-right')
         ;
         // Table schema
         $this->_installerData->setVersion("1.0")

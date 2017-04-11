@@ -16,23 +16,30 @@ class VSAttributeType {
     const TEXTAREA = 5;
     const RTE = 10;
     const YESNO = 15;
+    // const DATE = 16;
+    const DATE_TIME = 17;
+    // const TIME = 18;
     const DROPDOWN = 20;
     const COLOR = 25;
-    const IMAGE_LABEL = 30;
+    // const IMAGE_LABEL = 30;
     const IMAGE = 35;
     const DOC = 45;
     const VIDEO = 50;
 
     const TYPE = array(
-        self::TEXT => 'text',
-        self::TEXTAREA => 'textarea',
-        self::RTE => 'rte',
-        self::YESNO => 'yesno',
-        self::DROPDOWN => 'dropdown',
-        self::COLOR => 'color',
-        self::IMAGE => 'image',
-        self::DOC => 'doc',
-        self::VIDEO => 'video'
+        self::TEXT => 'Văn bản',
+        self::TEXTAREA => 'Đoạn văn bản',
+        self::RTE => 'Văn bản định dạng',
+        self::YESNO => 'Có/Không',
+        // self::DATE => 'Ngày',
+        self::DATE_TIME => 'Ngày & Thời gian',
+        // self::TIME => 'Thời gian',
+        self::DROPDOWN => 'Danh sách',
+        self::COLOR => 'Màu sắc',
+        self::IMAGE => 'Hình ảnh',
+        // self::IMAGE_LABEL => 'Nhãn hình ảnh',
+        self::DOC => 'Tài liệu',
+        self::VIDEO => 'Video'
     );
 
     const HAS_ITEM = array(self::DROPDOWN, self::COLOR, self::IMAGE);
@@ -51,13 +58,5 @@ class VSAttributeType {
 
     public function __construct()
     {
-    }
-
-    public static function get($value = 0) {
-        return self::TYPE[$value];
-    }
-
-    public static function all() {
-        return self::TYPE;
     }
 }

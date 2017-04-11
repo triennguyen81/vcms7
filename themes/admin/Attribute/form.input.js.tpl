@@ -1,12 +1,10 @@
 <script type="text/javascript">
 {% if attributeSets is not empty %}
-$('#select-attribute-group').change(function() {
+function loadAttributeItems($groupId) {
     blockPage();
+    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/selectgroup/{{ MODULE_NAME|lower }}';
 
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/selectgroup/{{ MODULE_NAME|lower }}';
-    var group = $(this).val();
-
-    $.get(url,{ groupId: group })
+    $.get($url,{ groupId: $groupId })
     .done(function(data) {
         $("#list-attributes").html(data);
     })
@@ -14,7 +12,14 @@ $('#select-attribute-group').change(function() {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
     unBlockPage();
+}
+{% if attributeSets|length > 1 %}
+$('#select-attribute-group').change(function() {
+    loadAttributeItems($(this).val());
 });
+{% else %}
+    loadAttributeItems({{ (attributeSets|first).getId }});
+{% endif %}
 {% endif %}
 {% if attributeGroup is defined %}
 $('.unplug-group').click(function() {
@@ -36,13 +41,13 @@ $('.unplug-group').click(function() {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
-$('.attribute-autosave').change(function(){
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveValue';
-    $.post(url,{
+// Trigger date change
+function saveValue($obj, $url, $value) {
+    $.post($url, {
         objectType: '{{ attributeGroup.object.getModuleName }}',
         objectId: {{ attributeGroup.object.getId }},
-        id: $(this).data('id'),
-        value: $(this).val()
+        id: $obj.data('id'),
+        value: $value
     })
     .done(function(data) {
         if(data.status == false) {
@@ -52,6 +57,30 @@ $('.attribute-autosave').change(function(){
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
+}
+$('#list-attributes').on('select','.date-autosave',function(){
+    var $rel = $(this).data('rel');
+    var $value = $(this).val();
+    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDate';
+    if($rel == 'time') {
+        $value = $value + ' ' + $('#datetime-time-'+$(this).data('id')).val()+':00';
+        $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDatetime';
+    }
+    saveValue($(this),$url,$value);
+});
+$('#list-attributes').on('change','.time-autosave',function(){
+    var $rel = $(this).data('rel');
+    var $value = $(this).val();
+    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveTime';
+    if($rel == 'date') {
+        $value = $('#datetime-date-'+$(this).data('id')).val()+' '+$value+':00';
+        $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDatetime';
+    }
+    saveValue($(this),$url,$value);
+});
+$('.attribute-autosave').change(function(){
+    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveValue';
+    saveValue($(this),$url,$(this).val());
 });
 
 function rteChange(editor) {

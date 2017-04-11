@@ -675,7 +675,10 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        $result['data_return'] = $this->view->render('File/list',
+        $tmpl = 'File/list';
+        if(strtolower($objectType) == 'banner') $tmpl = 'Banner/images';
+
+        $result['data_return'] = $this->view->render($tmpl,
             array(
                 'listFiles'          => $listDataFile,
                 'fileObjectType'     => $objectType,
