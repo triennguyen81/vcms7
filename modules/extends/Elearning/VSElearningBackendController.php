@@ -705,7 +705,6 @@ class VSElearningBackendController extends VSControllerBackend
 
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
-
         try {
             // Get student
             $modelUser = VSModel::getInstance()->load("User");

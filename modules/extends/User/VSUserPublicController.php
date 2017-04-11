@@ -652,6 +652,8 @@ class VSUserPublicController extends VSControllerPublic
         // Just validate when birthday is set
         if (isset($postData['birthday'])) {
             $conValid['birthday'] = 'date';
+            $dt = VSDatetime::createFromFormat('d/m/Y',$postData['birthday']); 
+            $postData['birthday']= $dt->format('Y-m-d');
         }
 
         // Ignore if change password is not set
@@ -666,7 +668,7 @@ class VSUserPublicController extends VSControllerPublic
         $errors   = $this->validate->getErrors($this);
 
         // Ignore if change password is not set
-        if (isset($postData['change_password'])) {
+        if (isset($postData['change_password']) && $postData['change_password']!='') {
             // Check if password is input
             if (!empty(VSRequest::post('password'))) {
                 $postData['password'] = VSPassword::hash($postData['password']);
@@ -678,7 +680,6 @@ class VSUserPublicController extends VSControllerPublic
                 }
             }
         }
-
         if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
@@ -783,6 +784,8 @@ class VSUserPublicController extends VSControllerPublic
                 }
             }
         }
+
+
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
