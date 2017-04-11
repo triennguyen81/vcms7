@@ -32,6 +32,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $this->modelProduct = VSModel::getInstance()->load('VSProductModel');
         $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
 
+        $this->modelPurchase = VSModel::getInstance()->load('Purchase');
+        $this->modelPurchaseDetail = VSModel::getInstance()->load($this->modelPurchase,'VSPurchaseDetailModel');
+        $this->modelPropose = VSModel::getInstance()->load($this->modelPurchase,'PurchasePropose');
+
     }
     public function changemoney(){
         $listChangemoney = $this->modelChangemoney->getAll();
@@ -427,9 +431,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $products = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadForObjects($products);
 
-        $modelPurchase = VSModel::getInstance()->load('Purchase');
-        $modelPropose = VSModel::getInstance()->load($modelPurchase,'PurchasePropose');
-        $Proposes = $modelPropose->getProposesByProduct($filters, $total);
+        $Proposes = $this->modelPropose->getProposesByProduct($filters, $total);
         $saleManager = $this->model->getManagerSales($filters, $total);
 
         $listPriceProduct = $this->modelDetail->getListPriceProduct($filters);
@@ -468,15 +470,13 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $dataFilter['type'] = array(VSProductType::SIMPLE);
         $material = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadForObjects($material);
-        
-        $modelPurchase = VSModel::getInstance()->load('VSPurchaseModel');
-        $modelPurchaseDetail = VSModel::getInstance()->load($modelPurchase,'VSPurchaseDetailModel');
 
         $filters['type'] = 3;
-        $listInputPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
-
-        $filters['type'] = 2;
-        $listOrderPurchase = $modelPurchaseDetail->getPurchaseManager($filters);
+        $listInputPurchase = $this->modelPurchaseDetail->getPurchaseManager($filters);
+        $filters['type'] = 1;
+        $listOrderPurchase = $this->modelPurchaseDetail->getPurchaseManager($filters);
+        //calculator inventory
+        
 
         //Report sales and costs 
         $changeMoneyStore = $this->modelChangemoney->getChangemenyStore($filters);
@@ -501,6 +501,15 @@ class VSReporteverydayBackendController extends VSControllerBackend
                         'saleStore' => $saleStore,
                         'filters' => $filters
                         ));
+    }
+    private function caculatorInventory($filters = array()){
+        $filters['from_limit'] = 1;
+        $filters['type'] = 3;
+        $listInputPurchase = $this->modelPurchaseDetail->getPurchaseManager($filters);
+
+        $filters['type'] = 2;
+        $listInputPurchase = $this->modelPurchaseDetail->getPurchaseManager($filters);
+        
     }
 
     public function barchartGeneralStore(){
@@ -529,7 +538,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $barChartStoreSales['quantity_require'] = $saleStore[$storeInfo->getId()]['quantity_require'];
         $barChartStoreSales['sale'] = $saleStore[$storeInfo->getId()]['sale'];
         $barChartStoreSales['sale_require'] = $saleStore[$storeInfo->getId()]['sale_require'];
-        
+        $barChartStoreSales['sale_exceeded'] = $barChartStoreSales['sale'] - $barChartStoreSales['sale_require'];
         $this->view->renderWithFile('Reporteveryday/barchart_general',
                                     array('filters' => $filters,
                                         'barChartStoreSales' => $barChartStoreSales

@@ -51,8 +51,45 @@
             </div>
             <div class="col-md-9 col-sm-9 col-xs-12">
                 <div class="box-header with-border">
-                    <div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
-                    <div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
+                    <div class="row">
+                        <div id="datepicker" class="pull-right col-md-12">
+                            <div class="pull-right col-md-1">
+                                <button type="button" class="btn btn-primary btn-search-sell">
+                                {% lang article_search = 'Lọc' %}
+                                </button>
+                            </div>
+                            <div class="pull-right col-md-4">    
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Đến ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_to_sell" readonly name="search_to" type="text" class="form-control datepicker" value="{{ filters.to|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                            <div class="pull-right col-md-4">
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Từ ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_from_sell" readonly name="search_from" type="text" class="form-control datepicker" value="{{ filters.from|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="pull-right">
+                            <div class="input-group">
+                                <select class="form-control selectbox" id="stores_id_sell" name="stores_id_sell">
+                                    <option value="all">Lựa chọn cửa hàng</option>
+                                    {% for key, row in store %}
+                                    <option value="{{ row.getId }}"{% if storeId == row.getId %}selected{% endif %}>{{ row.getName }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                     <div class="clearfix"></div>
                 </div>
                 <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -103,8 +140,45 @@
             </div>
             <div class="col-md-9 col-sm-9 col-xs-12">
                 <div class="box-header with-border">
-                    <div class="row">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
-                    <div class="row">{% include 'Reporteveryday/search.generalstore.tpl' %}</div>
+                    <div class="row">
+                        <div id="datepicker" class="pull-right col-md-12">
+                            <div class="pull-right col-md-1">
+                                <button type="button" class="btn btn-primary btn-search-order">
+                                {% lang article_search = 'Lọc' %}
+                                </button>
+                            </div>
+                            <div class="pull-right col-md-4">    
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Đến ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_to_order" readonly name="search_to" type="text" class="form-control datepicker" value="{{ filters.to|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                            <div class="pull-right col-md-4">
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Từ ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_from_order" readonly name="search_from" type="text" class="form-control datepicker" value="{{ filters.from|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="pull-right">
+                            <div class="input-group">
+                                <select class="form-control selectbox" id="stores_id_order" name="stores_id_sell">
+                                    <option value="all">Lựa chọn cửa hàng</option>
+                                    {% for key, row in store %}
+                                    <option value="{{ row.getId }}"{% if storeId == row.getId %}selected{% endif %}>{{ row.getName }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                     <div class="clearfix"></div>
                 </div>
                 <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -139,7 +213,33 @@
         <div class="box-header with-border">
             <div class="row">
                 <div class="col-md-3">Báo cáo doanh số & tổng chi phí</div>
-                <div class="col-md-9">{% include 'Reporteveryday/search.generaldate.tpl' %}</div>
+                <div class="col-md-9">
+                    <div id="datepicker" class="pull-right col-md-12">
+                            <div class="pull-right col-md-1">
+                                <button type="button" class="btn btn-primary btn-search-sellcost">
+                                {% lang article_search = 'Lọc' %}
+                                </button>
+                            </div>
+                            <div class="pull-right col-md-4">    
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Đến ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_to_sellcost" readonly name="search_to" type="text" class="form-control datepicker" value="{{ filters.to|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                            <div class="pull-right col-md-4">
+                                <div class="input-group">
+                                    <label for="title" class="label_customer">Từ ngày</label>
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input id="search_from_sellcost" readonly name="search_from" type="text" class="form-control datepicker" value="{{ filters.from|date('d/m/Y') }}"/>
+                                </div>
+                            </div>
+                        </div>
+                </div>
             </div>
             <div class="clearfix"></div>
         </div>
@@ -188,7 +288,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal">&times;</button>
-        <h4 class="modal-title">{% lang purchase_propose_detail_title ='Chi Tiết đề xuất thêm hàng' %}</h4>
+        <h4 class="modal-title">{% lang reporteveryday_chart_header ='Biểu đồ doanh số & chi phí' %}</h4>
       </div>
       <div class="modal-body"> </div>
       <div class="modal-footer">
@@ -206,10 +306,10 @@
 jQuery(function ($) {
     $(document).ready(function() {
         $('.vsnumber').autoNumeric('init');
-        $('.btn-search').click(function(){            
-            var from = $('#search_from').val();
-            var to = $('#search_to').val();
-            var store = $('#stores_id').val();
+        $('.btn-search-sell').click(function(){            
+            var from = $('#search_from_sell').val();
+            var to = $('#search_to_sell').val();
+            var store = $('#stores_id_sell').val();
             if(to =='' || from ==''){
                 alert("Please enter date before submit form");
                 return false;
@@ -217,20 +317,50 @@ jQuery(function ($) {
             var url = '{{ MODULE_URL }}general&store=' + store + '&from='+ from + '&to=' + to;
             $(location).attr('href',url);
         });
+
+        $('.btn-search-order').click(function(){            
+            var from = $('#search_from_order').val();
+            var to = $('#search_to_order').val();
+            var store = $('#stores_id_order').val();
+            if(to =='' || from ==''){
+                alert("Please enter date before submit form");
+                return false;
+            }
+            var url = '{{ MODULE_URL }}general&store=' + store + '&from='+ from + '&to=' + to;
+            $(location).attr('href',url);
+        });
+
+        $('.btn-search-sellcost').click(function(){            
+            var from = $('#search_from_sellcost').val();
+            var to = $('#search_to_sellcost').val();
+            if(to =='' || from ==''){
+                alert("Please enter date before submit form");
+                return false;
+            }
+            var url = '{{ MODULE_URL }}general&from='+ from + '&to=' + to;
+            $(location).attr('href',url);
+        });
     });
 
     $('.chartDetail').on('click',function(){
             var store = $(this).attr("data-id");
-            var from = $('#search_from').val();
-            var to = $('#search_to').val();
+            var from = $('#search_from_sellcost').val();
+            var to = $('#search_to_sellcost').val();
             var url = '{{ MODULE_URL }}barchartGeneralStore';
+                    
+            dialog = $('#myModal').find('.modal-dialog');
+            $('#myModal').css('display', 'block');
+            dialog.css("width", '850');
+            dialog.css("margin-top", Math.max(0, ($(window).height() - dialog.height()) / 2));
+            dialog.css("margin-left", Math.max(0, ($(window).width() - dialog.width()) / 2));
+            
             $.ajax({
                 url: url,
                 type: 'GET',
                 data: {store:store,from:from,to:to},
                 dataType:'html',
                 success:function(data){
-                    $('.modal-body').css('width', '950px');
+                    $('.modal-body').html('');
                     $('.modal-body').html(data);
                     $('#myModal').modal('show');
                 }
@@ -239,5 +369,4 @@ jQuery(function ($) {
 });
 
 </script>
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/chartjs/Chart.js"></script>
 {% endblock custom_js %}

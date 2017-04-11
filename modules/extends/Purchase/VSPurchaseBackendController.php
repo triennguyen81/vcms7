@@ -82,6 +82,12 @@ class VSPurchaseBackendController extends VSControllerBackend
             }
             else if($data['purchases_type'] ==3){
                 VSRedirect::to('purchase/input');
+            }
+            else if($data['purchases_type'] ==4){
+                VSRedirect::to('purchase/inputwater');
+            }
+            else if($data['purchases_type'] ==5){
+                VSRedirect::to('purchase/inventorywater');
             }else{
                 VSRedirect::to('purchase/order');  
             }
@@ -442,5 +448,37 @@ class VSPurchaseBackendController extends VSControllerBackend
         return;
     }
 
+    //code Manager Water
+    public function inputWater(){
 
+        $dataFilter['type'] = array(VSProductType::VIRTUAL);
+        $list_product = $this->modelProduct->getAll($dataFilter);
+        $list_store = $this->modelStore->getStoreUser();
+
+        $purchaseType = 4;
+        $list_input = $this->model->getPurchaseUser($purchaseType);
+
+        $this->view->renderWithFile('Purchase/input.water', 
+                    array('list_order'=>$list_input,
+                        'list_store' => $list_store,
+                        'list_product'=>$list_product
+        ));
+    }
+
+    public function inventoryWater(){
+        
+        $dataFilter['type'] = array(VSProductType::VIRTUAL);
+        $list_product = $this->modelProduct->getAll($dataFilter);
+        
+        $list_store = $this->modelStore->getStoreUser();
+
+        $purchaseType = 5;
+        $list_order = $this->model->getPurchaseUser($purchaseType);
+
+        $this->view->renderWithFile('Purchase/inventory.water', 
+                    array('list_order'=>$list_order,
+                        'list_store' => $list_store,
+                        'list_product'=>$list_product
+        ));
+    }
 }
