@@ -199,8 +199,8 @@ class VSReporteverydayModel extends VSModelBackend
         $sqlQuery ="SELECT r.reporteverydays_stores_id AS stores_id, SUM(rd.reporteveryday_details_quantity) AS quantity, SUM(rd.reporteveryday_details_quantity_require) AS quantity_require, SUM(rd.reporteveryday_details_quantity * rd.reporteveryday_details_price) AS sale, SUM(rd.reporteveryday_details_quantity_require * rd.reporteveryday_details_price) AS sale_require FROM " . $this->_tableName . " AS r INNER JOIN vcms_reporteveryday_details AS rd ON rd.reporteveryday_details_reporteveryday_id = r." . $this->_primaryKey;
 
         $condition = array();
-        if(!empty($filters['storeid'])){
-            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['storeid']) . ")"; 
+        if(!empty($filters['store'])){
+            $condition[] = "r." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")"; 
         }
 
         if(!empty($filters['from'])){

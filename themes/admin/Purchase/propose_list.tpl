@@ -10,7 +10,7 @@
     <tr>
         <td>{{list_store[row.getStoresId].getName}} </td>
         <td>{{ row.getDateAt|date('d/m/Y') }}</td>
-        <td>{{ row.getQuantity }}</td>
+        <td class="vsnumber">{{ row.getQuantity }}</td>
         <td align="center"><i class="fa fa-eye detail_purchasePropose" data-id="{{row.getStoresId}}" data-type= "{{ row.getDateAt|date('d/m/Y')}}" data-toggle="modal"></i></td>
     </tr>
     {% endfor %}

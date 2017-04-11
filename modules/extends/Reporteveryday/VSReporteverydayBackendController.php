@@ -502,4 +502,41 @@ class VSReporteverydayBackendController extends VSControllerBackend
                         'filters' => $filters
                         ));
     }
+
+    public function barchartGeneralStore(){
+
+        $filters   = array();
+        $from = $this->request->get('from');
+        $to = $this->request->get('to');
+        $filters['store'] = array($this->request->get('store'));
+
+        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
+        $filters['from'] = $from->toDateTimeString();
+
+        $to = VSDatetime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
+        $filters['to'] = $to->toDateTimeString();
+
+        $modelCost = VSModel::getInstance()->load('cost');
+        $costStore = $modelCost->getCostByStore($filters);
+
+        $saleStore = $this->model->getSalesByStores($filters);
+        $storeInfo = $this->modelStore->getItem($this->request->get('store'));
+        $barChartStoreSales = array();
+        $barChartStoreSales['storeId'] = $storeInfo->getId();
+        $barChartStoreSales['name'] = $storeInfo->getName();
+        $barChartStoreSales['cost'] = $costStore[$storeInfo->getId()]->getValue();
+        $barChartStoreSales['quantity'] = $saleStore[$storeInfo->getId()]['quantity'];
+        $barChartStoreSales['quantity_require'] = $saleStore[$storeInfo->getId()]['quantity_require'];
+        $barChartStoreSales['sale'] = $saleStore[$storeInfo->getId()]['sale'];
+        $barChartStoreSales['sale_require'] = $saleStore[$storeInfo->getId()]['sale_require'];
+        
+        $this->view->renderWithFile('Reporteveryday/barchart_general',
+                                    array('filters' => $filters,
+                                        'barChartStoreSales' => $barChartStoreSales
+                                        )
+                                  );
+
+    }
+
+
 }
