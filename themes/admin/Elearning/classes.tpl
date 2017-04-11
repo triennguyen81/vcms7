@@ -17,7 +17,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            {% include 'Article/search.form.tpl' %}
+            {% include 'Elearning/class.search.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateClass" method="post">
             <div class="col-md-2">
                 <div id="sticker">
@@ -34,7 +34,7 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}classes&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
                                 {% lang lesson_teacher = 'Giảng viên' %}
                         </th>

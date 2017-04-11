@@ -183,18 +183,18 @@ class VSForumBackendController extends VSControllerBackend
         try {
             
             $topics = $this->model->search($title, array(), $extra);
-            $adminModel = VSModel::getInstance()->load('Admin');
-            if (!empty($topics)) {
-                // Get authors
-                $authorIds = array();
-                foreach ($topics as $article) {
-                    $authorIds[] = intval($article->getAuthorId());
-                }
-                $authorIds = array_unique($authorIds);
-                $authors   = $adminModel->getAdmins($authorIds);
-            }
+            // $adminModel = VSModel::getInstance()->load('Admin');
+            // if (!empty($topics)) {
+            //     // Get authors
+            //     $authorIds = array();
+            //     foreach ($topics as $article) {
+            //         $authorIds[] = intval($article->getAuthorId());
+            //     }
+            //     $authorIds = array_unique($authorIds);
+            //     $authors   = $adminModel->getAdmins($authorIds);
+            // }
 
-            $users = $adminModel->getAll(true);
+            // $users = $adminModel->getAll(true);
 
             $this->view->renderWithFile('forum/index', array(
                 'topics'      => $topics,                
