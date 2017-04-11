@@ -461,6 +461,7 @@ class VSAttributeModel extends VSModelBackend
         );
         $arrValues = $arrBind = array();
         foreach ($values as $attributeId => $value) {
+            if($value === null) continue;
             $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
             $data[$this->_objectPrefix . 'value']        = $value;
 
