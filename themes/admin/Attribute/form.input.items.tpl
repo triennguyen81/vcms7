@@ -35,7 +35,32 @@
 				</option>
 			</select>
 		{% endif %}
-
+		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+			<div class="row">
+				<div class="col-md-6">
+					<div class="input-group">
+						<div class="input-group-addon">
+							{% lang attribute_date = "Ngày" %}:
+						</div>
+						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
+						<div class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="input-group bootstrap-timepicker">
+						<div class="input-group-addon">
+							{% lang attribute_time = "Thời gian" %}:
+						</div>
+						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
+						<div class="input-group-addon">
+							<i class="fa fa-clock-o"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
@@ -118,7 +143,6 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
@@ -130,7 +154,6 @@
 		{% if types[attr.getType] == 'rte' %}
 			<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
-
 		{% if types[attr.getType] == 'boolean' %}
 			<select name="attribute_{{ attr.getId }}" class="form-control">
 				<option value="0">{% lang global_no = 'Không' %}</option>
@@ -139,7 +162,32 @@
 				</option>
 			</select>
 		{% endif %}
-
+		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+			<div class="row">
+				<div class="col-md-6">
+					<div class="input-group">
+						<div class="input-group-addon">
+							{% lang attribute_date = "Ngày" %}:
+						</div>
+						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<div class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="input-group bootstrap-timepicker">
+						<div class="input-group-addon">
+							{% lang attribute_time = "Thời gian" %}:
+						</div>
+						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<div class="input-group-addon">
+							<i class="fa fa-clock-o"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
