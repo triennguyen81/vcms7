@@ -122,12 +122,16 @@ class VSModel
 
     protected function _buildSortQuery($sort = array())
     {
-        $sql = "ORDER BY ";
+        $arrayOrder = array();
         foreach ($sort as $key => $order) {
-            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
+            if(empty($key) || !$this->_entity->hasField($key)) continue;
+            $arrayOrder[] = $this->_fieldPrefix . $key . " " . $order;
         }
 
-        return VSString::removeLast($sql, ", ");
+        if(empty($arrayOrder)) return '';
+
+        $sql = "ORDER BY ".VSString::implode(", ", $arrayOrder);
+        return $sql;
     }
 
     /**
