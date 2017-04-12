@@ -45,18 +45,10 @@ class VSForumBackendController extends VSControllerBackend
     }
 
 
-    /**
-     * Creating lesson form.
-     */
     public function create()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        // Get teachers
-        $modelUser = VSModel::getInstance()->load("User");
-        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
-
         $this->view->renderWithFile('Forum/form', array(
-            'teachers'   => $users,
             'categories' => $categories,
         ));
     }
@@ -70,7 +62,7 @@ class VSForumBackendController extends VSControllerBackend
             
             $arrData = array(
                 'categories' => $categories,
-                'topic'     => $topic,
+                'data'     => $topic,
                 'edit'       => true
             );
 
