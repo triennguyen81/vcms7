@@ -24,6 +24,12 @@ class VSArticleModel extends VSModelBackend
     private $__lang;
     protected $_entityHasParents = true;
 
+    /**
+     * Flag to do virtual filter or not.
+     * @var boolean
+     */
+    public $virtualFilter = true;
+
     public function migrate($moduleName = "", $articleIds = array()) {
         if(empty($moduleName) || empty($articleIds)) {
             throw new VSException("Module rỗng hoặc không có danh sách bài viết để di chuyển",'article_migrate_empty');
@@ -133,6 +139,17 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
+        && !empty($data['product_ids'])) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
+        }
+        
         return true;
     }
 
@@ -443,7 +460,7 @@ class VSArticleModel extends VSModelBackend
 
         // Virtual filter
         // Custom filter
-        if(!empty($filters['module'])) {
+        if(!empty($filters['module']) && $this->_entity->hasField('virtual')) {
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
         }
         // Auto filter
@@ -471,10 +488,6 @@ class VSArticleModel extends VSModelBackend
                  $order = $this->_buildSortQuery($filters['sort']);
              }
          }
-
-        
-         if(VSRequest::get('sort'))
-            $order = 'ORDER BY a.'.$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
 
          $limit = VSSetting::s('article_admin_limit', 15);
          if(!empty($filters['limit'])) $limit = $filters['limit'];

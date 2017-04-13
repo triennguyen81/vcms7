@@ -19,7 +19,8 @@
 	        $.get(url, { item_id: $(this).data('id')})
 	        .done(function(data){
 	            if(data.result != true) {
-	                notie.alert(3, data.message, 3);
+	                // notie.alert(3, data.message, 3);
+	                productItem.remove();
 	            }
 	            else productItem.remove();
 	        })
@@ -41,7 +42,8 @@
 	        $.get(url, { item_id: $(this).data('id'), item_type:$(this).data('type')})
 	        .done(function(data){
 	            if(data.result != true) {
-	                notie.alert(3, data.message, 3);
+	                // notie.alert(3, data.message, 3);
+	                exercisesItem.remove();
 	            }
 	            else exercisesItem.remove();
 	        })
@@ -61,7 +63,8 @@
 	        $.get(url, { item_id: $(this).data('id')})
 	        .done(function(data){
 	            if(data.result != true) {
-	                notie.alert(3, data.message, 3);
+	                // notie.alert(3, data.message, 3);
+	                userItem.remove();
 	            }
 	            else userItem.remove();
 	        })

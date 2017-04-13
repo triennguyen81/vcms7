@@ -29,10 +29,12 @@
 				</select>
 			</div>
 		</div>
+		{% if SETTING.s('order_admin_detail_view_payment_method', 1)==1 %}
 		<div class="col-md-6 order-type">
 			<label>Phương thức thanh toán: </label>
 			<span class="label label-info">{{ order.paymentType }}</span>
 		</div>
+		{% endif %}
 	</div>
 	<div class="row">
 		<div class="user-info col-md-4">
@@ -115,6 +117,7 @@
 		{% endfor %}
 		</tbody>
 		<tfoot>
+		{% if SETTING.s('order_admin_detail_view_shipping', 1)==1 %}
 			<tr>
 				<td colspan="6">
 					<strong class="pull-right">{% lang order_shipping_fee = "Phí vận chuyển" %}</strong>
@@ -125,6 +128,7 @@
 					</h3>
 				</td>
 			</tr>
+		{% endif %}
 			<tr>
 				<td class="success" colspan="6">
 					<strong class="pull-right">{% lang order_total_money = 'Tổng tiền' %}</strong>

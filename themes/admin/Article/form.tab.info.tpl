@@ -95,6 +95,7 @@
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}
+
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
                 {% taginput article = data.getId %}
             {% endif %}

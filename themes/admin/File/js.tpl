@@ -80,6 +80,37 @@ $(document).ready(function(){
 	    });
 	{% endif %}
 
+	{% if CALL_FROM == 'banner' %}
+	    $('#btn_select_file').click(function(){
+	    	var limit = {{ FILE_DATA_LIMIT > 1 ? FILE_DATA_LIMIT : 1 }};
+	    	var object = 'banner';
+	    	var item = '{{ FILE_DATA_ITEM }}';
+	    	var setting = 'banner';
+	    	var type = 'image';
+	    	var responsive = '{{ FILE_DATA_RESPONSIVE }}';
+	    	var listFileIds = document.getElementsByName('chkId[]');
+	    	var listFileChecked = [];
+
+	    	if (!listFileIds.length) {
+				listFileIds = document.getElementsByName('chkId');
+			}
+
+			for (i = 0; i < listFileIds.length; i++) {
+		        if ((listFileIds[i].type == "checkbox" || listFileIds[i].type == "radio") && listFileIds[i].checked) {
+		            listFileChecked.push(listFileIds[i]);
+		        }
+		    }
+			
+		    if (listFileChecked.length > limit) {
+		    	var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
+		    	swal('{% lang global_error = "Lỗi!" %}', msg, 'error');
+        		return false;
+			}
+
+	        parent.showListFiles(listFileChecked, object, item, setting, type, responsive);
+	    });
+	{% endif %}
+
 	{% if CALL_FROM == 'setting' %}
 	    $('#btn_select_file').click(function(){
 	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');

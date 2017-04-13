@@ -43,7 +43,7 @@
                     <td>{{ row.getFirstName }}</td>
                     <td>{{ row.getEmail }}</td>
                     <td>{{ row.getPhone }}</td>
-                    <td>{{ row.getBirthday|date('d/m/Y') }}</td>
+                    <td>{% if row.getBirthday %}{{ row.getBirthday|date('d/m/Y') }}{% endif %}</td>
                 </tr>
             {% endfor %}
             </tbody>
