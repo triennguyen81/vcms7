@@ -53,18 +53,39 @@ class VSElearningExerciseModel extends VSModelBackend {
         return $exercise;
     }
 
-     public function getAll($active = false)
-     {
-        $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
+     public function getAll($filters = array())
+     {        
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
+        
+        /**
+         * Determine condition
+         */
+        $condition = array();
+        
+       
+        if(!empty($filters['ignore_ids'])) {
+            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
+        }
 
-         $data     = $this->getPaging($elements);
-         $exercises = $this->parseEntities($data);
+        $order = "";
+         // Default sorting
+        $order = "ORDER BY a." . $this->_primaryKey . " DESC";
+        if(VSRequest::get('sort'))
+            $order = "ORDER BY a.".$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+      
+         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        if(!empty($condition))
+            $sql .= "WHERE ".VSString::implode(" AND ", $condition);
+
+        $sql.=" ".$order;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);       
+        $exercises = $this->parseEntities($data);
 
          return $exercises;
     }

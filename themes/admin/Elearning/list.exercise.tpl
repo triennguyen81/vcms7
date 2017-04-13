@@ -2,6 +2,7 @@
 {% for key,item in items %}
 <div class="col-md-3 exercises-item">
     <input type="hidden" name="exercise_ids[]" value="{{ item.getId }}" />
+    <input type="hidden" name="ignore_exercise_ids[]" value="{{ item.getId }}" />
     <div class="article-item-border">
         <div class="row">
             <div class="col-md-5">

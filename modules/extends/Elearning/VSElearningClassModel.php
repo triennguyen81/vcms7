@@ -26,8 +26,6 @@ class VSElearningClassModel extends VSModelBackend {
     public function search($title = "", $columns = array(), $extra = array())
     {
         $result = array();
-        // Adding language filter to extra conditions
-        // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
         if (isset($extra['from'])) {
             $from = VSDatetime::getDateTimeString(
@@ -41,24 +39,14 @@ class VSElearningClassModel extends VSModelBackend {
 
         // If title is not empty, using fulltext search for title
         if (!empty($title)) {
-            // $conditions['lang'] = $languageCode;
-
-            // if (isset($extra['author'])) {
-            //     $conditions['author_id'] = $extra['author'];
-            // }
-
+           
             if (isset($extra['from'])) {
-                $conditions['created_at >='] = $from;
+                $conditions['start_time >='] = $from;
             }
 
             if (isset($extra['to'])) {
-                $conditions['created_at <='] = $to;
+                $conditions['start_time <='] = $to;
             }
-
-            // Just for expanding search and ignore virtual module filter
-            // if (isset($extra['virtual'])) {
-            //     $conditions['virtual'] = $extra['virtual'];
-            // }
 
             $result = parent::search($title, $columns, $conditions);
         } else {
@@ -70,12 +58,7 @@ class VSElearningClassModel extends VSModelBackend {
             }
 
             $sql = "SELECT * FROM " . $this->_tableName . " WHERE 1=1 ";
-            // $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
-
-            // if ($this->_entity->hasField('virtual')) {
-            //     $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
-            // }
-
+            
             if (!empty($extra['from'])) {
                 $sql .= "AND " . $this->_fieldPrefix . 'start_time>=' . $this->doQuote($from) . " ";
             }
@@ -97,16 +80,6 @@ class VSElearningClassModel extends VSModelBackend {
             } else {
                 $items = $result;
             }
-
-            // Get categories
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-            $requestModule       = VSRequest::vs(0);
-            $categories          = array();
-            if (!empty($requestModule)) {
-                $categories = $categoryModel->getModuleCategories($requestModule);
-            }
-            $categoryObjectModel->loadCategoriesForItems($items, $categories);
         }
 
         return $items;

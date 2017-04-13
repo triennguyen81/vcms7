@@ -12,10 +12,10 @@
                 <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
             </div>
             <div class="row">
-                <!-- <div class="form-group col-md-6">
+                <div class="form-group col-md-6">
                     <label>{% lang article_order = "Thứ tự" %}</label>
                     <input type="number" value="{{ lesson.getOrder }}" name="order" class="form-control" />
-                </div> -->
+                </div>
                 <div class="form-group col-md-6">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
                     <div>

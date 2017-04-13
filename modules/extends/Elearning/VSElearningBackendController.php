@@ -104,6 +104,7 @@ class VSElearningBackendController extends VSControllerBackend
         $containerId = $this->request->get('containerExerciseId');
 
         $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_exercise_ids');
 
         try {
             $exercise   = $this->modelExercise->getAll($filters);
@@ -703,12 +704,12 @@ class VSElearningBackendController extends VSControllerBackend
     {
         $containerId = $this->request->get('containerUserId');
 
-        $filters               = $this->request->get();
+        // $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
         try {
             // Get student
             $modelUser = VSModel::getInstance()->load("User");
-            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_users_group_id', 2));
+            $users     = $modelUser->getAll($filters);
 
         } catch (VSException $e) {
             $this->setErrors($e->message());
