@@ -533,7 +533,13 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $barChartStoreSales = array();
         $barChartStoreSales['storeId'] = $storeInfo->getId();
         $barChartStoreSales['name'] = $storeInfo->getName();
-        $barChartStoreSales['cost'] = $costStore[$storeInfo->getId()]->getValue();
+        
+        if(count($costStore)){
+            $barChartStoreSales['cost'] = $costStore[$storeInfo->getId()]->getValue();
+        } else {
+
+            $barChartStoreSales['cost'] =0;
+        }
         $barChartStoreSales['quantity'] = $saleStore[$storeInfo->getId()]['quantity'];
         $barChartStoreSales['quantity_require'] = $saleStore[$storeInfo->getId()]['quantity_require'];
         $barChartStoreSales['sale'] = $saleStore[$storeInfo->getId()]['sale'];

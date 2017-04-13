@@ -58,7 +58,7 @@
                                 {% lang article_search = 'Lọc' %}
                                 </button>
                             </div>
-                            <div class="pull-right col-md-4">    
+                            <div class="pull-right col-md-5">    
                                 <div class="input-group">
                                     <label for="title" class="label_customer">Đến ngày</label>
                                     <div class="input-group-addon">
@@ -67,7 +67,7 @@
                                     <input id="search_to_sell" readonly name="search_to" type="text" class="form-control datepicker" value="{{ filters.to|date('d/m/Y') }}"/>
                                 </div>
                             </div>
-                            <div class="pull-right col-md-4">
+                            <div class="pull-right col-md-5">
                                 <div class="input-group">
                                     <label for="title" class="label_customer">Từ ngày</label>
                                     <div class="input-group-addon">

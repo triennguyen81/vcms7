@@ -40,8 +40,8 @@ class VSReporteverydayInstall extends VSInstaller implements VSInstallerInterfac
     {
         // Adding menu
          $this->addMenu('Báo cáo', 'reporteveryday')->setIcon('flag')
-            ->addMenu('Biểu đồ doanh số', 'reporteveryday/barchart')->setIcon('angle-right')
-            ->addMenu('Thống kê doanh số', 'reporteveryday/statistical')->setIcon('angle-right')
+            // ->addMenu('Biểu đồ doanh số', 'reporteveryday/barchart')->setIcon('angle-right')
+            // ->addMenu('Thống kê doanh số', 'reporteveryday/statistical')->setIcon('angle-right')
             ->addMenu('Đổi tiền', 'reporteveryday/changemoney')->setIcon('angle-right')
             ->addMenu('Kết quả bán hàng', 'reporteveryday/salesresults')->setIcon('angle-right')
         ;  
@@ -75,6 +75,7 @@ class VSReporteverydayInstall extends VSInstaller implements VSInstallerInterfac
                 ->addColumn('quantity_require')->setSmallInt(6)->addComment('Số lượng yêu cầu')
                 ->addColumn('price')->setInt(11)->addComment('Giá bán')
                 ->addColumn('money')->setInt(11)->addComment('Doanh số bán hàng')
+                ->addColumn('report_at')->setDateTime()->notNull()->addComment('Ngày khai báo')
                 ->addCreatedAt()->addUpdatedAt()
         ;
 
