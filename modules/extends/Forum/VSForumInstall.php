@@ -43,8 +43,8 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Diễn đàn nội bộ', 'forum')->setIcon('comments-o')
             ->addMenu('Chủ đề', 'forum')->setIcon('graduation-cap')
+            ->addMenu('Nhóm', 'forum/group')->setIcon('group')
             ->addMenu('Chuyên mục', 'category/index/forum')->setIcon('folder-o');
-            ->addMenu('Nhóm', 'forum/group')->setIcon('folder-o');
         // Adding settings
 
         // Table schema
