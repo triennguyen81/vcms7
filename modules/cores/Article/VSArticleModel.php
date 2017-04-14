@@ -24,6 +24,12 @@ class VSArticleModel extends VSModelBackend
     private $__lang;
     protected $_entityHasParents = true;
 
+    /**
+     * Flag to do virtual filter or not.
+     * @var boolean
+     */
+    public $virtualFilter = true;
+
     public function migrate($moduleName = "", $articleIds = array()) {
         if(empty($moduleName) || empty($articleIds)) {
             throw new VSException("Module rỗng hoặc không có danh sách bài viết để di chuyển",'article_migrate_empty');
@@ -116,12 +122,10 @@ class VSArticleModel extends VSModelBackend
      */
     public function edit($itemId = 0, $data = array())
     {
-        $this->_noCommit = true;
         $itemId          = intval($itemId);
 
-        $this->start();
         // Check if modified slug duplicated with others
-        $slug = $data['slug'];
+        $slug = $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__hasSlug($slug, $itemId)) {
             $data['slug'] = VSPath::getInstance()->doSlug($slug);
         }
@@ -135,6 +139,25 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
+        && !empty($data['product_ids'])) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
+        }
+        
+        return true;
+    }
+
+    /**
+     * This is a hook function called in parent model for edit process.
+     * @see VSModelBackend::edit()
+     */
+    protected function _editHookProcess() {
         if (isset($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
         }
@@ -149,10 +172,6 @@ class VSArticleModel extends VSModelBackend
         && !empty($data['article_ids'])) {
             $this->addToObject('Article',$itemId,$data['article_ids']);
         }
-
-        $this->end();
-
-        return true;
     }
 
     /**
@@ -441,7 +460,7 @@ class VSArticleModel extends VSModelBackend
 
         // Virtual filter
         // Custom filter
-        if(!empty($filters['module'])) {
+        if(!empty($filters['module']) && $this->_entity->hasField('virtual')) {
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
         }
         // Auto filter
@@ -470,8 +489,14 @@ class VSArticleModel extends VSModelBackend
              }
          }
 
+         $limit = VSSetting::s('article_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+         $paging = false;
+         if(!empty($filters['paging'])) $paging = $filters['paging'];
+
          $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
-         $data = $this->getPagingByCustomSQL($sql);
+         $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
         $articles = $this->parseEntities($data);
 
         $categoryObjectModel->loadCategoriesForItems($articles, $categories);

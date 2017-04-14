@@ -25,6 +25,17 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function increaseBought($productId = 0, $quantity = 0) {
+        if(empty($productId) || empty($quantity)) return;
+        // Prevent product deleting
+        try {
+            $product = $this->getItem($productId);
+            $newQuantity = $product->getBought()+$quantity;
+            $this->updateField($product->getId(),'bought',$newQuantity);
+        }
+        catch(VSException $e) { return; }
+    }
+
     public function importRow($id = 0, $data = array(),$attributes = array(), $attr = array()) {
         if(empty($data)) return;
 

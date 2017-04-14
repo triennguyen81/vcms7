@@ -17,7 +17,7 @@
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
                 {% if not edit %}{% lang forum_create_topics_title = "Tạo Chủ đề mới" %}
-                {% else %}{% lang forum_edit_topics_title = "Chỉnh sửa Chủ đề: " %} <b>{{ topics.getTitle }}</b>{% endif %}
+                {% else %}{% lang forum_edit_topics_title = "Chỉnh sửa Chủ đề: " %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="btn-group pull-right">
                 <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
@@ -41,5 +41,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% set catprefix = 'topics_' %}
+{% include 'Category/checklist.js.tpl' %}
 {% include 'Elearning/form.js.tpl' %}
 {% endblock %}

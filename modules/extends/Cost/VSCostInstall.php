@@ -33,6 +33,7 @@ class VSCostInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies(array('Store','Label'));
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -40,18 +41,23 @@ class VSCostInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Chi phí', 'cost')->setIcon('money');
-           
+        $this->addMenu('Chi phí', 'cost')->setIcon('money')
+            ->addMenu('Quản lý chi phí', 'cost/index')->setIcon('angle-right')
+            ->addMenu('Thống kê chi phí', 'cost/info')->setIcon('angle-right')
+        ;
+            
         // Adding settings
 
         // Table schema
          $this->_installerData->setVersion("1.0")
             ->addTable('costs')
-            ->setPrimaryKey('costs_id')->setInt(11)->unsigned()
-            ->addColumn('stores_id')->setInt(11)->addComment('Tên cửa hàng')
-             ->addColumn('cost_name')->setVarchar(255)->addComment('Tên chi phí')
-            ->addColumn('costs_item')->setVarchar(128)->addComment('Các loại chi phí')
-            ->addStatus()->addCreatedAt()->addUpdatedAt();
+            ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('stores_id')->setInt(11)->addComment('Id cửa hàng')
+             ->addColumn('name')->setVarchar(255)->addComment('Tên chi phí')
+             ->addColumn('value')->setDecimal()->unsigned()->addComment('Số tiền')
+             ->addColumn('type')->setInt(11)->unsigned()->addComment('Loại chi phí')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ;
         parent::_init();
     }
 

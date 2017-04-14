@@ -129,8 +129,9 @@ class VSUserModel extends VSModelBackend
         $sql = "SELECT u.* FROM ".$this->_tableName." u ".
             "LEFT JOIN ".$this->_tableGroup." ug ".
             "ON ug.".$this->_groupPrefix."user_id=u.".$this->_primaryKey.
-            " WHERE ug.".$this->_groupPrefix."group_id=".$groupId;
-        
+            " WHERE ug.".$this->_groupPrefix."group_id=".$groupId.
+            " AND u.".$this->_fieldPrefix.'status >0';
+
         $data = $this->query($sql);
         $users = $this->parseEntities($data);
 
@@ -139,6 +140,7 @@ class VSUserModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
+        $select = "u.*";
         /**
          * Build condition
          */
@@ -237,39 +239,44 @@ class VSUserModel extends VSModelBackend
         }
 
         // Coin join
-        $coinTable = TABLE_PREFIX."coins";
-        $coinPrefix = "coins_";
-        $needCoinJoin = empty($filters['all'])?false:true;
-        if(!empty($filters['current_coin_from'])) {
-            $condition[] = "c.".$coinPrefix."amount>=".intval($filters['current_coin_from']);
-            $needCoinJoin = true;
-        }
-        if(!empty($filters['current_coin_to'])
-        && intval($filters['current_coin_from']) < intval($filters['current_coin_to'])) {
-            $condition[] = "c.".$coinPrefix."amount<=".intval($filters['current_coin_to']);
-            $needCoinJoin = true;
-        }
-        if($needCoinJoin) {
-            $joinSql .= " LEFT JOIN ".$coinTable." c ".
-                "ON c.".$coinPrefix."user_id=u.".$this->_primaryKey;
-        }
+        $needCoinLogJoin = null;
+        if(VSModule::checkInstall("Coin")) {
+            $coinTable = TABLE_PREFIX."coins";
+            $coinPrefix = "coins_";
+            $needCoinJoin = empty($filters['all'])?false:true;
+            if(!empty($filters['current_coin_from'])) {
+                $condition[] = "c.".$coinPrefix."amount>=".intval($filters['current_coin_from']);
+                $needCoinJoin = true;
+            }
+            if(!empty($filters['current_coin_to'])
+            && intval($filters['current_coin_from']) < intval($filters['current_coin_to'])) {
+                $condition[] = "c.".$coinPrefix."amount<=".intval($filters['current_coin_to']);
+                $needCoinJoin = true;
+            }
+            if($needCoinJoin) {
+                $joinSql .= " LEFT JOIN ".$coinTable." c ".
+                    "ON c.".$coinPrefix."user_id=u.".$this->_primaryKey;
+            }
 
-        // Coin logs join
-        $coinLogTable = TABLE_PREFIX."coin_logs";
-        $coinLogPrefix = "coin_logs_";
-        $needCoinLogJoin = empty($filters['all'])?false:true;
-        if(!empty($filters['coin_earned_from'])) {
-            $condition[] = "cl.coin_earned>=".intval($filters['coin_earned_from']);
-            $needCoinLogJoin = true;
-        }
-        if(!empty($filters['coin_earned_to'])
-        && intval($filters['coin_earned_from']) < intval($filters['coin_earned_to'])) {
-            $condition[] = "cl.coin_earned<=".intval($filters['coin_earned_to']);
-            $needCoinLogJoin = true;
-        }
-        if($needCoinLogJoin) {
-            $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."created_at,".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
-                "ON cl.".$coinLogPrefix."user_id=u.".$this->_primaryKey;
+            // Coin logs join
+            $coinLogTable = TABLE_PREFIX."coin_logs";
+            $coinLogPrefix = "coin_logs_";
+            $needCoinLogJoin = empty($filters['all'])?false:true;
+            if(!empty($filters['coin_earned_from'])) {
+                $condition[] = "cl.coin_earned>=".intval($filters['coin_earned_from']);
+                $needCoinLogJoin = true;
+            }
+            if(!empty($filters['coin_earned_to'])
+            && intval($filters['coin_earned_from']) < intval($filters['coin_earned_to'])) {
+                $condition[] = "cl.coin_earned<=".intval($filters['coin_earned_to']);
+                $needCoinLogJoin = true;
+            }
+            if($needCoinLogJoin) {
+                $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."created_at,".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
+                    "ON cl.".$coinLogPrefix."user_id=u.".$this->_primaryKey;
+            }
+
+            if(!empty($filters['all'])) $select .= ",cl.*";
         }
 
         // Time range
@@ -302,9 +309,9 @@ class VSUserModel extends VSModelBackend
             $where = " WHERE " . VSString::implode(" AND ", $condition);
         }
 
-        $select = "u.*";
+
         if(!empty($filters['all'])) {
-            $select .= ",ot.*,cl.*";
+            $select .= ",ot.*";
         }
 
         $sql = "SELECT ".$select." FROM " . $this->_tableName . " u ";

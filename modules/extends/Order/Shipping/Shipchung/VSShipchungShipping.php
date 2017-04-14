@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . DS ."VSShipchungShippingEntity" . PHP_EXT;
 class VSShipchungShipping extends VSShipping implements VSShippingInterface {
+    private $__cachePath = VS_CACHE_PATH."API".DS."Shipchung".DS;
 
     public function calculate($data = array()) {
         if(empty($data['cod'])) $data['cod'] = VSSetting::s('shipping_shipchung_cod',2);
@@ -64,6 +65,30 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
                 break;
         }
 
+        $areaData = $this->__loadAreaData($url, $areaId, $varPrefix);
+
+        $areas = array();
+        foreach($areaData as $row) {
+            $area = new VSShippingAreaEntity($row[$varPrefix.'Id'], $row[$varPrefix.'Name']);
+            $areas[$area->getId()] = $area;
+        }
+
+        return $areas;
+    }
+
+    private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City") {
+        // Identify cache path
+        if(VSSetting::s('shipping_shipchung_enable_cache',1)) {
+            $jsonPath = $this->__cachePath.$varPrefix;
+            if(!empty($areaId)) $jsonPath .= "-";
+            $jsonPath .= ".json";
+
+            if(VSFile::exists($jsonPath)) {
+                $areaData = VSJson::decodeFile($jsonPath);
+                if(!empty($areaData)) return $areaData;
+            }
+        }
+
         if(0 == intval($areaId)) $url = VSSetting::s('shipping_shipchung_city_url',"http://services.shipchung.vn/api/merchant/rest/lading/city");
         else $url .= "/".$areaId;
 
@@ -73,14 +98,19 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
         }
 
         $body = VSJson::decode($response->body);
+        $areaData = $body['data'];
 
-        $areas = array();
-        foreach($body['data'] as $row) {
-            $area = new VSShippingAreaEntity($row[$varPrefix.'Id'], $row[$varPrefix.'Name']);
-            $areas[$area->getId()] = $area;
+        // Create cache so later we don't have to pull data from Shipchung anymore
+        if(VSSetting::s('shipping_shipchung_enable_cache',1)) {
+            if(!VSFile::exists($this->__cachePath)) {
+                VSDir::create($this->__cachePath);
+            }
+
+            $jsonData = VSJson::encode($body['data']);
+            VSFile::write($jsonPath,$jsonData);
         }
 
-        return $areas;
+        return $areaData;
     }
 
     public function getProvinces() {
@@ -89,7 +119,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
 
     public function create(VSOrderEntity $order, $data=array()){
         if(VSSetting::s('shipping_shipchung_enable', 1) == 0) return 0;
-        
+
         if(empty($data['cod'])) $data['cod'] = VSSetting::s('shipping_shipchung_cod',2);
         if(empty($data['service'])) $data['service'] = VSSetting::s('shipping_shipchung_service',2); // 1: slow, 2: fast
         if(empty($data['protected'])) $data['protected'] = VSSetting::s('shipping_shipchung_protected',2);

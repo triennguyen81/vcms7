@@ -60,6 +60,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('like')->setSmallInt(6)->defaultValue(0)->addComment("Total like")
             	->addColumn('comment')->setSmallInt(6)->defaultValue(0)->addComment("Total comment")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
         /**
         * Table store comment data. related to topic
         */

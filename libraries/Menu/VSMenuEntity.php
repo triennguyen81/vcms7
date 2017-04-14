@@ -28,6 +28,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
+    public function getItemSlug($returnModuleSlug = true) {
+        return $this->getPath();
+    }
+
     /**
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.

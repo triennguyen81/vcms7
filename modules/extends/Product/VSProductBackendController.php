@@ -326,7 +326,7 @@ class VSProductBackendController extends VSControllerBackend
             $items           = $optionItemModel->getByIds($itemIds);
         }
 
-        $this->view->render('Product/bundle.option', array(
+        $this->view->render('Product/Bundle/bundle.option', array(
             'items'    => $items,
             'optionId' => $optionId,
             'ajax'     => true,
@@ -421,7 +421,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        $this->view->make(array(
+        $this->view->render('Product/Bundle/bundle', array(
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
             'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),

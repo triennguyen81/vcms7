@@ -12,16 +12,16 @@
                 <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
             </div>
             <div class="row">
-                <div class="form-group col-md-6">
+                <!-- <div class="form-group col-md-6">
                     <label>{% lang article_order = "Thứ tự" %}</label>
                     <input type="number" value="{{ exercise.getOrder }}" name="order" class="form-control" />
-                </div>
+                </div> -->
                 <div class="form-group col-md-6">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
                     <div>
                         <input type="radio" id="status" name="status" class="minimal" value="0" {% if exercise.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                         <br/>
-                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or exercise.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %} 
+                        <input type="radio" id="status" name="status" class="minimal" value="1" {% if not exercise or exercise.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %} 
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+            {% if SETTING.s('exercise_show_image', 1) %}
                 {% include 'File/data.tpl' %}
             {% endif %}
         </div>

@@ -31,7 +31,98 @@ class VSAdminBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function postForceChangePassword() {
+    public function publicBarJS()
+    {
+        $script = $this->view->render('Admin/public.bar.js', array(
+            'path'     => $this->request->get('path'),
+            'langCode' => $this->request->get('code'),
+        ), false);
+        VSJS::response($script);
+    }
+
+    public function publicBar()
+    {
+        $result   = array('status' => true);
+        $path     = $this->request->get('path');
+        $langCode = $this->request->get('code');
+
+        $realPath  = "";
+        $pathParts = array();
+        $seo       = array();
+        if (!empty($path)) {
+            $realPath  = VSPath::getInstance()->getReal($path);
+            $pathParts = VSString::explode($realPath);
+        }
+
+        if (count($pathParts) < 2) {
+            if (empty($path)) {
+                $key = 'home';
+            } else {
+                $key = $pathParts[0] . '_public';
+            }
+
+            $lang = VSLanguagePublic::getInstance($langCode);
+            $seo  = array(
+                'title'       => $lang->t($key . '_title_tag'),
+                'keywords'    => $lang->t($key . '_meta_keyword'),
+                'description' => $lang->t($key . '_meta_description'),
+            );
+        } else {
+            if ($pathParts[1] == 'detail') {
+                // Item id
+                $itemId = $pathParts[2];
+                // Make sure revert path to real module path
+                $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
+                // Get model
+                $model = VSModel::getInstance()->load($moduleName);
+                // Get item
+                $item = $model->getItem($itemId);
+                $seo  = array('title' => $item->getTitleTag());
+                // Set meta information
+                if ($item->hasField('keyword')) {
+                    $seo['keywords'] = $item->getKeyword();
+                }
+
+                if ($item->hasField('meta_keyword')) {
+                    $seo['keywords'] = $item->getMetaKeyword();
+                }
+
+                if ($item->hasField('description')) {
+                    $seo['description'] = $item->getDescription();
+                }
+
+                if ($item->hasField('meta_description')) {
+                    $seo['description'] = $item->getMetaDescription();
+                }
+
+            }
+        }
+
+        // Get virtual modules
+        $modelVirtual   = VSModel::getInstance()->load("Virtual");
+        $virtualModules = $modelVirtual->getAll();
+
+        $hasSEO = false;
+        if (VSModule::checkInstall("Seo")) {
+            $hasSEO = true;
+        }
+
+        $result['html'] = $this->view->render('Admin/public.bar.html', array(
+            'seo'            => $seo,
+            'hasSEO'         => $hasSEO,
+            'langCode'       => $langCode,
+            'path'           => $path,
+            'realPath'       => $realPath,
+            'paths'          => $pathParts,
+            'virtualModules' => $virtualModules,
+            'ADMIN_URL'      => BASE_URL . BASE_ADMIN . "?vs=",
+        ), false);
+
+        VSJson::response($result);
+    }
+
+    public function postForceChangePassword()
+    {
         $errors = array();
         $data   = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
@@ -49,7 +140,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $data['email'] = $admin->getEmail();
 
                 $this->model->changePassword($data);
-                $this->model->updateField($admin->getId(),'force_change_password',0);
+                $this->model->updateField($admin->getId(), 'force_change_password', 0);
 
                 $msg = $this->lang->t('admin_change_password_success', "Thay đổi mật khẩu thành công!");
                 $this->setMessage($msg);
@@ -68,10 +159,11 @@ class VSAdminBackendController extends VSControllerBackend
     /**
      * Force an admin to change password page.
      */
-    public function forceChangePassword() {
+    public function forceChangePassword()
+    {
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         // Just allow who forced change password using this function
-        if($admin->getForceChangePassword() == 0) {
+        if ($admin->getForceChangePassword() == 0) {
             VSRedirect::to('/');
         }
 
@@ -145,7 +237,7 @@ class VSAdminBackendController extends VSControllerBackend
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $this->setErrors($errors);
             VSRedirect::to('admin/login');
         }

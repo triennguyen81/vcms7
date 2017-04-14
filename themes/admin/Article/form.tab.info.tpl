@@ -9,7 +9,8 @@
                 </div>
                 <div class="form-group col-md-6">
                     <label for="title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
-                    <input type="text" class="form-control" id="title_tag" name="title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
+                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="title_tag_count">{{ data.getTitleTag|length }}</span></strong>/70</div>
+                    <input type="text" class="ch-count form-control" data-max-length="70" id="title_tag" name="title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                     <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt hoặc trên Google"%}.</p>
                 </div>
             </div>
@@ -33,7 +34,8 @@
                 </div>
                 <div class="form-group col-md-6">
                     <label for="description">{% lang article_description = 'Mô tả' %}</label>
-                    <textarea rows="3" class="form-control" id="description" name="description" placeholder="">{{ data.getDescription }}</textarea>
+                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ data.getDescription|length }}</span></strong>/150</div>
+                    <textarea rows="3" class="ch-count form-control" id="description" data-max-length="150" name="description" placeholder="">{{ data.getDescription }}</textarea>
                     <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                 </div>
             </div>
@@ -93,6 +95,7 @@
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}
+
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
                 {% taginput article = data.getId %}
             {% endif %}

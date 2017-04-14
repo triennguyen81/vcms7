@@ -171,7 +171,7 @@ class VSAttributeModel extends VSModelBackend
 
         $attributeId = parent::add($data);
 
-        $this->addGroups($attributeId, $data['attributes_groups']);
+        $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
         $this->_modelItem->setNoCommit();
         $this->_modelItem->add($attributeId, $data);
@@ -461,6 +461,7 @@ class VSAttributeModel extends VSModelBackend
         );
         $arrValues = $arrBind = array();
         foreach ($values as $attributeId => $value) {
+            if($value === null) continue;
             $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
             $data[$this->_objectPrefix . 'value']        = $value;
 

@@ -39,7 +39,7 @@ $('#article-list').on('click','.remove-article',function(){
 
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){
-    var $articleItem = $(this).parents('.product-item');
+    var $productItem = $(this).parents('.product-item');
     {% if data.getId %}
     var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/deleterelated/{{ data.getId }}";
     var $productId = $(this).data('id');
@@ -66,6 +66,21 @@ $('#product-list').on('click','.remove-product',function(){
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
+    $('.ch-count').keyup(function(){
+        var $id = $(this).attr('id');
+        var $maxLength = $(this).data('max-length');
+        var $length = $(this).val().length;
+        var $counter = $('#'+$id+'_count');
+        $counter.text($length);
+        if($length > $maxLength) {
+            $counter.removeClass('text-green');
+            $counter.addClass('text-red');
+        }
+        else {
+            $counter.removeClass('text-red');
+            $counter.addClass('text-green');
+        }
+    });
     $('#date_choose').change(function() {
         if($(this).is(':checked')) {
             $('#datepicker').focus();

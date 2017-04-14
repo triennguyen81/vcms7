@@ -34,7 +34,7 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
+                        <!-- <th style="width: 120px">{% lang article_picture = 'Hình' %}</th> -->
                         <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
                             <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
@@ -42,6 +42,7 @@
                             </a>
                         </th>
                         <th>{% lang lesson_category = "Môn học" %}</th>
+                        <th style="width: 100px">{% lang article_order = 'Trạng thái' %}</th>
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
@@ -54,28 +55,32 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        <td>
+                        <!-- <td>
                             {% if listFiles[key].getImageUrl %}
                                 <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
                                     <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
                                 </a>
                             {% endif %}
-                        </td>
+                        </td> -->
                         <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                            <td>
-                                <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
-                                    {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
-                                </a>
-                            </td>
-                            <td>
-                                {% for category in row.getParents %}
-                                    <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                        <span class="label label-default">
-                                            {{ category.getTitle }}
-                                        </span>
-                                    </a><br>
-                                {% endfor %}
-                            </td>
+                        <td>
+                            <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                                {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
+                            </a>
+                        </td>
+                        <td>
+                            {% for category in row.getParents %}
+                                <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                    <span class="label label-default">
+                                        {{ category.getTitle }}
+                                    </span>
+                                </a><br>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                        </td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>

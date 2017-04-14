@@ -134,14 +134,24 @@ class VSModelBackend extends VSModel
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
-        $attributeValues = array();
 
+        $attributeValues = array();
         foreach ($attributes as $attribute) {
-            if (!isset($data['attribute_' . $attribute->getId()])) {
+            if($attribute->getType() != VSAttributeType::DATE_TIME) {
+                if(!isset($data['attribute_' . $attribute->getId()])) {
+                    continue;
+                }
+                $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 continue;
             }
 
-            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+            if(!isset($data['attribute_'.$attribute->getId().'_date'])
+            || !isset($data['attribute_'.$attribute->getId().'_time'])) {
+                continue;
+            }
+            $dtString = $data['attribute_' . $attribute->getId().'_date']." ".$data['attribute_' . $attribute->getId().'_time'];
+            $dt = VSDatetime::createFromFormat('d/m/Y H:i', $dtString);
+            $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
         }
 
         $attributeModel->addObjectValues($item, null, $attributeValues);
@@ -175,6 +185,8 @@ class VSModelBackend extends VSModel
 
         // Save attribute
         $this->__saveAttribute($itemId,$data);
+
+        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess();
 
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
@@ -246,7 +258,7 @@ class VSModelBackend extends VSModel
 
         // Delete attributes
         if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute = VSModel::getInstance()->load('Attribute','',true);
             $modelAttribute->removeObject($this, $itemId);
             $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
             $modelAttributeGroup->removeObject($this, $itemId);

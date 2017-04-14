@@ -171,8 +171,8 @@ class VSCategoryBackendController extends VSControllerBackend
             VSRedirect::to('admin');
         }
 
-        $this->__dataSetting = VSSetting::s($moduleName . '_category_data');
-        $this->model->setDataSetting($this->__dataSetting);
+        // $this->__dataSetting = VSSetting::s($moduleName . '_category_data');
+        // $this->model->setDataSetting($this->__dataSetting);
     }
 
     private function __attributeInit() {

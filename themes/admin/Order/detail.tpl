@@ -24,15 +24,20 @@
 				{% set orderStatuses = constant("VSOrderStatus::STATUS") %}
 				<select data-id="{{ order.getId }}" class="order-status form-control">
 					{% for value,status in orderStatuses %}
-					<option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+					<option value="{{ value }}"
+					{% if order.getStatus == value %} selected{% endif %}
+					{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>
+					{{ LANG.t('order_status_'~value,status) }}</option>
 					{% endfor %}
 				</select>
 			</div>
 		</div>
+		{% if SETTING.s('order_admin_detail_view_payment_method', 1)==1 %}
 		<div class="col-md-6 order-type">
 			<label>Phương thức thanh toán: </label>
 			<span class="label label-info">{{ order.paymentType }}</span>
 		</div>
+		{% endif %}
 	</div>
 	<div class="row">
 		<div class="user-info col-md-4">
@@ -77,12 +82,12 @@
 		</thead>
 		<tbody>
 		{% for item in order.items %}
-			{% if item.product.isConfigurable %}
+			{% if item.isConfigurable %}
 				{% for subItem in item.items %}
 				<tr>
 					<td>{{ item.getProductId }}</td>
 					<td>{{ item.getTitle }}
-						<p class="help-block">{{ subItem.product.getSku }}</p>
+						<p class="help-block">{{ subItem.getSku }}</p>
 					</td>
 					<td>
 						{% if item.getImage %}
@@ -99,7 +104,7 @@
 			<tr>
 				<td>{{ item.getProductId }}</td>
 				<td>{{ item.getTitle }}
-					<p class="help-block">{{ item.product.getSku }}</p>
+					<p class="help-block">{{ item.getSku }}</p>
 				</td>
 				<td>
 					{% if item.getImage %}
@@ -115,6 +120,7 @@
 		{% endfor %}
 		</tbody>
 		<tfoot>
+		{% if SETTING.s('order_admin_detail_view_shipping', 1)==1 %}
 			<tr>
 				<td colspan="6">
 					<strong class="pull-right">{% lang order_shipping_fee = "Phí vận chuyển" %}</strong>
@@ -125,6 +131,7 @@
 					</h3>
 				</td>
 			</tr>
+		{% endif %}
 			<tr>
 				<td class="success" colspan="6">
 					<strong class="pull-right">{% lang order_total_money = 'Tổng tiền' %}</strong>
@@ -142,10 +149,10 @@
 	{% if SETTING.s('order_admin_detail_view_additional_info', 0)==1 %}
 	<div class="row">
 		<div class="col-md-12 more-info">
-			<h5 class="bg-green">Thông tin thêm</h5>
+			<h5 class="bg-green">{% lang order_additional_info = "Thông tin thêm" %}</h5>
 			<dl class="dl-horizontal">
+				{% if SETTING.s('order_admin_detail_view_invoice_info',0)==1 and order.getNeedInvoice==1 %}
 				<dt>{% lang order_need_invoice = "Yêu cầu xuất hoá đơn" %}:</dt><dd>{% if order.getNeedInvoice==1 %}{% lang global_yes = "Có" %}{% else%}{% lang global_no = "Không" %}{% endif %}</dd>
-				{% if order.getNeedInvoice==1 %}
 				<dt>{% lang order_company_name = "Tên công ty" %}:</dt><dd>{{ order.getCompanyName }}</dd>
 				<dt>{% lang order_company_address = "Địa chỉ công ty" %}:</dt><dd>{{ order.getCompanyAddress }}</dd>
 				<dt>{% lang order_company_tax_code = "Mã số thuế" %}:</dt><dd>{{ order.getCompanyTaxCode }}</dd>

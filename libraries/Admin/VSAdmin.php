@@ -22,6 +22,9 @@ class VSAdmin extends VSModelBackend
     protected $_gpPrefix = "groups_permissions_";
     protected $_gpTable  = TABLE_PREFIX . "groups_permissions";
 
+    protected $_gPrefix = "groups_";
+    protected $_gTable = TABLE_PREFIX . "groups";
+
     private static $__instance   = null;
 
     /**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSbannerModel
+ * Class VSBannerModel
  */
 
 class VSBannerModel extends VSModelBackend
@@ -8,11 +8,23 @@ class VSBannerModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'banners';
     protected $_primaryKey  = 'banners_id';
     protected $_fieldPrefix = 'banners_';
+    private $__modelImage = null;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+
+        $this->__modelImage = VSModel::getInstance()->load($this,"Image");
+    }
+
+    public function getItem($itemId = 0, $reload = false) {
+        $item = parent::getItem($itemId);
+
+        $images = $this->__modelImage->getByBanner($item);
+        $item->addImages($images);
+
+        return $item;
     }
 
     /**
@@ -41,6 +53,27 @@ class VSBannerModel extends VSModelBackend
         return $data;
     }
 
+    private function __addImages($bannerId = 0, $imageData = array()) {
+        if(empty($bannerId) || empty($imageData)) return;
+
+        foreach($imageData as $fileId => $imgData) {
+            $data = array(
+                'banner_id' => $bannerId,
+                'file_id' => $fileId,
+                'from' => VSDatetime::parseInputDate($imgData['from']),
+                'to' => VSDatetime::parseInputDate($imgData['to'])
+            );
+
+            $this->__modelImage->add($data);
+        }
+    }
+
+    public function edit($bannerId = 0, $data = array()) {
+        parent::edit($bannerId, $data);
+        $this->__addImages($bannerId,$data['banner_images']);
+
+        return $bannerId;
+    }
     /**
      * add data to banners tables
      * @param array $data array of data
@@ -49,10 +82,13 @@ class VSBannerModel extends VSModelBackend
     public function add($data = array())
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        if(empty($data['key']));
+        if(empty($data['key']))
             $data['key']  = VSString::filterDataKey($data['title']);
 
-        return parent::add($data);
+        $bannerId = parent::add($data);
+        $this->__addImages($bannerId, $data['banner_images']);
+
+        return $bannerId;
     }
 
     /**
@@ -64,7 +100,7 @@ class VSBannerModel extends VSModelBackend
     {
         if (empty($key)) {
             VSDebug::logError('Get banner fail because key is empty');
-            return array();
+            return false;
         }
 
         $key = VSString::filterDataKey($key);
@@ -74,6 +110,7 @@ class VSBannerModel extends VSModelBackend
             $this->_fieldPrefix . 'lang'    => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
 
         ));
+
         if(empty($data)) {
             try {
                 $newBannerId = $this->add(array(
@@ -86,13 +123,16 @@ class VSBannerModel extends VSModelBackend
                 $banner = $this->getItem($newBannerId);
             } catch (VSException $e) {
                 VSDebug::logError('Add banner in public error: ' . $e->message());
-                return array();
+                return false;
             }
         }
         else $banner = $this->parseEntity(current($data));
 
-        if(!$banner->getStatus()) return array();
+        if(!$banner->getStatus()) return false;
 
+        $images = $this->__modelImage->getByBanner($banner, true);
+        $banner->addImages($images);
+        
         return $banner;
     }
 }

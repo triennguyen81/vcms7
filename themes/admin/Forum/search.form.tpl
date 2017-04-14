@@ -1,7 +1,8 @@
-<div id="datepicker" class="pull-right col-md-10">
+<form action="{{ MODULE_URL }}search" method="post">
+<div id="datepicker" class="picker-container pull-right col-md-10">
     {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
     <div class="col-md-5">
-        <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit forum_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
+        <input id="search_title" name="title" type="text" class="form-control" placeholder="{% lang noedit forum_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
     
     <div class="col-md-3">
@@ -9,7 +10,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+            <input id="search_from" readonly name="from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
         </div>
     </div>
     <div class="col-md-3">
@@ -17,13 +18,14 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+            <input id="search_to" readonly name="to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
         </div>
     </div>
     <div class="col-md-1">
-        <button type="button" class="btn btn-primary btn-search">
+        <button type="submit" class="btn btn-primary btn-search">
         {% lang article_search = 'Lọc' %}
         </button>
     </div>
     {% endif %}
 </div>
+</form>

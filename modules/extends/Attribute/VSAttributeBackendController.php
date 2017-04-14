@@ -157,8 +157,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
         $this->view->renderWithFile('Attribute/form', array(
-            'listType'  => $this->model->getTypes(),
-            'groups' => $groups,
+            'groups' => $groups
         ));
     }
 
@@ -181,6 +180,20 @@ class VSAttributeBackendController extends VSControllerBackend
         ), $attribute->getId());
     }
 
+    /**
+     * Just an override method of postSaveValue but doing pre-processing for datetime type.
+     * @see self::postSaveValue
+     */
+    public function postSaveDatetime() {
+        $datetime = $this->request->post('value');
+        $dt = VSDatetime::createFromFormat('d/m/Y H:i:s', $datetime);
+        $this->request->setPost('value',$dt->format('Y-m-d H:i:s'));
+        $this->postSaveValue();
+    }
+
+    /**
+     * Process saving attribute value by ajax.
+     */
     public function postSaveValue() {
         $objectType = $this->request->post('objectType');
         $objectId = $this->request->post('objectId');
@@ -335,7 +348,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $groupId = $this->request->get('groupId');
         $templateName = $this->request->get('tmpl');
         if(empty($templateName)) $templateName = 'Attribute/form.input.items';
-        
+
         $attributes = $this->model->getByGroupId($groupId);
 
         $this->view->render($templateName, array(

@@ -198,6 +198,18 @@ class VSCartEntity {
     }
 
     /**
+     * Remove a coupon code from cart.
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     * @return boolean
+     */
+    public function removeCouponCode(VSPromotionCouponCodeEntity $couponCode) {
+        if(!isset($this->__couponCodes[$couponCode->getId()])) return false;
+
+        unset($this->__couponCodes[$couponCode->getId()]);
+        return true;
+    }
+
+    /**
      * Apply a coupon code to cart.
      * @param  VSPromotionCouponCodeEntity $couponCode - Coupon code object.
      * @param integer $productId - Product apply coupon code, only for multiple time one.
@@ -266,7 +278,7 @@ class VSCartEntity {
                 }
                 continue;
             }
-            
+
             $quantity += $item->quantity();
         }
 
@@ -431,14 +443,6 @@ class VSCartEntity {
                 $data['couponCodes'][$couponCode->getId()] = $couponCode->objectIds();
             }
         }
-
-        // if(!empty($this->__couponCodeData)) {
-        //     foreach($this->__couponCodeData as $couponCodeId => $objectType) {
-        //         $data['couponCodes'][$couponCodeId] = $objectType;
-        //     }
-        // }
-
-        // if($this->__shipping instanceof VSShippingEntityInterface) $data['shipping'] = $this->__shipping->mappingData();
 
         return $data;
     }

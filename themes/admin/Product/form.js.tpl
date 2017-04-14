@@ -1,9 +1,9 @@
+{# Related articles #}
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
     {% include 'partials/ajax.modal.tpl'%}
     {# List articles javascript #}
     {% set articleContainerId = "article-list" %}
     {% include 'Article/list.articles.js.tpl' %}
-
 <script type="text/javascript">
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
@@ -23,14 +23,15 @@ $('#article-list').on('click','.remove-article',function(){
 });
 </script>
 {% endif %}
-
+{# Category #}
 {% set catprefix = 'products_' %}
 {% set data = product %}
 {% include 'Category/checklist.js.tpl' %}
-
+{# Configurable product #}
 {% if productType == constant('VSProductType::CONFIGURABLE') %}
     {% include 'Product/Configurable/js.tpl' %}
 {% endif %}
+{# Product option. Only grouped product don't have option #}
 {% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
 <script type="text/javascript">
@@ -48,13 +49,17 @@ $('#frm-product').submit(function(){
         {% include 'Product/Bundle/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
+{# Attributes #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
+{# Tier pricing #}
 {% if SETTING.s(REQUEST.vs(0)~'_use_tier_price',0) %}
     {% include 'Product/TierPrice/js.tpl' %}
 {% endif %}
+{# Related products #}
 {% include 'Product/form.tab.related.js.tpl' %}
+{# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
@@ -115,6 +120,7 @@ $(document).ready(function() {
 </script>
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
+{% if SETTING.s('product_sku_auto_input',1) %}
 <script type="text/javascript">
     // Make sku auto input
     var triggerSkuInput = false;
@@ -128,4 +134,5 @@ $(document).ready(function() {
         triggerSkuInput = true;
     });
 </script>
+{% endif %}
 {% endif %}

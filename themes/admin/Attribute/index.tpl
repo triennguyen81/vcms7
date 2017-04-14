@@ -81,7 +81,7 @@
                         {% endif %}
                         {% hasperm 'nolock' 'attribute/edit' %}
                         <td>
-                            {{ LANG.t('attribute_type_' ~ listType[row.getType]) }}
+                            {{ LANG.t('attribute_type_' ~ row.getType) }}
                         </td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />

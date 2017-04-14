@@ -24,6 +24,13 @@ class VSArticleEntity extends VSEntity
      */
     private $__attributes    = array();
 
+    public function getTitleTag() {
+        $titleTag = parent::getTitleTag();
+        if(empty($titleTag)) return $this->getTitle();
+
+        return $titleTag;
+    }
+
     public function attributes() {
         return $this->__attributes;
     }

@@ -53,18 +53,39 @@ class VSElearningExerciseModel extends VSModelBackend {
         return $exercise;
     }
 
-     public function getAll($active = false)
-     {
-        $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
+     public function getAll($filters = array())
+     {        
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
+        
+        /**
+         * Determine condition
+         */
+        $condition = array();
+        
+       
+        if(!empty($filters['ignore_ids'])) {
+            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
+        }
 
-         $data     = $this->getPaging($elements);
-         $exercises = $this->parseEntities($data);
+        $order = "";
+         // Default sorting
+        $order = "ORDER BY a." . $this->_primaryKey . " DESC";
+        if(VSRequest::get('sort'))
+            $order = "ORDER BY a.".$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+      
+         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        if(!empty($condition))
+            $sql .= "WHERE ".VSString::implode(" AND ", $condition);
+
+        $sql.=" ".$order;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);       
+        $exercises = $this->parseEntities($data);
 
          return $exercises;
     }
@@ -137,15 +158,15 @@ class VSElearningExerciseModel extends VSModelBackend {
         return true;
     }
 
-    public function getExerciseObjects($object, $itemId){
+    public function getExerciseObjects($object, $itemId=array()){
 
         require_once 'VSExercise.php';
 
         $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' . 
         ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' . 
-        ' WHERE o.' . $this->_oPrefix . "object_id=? AND " . $this->_oPrefix ."object_type=?";
+        ' WHERE o.' . $this->_oPrefix . "object_id in (" . VSString::implode(",", $itemId) . ") AND " . $this->_oPrefix ."object_type=?";
         
-        $data = $this->query($sqtString, array($itemId, $object));
+        $data = $this->query($sqtString, array($object));
         $exercises=array();
         foreach ($data as $row) {
             $item=$this->parseEntity($row);

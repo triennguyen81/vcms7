@@ -25,20 +25,20 @@
          ));
 
          $items = array();
-         $productIds = array();
+        //  $productIds = array();
          foreach($data as $row) {
              $item = $this->parseEntity($row);
              $items[$item->getId()] = $item;
-             $productIds[] = $item->getProductId();
+            //  $productIds[] = $item->getProductId();
          }
 
-         $modelProduct = VSModel::getInstance()->load("Product");
-         $products = $modelProduct->getByIds($productIds);
-         foreach($items as $item) {
-             if(!isset($products[$item->getProductId()])) continue;
-
-            $item->setProduct($products[$item->getProductId()]);
-         }
+        //  $modelProduct = VSModel::getInstance()->load("Product");
+        //  $products = $modelProduct->getByIds($productIds);
+        //  foreach($items as $item) {
+        //      if(!isset($products[$item->getProductId()])) continue;
+         //
+        //     $item->setProduct($products[$item->getProductId()]);
+        //  }
 
          $this->_items += $items;
 

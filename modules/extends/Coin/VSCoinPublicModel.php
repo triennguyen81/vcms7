@@ -33,13 +33,13 @@ class VSCoinPublicModel extends VSModelBackend {
       * @param  VSUserEntity $user
       * @return VSCoinEntity
       */
-     public function addAccount(VSUserEntity $user) {
+     public function addAccount(VSUserEntity $user, $initAmount = 0) {
          if($this->hasAccount($user)) return;
 
          $data = array(
              'user_id' => $user->getId(),
              'status' => 1,
-             'amount' => 0
+             'amount' => intval(VSSetting::s('coin_init_amount',0))
          );
 
          $accountId = parent::add($data);

@@ -110,7 +110,9 @@
                     <tr>
                         <th>&nbsp;</th>
                         <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
-                        <th>{% lang global_image = 'Hình ảnh' %}</th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                            <th>{% lang global_image = 'Hình ảnh' %}</th>
+                        {% endif %}
                         <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
@@ -135,6 +137,7 @@
                             </td>
                             {% endperm %}
                             <td>{{ row.getId }}</td>
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}
                                     <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
@@ -142,6 +145,7 @@
                                     </a>
                                 {% endif %}
                             </td>
+                            {% endif %}
                             <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                             <td>{{ row.getTypeName }}</td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
