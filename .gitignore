@@ -21,3 +21,4 @@
 !/themes/vendor*
 !/themes/customtags*
 exchange-detail.php
+/modules/rest*
