@@ -467,6 +467,22 @@ class VSElearningClassModel extends VSModelBackend {
         return $userIds;
     }
 
+    public function getEnrollByUserIds($userIds=array()){
+        if(empty($userIds)){
+            throw new VSException(__METHOD__ . "User id is empty");
+        }
+        $sqlString ='SELECT a.'. $this->_ucPrefix .'enroll_code, a.'
+                    .$this->_ucPrefix.'user_id FROM '. $this->_ucTableName . ' AS a ' . 
+                    "WHERE " . $this->_ucPrefix . "user_id in (" .VSString::implode(", ", $userIds) .")";
+        
+        $data = $this->query($sqlString, array($classId, $userId));
+        $enroll_code=array();
+        foreach ($data as $key => $value) {
+            $enroll_code[$value['users_classes_user_id']]=$value['users_classes_enroll_code'];        
+        }
+        return $enroll_code;
+    }
+
     public function getEnrollUser($classId, $userId){
         if(empty($classId) || empty($userId)){
             throw new VSException(__METHOD__ . "Class id or User id is empty");

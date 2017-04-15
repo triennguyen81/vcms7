@@ -622,7 +622,8 @@ class VSElearningBackendController extends VSControllerBackend
         $id = intval($this->request->vs(2));
         try {
             $class=$this->modelClass->getItem($id);
-
+            $userIds=$this->modelClass->getUserById($id);
+            $enRolls=$this->modelClass->getEnrollByUserIds($userIds);
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -631,7 +632,8 @@ class VSElearningBackendController extends VSControllerBackend
             $arrData = array(
                 'teachers'     => $users,
                 'class'        => $class,
-                'articleImgs'  => $articleImgs
+                'articleImgs'  => $articleImgs,
+                'enRolls'    => $enRolls
             );
 
             $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
@@ -759,20 +761,17 @@ class VSElearningBackendController extends VSControllerBackend
             $arr_user_class = $this->modelClass->getUserById($classId);
             if(is_array($arr_user_class) && count($arr_user_class)){
                 $modelUser = VSModel::getInstance()->load('User');
-
-                foreach($arr_user_class as $key=>$val ){
+                $users=$modelUser->getByIds( $arr_user_class);
+                foreach($users as $key=>$val ){
                     try{
-                       $detailUser = $modelUser->getItem($val);
-                       if($detailUser){
-                            $enroll_code = $this->modelClass->getEnrollUser($classId,$detailUser->getId());
+                        $enroll_code = $this->modelClass->getEnrollUser($classId,$val->getId());
 
-                            $data = array('enroll_code' => $enroll_code);
-                            $mail = VSMail::getInstance();
-                            $mail->setTo($detailUser->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
-                            $mail->setSubject('Send mã vào lớp');
-                            $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
-                            $mail->send();
-                       }
+                        $data = array('enroll_code' => $enroll_code);
+                        $mail = VSMail::getInstance();
+                        $mail->setTo($val->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
+                        $mail->setSubject('Send mã vào lớp');
+                        $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
+                        $mail->send();
                    } catch (VSException $e){
                         $response = array('result' => false, 'message'=>'Send email không thành công');
                    }

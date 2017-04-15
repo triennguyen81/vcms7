@@ -207,7 +207,9 @@ class VSArticleBackendController extends VSControllerBackend
             'category' => $this->request->get('category'),
             'paging' => true
         );
-
+        
+        if($this->request->get('sort')==NULL) unset($filters['sort']);
+        
         $list   = $this->model->getAll($filters);
 
         $authorIds = array();
