@@ -38,6 +38,7 @@ class VSForumPublicController extends VSControllerPublic
     }
     
     public function postTopic(){
+        $user=$this->__checkLogin(VSRequest::vs(0).'/'.VSRequest::vs(1));
 
         $data = $this->validate->run(VSRequest::post(), array(
             'title' => 'required',
@@ -46,6 +47,9 @@ class VSForumPublicController extends VSControllerPublic
         $errors = $this->validate->getErrors($this);
         if (empty($errors)) {
             try {               
+                $data['user_create']=$user->getId();
+                $data['slug']=VSPath::getInstance()->doSlug($data['title']);
+
                 $topicId = $this->model->add($data);   
 
                 $modelCategory = VSModel::getInstance()->load('Category');
@@ -68,19 +72,29 @@ class VSForumPublicController extends VSControllerPublic
 
     public function index()
     {
-        $user=$this->modelUser->getLoggedIn();
-        if ($user === false) {
-            
-            VSSession::set('login_return', 'forum');
-            VSRedirect::to('user/login');
+        
+        $user=$this->__checkLogin('forum');
+        //get category       
+        $cates   = $this->modelCategory->getModuleCategories('Forum');
+        array_shift($cates);
+        $categories=array();
+        foreach ($cates as $key => $value) {
+            $value->count=$this->model->countCategory($value->getId());
+            $categories[$value->getId()]=$value;
+        }    
+
+        //get last post
+        $topics=$this->model->loadForCategories($categories,2);
+        $idUser=array();
+        foreach ($topics as $key => $value) {
+            $idUser[]=$value->getUserCreate();
         }
-        $cate = $this->modelCategory->getModuleRootCategory('Forum');
-        $categories   = $this->modelCategory->getChildren($cate->getId());
-        $thumbnailCategory = VSFile::getInstance()->getRepresentative('category', 
-               array_keys($categories));
+        $users=$this->modelUser->getByIds($idUser);
+
         $this->view->make(array(
             'categories' => $categories,
-            'thumbnailCategory' =>$thumbnailCategory));
+            'users'       => $users
+        ));
     }
 
     public function category()
@@ -182,7 +196,7 @@ class VSForumPublicController extends VSControllerPublic
 
         $data['topics_id'] = $this->request->get('id');
         $data['parent_id'] = 0;
-        $data['user_id'] = VSSession::get('users_id');
+       
         $data['content'] = $this->request->get('comment');
 
         $user=$this->modelUser->getLoggedIn();
@@ -190,12 +204,13 @@ class VSForumPublicController extends VSControllerPublic
             echo "NO_LOGIN";
             return;
         }
-
+        $data['user_id'] = $user->getId();
         $idComment = $this->modelComment->add($data);
+
         if(isset($idComment) && is_numeric($idComment)){
             $TopicsItem = $this->model->getItem($data['topics_id']);
             $dataTopic['comment'] = intval($TopicsItem->getComment()) + 1;
-
+            $dataTopic['slug'] =  $TopicsItem->getSlug();
             $this->model->edit($data['topics_id'], $dataTopic); 
             echo $dataTopic['comment'];
             return;
@@ -207,6 +222,7 @@ class VSForumPublicController extends VSControllerPublic
         $data['topics_id'] = $this->request->get('id');
         $TopicsItem = $this->model->getItem($data['topics_id']);
         $dataTopic['like'] = intval($TopicsItem->getLike()) + 1;
+        $dataTopic['slug'] =  $TopicsItem->getSlug();
         $id = $this->model->edit($data['topics_id'], $dataTopic);
         if(isset($id) && is_numeric($id->getId())){
             echo $dataTopic['like'];
@@ -224,6 +240,7 @@ class VSForumPublicController extends VSControllerPublic
         if($this->modelComment->remove($commentId)){
             $TopicsItem = $this->model->getItem($topicId);
             $dataTopic['comment'] = intval($TopicsItem->getComment()) - 1;
+            $dataTopic['slug'] =  $TopicsItem->getSlug();
             $this->model->edit($topicId, $dataTopic);
             echo $dataTopic['comment'];
         }else{
@@ -243,5 +260,15 @@ class VSForumPublicController extends VSControllerPublic
             echo "EDIT_FAIL";
         }
         return;
+    }
+
+    private function __checkLogin($return=''){
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', $return);
+            VSRedirect::to('user/login');
+        }
+        return $user;
     }
 }

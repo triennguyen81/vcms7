@@ -56,6 +56,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('topics')->setPrimaryKey('id')->setInt(11)->unsigned()
             	->addColumn('user_create')->setInt(11)->unsigned()->addComment("user create topic")
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Chủ đề')
+                ->addColumn('slug')->setVarchar(128)->addComment('Slug chủ đề')
                 ->addColumn('intro')->setVarchar(512)->addComment('Intro Chủ đề')
                 ->addColumn('content')->setText()->addComment('Nội dung Chủ đề')
                 ->addColumn('like')->setSmallInt(6)->defaultValue(0)->addComment("Total like")

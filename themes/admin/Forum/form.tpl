@@ -10,7 +10,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save{{ topic.getId?'/'~topic.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save{{ data.getId?'/'~data.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>

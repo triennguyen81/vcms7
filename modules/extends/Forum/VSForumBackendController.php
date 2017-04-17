@@ -241,12 +241,14 @@ class VSForumBackendController extends VSControllerBackend
             unset($data['admin_id']);
         }
         $errors = $this->validate->getErrors($this);
-
         if (empty($errors)) {
             try {
                 if ($topic instanceof VSEntity) {
+
+                    $data['slug']=VSPath::getInstance()->doSlug($data['title']);
+                    
                     $this->model->edit($topic->getId(), $data);
-                    $topicId = $topic->getId();
+
                     $msg         = sprintf($this->lang->t('Topics_edit_success', "Chủ đề %s (#%d) được cập nhật thành công!"), $title, $id);
                 } else {
                     $topicId = $this->model->add($data);

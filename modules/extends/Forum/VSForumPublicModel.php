@@ -30,6 +30,63 @@ class VSForumPublicModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function add($data=array()){
+        $this->_noCommit = true;
+        parent::setNoCommit();
+
+        $this->start();        
+
+        $itemId = parent::add($data);        
+
+        $this->end();
+
+        return $itemId;
+    }
+
+    public function countCategory($categoryId=0){
+        if(!$categoryId)
+            return;
+
+        $sql="SELECT COUNT(*) FROM ".$this->_tableCategory.
+            " WHERE ".$this->_categoryPrefix."categories_id=".$categoryId;
+        $count= $this->query($sql);
+
+        return $count[0]['COUNT(*)'];
+    }
+
+    /**
+     * Load articles for each of categories.
+     * @param  array  $categories - List of VSCategoryEntity.
+     * @return array             - List of VSArticleEntity.
+     */
+    public function loadForCategories($categories = array(), $limit = 5)
+    {
+        if (empty($categories)) {
+            return array();
+        }
+
+        $sql = array();
+        foreach ($categories as $categoryId => $category) {
+            $sql[] = "SELECT a.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " a " .
+            "LEFT JOIN " . $this->_tableCategory . " co " .
+            "ON co." . $this->_categoryPrefix . "item_id=a." . $this->_primaryKey .
+            " WHERE co." . $this->_categoryPrefix . "categories_id=" . $categoryId .
+            " AND a.".$this->_fieldPrefix.'status>0'.
+            " ORDER BY a." . $this->_fieldPrefix . "created_at DESC" .
+                " LIMIT 0," . $limit;
+        }
+        $articleSQL = "SELECT l.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS l";
+        $data       = $this->query($articleSQL);
+
+        $topics = array();
+        foreach ($data as $row) {
+            $topic = $this->parseEntity($row);
+            $categories[$row['category_id']]->addChild($topic);
+            $topics[$topic->getId()] = $topic;
+        }
+        return $topics;
+    }
+
     public function getByCategoryIds($ids = array(), $filters = array())
     {
         if (empty($ids)) {
