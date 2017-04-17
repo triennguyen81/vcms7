@@ -57,9 +57,10 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
          */
             ->addTable('lessons')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment("Id người giảng viên")
-                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
-                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
-                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề bài giảng')
+                ->addColumn('intro')->setVarchar(512)->addComment('Intro bài giảng')
+                ->addColumn('content')->setText()->addComment('Nội dung bài giảng')
+                ->addColumn('order')->setSmallInt(6)->unsigned()->addComment("Thứ tự bài giảng")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')

@@ -1,10 +1,12 @@
 <form action="{{ MODULE_URL }}searchclass" method="post">
 <div id="datepicker" class="picker-container pull-right col-md-10">
     {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-    <div class="col-md-5">
+    <div class="col-md-4">
         <input id="search_title" name="title" type="text" class="form-control" placeholder="{% lang noedit forum_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
-    
+    <div class="col-md-1">
+        Ngày mở lớp:
+    </div>
     <div class="col-md-3">
         <div class="input-group">
             <div class="input-group-addon">

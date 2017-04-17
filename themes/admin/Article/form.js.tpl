@@ -39,7 +39,7 @@ $('#article-list').on('click','.remove-article',function(){
 
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){
-    var $articleItem = $(this).parents('.product-item');
+    var $productItem = $(this).parents('.product-item');
     {% if data.getId %}
     var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/deleterelated/{{ data.getId }}";
     var $productId = $(this).data('id');

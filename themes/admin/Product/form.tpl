@@ -58,9 +58,11 @@
                         <a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
                     </li>
                     {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                     <li>
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
+                    {% endif %}
                     {% if SETTING.s('product_use_option',0) %}
                     <li>
                         <a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a>

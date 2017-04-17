@@ -153,7 +153,7 @@ class VSElearningModel extends VSModelBackend {
         "LEFT JOIN " . $this->_clTableName . " o " .
         "ON a." . $this->_primaryKey . "=o." . $this->_clPrefix . "lesson_id " .
         "WHERE o." . $this->_clPrefix . "class_id=". $classId." ".
-        "ORDER BY a." . $this->_fieldPrefix . "created_at DESC," . $this->_primaryKey . " DESC";
+        "ORDER BY a." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         $data = $this->query($sql, array($moduleName, $objectId));
         $lessons=array();
         foreach ($data as $row) {
@@ -176,7 +176,7 @@ class VSElearningModel extends VSModelBackend {
          "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
          " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning').
          " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id).
-         " ORDER BY l." . $this->_fieldPrefix . "id DESC";
+         " ORDER BY l." . $this->_fieldPrefix . "order DESC,".$this->_primaryKey.' DESC';
 
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
@@ -194,22 +194,43 @@ class VSElearningModel extends VSModelBackend {
              }
          }
 
-         $elements = array();
-         $where    = array();
-         if (isset($filters['active']) && $filters['active'] === true) {
-             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-         }
-
-         $elements['where'] = $where;
-
-          $elements['order'] = $this->_primaryKey.' desc';
-         if(VSRequest::get('sort'))
-            $elements['order'] = $this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
         
-         $data     = $this->getPaging($elements);
-         $lessons  = $this->parseEntities($data);
+        /**
+         * Determine condition
+         */
+        $condition = array();
+        
+       
+        if(!empty($filters['ignore_ids'])) {
+            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
+        }
 
-         return $lessons;
+        $order = "";
+         // Default sorting
+        $order = "ORDER BY a." . $this->_fieldPrefix.'order DESC,'.$this->_primaryKey . " DESC";
+        if(VSRequest::get('sort'))
+            $order = "ORDER BY a.".$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+      
+         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
+         if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        if(!empty($condition))
+            $sql .= "WHERE ".VSString::implode(" AND ", $condition);
+
+        $sql.=" ".$order;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
+        $lessons = $this->parseEntities($data);
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryObjectModel->loadCategoriesForItems($lessons, $categories);
+
+        return $lessons;
      }
      
     public function getItem($itemId = 0, $reload = false)
