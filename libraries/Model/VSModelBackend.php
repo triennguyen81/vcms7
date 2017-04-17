@@ -186,7 +186,7 @@ class VSModelBackend extends VSModel
         // Save attribute
         $this->__saveAttribute($itemId,$data);
 
-        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess();
+        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
 
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {

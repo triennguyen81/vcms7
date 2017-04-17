@@ -146,7 +146,7 @@ class VSArticleModel extends VSModelBackend
      * This is a hook function called in parent model for edit process.
      * @see VSModelBackend::edit()
      */
-    protected function _editHookProcess() {
+    protected function _editHookProcess($itemId, $data = array()) {
         if (isset($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
         }
@@ -169,7 +169,7 @@ class VSArticleModel extends VSModelBackend
      * @param  string  $tags   - Tag string separated by comma.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __addTags($itemId = 0, $tags = "")
+    private function __addTags($itemId = 0, $tags = array())
     {
         if (empty($tags)) {
             return;
