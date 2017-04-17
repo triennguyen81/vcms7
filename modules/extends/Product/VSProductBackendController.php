@@ -36,6 +36,48 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postUpdateQuantity() {
+        $id = $this->request->post('id');
+        $quantity = $this->request->post('quantity');
+        $result = array('status' => true);
+
+        try {
+            $this->model->updateField($id, 'quantity', $quantity);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function quantity() {
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $filters = $this->request->get();
+
+        try {
+            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            else $filters['sort'] = array('quantity' => 'ASC');
+
+            if(VSSetting::s('product_admin_hide_configuration_product',0) == 1) {
+                $filters['simple'] = array('is_configuration' => 0);
+            }
+
+            $list = $this->model->getAll($filters);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $list = array();
+        }
+
+        $this->view->render('Product/quantity', array(
+            'list'       => $list,
+            'categories' => $categories,
+            'paging'     => $this->model->getPagingElements(),
+            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
+        ));
+    }
+
     public function postImport() {
         // Getting submit data
         $file         = $this->request->files('import_file');
