@@ -69,8 +69,9 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
          * @see refererence table classes_lessons table below.
          */
             ->addTable('classes')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
-                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
+                ->addColumn('title')->setVarchar(128)->addComment('Tên lớp')
+                ->addColumn('sku')->setVarchar(128)->addComment('Mã lớp')
+                ->addColumn('intro')->setVarchar(512)->addComment('Mô tả ngắn')
                 ->addColumn('register_time')->setDateTime()->addComment("Hạn chót đăng ký")
                 ->addColumn('start_time')->setDateTime()->addComment("Thời gian bắt đầu")
                 ->addColumn('end_time')->setDateTime()->addComment("Thời gian kết thúc")

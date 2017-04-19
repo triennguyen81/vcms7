@@ -757,16 +757,21 @@ class VSElearningBackendController extends VSControllerBackend
         $classId = $this->request->vs(2);
         $response = array('result' => true, 'message'=>'Send email cho học viên thành công');
         $class = $this->modelClass->getItem($classId);
+
         if($class) {
             $arr_user_class = $this->modelClass->getUserById($classId);
             if(is_array($arr_user_class) && count($arr_user_class)){
                 $modelUser = VSModel::getInstance()->load('User');
                 $users=$modelUser->getByIds( $arr_user_class);
+                $enroll_code = $this->modelClass->getEnrollUsers($classId,$arr_user_class);
+
                 foreach($users as $key=>$val ){
                     try{
-                        $enroll_code = $this->modelClass->getEnrollUser($classId,$val->getId());
-
-                        $data = array('enroll_code' => $enroll_code);
+                        $data = array(
+                            'enroll_code' => $enroll_code[$val->getId()],
+                            'user'        => $val,
+                            'class'       => $class
+                        );
                         $mail = VSMail::getInstance();
                         $mail->setTo($val->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
                         $mail->setSubject('Send mã vào lớp');

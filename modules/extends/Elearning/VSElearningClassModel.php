@@ -101,7 +101,7 @@ class VSElearningClassModel extends VSModelBackend {
         if($data['lesson_ids']) $this->__addLessons($id, $data);
 
         if($data['user_ids']){
-            $this->__deleteUser($id);
+            // $this->__deleteUser($id);
             $this->__addUsers($id, $data);
         }
 
@@ -362,14 +362,16 @@ class VSElearningClassModel extends VSModelBackend {
         return true;
     }
 
-    private function __createEnrollCode($length){
-        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    private function __createEnrollCode($length,$skuClass=''){
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $charactersLength = strlen($characters);
         $enrollCode = '';
         if($number <= 0|| !is_numeric($number)) $number = 10;
         for ($i = 0; $i < $length; $i++) {
             $enrollCode .= $characters[rand(0, $charactersLength - 1)];
         }
+        if($skuClass!='')
+            return $skuClass.$enrollCode;
         return $enrollCode;
     }
 
@@ -388,7 +390,7 @@ class VSElearningClassModel extends VSModelBackend {
             $data[$this->_ucPrefix . 'user_id']        = $id;
             $data[$this->_ucPrefix . 'status']        = 1;
             $data[$this->_ucPrefix . 'is_enrolled']        = 0;
-            $data[$this->_ucPrefix . 'enroll_code']        = $this->__createEnrollCode(10);
+            $data[$this->_ucPrefix . 'enroll_code']        = $this->__createEnrollCode(6,$postData['sku']);
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?,?,?)';
         }
@@ -483,17 +485,17 @@ class VSElearningClassModel extends VSModelBackend {
         return $enroll_code;
     }
 
-    public function getEnrollUser($classId, $userId){
-        if(empty($classId) || empty($userId)){
+    public function getEnrollUsers($classId, $userIds=array()){
+        if(empty($classId) || empty($userIds)){
             throw new VSException(__METHOD__ . "Class id or User id is empty");
         }
-        $sqlString = 'SELECT a.'. $this->_ucPrefix .'enroll_code FROM '. $this->_ucTableName . ' AS a ' . 
-        "WHERE " . $this->_ucPrefix . "class_id=?  AND " . $this->_ucPrefix .'user_id =?' ;
+        $sqlString = 'SELECT a.'. $this->_ucPrefix .'user_id, a.'.$this->_ucPrefix.'enroll_code FROM '. $this->_ucTableName . ' AS a ' . 
+        "WHERE " .$this->_ucPrefix. "class_id=?  AND " . $this->_ucPrefix .'user_id in('.VSString::implode(", ", $userIds) .')' ;
         
-        $data = $this->query($sqlString, array($classId, $userId));
-
+        $data = $this->query($sqlString, array($classId));
+        $enroll_code=array();
         foreach ($data as $key => $value) {
-            $enroll_code=$value['users_classes_enroll_code'];        
+            $enroll_code[$value['users_classes_user_id']]=$value['users_classes_enroll_code'];        
         }
         return $enroll_code;
     }

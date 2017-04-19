@@ -32,6 +32,23 @@ class VSForumGroupModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getByUserId($idUser){
+        if(!$idUser)
+            return false;
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_guTableName . " o " .
+        "ON a." . $this->_primaryKey . "=o." . $this->_guPrefix . "group_id " .
+        "WHERE o." . $this->_guPrefix . "user_id=? " ;
+
+        $data = $this->query($sql, array($idUser));
+
+        if($data)
+            return clone $this->_entity->init(current($data));
+
+        return false;
+    }
+
     public function deleteUser($groupId = 0, $userId = 0){
        if (empty($groupId)) {
             throw new VSException(__METHOD__ . " - Object or object id is empty");
@@ -71,7 +88,10 @@ class VSForumGroupModel extends VSModelBackend
          parent::setNoCommit();
          $groupId = parent::add($data);
          // Add user to group
-         if($data['user_ids']) $this->__addUsers($groupId, $data);       
+         if($data['user_ids']) {
+            $this->__checkUsers($data['user_ids']);
+            $this->__addUsers($groupId, $data);
+        }
          
          $this->end();
     }
@@ -91,6 +111,56 @@ class VSForumGroupModel extends VSModelBackend
 
         $this->end();
 
+        return true;
+    }
+
+    private function __checkUsers($idUsers=array()){
+        if (empty($idUsers)) {
+            throw new VSException(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $sql = "SELECT * FROM " . $this->_guTableName .
+        " WHERE " . $this->_guPrefix . "user_id in(".VSString::implode(",", $idUsers) . ")";
+
+        $result = $this->query($sql, array($idUsers));
+       
+        $ids=array();
+
+        if($result){
+            foreach ($result as $key => $value) {
+                $ids[]=$value['forum_group_users_user_id'];
+            }
+        }
+        
+        if($ids){
+            $sql = "DELETE FROM " . $this->_guTableName .
+            " WHERE " . $this->_guPrefix . "user_id in (".VSString::implode(",", $ids) . ")";
+
+            $result = $this->query($sql, array($groupId));
+            if ($result === false) {
+                $this->back();
+                throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+            }
+            return $ids;
+        }
+        return false;        
+    }
+
+    private function __deleteUsers($userIds=array()){
+        if (empty($groupId)) {
+            throw new VSException(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $groupId   = intval($groupId);
+
+        $sql = "DELETE FROM " . $this->_guTableName .
+        " WHERE " . $this->_guPrefix . "group_id=? ";
+
+        $result = $this->query($sql, array($groupId));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+        }
         return true;
     }
 

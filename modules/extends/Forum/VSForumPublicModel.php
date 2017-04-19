@@ -30,6 +30,14 @@ class VSForumPublicModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function edit($itemId = 0, $data = array()){
+        $itemId = intval($itemId);
+
+        parent::edit($itemId, $data);
+        
+        return true;
+    }
+
     public function add($data=array()){
         $this->_noCommit = true;
         parent::setNoCommit();

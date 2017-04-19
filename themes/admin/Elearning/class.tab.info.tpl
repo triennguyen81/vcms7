@@ -6,6 +6,10 @@
                 <input name="title" class="form-control" value='{{class.getTitle}}'/>
             </div>
             <div class="form-group">
+                <label>{% lang elarning_class_sku = "Mã lớp" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                <input name="sku" class="form-control" value='{{class.getSku}}'/>
+            </div>
+            <div class="form-group">
                 <label>{% lang elarning_class_intro = "Mô tả" %}</label>
                 <textarea name="intro" class="form-control">{{class.getIntro}}</textarea>
             </div>
