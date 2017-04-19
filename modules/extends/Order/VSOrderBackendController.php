@@ -204,17 +204,17 @@ class VSOrderBackendController extends VSControllerBackend
     }
 
     // public function ecounttest() {
+    //     $order = $this->model->getItem('192');
+    //     // Get order items
+    //     $items = $this->modelItem->getByOrderId($order->getId());
+    //     $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+    //     $modelSubItem->loadSubItems($items);
+    //
     //     $stockAPIName = "Ecount";
     //     if($stockAPIName != '') {
     //         $stockAPI = $this->__getStockAPI($stockAPIName);
     //         $stockAPI->postOrder($order, $items);
     //     }
-    // }
-    //
-    // public function abc() {}
-    // public function postAbc() {
-    //     $data = $this->request->post();
-    //     VSJson::response($data);
     // }
 
     public function __processFinishedStatus(VSOrderEntity $order, $items = array()) {
@@ -269,7 +269,7 @@ class VSOrderBackendController extends VSControllerBackend
                 $this->__processFinishedStatus($order, $items);
             }
 
-            // $this->model->setStatus($orderId, $newStatus);
+            $this->model->setStatus($orderId, $newStatus);
         } catch (VSException $e) {
             $result['status'] = false;
             $result['message'] = $e->message();

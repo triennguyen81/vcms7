@@ -137,12 +137,14 @@ class VSOrderPublicController extends VSControllerPublic
             // Process for logged in user
             $districts   = array();
             $wards       = array();
+            $receiver_districts = array();
+            $receiver_wards = array();
             $shippingFee = null;
             if (false !== $receiver) {
                 // Get districts from user's province
-                $districts = $shippingController->getAreas($receiver->getProvince(), 'district');
+                $receiver_districts = $shippingController->getAreas($receiver->getProvince(), 'district');
                 // Get wards from user's district
-                $wards = $shippingController->getAreas($receiver->getDistrict(), 'ward');
+                $receiver_wards = $shippingController->getAreas($receiver->getDistrict(), 'ward');
                 // Calculate shipping fee
                 if (!empty($receiver->getWard())) {
                     $data = array(
@@ -167,10 +169,10 @@ class VSOrderPublicController extends VSControllerPublic
             'receiver'           => $receiver,
             'provinces'          => $provinces,
             'districts'          => $districts,
-            'receiver_districts' => $districts,
+            'receiver_districts' => $receiver_districts,
             'billing_districts'  => $districts,
             'wards'              => $wards,
-            'receiver_wards'     => $wards,
+            'receiver_wards'     => $receiver_wards,
             'billing_wards'      => $wards,
             'shippingFee'        => $shippingFee,
             'captcha'            => $captchaImg,
@@ -547,7 +549,7 @@ class VSOrderPublicController extends VSControllerPublic
             if (isset($data['user'])) {
                 $errors = $this->__validateOrderAreas($data['user']);
             }
-        
+
 
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
