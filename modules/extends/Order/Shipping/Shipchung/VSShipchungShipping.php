@@ -77,10 +77,11 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
     }
 
     private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City") {
+
         // Identify cache path
         if(VSSetting::s('shipping_shipchung_enable_cache',1)) {
             $jsonPath = $this->__cachePath.$varPrefix;
-            if(!empty($areaId)) $jsonPath .= "-";
+            if(!empty($areaId)) $jsonPath .= "-".$areaId;
             $jsonPath .= ".json";
 
             if(VSFile::exists($jsonPath)) {
