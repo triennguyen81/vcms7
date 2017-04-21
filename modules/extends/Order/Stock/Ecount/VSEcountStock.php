@@ -1,10 +1,12 @@
 <?php
 
-class VSEcountStock {
-    private $__zone = array();
+class VSEcountStock
+{
+    private $__zone    = array();
     private $__session = array();
 
-    private function __postData($url = "", $data = array()) {
+    private function __postData($url = "", $data = array())
+    {
         $jsonData = VSJson::encode($data);
 
         $ch = curl_init($url);
@@ -12,23 +14,24 @@ class VSEcountStock {
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json'
+            'Content-Type: application/json',
         ));
 
         $response = curl_exec($ch);
 
         $responseData = VSJson::decode($response);
 
-        if($responseData['Status'] != '200') {
-            throw new VSException($responseData['MessageDetail'].": ".$responseData['Code']);
+        if ($responseData['Status'] != '200') {
+            throw new VSException($responseData['MessageDetail'] . ": " . $responseData['Code']);
         }
 
         return $responseData;
     }
 
-    public function getZoneName() {
-        if(VSSetting::s('stock_ecount_use_default_zone',1)) {
-            return VSSetting::s('stock_ecount_default_zone','D');
+    public function getZoneName()
+    {
+        if (VSSetting::s('stock_ecount_use_default_zone', 1)) {
+            return VSSetting::s('stock_ecount_default_zone', 'D');
         }
 
         $zone = $this->getZone();
@@ -36,12 +39,15 @@ class VSEcountStock {
         return $zone['ZONE'];
     }
 
-    public function getZone() {
-        if(!empty($this->__zone)) return $this->__zone;
+    public function getZone()
+    {
+        if (!empty($this->__zone)) {
+            return $this->__zone;
+        }
 
         $ecountZoneURL = "https://oapi.ecounterp.com/OAPI/V1/Zone";
-        $data = array(
-            'COM_CODE' => VSSetting::s('stock_ecount_company_code','')
+        $data          = array(
+            'COM_CODE' => VSSetting::s('stock_ecount_company_code', ''),
         );
 
         $responseData = $this->__postData($ecountZoneURL, $data);
@@ -51,24 +57,28 @@ class VSEcountStock {
         return $this->__zone;
     }
 
-    public function getSessionId() {
+    public function getSessionId()
+    {
         $session = $this->getSession();
 
         return $session['SESSION_ID'];
     }
 
-    public function getSession() {
-        if(!empty($this->__session)) return $this->__session;
+    public function getSession()
+    {
+        if (!empty($this->__session)) {
+            return $this->__session;
+        }
 
-        $zoneName = $this->getZoneName();
+        $zoneName       = $this->getZoneName();
         $ecountLoginURL = "https://oapi.ecounterp.com/OAPI/V1/OAPILogin";
 
         $data = array(
-            'ZONE' => $zoneName,
-            'COM_CODE' => VSSetting::s('stock_ecount_company_code',''),
-            'USER_ID' => VSSetting::s('stock_ecount_user_id',''),
-            'API_CERT_KEY' => VSSetting::s('stock_ecount_api_cert_key',''),
-            'LAN_TYPE' => 'vi-VN'
+            'ZONE'         => $zoneName,
+            'COM_CODE'     => VSSetting::s('stock_ecount_company_code', ''),
+            'USER_ID'      => VSSetting::s('stock_ecount_user_id', ''),
+            'API_CERT_KEY' => VSSetting::s('stock_ecount_api_cert_key', ''),
+            'LAN_TYPE'     => 'vi-VN',
         );
 
         $responseData = $this->__postData($ecountLoginURL, $data);
@@ -78,41 +88,63 @@ class VSEcountStock {
         return $this->__session;
     }
 
-    public function postOrder(VSOrderEntity $order, $items = array()) {
-        $sessionId = $this->getSessionId();
-        $ecountSaleURL = "https://oapi".$this->getZoneName().".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=".$sessionId;
+    public function postOrder(VSOrderEntity $order, $items = array())
+    {
+        $sessionId     = $this->getSessionId();
+        $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
 
         $orderDate = VSDatetime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
         // Build items parameters
         $saleDetails = array();
-        foreach($items as $item) {
-            $saleDetail = array(
-                'PROD_CD' => trim($item->getSku()),
-                'PROD_DES' => trim($item->getTitle()),
-                'N_QTY' => $item->getQuantity(),
-                'N_PRICE' => intval($item->getPrice()),
-                'N_SUPPLY_AMT' => intval($item->getSellPrice())*$item->getQuantity(),
-                'REQ_DATE' => $orderDate,
-                'N_REQ_NO' => $order->getId()
-            );
+        foreach ($items as $item) {
+            if(!$item->hasItems()) {
+                $saleDetail = array(
+                    'PROD_CD'      => trim($item->getSku()),
+                    'PROD_DES'     => trim($item->getTitle()),
+                    'N_QTY'        => $item->getQuantity(),
+                    'N_PRICE'      => intval($item->getPrice()),
+                    'N_SUPPLY_AMT' => intval($item->getSellPrice()) * $item->getQuantity(),
+                    'REQ_DATE'     => $orderDate,
+                    'N_REQ_NO'     => $order->getId(),
+                );
 
-            $saleDetails[] = $saleDetail;
+                $saleDetails[] = $saleDetail;
+                continue;
+            }
+
+            foreach($item->items() as $subItem) {
+                $saleDetail = array(
+                    'PROD_CD'      => trim($subItem->getSku()),
+                    'PROD_DES'     => trim($subItem->getTitle()),
+                    'N_QTY'        => $subItem->getQuantity(),
+                    'N_PRICE'      => intval($subItem->getPrice()),
+                    'N_SUPPLY_AMT' => intval($subItem->getSellPrice()) * $subItem->getQuantity(),
+                    'REQ_DATE'     => $orderDate,
+                    'N_REQ_NO'     => $order->getId(),
+                );
+
+                $saleDetails[] = $saleDetail;
+            }
         }
 
         $data = array(
             'SESSION_ID' => $sessionId,
-            'SaleList' => array(
+            'SaleList'   => array(
                 array(
-                    'SaleMaster' => array(
-                        'NO' => $order->getId(),
+                    'SaleMaster'  => array(
+                        'NO'      => $order->getId(),
                         'IO_DATE' => $orderDate,
-                        'CUS' => "00000",
-                        'EMP_CD' => "10003",
-                        'WH_CD' => "RT2"
+                        'CUST'     => "00000",
+                        'EMP_CD'  => "10003",
+                        'WH_CD'   => "RT2",
+                        'P_DES2'  => $order->getName(),
+                        'P_DES3'  => $order->getPhone(),
+                        'P_DES4'  => $order->getEmail(),
+                        'P_DES5'  => $order->getAddress(),
                     ),
-                    'SaleDetails' => $saleDetails
-                )
-            )
+                    'SaleDetails' => $saleDetails,
+                ),
+            ),
         );
 
         $responseData = $this->__postData($ecountSaleURL, $data);
