@@ -25,7 +25,6 @@
                         <th>ID</th>
                         <th>{% lang forum_group_title = 'Tên nhóm' %}</th>
                         <th style="width: 200px">{% lang forum_group_create = 'Ngày tạo' %}</th>
-                        <th style="width: 80px">{% lang topics_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang topics_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang topics_delete = 'Xoá' %}</th>
                     </tr>
@@ -41,13 +40,7 @@
                         <td>
                             {{row.getCreatedAt | date('d/m/Y - h:m')}}
                         </td>
-                        <td id="td-{{ row.getId }}">
-                            {% if row.getStatus %}
-                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                            {% else %}
-                            <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                            {% endif %}
-                        </td>
+                       
                         <td><a title="{% lang topics_btn_edit_hint = "Sửa chủ đề này" %}" href="{{ MODULE_URL }}editGroup/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang lesson_btn_delete_hint = "Xoá chủ đề này" %}" data-objact="deleteGroup" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>

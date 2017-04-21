@@ -65,6 +65,48 @@ class VSForumPublicController extends VSControllerPublic
         }
     }
 
+    public function postStickyTopic(){
+        $topicId = $this->request->post('id');
+        $sticky = $this->request->post('sticky');
+
+        $result = array(
+                'status' => true,
+                'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+            );
+        try{
+            $this->model->setSticky($topicId, $sticky);
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postStatusTopic(){
+        $topicId = $this->request->post('id');
+        $status = $this->request->post('status');
+
+        $value=0;
+        if($status==1)
+            $value=1;
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+        );
+
+
+        try {
+            $this->model->setStatus($topicId, $value);
+            
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function postShowTopic(){
         $topicId = $this->request->post('id');
         $return = $this->request->post('return');
@@ -141,6 +183,7 @@ class VSForumPublicController extends VSControllerPublic
     public function category()
     {
         $user=$this->__checkLogin('forum');
+
         $group=$this->modelGroup->getByUserId($user->getId());
 
         $id = intval($this->request->vs(2));
@@ -188,10 +231,14 @@ class VSForumPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
+        
         $topics    = $this->model->getByCategoryIds(array($id), $filters);
+
+        $topicStatus=$this->model->getByDisable(array($id));
         $this->view->make(array(
             'topics'        => $topics,
             'category' => $category,
+            'topicStatus'  => $topicStatus,
             'group' => $group,
         ));
     }

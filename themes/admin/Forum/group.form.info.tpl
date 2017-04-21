@@ -5,14 +5,7 @@
                 <label for="title">{% lang forum_group_title = 'Tên nhóm' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit forum_group_title_placeholder = "Nhập vào tiêu đề bài viết" %}" value="{{ data.getTitle }}">
             </div>
-            <div class="form-group">
-                <label>{% lang article_status = 'Trạng thái' %}</label>
-                <div class="checkbox">
-                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if data.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
-                    <br/>
-                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or data.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
-                </div>
-            </div>                    
+                               
         </div>
         <div class="col-md-6">
             <div class="form-group">
@@ -22,7 +15,7 @@
             </div>
         </div>
         <div class="clearfix"></div>
-        <div class="col-md-6">
+        <div class="col-md-12">
            <div class="box box-success">
                 <h3 class="box-title">{% lang forum_group_topics_permision = "Quyền chủ đề" %}</h3>
                 <div class="row">
@@ -43,10 +36,26 @@
                         <label><input type="radio" name="edit_topic" value="1" {%if data.getEditTopic==1%}checked{% endif %}> Được phép sửa chủ đề sỡ hữu</label><br/>
                         <label><input type="radio" name="edit_topic" value="2" {%if data.getEditTopic==2%}checked{% endif %}> Được phép sửa tất cả chủ đề</label>
                     </div>
+                    <div class="clearfix"></div>
+                    <div class="col-md-4">
+                        <h4>Cố định</h4>
+                        <label><input type="radio" name="sticky" value="0" {%if data.getAddTopic==0%}checked{% endif %}> Không được phép</label><br/>
+                        <label><input type="radio" name="sticky" value="1" {%if data.getAddTopic==1%}checked{% endif %}> Được phép</label>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>Sắp xếp</h4>
+                        <label><input type="radio" name="order" value="0" {%if data.getAddTopic==0%}checked{% endif %}> Không được phép</label><br/>
+                        <label><input type="radio" name="order" value="1" {%if data.getAddTopic==1%}checked{% endif %}> Được phép</label>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>Đóng/mở</h4>
+                        <label><input type="radio" name="status" value="0" {%if data.getAddTopic==0%}checked{% endif %}> Không được phép</label><br/>
+                        <label><input type="radio" name="status" value="1" {%if data.getAddTopic==1%}checked{% endif %}> Được phép</label>
+                    </div>
                 </div>
            </div> 
         </div>
-        <div class="col-md-6">
+        <div class="col-md-12">
            <div class="box box-success">
                 <h3 class="box-title">{% lang forum_group_comment_permision = "Quyền comment" %}</h3>
                 <div class="row">

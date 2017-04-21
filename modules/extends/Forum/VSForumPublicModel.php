@@ -51,6 +51,34 @@ class VSForumPublicModel extends VSModelBackend
         return $itemId;
     }
 
+    public function setSticky($itemId = 0, $sticky = 0){
+        $item = $this->getItem($itemId);
+        $data = array($this->_fieldPrefix . 'sticky' => $sticky);
+        $item->init($data);
+
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng", 'global_update_item_status_error');
+        }
+        return true;
+    }
+
+    public function getByDisable($categories=array()){
+        if (empty($categories)) {
+            return array();
+        }
+       
+        $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
+        " LEFT JOIN " . $this->_tableCategory . " co" .
+        " ON co." . $this->_categoryPrefix . "item_id = t." . $this->_primaryKey.
+        " WHERE t.".$this->_fieldPrefix."status=0 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Forum') .
+        " AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categories) . ")";
+        " ORDER BY " . $this->_fieldPrefix . "created_at DESC," . $this->_primaryKey . " DESC";
+        $data     = $this->getPagingByCustomSQL($sql, 10);
+        $topics = $this->parseEntities($data);
+        return $topics;
+    }
+
     public function countCategory($categoryId=0){
         if(!$categoryId)
             return;
@@ -131,7 +159,7 @@ class VSForumPublicModel extends VSModelBackend
         " GROUP BY t." . $this->_primaryKey;
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
+            $sql .= " ORDER BY " .$this->_fieldPrefix.'sticky DESC,'. $this->_fieldPrefix . "created_at DESC";
         } else {
             $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
