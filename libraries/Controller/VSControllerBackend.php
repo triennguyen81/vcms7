@@ -90,6 +90,10 @@ class VSControllerBackend extends VSController
 
         $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
         $this->view->addGlobal('attributeSets', $attributeGroups);
+        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup = current($attributeGroups);
+            $groupSelectedId = $attributeGroup->getId();
+        }
 
         // In case add form submited
         if ($groupSelectedId) {
