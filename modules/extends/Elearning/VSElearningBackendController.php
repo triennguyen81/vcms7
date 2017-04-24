@@ -45,6 +45,17 @@ class VSElearningBackendController extends VSControllerBackend
     // public function postMultiUpdateExcercises() {
     //     $this->postMultiUpdate('/exercises', $this->modelExercise);
     // }
+    public function postUpdateLimit(){
+        $userId=$this->request->post('id');
+        $classId=$this->request->post('classId');
+        $date=$this->request->post('date');
+
+        $result=$this->modelClass->updateLimit($classId,$userId,$date);
+        $response = array('result' => $result);
+        VSJson::response($response);
+    }
+
+
     public function postSearchClass() {
         $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
         VSRedirect::to(VSRequest::vs(0) . '/searchclass&' . $paramsString);
@@ -623,7 +634,8 @@ class VSElearningBackendController extends VSControllerBackend
         try {
             $class=$this->modelClass->getItem($id);
             $userIds=$this->modelClass->getUserById($id);
-            $enRolls=$this->modelClass->getEnrollByUserIds($userIds);
+            $enRolls=$this->modelClass->getEnrollUsers($class->getId(),$userIds);
+            $limits=$this->modelClass->getLimitUsers($class->getId(),$userIds);
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -633,7 +645,8 @@ class VSElearningBackendController extends VSControllerBackend
                 'teachers'     => $users,
                 'class'        => $class,
                 'articleImgs'  => $articleImgs,
-                'enRolls'    => $enRolls
+                'enRolls'    => $enRolls,
+                'limits'    => $limits
             );
 
             $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());

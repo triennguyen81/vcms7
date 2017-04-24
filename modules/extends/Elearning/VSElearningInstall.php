@@ -102,6 +102,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('class_id')->setInt(11)->unsigned()->addComment("Id lớp học")
                 ->addColumn('enroll_code')->setVarchar(16)->addComment("Mã vào lớp")
                 ->addColumn('is_enrolled')->setTinyInt(1)->unsigned()->addComment("Đã đăng nhập hay chưa")
+                ->addColumn('limit_time')->setDateTime()->addComment("Ngày hết hạn")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('class_id','id','classes')->fkDelete('CASCADE')->fkUpdate('CASCADE')

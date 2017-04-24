@@ -23,6 +23,27 @@ class VSElearningClassModel extends VSModelBackend {
     protected $_ucTableName = TABLE_PREFIX . 'users_classes';
     protected $_ucPrefix = 'users_classes_';
 
+    public function updateLimit($classId,$userId,$date){
+        if(!$classId || !$userId || !$date)
+            return false;
+
+        $dt=$date;
+        if(!$dt) $dt=date('Y-m-d',0)." 00:00:00";
+        else $dt=$this->__formatDate($dt);
+
+        $sql = "UPDATE " . $this->_ucTableName.
+        " SET " . $this->_ucPrefix . "limit_time='".$dt."'".
+        " WHERE " . $this->_ucPrefix . "class_id=?".
+        ' AND '.$this->_ucPrefix.'user_id=?';
+        
+        $result = $this->query($sql, array($classId,$userId));
+        if ($result === false) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function search($title = "", $columns = array(), $extra = array())
     {
         $result = array();
@@ -371,7 +392,7 @@ class VSElearningClassModel extends VSModelBackend {
             $enrollCode .= $characters[rand(0, $charactersLength - 1)];
         }
         if($skuClass!='')
-            return $skuClass.$enrollCode;
+            return $skuClass.'-'.$enrollCode;
         return $enrollCode;
     }
 
@@ -391,8 +412,14 @@ class VSElearningClassModel extends VSModelBackend {
             $data[$this->_ucPrefix . 'status']        = 1;
             $data[$this->_ucPrefix . 'is_enrolled']        = 0;
             $data[$this->_ucPrefix . 'enroll_code']        = $this->__createEnrollCode(6,$postData['sku']);
+
+            $date=$postData['limit_time'][$id];
+            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
+            else $date=$this->__formatDate($date);
+            $data[$this->_ucPrefix . 'limit_time']        = $date;
+
             $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?,?)';
+            $arrBind[] = '(?,?,?,?,?,?)';
         }
 
         $insertSql = 'INSERT INTO `' . $this->_ucTableName . '` ' .
@@ -469,20 +496,19 @@ class VSElearningClassModel extends VSModelBackend {
         return $userIds;
     }
 
-    public function getEnrollByUserIds($userIds=array()){
-        if(empty($userIds)){
-            throw new VSException(__METHOD__ . "User id is empty");
+    public function getLimitUsers($classId,$userIds=array()){
+        if(empty($classId) || empty($userIds)){
+            throw new VSException(__METHOD__ . "Class id or User id is empty");
         }
-        $sqlString ='SELECT a.'. $this->_ucPrefix .'enroll_code, a.'
-                    .$this->_ucPrefix.'user_id FROM '. $this->_ucTableName . ' AS a ' . 
-                    "WHERE " . $this->_ucPrefix . "user_id in (" .VSString::implode(", ", $userIds) .")";
+        $sqlString = 'SELECT a.'. $this->_ucPrefix .'user_id, a.'.$this->_ucPrefix.'limit_time FROM '. $this->_ucTableName . ' AS a ' . 
+        "WHERE " .$this->_ucPrefix. "class_id=?  AND " . $this->_ucPrefix .'user_id in('.VSString::implode(", ", $userIds) .')' ;
         
-        $data = $this->query($sqlString, array($classId, $userId));
-        $enroll_code=array();
+        $data = $this->query($sqlString, array($classId));
+        $limits=array();
         foreach ($data as $key => $value) {
-            $enroll_code[$value['users_classes_user_id']]=$value['users_classes_enroll_code'];        
+            $limits[$value['users_classes_user_id']]=$value['users_classes_limit_time'];        
         }
-        return $enroll_code;
+        return $limits;
     }
 
     public function getEnrollUsers($classId, $userIds=array()){
