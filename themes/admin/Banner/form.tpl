@@ -96,23 +96,30 @@
 {% include 'partials/stick_button_save.js.tpl' %}
 <script type="text/javascript">
 $('#list_files_banner').on('select','.image-autosave',function(){
+    updateTime($(this));
+});
+$('#list_files_banner').on('change','.image-autosave',function(){
+    if($(this).val().length < 1) {
+        updateTime($(this));
+    }
+});
+function updateTime($obj) {
     var $url = "{{ MODULE_URL }}updatetime";
-    var $id = $(this).data('id');
-    var $field = $(this).data('field');
-    var $value = $(this).val();
-    var $obj = $(this);
+    var $id = $obj.data('id');
+    var $field = $obj.data('field');
+    var $value = $obj.val();
     $.post($url,{ id: $id, field: $field, value: $value })
     .done(function(result) {
         if(result.status == true)
             $obj.parent().addClass('has-feedback has-success');
         else {
-            $(this).addClass('has-feedback has-error');
+            $obj.addClass('has-feedback has-error');
             notie.alert(3, result.status, 3);
         }
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus, 3);
     });
-});
+}
 </script>
 {% endblock %}

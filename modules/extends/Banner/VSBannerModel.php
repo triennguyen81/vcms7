@@ -132,7 +132,7 @@ class VSBannerModel extends VSModelBackend
 
         $images = $this->__modelImage->getByBanner($banner, true);
         $banner->addImages($images);
-        
+
         return $banner;
     }
 }
