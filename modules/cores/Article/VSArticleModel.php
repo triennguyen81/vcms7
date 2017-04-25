@@ -161,9 +161,7 @@ class VSArticleModel extends VSModelBackend
      */
     protected function _editHookProcess($itemId, $data = array())
     {
-        if (isset($data['article_tags'])) {
-            $this->__addTags($itemId, $data['article_tags']);
-        }
+        $this->__addTags($itemId, $data['article_tags']);
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall("Product")
             && !empty($data['product_ids'])) {
@@ -185,7 +183,7 @@ class VSArticleModel extends VSModelBackend
      */
     private function __addTags($itemId = 0, $tags = array())
     {
-        if (empty($tags)) {
+        if (empty($itemId) && empty($tags)) {
             return;
         }
 

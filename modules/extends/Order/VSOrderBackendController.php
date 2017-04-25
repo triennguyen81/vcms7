@@ -260,7 +260,14 @@ class VSOrderBackendController extends VSControllerBackend
                 $modelSubItem->loadSubItems($items);
 
                 foreach($items as $item) {
-                    $modelProduct->increaseBought($item->getProductId(),$item->getQuantity());
+                    if($item->hasItems()) {
+                        $modelProduct->increaseBought($item->getProductId(),$item->getQuantity());
+                    }
+                    else {
+                        $modelProduct->updateQuantity($item->getProductId(),$item->getQuantity());
+                        continue;
+                    }
+                    
                     foreach($item->items() as $subItem) {
                         $modelProduct->updateQuantity($subItem->getProductId(),$subItem->getQuantity());
                     }

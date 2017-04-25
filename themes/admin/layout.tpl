@@ -66,6 +66,5 @@
     {% include 'partials/footer.tpl' %}
     {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
-
 </body>
 </html>

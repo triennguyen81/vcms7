@@ -17,8 +17,6 @@ function loadAttributeItems($groupId) {
 $('#select-attribute-group').change(function() {
     loadAttributeItems($(this).val());
 });
-{% else %}
-    loadAttributeItems({{ (attributeSets|first).getId }});
 {% endif %}
 {% endif %}
 {% if attributeGroup is defined %}
