@@ -30,6 +30,39 @@ class VSForumPublicModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function deleteMulti($ids=array()){
+        if(empty($ids))
+            return false;
+
+        $sql='DELETE FROM '.$this->_tableName.' '.
+            'WHERE '.$this->_primaryKey.' in('.VSString::implode(",", $ids).')';
+
+        $result = $this->query($sql,array($ids));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
+        }
+
+        return true;
+    }
+
+    public function setMultiStatus($ids=array()){
+        if(empty($ids))
+            return false;
+
+        $sql='UPDATE '.$this->_tableName.' '.
+            'SET '.$this->_fieldPrefix.'status=1'.' '.
+            'WHERE '.$this->_primaryKey.' in('.VSString::implode(",", $ids).')';
+
+        $result = $this->query($sql,array($ids));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
+        }
+
+        return true;
+    }
+
     public function edit($itemId = 0, $data = array()){
         $itemId = intval($itemId);
 

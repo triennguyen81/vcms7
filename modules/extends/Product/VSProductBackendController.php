@@ -36,6 +36,21 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postDeleteTierPrice(){
+        $id = $this->request->post('id');
+        $result = array('status' => true);
+        try {
+            $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+            $modelTierPrice->deleteItem($id);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function postUpdateQuantity() {
         $id = $this->request->post('id');
         $quantity = $this->request->post('quantity');
