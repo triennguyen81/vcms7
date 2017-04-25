@@ -92,12 +92,20 @@ class VSProductEntity extends VSEntity
      * Product sell price. Auto identify sell price from original or special price.
      * @return string - Price string as decimal type from database.
      */
-    public function sellPrice() {
+    public function sellPrice($quantity) {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
 
         if(!empty($this->userGroupPrice())) {
             $userGroupPrice = $this->userGroupPrice();
             if($userGroupPrice->getPrice() > 0) return $userGroupPrice->getPrice();
+        }
+        if($this->__tierPrices && $quantity){
+            foreach($this->__tierPrices as $price) {
+                if($quantity >= $price->getQuantity()) {
+                    $tierPrice = $price->getPrice();
+                }
+            }
+            return $tierPrice;
         }
 
         return $this->getPrice();

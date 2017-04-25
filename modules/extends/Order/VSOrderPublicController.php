@@ -372,7 +372,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
 
-            $sellPrice = $item->product()->sellPrice() - $discount;
+            $sellPrice = $item->product()->sellPrice($item->quantity()) - $discount;
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
