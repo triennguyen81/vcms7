@@ -179,6 +179,10 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
             $data['payment'] = VSSetting::s('shipping_shipchung_payment', 2);
         }
 
+        if(empty($data['payment_cod'])) {
+            $data['payment_cod'] = VSSetting::s('shipping_shipchung_payment_cod', 2);
+        }
+
         $quantity   = 0;
         $itemTitles = array();
         foreach ($order->items() as $key => $item) {
@@ -210,8 +214,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'Weight'      => $order->weight(), // chua tinh duoc khoi luong
                 'Code'        => $order->getCode(), //chua tao don hang -> chua co code
                 'Quantity'    => $quantity,
-                'ProductName' => $productName,
-                'Collect'     => (($order->getPaymentType() == VSPaymentType::COD) ? $order->getTotal() : 0),
+                'ProductName' => $productName
             ),
             'Config'      => array(
                 'Service'   => $data['service'], // 1: slow, 2: fast
@@ -220,11 +223,16 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'Checking'  => $data['checking'],
                 'Fragile'   => $data['fragile'],
                 'Payment'   => $data['payment'],
+                'PaymentCod' => $data['payment_cod']
             ),
             'Courier'     => "1", //Id chuyen phat nhanh
             'Domain'      => $_SERVER['HTTP_HOST'],
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key', "merchant_key_setting_value"),
         );
+
+        if(VSSetting::s('shipping_shipchung_post_collect_field',0)) {
+            $postData['Order']['Collect'] = (($order->getPaymentType() == VSPaymentType::COD) ? $order->getTotal() : 0);
+        }
 
         $url      = VSSetting::s('shipping_shipchung_create_url', "http://services.shipchung.vn/api/rest/courier/create");
         $response = VSRequest::doPost($postData, $url);

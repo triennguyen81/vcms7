@@ -14,7 +14,7 @@ class VSOrderSubItemEntity extends VSEntity
 
     public function weight() {
         // Just for ikonus, can be modify later for other projects
-        return intval(VSSetting::s('order_item_default_weight',350)*$this->getQuantity());
+        return intval(VSSetting::s('order_item_default_weight',100)*$this->getQuantity());
     }
 
     public function total() {
