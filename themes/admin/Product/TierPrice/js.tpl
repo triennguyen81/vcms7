@@ -1,8 +1,37 @@
 <script type="text/javascript">
 $('body').on('click','.remove-price',function(){
-    var $html = $(this).parents("div.tier-price");
-    $html.remove();
+    var $html = $(this).parent().parent();
+    
+    var id=$(this).data('id');
+    var url = '{{ MODULE_URL }}DeleteTierPrice';
+
+    $.post(url,{id: id})
+    .done(function(data){
+        if(data.status == true) {
+            // notie.alert(3, data.message, 3);
+            $html.remove();
+        }
+    })
+    .fail(function(jqXHR, textStatus) {
+        notie.alert(3, "Request failed: " + textStatus, 3);
+    });
+
+    // $.ajax({
+    //     url: url,
+    //     type: 'POST',
+    //     data: {id:id},
+    //     success:function(result){
+    //         if(result.status == true) {
+    //             notie.alert(3, data.message, 3);
+    //             $html.remove();
+    //         } 
+    //     }
+    //     .fail(function(jqXHR, textStatus) {
+    //         notie.alert(3, "Request failed: " + textStatus, 3);
+    //     });
+    // });
 });
+
 $('body').on('click','.more-price',function(){
     var $html = $('#tier-price-container .row:last-child').clone();
     $html.find('.vsnumber').autoNumeric('init');

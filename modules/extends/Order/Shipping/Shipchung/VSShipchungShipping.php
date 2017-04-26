@@ -207,7 +207,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
             ),
             'Order'       => array(
                 'Amount'      => $order->getTotal(),
-                'Weight'      => '', // chua tinh duoc khoi luong
+                'Weight'      => $order->weight(), // chua tinh duoc khoi luong
                 'Code'        => $order->getCode(), //chua tao don hang -> chua co code
                 'Quantity'    => $quantity,
                 'ProductName' => $productName,

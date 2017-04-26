@@ -83,6 +83,26 @@ class VSForumPublicController extends VSControllerPublic
         VSJson::response($result);
     }
 
+    public function postStatusTopics(){
+       $data=$this->request->post();
+       if(isset($data['check'])){
+            try{
+                $this->model->setMultiStatus($data['chkIds']);
+                VSRedirect::to($data['return']);
+            }catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+       }
+       if(isset($data['delete'])){
+            try{
+                $this->model->deleteMulti($data['chkIds']);
+                VSRedirect::to($data['return']);
+            }catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+       }
+    }
+
     public function postStatusTopic(){
         $topicId = $this->request->post('id');
         $status = $this->request->post('status');
