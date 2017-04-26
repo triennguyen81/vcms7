@@ -104,18 +104,19 @@ class VSBannerModel extends VSModelBackend
         }
 
         $key = VSString::filterDataKey($key);
-
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $data = $this->get(array(), array(
             $this->_fieldPrefix . 'key'    => $key,
-            $this->_fieldPrefix . 'lang'    => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'lang'    => $langCode,
 
         ));
 
         if(empty($data)) {
             try {
-                $newBannerId = $this->add(array(
+                // Use parent method to avoid auto language code from backend
+                $newBannerId = parent::add(array(
                     'key'   => $key,
-                    'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+                    'lang'  => $langCode,
                     'title' => VSString::convertDataKey2Humanize($key),
                     'status' => 1,
                 ));
@@ -132,7 +133,7 @@ class VSBannerModel extends VSModelBackend
 
         $images = $this->__modelImage->getByBanner($banner, true);
         $banner->addImages($images);
-        
+
         return $banner;
     }
 }
