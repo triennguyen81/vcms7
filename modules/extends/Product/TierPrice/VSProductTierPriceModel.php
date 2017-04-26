@@ -19,6 +19,22 @@ class VSProductTierPriceModel extends VSModelBackend {
 
      use VSTierPriceModelTrait;
 
+     public function deleteItem($id){
+        if(empty($id))
+            return false;
+
+        $sql='DELETE FROM '.$this->_tableName.' '.
+            'WHERE '.$this->_primaryKey.'=?';
+
+        $result = $this->query($sql,array($id));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
+        }
+
+        return true;
+     }
+
      public function addToProduct($productId = 0, $data = array()) {
          if(empty($productId) || empty($data['tier_prices']) || empty($data['tier_quantities'])) return;
 
