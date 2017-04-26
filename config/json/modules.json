@@ -1,5 +1,5 @@
 {
-    "modules_cores": [
+    "core_modules": [
         "Admin",
         "Adminmenu",
         "Setting",

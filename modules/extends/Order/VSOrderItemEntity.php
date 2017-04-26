@@ -14,6 +14,20 @@ class VSOrderItemEntity extends VSEntity
     private $__product = null;
     private $__items = array();
 
+    public function weight() {
+        if($this->hasItems()) {
+            $weight = 0;
+            foreach($this->__items as $item) {
+                $weight += $item->weight();
+            }
+
+            return $weight;
+        }
+
+        // Just for ikonus, can be modify later for other projects
+        return intval(VSSetting::s('order_item_default_weight',350)*$this->getQuantity());
+    }
+
     public function isConfigurable() {
         return $this->getType() == VSProductType::CONFIGURABLE;
     }
