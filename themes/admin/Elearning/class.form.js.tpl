@@ -1,8 +1,4 @@
-{% if SETTING.s(REQUEST.vs(0) ~ '_class_allow_select_attribute', 1) %}
-    {% include 'Attribute/form.input.js.tpl' %}
-{% endif %}
 
-{% include 'partials/filer.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 
 <script type="text/javascript">
@@ -99,7 +95,37 @@ $('.add-exercises').click(function(){
 	    }
 	    else userItem.remove();
 	});
+
+
 </script>
 
 {% include 'partials/date.picker.tpl' %}
+<script type="text/javascript">
+{% set langCode = Lang.getContentLanguage.getCode %}
+jQuery(function ($) {
+    $(document).ready(function() {
+        $(".edit-limit").datepicker({        	 
+			format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}",
+		}).on('changeDate', function(e) {
+	       	var id=$(this).data('id');
+	       	var classId={{class.getId}};
+	        var url = '{{ MODULE_URL }}updateLimit';
+	        $.ajax({
+	            url: url,
+	            type: 'POST',
+	            data: {id:id,classId:classId,date:e.format(0,"dd/mm/yyyy")},
+	            success:function(result){
+	            	if(result.result){
+	                	$('.limit-'+id).css('border-color','#fff');
+	                	$('.limit-'+id+' i').css('color','#000');
+	                	$('.limit-'+id+' i').removeClass('fa-hourglass-end');
+	                	$('.limit-'+id+' i').addClass('fa-hourglass-start');
+	            	}
+	            }
+	        });
+    	});
+    })
+});
+</script>
+
 {% include 'partials/time.picker.tpl' %}

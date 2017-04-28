@@ -20,12 +20,22 @@ class VSElearningPublicController extends VSControllerPublic
         
         $lessons  = $this->model->getByCategory($id);
 
+        $categories=$this->modelCategory->getModuleCategories('elearning');
+        array_shift($categories);
+        $ids=array();
+        foreach ($categories as $key => $value) {
+            $ids[]=$value->getId();
+        }
+        $categoryImgs=$this->modelFile->getRepresentative('category',$ids);
+       
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
 
         $this->view->make(array(
             'category' => $category,
-            'lessons'  => $lessons
+            'lessons'  => $lessons,
+            'categories' => $categories,
+            'categoryImgs' => $categoryImgs
         ));
     }
 

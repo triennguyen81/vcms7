@@ -7,6 +7,7 @@ class VSForumPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model         = VSModel::getInstance()->load($this);
+        $this->modelGroup         = VSModel::getInstance()->load($this->model,'ForumGroup');
         $this->modelCategory = VSModel::getInstance()->load('Category');
         $this->modelFile     = VSFile::getInstance();
         $this->modelUser = VSModel::getInstance()->load('User');
@@ -36,8 +37,111 @@ class VSForumPublicController extends VSControllerPublic
         $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
         $this->view->render('Forum/item',array('topics'=>$topics));
     }
+
+    public function postEditTopic(){
+        $topicId = $this->request->post('id');
+       
+        $data = $this->validate->run(VSRequest::post(), array(
+            'title' => 'required',
+            'content' => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+        if (empty($errors)) {
+            try {               
+                $data['slug']=VSPath::getInstance()->doSlug($data['title']);
+
+                $topic = $this->model->edit(intval($topicId),$data);
+                $this->setMessage($this->lang->t('topics_edit_success', "Sửa chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSRedirect::to($data['return']);
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            VSRedirect::to($data['return']);
+        }
+    }
+
+    public function postStickyTopic(){
+        $topicId = $this->request->post('id');
+        $sticky = $this->request->post('sticky');
+
+        $result = array(
+                'status' => true,
+                'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+            );
+        try{
+            $this->model->setSticky($topicId, $sticky);
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postStatusTopics(){
+       $data=$this->request->post();
+       if(isset($data['check'])){
+            try{
+                $this->model->setMultiStatus($data['chkIds']);
+                VSRedirect::to($data['return']);
+            }catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+       }
+       if(isset($data['delete'])){
+            try{
+                $this->model->deleteMulti($data['chkIds']);
+                VSRedirect::to($data['return']);
+            }catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+       }
+    }
+
+    public function postStatusTopic(){
+        $topicId = $this->request->post('id');
+        $status = $this->request->post('status');
+
+        $value=0;
+        if($status==1)
+            $value=1;
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+        );
+
+
+        try {
+            $this->model->setStatus($topicId, $value);
+            
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postShowTopic(){
+        $topicId = $this->request->post('id');
+        $return = $this->request->post('return');
+        $item=$this->model->getItem(intval($topicId));
+        $this->view->render('Forum/edit',array('item'=>$item,'return'=>$return));
+    }
+
+    public function postDeleteTopic(){
+         $topicId = $this->request->post('id');
+         $this->model->remove($topicId);
+         echo 'done';exit;
+    }
     
     public function postTopic(){
+        $user=$this->__checkLogin(VSRequest::vs(0).'/'.VSRequest::vs(1));
 
         $data = $this->validate->run(VSRequest::post(), array(
             'title' => 'required',
@@ -46,6 +150,9 @@ class VSForumPublicController extends VSControllerPublic
         $errors = $this->validate->getErrors($this);
         if (empty($errors)) {
             try {               
+                $data['user_create']=$user->getId();
+                $data['slug']=VSPath::getInstance()->doSlug($data['title']);
+
                 $topicId = $this->model->add($data);   
 
                 $modelCategory = VSModel::getInstance()->load('Category');
@@ -68,29 +175,37 @@ class VSForumPublicController extends VSControllerPublic
 
     public function index()
     {
-        $user=$this->modelUser->getLoggedIn();
-        if ($user === false) {
-            
-            VSSession::set('login_return', 'forum');
-            VSRedirect::to('user/login');
+        
+        $user=$this->__checkLogin('forum');
+        //get category       
+        $cates   = $this->modelCategory->getModuleCategories('Forum');
+        array_shift($cates);
+        $categories=array();
+        foreach ($cates as $key => $value) {
+            $value->count=$this->model->countCategory($value->getId());
+            $categories[$value->getId()]=$value;
+        }    
+
+        //get last post
+        $topics=$this->model->loadForCategories($categories,2);
+        $idUser=array();
+        foreach ($topics as $key => $value) {
+            $idUser[]=$value->getUserCreate();
         }
-        $cate = $this->modelCategory->getModuleRootCategory('Forum');
-        $categories   = $this->modelCategory->getChildren($cate->getId());
-        $thumbnailCategory = VSFile::getInstance()->getRepresentative('category', 
-               array_keys($categories));
+        $users=$this->modelUser->getByIds($idUser);
+
         $this->view->make(array(
             'categories' => $categories,
-            'thumbnailCategory' =>$thumbnailCategory));
+            'users'       => $users
+        ));
     }
 
     public function category()
     {
-        $user=$this->modelUser->getLoggedIn();
-        if ($user === false) {
-            
-            VSSession::set('login_return', 'forum');
-            VSRedirect::to('user/login');
-        }
+        $user=$this->__checkLogin('forum');
+
+        $group=$this->modelGroup->getByUserId($user->getId());
+
         $id = intval($this->request->vs(2));
         // Get category
         try {
@@ -136,45 +251,41 @@ class VSForumPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
+        
         $topics    = $this->model->getByCategoryIds(array($id), $filters);
+
+        $topicStatus=$this->model->getByDisable(array($id));
         $this->view->make(array(
             'topics'        => $topics,
             'category' => $category,
+            'topicStatus'  => $topicStatus,
+            'group' => $group,
         ));
     }
 
     public function detail(){
 
         $topicId = VSRequest::vs(2);
-        $user=$this->modelUser->getLoggedIn();
-        if ($user === false) {
-            
-            VSSession::set('login_return', 'forum/detail/' . $topicId);
-            VSRedirect::to('user/login');
-        }
+
+        $user=$this->__checkLogin('forum/detail/' . $topicId);
+       
         $itemTopic = $this->model->getItem($topicId);
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
-        $filters['unlimit'] ='unlimit';
-        $userList = $this->modelUser->getAll($filters);
-
-        try{
-            $userCreateId = $itemTopic->getAdminId();
-            $adminUser = VSModel::getInstance()->load('Admin');
-            if($userCreateId){
-                $userCreate =$adminUser->getAdmin($userCreateId);
-            } else{
-                $userCreate = 0;
-            }
-        }catch (Exceptions $e){
-
+        $idUsers=array();
+        foreach ($commentTopic as $key => $value) {
+            $idUsers[]=$value->getUserId();
         }
-        
+        $users=$this->modelUser->getByIds($idUsers);
+        $group=$this->modelGroup->getByUserId($user->getId());
+        $userCreate=$this->modelUser->getItem($itemTopic->getUserCreate());
+
         $this->view->render('Forum/detailtopic', array(
             'topic'      => $itemTopic,
             'comment'  => $commentTopic,
-            'user'  => $userList,
             'paging' => $this->modelComment->getPagingElements(),
-            'userCreate' => $userCreate
+            'userCreate' => $userCreate,
+            'group'      => $group,
+            'users'      => $users
         ));
     }
 
@@ -182,7 +293,7 @@ class VSForumPublicController extends VSControllerPublic
 
         $data['topics_id'] = $this->request->get('id');
         $data['parent_id'] = 0;
-        $data['user_id'] = VSSession::get('users_id');
+       
         $data['content'] = $this->request->get('comment');
 
         $user=$this->modelUser->getLoggedIn();
@@ -190,12 +301,13 @@ class VSForumPublicController extends VSControllerPublic
             echo "NO_LOGIN";
             return;
         }
-
+        $data['user_id'] = $user->getId();
         $idComment = $this->modelComment->add($data);
+
         if(isset($idComment) && is_numeric($idComment)){
             $TopicsItem = $this->model->getItem($data['topics_id']);
             $dataTopic['comment'] = intval($TopicsItem->getComment()) + 1;
-
+            $dataTopic['slug'] =  $TopicsItem->getSlug();
             $this->model->edit($data['topics_id'], $dataTopic); 
             echo $dataTopic['comment'];
             return;
@@ -207,13 +319,14 @@ class VSForumPublicController extends VSControllerPublic
         $data['topics_id'] = $this->request->get('id');
         $TopicsItem = $this->model->getItem($data['topics_id']);
         $dataTopic['like'] = intval($TopicsItem->getLike()) + 1;
+        $dataTopic['slug'] =  $TopicsItem->getSlug();
         $id = $this->model->edit($data['topics_id'], $dataTopic);
-        if(isset($id) && is_numeric($id->getId())){
+        if($id===true){
             echo $dataTopic['like'];
         }else{
            echo "INSERT_FAIL";
         }
-        return;
+        exit;
     }
 
     public function deleteComment(){
@@ -224,6 +337,7 @@ class VSForumPublicController extends VSControllerPublic
         if($this->modelComment->remove($commentId)){
             $TopicsItem = $this->model->getItem($topicId);
             $dataTopic['comment'] = intval($TopicsItem->getComment()) - 1;
+            $dataTopic['slug'] =  $TopicsItem->getSlug();
             $this->model->edit($topicId, $dataTopic);
             echo $dataTopic['comment'];
         }else{
@@ -243,5 +357,15 @@ class VSForumPublicController extends VSControllerPublic
             echo "EDIT_FAIL";
         }
         return;
+    }
+
+    private function __checkLogin($return=''){
+        $user=$this->modelUser->getLoggedIn();
+        if ($user === false) {
+            
+            VSSession::set('login_return', $return);
+            VSRedirect::to('user/login');
+        }
+        return $user;
     }
 }

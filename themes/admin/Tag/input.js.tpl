@@ -3,7 +3,7 @@ $(document).ready(function(){
 	$(".input-tags").select2({
 		tags: true,
 		tokenSeparators: [','],
-		createTag: function (params) {console.log(params);
+		createTag: function (params) {
 		    var term = $.trim(params.term);
 
 		    if (term === '') {

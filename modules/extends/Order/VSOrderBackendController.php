@@ -184,6 +184,49 @@ class VSOrderBackendController extends VSControllerBackend
         ));
     }
 
+    public function __getStockAPI($apiName = "") {
+        $apiName = ucfirst($apiName);
+        $className = VS.$apiName."Stock";
+        $path = __DIR__.DS."Stock".DS.$apiName.DS.$className.PHP_EXT;
+
+        if(!VSFile::exists($path)) {
+            throw new VSException(__METHOD__." - File not found: ".$path);
+        }
+
+        require_once $path;
+        if(!class_exists($className)) {
+            throw new VSException(__METHOD__." - Class not found: ".$className);
+        }
+
+        $stockAPI = new $className;
+
+        return $stockAPI;
+    }
+
+    // public function ecounttest() {
+    //     $order = $this->model->getItem('192');
+    //     // Get order items
+    //     $items = $this->modelItem->getByOrderId($order->getId());
+    //     $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+    //     $modelSubItem->loadSubItems($items);
+    //
+    //     $stockAPIName = "Ecount";
+    //     if($stockAPIName != '') {
+    //         $stockAPI = $this->__getStockAPI($stockAPIName);
+    //         $stockAPI->postOrder($order, $items);
+    //     }
+    // }
+
+    public function __processFinishedStatus(VSOrderEntity $order, $items = array()) {
+        if(VSSetting::s('order_call_finished_api', 0) != 1) return;
+
+        $stockAPIName = VSSetting::s('order_use_stock_api','');
+        if($stockAPIName != '') {
+            $stockAPI = $this->__getStockAPI($stockAPIName);
+            $stockAPI->postOrder($order, $items);
+        }
+    }
+
     public function postUpdateStatus()
     {
         $orderId   = intval($this->request->post('orderId'));
@@ -217,11 +260,20 @@ class VSOrderBackendController extends VSControllerBackend
                 $modelSubItem->loadSubItems($items);
 
                 foreach($items as $item) {
-                    $modelProduct->increaseBought($item->getProductId(),$item->getQuantity());
+                    if($item->hasItems()) {
+                        $modelProduct->increaseBought($item->getProductId(),$item->getQuantity());
+                    }
+                    else {
+                        $modelProduct->updateQuantity($item->getProductId(),$item->getQuantity());
+                        continue;
+                    }
+                    
                     foreach($item->items() as $subItem) {
-                        $modelProduct->increaseBought($subItem->getProductId(),$subItem->getQuantity());
+                        $modelProduct->updateQuantity($subItem->getProductId(),$subItem->getQuantity());
                     }
                 }
+
+                $this->__processFinishedStatus($order, $items);
             }
 
             $this->model->setStatus($orderId, $newStatus);

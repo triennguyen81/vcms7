@@ -1155,10 +1155,10 @@ class VSRequest implements VSInterfaceLibrary
         return self::doPost($data, $url);
     }
 
-    public static function doPost($data, $url, $headers = array())
+    public static function doPost($data, $url, $headers = array(), $options = array())
     {
         try {
-            $response = Requests::post($url, $headers, $data);
+            $response = Requests::post($url, $headers, $data, $options);
         }
         catch(Exception $e) {
             throw new VSException($e->getMessage());

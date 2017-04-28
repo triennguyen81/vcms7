@@ -4,7 +4,7 @@
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
-    <div class="box">
+    <div class="box" id='class-box'>
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang class_list = 'Danh sách Lớp học' %}</h3>
@@ -35,6 +35,7 @@
                         </th>
                         <th>ID</th>
                         <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}classes&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th>Mã lớp</th>
                         <th>
                                 {% lang lesson_teacher = 'Giảng viên' %}
                         </th>
@@ -58,6 +59,7 @@
                         </td>
                         <td>{{ row.getId }}</td>
                         <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td>{{ row.getSku }}</td>
                         <td>
                             <!-- <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
@@ -75,7 +77,7 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = "Send mã vào lớp" %}"><i class="fa fa-envelope-o" aria-hidden="true"></i></a></td>
+                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = "Send mã vào lớp" %}"><i class="fa fa-2x fa-envelope-o" aria-hidden="true"></i></a></td>
                         <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
@@ -192,21 +194,26 @@ function setStatus(itemId, status, suffix) {
 
 function sendEmail(classid){
     blockPage();
+    $("#class-box").append("<div class='overlay'><i class='fa fa-refresh fa-spin'></i></div>");
     var url = '{{ MODULE_URL }}sendemail/' + classid;
     $.get(url,{classid: classid}).done(function(data) {
         
         if (data.result == true) {
             notie.alert(1,data.message,3);
-            //$('#td-'+itemId).html(html);
+            $(".overlay").remove();
         } else {
             notie.alert(3, data.message, 3);
+            $(".overlay").remove();
         }
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+        $(".overlay").remove();
     });
+
     unBlockPage();
 }
+
 </script>
 
 {% endblock custom_js %}

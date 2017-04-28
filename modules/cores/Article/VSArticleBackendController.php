@@ -229,10 +229,6 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postNew()
     {
-        // $this->validate->filterRules(array(
-        //     'content' => 'basic_tags',
-        // ));
-
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'slug'  => 'required',
@@ -255,7 +251,6 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            $data['article_tags'] = $this->request->post('article_tags');
             $articleId = $this->model->add($data);
 
             if ($articleId) {
@@ -389,7 +384,6 @@ class VSArticleBackendController extends VSControllerBackend
         $title = $this->request->post('title');
 
         try {
-            $data['tags'] = $this->request->post('tags');
             $this->model->edit($id, $data);
 
             if ($id) {

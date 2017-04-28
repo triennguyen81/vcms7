@@ -112,7 +112,13 @@
 					{% endif %}
 				</td>
 				<td>{{ item.getDescription | raw }}</td>
-				<td style="text-align:right;">{{ item.getPrice | number_format }} {% lang global_currency = "VNĐ" %}</td>
+				<td style="text-align:right;">
+				{% if item.getSellPrice %}
+				{{ item.getSellPrice | number_format }} 
+				{% else %}
+				{{ item.getPrice | number_format }} 
+				{% endif %}
+				{% lang global_currency = "VNĐ" %}</td>
 				<td>{{ item.getQuantity }}</td>
 				<td style="text-align:right;"><strong>{{ item.total|number_format }} {% lang global_currency = "VNĐ" %}</strong></td>
 			</tr>

@@ -24,8 +24,164 @@ class VSForumBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelComment = VSModel::getInstance()->load($this->model,'ForumComment');
+        $this->modelGroup = VSModel::getInstance()->load($this->model,'ForumGroup');
         $this->modelUser = VSModel::getInstance()->load('User');
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+    }
+
+    public function deleteUser()
+    {
+        $groupId   = $this->request->vs(2);
+        $userId  = $this->request->get('item_id');
+
+        $response = array('result' => true, 'message' => '');
+
+        try {
+            $this->modelGroup->deleteUser($groupId, $userId);
+            $response['message'] = $this->lang->t('elearning_delete_user_success', "Xoá user liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
+
+    public function postListUser()
+    {
+        $itemIds = $this->request->post('chkId');
+        $modelUser = VSModel::getInstance()->load("User");
+        $items   = $modelUser->getByIds($itemIds);
+
+        $this->view->render('Forum/list.users', array(
+            'items'       => $items,
+            'ajax'        => true,
+        ));
+    }
+
+    /**
+     * Listing user for admin add to class (an HTML container).
+     */
+    public function listUser()
+    {
+        $containerId = $this->request->get('containerUserId');
+
+        // $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
+        try {
+            // Get student
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getAll($filters);
+
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->render('Forum/list.user', array(
+            'users' => $users,
+            'containerId' => $containerId
+        ));
+    }
+
+
+    public function deleteGroup(){
+        $itemId      = $this->request->vs(2);
+
+         try{
+            $title = $this->lang->t('global_object', "Đối tượng");
+            $this->modelGroup->remove($itemId);
+            $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
+            $this->setMessage($msg);
+         } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function statusGroup(){
+        $itemId = $this->request->get('item_id');
+        $status = $this->request->get('status');
+        $value=0;
+        if($status=='enable')
+            $value=1;
+
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+        );
+
+
+        try {
+            $this->modelGroup->setStatus($itemId, $value);
+            if($value == 1) {
+                $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
+            }
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function editGroup(){
+        $group = $this->_checkEditId($this->modelGroup);
+        $ids=$this->modelGroup->getUserIdsByGroup($group->getId());
+        $idUsers=array();
+        foreach ($ids as $key => $value) {
+           $idUsers[]=$value['forum_group_users_user_id'];
+        }
+        $users=$this->modelUser->getByIds($idUsers);
+
+        $this->view->renderWithFile('Forum/group.form', array(
+            'data'     => $group,
+            'users'    => $users
+        ));
+    }
+
+    public function postSaveGroup(){
+        $group = $this->_checkEditId($this->modelGroup);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ), false);
+        
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                if ($group instanceof VSEntity) {
+                    $this->modelGroup->edit($group->getId(), $data);
+                    $msg = sprintf($this->lang->t('Forum_group_edit_success', "Nhóm %s (#%d) được cập nhật thành công!"), $group->getTitle(), $group->getId());
+                } else {
+                    $groupId = $this->modelGroup->add($data);
+                    $msg         = $this->lang->t('Forum_group_add_success', "Thêm nhóm mới thành công!");
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('forum/group');
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->renderWithFile('Forum/group.form', array(
+                'data'     => $this->model->parseEntity($data),
+            ));
+        }
+    }
+
+    public function createGroup(){
+        $this->view->renderWithFile('Forum/group.form',array(
+
+        ));
+    }
+
+    public function group(){
+        $groups=$this->modelGroup->getAll();
+        $this->view->make(array('groups'=>$groups));
     }
 
     public function index() {
@@ -85,12 +241,14 @@ class VSForumBackendController extends VSControllerBackend
             unset($data['admin_id']);
         }
         $errors = $this->validate->getErrors($this);
-
         if (empty($errors)) {
             try {
                 if ($topic instanceof VSEntity) {
+
+                    $data['slug']=VSPath::getInstance()->doSlug($data['title']);
+                    
                     $this->model->edit($topic->getId(), $data);
-                    $topicId = $topic->getId();
+
                     $msg         = sprintf($this->lang->t('Topics_edit_success', "Chủ đề %s (#%d) được cập nhật thành công!"), $title, $id);
                 } else {
                     $topicId = $this->model->add($data);

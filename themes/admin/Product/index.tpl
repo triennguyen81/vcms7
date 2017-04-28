@@ -70,18 +70,6 @@
                 </span>
                 {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_show_properties', 0) %}
-                    <select id="list-labels" class="form-control">
-                    {% for label in labels %}
-                        {% set listyle = label.getLevel > 0 ? ' style="padding-left: ' ~ (label.getLevel*20) ~ 'px;"' %}
-                        <option value="{{ label.getId }}"{{ listyle | raw }}>
-                            {{ label.getLabelTitle(0, '') }}
-                        </option>
-                    {% endfor %}
-                    </select>
-                    <button id="product-update-property" class="btn btn-warning" type="button" title="{% lang noedit product_button_update_property = 'Cập nhật thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-plus-circle"></i></button>
-                    <button id="product-remove-property" class="btn btn-danger" type="button" title="{% lang noedit product_button_remove_property = 'Xóa thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-times-circle"></i></button>
-                {% endif %}
                     <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
                     <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </span>
@@ -89,6 +77,11 @@
             </div>
 
             <div class="btn-group pull-right">
+                {% if SETTING.s('product_quantity_tracking',0) == 1 %}
+                <a href="{{ MODULE_URL }}quantity" class="btn btn-info">
+                    <i class="fa fa-plus"></i> {% lang product_btn_quantity = 'Cập nhật số lượng' %}
+                </a>
+                {% endif %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>

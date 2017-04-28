@@ -152,13 +152,13 @@ class VSModule extends VSModelBackend
     public static function getCores()
     {
         if (!empty(self::$__decodedJson)) {
-            return self::$__decodedJson['modules_cores'];
+            return self::$__decodedJson['core_modules'];
         }
 
         $modules             = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
-        return $modules['modules_cores'];
+        return $modules['core_modules'];
     }
 
     /**

@@ -45,6 +45,17 @@ class VSElearningBackendController extends VSControllerBackend
     // public function postMultiUpdateExcercises() {
     //     $this->postMultiUpdate('/exercises', $this->modelExercise);
     // }
+    public function postUpdateLimit(){
+        $userId=$this->request->post('id');
+        $classId=$this->request->post('classId');
+        $date=$this->request->post('date');
+
+        $result=$this->modelClass->updateLimit($classId,$userId,$date);
+        $response = array('result' => $result);
+        VSJson::response($response);
+    }
+
+
     public function postSearchClass() {
         $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
         VSRedirect::to(VSRequest::vs(0) . '/searchclass&' . $paramsString);
@@ -622,7 +633,9 @@ class VSElearningBackendController extends VSControllerBackend
         $id = intval($this->request->vs(2));
         try {
             $class=$this->modelClass->getItem($id);
-
+            $userIds=$this->modelClass->getUserById($id);
+            $enRolls=$this->modelClass->getEnrollUsers($class->getId(),$userIds);
+            $limits=$this->modelClass->getLimitUsers($class->getId(),$userIds);
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -631,7 +644,9 @@ class VSElearningBackendController extends VSControllerBackend
             $arrData = array(
                 'teachers'     => $users,
                 'class'        => $class,
-                'articleImgs'  => $articleImgs
+                'articleImgs'  => $articleImgs,
+                'enRolls'    => $enRolls,
+                'limits'    => $limits
             );
 
             $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
@@ -755,24 +770,26 @@ class VSElearningBackendController extends VSControllerBackend
         $classId = $this->request->vs(2);
         $response = array('result' => true, 'message'=>'Send email cho học viên thành công');
         $class = $this->modelClass->getItem($classId);
+
         if($class) {
             $arr_user_class = $this->modelClass->getUserById($classId);
             if(is_array($arr_user_class) && count($arr_user_class)){
                 $modelUser = VSModel::getInstance()->load('User');
+                $users=$modelUser->getByIds( $arr_user_class);
+                $enroll_code = $this->modelClass->getEnrollUsers($classId,$arr_user_class);
 
-                foreach($arr_user_class as $key=>$val ){
+                foreach($users as $key=>$val ){
                     try{
-                       $detailUser = $modelUser->getItem($val);
-                       if($detailUser){
-                            $enroll_code = $this->modelClass->getEnrollUser($classId,$detailUser->getId());
-
-                            $data = array('enroll_code' => $enroll_code);
-                            $mail = VSMail::getInstance();
-                            $mail->setTo($detailUser->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
-                            $mail->setSubject('Send mã vào lớp');
-                            $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
-                            $mail->send();
-                       }
+                        $data = array(
+                            'enroll_code' => $enroll_code[$val->getId()],
+                            'user'        => $val,
+                            'class'       => $class
+                        );
+                        $mail = VSMail::getInstance();
+                        $mail->setTo($val->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
+                        $mail->setSubject('Send mã vào lớp');
+                        $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
+                        $mail->send();
                    } catch (VSException $e){
                         $response = array('result' => false, 'message'=>'Send email không thành công');
                    }
