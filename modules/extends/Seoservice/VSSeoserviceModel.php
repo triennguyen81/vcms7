@@ -79,6 +79,12 @@ class VSSeoserviceModel extends VSModelBackend {
          $elements = array();
          $elements['pagesize'] = 15;
 
+         if(!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/quotation/all')) {
+             $elements['where'] = array(
+                 $this->_fieldPrefix.'creator_id' => $this->admin->getId()
+             );
+         }
+
          $data     = $this->getPaging($elements);
          $items = array();
          foreach ($data as $k => $v) {

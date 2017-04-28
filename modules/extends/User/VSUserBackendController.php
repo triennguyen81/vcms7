@@ -353,13 +353,13 @@ class VSUserBackendController extends VSControllerBackend
         $filters['all'] = true;
         $filters['unlimit'] = true;
 
-        // $data = $this->model->getAll($filters);
-        // if(!empty($data)) {
+        $data = $this->model->getAll($filters);
+        if(!empty($data)) {
             $first = current($data);
             $columns = VSArray::keys($first);
 
             VSFile::getInstance()->exportUsers($columns,$data);
-        // }
+        }
 
         $this->setErrors($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
         VSRedirect::to('user');
