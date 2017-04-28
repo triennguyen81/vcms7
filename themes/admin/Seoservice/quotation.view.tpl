@@ -9,9 +9,38 @@
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang seoservice_quotation = "Bảng báo giá từ khoá" %}</h3>
+            <div class="pull-right">
+                <a class="btn btn-primary" href="{{ MODULE_URL }}downloadquotation/{{ website.getId }}/{{ (prices|first).getTime }}"><i class="fa fa-download"></i> Tải báo giá</a>
+            </div>
         </div>
         <div class="box-body table-responsive no-padding">
             <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-box-icon bg-yellow">
+                                <i class="fa fa-user"></i>
+                            </div>
+                            <div class="info-box-content">
+                                <span class="info-box-text">{{ client.getName }}</span>
+                                <i class="fa fa-envelope text-yellow"></i> {{ client.getEmail }}<br />
+                                <i class="fa fa-phone text-yellow"></i> {{ client.getPhone }}<br />
+                                <i class="fa fa-map-marker text-yellow"></i> {{ client.getAddress }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-box-icon bg-aqua">
+                                <i class="fa fa-globe"></i>
+                            </div>
+                            <div class="info-box-content">
+                                <span class="info-box-text">{{ website.getName }}</span>
+                                <i class="fa fa-link text-aqua"></i> {{ website.getDomain }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <table id="table-quotation" class="table table-responsive table-hover table-striped">
                     <thead>
                         <tr>
@@ -52,9 +81,7 @@
             <div class="btn-group">
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
             </div>
-            <div class="pull-right">
-                {% include 'partials/paging.tpl' %}
-            </div>
+            {% include 'partials/paging.tpl' %}
         </div>
     </div><!-- .box-info -->
     </form>

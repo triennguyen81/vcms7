@@ -11,48 +11,8 @@
 {% endblock %}
 {% block header %}{% lang seoservice_index_header = "Quản lý dịch vụ SEO" %} {% endblock %}
 {% block body %}
-<div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
-    <div class="box box-info">
-        <div class="box-header width-border">
-            <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang seoservice_client_list = "Danh sách khách hàng" %}</h3>
-            <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang seoservice_btn_create_quotation = "Tạo báo giá mới" %}</a>
-            </div>
-        </div>
-        <div class="box-body table-responsive no-padding">
-            <table class="table table-responsive table-hover table-striped">
-                <tr>
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                    <th>{% lang seoservice_client_name = "Tên khách hàng" %}</th>
-                    <th>{% lang seoservice_client_email = "Email" %}</th>
-                    <th>{% lang seoservice_client_phone = "Điện thoại" %}</th>
-                    <th style="width: 40px">{% lang rest_edit_action = "Sửa" %}</th>
-                    <th style="width: 40px">{% lang rest_delete_action = "Xoá" %}</th>
-                </tr>
-                {% for item in items %}
-                <tr>
-                    <td>
-                        <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
-                    </td>
-                    <td>{{ item.getName }}</td>
-                    <td>{{ item.getEmail }}</td>
-                    <td>{{ item.getPhone }}</td>
-                    <td><a title="{% lang noedit rest_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a title="{% lang noedit rest_delete_title = "Xoá REST này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div><!-- .box-body -->
-        <div class="box-footer">
-            <div class="btn-group">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
-            </div>
-        </div>
-    </div><!-- .box-info -->
-    </form>
-</div>
+    {% include 'Seoservice/client.form.tpl' %}
+    {% include 'Seoservice/client.list.tpl' %}
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}

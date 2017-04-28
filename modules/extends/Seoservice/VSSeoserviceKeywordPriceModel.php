@@ -30,7 +30,7 @@ class VSSeoserviceKeywordPriceModel extends VSModelBackend {
 
          $sql .= " WHERE ".VSString::implode(" AND ",$condition);
          $sql .= " ORDER BY ".$this->_fieldPrefix."volume DESC";
-         $data = $this->getPagingByCustomSQL($sql,15);
+         $data = $this->getPagingByCustomSQL($sql,15,true);
 
          $modelKeyword = VSModel::getInstance()->load($this,"Keyword");
          foreach($data as $row) {

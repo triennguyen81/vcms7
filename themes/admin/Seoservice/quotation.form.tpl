@@ -1,4 +1,5 @@
 {% extends 'layout.tpl' %}
+{% block header %}{% lang seoservice_quotation_create_header = "Báo giá SEO" %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
     <form enctype="multipart/form-data" action="{{ MODULE_URL }}quotation" method="post">

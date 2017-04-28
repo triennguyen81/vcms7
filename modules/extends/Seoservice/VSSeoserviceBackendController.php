@@ -42,6 +42,55 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         ddd($price,$position,$positionPrice);
     }
 
+    public function downloadQuotation() {
+        $websiteId = $this->request->vs(2);
+        $quotationTime = $this->request->vs(3);
+
+        // Get website
+        $modelWebsite = VSModel::getInstance()->load($this->model,"Website");
+        $website = $modelWebsite->getItem($websiteId);
+
+        // Get price list
+        $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+        $prices = $modelKeywordPrice->getQuotation($websiteId, $quotationTime);
+
+        $excel = VSFileExcel::create(array(
+            'author' => $this->admin->getName(),
+            'title' => "Viet Solution SEO quotation"
+        ));
+
+        $excel->setActiveSheetIndex(0)
+            ->setCellValue("A1", $this->lang->t('seoservice_quotation_excel_column1','STT'))
+            ->setCellValue("B1", $this->lang->t('seoservice_quotation_excel_column2','Từ khoá'))
+            ->setCellValue("C1", $this->lang->t('seoservice_quotation_excel_column3','Lượng tìm kiếm'))
+            ->setCellValue("D1", $this->lang->t('seoservice_quotation_excel_column4','CPC'))
+            ->setCellValue("E1", $this->lang->t('seoservice_quotation_excel_column5','Độ khó'))
+            ->setCellValue("F1", $this->lang->t('seoservice_quotation_excel_column6','Vị trí hiện tại'))
+            ->setCellValue("G1", $this->lang->t('seoservice_quotation_excel_column7','Đẩy Top 10'))
+            ->setCellValue("H1", $this->lang->t('seoservice_quotation_excel_column8','Duy trì Top 10'))
+            ->setCellValue("I1", $this->lang->t('seoservice_quotation_excel_column9','Đẩy Top 5'))
+            ->setCellValue("J1", $this->lang->t('seoservice_quotation_excel_column10','Duy trì Top 5'));
+
+        $rowCount = 2;
+        foreach($prices as $price) {
+            $excel->setActiveSheetIndex(0)
+                ->setCellValue("A".$rowCount, $rowCount-1)
+                ->setCellValue("B".$rowCount, $price->keyword()->getKeyword())
+                ->setCellValue("C".$rowCount, $price->getVolume())
+                ->setCellValue("D".$rowCount, $price->getCpc())
+                ->setCellValue("E".$rowCount, $price->getDifficulty()*2)
+                ->setCellValue("F".$rowCount, $price->getPosition())
+                ->setCellValue("G".$rowCount, $price->getPositionPrice())
+                ->setCellValue("H".$rowCount, $price->getPositionPrice()*0.15)
+                ->setCellValue("I".$rowCount, $price->getPositionPrice()*1.8)
+                ->setCellValue("J".$rowCount, $price->getPositionPrice()*0.15*1.8);
+        }
+
+        $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title',"Báo giá"));
+        $fileName = $website->getDomain()." - ".$this->lang->t('seoservice_quotation_excel_filename',"Báo giá SEO");
+        VSFileExcel::download($fileName, $excel);
+    }
+
     public function viewQuotation() {
         $websiteId = $this->request->vs(2);
         $quotationTime = $this->request->vs(3);
@@ -53,10 +102,12 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         // Get price list
         $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
         $prices = $modelKeywordPrice->getQuotation($websiteId, $quotationTime);
-
+        $pagingElements = $modelKeywordPrice->getPagingElements();
         $this->view->render('Seoservice/quotation.view',array(
+            'client' => $client,
             'website' => $website,
-            'prices' => $prices
+            'prices' => $prices,
+            'paging' => $pagingElements
         ));
     }
 
@@ -155,7 +206,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         catch(VSException $e) {
             $clients = $this->model->getAll();
             $this->setErrors($e->message());
-            $this->view->render('Seoservice/form',array(
+            $this->view->render('Seoservice/quotation.form',array(
                 'clients' => $clients
             ));
         }
@@ -163,7 +214,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
 
     public function create() {
         $clients = $this->model->getAll();
-        $this->view->render('Seoservice/form', array(
+        $this->view->render('Seoservice/quotation.form', array(
             'clients' => $clients
         ));
     }

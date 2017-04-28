@@ -32,7 +32,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
         $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.3"); // Compatible version of CMS
         $this->_setDependencies('Cart','Product','File');
 
         parent::__construct();
