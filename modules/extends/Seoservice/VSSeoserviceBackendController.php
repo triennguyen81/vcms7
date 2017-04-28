@@ -1,0 +1,217 @@
+<?php
+/**
+ * Class VSSeoserviceBackendController
+ * @category Module
+ * @package Seoservice
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+require_once __DIR__.DS."autoload".PHP_EXT;
+
+class VSSeoserviceBackendController extends VSControllerBackend {
+    private $__instance = null;
+    public $admin = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+    }
+
+    public function pricingTest() {
+        $price = $this->request->get('price');
+        $position = $this->request->get('position');
+        $positionPrice = VSSeoQuotation::calculatePositionPrice($price, $position);
+        ddd($price,$position,$positionPrice);
+    }
+
+    public function viewQuotation() {
+        $websiteId = $this->request->vs(2);
+        $quotationTime = $this->request->vs(3);
+        // Get website
+        $modelWebsite = VSModel::getInstance()->load($this->model,"Website");
+        $website = $modelWebsite->getItem($websiteId);
+        // Get client
+        $client = $this->model->getItem($website->getClientId());
+        // Get price list
+        $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+        $prices = $modelKeywordPrice->getQuotation($websiteId, $quotationTime);
+
+        $this->view->render('Seoservice/quotation.view',array(
+            'website' => $website,
+            'prices' => $prices
+        ));
+    }
+
+    public function postQuotation() {
+        $clientName = trim($this->request->post('client_name'));
+        $clientId = $this->request->post('client_id');
+        $domain = VSString::replace($this->request->post('website_domain'),"http://");
+
+        try {
+            if(empty($clientName) && empty($clientId)) {
+                throw new VSException("Bạn chưa chọn hay nhập vào tên Khách hàng",'seoservice_client_empty');
+            }
+
+            if(empty($domain)) {
+                throw new VSException("Bạn chưa nhập vào tên miền", 'seoservice_client_empty');
+            }
+
+            if(!empty($clientId)) $client = $this->model->getItem($clientId);
+            else $client = $this->model->addByName($clientName);
+
+            $websiteData = array(
+                'client_id' => $client->getId(),
+                'creator_id' => $this->admin->getId(),
+                'domain' => $domain
+            );
+
+            $modelWebsite = VSModel::getInstance()->load($this->model,"Website");
+            $website = $modelWebsite->has($domain);
+            if(false === $website) {
+                $websiteId = $modelWebsite->add($websiteData);
+            }
+            else $websiteId = $website->getId();
+
+            $file         = $this->request->files('keyword_file');
+
+            $excel = VSFileExcel::read($file['tmp_name']);
+            $excel->setActiveSheetIndex(0);
+
+            $currentRow = 0;
+            $quotations = array();
+            $modelKeyword = VSModel::getInstance()->load($this->model,"Keyword");
+            $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+            // Get quotation time of current website
+            $quotationTime = $modelKeywordPrice->getQuotationTimeByWebsiteId($websiteId)+1;
+            foreach($excel->getWorksheetIterator() as $worksheet) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $currentRow++;
+                    // Ignore first row
+                    if($currentRow === 1) continue;
+            		$cellIterator = $row->getCellIterator();
+            		$cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
+                    $currentCell = 1;
+
+                    $rowData = array();
+            		foreach ($cellIterator as $cell) {
+                        if($currentCell == 1) {
+                            $keywordName = trim($cell->getCalculatedValue());
+                            if(empty($keywordName)) break;
+
+                            $rowData['website_id'] = $websiteId;
+                            $rowData['keyword'] = $keywordName;
+                            $keyword = $modelKeyword->has($keywordName);
+                            if(false === $keyword) {
+                                $keywordId = $modelKeyword->add(array(
+                                    'keyword' => $keywordName
+                                ));
+                            }
+                            else $keywordId = $keyword->getId();
+
+                            $rowData['keyword_id'] = $keywordId;
+                        }
+
+                        if($currentCell == 2) $rowData['volume'] = $cell->getCalculatedValue();
+                        if($currentCell == 3) $rowData['cpc'] = VSString::replace($cell->getCalculatedValue(), array(".",","));
+                        if($currentCell == 4) $rowData['difficulty'] = $cell->getCalculatedValue();
+                        if($currentCell == 5) $rowData['position'] = $cell->getCalculatedValue();
+
+                        $currentCell++;
+                        if($currentCell > 5) break;
+            		}
+
+                    if(empty($rowData)) break;
+
+                    $rowData['price'] = VSSeoQuotation::calculatePrice($rowData);
+                    $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
+                    $rowData['time'] = $quotationTime;
+
+                    $modelKeywordPrice->add($rowData);
+            	}
+
+                break;
+            }
+
+            VSRedirect::to('seoservice/viewquotation/'.$websiteId.'/'.$quotationTime);
+        }
+        catch(VSException $e) {
+            $clients = $this->model->getAll();
+            $this->setErrors($e->message());
+            $this->view->render('Seoservice/form',array(
+                'clients' => $clients
+            ));
+        }
+    }
+
+    public function create() {
+        $clients = $this->model->getAll();
+        $this->view->render('Seoservice/form', array(
+            'clients' => $clients
+        ));
+    }
+
+    public function edit() {
+        $client = $this->_checkEditId();
+        $clients = $this->model->getAll();
+
+        $this->view->render('Seoservice/index',array(
+            'client' => $client,
+            'items' => $clients
+        ));
+    }
+
+    public function postSave() {
+        $client = $this->_checkEditId();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'name' => 'required'
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if($data !== false) {
+            try {
+                if($client === false) {
+                    $this->model->add($data);
+                    $msg = $this->lang->t('rest_add_success', "Thêm khách hàng mới thành công");
+                }
+                else {
+                    $this->model->edit($client->getId(),$data);
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('seoservice');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $clients = $this->model->getAll();
+            $this->view->render('Seoservice/index',array(
+                'client' => $this->model->parseEntity($data),
+                'items'    => $clients,
+            ));
+        }
+    }
+}
