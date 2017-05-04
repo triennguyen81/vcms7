@@ -32,6 +32,34 @@ class VSForumGroupModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function addUsersToGroup($userIds=array(),$groupId){
+        if(empty($groupId)) {
+            $this->back();
+            throw new VSException(__METHOD__." - group id is empty");
+        }
+        // Start building mass insert query
+        $data = array(
+            $this->_guPrefix . 'group_id' => $groupId,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($userIds as $key => $id) {
+            $data[$this->_guPrefix . 'user_id']        = $id;
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_guTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Add user to class error");
+        }
+        return true;
+    }
+
     public function getByUserId($idUser){
         if(!$idUser)
             return false;

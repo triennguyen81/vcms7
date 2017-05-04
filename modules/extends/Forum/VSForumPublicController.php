@@ -252,14 +252,23 @@ class VSForumPublicController extends VSControllerPublic
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
         
+        $userIds=array();
         $topics    = $this->model->getByCategoryIds(array($id), $filters);
-
+        foreach ($topics as $key => $value) {
+            $userIds[]=$value->getUserCreate();
+        }
         $topicStatus=$this->model->getByDisable(array($id));
+        foreach ($topicStatus as $key => $value) {
+            $userIds[]=$value->getUserCreate();
+        }
+
+        $users=$this->modelUser->getByIds($userIds);
         $this->view->make(array(
             'topics'        => $topics,
             'category' => $category,
             'topicStatus'  => $topicStatus,
             'group' => $group,
+            'users' => $users
         ));
     }
 
