@@ -14,6 +14,16 @@ class VSSlackModel extends VSModelBackend {
      protected $_primaryKey     = 'slack_accounts_id';
      protected $_fieldPrefix    = 'slack_accounts_';
 
+     public function getByAdminId($adminId = "") {
+         $data = $this->first(array(),array(
+             $this->_fieldPrefix.'admin_id' => $adminId
+         ));
+
+         if(empty($data)) return false;
+
+         return $this->parseEntity($data);
+     }
+
      public function getByUserId($userId = "")  {
          $data = $this->first(array(),array(
              $this->_fieldPrefix.'user_id' => $userId

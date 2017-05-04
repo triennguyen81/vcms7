@@ -348,7 +348,7 @@ class VSUserBackendController extends VSControllerBackend
             $this->setErrors($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
             VSRedirect::to('user');
         }
-        
+
         $filters = $this->request->get();
         $filters['all'] = true;
         $filters['unlimit'] = true;
@@ -360,6 +360,9 @@ class VSUserBackendController extends VSControllerBackend
 
             VSFile::getInstance()->exportUsers($columns,$data);
         }
+
+        $this->setErrors($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
+        VSRedirect::to('user');
     }
 
     public function postIndex() {

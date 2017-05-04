@@ -14,6 +14,15 @@ class VSOrderEntity extends VSEntity
     private $__sellPriceTotal = null;
     private $__originalTotal = null;
 
+    public function weight() {
+        $weight = 0;
+        foreach($this->__items as $item) {
+            $weight += $item->weight();
+        }
+
+        return $weight;
+    }
+
     public function paymentType() {
         if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
         else $lang = VSLanguagePublic::getInstance();
