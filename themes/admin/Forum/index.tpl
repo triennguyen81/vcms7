@@ -11,7 +11,7 @@
                 {% if filters is not empty %}
                 <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>
                 {% endif %}
-                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>
+                <!--<a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>-->
             </div>
         </div>
         <!-- /.box-header -->

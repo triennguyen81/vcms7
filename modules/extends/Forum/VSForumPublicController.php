@@ -14,6 +14,19 @@ class VSForumPublicController extends VSControllerPublic
         $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
     }
 
+    public function myTopics(){
+        $user=$this->__checkLogin('forum/mytopics');
+        $topics=$this->model->getByUserId($user->getId());
+
+        $idTopics=$this->modelComment->getTopicIdsByUser($user->getId());
+        $topicFollows=$this->model->getByIds($idTopics);
+
+        $this->view->render('Forum/mytopics',array(
+            'topics'=>$topics,
+            'topicFollows'=>$topicFollows,
+        ));
+    }
+
     public function newest(){
         $categoryIds = intval(VSRequest::get('id'));
         $filters=array();
@@ -370,8 +383,7 @@ class VSForumPublicController extends VSControllerPublic
 
     private function __checkLogin($return=''){
         $user=$this->modelUser->getLoggedIn();
-        if ($user === false) {
-            
+        if ($user === false) {            
             VSSession::set('login_return', $return);
             VSRedirect::to('user/login');
         }

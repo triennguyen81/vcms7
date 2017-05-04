@@ -30,6 +30,19 @@ class VSForumPublicModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getByUserId($userId=0){
+        if (empty($userId)) {
+            return false;
+        }
+       
+        $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
+        " WHERE t.".$this->_fieldPrefix."user_create=".$userId.
+        " ORDER BY " . $this->_fieldPrefix . "created_at DESC," . $this->_primaryKey . " DESC";
+        $data     = $this->getPagingByCustomSQL($sql, 10);
+        $topics = $this->parseEntities($data);
+        return $topics;
+    }
+
     public function deleteMulti($ids=array()){
         if(empty($ids))
             return false;
