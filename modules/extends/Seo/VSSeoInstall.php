@@ -32,7 +32,7 @@
          $this->_setDescription("Chức năng hỗ trợ tối ưu hoá cỗ máy tìm kiếm.");
          $this->_setClass($this);
          $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+         $this->_setCMSVersion("7.3"); // Compatible version of CMS
          // $this->_setParentClass('SampleClass');
          $this->_setDependencies('Setting');
          parent::__construct();
