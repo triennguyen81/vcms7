@@ -128,7 +128,7 @@ class VSView
      * @param  string $path  - Path of navigation item.
      * @param  string $icon  - Navigation item's icon.
      */
-    public static function addNav($title, $path = "", $icon = "")
+    public static function addNav($title, $path = null, $icon = "")
     {
         if (!defined('VS_ADMIN') && !empty($path)) {
             $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
