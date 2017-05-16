@@ -111,7 +111,7 @@ class VSFileBackendController extends VSControllerBackend
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
 
-            $this->view->make(array(
+            $this->view->render('File/types', array(
                 'listTypes' => $this->modelTypes->getAll(),
                 'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
             ));
@@ -125,7 +125,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->modelTypes->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
-                $this->view->make(array(
+                $this->view->render('File/types', array(
                     'listTypes' => $this->modelTypes->getAll(),
                     'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
                 ));
@@ -140,7 +140,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->modelTypes->edit($fileType->getId(), $postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
-                $this->view->make(array(
+                $this->view->render('File/types', array(
                     'listTypes' => $this->modelTypes->getAll(),
                     'fileType'  => $fileType,
                 ));
