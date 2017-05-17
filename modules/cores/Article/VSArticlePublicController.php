@@ -207,7 +207,9 @@ class VSArticlePublicController extends VSControllerPublic
                 }
             }
 
-            $this->view->addNav($article->getTitle());
+            if(VSSetting::s($this->request->vs(0).'_detail_show_item_breadcrumb',1)) {
+                $this->view->addNav($article->getTitle());
+            }
 
             $this->view->make($arrData);
         } catch (VSException $e) {
