@@ -18,36 +18,36 @@
         <div class="box-body">
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_type_name',"Tên loại file") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
-                <input type="text" class="form-control" name="file_types_name" value="{{ fileType.getName }}" />
+                <input type="text" class="form-control" name="name" value="{{ fileType.getName }}" />
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_extension',"Phần mở rộng của file") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
-                <input type="text" class="form-control" name="file_types_extension" value="{{ fileType.getExtension }}" />
+                <input type="text" class="form-control" name="extension" value="{{ fileType.getExtension }}" />
                 <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_types_extension_help',"Chỉ chấp nhận các ký tự chữ và số") }}</p>
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
-                <input type="text" class="form-control" name="file_types_mime_type" value="{{ fileType.getMimeType }}" />
+                <input type="text" class="form-control" name="mime_type" value="{{ fileType.getMimeType }}" />
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
-                <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
+                <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
-                <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" />
+                <input type="text" class="form-control" name="order" value="{{ fileType.getOrder }}" />
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
                 <div class="radio">
                     <label class="no-padding">
-                        <input class="minimal" type="radio" name="file_types_status" value="1"{{ fileType.getStatus or fileType.getStatus is not defined ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
+                        <input class="minimal" type="radio" name="status" value="1"{{ fileType.getStatus or fileType.getStatus is not defined ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input class="minimal" type="radio" name="file_types_status" value="0"{{ fileType.getStatus is defined and fileType.getStatus == 0 ? 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
+                        <input class="minimal" type="radio" name="status" value="0"{{ fileType.getStatus is defined and fileType.getStatus == 0 ? 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
                     </label>
                 </div>
             </div>
