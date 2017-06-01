@@ -132,10 +132,12 @@
 				{% for file in items %}
 					<tr>
 						<td>
+							{% set fileURL =  file.getImageUrl %}
+							{% if fileURL is empty %}{% set fileURL = file.getUrl %}{% endif %}
 							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
-								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
+								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
 							{% else %}
-								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
+								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
 							{% endif %}
 						</td>
 						<td class="file_image">
