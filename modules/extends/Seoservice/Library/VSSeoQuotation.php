@@ -24,8 +24,7 @@ class VSSeoQuotation {
         $shortedDifficulty = 8-count($words);
 
         $volume = (intval($data['volume']) < 1)?1:$data['volume'];
-        $cpc = (intval($data['cpc']) < 200)?1000:$data['cpc'];
-        $sixMonthGoogleCost = $volume*$cpc*0.03*6;
+        $sixMonthGoogleCost = $volume*$data['cpc']*0.03*6;
         $price = intval(
             sqrt((1+$shortedDifficulty*0.02)*$sixMonthGoogleCost*(1+sqrt($data['difficulty'])*2)/40)*25000
         );
