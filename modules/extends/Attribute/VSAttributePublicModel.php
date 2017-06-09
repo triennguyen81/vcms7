@@ -139,35 +139,40 @@ class VSAttributePublicModel extends VSModelPublic
     //     return  $ids;
     // }
 
-    // /**
-    //  * Get list of object ids by attribute id.
-    //  * @param  integer $attributeId - Attribute id.
-    //  * @param  mixed  $object      - String object name or instance of object.
-    //  * @param  string  $value       - Value to filter.
-    //  * @return array               - List of object id.
-    //  */
-    // public function getObjectIdsById($attributeId = 0, $object = null, $value = "",$limit = 12) {
-    //     if(empty($attributeId) || empty($object)) return array();
-    //
-    //     $limit = intval($limit);
-    //     $moduleName = VSModule::parseModuleName($object);
-    //     $conditions = array(
-    //         $this->_objectPrefix.'attribute_id' => $attributeId,
-    //         $this->_objectPrefix.'object_type' => $moduleName
-    //     );
-    //
-    //     if(!empty($value)) $conditions[$this->_objectPrefix.'value'] = $value;
-    //
-    //     $data = $this->get(array($this->_objectPrefix.'object_id'),$conditions,
-    //         "ORDER BY ".$this->_objectPrefix."ojbect_id DESC LIMIT 0,".$limit, $this->_tableObject);
-    //
-    //     $ids = array();
-    //     foreach($data as $row) {
-    //         $ids[] = $row[$this->_objectPrefix.'object_id'];
-    //     }
-    //
-    //     return $ids;
-    // }
+    /**
+     * Get list of object ids by attribute id.
+     * @param  integer $attributeId - Attribute id.
+     * @param  mixed  $object      - String object name or instance of object.
+     * @param  string  $value       - Value to filter.
+     * @return array               - List of object id.
+     */
+    public function getObjectIdsById($attributeId = 0, $object = null, $value = "",$limit = 12) {
+        if(empty($attributeId) || empty($object)) return array();
+
+        $limit = intval($limit);
+        $moduleName = VSModule::parseModuleName($object);
+        $conditions = array(
+            $this->_objectPrefix.'attribute_id' => $attributeId,
+            $this->_objectPrefix.'object_type' => $moduleName
+        );
+
+        if(!empty($value)) $conditions[$this->_objectPrefix.'value'] = $value;
+
+        $data = $this->getPaging(array(
+            'columns' => array($this->_objectPrefix.'object_id'),
+            'where' => $conditions,
+            'order' => $this->_objectPrefix."object_id DESC",
+            'table' => $this->_tableObject,
+            'pagesize' => $limit
+        ));
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row[$this->_objectPrefix.'object_id'];
+        }
+
+        return $ids;
+    }
 
     // /**
     //  * Get list ids with specified object type.

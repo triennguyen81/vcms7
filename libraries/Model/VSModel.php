@@ -112,6 +112,14 @@ class VSModel
     }
 
     /**
+     * Set the paging elements.
+     * @param  array $pagingElements
+     */
+    public function setPagingElements($pagingElements = array()) {
+        $this->_pagingElements = $pagingElements;
+    }
+    
+    /**
      * Get paging elements property
      * @return array
      */
