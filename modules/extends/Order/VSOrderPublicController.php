@@ -366,7 +366,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $couponCode = $cart->couponCodeForProductId($productId);
+            $couponCode = $cart->getCouponCodeByProductId($productId);
             $discount   = 0;
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);

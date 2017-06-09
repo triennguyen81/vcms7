@@ -53,7 +53,7 @@ class VSPromotionPublicController extends VSControllerPublic
             }
 
             // Check if coupon code is for current user
-            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
+            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
                 // User must login to for once coupon code
                 $user = $this->__checkLogin($this->request->referrer());
 
@@ -96,7 +96,7 @@ class VSPromotionPublicController extends VSControllerPublic
                 );
             }
 
-            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
+            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
                 $this->modelCouponCode->loadProducts($couponCode);
                 foreach($couponCode->products() as $productId => $product) {
                     $couponCode->addObjectId("Product",$productId);
@@ -127,7 +127,7 @@ class VSPromotionPublicController extends VSControllerPublic
 
     public function account() {
         $user = $this->__checkLogin("promotion/account");
-        $couponCodes = $this->modelCouponCode->getOnceTimeCodeByUser($user);
+        $couponCodes = $this->modelCouponCode->getPrivateCodeByUser($user);
 
         $this->view->make(array(
             'user' => $user,

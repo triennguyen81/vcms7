@@ -105,7 +105,7 @@ class VSCartEntity {
     public function calculateTotal() {
         $total = 0;
         foreach($this->__items as $id => $item) {
-            $couponCode = $this->couponCodeForProductId($id);
+            $couponCode = $this->getCouponCodeByProductId($id);
 
             $discount = 0;
             if($couponCode !== false) {
@@ -162,12 +162,13 @@ class VSCartEntity {
 
         return $promotion->getValue()*$this->__items[$productId]->product()->sellPrice()/100;
     }
+
     /**
      * Check if product can apply multiple coupon code.
      * @param  integer $id - Product id.
      * @return boolean
      */
-    public function couponCodeForProductId($id = 0) {
+    public function getCouponCodeByProductId($id = 0) {
         if(empty($this->__couponCodes) || empty($id)) return false;
 
         foreach($this->__couponCodes as $couponCode) {
@@ -216,27 +217,27 @@ class VSCartEntity {
      */
     public function applyCouponCode(VSPromotionCouponCodeEntity $couponCode, $productId = 0) {
         // Processing for one time coupon code
-        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             // Reset coupon codes. If type is once, only apply it
             $this->__couponCodes = array();
         }
 
-        $applyCouponCode = null;
+        $applyingCouponCode = null;
         if(isset($this->__couponCodes[$couponCode->getId()])) {
-            $applyCouponCode = $this->__couponCodes[$couponCode->getId()];
+            $applyingCouponCode = $this->__couponCodes[$couponCode->getId()];
         }
-        else $applyCouponCode = $couponCode;
+        else $applyingCouponCode = $couponCode;
 
         // If there is different type, reset coupon codes.
-        if($applyCouponCode->getType() != $couponCode->getType()) {
+        if($applyingCouponCode->getType() != $couponCode->getType()) {
             $this->__couponCodes = array();
         }
 
         if(!empty($productId)) {
-            $applyCouponCode->addObjectId('Product', $productId);
+            $applyingCouponCode->addObjectId('Product', $productId);
         }
 
-        $this->__couponCodes[$applyCouponCode->getId()] = $applyCouponCode;
+        $this->__couponCodes[$applyingCouponCode->getId()] = $applyingCouponCode;
     }
 
     /**

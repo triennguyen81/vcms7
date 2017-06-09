@@ -35,6 +35,22 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
     }
 
+    public function postChangeCouponCodeLimit() {
+        $couponCodeId = $this->request->post('couponCodeId');
+        $limit = $this->request->post('limit');
+        $result = array('status' => true);
+
+        try {
+            $this->modelCouponCode->editLimit($couponCodeId, $limit);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function search()
     {
         $title = $this->request->get('title');
@@ -89,23 +105,26 @@ class VSPromotionBackendController extends VSControllerBackend
     public function index()
     {
         $promotions = $this->model->getAll();
-        $this->modelCouponCode->loadForPromotions($promotions);
+        $this->modelCouponCode->getForPromotions($promotions);
 
         $this->view->make(array(
             'promotions'   => $promotions,
         ));
     }
 
+    /**
+     * Rendering form for creating promotion.
+     */
     public function create()
     {
-        $listProduct = $this->modelProduct->getAll();
-        $listFiles   = $this->modelFile->getRepresentative('product', array_keys($listProduct));
-        $this->view->renderWithFile('Promotion/form', array(
-            'types'       => VSPromotionType::getTypes(),
-            // 'typeCode' => $this->getTypeCode(),
-            'listProduct' => $listProduct,
-            'listFiles'   => $listFiles,
-        ));
+        // $listProduct = $this->modelProduct->getAll();
+        // $listFiles   = $this->modelFile->getRepresentative('product', array_keys($listProduct));
+        $this->view->renderWithFile('Promotion/form'
+        //, array(
+            // 'listProduct' => $listProduct,
+            // 'listFiles'   => $listFiles
+        // )
+        );
     }
 
     /**
@@ -176,7 +195,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
             }
 
-            if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+            if($data['coupon_code_type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
                 $userIds = $this->request->post('user_ids');
                 if(empty($userIds)) {
                     $errors[] = $this->lang->t('promotion_user_empty',"Bạn chưa chọn thành viên nào");

@@ -1,10 +1,20 @@
 <?php
+/**
+ * Class VSPromotionCouponCodeType
+ * This class for constant defining types of Promotion Coupon Code.
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
 class VSPromotionCouponCodeType {
-    const ONCE = 1;
-    const MULTIPLE = 2;
+    const PRIVATE_CODE = 1;
+    const PUBLIC_CODE = 2;
 
     const TYPE = array(
-        self::ONCE => "Mã một lần",
-        self::MULTIPLE => "Mã nhiều lần"
+        self::PRIVATE_CODE => "Mã riêng",
+        self::PUBLIC_CODE => "Mã chung"
     );
 }

@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Tung Le <tung.lct@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
 
 class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
@@ -32,8 +32,8 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Chương trình khuyến mãi");
         $this->_setDescription("Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.3"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Product','Order','User');
         parent::__construct();
@@ -86,7 +86,17 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE');
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->setVersion("1.1")
+            /**
+             * Store limit number of public coupon code.
+             */
+            ->addTable('promotion_coupon_code_limit')
+                ->addColumn('code_id')->setInt(11)->unsigned()->addComment('Id mã khuyến mãi')
+                ->addColumn('limit')->setMediumInt(8)->unsigned()->addComment('Số lần sử dụng mã tối đa')
+                ->addColumn('used_quantity')->setMediumInt(8)->unsigned()->addComment('Số lần mã đã sử dụng')
+                ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ;
         parent::_init();
 
     }

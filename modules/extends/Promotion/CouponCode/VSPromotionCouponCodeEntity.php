@@ -28,6 +28,17 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 	private $__users = array();
 	private $__usedUserIds = array();
 
+	private $__limit = 0;
+	private $__usedQuantity = 0;
+
+	public function getLimit() {
+		return $this->__limit;
+	}
+	
+	public function setLimit($limit = 0) {
+		$this->__limit = $limit;
+	}
+
 	public function hasUsedByUserId($userId = 0) {
 		if(in_array($userId,$this->__usedUserIds)) return true;
 
@@ -44,7 +55,7 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 	 * @return boolean
 	 */
 	public function hasUser(VSUserEntity $user) {
-		if($this->getType()==VSPromotionCouponCodeType::MULTIPLE) return false;
+		if($this->getType()==VSPromotionCouponCodeType::PUBLIC_CODE) return false;
 		if(!isset($this->__users[$user->getId()])) return false;
 
 		return true;

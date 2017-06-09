@@ -23,10 +23,49 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     protected $_tableUser = TABLE_PREFIX . 'users';
     protected $_userPrefix = 'users_';
 
+    protected $_tableLimit = TABLE_PREFIX.'promotion_coupon_code_limit';
+    protected $_limitPrefix = 'promotion_coupon_code_limit_';
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function editLimit($couponCodeId = 0, $limit = 0) {
+        if(empty($couponCodeId)) {
+            throw new VSException(__METHOD__." - Coupon code id is empty");
+        }
+
+        $result = $this->update(array(
+            $this->_limitPrefix.'limit' => $limit
+        ), array(
+            $this->_limitPrefix.'code_id' => $couponCodeId
+        ), '', $this->_tableLimit);
+
+        if($result === false) {
+            throw new VSException(__METHOD__." - Error while updating limit for public coupon code");
+        }
+    }
+
+    /**
+     * Just overwrite method of VSModel::getItem().
+     * @param  integer $itemId
+     * @param  boolean $reload
+     * @return VSPromotionCouponCodeEntity
+     */
+    public function getItem($itemId = 0, $reload = false) {
+        $item = parent::getItem($itemId, $reload);
+
+        $data = $this->get(array(),array(
+            $this->_limitPrefix.'code_id' => $item->getId()
+        ), '', $this->_tableLimit);
+
+        if(empty($data)) return $item;
+        $limitData = current($data);
+        $item->setLimit($limitData['limit']);
+
+        return $item;
     }
 
     /**
@@ -34,7 +73,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array  $promotions
      * @return array - List or loaded coupon codes.
      */
-    public function loadForPromotions($promotions = array()) {
+    public function getForPromotions($promotions = array()) {
         $promotionIds = array();
         foreach($promotions as $promotion) {
             if(!$promotion instanceof VSPromotionEntity
@@ -70,7 +109,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $promotion->setCouponCode($couponCode);
         $this->loadProducts($couponCode);
 
-        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($couponCode);
         }
     }
@@ -152,7 +191,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             $this->addObjects($id,'Product',$data['product_ids']);
         }
         // Add linked users if coupon code type is once
-        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE
+        if($data['coupon_code_type'] == VSPromotionCouponCodeType::PRIVATE_CODE
         || !empty($data['user_ids'])) {
             $this->addObjects($id,'User',$data['user_ids']);
         }
@@ -175,14 +214,37 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $data['type'] = $data['coupon_code_type'];
 
         $codeId = parent::add($data);
+        // Add limit for coupon code
+        $this->addLimit($codeId, $data);
+
         // Add linked products
         $this->addObjects($codeId,'Product',$data['product_ids']);
         // Add linked users if coupon code type is once
-        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+        if($data['coupon_code_type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->addObjects($codeId,'User',$data['user_ids']);
         }
 
         return $codeId;
+    }
+
+    /**
+     * Add limit for public coupon code.
+     * @param  integer $codeId - Id of coupon code.
+     * @param  array   $data   - Posted form data.
+     */
+    public function addLimit($codeId = 0, $data = array()) {
+        if(VSSetting::s('promotion_coupon_code_public_limit_quantity',0) == 0 || empty($codeId)
+        || $data['type'] != VSPromotionCouponCodeType::PUBLIC_CODE) return;
+
+        $limit = abs(intval($data['coupon_code_public_limit']));
+        if($limit < 1) return;
+
+        $data = array(
+            $this->_limitPrefix."code_id" => $codeId,
+            $this->_limitPrefix."limit" => $limit
+        );
+
+        $this->insert($data, $this->_tableLimit);
     }
 
     /**

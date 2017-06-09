@@ -35,7 +35,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getOnceTimeCodeByUser(VSUserEntity $user, $limit = 25) {
+    public function getPrivateCodeByUser(VSUserEntity $user, $limit = 25) {
         $sql = "SELECT cc.*,p.*,l.".$this->_logPrefix."id FROM ".$this->_tableName." cc ".
             "LEFT JOIN ".$this->_tablePromotion." p ".
             "ON cc.".$this->_fieldPrefix."promotion_id=p.".$this->_promotionPrefix."id ".
@@ -46,7 +46,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             "AND l.".$this->_logPrefix."user_id=".$user->getId()." ".
             "WHERE cco.".$this->_objectPrefix."object_type='User' ".
             "AND cco.".$this->_objectPrefix."object_id=".$user->getId()." ".
-            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::ONCE." ".
+            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PRIVATE_CODE." ".
             "ORDER BY p.".$this->_promotionPrefix."end";
         $data = $this->query($sql);
 
@@ -123,7 +123,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $couponCode = $this->parseEntity(current($data));
 
         $this->loadProducts($couponCode);
-        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($couponCode);
         }
 
@@ -131,11 +131,11 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     }
 
     /**
-     * Get multi-times coupon code by list of products' id.
+     * Get public coupon codes by list of products' id.
      * @param  array  $productIds - Products' id.
      * @return array(productId => VSCouponCodeEntity)
      */
-    public function getMultiTimesCodeByProductIds($productIds = array()) {
+    public function getPublicCodeByProductIds($productIds = array()) {
 
         $sql = "SELECT cc.*,p.*,co.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." cc ".
             "LEFT JOIN ".$this->_tableObject." co ".
@@ -144,7 +144,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             "ON p.".$this->_promotionPrefix."id=cc.".$this->_fieldPrefix."promotion_id ".
             "WHERE co.".$this->_objectPrefix."object_id IN (".VSString::implode(",",$productIds).") ".
             "AND co.".$this->_objectPrefix."object_type='Product' ".
-            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::MULTIPLE." ".
+            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PUBLIC_CODE." ".
             "AND p.".$this->_promotionPrefix."start < NOW() ".
             "AND p.".$this->_promotionPrefix."end > NOW() ".
             "AND p.".$this->_promotionPrefix."status=1 ".
@@ -207,7 +207,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $promotion->setCouponCode($couponCode);
         $this->loadProducts($couponCode);
 
-        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($couponCode);
         }
     }
