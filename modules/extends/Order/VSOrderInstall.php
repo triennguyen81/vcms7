@@ -31,7 +31,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.5"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.3"); // Compatible version of CMS
         $this->_setDependencies('Cart','Product','File');
 
@@ -121,6 +121,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('parent_id', 'product_id'))->unique()
                 // ->addForeignKey('parent_id', 'id', 'orders_products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->setVersion("1.5")
+            ->addTable('orders')
+                ->addColumn('tracking_code')->setVarchar(20)->addComment("Mã vận đơn")
         ;
         parent::_init();
     }

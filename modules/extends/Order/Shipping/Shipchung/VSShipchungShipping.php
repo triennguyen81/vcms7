@@ -253,6 +253,8 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 
         $body = VSJson::decode($response->body);
 
+        $order->setTrackingCode($body['data']['TrackingCode']);
+        
         $shippingFee = intval($body['data']['ShowFee']['pvc'])
             +intval($body['data']['ShowFee']['cod'])
             +intval($body['data']['ShowFee']['pbh'])

@@ -91,7 +91,9 @@
                     <label>{% lang promotion_type = 'Loại khuyến mãi' %}</label>
                     <select id="promotion-type" class="form-control" name="type"{% if promotion.getId %} disabled{% endif %}>
                         {% for value,text in constant("VSPromotionType::TYPE") %}
+                        {% if SETTING.s('promotion_enable_type_'~value, 1) %}
                         <option value="{{ value }}"{% if promotion.getType==value %} selected{% endif %}>{{ LANG.t('promotion_type_'~value,text) }}</option>
+                        {% endif %}
                         {% endfor %}
                     </select>
                 </div>
@@ -135,7 +137,7 @@
     </div>
     <div class="row" id="members-products"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
         <div class="col-md-12">
-            <div class="row" id="member"{% if promotion.couponCode.getType == constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display:none;"{% endif %}>
+            <div class="row" id="members"{% if promotion.couponCode.getType == constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display:none;"{% endif %}>
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>
@@ -148,7 +150,7 @@
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>
-            <div class="row">
+            <div class="row" id="products">
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>
                 </div>

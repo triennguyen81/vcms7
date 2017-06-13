@@ -24,6 +24,16 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getByTrackingCode($trackingCode = "") {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'tracking_code' => $trackingCode
+        ));
+
+        if(empty($data)) return false;
+
+        return $this->parseEntity(current($data));
+    }
+
     public function getUserBoughtProductIds(VSUserEntity $user) {
         $sql = "SELECT DISTINCT(p.".$this->_productFieldPrefix."product_id) AS id FROM ".$this->_tableName." o ".
             "LEFT JOIN ".$this->_tableProduct." p ".

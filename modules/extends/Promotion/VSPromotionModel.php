@@ -15,10 +15,13 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'promotions';
     protected $_primaryKey = 'promotions_id';
     protected $_fieldPrefix    = 'promotions_';
-    protected $_objectTableName    = TABLE_PREFIX . 'promotions_objects';
-    protected $_objectFieldPrefix  = 'promotions_objects_';
+
+    protected $_tableObject    = TABLE_PREFIX . 'promotions_objects';
+    protected $_objectPrefix  = 'promotions_objects_';
+
     protected $_codeObjectTableName    = TABLE_PREFIX . 'codes_objects';
     protected $_codeObjectFieldPrefix  = 'codes_objects_';
+
     protected $_promotions = array();
 
     private $__modelCouponCode = null;
@@ -85,13 +88,41 @@ class VSPromotionModel extends VSModelBackend
         $promotionId = parent::add($data);
         $data['id'] = $promotionId;
 
-        if($data['type'] == VSPromotionType::COUPON_CODE) {
-            $this->__modelCouponCode->add($data);
+        switch($data['type']) {
+            case VSPromotionType::COUPON_CODE:
+                $this->__modelCouponCode->add($data);
+                break;
+
+            case VSPromotionType::EARN_COIN:
+                $this->__addObjects($promotionId, 'Product', $data['product_ids']);
+                break;
         }
 
         $this->end();
 
         return $promotionId;
+    }
+
+    private function __addObjects($promotionId = 0, $object = null, $objectIds = array()) {
+        if(empty($object) || empty($objectIds)) {
+            return;
+        }
+
+        if(empty($promotionId)) {
+            throw new VSException(__METHOD__." - Promotion id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+
+        $data = array(
+            $this->_objectPrefix."promotion_id" => $promotionId,
+            $this->_objectPrefix."object_type" => $moduleName,
+        );
+
+        foreach($objectIds as $id) {
+            $data[$this->_objectPrefix."object_id"] = $id;
+            $this->insert($data,$this->_tableObject);
+        }
     }
 
     public function search($title = "", $columns = array(), $extra = array())

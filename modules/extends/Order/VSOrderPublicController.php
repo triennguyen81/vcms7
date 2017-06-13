@@ -927,7 +927,11 @@ class VSOrderPublicController extends VSControllerPublic
             // Update shipping fee & create order shipping service
             $shippingController = $this->__getShippingController();
             $shippingFee        = $shippingController->create($order);
-            $this->model->edit($order->getId(), array('shipping_fee' => $shippingFee));
+            $this->model->edit($order->getId(), array(
+                'shipping_fee' => $shippingFee,
+                'tracking_code' => $order->getTrackingCode()
+            ));
+            
             $order->setShippingFee($shippingFee);
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {

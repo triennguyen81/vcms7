@@ -15,22 +15,40 @@ $("#promotion-value-type").change(function(){
     }
 });
 $("#promotion-type").change(function(){
-    if($(this).val()=={{ constant("VSPromotionType::USE_COIN") }}){
-        $('#coupon-code-type').toggle(false);
-        $('#coupon-code').toggle(false);
-        $('#members-products').toggle(false);
-    }else{
-        $('#coupon-code-type').toggle(true);
-        $('#coupon-code').toggle(true);
-        $('#members-products').toggle(true);
+    switch($(this).val()) {
+        case '{{ constant("VSPromotionType::EARN_COIN") }}':
+            $('#coupon-code-type').toggle(false);
+            $('#coupon-code').toggle(false);
+            $('#members-products').toggle(true);
+            $('#members').toggle(false);
+            $('#products').toggle(true);
+            $('#coupon-code-limit-container').toggle(false);
+        break;
+
+        case '{{ constant("VSPromotionType::USE_COIN") }}':
+            $('#coupon-code-type').toggle(false);
+            $('#coupon-code').toggle(false);
+            $('#members-products').toggle(false);
+            $('#members').toggle(false);
+            $('#products').toggle(false);
+            $('#coupon-code-limit-container').toggle(false);
+        break;
+
+        default:
+            $('#coupon-code-type').toggle(true);
+            $('#coupon-code').toggle(true);
+            $('#members-products').toggle(true);
+            $('#members').toggle(true);
+            $('#products').toggle(true);
+        break;
     }
 });
 $("#promotion-coupon-code-type").change(function(){
     if($(this).val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}){
-        $('#member').toggle(false);
+        $('#members').toggle(false);
         $('#coupon-code-limit-container').toggle(true);
     }else{
-        $('#member').toggle(true);
+        $('#members').toggle(true);
         $('#coupon-code-limit-container').toggle(false);
     }
 });
