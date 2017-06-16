@@ -14,6 +14,25 @@ class VSOrderEntity extends VSEntity
     private $__sellPriceTotal = null;
     private $__originalTotal = null;
 
+    public function calculateCoinEarning($valueToCoin = 0, $promotion = null) {
+        if(empty($valueToCoin)) return 0;
+        if(!$promotion instanceof VSPromotionEntity
+        || $promotion->getType()!= VSPromotionType::EARN_COIN) return $this->getTotal()/$valueToCoin;
+
+        $totalCoinEarning = 0;
+        foreach($this->__items as $item) {
+            $coinEarning = 0;
+            if($promotion->hasProduct($item->getProductId())) {
+                $coinEarning = $promotion->calculateCoinEarning($item->getSellPrice(), $valueToCoin);
+            }
+            else $coinEarning = $item->getSellPrice()/$valueToCoin;
+
+            $totalCoinEarning += $coinEarning;
+        }
+
+        return $totalCoinEarning;
+    }
+
     public function weight() {
         $weight = 0;
         foreach($this->__items as $item) {
@@ -102,7 +121,7 @@ class VSOrderEntity extends VSEntity
         $this->__sellPriceTotal = $sellPriceTotal;
         $this->__originalTotal = $originalTotal;
 
-        return $total;
+        return $sellPriceTotal;
     }
 
     public function items() {

@@ -167,11 +167,10 @@ class VSPromotionBackendController extends VSControllerBackend
             $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
                 $data['end_date'] . " " . $data['end_time'] . ":00");
         }
-
         if(isset($startTime) && isset($endTime) && $startTime->isLater($endTime)) {
             $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
         }
-
+        // Basic validation
         $data = $this->validate->run($data, array(
             'title'      => 'required',
             'start_date' => 'required',
@@ -181,6 +180,17 @@ class VSPromotionBackendController extends VSControllerBackend
         $errors = array();
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
+        }
+
+        if ($data['type'] == VSPromotionType::EARN_COIN) {
+            if(!VSModule::checkInstall('Coin')) {
+                $errors[] = $this->lang->t('promotion_coin_not_installed', "Module tích luỹ điểm chưa được cài đặt để thực sử dụng loại chương trình khuyến mãi này");
+            }
+
+            $productIds = $this->request->post('product_ids');
+            if (empty($productIds)) {
+                $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
+            }
         }
 
         // Only check if product's empty for coupon code type

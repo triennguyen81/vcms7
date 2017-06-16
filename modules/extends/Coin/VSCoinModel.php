@@ -94,7 +94,15 @@ class VSCoinModel extends VSModelBackend {
          }
 
          // Calculate coin amount
-         $coinAmount = intval(ceil($order->getTotal()/$this->__valueToCoin));
+         // Get promotion
+         $promotion = null;
+         if(VSModule::checkInstall('Promotion')) {
+             $modelPromotion = VSModel::getInstance()->load('Promotion');
+             $promotions = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+             if(!empty($promotions)) $promotion = current($promotions);
+         }
+
+         $coinAmount = intval(ceil($order->calculateCoinEarning($this->__valueToCoin, $promotion)));
 
          // Update coin account
          $account->addAmount($coinAmount);

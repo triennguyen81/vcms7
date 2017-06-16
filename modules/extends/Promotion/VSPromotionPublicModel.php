@@ -16,6 +16,9 @@ class VSPromotionPublicModel extends VSModelPublic {
      protected $_primaryKey     = 'promotions_id';
      protected $_fieldPrefix    = 'promotions_';
 
+     protected $_tableObject = TABLE_PREFIX.'promotions_objects';
+     protected $_objectPrefix = 'promotions_objects_';
+
      protected $_tableCouponCode = TABLE_PREFIX . 'promotion_coupon_codes';
      protected $_couponCodePrefix    = 'promotion_coupon_codes_';
 
@@ -30,11 +33,23 @@ class VSPromotionPublicModel extends VSModelPublic {
          $sql = "SELECT * FROM ".$this->_tableName.
              " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
              " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
-             " AND ".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
+             " AND (".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
+             " OR ".$this->_fieldPrefix."type = ".VSPromotionType::EARN_COIN.")".
              " ORDER BY ".$this->_fieldPrefix."value DESC";
          $data = $this->query($sql);
 
-         return $this->parseEntities($data);
+         if(empty($data)) return array();
+         $promotions = $this->parseEntities($data);
+
+         // Load products for earning coin promotion
+         $sqlProduct = "SELECT * FROM ".$this->_tableObject.
+            " WHERE ".$this->_objectPrefix."promotion_id IN(".VSString::implode(",", VSArray::keys($promotions)).")";
+         $dataProduct = $this->query($sqlProduct);
+         foreach($dataProduct as $row) {
+             $promotions[$row[$this->_objectPrefix.'promotion_id']]->addObjectId('Product',$row[$this->_objectPrefix.'object_id']);
+         }
+
+         return $promotions;
      }
 
      /**

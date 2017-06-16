@@ -27,11 +27,14 @@
                     <label>{% lang global_captcha = "Mã bảo mật" %}</label>
                     <p class="help-block">{% lang global_captcha_help = "Nhập vào mã bảo mật bạn thấy trong hình bên dưới" %}.</p>
                 </div>
-                <div class="col-xs-5">
-                    <input type="text" class="form-control" name="captcha" />
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="captcha" />
+                        <a href="#" class="input-group-addon" id="reload-captcha"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                    </div>
                 </div>
-                <div class="col-xs-7">
-                    <img src="{{ captcha }}" />
+                <div class="col-xs-6" id="captcha-container">
+                    <img width="145" src="{{ captcha }}" />
                 </div>
             </div>
             <div class="row">
@@ -52,6 +55,13 @@
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">
+// Reload captcha
+$('#reload-captcha').click(function(e){
+    $.get("{{ MODULE_URL }}captcha", function(data, status){
+        $('#captcha-container').html(data);
+    });
+    e.preventDefault();
+});
 $("#frm").validate({
     rules: {
         email: {

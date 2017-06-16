@@ -239,19 +239,6 @@ class VSCategoryModel extends VSCategory
             $categories[$id] = $node;
         }
 
-        // add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(array_keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
-        }
-
         $this->_moduleCategories[$moduleName] = $categories;
 
         return $categories;
@@ -400,7 +387,7 @@ class VSCategoryModel extends VSCategory
         }
 
         $this->__saveAttribute($id,$data);
-        
+
         VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
 
         $this->end();
@@ -411,10 +398,6 @@ class VSCategoryModel extends VSCategory
     {
         $this->start();
         try {
-            // First delete category data
-            if ($this->dataSetting) {
-                $this->_dataModel->removeCategoryData($id);
-            }
             $this->_deleteNode($id);
             unset($this->_items[$id]);
         } catch (VSException $e) {

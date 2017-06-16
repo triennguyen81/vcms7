@@ -12,7 +12,7 @@ class VSPromotionType
     const EARN_COIN = 1; // Earning coin
     const USE_COIN  = 2; // Using coin
     // const DISCOUNT  = 5; // Directly discount
-    // const QUANTITY  = 10; // Quantity promotion like buy one get one free
+    const QUANTITY  = 10; // Quantity promotion like buy one get discount
     const COUPON_CODE = 15; // Promotion by coupon code
 
     const TYPE = array(
@@ -20,6 +20,6 @@ class VSPromotionType
         self::EARN_COIN => "Tích luỹ xu",
         self::USE_COIN  => "Sử dụng xu",
         // self::DISCOUNT  => "Giảm giá trực tiếp",
-        // self::QUANTITY  => "Mua x A tặng y B",
+        self::QUANTITY  => "Số lượng",
     );
 }

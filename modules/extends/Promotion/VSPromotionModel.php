@@ -19,6 +19,9 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableObject    = TABLE_PREFIX . 'promotions_objects';
     protected $_objectPrefix  = 'promotions_objects_';
 
+    protected $_tableQuantity = TABLE_PREFIX.'promotions_quantities';
+    protected $_quantityPrefix = 'promotions_quantities_';
+
     protected $_codeObjectTableName    = TABLE_PREFIX . 'codes_objects';
     protected $_codeObjectFieldPrefix  = 'codes_objects_';
 
@@ -31,6 +34,34 @@ class VSPromotionModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
         $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
+    }
+
+    /**
+     * Get active coin promotion at specific time.
+     * @param  string $timestamp
+     * @return VSPromotionEntity - Coin promotion
+     */
+    public function getActiveCoinPromotionsByTime($timestamp = "") {
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
+            " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+            " AND (".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
+            " OR ".$this->_fieldPrefix."type = ".VSPromotionType::EARN_COIN.")".
+            " ORDER BY ".$this->_fieldPrefix."value DESC";
+        $data = $this->query($sql);
+
+        if(empty($data)) return array();
+        $promotions = $this->parseEntities($data);
+
+        // Load products for earning coin promotion
+        $sqlProduct = "SELECT * FROM ".$this->_tableObject.
+           " WHERE ".$this->_objectPrefix."promotion_id IN(".VSString::implode(",", VSArray::keys($promotions)).")";
+        $dataProduct = $this->query($sqlProduct);
+        foreach($dataProduct as $row) {
+            $promotions[$row[$this->_objectPrefix.'promotion_id']]->addObjectId('Product',$row[$this->_objectPrefix.'object_id']);
+        }
+
+        return $promotions;
     }
 
     public function getItem($id = 0, $reload = false) {
@@ -92,7 +123,8 @@ class VSPromotionModel extends VSModelBackend
             case VSPromotionType::COUPON_CODE:
                 $this->__modelCouponCode->add($data);
                 break;
-
+            case VSPromotionType::QUANTITY:
+                $this->__addQuantity($promotionId,$data['promotion_quantity']);
             case VSPromotionType::EARN_COIN:
                 $this->__addObjects($promotionId, 'Product', $data['product_ids']);
                 break;
@@ -101,6 +133,19 @@ class VSPromotionModel extends VSModelBackend
         $this->end();
 
         return $promotionId;
+    }
+
+    private function __addQuantity($promotionId = 0, $quantity = 0) {
+        if(empty($promotionId)) {
+            throw new VSException(__METHOD__." - Promotion id is empty");
+        }
+
+        $data = array(
+            $this->_quantityPrefix."promotion_id" => $promotionId,
+            $this->_quantityPrefix."quantity" => intval($quantity),
+        );
+
+        $this->insert($data,$this->_tableQuantity);
     }
 
     private function __addObjects($promotionId = 0, $object = null, $objectIds = array()) {

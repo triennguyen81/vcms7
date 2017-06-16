@@ -723,15 +723,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
                 $data['total']  = $cart->total() - $usedCoinValue;
-                // // Shipping fee
-                // $shippingController = $this->__getShippingController();
-                // $shippingData = array(
-                //     'wardId' => $data['ward'],
-                //     'districtId' => $data['district'],
-                //     'provinceId' => $data['province'],
-                //     'amount' => $cart->total()
-                // );
-                // $data['shipping_fee'] = $shippingController->calculate($shippingData);
+
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
                 }
@@ -740,12 +732,6 @@ class VSOrderPublicController extends VSControllerPublic
                 $orderId       = $this->model->add($data);
 
                 $order = $this->model->getItem($orderId);
-
-                // if(VSSetting::s('order_shipping_create_bill', 0)){
-                //     $data['code']=$data['code'].$order->getId();
-                //     $data['shipping_fee'] = $this->__getShippingFee($data);
-                //     $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
-                // }
 
                 if ($user instanceof VSUserEntity) {
                     // Adding promotion logs
@@ -931,7 +917,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'shipping_fee' => $shippingFee,
                 'tracking_code' => $order->getTrackingCode()
             ));
-            
+
             $order->setShippingFee($shippingFee);
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {

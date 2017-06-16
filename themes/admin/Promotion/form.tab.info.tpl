@@ -97,6 +97,11 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div class="col-md-6 form-group" id="buying-quantity-container"{% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
+                    <label>{% lang promotion_buying_quantity = "Số lượng áp dụng" %}</label>
+                    <input id="buying-quantity" value="{{ promotion.getQuantity }}" name="promotion_quantity" type="number" class="form-control" style="text-align: right;" />
+                    <p class="help-block">{% lang promotion_buying_quantity_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>
+                </div>
                 <div class="form-group col-md-6" id="coupon-code-type"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
                     <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
                     <select class="form-control" name="coupon_code_type" id="promotion-coupon-code-type" {% if promotion.getId %} disabled{% endif %}>

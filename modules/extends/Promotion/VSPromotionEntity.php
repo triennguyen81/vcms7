@@ -12,6 +12,28 @@ class VSPromotionEntity extends VSEntity {
 	private $__couponCode = null;
 	private $__start = null;
 	private $__end = null;
+	private $__objectIds = array();
+
+	public function calculateCoinEarning($price = 0, $valueToCoin = 0) {
+		// For fixed value type
+		if($this->getValueType()==VSPromotionValueType::FIXED) {
+			return ($price/$valueToCoin)+$this->getValue();
+		}
+		// For percent value type
+		$coinEarning = $price/$valueToCoin;
+		return $coinEarning+$coinEarning*$this->getValue()/100;
+	}
+
+	public function hasProductId($productId = 0) {
+		return in_array($productId, $this->__objectIds['Product']);
+	}
+
+	public function addObjectId($type = '', $objectId = 0) {
+		if(empty($type) || empty($objectId)) return false;
+		$this->__objectIds[$type][] = $objectId;
+
+		return true;
+	}
 
 	public function start() {
 		if(empty($this->__start)) {
