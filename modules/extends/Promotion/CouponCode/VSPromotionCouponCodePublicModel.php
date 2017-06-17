@@ -196,7 +196,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * Load coupon code for a prommotion.
      * @param  VSPromotionEntity $promotion
      */
-    public function loadForPromotion(VSPromotionEntity $promotion) {
+    public function getForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
         $data = $this->get(array(),array(

@@ -131,7 +131,6 @@
         </table>
     </div>
 </div>
-</form>
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
@@ -139,6 +138,7 @@
         </div>
     </div>
 </div>
+</form>
 <div class="row">
     <div class="col-md-12">
         {% include 'partials/paging.tpl' %}

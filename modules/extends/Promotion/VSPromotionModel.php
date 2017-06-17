@@ -67,7 +67,7 @@ class VSPromotionModel extends VSModelBackend
     public function getItem($id = 0, $reload = false) {
         $promotion = parent::getItem($id,$reload);
         if($promotion->getType()==VSPromotionType::COUPON_CODE) {
-            $this->__modelCouponCode->loadForPromotion($promotion);
+            $this->__modelCouponCode->getForPromotion($promotion);
         }
 
         return $promotion;
@@ -192,12 +192,13 @@ class VSPromotionModel extends VSModelBackend
         }
 
         // Converting datetime input value
-        if (isset($extra['from'])) {
+        $from = null;
+        if (!empty($extra['from'])) {
             $from = VSDatetime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
         }
-
-        if (isset($extra['to'])) {
+        $to = null;
+        if (!empty($extra['to'])) {
             $to = VSDatetime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
         }
@@ -211,27 +212,30 @@ class VSPromotionModel extends VSModelBackend
 
         $timeConditions = array();
         // Build condition if user input from
-        if (!empty($extra['from'])) {
+        if (null !== $from) {
             $timeConditions[] = "(".$this->_fieldPrefix."start>=".$this->doQuote($from).
-                " AND ".$this->_fieldPrefix."start<=".$this->doQuote($to).")";
+                " OR ".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " OR ".$this->_fieldPrefix."end='0000-00-00 00:00:00')";
         }
         // Build condition if user input to
-        if (!empty($extra['to'])) {
-            $timeConditions[] = "(".$this->_fieldPrefix."end>=".$this->doQuote($from).
-                " AND ".$this->_fieldPrefix."end<=".$this->doQuote($to).")";
+        if (null !== $to) {
+            $timeConditions[] = $this->_fieldPrefix."start<=".$this->doQuote($to);
         }
 
         // And if user input both
-        if(!empty($extra['from']) && !empty($extra['to'])) {
-            $timeConditions[] = "(".$this->_fieldPrefix."start<=".$this->doQuote($from).
-                " AND ".$this->_fieldPrefix."end>=".$this->doQuote($to).")";
+        if(null !== $from && null !== $to) {
+            $timeConditions[] = "((".$this->_fieldPrefix."start>=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."start<=".$this->doQuote($to).
+                ") OR (".$this->_fieldPrefix."start<=".$this->doQuote($from).
+                " AND (".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " OR ".$this->_fieldPrefix."end='0000-00-00 00:00:00')))";
         }
 
-        if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" OR ",$timeConditions).")";
+        if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" AND ",$timeConditions).")";
 
         $sql .= " WHERE ".VSString::implode(" AND ",$conditions);
         $sql .= " ORDER BY ".$this->_fieldPrefix."end,".$this->_primaryKey." DESC ";
-
+// ddd($sql);
         $data = $this->getPagingByCustomSQL($sql);
         if(empty($data)) {
             throw new VSException(

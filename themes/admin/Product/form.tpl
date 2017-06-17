@@ -8,7 +8,8 @@
 .sticky-wrapper{
     width: 150px
 }
-.datepicker[readonly] {
+.datepicker[readonly],
+.special-picker[readonly] {
     background-color: #fff;
 }
 </style>

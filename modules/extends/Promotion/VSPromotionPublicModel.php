@@ -113,7 +113,7 @@ class VSPromotionPublicModel extends VSModelPublic {
     {
         $promotion = parent::getItem($id,$reload);
         if($promotion->getType()==VSPromotionType::COUPON_CODE) {
-            $this->__modelCouponCode->loadForPromotion($promotion);
+            $this->__modelCouponCode->getForPromotion($promotion);
         }
 
         return $promotion;

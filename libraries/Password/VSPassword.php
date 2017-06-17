@@ -41,6 +41,17 @@ class VSPassword implements VSInterfaceLibrary
     }
 
     /**
+     * Validate if password string is valid.
+     * @param  string $password
+     * @return boolean
+     */
+    public static function validate($password = "") {
+        return preg_match('~[A-Z]~', $password)
+        && preg_match('~[a-z]~', $password)
+        && preg_match('~\d~', $password);
+    }
+
+    /**
      * Create a password hash.
      * @param  string $password - The user's password.
      * @return string           - Hash password.

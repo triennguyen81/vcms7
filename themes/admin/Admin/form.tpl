@@ -109,8 +109,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang project_btn_edit = "Chỉnh sửa" %}{% else %}{% lang project_btn_add = "Thêm" %}{% endif %}</button>
-                <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang project_form_close = "Bỏ qua" %}</button>
+                <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang global_btn_edit = "Chỉnh sửa" %}{% else %}{% lang global_btn_add = "Thêm" %}{% endif %}</button>
+                <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang global_btn_cancel = "Bỏ qua" %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

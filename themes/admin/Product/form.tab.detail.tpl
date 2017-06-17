@@ -11,7 +11,7 @@
             <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>
         </div>
     </div>
-    <div class="row picker-container">
+    <div class="row special-container">
     {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
         <div class="form-group col-md-3">
             <label for="product-price">{% lang product_price = 'Giá bán' %}</label>
@@ -35,7 +35,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input id="product-special_from" type="text" value="{{ product.specialFrom }}" name="special_from" readonly class="form-control datepicker" />
+                <input id="product-special_from" type="text" value="{{ product.specialFrom }}" name="special_from" readonly class="form-control special-picker" />
             </div>
         </div>
         <div class="form-group col-md-3">
@@ -44,7 +44,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input id="product-special_to" type="text" value="{{ product.specialTo }}" name="special_to" readonly class="form-control datepicker" />
+                <input id="product-special_to" type="text" value="{{ product.specialTo }}" name="special_to" readonly class="form-control special-picker" />
             </div>
         </div>
     {% endif %}

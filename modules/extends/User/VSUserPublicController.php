@@ -80,6 +80,11 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         $errors   = $this->validate->getErrors($this);
 
+        $password = $this->request->post('password');
+        if(!VSPassword::validate($password)) {
+            $errors[] = $this->lang->t('error_invalid_password', "Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số");
+        }
+
         if(empty($errors)) {
             try {
                 $data['password'] = VSPassword::hash($postData['password']);
@@ -249,9 +254,14 @@ class VSUserPublicController extends VSControllerPublic
             }
         }
 
+        $password = $this->request->post('password');
+        if(!VSPassword::validate($password)) {
+            $errors[] = $this->lang->t('error_invalid_password', "Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số");
+        }
+
         if (empty($errors)) {
             try {
-                $data['password'] = VSPassword::hash($postData['password']);
+                $data['password'] = VSPassword::hash($password);
 
                 $userId = $this->model->edit($userLoggedIn->getId(), $data);
                 $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
@@ -400,11 +410,15 @@ class VSUserPublicController extends VSControllerPublic
         if(isset($postData['address'])) $valid['address'] = 'required';
 
         $postData = $this->validate->run($postData, $valid);
-        // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
         $errors   = $this->validate->getErrors($this);
 
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        }
+
+        $password = $this->request->post('password');
+        if(!VSPassword::validate($password)) {
+            $errors[] = $this->lang->t('error_invalid_password', "Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số");
         }
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {
@@ -652,7 +666,7 @@ class VSUserPublicController extends VSControllerPublic
         // Just validate when birthday is set
         if (isset($postData['birthday'])) {
             $conValid['birthday'] = 'date';
-            $dt = VSDatetime::createFromFormat('d/m/Y',$postData['birthday']); 
+            $dt = VSDatetime::createFromFormat('d/m/Y',$postData['birthday']);
             $postData['birthday']= $dt->format('Y-m-d');
         }
 

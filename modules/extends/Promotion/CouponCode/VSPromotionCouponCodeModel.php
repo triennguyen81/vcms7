@@ -98,7 +98,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         return $couponCodes;
     }
 
-    public function loadForPromotion(VSPromotionEntity $promotion) {
+    public function getForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
         $data = $this->get(array(),array(
@@ -123,7 +123,8 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             "LEFT JOIN ".$this->_tableObject." cco ".
             "ON u.".$this->_userPrefix."id=cco.".$this->_objectPrefix."object_id ".
             "WHERE cco.".$this->_objectPrefix."code_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=?";
+            "AND cco.".$this->_objectPrefix."object_type=? ".
+            "ORDER BY u.".$this->_userPrefix."first_name,u.".$this->_userPrefix."last_name";
 
         $data = $this->query($sql,array($couponCode->getId(),'User'));
 

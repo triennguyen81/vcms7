@@ -37,7 +37,7 @@
                             <td>{{ account.firstParent.getName }}</td>
                             <td>{{ account.firstParent.getEmail }}</td>
                             <td>{{ account.firstParent.getPhone }}</td>
-                            <td><a title="{% lang coin_edit_amount_title = "Bấm vào để sửa điểm" %}" data-name="amount" class="editable-text" data-type="number" data-pk="{{ account.getId }}" data-value="{{ item.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <td title="{% lang coin_edit_amount_title = "Bấm vào điểm để sửa" %}"><a data-max='2000000000' data-title="{% lang coin_max_amount = "Số điểm tối đa" %}: 2,000,000,000" data-name="amount" class="editable-text" data-parse="integer" data-type="number" data-pk="{{ account.getId }}" data-value="{{ account.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ account.getAmount }}</a></td>
                             <td>{{ account.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                             <td id="td-{{ account.getId }}">

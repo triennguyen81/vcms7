@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 <style type="text/css">
 .sticky-wrapper {
-    width: 113px
+    width: 143px;
 }
 
 #code-container {
@@ -38,8 +38,8 @@
                 {% else %}{% lang promotion_edit_title = 'Chỉnh sửa chương trình: ' %} <b>{{ promotion.getTitle }}</b>{% endif %}
             </h3>
                 <div id="sticker" class="btn-group pull-right">
-                    <button type="submit" class="btn btn-primary">{% lang promotion_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang promotion_cancel = 'Bỏ qua' %}</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang promotion_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-close"></i> {% lang promotion_cancel = 'Bỏ qua' %}</button>
                 </div>
             </div>
             <!-- .box-header -->

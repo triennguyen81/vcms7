@@ -62,6 +62,8 @@ class VSCoinPublicController extends VSControllerPublic {
             if(empty($cart->total())) {
                 $modelProduct = VSModel::getInstance()->load("Product");
                 $products = $modelProduct->getByIds($cart->productIds());
+                $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
+                $modelUserGroupPrice->loadForProducts($products);
                 $cart->addProducts($products);
                 $cart->calculateTotal();
             }
@@ -72,7 +74,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
 
-            $finalTotal = $cart->total()+$coinUsingAmount*$coinAccount->coinToValue();
+            $finalTotal = $cart->total()-$coinUsingAmount*$coinAccount->coinToValue();
             $maxCoin = $finalTotal/$coinAccount->coinToValue();
             if($usingAmount > $maxCoin) {
                 throw new VSException("Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",'coin_cart_max_use',$maxCoin);

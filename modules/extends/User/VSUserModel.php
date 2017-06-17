@@ -27,7 +27,8 @@ class VSUserModel extends VSModelBackend
         if(empty($ids)) return array();
 
         $sql = "SELECT u.* FROM ".$this->_tableName." u ".
-               " WHERE ".$this->_fieldPrefix."id in(".VSString::implode(",",$ids).')';
+               " WHERE ".$this->_fieldPrefix."id in(".VSString::implode(",",$ids).')'.
+               " ORDER BY ".$this->_fieldPrefix."first_name,".$this->_fieldPrefix."last_name";
         $data = $this->query($sql);
         $users = $this->parseEntities($data);
         return $users;

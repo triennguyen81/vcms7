@@ -1,15 +1,15 @@
 <style type="text/css">
-/*.user-info {
+/*.order-info {
 	margin-bottom: 20px;
 }*/
-.user-info h5,
+.order-info h5,
 .more-info h5 {
 	padding: 5px;
 }
-.user-info dt {
+.order-info dt {
 	width: 75px !important;
 }
-.user-info dd {
+.order-info dd {
 	margin-left: 95px !important;
 }
 .order-type .label {
@@ -40,7 +40,7 @@
 		{% endif %}
 	</div>
 	<div class="row">
-		<div class="user-info col-md-4">
+		<div class="order-info col-md-4">
 			<h5 class="bg-aqua-active">Người đặt hàng</h5>
 			<dl class="dl-horizontal">
 				<dt>Họ tên:</dt><dd>{{ order.getName }}</dd>
@@ -49,7 +49,7 @@
 				<dt>Địa chỉ:</dt><dd>{{ order.getAddress }}</dd>
 			</dl>
 		</div>
-		<div class="user-info col-md-4">
+		<div class="order-info col-md-4">
 			<h5 class="bg-aqua-active">Người nhận hàng</h5>
 			<dl class="dl-horizontal">
 				<dt>Họ tên:</dt><dd>{{ order.getReceiverName }}</dd>
@@ -58,7 +58,7 @@
 				<dt>Địa chỉ:</dt><dd>{{ order.getReceiverAddress }}</dd>
 			</dl>
 		</div>
-		<div class="user-info col-md-4">
+		<div class="order-info col-md-4">
 			<h5 class="bg-aqua-active">Thông tin thanh toán</h5>
 			<dl class="dl-horizontal">
 				<dt>Họ tên:</dt><dd>{{ order.getBillingName }}</dd>
@@ -114,9 +114,9 @@
 				<td>{{ item.getDescription | raw }}</td>
 				<td style="text-align:right;">
 				{% if item.getSellPrice %}
-				{{ item.getSellPrice | number_format }} 
+				{{ item.getSellPrice | number_format }}
 				{% else %}
-				{{ item.getPrice | number_format }} 
+				{{ item.getPrice | number_format }}
 				{% endif %}
 				{% lang global_currency = "VNĐ" %}</td>
 				<td>{{ item.getQuantity }}</td>

@@ -34,11 +34,11 @@
     	                </div>
                         <div class="form-group col-md-6">
     	                    <label>{% lang users_password = "Mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
-    	                    <input tabindex=3 class="form-control" type="text" name="password" value="" />
+    	                    <input tabindex=3 class="form-control" type="password" name="password" value="" />
     	                </div>
     	                <div class="form-group col-md-6">
     	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
-    	                    <input tabindex=3 class="form-control" type="text" name="confirm_password" value="" />
+    	                    <input tabindex=3 class="form-control" type="password" name="confirm_password" value="" />
     	                </div>
                     </div>
 	            </div>

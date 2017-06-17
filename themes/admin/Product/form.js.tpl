@@ -68,6 +68,9 @@ $('#frm-product').submit(function(){
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
+    // Initialize for special price start and end date
+    initDateRangePicker($(".special-container"),$('.special-picker'));
+    // For numeric
     $('#frm-product').submit(function(){
         $('.vsnumber').each(function(){
             $(this).val($(this).autoNumeric('get'));
