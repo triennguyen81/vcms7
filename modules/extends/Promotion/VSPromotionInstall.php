@@ -88,6 +88,8 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ->setVersion("1.1")
+            ->addTable('promotions')
+                ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             /**
              * Store limit number of public coupon code.
              */

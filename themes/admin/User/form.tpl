@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('user_add_edit_header',"Quản lý thành viên") }} {% endblock %}
 {% block body %}
-
 <div class="col-md-12">
     <form method="post" action="{{ MODULE_URL }}save/{{ data.getId }}">
      	<div class="box">
@@ -91,6 +90,34 @@
     	                </div>
                     </div>
             	</div>
+                <div class="col-md-12 form-group">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>{% lang user_province = "Tỉnh/Thành" %}</label>
+                            <select name="province" class="form-control vsselect">
+                                {% for province in provinces %}
+                                <option value="{{ province.getId }}"{% if data.getProvince==province.getId %} selected{% endif %}>{{ province.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>{% lang user_district = "Quận/Huyện" %}</label>
+                            <select name="district" class="form-control vsselect">
+                                {% for district in districts %}
+                                <option value="{{ district.getId }}"{% if data.getDistrict==district.getId %} selected{% endif %}>{{ district.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>{% lang user_district = "Phường/Xã" %}</label>
+                            <select name="ward" class="form-control vsselect">
+                                {% for ward in wards %}
+                                <option value="{{ ward.getId }}"{% if data.getWard==ward.getId %} selected{% endif %}>{{ ward.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 {% if SETTING.s('user_use_group', 0) %}
                 <div class="col-md-12 form-group">
                 	<label>{% lang user_group = "Nhóm thành viên" %}</label>
@@ -111,7 +138,6 @@
         </div><!-- .box -->
 	</form>
 </div>
-
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">

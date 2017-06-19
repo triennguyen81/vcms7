@@ -209,8 +209,16 @@ class VSUserBackendController extends VSControllerBackend
 
     public function add()
     {
+        // Get location
+        $modelLocation = VSModel::getInstance()->load("Location");
+        $locController = $modelLocation->getAPIController();
+        $provinces = $locController->getProvinces();
+        // $districts = $locController->getAreas($user->getProvince(), 'district');
+        // $wards = $locController->getAreas($user->getDistrict(), 'ward');
+
         $this->view->renderWithFile('User/form', array(
             'groups' => $this->modelGroup->getAll(),
+            'provinces' => $provinces
         ));
     }
 
@@ -220,9 +228,19 @@ class VSUserBackendController extends VSControllerBackend
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
             $this->modelGroup->loadForUsers(array($user->getId() => $user));
 
+            // Get location
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $locController = $modelLocation->getAPIController();
+            $provinces = $locController->getProvinces();
+            $districts = $locController->getAreas($user->getProvince(), 'district');
+            $wards = $locController->getAreas($user->getDistrict(), 'ward');
+
             $this->view->render('User/form', array(
                 'data'   => $user,
                 'groups' => $this->modelGroup->getAll(),
+                'provinces' => $provinces,
+                'districts' => $districts,
+                'wards' => $wards
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

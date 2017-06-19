@@ -99,12 +99,22 @@ class VSPromotionBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
+    public function postIndex() {
+        $filters = VSArray::removeEmpty($this->request->post());
+        VSRedirect::to("promotion&".VSUrl::serialize($filters));
+    }
+
     /**
      * Index action.
      */
     public function index()
     {
-        $promotions = $this->model->getAll();
+        $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
+        $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+        $filters['paging'] = true;
+
+        $promotions = $this->model->getAll($filters);
+
         $this->modelCouponCode->getForPromotions($promotions);
 
         $this->view->make(array(

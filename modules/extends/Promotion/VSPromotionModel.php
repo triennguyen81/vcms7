@@ -73,21 +73,43 @@ class VSPromotionModel extends VSModelBackend
         return $promotion;
     }
 
-    public function getAll()
-    {
-        $elements = array();
-
-        $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
-
-        $data     = $this->getPaging($elements);
-
-        $promotions = array();
-        foreach ($data as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
-        }
-        return $promotions;
-    }
+    // public function getAll($filters = array())
+    // {
+    //     $elements = array();
+    //
+    //     /**
+    //      * For sorting
+    //      */
+    //     $orderBy = "";
+    //     $sc      = "";
+    //     if (empty($filters['sort'])) {
+    //         // Default sorting
+    //         $elements['order'] = $this->_primaryKey.' DESC,'
+    //         . $this->_fieldPrefix . 'updated_at DESC';
+    //     } else {
+    //         if ($this->_entity->hasField($filters['sort'])) {
+    //             $orderBy = $this->_fieldPrefix . $filters['sort'];
+    //         } else {
+    //             $orderBy = $this->_primaryKey;
+    //         }
+    //
+    //         $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
+    //         if ($order == 'DESC') {
+    //             $sc = ' DESC';
+    //         }
+    //
+    //         $elements['order'] = $orderBy . $sc;
+    //     }
+    //
+    //     $data     = $this->getPaging($elements);
+    //
+    //     $promotions = array();
+    //     foreach ($data as $v) {
+    //         $item                         = clone $this->_entity->init($v);
+    //         $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
+    //     }
+    //     return $promotions;
+    // }
 
     public function edit($promotionId = 0, $data = array()) {
         $this->start();
@@ -170,17 +192,14 @@ class VSPromotionModel extends VSModelBackend
         }
     }
 
-    public function search($title = "", $columns = array(), $extra = array())
+    public function getAll($filters = array())
     {
-        // If title is not empty, using fulltext search for title
-        if (empty($title) && empty($extra['from']) && empty($extra['to'])) {
-            throw new VSException(
-                "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả khuyến mãi",
-                'promotion_filter_empty'
-            );
-        }
+        $sql = "SELECT * FROM " . $this->_tableName;
+        $conditions = array();
+        $conditions[] = $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+
         // Check keyword length
-        if(!empty($title)) {
+        if(isset($filters['title'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($title);
             $noSpace      = VSString::replace($cleanKeyword," ");
             if (strlen($noSpace) < 3) {
@@ -189,25 +208,23 @@ class VSPromotionModel extends VSModelBackend
                     'search_keyword_length_error'
                 );
             }
+
+            $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+            unset($filters['title']);
         }
 
         // Converting datetime input value
         $from = null;
-        if (!empty($extra['from'])) {
+        if (!empty($filters['from'])) {
             $from = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $filters['from'] . ' 00:00:00');
+            unset($filters['from']);
         }
         $to = null;
-        if (!empty($extra['to'])) {
+        if (!empty($filters['to'])) {
             $to = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
-        }
-
-        $sql = "SELECT * FROM " . $this->_tableName;
-        $conditions = array();
-
-        if(!empty($title)) {
-            $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $filters['to'] . ' 24:00:00');
+            unset($filters['to']);
         }
 
         $timeConditions = array();
@@ -233,17 +250,44 @@ class VSPromotionModel extends VSModelBackend
 
         if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" AND ",$timeConditions).")";
 
-        $sql .= " WHERE ".VSString::implode(" AND ",$conditions);
-        $sql .= " ORDER BY ".$this->_fieldPrefix."end,".$this->_primaryKey." DESC ";
-// ddd($sql);
-        $data = $this->getPagingByCustomSQL($sql);
-        if(empty($data)) {
-            throw new VSException(
-                "Không có kết quả nào được tìm thấy với thông số bạn cần truy xuất",
-                'search_result_empty'
-            );
+        /**
+         * For sorting
+         */
+        $order = "";
+        if ($isSearch === false) {
+            // Default sorting
+            $order = "ORDER BY " . $_primaryKey." DESC";
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+            }
+
+            if (!empty($filters['sort'])) {
+                $order = $this->_buildSortQuery($filters['sort']);
+            }
+        }
+        unset($filters['sort']);
+        unset($filters['order']);
+
+        if (empty($filters['limit'])) {
+            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+        } else {
+            $pageSize = $filters['limit'];
+        }
+        unset($filters['limit']);
+
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+        unset($filters['paging']);
+
+        foreach($filters as $key => $value) {
+            $conditions[] = $this->_fieldPrefix.$key."=".$value;
         }
 
+        $sql .= " WHERE ".VSString::implode(" AND ",$conditions)." ".$order;
+        // ddd($sql);
+        $data = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $promotions = $this->parseEntities($data);
 
         return $promotions;

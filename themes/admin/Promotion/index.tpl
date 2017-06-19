@@ -14,37 +14,47 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <div class="picker-container pull-right col-md-10">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-                    <div class="col-md-4">
-                        <input id="search_title" name="search_title" type="text" class="form-control"
-                        placeholder="{% lang noedit promotion_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-                    </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+            <form action="{{ MODULE_URL }}" method="post">
+            <div class="picker-container pull-right col-md-11">
+                <div class="col-md-4">
+                    <input id="search_title" name="title" type="text" class="form-control"
+                    placeholder="{% lang noedit promotion_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
+                </div>
+                <div class="col-md-3">
+                    <select id="search-type" name="type" class="form-control vsselect">
+                        <option value="0">{% lang promotion_type = "Loại chương trình" %}</option>
+                        {% for value,text in constant("VSPromotionType::TYPE") %}
+                        {% if SETTING.s('promotion_enable_type_'~value, 1) %}
+                        <option value="{{ value }}"{% if promotion.getType==value %} selected{% endif %}>{{ LANG.t('promotion_type_'~value,text) }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
                         </div>
+                        <input id="search_from" readonly name="from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
                     </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
                         </div>
+                        <input id="search_to" readonly name="to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
                     </div>
-                    <div class="col-md-1">
-                        <button type="button" class="btn btn-primary btn-search">
-                        {% lang promotion_search = 'Lọc' %}
-                        </button>
-                    </div>
-                {% endif %}
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary btn-search">
+                    {% lang promotion_search = 'Lọc' %}
+                    </button>
+                </div>
             </div>
+            </form>
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <div id="sticker">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
@@ -60,30 +70,29 @@
                                 <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
                             </div>
                         </th>
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th style="width: 80px">ID</th>
-                        {% endif %}
-
+                        <th style="width: 80px">
+                            <a title="{% lang global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            ID</a>
+                        </th>
                         <th class="sorting">
-                            <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                             {% lang promotion_title = 'Tiêu đề' %}</a>
                         </th>
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <th>
-                                <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('type') == '' ? '&type=desc' }}">
+                                <a title="{% lang global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=type{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     {% lang promotion_type = 'Loại chương trình' %}
                                 </a>
                             </th>
                         {% endif %}
                         <th>
-                            <a>
+                            <a title="{% lang global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=start{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_start_datetime = 'Ngày bắt đầu' %}
                             </a>
                         </th>
                         <th>
-                            <a>
+                            <a title="{% lang global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=end{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_end_datetime = 'Ngày kết thúc' %}
                             </a>
                         </th>
@@ -167,14 +176,14 @@ jQuery(function ($) {
             frm.submit();
         });*/
 
-        $('.btn-search').click(function(){
-            var sTitle = $('#search_title').val();
-            var sFrom = $('#search_from').val();
-            var sTo = $('#search_to').val();
-
-            var url = '{{ MODULE_URL }}search&title='+sTitle+'&from='+sFrom+'&to='+sTo;
-            $(location).attr('href',url);
-        });
+        // $('.btn-search').click(function(){
+        //     var sTitle = $('#search_title').val();
+        //     var sFrom = $('#search_from').val();
+        //     var sTo = $('#search_to').val();
+        //
+        //     var url = '{{ MODULE_URL }}search&title='+sTitle+'&from='+sFrom+'&to='+sTo;
+        //     $(location).attr('href',url);
+        // });
     });
 });
 
