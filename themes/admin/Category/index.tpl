@@ -2,9 +2,9 @@
 {% block custom_css %}
 {% include 'Category/category.item.css.tpl' %}
 <style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
+.sticky-wrapper{
+    width: 200px
+}
 </style>
 {% endblock custom_css %}
 {% block header %}{% lang category_header = 'Quản lý Danh mục' %}{% endblock %}
@@ -23,9 +23,11 @@
                 {% else %}{% lang category_edit_title = 'Chỉnh sửa Danh mục: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
 
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang category_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'">{% lang category_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="btn-group pull-right">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang category_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'"><i class="fa fa-close"></i> {% lang category_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">

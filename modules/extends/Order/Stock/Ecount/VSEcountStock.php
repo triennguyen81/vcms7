@@ -147,6 +147,15 @@ class VSEcountStock
             ),
         );
 
+        if(!empty($order->getUserId())) {
+            $modelUser = VSModel::getInstance()->load("User");
+            try {
+                $user = $modelUser->getItem($order->getUserId());
+                $data['SaleList'][0]['SaleMaster']['P_DES6'] = $user->getBirthday();
+            }
+            catch(VSException $e) {}
+        }
+
         $responseData = $this->__postData($ecountSaleURL, $data);
     }
 }

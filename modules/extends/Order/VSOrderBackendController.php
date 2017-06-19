@@ -173,25 +173,6 @@ class VSOrderBackendController extends VSControllerBackend
         ));
     }
 
-    public function __getStockAPI($apiName = "") {
-        $apiName = ucfirst($apiName);
-        $className = VS.$apiName."Stock";
-        $path = __DIR__.DS."Stock".DS.$apiName.DS.$className.PHP_EXT;
-
-        if(!VSFile::exists($path)) {
-            throw new VSException(__METHOD__." - File not found: ".$path);
-        }
-
-        require_once $path;
-        if(!class_exists($className)) {
-            throw new VSException(__METHOD__." - Class not found: ".$className);
-        }
-
-        $stockAPI = new $className;
-
-        return $stockAPI;
-    }
-
     // public function ecounttest() {
     //     $order = $this->model->getItem('192');
     //     // Get order items
@@ -205,16 +186,6 @@ class VSOrderBackendController extends VSControllerBackend
     //         $stockAPI->postOrder($order, $items);
     //     }
     // }
-
-    public function __processFinishedStatus(VSOrderEntity $order, $items = array()) {
-        if(VSSetting::s('order_call_finished_api', 0) != 1) return;
-
-        $stockAPIName = VSSetting::s('order_use_stock_api','');
-        if($stockAPIName != '') {
-            $stockAPI = $this->__getStockAPI($stockAPIName);
-            $stockAPI->postOrder($order, $items);
-        }
-    }
 
     public function postUpdateStatus()
     {
@@ -262,7 +233,7 @@ class VSOrderBackendController extends VSControllerBackend
                     }
                 }
 
-                $this->__processFinishedStatus($order, $items);
+                $this->model->processFinishedStatus($order, $items);
             }
 
             $this->model->setStatus($orderId, $newStatus);
