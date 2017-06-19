@@ -90,7 +90,7 @@ class VSCartModel
 
         $this->__entity->init($data);
         $cart = $this->__entity;
-
+        
         // Pull coupon codes and apply to cart
         $couponCodeData = $cart->couponCodeData();
         if (!empty($couponCodeData)) {
@@ -101,6 +101,8 @@ class VSCartModel
             $modelPromotion->loadForCouponCodes($couponCodes);
 
             foreach ($couponCodeData as $couponCodeId => $objectData) {
+                if(!$couponCodes[$couponCodeId] instanceof VSPromotionCouponCodeEntity) continue;
+
                 $couponCodes[$couponCodeId]->addObjectData($objectData);
                 $cart->applyCouponCode($couponCodes[$couponCodeId]);
             }

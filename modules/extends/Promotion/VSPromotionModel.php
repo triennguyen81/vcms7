@@ -195,6 +195,7 @@ class VSPromotionModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
+        $isSearch = false;
         $sql = "SELECT * FROM " . $this->_tableName;
         $conditions = array();
         $conditions[] = $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
@@ -211,7 +212,9 @@ class VSPromotionModel extends VSModelBackend
             }
 
             $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+
             unset($filters['title']);
+            $isSearch = true;
         }
 
         // Converting datetime input value
@@ -257,7 +260,7 @@ class VSPromotionModel extends VSModelBackend
         $order = "";
         if ($isSearch === false) {
             // Default sorting
-            $order = "ORDER BY " . $_primaryKey." DESC";
+            $order = "ORDER BY " . $this->_primaryKey." DESC";
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }

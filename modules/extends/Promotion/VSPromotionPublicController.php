@@ -106,7 +106,7 @@ class VSPromotionPublicController extends VSControllerPublic
             $cart->applyCouponCode($couponCode);
             $modelCart->save();
 
-            $this->setMessage(sprintf($this->lang->t('promotion_use_once_time_coupon_code',"Bạn đã sử dụng mã 1 lần %s cho giỏ hàng"),$couponCode->getCode()));
+            $this->setMessage(sprintf($this->lang->t('promotion_use_once_time_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
             VSRedirect::to($this->request->referrer());
         }
         catch(VSException $e) {
