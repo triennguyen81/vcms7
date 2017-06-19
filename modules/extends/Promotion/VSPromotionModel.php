@@ -138,6 +138,7 @@ class VSPromotionModel extends VSModelBackend
     {
         $this->start();
         parent::setNoCommit();
+        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $promotionId = parent::add($data);
         $data['id'] = $promotionId;
 
