@@ -1,0 +1,27 @@
+<?php
+/**
+ * Class VSNumber
+ * @category Library
+ * @package Number
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSNumber {
+    public static function format($number = 0, $decimals = 0, $decPoint = ".", $thousandsSep = ",") {
+        return number_format($number, $deciamals, $decPoint, $thousandsSep);
+    }
+
+    public static function parseInt($number = 0) {
+        return intval($number);
+    }
+
+    public static function roundUp($number = 0) {
+        return ceil($number);
+    }
+
+    public static function roundDown($number = 0) {
+        return floor($number);
+    }
+}

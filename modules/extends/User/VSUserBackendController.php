@@ -346,13 +346,19 @@ class VSUserBackendController extends VSControllerBackend
         } else {
             try {
                 $postData['user_groups'] = $this->request->post('user_groups');
-                $this->model->add($postData);
+                $userId = $this->model->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('User/form', array(
                     'data' => $this->model->parseEntity(VSRequest::post()),
                 ));
                 return;
+            }
+
+            if(VSModule::checkInstall("Coin")) {
+                $user = $this->model->getItem($userId);
+                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin->addAccount($user);
             }
 
             $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
