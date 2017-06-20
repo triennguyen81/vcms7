@@ -11,9 +11,9 @@
 	                {% if not edit %}{% lang user_create_title = 'Tạo user mới' %}
 	                {% else %}{% lang user_edit_title = 'Chỉnh sửa User: ' %} <b>{{ data.getName }}</b>{% endif %}
 	            </h3>
-	            <div class="pull-right">
-	                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'">{% lang global_cancel = 'Hủy' %}</button>
+	            <div class="pull-right btn-group">
+	                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Hủy' %}</button>
                 </div>
 	        </div><!-- .box-header -->
 	        <div class="box-body">
@@ -94,7 +94,10 @@
                     <div class="row">
                         <div class="col-md-3">
                             <label>{% lang user_province = "Tỉnh/Thành" %}</label>
-                            <select name="province" class="form-control vsselect">
+                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vsselect">
+                                {% if not data.getProvince %}
+                                <option value="">--{% lang user_province_choose = "Chọn Tỉnh/Thành"%}--</option>
+                                {% endif %}
                                 {% for province in provinces %}
                                 <option value="{{ province.getId }}"{% if data.getProvince==province.getId %} selected{% endif %}>{{ province.getTitle }}</option>
                                 {% endfor %}
@@ -102,7 +105,8 @@
                         </div>
                         <div class="col-md-3">
                             <label>{% lang user_district = "Quận/Huyện" %}</label>
-                            <select name="district" class="form-control vsselect">
+                            <select id="district" name="district" class="form-control vsselect"{{ data.getDistrict?'':' disabled'}}>
+                                <option value="">--{% lang user_district_choose = "Chọn Quận/Huyện" %}--</option>
                                 {% for district in districts %}
                                 <option value="{{ district.getId }}"{% if data.getDistrict==district.getId %} selected{% endif %}>{{ district.getTitle }}</option>
                                 {% endfor %}
@@ -110,7 +114,8 @@
                         </div>
                         <div class="col-md-3">
                             <label>{% lang user_district = "Phường/Xã" %}</label>
-                            <select name="ward" class="form-control vsselect">
+                            <select id="ward" name="ward" class="form-control vsselect"{{ data.getWard?'':' disabled' }}>
+                                <option value="">--{% lang user_ward_choose = "Chọn Phường/Xã" %}--</option>
                                 {% for ward in wards %}
                                 <option value="{{ ward.getId }}"{% if data.getWard==ward.getId %} selected{% endif %}>{{ ward.getTitle }}</option>
                                 {% endfor %}
@@ -141,6 +146,7 @@
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">
+{% if data.getId %}
 $('.group-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';
     if(e.type == 'ifChecked') {
@@ -159,11 +165,13 @@ $('.group-autosave').on('ifChecked ifUnchecked',function(e){
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+{% endif %}
 $('#date_choose').change(function() {
     if($(this).is(':checked')) {
         $('#datepicker').focus();
     }
 });
 </script>
+{% include 'Location/area.js.tpl' %}
 {% include 'partials/date.picker.tpl' %}
 {% endblock %}

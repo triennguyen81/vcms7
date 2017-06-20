@@ -733,15 +733,6 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $order = $this->model->getItem($orderId);
 
-                if ($user instanceof VSUserEntity) {
-                    // Adding promotion logs
-                    if (VSModule::checkInstall('Promotion')) {
-                        $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                        $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-                        $modelPromotionCouponCode->log($user, $order, $cart);
-                    }
-                }
-
                 if (!empty($coinUsing)) {
                     $coinUsing->setOrderId($orderId);
                     $coinUsingData = $modelCoinUsing->parseData($coinUsing);
@@ -908,6 +899,16 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
+
+            // Adding promotion logs
+            if ($user instanceof VSUserEntity
+            && VSModule::checkInstall('Promotion')) {
+                $cart = $this->modelCart->get();
+                $modelPromotion           = VSModel::getInstance()->load("Promotion");
+                $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
+                $modelCouponCode->log($user,$order,$cart);
+            }
+
             // Clearing cart
             $this->modelCart->clear();
             // Update shipping fee & create order shipping service

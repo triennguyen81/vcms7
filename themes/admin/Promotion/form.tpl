@@ -37,8 +37,8 @@
                 {% if not edit %}{% lang promotion_create_title = 'Tạo chương trình mới' %}
                 {% else %}{% lang promotion_edit_title = 'Chỉnh sửa chương trình: ' %} <b>{{ promotion.getTitle }}</b>{% endif %}
             </h3>
-                <div id="sticker" class="btn-group pull-right">
-                    <div class="pull-right">
+                <div id="sticker" class="pull-right">
+                    <div class="btn-group pull-right">
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang promotion_save = 'Lưu' %}</button>
                         <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-close"></i> {% lang promotion_cancel = 'Bỏ qua' %}</button>
                     </div>

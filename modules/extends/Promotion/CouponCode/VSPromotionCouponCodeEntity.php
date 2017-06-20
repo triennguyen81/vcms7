@@ -31,10 +31,18 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 	private $__limit = 0;
 	private $__usedQuantity = 0;
 
+	public function getUsedQuantity() {
+		return $this->__usedQuantity;
+	}
+	
+	public function setUsedQuantity($quantity = 0) {
+		$this->__usedQuantity = $quantity;
+	}
+
 	public function getLimit() {
 		return $this->__limit;
 	}
-	
+
 	public function setLimit($limit = 0) {
 		$this->__limit = $limit;
 	}

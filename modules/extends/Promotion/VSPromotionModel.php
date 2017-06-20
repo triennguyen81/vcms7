@@ -73,44 +73,6 @@ class VSPromotionModel extends VSModelBackend
         return $promotion;
     }
 
-    // public function getAll($filters = array())
-    // {
-    //     $elements = array();
-    //
-    //     /**
-    //      * For sorting
-    //      */
-    //     $orderBy = "";
-    //     $sc      = "";
-    //     if (empty($filters['sort'])) {
-    //         // Default sorting
-    //         $elements['order'] = $this->_primaryKey.' DESC,'
-    //         . $this->_fieldPrefix . 'updated_at DESC';
-    //     } else {
-    //         if ($this->_entity->hasField($filters['sort'])) {
-    //             $orderBy = $this->_fieldPrefix . $filters['sort'];
-    //         } else {
-    //             $orderBy = $this->_primaryKey;
-    //         }
-    //
-    //         $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
-    //         if ($order == 'DESC') {
-    //             $sc = ' DESC';
-    //         }
-    //
-    //         $elements['order'] = $orderBy . $sc;
-    //     }
-    //
-    //     $data     = $this->getPaging($elements);
-    //
-    //     $promotions = array();
-    //     foreach ($data as $v) {
-    //         $item                         = clone $this->_entity->init($v);
-    //         $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
-    //     }
-    //     return $promotions;
-    // }
-
     public function edit($promotionId = 0, $data = array()) {
         $this->start();
         parent::setNoCommit();
@@ -202,7 +164,7 @@ class VSPromotionModel extends VSModelBackend
 
         // Check keyword length
         if(isset($filters['title'])) {
-            $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['title']);
             $noSpace      = VSString::replace($cleanKeyword," ");
             if (strlen($noSpace) < 3) {
                 throw new VSException(

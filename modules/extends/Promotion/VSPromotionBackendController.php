@@ -109,11 +109,18 @@ class VSPromotionBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
-        $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
-        $filters['paging'] = true;
+        try {
+            $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
+            $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+            $filters['paging'] = true;
 
-        $promotions = $this->model->getAll($filters);
+            $promotions = $this->model->getAll($filters);
+        }
+        catch(VSException $e) {
+            $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+            $filters['paging'] = true;
+            $promotions = $this->model->getAll($filters);
+        }
 
         $this->modelCouponCode->getForPromotions($promotions);
 
@@ -127,14 +134,7 @@ class VSPromotionBackendController extends VSControllerBackend
      */
     public function create()
     {
-        // $listProduct = $this->modelProduct->getAll();
-        // $listFiles   = $this->modelFile->getRepresentative('product', array_keys($listProduct));
-        $this->view->renderWithFile('Promotion/form'
-        //, array(
-            // 'listProduct' => $listProduct,
-            // 'listFiles'   => $listFiles
-        // )
-        );
+        $this->view->renderWithFile('Promotion/form');
     }
 
     /**
@@ -206,6 +206,13 @@ class VSPromotionBackendController extends VSControllerBackend
         // Only check if product's empty for coupon code type
         if ($data['type'] == VSPromotionType::COUPON_CODE
         && empty($promotionId)) {
+            $isValidCouponCode = GUMP::is_valid($data, array(
+            	'coupon_code' => 'alpha_numeric'
+            ));
+            if(true !== $isValidCouponCode) {
+                $errors[] = $this->lang->t('promotion_coupon_code_invalid', "Định dạng mã coupon không đúng. Mã coupon chỉ được phép sử dụng ký tự 0-9, A-Z, a-z");
+            }
+
             $productIds = $this->request->post('product_ids');
             if (empty($productIds)) {
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");

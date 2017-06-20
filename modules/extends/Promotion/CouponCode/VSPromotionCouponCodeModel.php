@@ -46,6 +46,17 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         if($result === false) {
             throw new VSException(__METHOD__." - Error while updating limit for public coupon code");
         }
+
+        if($result != 0) return;
+
+        $result = $this->insert(array(
+            $this->_limitPrefix.'code_id' => $couponCodeId,
+            $this->_limitPrefix.'limit' => $limit
+        ), $this->_tableLimit);
+
+        if($result === false) {
+            throw new VSException(__METHOD__." - Error while updating limit for public coupon code");
+        }
     }
 
     /**
@@ -111,7 +122,18 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
         if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($couponCode);
+            return $couponCode;
         }
+
+        $data = $this->get(array(),array(
+            $this->_limitPrefix.'code_id' => $couponCode->getId()
+        ), '', $this->_tableLimit);
+
+        if(empty($data)) return $couponCode;
+        $limitData = current($data);
+        $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
+
+        return $couponCode;
     }
 
     /**

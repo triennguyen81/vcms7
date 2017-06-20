@@ -1,4 +1,18 @@
 <?php
+/**
+ * Class VSException
+ * An inherit class of PHP Exception to handle exception for VCMS.
+ * @category Library
+ * @package Exception
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+/**
+ * More custom exception classes loading.
+ */
+require_once __DIR__.DS."VSUnauthenticatedUserException".PHP_EXT;
 
 class VSException extends Exception {
     private $__exceptionKey;

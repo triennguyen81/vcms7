@@ -96,7 +96,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('promotion_coupon_code_limit')
                 ->addColumn('code_id')->setInt(11)->unsigned()->addComment('Id mã khuyến mãi')
                 ->addColumn('limit')->setMediumInt(8)->unsigned()->addComment('Số lần sử dụng mã tối đa')
-                ->addColumn('used_quantity')->setMediumInt(8)->unsigned()->addComment('Số lần mã đã sử dụng')
+                ->addColumn('used_quantity')->setMediumInt(8)->unsigned()->notNull()->defaultValue(0)->addComment('Số lần mã đã sử dụng')
                 ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             /**
              * Store objects linked to promotion.

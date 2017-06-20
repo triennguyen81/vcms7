@@ -29,10 +29,130 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_tableUser = TABLE_PREFIX . 'users';
     protected $_userPrefix = 'users_';
 
+    protected $_tableLimit = TABLE_PREFIX.'promotion_coupon_code_limit';
+    protected $_limitPrefix = 'promotion_coupon_code_limit_';
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
+     * Validate and apply coupon code to cart.
+     * @param  string $code
+     * @throws VSUnauthenticatedUserException - When user not logged in and using private code.
+     * @throws VSException - General of VCMS error.
+     * @return VSPromotionCouponCodeEntity
+     */
+    public function apply($code = "") {
+        // Empty coupon code
+        if (empty($code)) {
+            throw new VSException("Bạn phải nhập vào mã khuyến mãi",'promotion_coupon_code_empty');
+        }
+
+        // Get coupon code
+        $couponCode = $this->getByCode($code);
+        // Coupon code does not exist
+        if ($couponCode === false) {
+            throw new VSException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
+        }
+
+        if($couponCode->getLimit() == $couponCode->getUsedQuantity()) {
+            throw new VSException(
+                "Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép",
+                'promotion_coupon_code_over_limit'
+            );
+        }
+
+        // User must login to for once coupon code
+        $modelUser = VSModel::getInstance()->load("User");
+        $user = $modelUser->getLoggedIn();
+        if(false === $user) {
+            throw new VSUnauthenticatedUserException(
+                "Bạn cần phải đăng nhập để sử dụng mã khuyến mãi mà bạn đã nhập",
+                'promotion_require_login'
+            );
+        }
+
+        // Check if coupon code is for current user
+        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+            if(!$couponCode->hasUser($user)) {
+                throw new VSException(
+                    "Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",
+                    'promotion_coupon_code_no_user'
+                );
+            }
+        }
+
+        // Check coupon code log
+        $modelCouponCodeLog = VSModel::getInstance()->load($this, "CouponCodeLog");
+        if($modelCouponCodeLog->hasUsedByUser($couponCode, $user)) {
+            throw new VSException(
+                "Bạn đã sử dụng mã khuyến mãi %s với các giao dịch khác. Mỗi mã khuyến mãi chỉ được sử dụng 1 lần duy nhất cho 1 đơn hàng",
+                'promotion_coupon_code_used', $couponCode->getCode()
+            );
+        }
+
+        // Check valid time
+        $modelPromotion = VSModel::getInstance()->load("Promotion");
+        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+        if($promotion->getStatus() == 0) {
+            throw new VSException(
+                "Mã khuyến mãi mà bạn sử dụng không hoạt động",
+                'promotion_coupon_code_disabled'
+            );
+        }
+
+        $isValid = $promotion->isValidNow();
+        if($isValid !== true) {
+            if($isValid == 1) {
+                throw new VSException(
+                    "Chương trình khuyến mãi với mã bạn nhập vào chưa đến. Thời gian áp dụng khuyến mãi bắt đầu từ lúc %s.",
+                    'promotion_not_come', $promotion->start()->format('d/m/Y H:i')
+                );
+            }
+            if($isValid == 2) {
+                throw new VSException(
+                    "Chương trình khuyến mãi với mã bạn nhập vào đã hết hạn. Thời gian kết thúc chương trình từ lúc %s.",
+                    'promotion_expired', $promotion->end()->format('d/m/Y H:i')
+                );
+            }
+        }
+
+        // Getting cart to validate if cart total meet the minimum value
+        $modelCart = VSModel::getInstance()->load("Cart");
+        $cart = $modelCart->get();
+
+        // Load products to cart
+        $modelProduct = VSModel::getInstance()->load("Product");
+        $products = $modelProduct->getByIds($cart->productIds());
+        $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
+        $modelUserGroupPrice->loadForProducts($products);
+        $cart->addProducts($products);
+        $cart->calculateTotal();
+
+        $language = VSLanguagePublic::getInstance();
+        $minValueText = number_format($promotion->getMinValue())." ".$language->t('global_currency','VNĐ');
+        if($cart->total() < $promotion->getMinValue()) {
+            throw new VSException(
+                "Giá trị đơn hàng chưa đủ điều kiện áp dụng mã khuyến mãi %s. Để áp dụng mã này, đơn hàng của bạn phải có giá trị tối thiểu %s.",
+                'promotion_min_value_not_meet', $code, $minValueText
+            );
+        }
+
+        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE
+        || VSSetting::s('promotion_coupon_code_public_use_in_cart', 0)) {
+            $this->loadProducts($couponCode);
+            foreach($couponCode->products() as $productId => $product) {
+                $couponCode->addObjectId("Product",$productId);
+            }
+        }
+
+        $cart->applyCouponCode($couponCode);
+        $modelCart->save();
+
+        return $couponCode;
     }
 
     public function getPrivateCodeByUser(VSUserEntity $user, $limit = 25) {
@@ -64,10 +184,20 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         return $couponCodes;
     }
 
+    /**
+     * Log user's transaction that using coupon code.
+     * @param  VSUserEntity  $user
+     * @param  VSOrderEntity $order
+     * @param  VSCartEntity  $cart
+     * @return boolen - true if success.
+     */
     public function log(VSUserEntity $user, VSOrderEntity $order, VSCartEntity $cart) {
         $modelCouponCodeLog = VSModel::getInstance()->load($this,"CouponCodeLog");
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
 
+        $modelCouponCodeLimit = VSModel::getInstance()->load($this, "CouponCodeLimit");
+
+        $this->start();
         // Get coupon code in cart
         $couponCodes = $cart->couponCodes();
 
@@ -87,7 +217,13 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
                 $order->getId()
             );
             $modelCouponCodeLog->add($data);
+
+            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) continue;
+
+            $modelCouponCodeLimit->increaseUsedQuantity($couponCode);
         }
+
+        return true;
     }
 
     public function getItem($id = 0, $reload=false) {
@@ -125,7 +261,17 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $this->loadProducts($couponCode);
         if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($couponCode);
+            return $couponCode;
         }
+
+        $data = $this->get(array(),array(
+            $this->_limitPrefix.'code_id' => $couponCode->getId()
+        ), '', $this->_tableLimit);
+
+        if(empty($data)) return $couponCode;
+        $limitData = current($data);
+        $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
+        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix.'used_quantity']);
 
         return $couponCode;
     }

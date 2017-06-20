@@ -119,7 +119,7 @@
                 </div>
                 <div class="col-md-6">
                     <div id="code-container">
-                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code" value="{{ promotion.couponCode.getCode }}" />
+                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code" value="{{ promotion.getId?promotion.couponCode.getCode:REQUEST.post('coupon_code') }}" />
                     </div>
                 </div>
                 {% if not promotion.getId %}

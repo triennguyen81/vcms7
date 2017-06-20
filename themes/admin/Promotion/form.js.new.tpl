@@ -52,6 +52,7 @@ $("#promotion-type").change(function(){
             $('#members-products').toggle(true);
             $('#members').toggle(true);
             $('#products').toggle(true);
+            $('#buying-quantity-container').toggle(false);
         break;
     }
 });
