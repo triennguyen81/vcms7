@@ -50,7 +50,7 @@ class VSPromotionPublicController extends VSControllerPublic
             VSSession::set('login_return', $this->request->referrer());
             VSRedirect::to('user/login');
         }
-        catch(VSException $e) {
+        catch(VSInvalidCouponCodeException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($this->request->referrer());
         }
