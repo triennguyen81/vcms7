@@ -58,7 +58,9 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             throw new VSException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
         }
 
-        if($couponCode->getLimit() == $couponCode->getUsedQuantity()) {
+        if(!empty($couponCode->getLimit())
+        && $couponCode->getType() == VSPromotionCouponCodeType::PUBLIC_CODE
+        && $couponCode->getLimit() == $couponCode->getUsedQuantity()) {
             throw new VSException(
                 "Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép",
                 'promotion_coupon_code_over_limit'

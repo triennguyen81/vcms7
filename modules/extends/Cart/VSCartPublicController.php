@@ -155,6 +155,16 @@ class VSCartPublicController extends VSControllerPublic
             $quantity = intval($this->request->post('quantity'));
             $quantity = empty($quantity) ? 1 : $quantity;
 
+            $cart = $this->model->get();
+            $item = $cart->item($product->getId());
+
+            if(($item->quantity()+$quantity) > 16000000) {
+                $this->setErrors($this->lang->t(
+                    'cart_add_quantity_over_limit',
+                    "Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép."
+                ));
+            }
+
             // Add to cart
             $cartItem = $this->model->add($product, $quantity, $productItems);
 
@@ -171,7 +181,6 @@ class VSCartPublicController extends VSControllerPublic
                 VSRedirect::to(VSRequest::referrer());
             }
 
-            $cart = $this->model->get();
             // If request is ajax calling
             $result['message']    = $successMsg;
             $result['quantity']   = $cart->quantity();
