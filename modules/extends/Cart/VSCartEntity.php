@@ -217,8 +217,7 @@ class VSCartEntity {
      */
     public function applyCouponCode(VSPromotionCouponCodeEntity $couponCode, $productId = 0) {
         // Processing for private coupon code
-        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE
-        && VSSetting::s('promotion_coupon_code_private_using_independent',0)) {
+        if(VSSetting::s('promotion_coupon_code_independent_using',1)) {
             // Reset coupon codes. If type is once, only apply it
             $this->__couponCodes = array();
         }
