@@ -9,6 +9,8 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS."Exception".DS."VSUnauthenticatedUserException".PHP_EXT;
+
 class VSUserModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'users';

@@ -9,11 +9,6 @@
  * @version 1.0
  */
 
-/**
- * More custom exception classes loading.
- */
-require_once __DIR__.DS."VSUnauthenticatedUserException".PHP_EXT;
-
 class VSException extends Exception {
     private $__exceptionKey;
     private $__lang;

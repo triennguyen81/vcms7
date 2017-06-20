@@ -8,7 +8,8 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."Type".DS."VSLoader.php";
+require_once __DIR__.DS."Type".DS."VSLoader".PHP_EXT;
+require_once __DIR__.DS."Exception".DS."VSInvalidCouponCodeException".PHP_EXT;
 
 class VSPromotionPublicModel extends VSModelPublic {
      private static $__instance = null;

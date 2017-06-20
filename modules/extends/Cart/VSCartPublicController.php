@@ -157,8 +157,10 @@ class VSCartPublicController extends VSControllerPublic
 
             $cart = $this->model->get();
             $item = $cart->item($product->getId());
+            $itemQuantity = 0;
+            if($item instanceof VSCartItemEntity) $itemQuantity = $item->quantity();
 
-            if(($item->quantity()+$quantity) > 16000000) {
+            if(($itemQuantity+$quantity) > 16000000) {
                 $this->setErrors($this->lang->t(
                     'cart_add_quantity_over_limit',
                     "Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép."
@@ -167,11 +169,19 @@ class VSCartPublicController extends VSControllerPublic
 
             // Add to cart
             $cartItem = $this->model->add($product, $quantity, $productItems);
-
             $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
 
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
+                if(($code = $this->request->post('coupon_code'))
+                && VSModule::checkInstall('Promotion')) {
+                    $modelPromotion           = VSModel::getInstance()->load("Promotion");
+                    $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
+
+                    $couponCode = $modelPromotionCouponCode->apply($code);
+                    $this->setMessage(sprintf($this->lang->t('promotion_use_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
+                }
+
                 $this->setMessage($successMsg);
                 // If return parameter is not passed
                 if (empty($this->request->get('return'))) {
@@ -186,24 +196,31 @@ class VSCartPublicController extends VSControllerPublic
             $result['quantity']   = $cart->quantity();
             $result['totalitems'] = $cart->totalItems();
             VSJson::response($result);
-        } catch (VSException $e) {
+        }
+        catch(VSUnauthenticatedUserException $e) {
+            $errorMsg = $e->message();
+        }
+        catch(VSInvalidCouponCodeException $e) {
+            $errorMsg = $e->message();
+        }
+        catch (VSException $e) {
             VSDebug::logError($e->message());
 
             $errorMsg = $e->message();
-            if (!$isAjax) {
-                $this->setErrors($errorMsg);
-                // If return parameter is not passed
-                if (empty($this->request->get('return'))) {
-                    VSRedirect::to($this->request->vs(0));
-                }
-
-                VSRedirect::to(VSRequest::referrer());
+            if ($isAjax) {
+                $result['status']  = false;
+                $result['message'] = $errorMsg;
+                VSJson::response($result);
             }
-
-            $result['status']  = false;
-            $result['message'] = $errorMsg;
-            VSJson::response($result);
         }
+
+        $this->setErrors($errorMsg);
+        // If return parameter is not passed
+        if (empty($this->request->get('return'))) {
+            VSRedirect::to($this->request->vs(0));
+        }
+
+        VSRedirect::to(VSRequest::referrer());
     }
 
     /**

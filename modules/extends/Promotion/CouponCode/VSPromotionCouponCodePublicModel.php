@@ -42,26 +42,26 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * Validate and apply coupon code to cart.
      * @param  string $code
      * @throws VSUnauthenticatedUserException - When user not logged in and using private code.
-     * @throws VSException - General of VCMS error.
+     * @throws VSInvalidCouponCodeException - when coupon code validate fail.
      * @return VSPromotionCouponCodeEntity
      */
     public function apply($code = "") {
         // Empty coupon code
         if (empty($code)) {
-            throw new VSException("Bạn phải nhập vào mã khuyến mãi",'promotion_coupon_code_empty');
+            throw new VSInvalidCouponCodeException("Bạn phải nhập vào mã khuyến mãi",'promotion_coupon_code_empty');
         }
 
         // Get coupon code
         $couponCode = $this->getByCode($code);
         // Coupon code does not exist
         if ($couponCode === false) {
-            throw new VSException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
+            throw new VSInvalidCouponCodeException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
         }
 
         if(!empty($couponCode->getLimit())
         && $couponCode->getType() == VSPromotionCouponCodeType::PUBLIC_CODE
         && $couponCode->getLimit() == $couponCode->getUsedQuantity()) {
-            throw new VSException(
+            throw new VSInvalidCouponCodeException(
                 "Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép",
                 'promotion_coupon_code_over_limit'
             );
@@ -80,7 +80,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         // Check if coupon code is for current user
         if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
             if(!$couponCode->hasUser($user)) {
-                throw new VSException(
+                throw new VSInvalidCouponCodeException(
                     "Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",
                     'promotion_coupon_code_no_user'
                 );
@@ -90,7 +90,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         // Check coupon code log
         $modelCouponCodeLog = VSModel::getInstance()->load($this, "CouponCodeLog");
         if($modelCouponCodeLog->hasUsedByUser($couponCode, $user)) {
-            throw new VSException(
+            throw new VSInvalidCouponCodeException(
                 "Bạn đã sử dụng mã khuyến mãi %s với các giao dịch khác. Mỗi mã khuyến mãi chỉ được sử dụng 1 lần duy nhất cho 1 đơn hàng",
                 'promotion_coupon_code_used', $couponCode->getCode()
             );
@@ -100,7 +100,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $modelPromotion = VSModel::getInstance()->load("Promotion");
         $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
         if($promotion->getStatus() == 0) {
-            throw new VSException(
+            throw new VSInvalidCouponCodeException(
                 "Mã khuyến mãi mà bạn sử dụng không hoạt động",
                 'promotion_coupon_code_disabled'
             );
@@ -109,13 +109,13 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $isValid = $promotion->isValidNow();
         if($isValid !== true) {
             if($isValid == 1) {
-                throw new VSException(
+                throw new VSInvalidCouponCodeException(
                     "Chương trình khuyến mãi với mã bạn nhập vào chưa đến. Thời gian áp dụng khuyến mãi bắt đầu từ lúc %s.",
                     'promotion_not_come', $promotion->start()->format('d/m/Y H:i')
                 );
             }
             if($isValid == 2) {
-                throw new VSException(
+                throw new VSInvalidCouponCodeException(
                     "Chương trình khuyến mãi với mã bạn nhập vào đã hết hạn. Thời gian kết thúc chương trình từ lúc %s.",
                     'promotion_expired', $promotion->end()->format('d/m/Y H:i')
                 );
@@ -137,7 +137,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $language = VSLanguagePublic::getInstance();
         $minValueText = number_format($promotion->getMinValue())." ".$language->t('global_currency','VNĐ');
         if($cart->total() < $promotion->getMinValue()) {
-            throw new VSException(
+            throw new VSInvalidCouponCodeException(
                 "Giá trị đơn hàng chưa đủ điều kiện áp dụng mã khuyến mãi %s. Để áp dụng mã này, đơn hàng của bạn phải có giá trị tối thiểu %s.",
                 'promotion_min_value_not_meet', $code, $minValueText
             );
