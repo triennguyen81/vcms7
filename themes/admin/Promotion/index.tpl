@@ -122,7 +122,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <td>
                                 {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
-                                {% if row.getType == constant("VSPromotionType::COUPON_CODE") and row.couponCode.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %}
+                                {% if row.getType == constant("VSPromotionType::COUPON_CODE") and row.typeEntity.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %}
                                     <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
                                 {% endif %}
                             </td>

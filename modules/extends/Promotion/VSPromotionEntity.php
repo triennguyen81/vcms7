@@ -8,11 +8,27 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS."VSPromotionTypeEntity".PHP_EXT;
+
 class VSPromotionEntity extends VSEntity {
-	private $__couponCode = null;
+	private $__typeEntity = null;
 	private $__start = null;
 	private $__end = null;
 	private $__objectIds = array();
+
+	private $__products = array();
+
+	public function products() {
+		return $this->__products;
+	}
+	
+	public function addProducts($products = array()) {
+		$this->__products += $products;
+	}
+
+	public function addProduct(VSProductEntity $product) {
+		$this->__products[$product->getId()] = $product;
+	}
 
 	public function calculateCoinEarning($price = 0, $valueToCoin = 0) {
 		// For fixed value type
@@ -69,12 +85,11 @@ class VSPromotionEntity extends VSEntity {
 		return true;
 	}
 
-	public function couponCode() {
-		return $this->__couponCode;
+	public function typeEntity() {
+		return $this->__typeEntity;
 	}
-
-	public function setCouponCode(VSPromotionCouponCodeEntity $couponCode) {
-		$this->__couponCode = $couponCode;
+	public function setTypeEntity(VSPromotionTypeEntity $typeEntity) {
+		$this->__typeEntity = $typeEntity;
 	}
 
     public function __construct()  {

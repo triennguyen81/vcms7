@@ -28,11 +28,11 @@ $('#frm-promotion').submit(function(e){
 // Handle event for when clicking remove product
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
-    {% if promotion.couponCode.getId %}
-    var $url = "{{ MODULE_URL }}remove/couponcode/product";
+    {% if promotion.getId %}
+    var $url = "{{ MODULE_URL }}remove/product";
     var $productId = $(this).data('id');
-    var $couponCodeId = {{ promotion.couponCode.getId }};
-    $.get($url, { itemId: $productId, couponCodeId: $couponCodeId })
+    var $promotionId = {{ promotion.getId }};
+    $.post($url, { itemId: $productId, promotionId: $promotionId })
     .done(function(data){
         if(data.status == false) notie.alert(3, data.message, 3);
         else $productItem.remove();

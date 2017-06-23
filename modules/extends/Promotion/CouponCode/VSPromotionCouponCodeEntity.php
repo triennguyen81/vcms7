@@ -8,13 +8,7 @@
  * @version 1.0
  */
 
-class VSPromotionCouponCodeEntity extends VSEntity {
-	/**
-	 * Store list of object id
-	 * @var array
-	 */
-	private $__objectIds = array();
-
+class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity {
 	/**
 	 * Store list of products
 	 * @var array
@@ -34,7 +28,7 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 	public function getUsedQuantity() {
 		return $this->__usedQuantity;
 	}
-	
+
 	public function setUsedQuantity($quantity = 0) {
 		$this->__usedQuantity = $quantity;
 	}

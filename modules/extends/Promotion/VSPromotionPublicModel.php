@@ -25,6 +25,21 @@ class VSPromotionPublicModel extends VSModelPublic {
 
      private $__modelCouponCode = null;
 
+     public function getActivePromotions($timestamp = "") {
+         if(empty($timestamp)) return false;
+
+         $sql = "SELECT * FROM ".$this->_tableName.
+             " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
+             " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+             " ORDER BY ".$this->_fieldPrefix."value DESC";
+         $data = $this->query($sql);
+ddd($data);
+         if(empty($data)) return false;
+         $promotion = $this->parseEntity(current($data));
+
+         return $promotion;
+     }
+
      /**
       * Get active coin promotion at specific time.
       * @param  string $timestamp

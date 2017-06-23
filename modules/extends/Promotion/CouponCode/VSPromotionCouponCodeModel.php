@@ -102,14 +102,14 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $couponCodes = array();
         foreach($data as $row) {
             $couponCode = $this->parseEntity($row);
-            $promotions[$couponCode->getPromotionId()]->setCouponCode($couponCode);
+            $promotions[$couponCode->getPromotionId()]->setTypeEntity($couponCode);
             $couponCodes[$couponCode->getId()] = $couponCode;
         }
 
         return $couponCodes;
     }
 
-    public function getForPromotion(VSPromotionEntity $promotion) {
+    public function getByPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
         $data = $this->get(array(),array(
@@ -117,14 +117,10 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         ));
 
         $couponCode = $this->parseEntity(current($data));
-        $promotion->setCouponCode($couponCode);
-        $this->loadProducts($couponCode);
-
-        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
-            $this->loadUsers($couponCode);
+        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE)
             return $couponCode;
-        }
 
+        // Getting limit
         $data = $this->get(array(),array(
             $this->_limitPrefix.'code_id' => $couponCode->getId()
         ), '', $this->_tableLimit);
@@ -154,26 +150,6 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         foreach($data as $row) {
             $user = $modelUser->parseEntity($row);
             $couponCode->addUser($user);
-        }
-    }
-
-    /**
-     * Load products for a coupon code.
-     * @param  VSPromotionCouponCodeEntity $couponCode
-     */
-    public function loadProducts(VSPromotionCouponCodeEntity $couponCode) {
-        $sql = "SELECT p.* FROM ".$this->_tableProduct." p ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON p.".$this->_productPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."code_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=?";
-
-        $data = $this->query($sql,array($couponCode->getId(),'Product'));
-
-        $modelProduct = VSModel::getInstance()->load("Product");
-        foreach($data as $row) {
-            $product = $modelProduct->parseEntity($row);
-            $couponCode->addProduct($product);
         }
     }
 
@@ -228,24 +204,15 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     public function add($data = array()) {
         if(empty($data)) return;
 
-        if(empty($data['id'])) {
+        if(empty($data['promotion_id'])) {
             throw new VSException(__METHOD__." - Promotion id is empty to add coupon code");
         }
 
-        $data['promotion_id'] = $data['id'];
-        $data['code'] = VSString::toUpper($data['coupon_code']);
-        $data['type'] = $data['coupon_code_type'];
+        $data['code'] = VSString::toUpper($data['code']);
 
         $codeId = parent::add($data);
         // Add limit for coupon code
         $this->addLimit($codeId, $data);
-
-        // Add linked products
-        $this->addObjects($codeId,'Product',$data['product_ids']);
-        // Add linked users if coupon code type is once
-        if($data['coupon_code_type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
-            $this->addObjects($codeId,'User',$data['user_ids']);
-        }
 
         return $codeId;
     }
@@ -256,10 +223,10 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array   $data   - Posted form data.
      */
     public function addLimit($codeId = 0, $data = array()) {
-        if(VSSetting::s('promotion_coupon_code_public_limit_quantity',0) == 0 || empty($codeId)
+        if(VSSetting::s('promotion_coupon_code_public_limit_quantity', 0) == 0 || empty($codeId)
         || $data['type'] != VSPromotionCouponCodeType::PUBLIC_CODE) return;
 
-        $limit = abs(intval($data['coupon_code_public_limit']));
+        $limit = abs(intval($data['limit']));
         if($limit < 1) return;
 
         $data = array(
@@ -268,62 +235,6 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         );
 
         $this->insert($data, $this->_tableLimit);
-    }
-
-    /**
-     * Add objects or coupon code to database.
-     * @param  integer $codeId
-     * @param  mixed  $object
-     * @param  array   $objectIds
-     */
-    public function addObjects($codeId = 0, $object = null, $objectIds = array()) {
-        if(empty($object) || empty($objectIds)) {
-            return;
-        }
-
-        if(empty($codeId)) {
-            throw new VSException (__METHOD__." - Coupon code id is empty to add objects");
-        }
-
-        $moduleName = VSModule::parseModuleName($object);
-
-        $data = array(
-            $this->_objectPrefix."code_id" => $codeId,
-            $this->_objectPrefix."object_type" => $moduleName,
-        );
-        foreach($objectIds as $id) {
-            $data[$this->_objectPrefix."object_id"] = $id;
-            $this->insert($data,$this->_tableObject);
-        }
-    }
-
-    /**
-     * Remove an object link to coupon code.
-     * @param  integer $couponCodeId
-     * @param  mixed  $object       - Instance of object to identify module name or string of module name.
-     * @param  integer $objectId
-     */
-    public function removeObject($couponCodeId = 0, $object = null, $objectId = 0) {
-        if(empty($couponCodeId) || empty($object)) {
-            throw new VSException(__METHOD__." - Coupon code id or object is empty");
-        }
-
-        if(!is_object($object) && empty($objectId)) {
-            throw new VSException(__METHOD__." - Object id is empty");
-        }
-
-        if(is_object($object) && empty($objectId)) $objectId = $object->getId();
-
-        $objectName = VSModule::parseModuleName($object);
-        $result = $this->massDelete(array(
-            $this->_objectPrefix."object_type" => $objectName,
-            $this->_objectPrefix."object_id" => $objectId,
-            $this->_objectPrefix."code_id" => $couponCodeId
-        ),$this->_tableObject);
-
-        if($result === false) {
-            throw new VSException(__METHOD__." - There was an error while deleting object");
-        }
     }
 
     public function getAll()

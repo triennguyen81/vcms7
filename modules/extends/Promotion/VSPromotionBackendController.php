@@ -74,23 +74,20 @@ class VSPromotionBackendController extends VSControllerBackend
     /**
      * Remove object action.
      */
-    public function remove()
+    public function postRemove()
     {
-        $type   = $this->request->vs(2);
+        $objectType = $this->request->vs(2);
+        $itemId     = $this->request->post('itemId');
+        $promotionId = $this->request->post('promotionId');
+
         $result = array(
             'status'  => true,
             'message' => "",
         );
 
         try {
-            if ($type == 'couponcode') {
-                $objectType = $this->request->vs(3);
-                $itemId     = $this->request->get('itemId');
-
-                $couponCode = $this->modelCouponCode->getItem($this->request->get('couponCodeId'));
-
-                $this->modelCouponCode->removeObject($couponCode->getId(), $objectType, $itemId);
-            }
+            $promotion = $this->model->getItem($promotionId);
+            $this->model->removeObject($promotion->getId(), $objectType, $itemId);
         } catch (VSException $e) {
             $result['status']  = false;
             $result['message'] = $e->message();
@@ -148,9 +145,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotion   = $this->model->getItem($id);
             // Get product images if type is coupon codes
             $productImgs = array();
-            if($promotion->getType() == VSPromotionType::COUPON_CODE) {
-                $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
-            }
+            $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->products()));
 
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion'   => $promotion,
@@ -206,8 +201,8 @@ class VSPromotionBackendController extends VSControllerBackend
         // Only check if product's empty for coupon code type
         if ($data['type'] == VSPromotionType::COUPON_CODE
         && empty($promotionId)) {
-            $isValidCouponCode = GUMP::is_valid($data, array(
-            	'coupon_code' => 'alpha_numeric'
+            $isValidCouponCode = GUMP::is_valid($data['coupon_code'], array(
+            	'code' => 'alpha_numeric'
             ));
             if(true !== $isValidCouponCode) {
                 $errors[] = $this->lang->t('promotion_coupon_code_invalid', "Định dạng mã coupon không đúng. Mã coupon chỉ được phép sử dụng ký tự 0-9, A-Z, a-z");
@@ -218,11 +213,11 @@ class VSPromotionBackendController extends VSControllerBackend
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
             }
 
-            if(empty($data['coupon_code'])) {
+            if(empty($data['coupon_code']['code'])) {
                 $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
             }
 
-            if($data['coupon_code_type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
+            if($data['coupon_code']['type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
                 $userIds = $this->request->post('user_ids');
                 if(empty($userIds)) {
                     $errors[] = $this->lang->t('promotion_user_empty',"Bạn chưa chọn thành viên nào");

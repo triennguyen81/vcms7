@@ -153,6 +153,9 @@ class VSCartEntity {
         || empty($this->__couponCodes[$couponCodeId])
         || empty($this->__items[$productId])) return 0;
 
+        $product = $this->__items[$productId]->product();
+        if(!$product instanceof VSProductEntity) return 0;
+        
         $promotion = $this->__couponCodes[$couponCodeId]->firstParent();
         if(empty($promotion)) return 0;
 

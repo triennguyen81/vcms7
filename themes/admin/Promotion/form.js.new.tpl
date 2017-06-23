@@ -23,7 +23,7 @@ $("#promotion-type").change(function(){
             $('#members').toggle(false);
             $('#products').toggle(true);
             $('#coupon-code-limit-container').toggle(false);
-            $('#buying-quantity-container').toggle(true);
+            $('.buying-quantity').toggle(true);
         break;
 
         case '{{ constant("VSPromotionType::EARN_COIN") }}':
@@ -33,7 +33,7 @@ $("#promotion-type").change(function(){
             $('#members').toggle(false);
             $('#products').toggle(true);
             $('#coupon-code-limit-container').toggle(false);
-            $('#buying-quantity-container').toggle(false);
+            $('.buying-quantity').toggle(false);
         break;
 
         case '{{ constant("VSPromotionType::USE_COIN") }}':
@@ -43,7 +43,7 @@ $("#promotion-type").change(function(){
             $('#members').toggle(false);
             $('#products').toggle(false);
             $('#coupon-code-limit-container').toggle(false);
-            $('#buying-quantity-container').toggle(false);
+            $('.buying-quantity').toggle(false);
         break;
 
         default:
@@ -52,7 +52,15 @@ $("#promotion-type").change(function(){
             $('#members-products').toggle(true);
             $('#members').toggle(true);
             $('#products').toggle(true);
-            $('#buying-quantity-container').toggle(false);
+            $('.buying-quantity').toggle(false);
+            if($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
+                $('#members').toggle(false);
+                $('#coupon-code-limit-container').toggle(true);
+            }
+            else {
+                $('#members').toggle(true);
+                $('#coupon-code-limit-container').toggle(false);
+            }
         break;
     }
 });
