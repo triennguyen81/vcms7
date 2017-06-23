@@ -83,14 +83,14 @@ class VSOrderEntity extends VSEntity
             if($item->hasItems()) {
                 foreach($item->items() as $subItem) {
                     $originalTotal += $subItem->getPrice()*$subItem->getQuantity();
-                    $sellPriceTotal += $subItem->getSellPrice()*$subItem->getQuantity();
+                    $sellPriceTotal += $subItem->getTotal();
                 }
 
                 continue;
             }
 
             $originalTotal += $item->getPrice()*$item->getQuantity();
-            $sellPriceTotal += $item->getSellPrice()*$item->getQuantity();
+            $sellPriceTotal += $item->getTotal();
         }
 
         $this->__originalTotal = $originalTotal;

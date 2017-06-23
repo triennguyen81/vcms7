@@ -124,7 +124,7 @@
             </div>
         </div>
         {% if SETTING.s('promotion_coupon_code_public_limit_quantity', 0) %}
-        <div class="col-md-3 form-group" id="coupon-code-limit-container"{% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display: none;"{% endif %}>
+        <div class="col-md-3 form-group" id="coupon-code-limit-container"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") or promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_coupon_code_public_limit = "Số lượng sử dụng tối đa" %}</label>
             <input id="coupon-code-limit" data-coupon-code-id="{{ promotion.typeEntity.getId }}" value="{{ promotion.typeEntity.getLimit }}" name="coupon_code[limit]" type="number" class="form-control" style="text-align: right;" />
             <p class="help-block">{% lang promotion_coupon_code_public_limit_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>

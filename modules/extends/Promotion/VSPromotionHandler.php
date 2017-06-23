@@ -30,7 +30,7 @@ class VSPromotionHandler {
                 $discountQuantity = $quantity-$quantity%$typeEntity->getQuantity();
             }
             else {
-                $discountQuantity = $quantity/$typeEntity->getQuantity();
+                $discountQuantity = VSNumber::roundDown($quantity/$typeEntity->getQuantity());
             }
 
             if($promotion->getValueType()==VSPromotionValueType::FIXED) {
