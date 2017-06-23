@@ -8,30 +8,15 @@
  * @version 1.0
  */
 
+if(VSModule::checkInstall("Promotion")) {
+    require_once VS_EXTEND_PATH."Promotion".DS."VSPromotionHandler".PHP_EXT;
+}
+
 class VSOrderEntity extends VSEntity
 {
     private $__items = array();
     private $__sellPriceTotal = null;
     private $__originalTotal = null;
-
-    public function calculateCoinEarning($valueToCoin = 0, $promotion = null) {
-        if(empty($valueToCoin)) return 0;
-        if(!$promotion instanceof VSPromotionEntity
-        || $promotion->getType()!= VSPromotionType::EARN_COIN) return $this->getTotal()/$valueToCoin;
-
-        $totalCoinEarning = 0;
-        foreach($this->__items as $item) {
-            $coinEarning = 0;
-            if($promotion->hasProduct($item->getProductId())) {
-                $coinEarning = $promotion->calculateCoinEarning($item->getSellPrice(), $valueToCoin);
-            }
-            else $coinEarning = $item->getSellPrice()/$valueToCoin;
-
-            $totalCoinEarning += $coinEarning;
-        }
-
-        return $totalCoinEarning;
-    }
 
     public function weight() {
         $weight = 0;

@@ -98,7 +98,8 @@ class VSCartPublicController extends VSControllerPublic
             // Load promotion for products
             if(VSModule::checkInstall("Promotion")) {
                 $modelPromotion = VSModel::getInstance()->load("Promotion");
-                $vars['promotions'] = $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+                $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+                $vars['promotionHandler'] = VSPromotionHandler::getInstance();
             }
 
             $allProducts = $boughtProducts+$products;

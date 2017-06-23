@@ -34,7 +34,7 @@ class VSPromotionEntity extends VSEntity {
 	public function hasProduct(VSProductEntity $product) {
 		return isset($this->__products[$product->getId()]);
 	}
-	
+
 	public function products() {
 		return $this->__products;
 	}
@@ -58,7 +58,7 @@ class VSPromotionEntity extends VSEntity {
 	}
 
 	public function hasProductId($productId = 0) {
-		return in_array($productId, $this->__objectIds['Product']);
+		return isset($this->__products[$productId]);
 	}
 
 	public function addObjectId($type = '', $objectId = 0) {

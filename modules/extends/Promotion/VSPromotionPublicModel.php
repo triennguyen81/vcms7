@@ -35,6 +35,7 @@ class VSPromotionPublicModel extends VSModelPublic {
             "ON ".$this->_objectPrefix."promotion_id=".$this->_primaryKey.
              " WHERE promo.".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
              " AND promo.".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+             " AND promo.".$this->_fieldPrefix."status > 0".
              " AND po.".$this->_objectPrefix."object_id IN (".VSString::implode(", ", VSArray::keys($products)).")".
              " AND po.".$this->_objectPrefix."object_type = ".$this->doQuote('Product').
              " ORDER BY ".$this->_fieldPrefix."start DESC";

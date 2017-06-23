@@ -145,7 +145,7 @@
     </div>
     <div class="row" id="members-products"{% if promotion.getType == constant("VSPromotionType::USE_COIN") and promotion is defined %} style="display:none;"{% endif %}>
         <div class="col-md-12">
-            <div class="row" id="members"{% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display:none;"{% endif %}>
+            <div class="row" id="members"{% if promotion.getId and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display:none;"{% endif %}>
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>
