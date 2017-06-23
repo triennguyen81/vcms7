@@ -44,6 +44,8 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
 
+    private $__sellPrice = null;
+
     public function isConfigurable() {
         return $this->getType() == VSProductType::CONFIGURABLE;
     }
@@ -93,22 +95,34 @@ class VSProductEntity extends VSEntity
      * @return string - Price string as decimal type from database.
      */
     public function sellPrice($quantity) {
-        if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
+        if(null !== $this->__sellPrice) return $this->__sellPrice;
+
+        if($this->hasSpecialPriceNow()) {
+            $this->__sellPrice = $this->getSpecialPrice();
+            return $this->__sellPrice;
+        }
 
         if(!empty($this->userGroupPrice())) {
             $userGroupPrice = $this->userGroupPrice();
-            if($userGroupPrice->getPrice() > 0) return $userGroupPrice->getPrice();
+            if($userGroupPrice->getPrice() > 0) {
+                $this->__sellPrice = $userGroupPrice->getPrice();
+                return $this->__sellPrice;
+            }
         }
+
         if($this->__tierPrices && $quantity){
             foreach($this->__tierPrices as $price) {
                 if($quantity >= $price->getQuantity()) {
                     $tierPrice = $price->getPrice();
                 }
             }
-            return $tierPrice;
+
+            $this->__sellPrice = $tierPrice;
+            return $this->__sellPrice;
         }
 
-        return $this->getPrice();
+        $this->__sellPrice = $this->getPrice();
+        return $this->__sellPrice;
     }
 
     public function highestPrice() {

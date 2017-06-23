@@ -295,6 +295,12 @@ class VSOrderPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
 
+        if(VSModule::checkInstall("Promotion")
+        && !empty($products)) {
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+        }
+
         if ($user instanceof VSUserEntity) {
             if (!empty($products)) {
                 $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
@@ -392,6 +398,7 @@ class VSOrderPublicController extends VSControllerPublic
                     'image'       => $orderImgName,
                     'price'       => $subItem->product()->getPrice(),
                     'sell_price'  => $subSellPrice,
+                    'total'       => $subItem->total(),
                     'quantity'    => $subItem->quantity(),
                 );
             }
@@ -404,6 +411,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'image'       => $orderImgName,
                 'price'       => $item->product()->getPrice(),
                 'sell_price'  => $sellPrice,
+                'total'       => $item->total(),
                 'quantity'    => $item->quantity(),
                 'type'        => $item->product()->getType(),
                 'subItems'    => $subItems,
@@ -1042,56 +1050,4 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to("order/payment");
         }
     }
-
-    // public function postbookclass(){
-    //
-    //     $modelUser = VSModel::getInstance()->load("User");
-    //     $user      = $modelUser->getLoggedIn();
-    //     if ($user === false) {
-    //         $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-    //         VSSession::set('login_return', 'cart');
-    //         VSRedirect::to('user/login');
-    //     }
-    //
-    //     $data = $this->validate->run($this->request->post(),
-    //              array(
-    //                     'name' => 'required',
-    //                     'email' => 'required|valid_email',
-    //                     'phone' => 'required'
-    //                 ), false);
-    //     $data['user_id'] = $user->getId();
-    //     $errors = $this->validate->getErrors($this);
-    //
-    //     if (!VSCaptcha::verify($data['captcha'])) {
-    //         $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-    //     }
-    //
-    //     if(!empty($errors)) {
-    //         $this->setErrors($errors);
-    //         VSRedirect::to(VSRequest::referrer());
-    //     }
-    //
-    //     $cart = $this->__loadCart($user);
-    //     if (empty($errors)) {
-    //         try {
-    //             // Build order items' data
-    //             $data['items'] = $this->__buildOrderItems($cart);
-    //
-    //             // Build order code
-    //             $data['code']   = $this->__buildCode($data);
-    //             $data['status'] = VSOrderStatus::CHECKING_OUT;
-    //             $data['total']  = $cart->total() - $usedCoinValue;
-    //
-    //             $data['token'] = VSCookie::system();
-    //             $orderId       = $this->model->add($data);
-    //
-    //             $order = $this->model->getItem($orderId);
-    //
-    //             $this->modelCart->clear();
-    //             VSRedirect::to('order/payment');
-    //         } catch (VSException $e) {
-    //             $errors[] = $e->message();
-    //         }
-    //     }
-    // }
 }

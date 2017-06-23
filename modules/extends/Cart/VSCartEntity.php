@@ -112,7 +112,7 @@ class VSCartEntity {
                 $discount = $this->couponCodeDiscount($couponCode->getId(),$id);
             }
 
-            $total += $item->total($discount);
+            $total += $item->total();
         }
 
         $this->__total = $total;
@@ -155,7 +155,7 @@ class VSCartEntity {
 
         $product = $this->__items[$productId]->product();
         if(!$product instanceof VSProductEntity) return 0;
-        
+
         $promotion = $this->__couponCodes[$couponCodeId]->firstParent();
         if(empty($promotion)) return 0;
 

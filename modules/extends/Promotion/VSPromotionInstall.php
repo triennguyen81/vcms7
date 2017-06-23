@@ -33,7 +33,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...");
         $this->_setClass($this);
         $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.3"); // Compatible version of CMS
+        $this->_setCMSVersion("7.4"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Product','Order','User');
         parent::__construct();

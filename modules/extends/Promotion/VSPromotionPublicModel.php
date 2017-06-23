@@ -8,6 +8,7 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS."VSPromotionHandler".PHP_EXT;
 require_once __DIR__.DS."Type".DS."VSLoader".PHP_EXT;
 require_once __DIR__.DS."Exception".DS."VSInvalidCouponCodeException".PHP_EXT;
 
@@ -24,20 +25,41 @@ class VSPromotionPublicModel extends VSModelPublic {
      protected $_couponCodePrefix    = 'promotion_coupon_codes_';
 
      private $__modelCouponCode = null;
+     private $__modelQuantity = null;
 
-     public function getActivePromotions($timestamp = "") {
-         if(empty($timestamp)) return false;
+     public function getActiveByProducts($products = array(), $timestamp = "") {
+         if(empty($products) || empty($timestamp)) return false;
 
-         $sql = "SELECT * FROM ".$this->_tableName.
-             " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
-             " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
-             " ORDER BY ".$this->_fieldPrefix."value DESC";
+         $sql = "SELECT po.*, promo.* FROM ".$this->_tableName." promo ".
+            "RIGHT JOIN ".$this->_tableObject." po ".
+            "ON ".$this->_objectPrefix."promotion_id=".$this->_primaryKey.
+             " WHERE promo.".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
+             " AND promo.".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+             " AND po.".$this->_objectPrefix."object_id IN (".VSString::implode(", ", VSArray::keys($products)).")".
+             " AND po.".$this->_objectPrefix."object_type = ".$this->doQuote('Product').
+             " ORDER BY ".$this->_fieldPrefix."start DESC";
          $data = $this->query($sql);
-ddd($data);
-         if(empty($data)) return false;
-         $promotion = $this->parseEntity(current($data));
 
-         return $promotion;
+         if(empty($data)) return false;
+
+         $promotionHandler = VSPromotionHandler::getInstance();
+         foreach($data as $row) {
+             $promotion = $promotionHandler->getByPromotionId($row[$this->_primaryKey]);
+             if(false === $promotion) {
+                $promotion = $this->parseEntity($row);
+                $promotionHandler->addPromotion($promotion);
+             }
+
+             $promotion->addProduct($products[$row[$this->_objectPrefix.'object_id']]);
+         }
+
+         // Load quantity configuration for promotion
+         $quantityPromotions = $promotionHandler->getQuantityPromotions();
+         if(!empty($quantityPromotions)) {
+             $this->__modelQuantity->getForPromotions($quantityPromotions);
+         }
+
+         return $promotionHandler->getPromotions();
      }
 
      /**
@@ -89,6 +111,7 @@ ddd($data);
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
          $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
+         $this->__modelQuantity = VSModel::getInstance()->load($this,"Quantity/");
      }
 
      public function loadForCouponCodes($couponCodes = array()) {

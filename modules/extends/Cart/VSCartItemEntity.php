@@ -8,6 +8,10 @@
  * @version 1.0
  */
 
+if(VSModule::checkInstall("Promotion")) {
+    require_once VS_EXTEND_PATH."Promotion".DS."VSPromotionHandler".PHP_EXT;
+}
+
 class VSCartItemEntity {
     private $__id = 0;
     private $__product = null;
@@ -74,11 +78,11 @@ class VSCartItemEntity {
      * @param float $discount - External discount amount. E.g coupon code.
      * @return float
      */
-    public function total($discount = 0) {
+    public function total() {
         $count = 0;
         $total = 0;
         foreach($this->subItems() as $subItem) {
-            $total += $subItem->total($discount);
+            $total += $subItem->total($promotions);
             $count++;
         }
 
@@ -86,7 +90,12 @@ class VSCartItemEntity {
 
         if(!$this->__product instanceof VSProductEntity) return 0;
 
-        $total = ($this->__product->sellPrice($this->__quantity)-$discount)*$this->__quantity;
+
+        $promotionHandler = VSPromotionHandler::getInstance();
+        $discount = $promotionHandler->discount($this->__product, $this->__quantity);
+
+        $productSellPrice = $this->__product->sellPrice($this->__quantity);
+        $total = $productSellPrice*$this->__quantity-$discount;
         if($total < 0) return 0;
 
         return $total;

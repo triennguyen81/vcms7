@@ -99,7 +99,7 @@
             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
             <select class="form-control" name="coupon_code[type]" id="promotion-coupon-code-type" {% if promotion.getId %} disabled{% endif %}>
                 {% for value, text in constant("VSPromotionCouponCodeType::TYPE") %}
-                <option value="{{ value }}"{% if promotion.couponCode.getType==value %} selected{% endif %}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
+                <option value="{{ value }}"{% if promotion.typeEntity.getType==value %} selected{% endif %}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -110,7 +110,7 @@
                 </div>
                 <div class="col-md-6">
                     <div id="code-container">
-                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code[code]" value="{{ promotion.getId?promotion.couponCode.getCode:REQUEST.post('coupon_code') }}" />
+                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code[code]" value="{{ promotion.getId?promotion.typeEntity.getCode:REQUEST.post('coupon_code') }}" />
                     </div>
                 </div>
                 {% if not promotion.getId %}
@@ -124,9 +124,9 @@
             </div>
         </div>
         {% if SETTING.s('promotion_coupon_code_public_limit_quantity', 0) %}
-        <div class="col-md-3 form-group" id="coupon-code-limit-container"{% if promotion.couponCode.getType != constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display: none;"{% endif %}>
+        <div class="col-md-3 form-group" id="coupon-code-limit-container"{% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PUBLIC_CODE") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_coupon_code_public_limit = "Số lượng sử dụng tối đa" %}</label>
-            <input id="coupon-code-limit" data-coupon-code-id="{{ promotion.couponCode.getId }}" value="{{ promotion.couponCode.getLimit }}" name="coupon_code[limit]" type="number" class="form-control" style="text-align: right;" />
+            <input id="coupon-code-limit" data-coupon-code-id="{{ promotion.typeEntity.getId }}" value="{{ promotion.typeEntity.getLimit }}" name="coupon_code[limit]" type="number" class="form-control" style="text-align: right;" />
             <p class="help-block">{% lang promotion_coupon_code_public_limit_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>
         </div>
         {% endif %}
@@ -138,14 +138,14 @@
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
             <select name="quantity[type]" class="vsselect" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
-                <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Mua (n) chỉ giảm giá (n)</option>
-                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Mua (n) giảm sản phẩm thứ (n)</option>
+                <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
+                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
             </select>
         </div>
     </div>
     <div class="row" id="members-products"{% if promotion.getType == constant("VSPromotionType::USE_COIN") and promotion is defined %} style="display:none;"{% endif %}>
         <div class="col-md-12">
-            <div class="row" id="members"{% if promotion.couponCode.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display:none;"{% endif %}>
+            <div class="row" id="members"{% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display:none;"{% endif %}>
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>
@@ -153,8 +153,8 @@
                     <button id="add-users" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
                 </div>
                 <div class="col-md-12" id="user-list">
-                    {% set items = promotion.couponCode.users %}
-                    {% if promotion.couponCode.getId %}{% set objectId = promotion.couponCode.getId %}{% endif %}
+                    {% set items = promotion.users %}
+                    {% if promotion.getId %}{% set objectId = promotion.getId %}{% endif %}
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>

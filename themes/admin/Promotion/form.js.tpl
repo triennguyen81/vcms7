@@ -46,11 +46,11 @@ $('#product-list').on('click','.remove-product',function(){
 // Handle event when clicking remove user
 $('#user-list').on('click','.remove-user',function(){
     var $userItem = $(this).parents('.user-item');
-    {% if promotion.couponCode.getId %}
-    var $url = "{{ MODULE_URL }}remove/couponcode/user";
+    {% if promotion.getId %}
+    var $url = "{{ MODULE_URL }}remove/user";
     var $userId = $(this).data('id');
-    var $couponCodeId = {{ promotion.couponCode.getId }};
-    $.get($url, { itemId: $userId, couponCodeId: $couponCodeId })
+    var $promotionId = {{ promotion.getId }};
+    $.post($url, { itemId: $userId, promotionId: $promotionId })
     .done(function(data){
         if(data.status == false) notie.alert(3, data.message, 3);
         else $userItem.remove();

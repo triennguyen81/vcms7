@@ -95,6 +95,12 @@ class VSCartPublicController extends VSControllerPublic
                 $vars['boughtProducts'] = $boughtProducts;
             }
 
+            // Load promotion for products
+            if(VSModule::checkInstall("Promotion")) {
+                $modelPromotion = VSModel::getInstance()->load("Promotion");
+                $vars['promotions'] = $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+            }
+
             $allProducts = $boughtProducts+$products;
             // Load user group price
             if($user instanceof VSUserEntity && !empty($allProducts)) {

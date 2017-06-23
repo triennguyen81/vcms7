@@ -133,27 +133,6 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     }
 
     /**
-     * Load products for a coupon code.
-     * @param  VSPromotionCouponCodeEntity $couponCode
-     */
-    public function loadUsers(VSPromotionCouponCodeEntity $couponCode) {
-        $sql = "SELECT u.* FROM ".$this->_tableUser." u ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON u.".$this->_userPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."code_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=? ".
-            "ORDER BY u.".$this->_userPrefix."first_name,u.".$this->_userPrefix."last_name";
-
-        $data = $this->query($sql,array($couponCode->getId(),'User'));
-
-        $modelUser = VSModel::getInstance()->load("User");
-        foreach($data as $row) {
-            $user = $modelUser->parseEntity($row);
-            $couponCode->addUser($user);
-        }
-    }
-
-    /**
      * Get coupon code by promotion id.
      * @param  integer $promotionId
      * @return VSPromotionCouponCodeEntity

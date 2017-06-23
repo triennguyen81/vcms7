@@ -63,8 +63,26 @@ class VSPromotionModel extends VSModelBackend
         return $promotions;
     }
 
-    public function loadObjects(VSPromotionEntity $promotion, $object = null) {
+    /**
+     * Load products for a promotion
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     */
+    public function loadUsers(VSPromotionEntity $promotion) {
+        $userPrefix = 'users_';
+        $sql = "SELECT u.* FROM ".TABLE_PREFIX."users u ".
+            "LEFT JOIN ".$this->_tableObject." cco ".
+            "ON u.".$userPrefix."id=cco.".$this->_objectPrefix."object_id ".
+            "WHERE cco.".$this->_objectPrefix."promotion_id=? ".
+            "AND cco.".$this->_objectPrefix."object_type=? ".
+            "ORDER BY u.".$userPrefix."first_name,u.".$userPrefix."last_name";
 
+        $data = $this->query($sql,array($promotion->getId(),'User'));
+
+        $modelUser = VSModel::getInstance()->load("User");
+        foreach($data as $row) {
+            $user = $modelUser->parseEntity($row);
+            $promotion->addUser($user);
+        }
     }
 
     /**
@@ -98,7 +116,12 @@ class VSPromotionModel extends VSModelBackend
         $promotion = parent::getItem($id,$reload);
 
         $typeEntity = $this->getTypeEntity($promotion);
-        $promotion->setTypeEntity($typeEntity);
+        if(false !== $typeEntity) $promotion->setTypeEntity($typeEntity);
+
+        if($promotion->getType() == VSPromotionType::COUPON_CODE
+        && $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+            $this->loadUsers($promotion);
+        }
 
         $this->loadProducts($promotion);
 
@@ -108,13 +131,15 @@ class VSPromotionModel extends VSModelBackend
     public function getTypeEntity(VSPromotionEntity $promotion) {
         switch($promotion->getType()) {
             case VSPromotionType::COUPON_CODE:
-                $typeEntity = $this->__modelCouponCode->getForPromotion($promotion);
+                $typeEntity = $this->__modelCouponCode->getByPromotion($promotion);
                 break;
 
             case VSPromotionType::QUANTITY:
                 $typeEntity = $this->__modelQuantity->getByPromotion($promotion);
                 break;
         }
+
+        if(!$typeEntity instanceof VSPromotionTypeEntity) return false;
 
         return $typeEntity;
     }

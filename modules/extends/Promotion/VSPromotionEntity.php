@@ -17,11 +17,28 @@ class VSPromotionEntity extends VSEntity {
 	private $__objectIds = array();
 
 	private $__products = array();
+	private $__users = array();
 
+	public function users() {
+		return $this->__users;
+	}
+
+	public function addUsers($users = array()) {
+		$this->__users += $users;
+	}
+
+	public function addUser(VSUserEntity $user) {
+		$this->__users[$user->getId()] = $user;
+	}
+
+	public function hasProduct(VSProductEntity $product) {
+		return isset($this->__products[$product->getId()]);
+	}
+	
 	public function products() {
 		return $this->__products;
 	}
-	
+
 	public function addProducts($products = array()) {
 		$this->__products += $products;
 	}
