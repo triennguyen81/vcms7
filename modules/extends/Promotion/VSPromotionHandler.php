@@ -19,6 +19,13 @@ class VSPromotionHandler {
 
     private $__totalDiscount = null;
 
+    const PROMOTION_SAVING_KEY = 'promotion_id';
+
+    public function removeInputCouponCode() {
+        VSSession::forget(self::PROMOTION_SAVING_KEY);
+        $this->__inputCouponCodePromotion = null;
+    }
+
     public function discountByCouponCode(VSCartItemEntity $item) {
         $product = $item->product();
         if(!$product instanceof VSProductEntity) return 0;
@@ -79,7 +86,7 @@ class VSPromotionHandler {
 
         $this->__inputCouponCodePromotion = $promotion;
         $this->addPromotion($promotion);
-        VSSession::set('promotion_id', $promotion->getId());
+        VSSession::set(self::PROMOTION_SAVING_KEY, $promotion->getId());
     }
 
     public function calculateCoinEarning(VSOrderEntity $order) {
@@ -217,14 +224,14 @@ class VSPromotionHandler {
         $this->__valueToCoin = intval(VSSetting::s('coin_value_to_coin', '10000'));
         $this->__coinToValue = intval(VSSetting::s('coin_to_value', '5'));
         // Loading applied promotion coupon code
-        $promotionId = VSSession::get('promotion_id');
+        $promotionId = VSSession::get(self::PROMOTION_SAVING_KEY);
         if(!empty($promotionId)) {
             $modelPromotion = VSModel::getInstance()->load("Promotion");
             $promotion = $modelPromotion->getItem($promotionId);
 
             if($promotion->getStatus() < 1
             || true !== $promotion->isValidNow()) {
-                VSSession::forget('promotion_id');
+                VSSession::forget(self::PROMOTION_SAVING_KEY);
                 return;
             }
 

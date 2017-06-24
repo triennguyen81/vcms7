@@ -188,6 +188,8 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         if(false !== $couponCode) {
             return true;
         }
+        // Remove input coupon code
+        $promotionHandler->removeInputCouponCode();
 
         $data = array(
             'user_id' => $user->getId(),
