@@ -110,7 +110,7 @@
                 </div>
                 <div class="col-md-6">
                     <div id="code-container">
-                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code[code]" value="{{ promotion.getId?promotion.typeEntity.getCode:REQUEST.post('coupon_code') }}" />
+                        <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code[code]" value="{{ promotion.getId?promotion.typeEntity.getCode:REQUEST.post('coupon_code')['code'] }}" />
                     </div>
                 </div>
                 {% if not promotion.getId %}
@@ -153,8 +153,12 @@
                     <button id="add-users" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
                 </div>
                 <div class="col-md-12" id="user-list">
-                    {% set items = promotion.users %}
-                    {% if promotion.getId %}{% set objectId = promotion.getId %}{% endif %}
+                    {% if promotion.getId %}
+                        {% set items = promotion.users %}
+                        {% set objectId = promotion.getId %}
+                    {% else %}
+                        {% set items = users %}
+                    {% endif %}
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>
@@ -166,8 +170,12 @@
                     <button id="add-products" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
                 </div>
                 <div class="col-md-12" id="product-list">
-                    {% set items = promotion.products %}
-                    {% if promotion.getId %}{% set objectId = promotion.getId %}{% endif %}
+                    {% if promotion.getId %}
+                        {% set items = promotion.products %}
+                        {% set objectId = promotion.getId %}
+                    {% else %}
+                        {% set items = products %}
+                    {% endif %}
                     {% include 'Product/list.products.tpl' %}
                 </div>
             </div>

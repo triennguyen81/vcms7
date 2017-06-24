@@ -257,8 +257,27 @@ class VSPromotionBackendController extends VSControllerBackend
             if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
             if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
 
+            $products = array();
+            $productImgs = array();
+            $productIds = $this->request->post('product_ids');
+            if(!empty($productIds)) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $products = $modelProduct->getByIds($productIds);
+                $productImgs = $this->modelFile->getRepresentative("Product", $productIds);
+            }
+
+            $users = array();
+            $userIds = $this->request->post('user_ids');
+            if(!empty($userIds)) {
+                $modelUser = VSModel::getInstance()->load("User");
+                $users = $modelUser->getByIds($userIds);
+            }
+
             $this->view->renderWithFile('Promotion/form', array(
-                'promotion' => $promotion
+                'promotion' => $promotion,
+                'products' => $products,
+                'users' => $users,
+                'productImgs' => $productImgs,
             ));
         }
     }
