@@ -34,7 +34,7 @@ class VSCoinPublicController extends VSControllerPublic {
     }
 
     public function postUse() {
-        $usingAmount = intval($this->request->post('coin'));
+        $usingAmount = VSNumber::parseInt($this->request->post('coin'));
 
         try{
             // Check user login and get coin account
@@ -66,13 +66,22 @@ class VSCoinPublicController extends VSControllerPublic {
             $cart->addProducts($products);
             $cart->calculateTotal();
 
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+
+            $promotionHandler = VSPromotionHandler::getInstance();
+            foreach($cart->items() as $item) {
+                $promotionHandler->discountByQuantity($item);
+                $promotionHandler->discountByCouponCode($item);
+            }
+
             // Get coin using entity
             $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
             $coinUsing = $modelCoinUsing->getByUserId($user->getId());
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
 
-            $finalTotal = $cart->total()-$coinUsingAmount*$coinAccount->coinToValue();
+            $finalTotal = $cart->total()-$promotionHandler->totalDiscount()-$coinUsingAmount*$coinAccount->coinToValue();
             $maxCoin = VSNumber::roundDown($finalTotal/$coinAccount->coinToValue());
             if($usingAmount > $maxCoin) {
                 throw new VSException(

@@ -14,20 +14,11 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_primaryKey = 'promotion_coupon_codes_id';
     protected $_fieldPrefix    = 'promotion_coupon_codes_';
 
-    protected $_tableObject = TABLE_PREFIX . 'promotion_coupon_codes_objects';
-    protected $_objectPrefix = 'promotion_coupon_codes_objects_';
-
     protected $_tablePromotion = TABLE_PREFIX . 'promotions';
     protected $_promotionPrefix = "promotions_";
 
     protected $_tableLog = TABLE_PREFIX."promotion_coupon_code_logs";
     protected $_logPrefix = "promotion_coupon_code_logs_";
-
-    protected $_tableProduct = TABLE_PREFIX . 'products';
-    protected $_productPrefix = 'products_';
-
-    protected $_tableUser = TABLE_PREFIX . 'users';
-    protected $_userPrefix = 'users_';
 
     protected $_tableLimit = TABLE_PREFIX.'promotion_coupon_code_limit';
     protected $_limitPrefix = 'promotion_coupon_code_limit_';
@@ -77,33 +68,24 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             );
         }
 
-        // Check if coupon code is for current user
-        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
-            if(!$couponCode->hasUser($user)) {
-                throw new VSInvalidCouponCodeException(
-                    "Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",
-                    'promotion_coupon_code_no_user'
-                );
-            }
-        }
-
-        // Check coupon code log
-        $modelCouponCodeLog = VSModel::getInstance()->load($this, "CouponCodeLog");
-        if($modelCouponCodeLog->hasUsedByUser($couponCode, $user)) {
-            throw new VSInvalidCouponCodeException(
-                "Bạn đã sử dụng mã khuyến mãi %s với các giao dịch khác. Mỗi mã khuyến mãi chỉ được sử dụng 1 lần duy nhất cho 1 đơn hàng",
-                'promotion_coupon_code_used', $couponCode->getCode()
-            );
-        }
-
         // Check valid time
         $modelPromotion = VSModel::getInstance()->load("Promotion");
-        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+        $promotion = $modelPromotion->getByCouponCode($couponCode);
         if($promotion->getStatus() == 0) {
             throw new VSInvalidCouponCodeException(
                 "Mã khuyến mãi mà bạn sử dụng không hoạt động",
                 'promotion_coupon_code_disabled'
             );
+        }
+
+        // Check if coupon code is for current user
+        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+            if(!$promotion->hasUser($user)) {
+                throw new VSInvalidCouponCodeException(
+                    "Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",
+                    'promotion_coupon_code_no_user'
+                );
+            }
         }
 
         $isValid = $promotion->isValidNow();
@@ -122,6 +104,15 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             }
         }
 
+        // Check coupon code log
+        $modelCouponCodeLog = VSModel::getInstance()->load($this, "CouponCodeLog");
+        if($modelCouponCodeLog->hasUsedByUser($couponCode, $user)) {
+            throw new VSInvalidCouponCodeException(
+                "Bạn đã sử dụng mã khuyến mãi %s với các giao dịch khác. Mỗi mã khuyến mãi chỉ được sử dụng 1 lần duy nhất cho 1 đơn hàng",
+                'promotion_coupon_code_used', $couponCode->getCode()
+            );
+        }
+
         // Getting cart to validate if cart total meet the minimum value
         $modelCart = VSModel::getInstance()->load("Cart");
         $cart = $modelCart->get();
@@ -132,7 +123,6 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
         $modelUserGroupPrice->loadForProducts($products);
         $cart->addProducts($products);
-        $cart->calculateTotal();
 
         $language = VSLanguagePublic::getInstance();
         $minValueText = number_format($promotion->getMinValue())." ".$language->t('global_currency','VNĐ');
@@ -143,48 +133,40 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             );
         }
 
-        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE
-        || VSSetting::s('promotion_coupon_code_public_use_in_cart', 0)) {
-            $this->loadProducts($couponCode);
-            foreach($couponCode->products() as $productId => $product) {
-                $couponCode->addObjectId("Product",$productId);
-            }
-        }
-
-        $cart->applyCouponCode($couponCode);
+        VSPromotionHandler::getInstance()->addInputCouponCodePromotion($promotion);
         $modelCart->save();
 
         return $couponCode;
     }
 
-    public function getPrivateCodeByUser(VSUserEntity $user, $limit = 25) {
-        $sql = "SELECT cc.*,p.*,l.".$this->_logPrefix."id FROM ".$this->_tableName." cc ".
-            "LEFT JOIN ".$this->_tablePromotion." p ".
-            "ON cc.".$this->_fieldPrefix."promotion_id=p.".$this->_promotionPrefix."id ".
-            "RIGHT JOIN ".$this->_tableObject." cco ".
-            "ON cco.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
-            "LEFT JOIN ".$this->_tableLog." l ".
-            "ON l.".$this->_logPrefix."code_id=cc.".$this->_primaryKey." ".
-            "AND l.".$this->_logPrefix."user_id=".$user->getId()." ".
-            "WHERE cco.".$this->_objectPrefix."object_type='User' ".
-            "AND cco.".$this->_objectPrefix."object_id=".$user->getId()." ".
-            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PRIVATE_CODE." ".
-            "ORDER BY p.".$this->_promotionPrefix."end";
-        $data = $this->query($sql);
-
-        $couponCodes = array();
-        $modelPromotion = VSModel::getInstance()->load("Promotion");
-        foreach($data as $row) {
-            $couponCode = $this->parseEntity($row);
-            $promotion = $modelPromotion->parseEntity($row);
-            $couponCode->addParent($promotion);
-            $couponCodes[$couponCode->getId()] = $couponCode;
-
-            if(!empty($row[$this->_logPrefix.'id'])) $couponCode->addUsedUserId($user->getId());
-        }
-
-        return $couponCodes;
-    }
+    // public function getPrivateCodeByUser(VSUserEntity $user, $limit = 25) {
+    //     $sql = "SELECT cc.*,p.*,l.".$this->_logPrefix."id FROM ".$this->_tableName." cc ".
+    //         "LEFT JOIN ".$this->_tablePromotion." p ".
+    //         "ON cc.".$this->_fieldPrefix."promotion_id=p.".$this->_promotionPrefix."id ".
+    //         "RIGHT JOIN ".$this->_tableObject." cco ".
+    //         "ON cco.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
+    //         "LEFT JOIN ".$this->_tableLog." l ".
+    //         "ON l.".$this->_logPrefix."code_id=cc.".$this->_primaryKey." ".
+    //         "AND l.".$this->_logPrefix."user_id=".$user->getId()." ".
+    //         "WHERE cco.".$this->_objectPrefix."object_type='User' ".
+    //         "AND cco.".$this->_objectPrefix."object_id=".$user->getId()." ".
+    //         "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PRIVATE_CODE." ".
+    //         "ORDER BY p.".$this->_promotionPrefix."end";
+    //     $data = $this->query($sql);
+    //
+    //     $couponCodes = array();
+    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     foreach($data as $row) {
+    //         $couponCode = $this->parseEntity($row);
+    //         $promotion = $modelPromotion->parseEntity($row);
+    //         $couponCode->addParent($promotion);
+    //         $couponCodes[$couponCode->getId()] = $couponCode;
+    //
+    //         if(!empty($row[$this->_logPrefix.'id'])) $couponCode->addUsedUserId($user->getId());
+    //     }
+    //
+    //     return $couponCodes;
+    // }
 
     /**
      * Log user's transaction that using coupon code.
@@ -200,8 +182,12 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $modelCouponCodeLimit = VSModel::getInstance()->load($this, "CouponCodeLimit");
 
         $this->start();
-        // Get coupon code in cart
-        $couponCodes = $cart->couponCodes();
+        // Get applied coupon code
+        $promotionHandler = VSPromotionHandler::getInstance();
+        $couponCode = $promotionHandler->getInputCouponCode();
+        if(false !== $couponCode) {
+            return true;
+        }
 
         $data = array(
             'user_id' => $user->getId(),
@@ -210,7 +196,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
         $lang = VSLanguagePublic::getInstance();
         $logFormat = $lang->t('promotion_coupon_code_log','%s sử dụng %s (%s) cho giao dịch số #%s');
-        foreach($couponCodes as $couponCode) {
+        // foreach($couponCodes as $couponCode) {
             $data['code_id'] = $couponCode->getId();
             $data['message'] = sprintf($logFormat,
                 $user->getName(),
@@ -220,31 +206,31 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             );
             $modelCouponCodeLog->add($data);
 
-            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) continue;
+            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) return true;//continue;
 
             $modelCouponCodeLimit->increaseUsedQuantity($couponCode);
-        }
+        // }
 
         return true;
     }
 
-    public function getItem($id = 0, $reload=false) {
-        $couponCode = parent::getItem($id,$reload);
-        // Get promotion
-        $modelPromotion = VSModel::getInstance()->load("Promotion");
-        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
-        $couponCode->addParent($promotion);
-
-        $data = $this->get(array(),array(
-            $this->_objectPrefix."code_id"  => $couponCode->getId()
-        ),"", $this->_tableObject);
-
-        foreach($data as $row) {
-            $couponCode->addObjectId($row[$this->_objectPrefix.'object_type'],$row[$this->_objectPrefix.'object_id']);
-        }
-
-        return $couponCode;
-    }
+    // public function getItem($id = 0, $reload=false) {
+    //     $couponCode = parent::getItem($id,$reload);
+    //     // Get promotion
+    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+    //     $couponCode->addParent($promotion);
+    //
+    //     $data = $this->get(array(),array(
+    //         $this->_objectPrefix."code_id"  => $couponCode->getId()
+    //     ),"", $this->_tableObject);
+    //
+    //     foreach($data as $row) {
+    //         $couponCode->addObjectId($row[$this->_objectPrefix.'object_type'],$row[$this->_objectPrefix.'object_id']);
+    //     }
+    //
+    //     return $couponCode;
+    // }
 
     /**
      * Get coupon code by code.
@@ -259,13 +245,11 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         if(empty($data)) return false;
 
         $couponCode = $this->parseEntity(current($data));
-
-        $this->loadProducts($couponCode);
+        // Just return if this coupon code is private, no need to load others
         if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
-            $this->loadUsers($couponCode);
             return $couponCode;
         }
-
+        // Get limited quantity
         $data = $this->get(array(),array(
             $this->_limitPrefix.'code_id' => $couponCode->getId()
         ), '', $this->_tableLimit);
@@ -278,73 +262,27 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         return $couponCode;
     }
 
-    /**
-     * Get public coupon codes by list of products' id.
-     * @param  array  $productIds - Products' id.
-     * @return array(productId => VSCouponCodeEntity)
-     */
-    public function getPublicCodeByProductIds($productIds = array()) {
-
-        $sql = "SELECT cc.*,p.*,co.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." cc ".
-            "LEFT JOIN ".$this->_tableObject." co ".
-            "ON co.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
-            "LEFT JOIN ".$this->_tablePromotion." p ".
-            "ON p.".$this->_promotionPrefix."id=cc.".$this->_fieldPrefix."promotion_id ".
-            "WHERE co.".$this->_objectPrefix."object_id IN (".VSString::implode(",",$productIds).") ".
-            "AND co.".$this->_objectPrefix."object_type='Product' ".
-            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PUBLIC_CODE." ".
-            "AND p.".$this->_promotionPrefix."start < NOW() ".
-            "AND p.".$this->_promotionPrefix."end > NOW() ".
-            "AND p.".$this->_promotionPrefix."status=1 ".
-            "ORDER BY p.".$this->_promotionPrefix."value";
-
-        $data = $this->query($sql);
-
-        $modelPromotion = VSModel::getInstance()->load("Promotion");
-        $promotions = $modelPromotion->getItems();
-        $codes = array();
-        foreach($data as $row) {
-            // Get the coupon code
-            if(isset($this->_items[$row[$this->_primaryKey]])) $code = $this->_items[$row[$this->_primaryKey]];
-            else $code = $this->parseEntity($row);
-            // Get promotion
-            if(isset($promotions[$row[$this->_promotionPrefix."id"]])) $promotion = $promotions[$row[$this->_promotionPrefix."id"]];
-            else {
-                $promotion = $modelPromotion->parseEntity($row);
-                $promotions[$promotion->getId()] = $promotion;
-            }
-
-            $code->addParent($promotion);
-            $codes[$row['product_id']] = $code;
-            $this->_items[$code->getId()] = $code;
-        }
-
-        $this->_items += $codes;
-
-        return $codes;
-    }
-
-    public function getAll()
-    {
-        $elements = array();
-
-        $elements['order'] = $this->_fieldPrefix . 'id DESC';
-
-        $data     = $this->getPaging($elements);
-
-        $codes = array();
-        foreach ($data as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
-        }
-        return $codes;
-    }
+    // public function getAll()
+    // {
+    //     $elements = array();
+    //
+    //     $elements['order'] = $this->_fieldPrefix . 'id DESC';
+    //
+    //     $data     = $this->getPaging($elements);
+    //
+    //     $codes = array();
+    //     foreach ($data as $v) {
+    //         $item                         = clone $this->_entity->init($v);
+    //         $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
+    //     }
+    //     return $codes;
+    // }
 
     /**
      * Load coupon code for a prommotion.
      * @param  VSPromotionEntity $promotion
      */
-    public function getForPromotion(VSPromotionEntity $promotion) {
+    public function getByPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
         $data = $this->get(array(),array(
@@ -352,50 +290,21 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         ));
 
         $couponCode = $this->parseEntity(current($data));
-        $promotion->setCouponCode($couponCode);
-        $this->loadProducts($couponCode);
-
+        $promotion->setTypeEntity($couponCode);
+        // Just return if this coupon code is private, no need to load others
         if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
-            $this->loadUsers($couponCode);
+            return $couponCode;
         }
-    }
-    /**
-     * Load products for a coupon code.
-     * @param  VSPromotionCouponCodeEntity $couponCode
-     */
-    public function loadUsers(VSPromotionCouponCodeEntity $couponCode) {
-        $sql = "SELECT u.* FROM ".$this->_tableUser." u ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON u.".$this->_userPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."code_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=?";
+        // Get limited quantity
+        $data = $this->get(array(),array(
+            $this->_limitPrefix.'code_id' => $couponCode->getId()
+        ), '', $this->_tableLimit);
 
-        $data = $this->query($sql,array($couponCode->getId(),'User'));
+        if(empty($data)) return $couponCode;
+        $limitData = current($data);
+        $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
+        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix.'used_quantity']);
 
-        $modelUser = VSModel::getInstance()->load("User");
-        foreach($data as $row) {
-            $user = $modelUser->parseEntity($row);
-            $couponCode->addUser($user);
-        }
-    }
-
-    /**
-     * Load products for a coupon code.
-     * @param  VSPromotionCouponCodeEntity $couponCode
-     */
-    public function loadProducts(VSPromotionCouponCodeEntity $couponCode) {
-        $sql = "SELECT p.* FROM ".$this->_tableProduct." p ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON p.".$this->_productPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."code_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=?";
-
-        $data = $this->query($sql,array($couponCode->getId(),'Product'));
-
-        $modelProduct = VSModel::getInstance()->load("Product");
-        foreach($data as $row) {
-            $product = $modelProduct->parseEntity($row);
-            $couponCode->addProduct($product);
-        }
+        return $couponCode;
     }
 }

@@ -8,6 +8,7 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS."Trait".DS."VSModel.php";
 require_once __DIR__.DS."VSPromotionHandler".PHP_EXT;
 require_once __DIR__.DS."Type".DS."VSLoader".PHP_EXT;
 require_once __DIR__.DS."Exception".DS."VSInvalidCouponCodeException".PHP_EXT;
@@ -27,6 +28,30 @@ class VSPromotionPublicModel extends VSModelPublic {
      private $__modelCouponCode = null;
      private $__modelQuantity = null;
 
+     /**
+      * Get a promotion by coupon code.
+      * @param  VSPromotionCouponCodeEntity $couponCode
+      * @return VSPromotionEntity
+      */
+     public function getByCouponCode(VSPromotionCouponCodeEntity $couponCode) {
+         $promotion = parent::getItem($couponCode->getPromotionId());
+
+         $this->loadProducts($promotion);
+         if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+             $this->loadUsers($promotion);
+         }
+
+         $promotion->setTypeEntity($couponCode);
+
+         return $promotion;
+     }
+
+     /**
+      * Get all active coupon code by list of products.
+      * @param  array  $products
+      * @param  string $timestamp
+      * @return array - List of VSPromotionEntity
+      */
      public function getActiveByProducts($products = array(), $timestamp = "") {
          if(empty($products) || empty($timestamp)) return false;
 
@@ -44,6 +69,7 @@ class VSPromotionPublicModel extends VSModelPublic {
          if(empty($data)) return false;
 
          $promotionHandler = VSPromotionHandler::getInstance();
+         $promotions = array();
          foreach($data as $row) {
              $promotion = $promotionHandler->getByPromotionId($row[$this->_primaryKey]);
              if(false === $promotion) {
@@ -51,6 +77,7 @@ class VSPromotionPublicModel extends VSModelPublic {
                 $promotionHandler->addPromotion($promotion);
              }
 
+             $promotions[$promotion->getId()] = $promotion;
              $promotion->addProduct($products[$row[$this->_objectPrefix.'object_id']]);
          }
 
@@ -60,36 +87,36 @@ class VSPromotionPublicModel extends VSModelPublic {
              $this->__modelQuantity->getForPromotions($quantityPromotions);
          }
 
-         return $promotionHandler->getPromotions();
-     }
-
-     /**
-      * Get active coin promotion at specific time.
-      * @param  string $timestamp
-      * @return VSPromotionEntity - Coin promotion
-      */
-     public function getActiveCoinPromotionsByTime($timestamp = "") {
-         $sql = "SELECT * FROM ".$this->_tableName.
-             " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
-             " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
-             " AND (".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
-             " OR ".$this->_fieldPrefix."type = ".VSPromotionType::EARN_COIN.")".
-             " ORDER BY ".$this->_fieldPrefix."value DESC";
-         $data = $this->query($sql);
-
-         if(empty($data)) return array();
-         $promotions = $this->parseEntities($data);
-
-         // Load products for earning coin promotion
-         $sqlProduct = "SELECT * FROM ".$this->_tableObject.
-            " WHERE ".$this->_objectPrefix."promotion_id IN(".VSString::implode(",", VSArray::keys($promotions)).")";
-         $dataProduct = $this->query($sqlProduct);
-         foreach($dataProduct as $row) {
-             $promotions[$row[$this->_objectPrefix.'promotion_id']]->addObjectId('Product',$row[$this->_objectPrefix.'object_id']);
-         }
-
          return $promotions;
      }
+
+    //  /**
+    //   * Get active coin promotion at specific time.
+    //   * @param  string $timestamp
+    //   * @return VSPromotionEntity - Coin promotion
+    //   */
+    //  public function getActiveCoinPromotionsByTime($timestamp = "") {
+    //      $sql = "SELECT * FROM ".$this->_tableName.
+    //          " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
+    //          " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+    //          " AND (".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
+    //          " OR ".$this->_fieldPrefix."type = ".VSPromotionType::EARN_COIN.")".
+    //          " ORDER BY ".$this->_fieldPrefix."value DESC";
+    //      $data = $this->query($sql);
+     //
+    //      if(empty($data)) return array();
+    //      $promotions = $this->parseEntities($data);
+     //
+    //      // Load products for earning coin promotion
+    //      $sqlProduct = "SELECT * FROM ".$this->_tableObject.
+    //         " WHERE ".$this->_objectPrefix."promotion_id IN(".VSString::implode(",", VSArray::keys($promotions)).")";
+    //      $dataProduct = $this->query($sqlProduct);
+    //      foreach($dataProduct as $row) {
+    //          $promotions[$row[$this->_objectPrefix.'promotion_id']]->addObjectId('Product',$row[$this->_objectPrefix.'object_id']);
+    //      }
+     //
+    //      return $promotions;
+    //  }
 
      /**
       * Get instance of object for Singleton.
@@ -115,47 +142,39 @@ class VSPromotionPublicModel extends VSModelPublic {
          $this->__modelQuantity = VSModel::getInstance()->load($this,"Quantity/");
      }
 
-     public function loadForCouponCodes($couponCodes = array()) {
-        if(empty($couponCodes)) return;
+    //  public function loadForCouponCodes($couponCodes = array()) {
+    //     if(empty($couponCodes)) return;
+     //
+    //     $sql = "SELECT p.*,cc.".$this->_couponCodePrefix."id AS id FROM ".$this->_tableName." p ".
+    //         "RIGHT JOIN ".$this->_tableCouponCode." cc ".
+    //         "ON p.".$this->_primaryKey."=".$this->_couponCodePrefix."promotion_id ".
+    //         "WHERE cc.".$this->_couponCodePrefix."id IN (".VSString::implode(",",VSArray::keys($couponCodes)).")";
+    //     $data = $this->query($sql);
+     //
+    //     foreach($data as $row) {
+    //         $promotion = $this->parseEntity($row);
+    //         $couponCodes[$row['id']]->addParent($promotion);
+    //     }
+    //  }
 
-        $sql = "SELECT p.*,cc.".$this->_couponCodePrefix."id AS id FROM ".$this->_tableName." p ".
-            "RIGHT JOIN ".$this->_tableCouponCode." cc ".
-            "ON p.".$this->_primaryKey."=".$this->_couponCodePrefix."promotion_id ".
-            "WHERE cc.".$this->_couponCodePrefix."id IN (".VSString::implode(",",VSArray::keys($couponCodes)).")";
-        $data = $this->query($sql);
+    //  public function getAll()
+    // {
+    //     $elements = array();
+    //
+    //     $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
+    //     $elements['where'] = array(
+    //         $this->_fieldPrefix."status" => 1
+    //     );
+    //
+    //     $data     = $this->getPaging($elements);
+    //
+    //     $promotions = array();
+    //     foreach ($data as $v) {
+    //         $item                         = clone $this->_entity->init($v);
+    //         $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
+    //     }
+    //     return $promotions;
+    // }
 
-        foreach($data as $row) {
-            $promotion = $this->parseEntity($row);
-            $couponCodes[$row['id']]->addParent($promotion);
-        }
-     }
-
-     public function getAll()
-    {
-        $elements = array();
-
-        $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
-        $elements['where'] = array(
-            $this->_fieldPrefix."status" => 1
-        );
-
-        $data     = $this->getPaging($elements);
-
-        $promotions = array();
-        foreach ($data as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
-        }
-        return $promotions;
-    }
-
-    public function getItem($id = 0, $reload = false)
-    {
-        $promotion = parent::getItem($id,$reload);
-        if($promotion->getType()==VSPromotionType::COUPON_CODE) {
-            $this->__modelCouponCode->getForPromotion($promotion);
-        }
-
-        return $promotion;
-    }
+    use VSPromotionModelTrait;
 }

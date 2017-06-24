@@ -9,17 +9,6 @@
  */
 
 class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity {
-	/**
-	 * Store list of products
-	 * @var array
-	 */
-	private $__products = array();
-
-	/**
-	 * Store list of users
-	 * @var array
-	 */
-	private $__users = array();
 	private $__usedUserIds = array();
 
 	private $__limit = 0;
@@ -52,103 +41,11 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity {
 	}
 
 	/**
-	 * Check if coupon code has user.
-	 * @param  VSUserEntity $user
-	 * @return boolean
-	 */
-	public function hasUser(VSUserEntity $user) {
-		if($this->getType()==VSPromotionCouponCodeType::PUBLIC_CODE) return false;
-		if(!isset($this->__users[$user->getId()])) return false;
-
-		return true;
-	}
-
-	/**
-	 * Retrieve list of users link to this coupon code.
-	 * Only once time coupon code have list of users.
-	 * @return array - List of VSUserEntity
-	 */
-	public function users() {
-		return $this->__users;
-	}
-
-	/**
 	 * Retrieve promotion of coupon code.
 	 * @return VSPromotionEntity
 	 */
 	public function promotion() {
 		return $this->firstParent();
-	}
-
-	/**
-	 * Retrieve list of products link to this coupon code.
-	 * @return array - List of VSProductEntity.
-	 */
-	public function products() {
-		return $this->__products;
-	}
-
-	/**
-	 * Add a user link to coupon code.
-	 * @param  VSUserEntity $user
-	 */
-	public function addUser(VSUserEntity $user) {
-		$this->__users[$user->getId()] = $user;
-		// $this->addObjectId('User',$user->getId());
-	}
-
-	/**
-	 * Add product link to coupon code.
-	 * @param  VSProductEntity $product
-	 */
-	public function addProduct(VSProductEntity $product) {
-		$this->__products[$product->getId()] = $product;
-		// $this->addObjectId('Product',$product->getId());
-	}
-
-	/**
-	 * Add object data that apply this coupon code.
-	 * Use for tracking product that apply coupon code in cart.
-	 * @param  array $objectData
-	 */
-	public function addObjectData($objectData = array()) {
-		if(empty($objectData)) return;
-
-		$this->__objectIds = $objectData;
-	}
-
-	/**
-	 * Just retrieve list of object ids.
-	 * @return array
-	 */
-	public function objectIds() {
-		return $this->__objectIds;
-	}
-
-	/**
-	 * Check if coupon code has an object id.
-	 * @param  string  $type - Type of object.
-	 * @param  integer $id   - Id of object.
-	 * @return boolean
-	 */
-	public function hasObjectId($type = "", $id = 0) {
-		if(empty($type) || empty($id) || empty($this->__objectIds[$type])
-		|| !in_array($id, $this->__objectIds[$type])) return false;
-
-		return true;
-	}
-
-	/**
-	 * Add an object id.
-	 * @param  string  $type - Type of object.
-	 * @param  integer $id   - Id of object.
-	 */
-	public function addObjectId($type = "", $id = 0) {
-		if(empty($type) || empty($id)) {
-			return;
-		}
-
-		$this->__objectIds[$type][] = intval($id);
 	}
 
 	/**

@@ -346,6 +346,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildOrderItems(VSCartEntity $cart)
     {
+        $promotionHandler = VSPromotionHandler::getInstance();
         $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
 
         $orderItems = array();
@@ -372,13 +373,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $couponCode = $cart->getCouponCodeByProductId($productId);
-            $discount   = 0;
-            if ($couponCode !== false) {
-                $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
-            }
-
-            $sellPrice = $item->product()->sellPrice($item->quantity()) - $discount;
+            $sellPrice = $item->product()->sellPrice($item->quantity());
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
@@ -403,6 +398,10 @@ class VSOrderPublicController extends VSControllerPublic
                 );
             }
 
+            $discountByQuantity = $promotionHandler->discountByQuantity($item);
+            $discountByCouponCode = $promotionHandler->discountByCouponCode($item);
+            $total = $item->total()-$discountByQuantity-$discountByCouponCode;
+
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -411,7 +410,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'image'       => $orderImgName,
                 'price'       => $item->product()->getPrice(),
                 'sell_price'  => $sellPrice,
-                'total'       => $item->total(),
+                'total'       => $total,
                 'quantity'    => $item->quantity(),
                 'type'        => $item->product()->getType(),
                 'subItems'    => $subItems,
@@ -600,11 +599,11 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
             // Calculate coin value with promotion
-            if (VSModule::checkInstall('Promotion')) {
-                $modelPromotion = VSModel::getInstance()->load("Promotion");
-                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
-                $promotion      = current($promotions);
-            }
+            // if (VSModule::checkInstall('Promotion')) {
+            //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+            //     $promotion      = current($promotions);
+            // }
 
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);
@@ -730,7 +729,9 @@ class VSOrderPublicController extends VSControllerPublic
                 // Build order code
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
-                $data['total']  = $cart->total() - $usedCoinValue;
+
+                $promotionHandler = VSPromotionHandler::getInstance();
+                $data['total']  = $cart->total() - $promotionHandler->totalDiscount() - $usedCoinValue;
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
@@ -917,7 +918,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $modelPromotion           = VSModel::getInstance()->load("Promotion");
                 $modelPromotion->getActiveByProducts($cartProducts, VSDatetime::create()->toDateTimeString());
-                
+
                 $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
                 $modelCouponCode->log($user,$order,$cart);
             }

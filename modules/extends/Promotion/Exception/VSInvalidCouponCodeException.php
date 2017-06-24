@@ -10,5 +10,13 @@
 class VSInvalidCouponCodeException extends VSException {
     public function __construct($msg,$key=null) {
         parent::__construct($msg, $key);
+
+        $numArgument = func_num_args();
+        if($numArgument > 2) {
+            $arguments = array_slice(func_get_args(),2);
+            foreach($arguments as $argument) {
+                $this->_vars[] = $argument;
+            }
+        }
     }
 }

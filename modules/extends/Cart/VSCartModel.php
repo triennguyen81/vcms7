@@ -89,24 +89,6 @@ class VSCartModel
         }
 
         $this->__entity->init($data);
-        $cart = $this->__entity;
-        
-        // Pull coupon codes and apply to cart
-        $couponCodeData = $cart->couponCodeData();
-        if (!empty($couponCodeData)) {
-            $modelPromotion           = VSModel::getInstance()->load("Promotion");
-            $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-            // Load coupon code
-            $couponCodes = $modelPromotionCouponCode->getByIds(VSArray::keys($couponCodeData));
-            $modelPromotion->loadForCouponCodes($couponCodes);
-
-            foreach ($couponCodeData as $couponCodeId => $objectData) {
-                if(!$couponCodes[$couponCodeId] instanceof VSPromotionCouponCodeEntity) continue;
-
-                $couponCodes[$couponCodeId]->addObjectData($objectData);
-                $cart->applyCouponCode($couponCodes[$couponCodeId]);
-            }
-        }
 
         return $this->__entity;
     }

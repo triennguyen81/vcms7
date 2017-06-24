@@ -14,7 +14,7 @@ class VSNumber {
     }
 
     public static function parseInt($number = 0) {
-        return intval($number);
+        return intval(VSString::replace($number,","));
     }
 
     public static function roundUp($number = 0) {
