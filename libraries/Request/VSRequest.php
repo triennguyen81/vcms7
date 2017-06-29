@@ -390,6 +390,8 @@ class VSRequest implements VSInterfaceLibrary
         if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
         if($key === null) return self::$__post;
 
+        if(!isset(self::$__post[$key])) return null;
+        
         return self::$__post[$key];
     }
 
