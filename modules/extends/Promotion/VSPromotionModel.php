@@ -73,7 +73,11 @@ class VSPromotionModel extends VSModelBackend
         if(!empty($data['product_ids'])) {
             $this->__addObjects($promotionId, 'Product', $data['product_ids']);
         }
-
+        // Add list of users for promotion
+        if(!empty($data['user_ids'])) {
+            $this->__addObjects($promotionId, 'User', $data['user_ids']);
+        }
+        
         if($promotion->getType() == VSPromotionType::COUPON_CODE) {
             $couponCode = $this->__modelCouponCode->getByPromotionId($promotionId);
 

@@ -1,0 +1,17 @@
+<?php
+/**
+ * Class VSEventHandler
+ * @category Library
+ * @package Event
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSEventHandler {
+    public static $lang = null;
+    
+    public function __construct() {
+        self::$lang = VSLanguage::loadLanguage();
+    }
+}

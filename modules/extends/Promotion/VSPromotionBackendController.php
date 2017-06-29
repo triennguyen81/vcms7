@@ -114,6 +114,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotions = $this->model->getAll($filters);
         }
         catch(VSException $e) {
+            $this->setErrors($e->message());
             $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
             $filters['paging'] = true;
             $promotions = $this->model->getAll($filters);

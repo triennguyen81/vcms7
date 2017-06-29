@@ -185,7 +185,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         // Get applied coupon code
         $promotionHandler = VSPromotionHandler::getInstance();
         $couponCode = $promotionHandler->getInputCouponCode();
-        if(false !== $couponCode) {
+        if(false === $couponCode) {
             return true;
         }
         // Remove input coupon code

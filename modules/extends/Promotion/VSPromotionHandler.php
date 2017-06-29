@@ -21,11 +21,11 @@ class VSPromotionHandler {
 
     const PROMOTION_SAVING_KEY = 'promotion_id';
 
-    public function removeInputCouponCode() {
-        VSSession::forget(self::PROMOTION_SAVING_KEY);
-        $this->__inputCouponCodePromotion = null;
-    }
-
+    /**
+     * Get discounted price by coupon code promotion.
+     * @param  VSCartItemEntity $item
+     * @return integer
+     */
     public function discountByCouponCode(VSCartItemEntity $item) {
         $product = $item->product();
         if(!$product instanceof VSProductEntity) return 0;
@@ -38,7 +38,15 @@ class VSPromotionHandler {
 
         if(empty($quantity)
         || !$promotion instanceof VSPromotionEntity
+        || !$promotion->hasProduct($product)
         || $promotion->getType() != VSPromotionType::COUPON_CODE) return 0;
+
+        // If price is fixed, just return the value
+        if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+            $discount = $promotion->getValue();
+            $this->__discountedByCouponCode[$product->getId()] = $discount;
+            return $discount;
+        }
 
         $total = $item->total();
         if(empty($total)) return 0;
@@ -46,22 +54,11 @@ class VSPromotionHandler {
         $discountByQuantity = $this->discountByQuantity($item);
         $total -= $discountByQuantity;
 
-        $discount = 0;
-        if($promotion->getValueType()==VSPromotionValueType::FIXED) {
-            $discount = $total-$promotion->getValue();
-        }
-        else $discount = $total*$promotion->getValue()/100;
-
+        $discount = $total*$promotion->getValue()/100;
         $discount = VSNumber::roundDown($discount);
         $this->__discountedByCouponCode[$product->getId()] = $discount;
 
         return $discount;
-    }
-
-    public function getInputCouponCode() {
-        if(null === $this->__inputCouponCodePromotion) return false;
-
-        return $this->__inputCouponCodePromotion->typeEntity();
     }
 
     public function totalDiscount() {
@@ -81,6 +78,17 @@ class VSPromotionHandler {
         return $totalDiscount;
     }
 
+    public function removeInputCouponCode() {
+        VSSession::forget(self::PROMOTION_SAVING_KEY);
+        $this->__inputCouponCodePromotion = null;
+    }
+
+    public function getInputCouponCode() {
+        if(null === $this->__inputCouponCodePromotion) return false;
+
+        return $this->__inputCouponCodePromotion->typeEntity();
+    }
+
     public function addInputCouponCodePromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
@@ -89,7 +97,7 @@ class VSPromotionHandler {
         VSSession::set(self::PROMOTION_SAVING_KEY, $promotion->getId());
     }
 
-    public function calculateCoinEarning(VSOrderEntity $order) {
+    public function calculateOrderCoinEarning(VSOrderEntity $order) {
         if(empty($this->__valueToCoin)) return 0;
 
         $promotions = $this->getEarningCoinPromotions();
@@ -100,7 +108,7 @@ class VSPromotionHandler {
             $coinEarning = 0;
             foreach($promotions as $promotion) {
                 if($promotion->hasProductId($item->getProductId())) {
-                    $coinEarning += $promotion->calculateCoinEarning($item->getTotal(), $this->__valueToCoin);
+                    $coinEarning += $this->calculateCoinEarning($item);
                 }
                 else {
                     $coinEarning += $item->getTotal()/$this->__valueToCoin;
@@ -113,8 +121,45 @@ class VSPromotionHandler {
         return VSNumber::roundDown($totalCoinEarning);
     }
 
-    public function getEarningCoinOf(VSProductEntity $product) {
+    /**
+     * Calculate total for cart item with promotion.
+     * @param  VSCartItemEntity $cartItem
+     * @return integer
+     */
+    public function calculateCartItemTotal(VSCartItemEntity $cartItem) {
+        $discountByQuantity = $this->discountByQuantity($cartItem);
+        $discountByCouponCode = $this->discountByCouponCode($cartItem);
+        $total = $cartItem->total()-$discountByQuantity-$discountByCouponCode;
+
+        return $total;
+    }
+
+    /**
+     * Calculuate coin earning of a cart item.
+     * @param  VSCartEntity $cartItem
+     * @return integer
+     */
+    public function calculateCoinEarning(VSCartItemEntity $cartItem) {
+        $promotion = $this->getEarningCoinOf($cartItem);
+        $total = $this->calculateCartItemTotal($cartItem);
+
+		// For fixed value type
+		if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+			return ($total/$this->__valueToCoin)+$promotion->getValue();
+		}
+		// For percent value type
+		$coinEarning = $total/$this->__valueToCoin;
+		return $coinEarning+$coinEarning*$promotion->getValue()/100;
+	}
+
+    /**
+     * Get earning coin promotion of product.
+     * @param  VSProductEntity $product
+     * @return VSProductEntity
+     */
+    public function getEarningCoinOf(VSCartItemEntity $cartItem) {
         $promotions = $this->getEarningCoinPromotions();
+        $product = $cartItem->product();
         foreach($promotions as $promotion) {
             if($promotion->hasProduct($product)) return $promotion;
         }
@@ -147,7 +192,7 @@ class VSPromotionHandler {
                 $discountQuantity = VSNumber::roundDown($quantity/$typeEntity->getQuantity());
             }
 
-            if($promotion->getValueType()==VSPromotionValueType::FIXED) {
+            if($promotion->getValueType() == VSPromotionValueType::FIXED) {
                 $discount = $discountQuantity*($productSellPrice-$promotion->getValue());
                 break;
             }

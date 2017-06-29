@@ -259,6 +259,11 @@ class VSModel
         return $item;
     }
 
+    /**
+     * Parse an entity to array of data.
+     * @param  VSEntity $entity
+     * @return array
+     */
     public function parseData($entity = null)
     {
         if (empty($entity)) {

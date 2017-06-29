@@ -398,10 +398,7 @@ class VSOrderPublicController extends VSControllerPublic
                 );
             }
 
-            $discountByQuantity = $promotionHandler->discountByQuantity($item);
-            $discountByCouponCode = $promotionHandler->discountByCouponCode($item);
-            $total = $item->total()-$discountByQuantity-$discountByCouponCode;
-
+            $total = $promotionHandler->calculateCartItemTotal($item);
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -742,12 +739,6 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $order = $this->model->getItem($orderId);
 
-                if (!empty($coinUsing)) {
-                    $coinUsing->setOrderId($orderId);
-                    $coinUsingData = $modelCoinUsing->parseData($coinUsing);
-                    $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
-                }
-
                 // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
             } catch (VSException $e) {
@@ -922,6 +913,8 @@ class VSOrderPublicController extends VSControllerPublic
                 $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
                 $modelCouponCode->log($user,$order,$cart);
             }
+
+            VSEvent::trigger('order/paymentreturn', $order, $user);
 
             // Clearing cart
             $this->modelCart->clear();

@@ -30,6 +30,19 @@ class VSLanguage extends VSModelBackend
     private $_langItemModel = null;
 
     /**
+     * Load current application language.
+     * @return object - instance of public or admin language.
+     */
+    public static function loadLanguage() {
+        // Make sure language type is public for public application
+        if (!defined("VS_ADMIN")) {
+            return VSLanguagePublic::getInstance();
+        }
+
+        return VSLanguageBackend::getInstance();
+    }
+
+    /**
      * Check if application language is default one.
      * @return boolean - True if it is default language.
      */

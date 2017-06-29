@@ -19,6 +19,10 @@ class VSPromotionEntity extends VSEntity {
 	private $__products = array();
 	private $__users = array();
 
+	public function hasUser(VSUserEntity $user) {
+		return isset($this->__users[$user->getId()]);
+	}
+
 	public function users() {
 		return $this->__users;
 	}
@@ -45,16 +49,6 @@ class VSPromotionEntity extends VSEntity {
 
 	public function addProduct(VSProductEntity $product) {
 		$this->__products[$product->getId()] = $product;
-	}
-
-	public function calculateCoinEarning($price = 0, $valueToCoin = 0) {
-		// For fixed value type
-		if($this->getValueType()==VSPromotionValueType::FIXED) {
-			return ($price/$valueToCoin)+$this->getValue();
-		}
-		// For percent value type
-		$coinEarning = $price/$valueToCoin;
-		return $coinEarning+$coinEarning*$this->getValue()/100;
 	}
 
 	public function hasProductId($productId = 0) {

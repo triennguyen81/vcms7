@@ -102,7 +102,7 @@ class VSCoinModel extends VSModelBackend {
              if(!empty($promotions)) $promotion = current($promotions);
          }
 
-         $coinAmount = intval(ceil($order->calculateCoinEarning($this->__valueToCoin, $promotion)));
+         $coinAmount = intval(ceil($order->calculateOrderCoinEarning($this->__valueToCoin, $promotion)));
 
          // Update coin account
          $account->addAmount($coinAmount);

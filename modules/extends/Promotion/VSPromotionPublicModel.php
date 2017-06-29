@@ -38,15 +38,14 @@ class VSPromotionPublicModel extends VSModelPublic {
       */
      public function getActivePublicCodePromotionByProductIds($productIds = array()) {
 
-         $sql = "SELECT cc.*,p.*,po.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." p ".
+         $sql = "SELECT cc.*,cl.*,p.*,po.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." p ".
              "LEFT JOIN ".$this->_tableObject." po ".
              "ON po.".$this->_objectPrefix."promotion_id=p.".$this->_primaryKey." ".
              "LEFT JOIN ".$this->_tableCouponCode." cc ".
              "ON p.".$this->_primaryKey."=cc.".$this->_couponCodePrefix."promotion_id ".
              "LEFT JOIN ".$this->_tableLimit." cl ".
              "ON cl.".$this->_limitPrefix."code_id = cc.".$this->_couponCodePrefix."id ".
-             "WHERE cl.".$this->_limitPrefix."limit > cl.".$this->_limitPrefix."used_quantity ".
-             "AND po.".$this->_objectPrefix."object_id IN (".VSString::implode(",",$productIds).") ".
+             "WHERE po.".$this->_objectPrefix."object_id IN (".VSString::implode(",",$productIds).") ".
              "AND po.".$this->_objectPrefix."object_type='Product' ".
              "AND cc.".$this->_couponCodePrefix."type=".VSPromotionCouponCodeType::PUBLIC_CODE." ".
              "AND p.".$this->_fieldPrefix."start < NOW() ".
@@ -59,11 +58,17 @@ class VSPromotionPublicModel extends VSModelPublic {
 
          $promotions = array();
          foreach($data as $row) {
+             // Get the coupon code
+             $couponCode = $this->__modelCouponCode->parseEntity($row);
+             $couponCode->setLimit($row[$this->_limitPrefix."limit"]);
+             $couponCode->setUsedQuantity($row[$this->_limitPrefix."used_quantity"]);
+             if(!empty($couponCode->getLimit())
+             && $couponCode->getLimit() <= $couponCode->getUsedQuantity()) {
+                 continue;
+             }
              // Get promotion
              $promotion = $this->parseEntity($row);
              $promotions[$promotion->getId()] = $promotion;
-             // Get the coupon code
-             $couponCode = $this->__modelCouponCode->parseEntity($row);
              $promotion->setTypeEntity($couponCode);
          }
 
