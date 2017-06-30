@@ -67,7 +67,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         if ($response->status_code != 200) {
             throw new VSException("Lỗi kết nối API ShipChung: " . $response->status_code, 'shipping_shipchung_connection_error');
         }
-
+return 0;
         $body = VSJson::decode($response->body);
 
         $shippingFee = intval($body['data']['pvc'])
@@ -254,7 +254,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         $body = VSJson::decode($response->body);
 
         $order->setTrackingCode($body['data']['TrackingCode']);
-        
+
         $shippingFee = intval($body['data']['ShowFee']['pvc'])
             +intval($body['data']['ShowFee']['cod'])
             +intval($body['data']['ShowFee']['pbh'])

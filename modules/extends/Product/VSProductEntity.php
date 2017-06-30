@@ -45,7 +45,8 @@ class VSProductEntity extends VSEntity
     private $__highestPrice = 0;
 
     private $__sellPrice = null;
-
+    private $__hasDiscountedPrice = null;
+    
     public function isConfigurable() {
         return $this->getType() == VSProductType::CONFIGURABLE;
     }
@@ -90,11 +91,37 @@ class VSProductEntity extends VSEntity
         $this->__attributeGroup = $group;
     }
 
+    public function hasDiscountedPrice($quantity = 1) {
+        if(true === $this->__hasDiscountedPrice) return $this->__hasDiscountedPrice;
+
+        $this->__hasDiscountedPrice = true;
+        if($this->hasSpecialPriceNow()) {
+            return true;
+        }
+
+        if(!empty($this->userGroupPrice())) {
+            $userGroupPrice = $this->userGroupPrice();
+            if($userGroupPrice->getPrice() > 0) {
+                return true;
+            }
+        }
+
+        if($this->__tierPrices && $quantity){
+            foreach($this->__tierPrices as $price) {
+                if($quantity >= $price->getQuantity()) {
+                    return true;
+                }
+            }
+        }
+
+        $this->__hasDiscountedPrice = false;
+        return false;
+    }
     /**
      * Product sell price. Auto identify sell price from original or special price.
      * @return string - Price string as decimal type from database.
      */
-    public function sellPrice($quantity) {
+    public function sellPrice($quantity = 1) {
         if(null !== $this->__sellPrice) return $this->__sellPrice;
 
         if($this->hasSpecialPriceNow()) {

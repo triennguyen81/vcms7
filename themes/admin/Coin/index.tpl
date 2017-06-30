@@ -19,12 +19,12 @@
                     <table class="table">
                         <tr>
                             <th><input id="chkAllUsers" class="minimal" type="checkbox"></th>
-                            <th>#</th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">#</a></th>
                             <th>{% lang user_name = "Họ tên" %}</th>
                             <th>{% lang user_email = "Email" %}</th>
                             <th>{% lang user_phone = "Số điện thoại" %}</th>
-                            <th>{% lang coin_amount = "Điểm tín dụng" %}</th>
-                            <th>{% lang coin_created_date = "Ngày khởi tạo" %}</th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=amount{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_amount = "Điểm tín dụng" %}</a></th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_created_date = "Ngày khởi tạo" %}</a></th>
                             <th style="width: 80px">{% lang global_status = "Trạng thái" %}</th>
                             <th style="width: 50px">{% lang global_delete = "Xóa" %}</th>
                         </tr>

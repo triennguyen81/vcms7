@@ -62,10 +62,9 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * Log user's transaction that using coupon code.
      * @param  VSUserEntity  $user
      * @param  VSOrderEntity $order
-     * @param  VSCartEntity  $cart
      * @return boolen - true if success.
      */
-    public function log(VSUserEntity $user, VSOrderEntity $order, VSCartEntity $cart) {
+    public function log(VSUserEntity $user, VSOrderEntity $order) {
         $modelCouponCodeLog = VSModel::getInstance()->load($this,"CouponCodeLog");
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
 
@@ -78,8 +77,6 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         if(false === $couponCode) {
             return true;
         }
-        // Remove input coupon code
-        $promotionHandler->removeInputCouponCode();
 
         $data = array(
             'user_id' => $user->getId(),
@@ -88,20 +85,18 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
         $lang = VSLanguagePublic::getInstance();
         $logFormat = $lang->t('promotion_coupon_code_log','%s sử dụng %s (%s) cho giao dịch số #%s');
-        // foreach($couponCodes as $couponCode) {
-            $data['code_id'] = $couponCode->getId();
-            $data['message'] = sprintf($logFormat,
-                $user->getName(),
-                $lang->t('promotion_coupon_code_type_'.$couponCode->getType(),VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
-                $couponCode->getCode(),
-                $order->getId()
-            );
-            $modelCouponCodeLog->add($data);
+        $data['code_id'] = $couponCode->getId();
+        $data['message'] = sprintf($logFormat,
+            $user->getName(),
+            $lang->t('promotion_coupon_code_type_'.$couponCode->getType(),VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
+            $couponCode->getCode(),
+            $order->getId()
+        );
+        $modelCouponCodeLog->add($data);
 
-            if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) return true;//continue;
+        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) return true;//continue;
 
-            $modelCouponCodeLimit->increaseUsedQuantity($couponCode);
-        // }
+        $modelCouponCodeLimit->increaseUsedQuantity($couponCode);
 
         return true;
     }
@@ -142,7 +137,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
 
         if(empty($data)) return $couponCode;
-        
+
         $limitData = current($data);
         $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
         $couponCode->setUsedQuantity($limitData[$this->_limitPrefix.'used_quantity']);

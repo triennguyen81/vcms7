@@ -39,6 +39,10 @@ class VSPromotionEntity extends VSEntity {
 		return isset($this->__products[$product->getId()]);
 	}
 
+	public function productIds() {
+		return VSArray::keys($this->__products);
+	}
+
 	public function products() {
 		return $this->__products;
 	}
@@ -53,13 +57,6 @@ class VSPromotionEntity extends VSEntity {
 
 	public function hasProductId($productId = 0) {
 		return isset($this->__products[$productId]);
-	}
-
-	public function addObjectId($type = '', $objectId = 0) {
-		if(empty($type) || empty($objectId)) return false;
-		$this->__objectIds[$type][] = $objectId;
-
-		return true;
 	}
 
 	public function start() {

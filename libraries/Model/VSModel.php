@@ -128,6 +128,11 @@ class VSModel
         return $this->_pagingElements;
     }
 
+    /**
+     * Build sort query by parameters.
+     * @param  array  $sort with structure (field => type)
+     * @return string       - MySQL order query.
+     */
     protected function _buildSortQuery($sort = array())
     {
         $arrayOrder = array();
@@ -138,7 +143,7 @@ class VSModel
 
         if(empty($arrayOrder)) return '';
 
-        $sql = "ORDER BY ".VSString::implode(", ", $arrayOrder);
+        $sql = VSString::implode(", ", $arrayOrder);
         return $sql;
     }
 

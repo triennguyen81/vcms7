@@ -901,20 +901,8 @@ class VSOrderPublicController extends VSControllerPublic
             $order->addItems($items);
 
             // Adding promotion logs
-            if ($user instanceof VSUserEntity
-            && VSModule::checkInstall('Promotion')) {
-                $cart = $this->modelCart->get();
-                $modelProduct = VSModel::getInstance()->load("Product");
-                $cartProducts = $modelProduct->getByIds($cart->productIds());
-
-                $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                $modelPromotion->getActiveByProducts($cartProducts, VSDatetime::create()->toDateTimeString());
-
-                $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
-                $modelCouponCode->log($user,$order,$cart);
-            }
-
-            VSEvent::trigger('order/paymentreturn', $order, $user);
+            $cart = $this->modelCart->get();
+            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
 
             // Clearing cart
             $this->modelCart->clear();

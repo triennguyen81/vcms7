@@ -155,7 +155,7 @@ class VSPromotionPublicModel extends VSModelPublic {
          $modelUserGroupPrice->loadForProducts($products);
          $cart->addProducts($products);
 
-         $language = VSLanguagePublic::getInstance();
+         $language = VSLanguage::loadLanguage();
          $minValueText = number_format($promotion->getMinValue())." ".$language->t('global_currency','VNĐ');
          if($cart->total() < $promotion->getMinValue()) {
              throw new VSInvalidCouponCodeException(

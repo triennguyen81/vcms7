@@ -34,7 +34,7 @@ class VSForumPublicModel extends VSModelBackend
         if (empty($userId)) {
             return false;
         }
-       
+
         $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
         " WHERE t.".$this->_fieldPrefix."user_create=".$userId.
         " ORDER BY " . $this->_fieldPrefix . "created_at DESC," . $this->_primaryKey . " DESC";
@@ -80,7 +80,7 @@ class VSForumPublicModel extends VSModelBackend
         $itemId = intval($itemId);
 
         parent::edit($itemId, $data);
-        
+
         return true;
     }
 
@@ -88,9 +88,9 @@ class VSForumPublicModel extends VSModelBackend
         $this->_noCommit = true;
         parent::setNoCommit();
 
-        $this->start();        
+        $this->start();
 
-        $itemId = parent::add($data);        
+        $itemId = parent::add($data);
 
         $this->end();
 
@@ -113,7 +113,7 @@ class VSForumPublicModel extends VSModelBackend
         if (empty($categories)) {
             return array();
         }
-       
+
         $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
         " LEFT JOIN " . $this->_tableCategory . " co" .
         " ON co." . $this->_categoryPrefix . "item_id = t." . $this->_primaryKey.
@@ -176,7 +176,7 @@ class VSForumPublicModel extends VSModelBackend
             return array();
         }
 
-        
+
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
             unset($filters['limit']);
@@ -207,7 +207,7 @@ class VSForumPublicModel extends VSModelBackend
         if (empty($filters['sort'])) {
             $sql .= " ORDER BY " .$this->_fieldPrefix.'sticky DESC,'. $this->_fieldPrefix . "created_at DESC";
         } else {
-            $sql .= " " . $this->_buildSortQuery($filters['sort']);
+            $sql .= " ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $topics = $this->parseEntities($data);

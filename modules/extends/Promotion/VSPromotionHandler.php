@@ -20,7 +20,37 @@ class VSPromotionHandler {
     private $__totalDiscount = null;
 
     const PROMOTION_SAVING_KEY = 'promotion_id';
+    const PROMOTION_LOG_KEY = 'promotion_logs';
 
+    /**
+     * Clean all applied promotion.
+     */
+    public function clear() {
+        $this->removeInputCouponCode();
+        VSSession::forget(self::PROMOTION_LOG_KEY);
+    }
+
+    /**
+     * Get saved promotion ids.
+     * @return array
+     */
+    public function getSavedPromotionIds() {
+        $savedPromotionIds = VSSession::get(self::PROMOTION_LOG_KEY);
+        if(empty($savedPromotionIds)) $savedPromotionIds = array();
+
+        return $savedPromotionIds;
+    }
+    /**
+     * Save applied promotion id for logging later.
+     * @param  integer $promotionId
+     */
+    public function savePromotionId($promotionId = 0) {
+        if(empty($promotionId)) return;
+
+        $savedPromotionIds = $this->getSavedPromotionIds();
+        $savedPromotionIds = VSArray::add(array($promotionId => true), $savedPromotionIds);
+        VSSession::set(self::PROMOTION_LOG_KEY, $savedPromotionIds);
+    }
     /**
      * Get discounted price by coupon code promotion.
      * @param  VSCartItemEntity $item
@@ -29,6 +59,7 @@ class VSPromotionHandler {
     public function discountByCouponCode(VSCartItemEntity $item) {
         $product = $item->product();
         if(!$product instanceof VSProductEntity) return 0;
+        // Get from soft cache
         if(isset($this->__discountedByCouponCode[$product->getId()])) {
             return $this->__discountedByCouponCode[$product->getId()];
         }
@@ -41,15 +72,19 @@ class VSPromotionHandler {
         || !$promotion->hasProduct($product)
         || $promotion->getType() != VSPromotionType::COUPON_CODE) return 0;
 
+        $total = $item->total();
+        if(empty($total)) return 0;
+
         // If price is fixed, just return the value
         if($promotion->getValueType() == VSPromotionValueType::FIXED) {
             $discount = $promotion->getValue();
+
+            $this->savePromotionId($promotion->getId());
+            if($discount > $total) $discount = $total;
+
             $this->__discountedByCouponCode[$product->getId()] = $discount;
             return $discount;
         }
-
-        $total = $item->total();
-        if(empty($total)) return 0;
 
         $discountByQuantity = $this->discountByQuantity($item);
         $total -= $discountByQuantity;
@@ -57,6 +92,8 @@ class VSPromotionHandler {
         $discount = $total*$promotion->getValue()/100;
         $discount = VSNumber::roundDown($discount);
         $this->__discountedByCouponCode[$product->getId()] = $discount;
+
+        $this->savePromotionId($promotion->getId());
 
         return $discount;
     }
@@ -97,18 +134,29 @@ class VSPromotionHandler {
         VSSession::set(self::PROMOTION_SAVING_KEY, $promotion->getId());
     }
 
+    public function calculateOrderItemCoinEarning(VSPromotionEntity $promotion, VSOrderItemEntity $orderItem) {
+        $total = $orderItem->total();
+		// For fixed value type
+		if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+			return ($total/$this->__valueToCoin)+$promotion->getValue();
+		}
+		// For percent value type
+		$coinEarning = $total/$this->__valueToCoin;
+		return $coinEarning+$coinEarning*$promotion->getValue()/100;
+    }
+
     public function calculateOrderCoinEarning(VSOrderEntity $order) {
         if(empty($this->__valueToCoin)) return 0;
 
         $promotions = $this->getEarningCoinPromotions();
-        if(false === $promotions) return $order->getTotal()/$this->__valueToCoin;
+        if(empty($promotions)) return $order->getTotal()/$this->__valueToCoin;
 
         $totalCoinEarning = 0;
         foreach($order->items() as $item) {
             $coinEarning = 0;
             foreach($promotions as $promotion) {
                 if($promotion->hasProductId($item->getProductId())) {
-                    $coinEarning += $this->calculateCoinEarning($item);
+                    $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
                 }
                 else {
                     $coinEarning += $item->getTotal()/$this->__valueToCoin;
@@ -141,13 +189,16 @@ class VSPromotionHandler {
      */
     public function calculateCoinEarning(VSCartItemEntity $cartItem) {
         $promotion = $this->getEarningCoinOf($cartItem);
-        $total = $this->calculateCartItemTotal($cartItem);
+        if(false === $promotion) return 0;
 
+        $total = $this->calculateCartItemTotal($cartItem);
 		// For fixed value type
 		if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+            $this->savePromotionId($promotion->getId());
 			return ($total/$this->__valueToCoin)+$promotion->getValue();
 		}
 		// For percent value type
+		$this->savePromotionId($promotion->getId());
 		$coinEarning = $total/$this->__valueToCoin;
 		return $coinEarning+$coinEarning*$promotion->getValue()/100;
 	}
@@ -194,10 +245,12 @@ class VSPromotionHandler {
 
             if($promotion->getValueType() == VSPromotionValueType::FIXED) {
                 $discount = $discountQuantity*($productSellPrice-$promotion->getValue());
+                $this->savePromotionId($promotion->getId());
                 break;
             }
 
             $discount = $discountQuantity*($productSellPrice*$promotion->getValue()/100);
+            $this->savePromotionId($promotion->getId());
             break;
         }
 
@@ -221,14 +274,14 @@ class VSPromotionHandler {
 
     /**
      * Get all promotions with earning coin type.
-     * @return mixed - array of VSPromotionEntity or false.
+     * @return array - array of VSPromotionEntity or empty array.
      */
     public function getEarningCoinPromotions() {
         if(isset($this->__types[VSPromotionType::EARN_COIN])) {
             return $this->__types[VSPromotionType::EARN_COIN];
         }
 
-        return false;
+        return array();
     }
 
     /**
@@ -240,7 +293,7 @@ class VSPromotionHandler {
             return $this->__types[VSPromotionType::QUANTITY];
         }
 
-        return false;
+        return array();
     }
 
     /**

@@ -35,6 +35,24 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
     }
 
+    /**
+     * View promotion detail include report and statistic.
+     */
+    public function detail() {
+        $promotionId = $this->request->vs(2);
+
+        try {
+            $promotion = $this->model->getItem($promotionId);
+            $this->view->make(array(
+                'promotion' => $promotion
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to("promotion");
+        }
+    }
+
     public function postChangeCouponCodeLimit() {
         $couponCodeId = $this->request->post('couponCodeId');
         $limit = $this->request->post('limit');
@@ -264,16 +282,20 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
             if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
             if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
+            // Posted product ids
+            $productIds = $this->request->post('product_ids');
             // Add products & users from current promotion
             if(false !== $currentPromotion) {
+                $promotion->setType($currentPromotion->getType());
                 $promotion->setTypeEntity($currentPromotion->typeEntity());
                 $promotion->addProducts($currentPromotion->products());
                 $promotion->addUsers($currentPromotion->users());
+                $productIds = VSArray::add($productIds,$currentPromotion->productIds());
             }
+
             // Get products & its images
             $products = array();
             $productImgs = array();
-            $productIds = $this->request->post('product_ids');
             if(!empty($productIds)) {
                 $modelProduct = VSModel::getInstance()->load("Product");
                 $products = $modelProduct->getByIds($productIds);

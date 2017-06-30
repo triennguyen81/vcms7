@@ -1,4 +1,12 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<style type="text/css">
+#advanced-filter {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+</style>
+{% endblock %}
 {% block header %}{{ LANG.t('promotion_index_header',"Quản Lý Sự Kiện") }} {% endblock %}
 {% block body %}
 <div class="col-md-12">
@@ -14,52 +22,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <form action="{{ MODULE_URL }}" method="post">
-            <div class="picker-container pull-right col-md-11">
-                <div class="row">
-                    <div class="col-md-4">
-                        <input id="search_title" name="title" type="text" class="form-control"
-                        placeholder="{% lang noedit promotion_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-                    </div>
-                    <div class="col-md-2">
-                        <select id="search-type" name="type" class="form-control vsselect">
-                            <option value="0">{% lang promotion_type = "Loại chương trình" %}</option>
-                            {% for value,text in constant("VSPromotionType::TYPE") %}
-                            {% if SETTING.s('promotion_enable_type_'~value, 1) %}
-                            <option value="{{ value }}"{% if promotion.getType==value %} selected{% endif %}>{{ LANG.t('promotion_type_'~value,text) }}</option>
-                            {% endif %}
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input id="search_from" readonly name="from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input id="search_to" readonly name="to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
-                        </div>
-                    </div>
-                    <div class="col-md-2 text-right">
-                        <div class="btn-group">
-                            <button type="submit" class="btn btn-primary">
-                            {% lang promotion_btn_filter = 'Lọc' %}
-                            </button>
-                            <button id="btn-filter-more" type="button" class="btn btn-default">
-                            {% lang promotion_btn_filter_more = "Thêm" %}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </form>
+            {% include 'Promotion/search.form.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
             <div class="col-md-1">
                 <div id="sticker">
@@ -119,7 +82,7 @@
                             <td>{{ row.getId }}</td>
                         {% endif %}
                         <td>
-                            <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
+                            <a title="{% lang noedit promotion_view_detail = "Chi tiết, báo cáo về chương trình" %}" href="{{ MODULE_URL }}detail/{{ row.getId }}" class="btn btn-info btn-xs"><i class="fa fa-newspaper-o"></i></a> <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
                             data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
@@ -172,9 +135,11 @@
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-$(document).ready(function() {
-    initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
-    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+$("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+$('#btn-filter-more').click(function() {
+    $('#advanced-filter').toggle('slow');
 });
 </script>
 {% endblock custom_js %}

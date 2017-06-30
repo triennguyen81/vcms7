@@ -152,6 +152,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Get older articles
+            $olderArticles = array();
             if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
                 $filters = array(
                     'limit' => $limit,
