@@ -32,7 +32,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Chương trình khuyến mãi");
         $this->_setDescription("Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Product','Order','User');
@@ -107,6 +107,12 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
                 ->addIndex(array('promotion_id'))->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.2")
+            ->addTable('promotion_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
+                ->addColumn('user_id')->setInt(11)->notNull()->unsigned()->addComment('Id user')
+                ->addColumn('order_id')->setInt(11)->notNull()->unsigned()->addComment('Id user')
+                ->addColumn('order_total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng")
             ;
         parent::_init();
 

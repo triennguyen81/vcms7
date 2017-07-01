@@ -29,7 +29,7 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
             $data = array(
                 'user_id' => $user->getId(),
                 'order_id' => $order->getId(),
-                'order_total' => $order->getTotal()
+                'order_total' => $order->getTotal()-$order->getShippingFee()
             );
 
             $modelPromotionLog = VSModel::getInstance()->load($modelPromotion,"PromotionLog");
