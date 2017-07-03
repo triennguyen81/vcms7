@@ -12,12 +12,12 @@
                 <div class="col-md-12" id="user-list">
                    {% for key,item in class.students %}
                         <div class="col-md-4 col-sm-6 user-item">
-                            <input type="hidden" name="ignore_user_ids[]" value="{{ item.getId }}" />    
+                            <input type="hidden" name="ignore_user_ids[]" value="{{ item.getId }}" />
                             <div class="article-item-border">
                                 <div class="row">
                                     <div class="col-md-5">
                                     {% if item.getAvatar %}
-                                        <img src="{{ BASE_URL }}uploads/avatar/{{item.getAvatar}}" style="height: 120px;" alt="" class="img-thumbnail img-responsive">                    
+                                        <img src="{{ ROOT_URL }}uploads/avatar/{{item.getAvatar}}" style="height: 120px;" alt="" class="img-thumbnail img-responsive">
                                     {%endif  %}
                                     </div>
                                     <div class="col-md-7">
@@ -30,12 +30,12 @@
                                         {% if limits[item.getId]|date('U')|number_format > date()|date('U')|number_format %}
                                         <div class="input-group limit-{{item.getId}}">
                                             <div class="input-group-addon "><i class="fa fa-hourglass-start" aria-hidden="true"></i></div>
-                                            <input data-id="{{item.getId}}" class="form-control edit-limit" type="text" name="limit_time[{{item.getId}}]" value="{{limits[item.getId] | date('d/m/Y')}}" placeholder="Ngày hết hạn" />                
+                                            <input data-id="{{item.getId}}" class="form-control edit-limit" type="text" name="limit_time[{{item.getId}}]" value="{{limits[item.getId] | date('d/m/Y')}}" placeholder="Ngày hết hạn" />
                                         </div>
                                         {% else %}
                                         <div class="input-group limit-{{item.getId}}" style="border:1px solid red">
                                             <div class="input-group-addon "><i class="fa fa-hourglass-end" aria-hidden="true" style="color: red"></i></div>
-                                            <input data-id="{{item.getId}}" class="form-control edit-limit" type="text" name="limit_time[{{item.getId}}]" value="{{limits[item.getId] | date('d/m/Y')}}" placeholder="Ngày hết hạn" />                
+                                            <input data-id="{{item.getId}}" class="form-control edit-limit" type="text" name="limit_time[{{item.getId}}]" value="{{limits[item.getId] | date('d/m/Y')}}" placeholder="Ngày hết hạn" />
                                         </div>
                                         {% endif %}
 
@@ -47,7 +47,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>    
+                        </div>
                    {% endfor %}
                 </div>
             </div>

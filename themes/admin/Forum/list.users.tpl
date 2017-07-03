@@ -6,7 +6,7 @@
         <div class="row">
             <div class="col-md-5">
             {% if item.getAvatar %}
-                <img src="{{ BASE_URL }}uploads/avatar/{{item.getAvatar}}" style="height: 120px;" alt="" class="img-thumbnail img-responsive">                    
+                <img src="{{ ROOT_URL }}uploads/avatar/{{item.getAvatar}}" style="height: 120px;" alt="" class="img-thumbnail img-responsive">                    
             {%endif  %}
             </div>
             <div class="col-md-7">

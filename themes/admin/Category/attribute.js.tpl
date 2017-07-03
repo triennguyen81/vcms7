@@ -3,7 +3,7 @@
 $('#select-attribute-group').change(function() {
     blockPage();
 
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/selectgroup';
+    var url = '{{ BASE_URL }}attribute/selectgroup';
     var group = $(this).val();
 
     $.get(url,{ groupId: group, tmpl: 'Category/attribute.items' })
@@ -18,7 +18,7 @@ $('#select-attribute-group').change(function() {
 {% endif %}
 {% if attributeGroup is defined %}
 $('.unplug-group').click(function() {
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/unplugGroup';
+    var url = '{{ BASE_URL }}attribute/unplugGroup';
     $.post(url,{
         groupId: $(this).data('id'),
         objectType: '{{ attributeGroup.object.getModuleName }}',
@@ -37,7 +37,7 @@ $('.unplug-group').click(function() {
     });
 });
 $('.attribute-autosave').change(function(){
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveValue';
+    var url = '{{ BASE_URL }}attribute/saveValue';
     $.post(url,{
         objectType: '{{ attributeGroup.object.getModuleName }}',
         objectId: {{ attributeGroup.object.getId }},

@@ -24,7 +24,7 @@
         </select>
     </td>
     <td>
-        <button type="button" class="btn btn-xs btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=order/detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
+        <button type="button" class="btn btn-xs btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}order/detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
             <i class="fa fa-shopping-cart"></i>
         </button>
         {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}

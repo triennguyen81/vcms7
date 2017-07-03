@@ -22,7 +22,7 @@
     </div>
 </div>
 <div class="box box-info">
-    <form id="frm-comment" action="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=comment/send" method="post">
+    <form id="frm-comment" action="{{ BASE_URL }}comment/send" method="post">
     <input type="hidden" name="item_id" value="{{ itemId }}" />
     <input type="hidden" name="object_type" value="{{ objectType }}" />
     <div class="box-header width-border">
