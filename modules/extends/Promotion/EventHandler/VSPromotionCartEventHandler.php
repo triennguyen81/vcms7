@@ -15,6 +15,21 @@ class VSPromotionCartEventHandler extends VSEventHandler implements VSEventHandl
 
     public function init() {
         VSEvent::listen('cart/remove',"VSPromotionCartEventHandler::removeCartCouponCode");
+        // VSEvent::listen('cart/postAdd',"VSPromotionCartEventHandler::postAddCart");
+    }
+
+    /**
+     * A trigger called when posting data to add to cart.
+     */
+    public static function postAddCart() {
+        $code = VSString::trim(VSRequest::post('coupon_code'));
+        if(empty($code)) return;
+
+        $modelPromotion           = VSModel::getInstance()->load("Promotion");
+        $couponCode = $modelPromotion->applyCouponCode($code);
+        VSAlert::setMessages(
+            sprintf(self::$lang->t('promotion_use_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode())
+        );
     }
 
     /**

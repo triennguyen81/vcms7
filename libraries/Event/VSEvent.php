@@ -31,6 +31,8 @@ class VSEvent {
      * @param  string $name - Name of event to trigger.
      */
     public static function trigger($name) {
+        if(!isset(self::$__events[$name])) return;
+        
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
             VSArray::shift($arguments);
