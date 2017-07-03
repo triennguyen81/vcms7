@@ -15,7 +15,7 @@ class VSPromotionCartEventHandler extends VSEventHandler implements VSEventHandl
 
     public function init() {
         VSEvent::listen('cart/remove',"VSPromotionCartEventHandler::removeCartCouponCode");
-        // VSEvent::listen('cart/postAdd',"VSPromotionCartEventHandler::postAddCart");
+        VSEvent::listen('cart/postAdd',"VSPromotionCartEventHandler::postAddCart");
     }
 
     /**
@@ -54,10 +54,12 @@ class VSPromotionCartEventHandler extends VSEventHandler implements VSEventHandl
         if($promotion->getMinValue() > $cart->total()) {
             $couponCode = $promotion->typeEntity();
             $promotionHandler->removeInputCouponCode();
-            $errors[] = sprintf(
+            $message = sprintf(
                 self::$lang->t('cart_coupon_code_removed',"Mã khuyến mãi %s đã bị gỡ bỏ do không đủ điều kiện áp dụng với giá trị đơn hàng. Giá trị tối thiểu để áp dụng là %s."),
                 $couponCode->getCode(), $minValueText
             );
+
+            VSAlert::setErrors($message);
         }
     }
 }

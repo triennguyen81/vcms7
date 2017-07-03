@@ -73,10 +73,13 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $this->start();
         // Get applied coupon code
         $promotionHandler = VSPromotionHandler::getInstance();
-        $couponCode = $promotionHandler->getInputCouponCode();
-        if(false === $couponCode) {
+        $promotion = $promotionHandler->getInputCouponCode();
+        if(false === $promotion) {
             return true;
         }
+
+        $couponCode = $promotion->typeEntity();
+        if(!$couponCode instanceof VSPromotionCouponCodeEntity) return true;
 
         $data = array(
             'user_id' => $user->getId(),

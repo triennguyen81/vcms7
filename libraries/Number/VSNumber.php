@@ -10,7 +10,11 @@
 
 class VSNumber {
     public static function format($number = 0, $decimals = 0, $decPoint = ".", $thousandsSep = ",") {
-        return number_format($number, $deciamals, $decPoint, $thousandsSep);
+        return number_format($number, $decimals, $decPoint, $thousandsSep);
+    }
+
+    public static function parseFloat($number = 0) {
+        return floatval($number);
     }
 
     public static function parseInt($number = 0) {
