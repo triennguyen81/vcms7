@@ -186,7 +186,7 @@ class VSPromotionBackendController extends VSControllerBackend
     public function postSave()
     {
         $data = $this->request->post();
-        $promotion = $this->_checkEditId();
+        $promotion = $this->_checkRequestId();
 
         // Parse and validate time
         if (!empty($data['start_date'])) {

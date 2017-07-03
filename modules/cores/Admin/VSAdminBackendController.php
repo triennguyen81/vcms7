@@ -456,7 +456,7 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postSave()
     {
-        $admin = $this->_checkEditId();
+        $admin = $this->_checkRequestId();
         $data  = $this->request->post();
 
         $valid = array(

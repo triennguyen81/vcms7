@@ -36,6 +36,17 @@ class VSUserBackendController extends VSControllerBackend
     }
 
     /**
+     * View user detail in admin.
+     */
+    public function detail() {
+        $user = $this->_checkRequestId();
+
+        $this->view->make(array(
+            'user' => $user
+        ));
+    }
+
+    /**
      * Action called when select product to add to a bundle option.
      */
     public function postSelectList()

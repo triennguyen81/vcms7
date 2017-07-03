@@ -4,7 +4,9 @@
     <td>{{ order.getId }}</td>
     <td>{{ order.getCode }}
         {% if order.getUserId %}
-        <i title="{% lang order_registered_user = "Đơn hàng có đăng ký thành viên" %}" class="fa fa-2x fa-user text-aqua"></i>
+        <a href="#" title="{% lang order_registered_user = "Đơn hàng có đăng ký thành viên" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}user/detail/{{ order.getUserId }}" data-title="{% lang user_detail_title = "Thông tin thành viên" %}">
+            <i class="fa fa-2x fa-user text-aqua"></i>
+        </a>
         {% endif %}
     </td>
     <td><dl class="user-info">

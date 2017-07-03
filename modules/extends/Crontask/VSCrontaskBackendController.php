@@ -34,7 +34,7 @@
      }
 
      public function edit() {
-         $crontask = $this->_checkEditId();
+         $crontask = $this->_checkRequestId();
          $crontasks = $this->model->getAll();
 
          $this->view->render('Crontask/index', array(
@@ -44,7 +44,7 @@
      }
 
      public function postSave() {
-         $crontask = $this->_checkEditId();
+         $crontask = $this->_checkRequestId();
 
          $data   = $this->validate->run($this->request->post(), array(
              'name'         => 'required',

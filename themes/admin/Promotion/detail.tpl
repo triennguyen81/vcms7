@@ -75,7 +75,7 @@
                                         {% lang global_status = "Trạng thái" %}
                                     </a>
                                 </th>
-                                <th>{% lang order_action = "Tác vụ" %}</th>
+                                <th style="width: 100px;">{% lang order_action = "Tác vụ" %}</th>
                             </tr>
                         </thead>
                         <tbody id="order-data">
