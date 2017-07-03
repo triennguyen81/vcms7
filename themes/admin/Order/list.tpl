@@ -1,5 +1,5 @@
 {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
-{% for orderId,order in orders %}
+{% for orderId, order in orders %}
 <tr>
     <td>{{ order.getId }}</td>
     <td>{{ order.getCode }}
@@ -24,7 +24,7 @@
         </select>
     </td>
     <td>
-        <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
+        <button type="button" class="btn btn-xs btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=order/detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
             <i class="fa fa-shopping-cart"></i>
         </button>
         {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
@@ -33,7 +33,7 @@
         </button>
         {% endif %}
         {% if ADMIN.isRoot %}
-        <button type="button" class="btn btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
+        <button type="button" class="btn btn-xs btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
         {% endif %}
     </td>
 </tr>

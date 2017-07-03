@@ -43,8 +43,12 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion = $this->model->getItem($promotionId);
+            $modelStatistic = VSModel::getInstance()->load($this->model,"Statistic");
+            $statistic = $modelStatistic->loadStatistic($promotion);
+
             $this->view->make(array(
-                'promotion' => $promotion
+                'promotion' => $promotion,
+                'statistic' => $statistic
             ));
         }
         catch(VSException $e) {

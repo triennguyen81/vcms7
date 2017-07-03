@@ -23,6 +23,9 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableCouponCode    = TABLE_PREFIX . 'promotion_coupon_codes';
     protected $_couponCodePrefix  = 'promotion_coupon_codes_';
 
+    protected $_tableLog = TABLE_PREFIX.'promotion_logs';
+    protected $_logPrefix = 'promotion_logs_';
+
     protected $_promotions = array();
 
     private $__modelCouponCode = null;
@@ -34,6 +37,17 @@ class VSPromotionModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
         $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
         $this->__modelQuantity = VSModel::getInstance()->load($this,"Quantity/");
+    }
+
+    public function countObject(VSPromotionEntity $promotion, $object = null) {
+        $objectName = VSModule::parseModuleName($object);
+
+        $count = $this->count(
+            $this->_objectPrefix."promotion_id=".$promotion->getId().
+            " AND ".$this->_objectPrefix."object_type=".$this->doQuote($objectName)
+        , $this->_tableObject);
+
+        return $count;
     }
 
     /**

@@ -30,8 +30,9 @@ trait VSPromotionModelTrait {
 
         return $promotion;
     }
-    
+
     public function getTypeEntity(VSPromotionEntity $promotion) {
+        $typeEntity = null;
         switch($promotion->getType()) {
             case VSPromotionType::COUPON_CODE:
                 $typeEntity = $this->__modelCouponCode->getByPromotion($promotion);
