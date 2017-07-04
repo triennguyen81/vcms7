@@ -13,6 +13,31 @@ class VSPromotionCouponCodeLimitModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'promotion_coupon_code_limit';
      protected $_fieldPrefix    = 'promotion_coupon_code_limit_';
 
+     /**
+      * Get limit data of a public coupon code.
+      * @param  VSPromotionCouponCodeEntity $couponCode
+      * @return integer
+      */
+     public function getByCouponCode(VSPromotionCouponCodeEntity $couponCode) {
+         $data = $this->get(array(),array(
+             $this->_fieldPrefix.'code_id' => $couponCode->getId()
+         ));
+
+         if(empty($data)) return false;
+
+         $limit = current($data)[$this->_fieldPrefix.'limit'];
+         $couponCode->setLimit($limit);
+
+         return $limit;
+     }
+
+     /**
+      * Increase used quantity of a coupon code.
+      * @param  VSPromotionCouponCodeEntity $couponCode
+      * @param  integer                     $usedQuantity - Used number to increase.
+      * @return boolean - True if success.
+      * @throws VSException - Error occur while updating record.
+      */
      public function increaseUsedQuantity(VSPromotionCouponCodeEntity $couponCode, $usedQuantity = 1) {
         $sql = "UPDATE ".$this->_tableName.
             " SET ".$this->_fieldPrefix."used_quantity=".$this->_fieldPrefix."used_quantity+?".

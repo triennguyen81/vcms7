@@ -150,7 +150,7 @@
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-users" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
+                    <button id="add-users" data-url="{{ BASE_URL }}user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
                 </div>
                 <div class="col-md-12" id="user-list">
                     {% if promotion.getId %}
@@ -167,7 +167,7 @@
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-products" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
+                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
                 </div>
                 <div class="col-md-12" id="product-list">
                     {% if promotion.getId %}

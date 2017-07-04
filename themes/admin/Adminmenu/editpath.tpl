@@ -12,7 +12,7 @@
     <li class="{% if menu.hasChild %}active {%endif%}{% if not menu.getPath() %}treeview{% endif %}">
         <a href="#">
             <i class="fa {{ menu.getIcon }}"></i>
-            <span data-name="path" data-value="{{ menu.getPath }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/updatefield" data-type="text" data-pk="{{ menu.getId }}" class="editable-text">{{ menu.getPath }}</span>
+            <span data-name="path" data-value="{{ menu.getPath }}" data-url="{{ BASE_URL }}adminmenu/updatefield" data-type="text" data-pk="{{ menu.getId }}" class="editable-text">{{ menu.getPath }}</span>
             {% if menu.hasChild %}<i class="fa fa-angle-left pull-right"></i>{% endif %}
         </a>
         {% if menu.hasChild %}<ul class="child-menu">
@@ -21,7 +21,7 @@
             <li>
                 <a href="#">
                     <i class="fa {{ childmenu.getIcon }}"></i>
-                    <span data-name="path" data-value="{{ childmenu.getPath }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/updatefield" data-type="text" data-pk="{{ childmenu.getId }}" class="editable-text">{{ childmenu.getPath }}</span>
+                    <span data-name="path" data-value="{{ childmenu.getPath }}" data-url="{{ BASE_URL }}adminmenu/updatefield" data-type="text" data-pk="{{ childmenu.getId }}" class="editable-text">{{ childmenu.getPath }}</span>
                 </a>
             </li>
             {% endif %}

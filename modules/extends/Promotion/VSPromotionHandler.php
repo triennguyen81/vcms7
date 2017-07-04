@@ -123,7 +123,7 @@ class VSPromotionHandler {
     public function getInputCouponCode() {
         if(null === $this->__inputCouponCodePromotion) return false;
 
-        return $this->__inputCouponCodePromotion->typeEntity();
+        return $this->__inputCouponCodePromotion;
     }
 
     public function addInputCouponCodePromotion(VSPromotionEntity $promotion) {

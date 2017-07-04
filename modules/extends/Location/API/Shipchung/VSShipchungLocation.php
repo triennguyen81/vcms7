@@ -3,6 +3,31 @@ require_once __DIR__ . DS ."VSShipchungLocationEntity" . PHP_EXT;
 class VSShipchungLocation extends VSLocation implements VSLocationInterface {
     private $__cachePath = VS_CACHE_PATH."API".DS."Shipchung".DS;
 
+    public function getWardName($wardId = 0, $districtId = 0) {
+        return $this->getAreaName($wardId, $districtId, "ward");
+    }
+
+    public function getDistrictName($districtId = 0, $provinceId = 0) {
+        return $this->getAreaName($districtId, $provinceId, "district");
+    }
+
+    public function getProvinceName($provinceId = 0) {
+        return $this->getAreaName($provinceId);
+    }
+
+    public function getAreaName($areaId = 0, $parentId = 0, $type = "") {
+        if(empty($areaId)) return '';
+        if(empty($type)) $type = "province";
+
+        $areas = $this->getAreas($parentId, $type);
+        if(!isset($areas[$areaId])) return '';
+
+        $area = $areas[$areaId];
+        if(!$area instanceof VSLocationEntity) return '';
+
+        return $area->getTitle();
+    }
+
     private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City") {
         // Identify cache path
         if(VSSetting::s('shipping_shipchung_enable_cache',1)) {

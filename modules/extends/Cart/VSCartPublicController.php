@@ -177,18 +177,11 @@ class VSCartPublicController extends VSControllerPublic
             // Add to cart
             $cartItem = $this->model->add($product, $quantity, $productItems);
             $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
-
+            // Trigger post add to cart
+            VSEvent::trigger("cart/postAdd");
+            
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
-                if(($code = $this->request->post('coupon_code'))
-                && VSModule::checkInstall('Promotion')) {
-                    $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                    $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-
-                    $couponCode = $modelPromotionCouponCode->apply($code);
-                    $this->setMessage(sprintf($this->lang->t('promotion_use_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
-                }
-
                 $this->setMessage($successMsg);
                 // If return parameter is not passed
                 if (empty($this->request->get('return'))) {
@@ -250,7 +243,7 @@ class VSCartPublicController extends VSControllerPublic
             if (empty($cart->items())) {
                 $this->model->clear();
             }
-            
+
             if(!empty($errors)) {
                 $this->setErrors($errors);
                 $this->model->save();

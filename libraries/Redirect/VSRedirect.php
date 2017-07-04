@@ -58,10 +58,7 @@ class VSRedirect
             exit();
         }
         if (defined('VS_ADMIN')) {
-            if ($path != '/') {
-                $uri = VSModule::getURI($path);
-            }
-            header("location: " . VSUrl::base() . BASE_ADMIN . $uri);
+            header("location: " . VSUrl::base()  . $path);
         } else {
             if ($path == '/') {
                 header("location: " . VSUrl::base());

@@ -716,7 +716,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $product    = $this->_checkEditId();
+        $product    = $this->_checkRequestId();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {
@@ -902,7 +902,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $product   = $this->_checkEditId();
+        $product   = $this->_checkRequestId();
         $productId = 0;
         if ($product instanceof VSProductEntity) {
             $productId = $product->getId();

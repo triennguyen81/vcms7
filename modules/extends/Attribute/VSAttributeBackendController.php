@@ -97,7 +97,7 @@ class VSAttributeBackendController extends VSControllerBackend
         ));
     }
 
-    private function __checkEditId()
+    private function __checkRequestId()
     {
         $id = intval($this->request->vs(2));
         if (empty($id)) {
@@ -163,7 +163,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $attribute = $this->__checkEditId();
+        $attribute = $this->__checkRequestId();
         // Make select group while adding attribute, easier for users
         $groups = $this->modelGroup->getAll();
 
@@ -214,7 +214,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $attribute = $this->__checkEditId();
+        $attribute = $this->__checkRequestId();
 
         $this->validate->filterRules(array(
             'title' => 'sanitize_string',

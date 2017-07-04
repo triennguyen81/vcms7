@@ -169,7 +169,7 @@ class VSControllerBackend extends VSController
     }
 
     private function __editProcess() {
-        $item = $this->_checkEditId();
+        $item = $this->_checkRequestId();
         $this->__editInitAttribute($item);
     }
 
@@ -198,7 +198,7 @@ class VSControllerBackend extends VSController
         }
 
         if(VSString::has($this->request->vs(1),"post")) {
-            $item = $this->_checkEditId();
+            $item = $this->_checkRequestId();
             if($item === false) {
                 $this->__addInitAttribute();
             }
@@ -316,7 +316,7 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkEditId($model = null) {
+    protected function _checkRequestId($model = null) {
         $id = intval($this->request->vs(2));
 
         if (empty($id)) {
