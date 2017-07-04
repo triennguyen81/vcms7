@@ -20,6 +20,9 @@
         <div class="box-header">
             <i class="fa fa-newspaper-o text-light-blue"></i>
             <h3 class="box-title">{{ promotion.getTitle }}</h3>
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
@@ -59,22 +62,13 @@
                     <table class="table table-hover table-striped">
                         <thead>
                             <tr>
-                                <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    #</a></th>
+                                <th>ID</th>
                                 <th>{% lang order_code = "Mã đơn hàng" %}</th>
                                 <th style="width: 350px;">{% lang order_user = "Người đặt" %}</th>
                                 <th>{% lang order_address = "Địa chỉ" %}</th>
                                 <th style="width: 100px;">{% lang order_total = "Tổng cộng" %}</th>
-                                <th>
-                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                        {% lang order_date = "Ngày đặt hàng" %}
-                                    </a>
-                                </th>
-                                <th style="width: 150px;">
-                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                        {% lang global_status = "Trạng thái" %}
-                                    </a>
-                                </th>
+                                <th>{% lang order_date = "Ngày đặt hàng" %}</th>
+                                <th style="width: 150px;">{% lang global_status = "Trạng thái" %}</th>
                                 <th style="width: 100px;">{% lang order_action = "Tác vụ" %}</th>
                             </tr>
                         </thead>
@@ -105,6 +99,20 @@ $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
 $('#btn-filter-more').click(function() {
     $('#advanced-filter').toggle('slow');
+});
+$('#order-data').on('change','.order-status',function(){
+    var url = "{{ BASE_URL }}order/updatestatus";
+    var status = $(this).val();
+    $.post(url,{ orderId: $(this).data('id'), value: $(this).val() })
+    .done(function(data){
+        if(data.status == true) {
+            notie.alert(1,data.message, 3);
+        }
+        else notie.alert(3, data.message,3 );
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
 });
 </script>
 {% endblock custom_js %}

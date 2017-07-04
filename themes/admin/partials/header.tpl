@@ -1,6 +1,6 @@
 <header class="main-header">
     <!-- Logo -->
-    <a href="{{ BASE_URL }}{{ BASE_ADMIN }}" class="logo">
+    <a href="{{ ROOT_URL }}{{ BASE_ADMIN }}" class="logo">
         <!-- mini logo for sidebar mini 50x50 pixels -->
         <span class="logo-mini">
             {% if SETTING.s('global_cms_logo_mini','') is not empty %}
@@ -25,7 +25,7 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <li class="dropdown"><a href="{{ BASE_URL }}" target="_blank" title="{% lang noedit global_visit_website_title = "Xem trang chủ website của bạn" %}"><i class="fa fa-globe"></i> {% lang global_visit_website = "Xem website" %}</a></li>
+                <li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{% lang noedit global_visit_website_title = "Xem trang chủ website của bạn" %}"><i class="fa fa-globe"></i> {% lang global_visit_website = "Xem website" %}</a></li>
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
