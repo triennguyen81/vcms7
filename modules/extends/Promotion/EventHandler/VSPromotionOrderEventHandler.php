@@ -24,8 +24,8 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
         // Cleaning applied promotion
         $promotionHandler = VSPromotionHandler::getInstance();
         $savedPromotionIds = $promotionHandler->getSavedPromotionIds();
+        // ddd($savedPromotionIds);
         if(!empty($savedPromotionIds)) {
-            $savedPromotionIds = VSArray::unique($savedPromotionIds);
             $data = array(
                 'user_id' => $user->getId(),
                 'order_id' => $order->getId(),
