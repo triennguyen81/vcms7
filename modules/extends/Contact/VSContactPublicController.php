@@ -52,7 +52,7 @@ class VSContactPublicController extends VSControllerPublic
         $valid = array(
             'name'    => 'required',
             'email'   => 'required|valid_email',
-            'title'   => 'required',
+            // 'title'   => 'required',
         );
 
         if(VSSetting::s('contact_require_phone',0)) {

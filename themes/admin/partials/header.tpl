@@ -68,7 +68,7 @@
                         <li class="user-footer">
                             {% if not ADMIN.isRoot %}
                             <div class="pull-left">
-                                <a href="{{ MODULE_URL }}edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                                <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                             </div>
                             {% endif %}
                             <div class="pull-right">
