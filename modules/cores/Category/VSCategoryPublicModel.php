@@ -24,11 +24,6 @@ class VSCategoryPublicModel extends VSCategory
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
     protected $_dataModel        = null;
-    /**
-     * Flag to identify if module use this module want to store category data.
-     * @var boolean
-     */
-    public $dataSetting = false;
 
     /**
      * GetInstance
@@ -48,18 +43,6 @@ class VSCategoryPublicModel extends VSCategory
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        if ($this->dataSetting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
-    }
-
-    public function setDataSetting($setting)
-    {
-        $this->dataSetting = $setting;
-
-        if ($setting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
     }
 
     /**
@@ -158,38 +141,6 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
-     * Overwrite getItem method of VSModel
-     */
-    public function getItem($id = 0, $reload = false)
-    {
-        $item = parent::getItem($id, $reload);
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData($item->getId());
-
-            if ($dataItem !== false) {
-                $item->addData($dataItem);
-            }
-        }
-
-        return $item;
-    }
-
-    /**
-     * Overwrite getItem method of VSModel
-     */
-    public function parseEntity($data = array(), $fieldPrefix = "")
-    {
-        $item = parent::parseEntity($data, $fieldPrefix);
-
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->parseEntity($data);
-            $item->addData($dataItem);
-        }
-
-        return $item;
-    }
-
-    /**
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
@@ -270,19 +221,6 @@ class VSCategoryPublicModel extends VSCategory
             $categories[$id] = $node;
         }
 
-        // Add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(VSArray::keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
-        }
-
         return $categories;
     }
 
@@ -318,19 +256,6 @@ class VSCategoryPublicModel extends VSCategory
             $node->setLevel($level - 1);
 
             $categories[$id] = $node;
-        }
-
-        // add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(array_keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
         }
 
         $this->_moduleCategories[$moduleName] = $categories;

@@ -85,8 +85,6 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
-        $this->modelCategory->setDataSetting(VSSetting::s(VSRequest::vs(0).'_category_data',0));
-
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
 

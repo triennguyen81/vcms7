@@ -170,9 +170,6 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->setErrors($msg);
             VSRedirect::to('admin');
         }
-
-        // $this->__dataSetting = VSSetting::s($moduleName . '_category_data');
-        // $this->model->setDataSetting($this->__dataSetting);
     }
 
     private function __attributeInit() {
@@ -229,7 +226,6 @@ class VSCategoryBackendController extends VSControllerBackend
             'list'        => $list,
             'cateRoot'    => reset($list),
             'module'      => $moduleName,
-            'datasetting' => $this->__dataSetting,
         ));
     }
 
@@ -349,7 +345,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 'data'          => $data,
                 'module'        => $moduleName,
                 'edit'          => true,
-                'datasetting'   => $this->__dataSetting,
                 'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
                 'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ), $id);
@@ -383,7 +378,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 'list'          => $list,
                 'edit'          => true,
                 'module'        => $moduleName,
-                'datasetting'   => $this->__dataSetting,
                 'listFiles'     => $fileModel->getDataByListIds('category', intval(VSRequest::post('id'))),
                 'listFilesIcon' => $fileModel->getDataByListIds('category_icon', intval(VSRequest::post('id'))),
             ));
@@ -415,7 +409,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 'list'          => $list,
                 'edit'          => true,
                 'module'        => $moduleName,
-                'datasetting'   => $this->__dataSetting,
                 'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
                 'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ));
