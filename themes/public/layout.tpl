@@ -20,7 +20,7 @@
         <base href="{{ BASE_URL }}" >
         <link href="{{ CANONICAL }}" rel="canonical">
 
-        {% include 'partials/header_css.tpl' %}
+        {% include 'partials/header.css.tpl' %}
         {% block custom_css %}{% endblock %}
     </head>
     <body>
@@ -31,10 +31,10 @@
         {% block body %}{% endblock %}
 
         {% include 'partials/footer.tpl' %}
-        {% include 'partials/footer_js.tpl' %}
+        {% include 'partials/footer.js.tpl' %}
 
         {% block custom_js %}{% endblock %}
-        
+
         {% include 'partials/notification.tpl' %}
         {% include 'partials/ga.tpl' %}
     </body>
