@@ -392,6 +392,10 @@ class VSArticleModel extends VSModelBackend
                 $sql .= "AND " . $this->_fieldPrefix . 'published_at<=' . $this->doQuote($to) . " ";
             }
 
+            if (isset($extra['author'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'author_id=' . $extra['author'] . " ";
+            }
+
             $result = $this->getPagingByCustomSQL($sql);
         }
 
