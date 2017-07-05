@@ -6,9 +6,6 @@
     #sticker{
         right: 21px;
     }
-    .sticky-wrapper{
-        width: 120px
-    }
 </style>
 {% endblock custom_css %}
 {% block body %}

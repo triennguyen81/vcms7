@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài tập') }}
@@ -32,7 +27,7 @@
                 <ul class="nav nav-tabs">
                     <li class="active">
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang elearning_tab_detail = "Nội dung chính" %}</a>
-                    </li>                    
+                    </li>
                 </ul>
                 <div class="tab-content">
                     {% include 'Elearning/form.tab.exercise.tpl' %}

@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% include 'Category/category.item.css.tpl' %}
-<style type="text/css">
-.sticky-wrapper{
-    width: 200px
-}
-</style>
 {% endblock custom_css %}
 {% block header %}{% lang category_header = 'Quản lý Danh mục' %}{% endblock %}
 {% block body %}

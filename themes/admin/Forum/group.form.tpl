@@ -1,10 +1,5 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock %}
 {% block header %}{{ LANG.t('forum_header',"Diễn đàn Nội Bộ") }} {% endblock %}
 {% block body %}
@@ -32,15 +27,15 @@
                 </li>
                 <li>
                     <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = "Thành viên"%}</a>
-                </li>                    
+                </li>
             </ul>
             <div class="tab-content">
                 {% include 'Forum/group.form.info.tpl' %}
-                {% include 'Forum/group.user.tab.tpl' %}                                    
+                {% include 'Forum/group.user.tab.tpl' %}
             </div>
         </div>
 
-                            
+
     </div><!-- /.box -->
     </form>
 </div>
@@ -60,7 +55,7 @@
     $('#user-list').on('click','.remove-user',function(){
         var removable = true;
         var userItem = $(this).parents('.user-item');
-        
+
         if($(this).data('id') > 0) {
             var url = '{{ MODULE_URL }}deleteuser/{{ data.getId }}';
             $.get(url, { item_id: $(this).data('id')})

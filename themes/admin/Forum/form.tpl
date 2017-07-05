@@ -1,10 +1,5 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock %}
 {% block header %}{{ LANG.t('forum_header',"Diễn đàn Nội Bộ") }} {% endblock %}
 {% block body %}

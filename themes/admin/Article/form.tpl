@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
 {% include 'Product/list.products.css.tpl' %}
 {% endif %}

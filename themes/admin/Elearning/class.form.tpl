@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px;
-    }
-</style>
 {% endblock %}
 {% block header %}
     {% lang class_header = "Quản lý lớp học" %}
@@ -52,10 +47,10 @@
                     {% include 'Elearning/class.tab.teacher.tpl' %}
                     {% include 'Elearning/class.tab.user.tpl' %}
                     {% include 'Elearning/class.tab.lession.tpl' %}
-                    {% include 'Elearning/class.tab.exercies.tpl' %}                    
+                    {% include 'Elearning/class.tab.exercies.tpl' %}
                 </div>
             </div>
-            
+
 
         </div><!-- /.box-body -->
     </div><!-- /.box -->

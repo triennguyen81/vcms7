@@ -2,9 +2,6 @@
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Banner") }}
 {% endblock %}
-{% block custom_css %}
-{% include 'partials/stick_button_save.css.tpl' %}
-{% endblock custom_css %}
 {% block body %}
 {% hasperm 'banner/add' 'banner/edit' %}
 <div class="col-md-12">
