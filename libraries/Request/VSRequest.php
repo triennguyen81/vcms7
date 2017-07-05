@@ -272,7 +272,7 @@ class VSRequest implements VSInterfaceLibrary
     public static function r($path = '')
     {
         if (defined('VS_ADMIN')) {
-            return VSUrl::base() . BASE_ADMIN . VS_URI . $path;
+            return VSUrl::base() . $path;
         } else {
             return VSUrl::base() . BASE_INDEX . VS_URI . $path;
         }
@@ -391,7 +391,7 @@ class VSRequest implements VSInterfaceLibrary
         if($key === null) return self::$__post;
 
         if(!isset(self::$__post[$key])) return null;
-        
+
         return self::$__post[$key];
     }
 
