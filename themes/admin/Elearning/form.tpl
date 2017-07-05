@@ -17,9 +17,11 @@
                 {% if not edit %}{% lang elearning_create_lesson_title = "Tạo Bài giảng mới" %}
                 {% else %}{% lang elearning_edit_lesson_title = "Chỉnh sửa Bài giảng: " %} <b>{{ lesson.getTitle }}</b>{% endif %}
             </h3>
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang global_cancel = "Bỏ qua" %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
