@@ -88,6 +88,22 @@ class VSArticlePublicController extends VSControllerPublic
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
 
+        $vars = array();
+        $var['category'] = $category;
+
+        if(VSSetting::s($this->request->vs(0).'_category_file_image', 0)) {
+            $categoryImgs = $this->modelFile->getDataByListIds('Category',$category->getId());
+            foreach($categoryImgs as $imgId => $img) {
+                if($img->getData('representative') == 2) {
+                    $category->setFeatureImage($img);
+                    unset($categoryImgs[$imgId]);
+                    break;
+                }
+            }
+
+            $vars['categoryImgs'] = $categoryImgs;
+        }
+
         $filters = array(
             'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8),
             'paging' => true
@@ -96,11 +112,8 @@ class VSArticlePublicController extends VSControllerPublic
         $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
 
-        $vars = array(
-            'category'  => $category,
-            'articles'  => $articles,
-            'articleImgs' => $articleImgs
-        );
+        $vars['articles'] = $articles;
+        $vars['articleImgs'] = $articleImgs;
 
         if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
             $article = current($articles);
