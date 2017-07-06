@@ -401,7 +401,7 @@ class VSArticlePublicModel extends VSModelPublic
         return $this->search($keyword,
             array('title'),
             array(
-                // 'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC',
+                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC',
                 'status' => 1,
                 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             )
