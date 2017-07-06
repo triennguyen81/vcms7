@@ -98,10 +98,12 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
                 {% taginput article = data.getId %}
             {% endif %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0
+            and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                 {% include 'File/data.tpl' %}
             {% endif %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0
+            and SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}
                 {% set fileObjectType = 'article_docs' %}
                 {% set fileSettingGroup = REQUEST.vs(0) ~ '_docs' %}
                 {% set listFiles = listArticleDocs %}

@@ -34,6 +34,16 @@
                     <li class="active">
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = "Nội dung chính" %}</a>
                     </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                    <li>
+                        <a id="tab-article-images" href="#article-images" data-toggle="tab">{% lang article_tab_image = "Hình ảnh"%}</a>
+                    </li>
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_doc', 1) %}
+                    <li>
+                        <a id="tab-article-images" href="#article-documents" data-toggle="tab">{% lang article_tab_doc = "Tài liệu"%}</a>
+                    </li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li>
                         <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang article_tab_attribute = "Thuộc tính"%}</a>
@@ -52,6 +62,8 @@
                 </ul>
                 <div class="tab-content">
                     {% include 'Article/form.tab.info.tpl' %}
+                    {% include 'Article/form.tab.image.tpl' %}
+                    {% include 'Article/form.tab.doc.tpl' %}
                     {% include 'Article/form.tab.attribute.tpl' %}
                     {% include 'Article/form.tab.related.tpl' %}
                     {% include 'Article/form.tab.product.tpl' %}
