@@ -36,6 +36,10 @@ class VSArray
         parent::__construct();
     }
 
+    public static function first($array) {
+        return reset($array);
+    }
+
     public static function slice($array, $offset, $length = null, $preserveKeys = false) {
         return array_slice($array, $offset, $length, $preserveKeys);
     }

@@ -19,6 +19,7 @@
         "Log"
     ],
     "allow_alias": [
+        "Contact",
         "Article",
         "Label",
         "Banner",
