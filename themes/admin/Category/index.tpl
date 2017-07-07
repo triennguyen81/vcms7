@@ -47,6 +47,7 @@
                 <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
             </div>
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '0') %}
+            <p class="help-block">{{ LANG.t(REQUEST.vs(2) ~ '_image_help', "Chọn hình ảnh từ danh sách file và sau đó check chọn ảnh làm hình đại diện (góc trên bên trái ở mỗi hình)") }}.</p>
                 {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
                 {% include "File/data.tpl" %}
             {% endif %}
