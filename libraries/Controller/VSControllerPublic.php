@@ -132,7 +132,9 @@ class VSControllerPublic extends VSController
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
-            $this->view->render('Error/404');
+            $this->view->render('Error/404',array(
+                'message' => $message
+            ));
             exit;
         }
     }

@@ -186,11 +186,11 @@ class VSArticlePublicModel extends VSModelPublic
         $item = parent::getItem($id, $reload);
 
         if (time() < $item->unixTime()) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+            throw new VSException('Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản', 'article_earlier');
         }
 
         if ($item->getStatus() == 0) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+            throw new VSException('Nội dung này đang được ẩn bởi quản trị viên', 'article_disabled');
         }
 
         $this->__addCategories($item);
