@@ -237,14 +237,12 @@ class VSArticlePublicController extends VSControllerPublic
     public function postSearch()
     {
         $keyword   = $this->request->post('keyword');
-
-        VSSession::set($this->request->vs(0) . '_search_keyword', $keyword);
-        VSRedirect::to($this->request->vs(0) . '/search');
+        VSRedirect::to($this->request->vs(0) . '/search/'.$keyword);
     }
 
     public function search()
     {
-        $keyword = VSSession::get($this->request->vs(0) . '_search_keyword');
+        $keyword = $this->request->vs(2);
 
         try {
             $articles = $this->model->searchTitle($keyword);
