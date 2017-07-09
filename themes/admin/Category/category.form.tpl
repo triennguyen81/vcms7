@@ -5,4 +5,4 @@
         <button type="button" class="clickable btn-cancel btn btn-default btn-flat" data-id="{{ item.getId }}">{% lang menu_item_btn_cancel = 'Bỏ qua' %}</button>
     </span>
 </div>
-{% include 'Category/item.form.js.tpl' %}
+{% include 'Category/category.form.js.tpl' %}

@@ -445,40 +445,70 @@ class VSCategoryBackendController extends VSControllerBackend
     public function menuItem()
     {
         $id = $this->request->get('item_id');
+        $module = $this->request->get('module');
+
+        $result = array('status' => true, 'message' => '');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Category/item.html', array('item' => $item));
-        } catch (VSException $e) {
 
+            $result['html'] = $this->view->render('Category/category', array(
+                'item' => $item,
+                'module' => $module
+            ), false);
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function editItem()
     {
-        $id = $this->request->get('item_id');
-        try {
-            $item = $this->model->getItem($id);
-            $this->view->render('Category/item.form', array('item' => $item));
-        } catch (VSException $e) {
+        $categoryId = $this->request->get('item_id');
+        $result = array('status' => true, 'message' => '');
 
+        try {
+            $category = $this->model->getItem($categoryId);
+            $result['html'] = $this->view->render('Category/category.form', array(
+                'item' => $category,
+                'module' => $this->request->get('module')
+            ),false);
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function postEditItem()
     {
+        $result = array('status' => true, 'message' => '');
         try {
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');
+            $module = $this->request->post('module');
+
             if (empty($value)) {
                 throw new VSException("Tiêu đề Danh mục không được rỗng", 'edit_title_empty');
             }
 
-            $result = $this->model->updateField($id, 'title', $value);
+            $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
-            $this->view->render('Category/item.html', array('item' => $item));
+
+            $result['message'] = $this->lang->t('menu_title_save', "Tiêu đề đã được lưu");
+            $result['html'] = $this->view->render('Category/category', array(
+                'item' => $item,
+                'module' => $module,
+                'ajax' => true
+            ), false);
         } catch (VSException $e) {
-            echo 'false';
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function postMove()
