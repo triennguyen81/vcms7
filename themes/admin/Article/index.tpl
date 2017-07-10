@@ -66,9 +66,9 @@
                             </a>
                         </th>
                         {% endif %}
-                        <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
+                        {% hasperm REQUEST.vs(0)~'/changestatus' %}<th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>{% endperm %}
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                        <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
+                        {% hasperm REQUEST.vs(0)~'/delete' %}<th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>{% endperm %}
                     </tr>
                 </thead>
                 <tbody>
@@ -117,15 +117,15 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
                         {% endif %}
-                        <td id="td-{{ row.getId }}">
+                        {% hasperm REQUEST.vs(0)~'/changestatus' %}<td id="td-{{ row.getId }}"><hasperm>
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                             {% else %}
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
-                        </td>
+                        </hasperm></td>{% endperm %}
                         <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        {% hasperm REQUEST.vs(0)~'/delete' %}<td><hasperm><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
                     </tr>
                 {% endfor %}
                 </tbody>

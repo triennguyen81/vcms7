@@ -375,6 +375,8 @@ class VSRequest implements VSInterfaceLibrary
     }
 
     public static function setPost($key, $value = "") {
+        // Just make sure this function won't by pass self::post first setting value
+        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
         self::$__post[$key] = $value;
     }
 
