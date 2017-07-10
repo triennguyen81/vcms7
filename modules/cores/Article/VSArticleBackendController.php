@@ -334,6 +334,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+                'listArticleDocs' => VSFile::getInstance()->getDataByListIds('article_docs', $id)
             );
 
             if(VSSetting::s(VSRequest::vs(0)."_has_related_product",0)
