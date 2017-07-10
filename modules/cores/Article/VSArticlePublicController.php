@@ -191,8 +191,9 @@ class VSArticlePublicController extends VSControllerPublic
                 'olderArticles' => $olderArticles
             );
 
-            $arrData['articleImgs']  = $this->modelFile->getRepresentative('article', VSArray::keys($this->model->getItems()));
-            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
+            $arrData['articleImgs']  = $this->modelFile->getRepresentative('Article', VSArray::keys($this->model->getItems()));
+            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+            $arrData['articleDocs'] = $this->modelFile->getDataByListIds('Article_docs', $article->getId());
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
