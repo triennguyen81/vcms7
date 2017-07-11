@@ -67,7 +67,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         if ($response->status_code != 200) {
             throw new VSException("Lỗi kết nối API ShipChung: " . $response->status_code, 'shipping_shipchung_connection_error');
         }
-return 0;
+
         $body = VSJson::decode($response->body);
 
         $shippingFee = intval($body['data']['pvc'])
@@ -108,7 +108,6 @@ return 0;
 
     private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City")
     {
-
         // Identify cache path
         if (VSSetting::s('shipping_shipchung_enable_cache', 1)) {
             $jsonPath = $this->__cachePath . $varPrefix;
