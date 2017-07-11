@@ -145,6 +145,11 @@ class VSPromotionHandler {
 		return $coinEarning+$coinEarning*$promotion->getValue()/100;
     }
 
+    /**
+     * Calculate user's coin earning from an order.
+     * @param  VSOrderEntity $order
+     * @return integer
+     */
     public function calculateOrderCoinEarning(VSOrderEntity $order) {
         if(empty($this->__valueToCoin)) return 0;
 

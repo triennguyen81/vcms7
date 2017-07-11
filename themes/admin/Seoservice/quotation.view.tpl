@@ -68,9 +68,9 @@
                             <td style="text-align:right;">{{ price.getDifficulty*2 }}</td>
                             <td style="text-align:right;">{{ price.getPosition }}</td>
                             <td style="text-align:right;">{{ price.getPositionPrice|number_format }} đ</td>
-                            <td style="text-align:right;">{{ (price.getPositionPrice*1.8)|number_format }} đ</td>
-                            <td style="text-align:right;">{{ (price.getPrice*0.15)|number_format }} đ</td>
-                            <td style="text-align:right;">{{ (price.getPrice*1.8*0.15)|number_format }} đ</td>
+                            <td style="text-align:right;">{{ price.priceAtPosition(5)|number_format }} đ</td>
+                            <td style="text-align:right;">{{ price.maintainPrice|number_format }} đ</td>
+                            <td style="text-align:right;">{{ price.maintainPrice(5)|number_format }} đ</td>
                         </tr>
                         {% endfor %}
                     </tbody>

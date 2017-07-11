@@ -35,13 +35,6 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
     }
 
-    public function pricingTest() {
-        $price = $this->request->get('price');
-        $position = $this->request->get('position');
-        $positionPrice = VSSeoQuotation::calculatePositionPrice($price, $position);
-        ddd($price,$position,$positionPrice);
-    }
-
     public function downloadQuotation() {
         $websiteId = $this->request->vs(2);
         $quotationTime = $this->request->vs(3);
