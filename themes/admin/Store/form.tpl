@@ -42,7 +42,7 @@
 {% block body %}
 
 <div class="col-md-12">
-   
+
     <!-- Default box -->
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
         <div class="box">
@@ -53,10 +53,11 @@
                     {% if not edit %}{% lang store_create_title = 'Tạo cửa hàng mới' %}
                     {% else %}{% lang store_edit_title = 'Chỉnh sửa cửa hàng: ' %} <b>{{ data.getTitle }}</b>{% endif %}
                 </h3>
-
-                <div id="sticker" class="btn-group pull-right">
-                    <button type="submit" class="btn btn-primary btn-add">{% lang store_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang store_cancel = 'Bỏ qua' %}</button>
+                <div id="sticker" class="pull-right">
+                    <div class="pull-right btn-group">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                        <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                    </div>
                 </div>
             </div><!-- .box-header -->
         <div class="box-body">
@@ -79,7 +80,7 @@
                 <div class="form-group col-md-6">
                     <label>{% lang store_description_input='Mô tả' %}</label>
                     <textarea rows="3" class="form-control" id="description" name="description" placeholder="">{{data.getDescription}}</textarea>
-                </div>                 
+                </div>
             </div>
             <div class="row">
                 <div class="form-group col-md-4">
@@ -87,7 +88,7 @@
                     <label>{% lang store_manager_input='User Manager' %}</label>
                     <select id="stores_manager_id" name="manager[]" class="form-control" multiple="multiple" size="4" tabindex="1">
                         {% for row in list_user %}
-                            {% if row.groups_title == 'Manager' %} 
+                            {% if row.groups_title == 'Manager' %}
                                 {% if row.admin_id in managerArr %}
                                     <option value="{{row.admin_id}}" selected>{{row.admin_first_name}} {{row.admin_last_name}}</option>
                                 {% else %}
@@ -100,7 +101,7 @@
                 <div class="form-group col-md-4">
                     {% set cashierArr = data.getCasherId|split('|') %}
                     <label>{% lang store_cashier_input='User Cashier' %}</label>
-                    <select id="stores_casher_id" name="casher[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
+                    <select id="stores_casher_id" name="casher[]" class="form-control" multiple="multiple" size="4" tabindex="1">
                         {% for row in list_user %}
                             {% if row.groups_title == 'Cashier' %}
                                 {% if row.admin_id in cashierArr %}
@@ -115,9 +116,9 @@
                 <div class="form-group col-md-4">
                     {% set staffArr = data.getStaffId|split('|') %}
                     <label>{% lang store_staff_input='User Staff' %}</label>
-                    <select id="stores_staff_id" name="staff[]" class="form-control" multiple="multiple" size="4" tabindex="1">                        
+                    <select id="stores_staff_id" name="staff[]" class="form-control" multiple="multiple" size="4" tabindex="1">
                         {% for row in list_user %}
-                            {% if row.groups_title == 'Staff' %} 
+                            {% if row.groups_title == 'Staff' %}
                                 {% if row.admin_id in staffArr %}
                                     <option value="{{row.admin_id}}" selected>{{row.admin_first_name}} {{row.admin_last_name}}</option>
                                 {% else %}
@@ -138,7 +139,7 @@
                     <li><a data-toggle="tab" href="#{{item.getId()}}">{{item.getTitle()}}</a></li>
                 {% endif %}
                 {% if loop.last  %}</ul>{%endif%}
-                
+
             {%endfor%}
             {% for key, item in products %}
                 {% if loop.first %}
@@ -198,7 +199,7 @@
                                         <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                 {% else %}
@@ -257,14 +258,14 @@
                                         <span class="input-group-addon">{{item.attribute('donvi').name}}</span>
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                 {%endif%}
                 {% if loop.last  %}</div> {%endif%}
             {%endfor%}
             {% endif %}
-            
+
           <!--   <div class="row">
                 <div class="form-group col-md-12">
                 <label>{% lang store_image_input='Hình ảnh cửa hàng' %}</label>
@@ -284,7 +285,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
     $('.vsnumber').autoNumeric('init');
- 
+
     $('#frm').submit(function(){
         $('.vsnumber').each(function(){
             $(this).val($(this).autoNumeric('get'));

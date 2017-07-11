@@ -1,4 +1,4 @@
-var $adminPanelUrl = "{{ BASE_URL }}{{ BASE_ADMIN}}?vs=admin/publicbar&path={{ path }}&code={{ langCode }}";
+var $adminPanelUrl = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/publicbar&path={{ path }}&code={{ langCode }}";
 $.get($adminPanelUrl)
 .done(function(data){
     if(data.status == true) $('body').append(data.html);

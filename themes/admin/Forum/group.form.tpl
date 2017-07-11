@@ -1,10 +1,5 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock %}
 {% block header %}{{ LANG.t('forum_header',"Diễn đàn Nội Bộ") }} {% endblock %}
 {% block body %}
@@ -19,9 +14,11 @@
                 {% if not edit %}{% lang forum_create_group_title = "Tạo nhóm mới" %}
                 {% else %}{% lang forum_edit_group_title = "Chỉnh sửa nhóm: " %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ 'group'}}'">{% lang global_cancel = "Bỏ qua" %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
 
@@ -32,15 +29,15 @@
                 </li>
                 <li>
                     <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = "Thành viên"%}</a>
-                </li>                    
+                </li>
             </ul>
             <div class="tab-content">
                 {% include 'Forum/group.form.info.tpl' %}
-                {% include 'Forum/group.user.tab.tpl' %}                                    
+                {% include 'Forum/group.user.tab.tpl' %}
             </div>
         </div>
 
-                            
+
     </div><!-- /.box -->
     </form>
 </div>
@@ -60,7 +57,7 @@
     $('#user-list').on('click','.remove-user',function(){
         var removable = true;
         var userItem = $(this).parents('.user-item');
-        
+
         if($(this).data('id') > 0) {
             var url = '{{ MODULE_URL }}deleteuser/{{ data.getId }}';
             $.get(url, { item_id: $(this).data('id')})

@@ -41,7 +41,7 @@ class VSBusinessBackendController extends VSControllerBackend
      * Edit action.
      */
     public function edit() {
-        $business   = $this->_checkEditId();
+        $business   = $this->_checkRequestId();
         $this->view->render("Business/form",array('business'=>$business));
     }
 
@@ -57,7 +57,7 @@ class VSBusinessBackendController extends VSControllerBackend
      */
     public function postSave()
     {
-        $business   = $this->_checkEditId();
+        $business   = $this->_checkRequestId();
         $businessId = 0;
         if ($business instanceof VSEntity) {
             $businessId = $business->getId();

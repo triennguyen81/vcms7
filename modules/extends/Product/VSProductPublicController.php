@@ -36,8 +36,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelCategory = VSModel::getInstance()->load('Category');
         $this->modelFile     = VSFile::getInstance();
 
-        $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
-
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
             $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
@@ -545,7 +543,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         $attributeParam = $this->request->vs(2);
-        $attributeParam = $this->request->vs(3);
+        $attributeValue = $this->request->vs(3);
 
         $modelAttribute = VSModel::getInstance()->load("Attribute");
 
@@ -556,8 +554,15 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('product');
         }
 
-        $productIds  = $modelAttribute->getObjectIdsById($attributeId, $this, $attributeValue);
-        $products    = $this->model->getByIds($productIds, VSSetting::s($this->request->vs(0) . '_attribute_pagesize', 16));
+        $limit = VSSetting::s($this->request->vs(0) . '_attribute_pagesize', 12);
+        $productIds  = $modelAttribute->getObjectIdsById($attributeId, $this, $attributeValue, $limit);
+        $products    = $this->model->getByIds($productIds, array(
+            'pagesize' => $limit,
+            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH)
+        ));
+
+        $this->model->setPagingElements($modelAttribute->getPagingElements());
+
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
         $modelAttribute->loadForObjects($products);

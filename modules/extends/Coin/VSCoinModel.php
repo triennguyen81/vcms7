@@ -94,7 +94,15 @@ class VSCoinModel extends VSModelBackend {
          }
 
          // Calculate coin amount
-         $coinAmount = intval(ceil($order->getTotal()/$this->__valueToCoin));
+         // Get promotion
+         $promotion = null;
+         if(VSModule::checkInstall('Promotion')) {
+             $modelPromotion = VSModel::getInstance()->load('Promotion');
+             $promotions = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+             if(!empty($promotions)) $promotion = current($promotions);
+         }
+
+         $coinAmount = intval(ceil($order->calculateOrderCoinEarning($this->__valueToCoin, $promotion)));
 
          // Update coin account
          $account->addAmount($coinAmount);
@@ -136,9 +144,13 @@ class VSCoinModel extends VSModelBackend {
          $this->__coinToValue = VSSetting::s('coin_to_value','5');
      }
 
-     public function getAll($loadUsers = false)
+     public function getAll($filters = array())
      {
          $elements = array();
+         if(isset($filters['sort'])) {
+             $elements['order'] = $this->_buildSortQuery($filters['sort']);
+         }
+         
          $data     = $this->getPaging($elements);
 
          $coinAccounts = array();
@@ -150,7 +162,7 @@ class VSCoinModel extends VSModelBackend {
          }
 
          // Load users for coin acounts
-         if($loadUsers) {
+         if(isset($filters['load_users']) && true === $filters['load_users']) {
              $modelUser = VSModel::getInstance()->load("User");
              $users = $modelUser->getByIds($userIds);
 

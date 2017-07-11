@@ -78,7 +78,7 @@ class VSArticlePublicModel extends VSModelPublic
         // Default sorting
         $order = "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
         if (!empty($sort)) {
-            $order = $this->_buildSortQuery($sort);
+            $order = "ORDER BY ".$this->_buildSortQuery($sort);
         }
 
         $sql .= " " . $order;
@@ -186,11 +186,11 @@ class VSArticlePublicModel extends VSModelPublic
         $item = parent::getItem($id, $reload);
 
         if (time() < $item->unixTime()) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+            throw new VSException('Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản', 'article_earlier');
         }
 
         if ($item->getStatus() == 0) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+            throw new VSException('Nội dung này đang được ẩn bởi quản trị viên', 'article_disabled');
         }
 
         $this->__addCategories($item);
@@ -339,7 +339,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_fieldPrefix . "published_at DESC";
         } else {
-            $sql .= " " . $this->_buildSortQuery($filters['sort']);
+            $sql .= " ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
 
         if (empty($filters['limit'])) {
@@ -401,7 +401,6 @@ class VSArticlePublicModel extends VSModelPublic
         return $this->search($keyword,
             array('title'),
             array(
-                // 'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC',
                 'status' => 1,
                 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             )
@@ -459,7 +458,7 @@ class VSArticlePublicModel extends VSModelPublic
             // Default sorting
             $order = "ORDER BY a." . $this->_fieldPrefix . "order DESC, a." . $this->_fieldPrefix . "published_at DESC";
             if (!empty($filters['sort'])) {
-                $order = $this->_buildSortQuery($filters['sort']);
+                $order = "ORDER BY ".$this->_buildSortQuery($filters['sort']);
             }
         }
 

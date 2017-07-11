@@ -1,4 +1,4 @@
-{% set pagingURL = BASE_URL~BASE_ADMIN~"?vs="~REQUEST.vs~"&"~paramString %}
+{% set pagingURL = BASE_URL~REQUEST.vs~"&"~paramString %}
 {% if paging.total %}aa
     {{ LANG.t('global_paging_no',"Trang") }} {{ paging.current }}/{{ paging.total }} {{ LANG.t('global_paging_total',"Tổng số trang") }}
     <ul class="pagination pull-right" style="margin: 2px 0px;">

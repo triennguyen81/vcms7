@@ -32,7 +32,6 @@ class VSElearningBackendController extends VSControllerBackend
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelClass              = VSModel::getInstance()->load($this->model,"Class");
         $this->modelExercise              = VSModel::getInstance()->load($this->model,"Exercise");
-        $this->modelCategory->dataSetting = VSSetting::s('elearning_category_data', 0);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
@@ -70,12 +69,12 @@ class VSElearningBackendController extends VSControllerBackend
             'to'     => $this->request->get('to')
         );
         try {
-            
+
             $classes = $this->modelClass->search($title, array(), $extra);
-            
+
 
             $this->view->renderWithFile('elearning/classes', array(
-                'classes'      => $classes,                
+                'classes'      => $classes,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -139,7 +138,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         try {
             $exercise=$this->modelExercise->getItem($id);
-            
+
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -226,7 +225,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSaveExercise()
     {
-        $exercise = $this->_checkEditId($this->modelExercise);
+        $exercise = $this->_checkRequestId($this->modelExercise);
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -366,7 +365,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSaveClass() {
         $modelClass = VSModel::getInstance()->load($this->model,"Class");
-        $class = $this->_checkEditId($modelClass);
+        $class = $this->_checkRequestId($modelClass);
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -430,7 +429,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
     }
     private function __formatDate($date){
-        $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
+        $dt = VSDatetime::createFromFormat('d/m/Y',$date);
         return $dt->format('Y-m-d');
     }
     public function createClass() {
@@ -510,7 +509,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $lesson = $this->_checkEditId();
+        $lesson = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -605,7 +604,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $lesson = $this->_checkEditId();
+        $lesson = $this->_checkRequestId();
 
         try {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));

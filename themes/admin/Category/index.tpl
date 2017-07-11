@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% include 'Category/category.item.css.tpl' %}
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock custom_css %}
 {% block header %}{% lang category_header = 'Quản lý Danh mục' %}{% endblock %}
 {% block body %}
@@ -23,9 +18,11 @@
                 {% else %}{% lang category_edit_title = 'Chỉnh sửa Danh mục: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
 
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang category_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'">{% lang category_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="btn-group pull-right">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang category_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'"><i class="fa fa-close"></i> {% lang category_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -50,6 +47,7 @@
                 <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
             </div>
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '0') %}
+            <p class="help-block">{{ LANG.t(REQUEST.vs(2) ~ '_image_help', "Chọn hình ảnh từ danh sách file và sau đó check chọn ảnh làm hình đại diện (góc trên bên trái ở mỗi hình)") }}.</p>
                 {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
                 {% include "File/data.tpl" %}
             {% endif %}
@@ -102,7 +100,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
-            {% include 'Category/category.tpl' %}
+            {% include 'Category/categories.tpl' %}
         </div>
         <!-- /.box-body -->
     </div>
@@ -128,31 +126,27 @@
 {% include 'partials/binarytree.reset.tpl' %}
 {% include 'Category/migrate.modal.tpl' %}
 {% endif %}
-{% include 'Category/item.html.js.tpl' %}
+{% include 'Category/category.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        $("#frm").validate({
-            rules: {
-                title: {
-                    required: true
-                },
-                slug: {
-                    required: true
-                },
-                parent_id: {
-                    required: true
-                },
-                modules_class: {
-                    required: true
-                }
-            }
-        });
-
-        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
-    });
+$("#frm").validate({
+    rules: {
+        title: {
+            required: true
+        },
+        slug: {
+            required: true
+        },
+        parent_id: {
+            required: true
+        },
+        modules_class: {
+            required: true
+        }
+    }
 });
+
+$("#sticker").sticky({topSpacing: 60, zIndex: 999});
 // Drag & drop
 var options = {
     placeholderClass: 'menu-item-placeholder',
@@ -195,14 +189,16 @@ var options = {
 $('#menu-items').sortableLists( options );
 
 // Get edit item form
-function editItem(obj) {
-    var url = "{{ MODULE_URL }}edititem";
-    var id = obj.attr('data-id');
-    $.get(url,{ item_id: id },function(data) {
-        $('#menu-content-'+id).html(data);
+function editItem($obj) {
+    var $url = "{{ MODULE_URL }}edititem";
+    var $id = $obj.data('id');
+    $.get($url,{ item_id: $id, module: '{{ module }}' },function(data) {
+        if(data.status == true)
+            $('#menu-content-'+$id).html(data.html);
+        else notie.alert(3, data.message, 3 );
     })
     .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+        notie.alert(3, "Request failed: " + textStatus, 3);
     });
 }
 $('.menu-content').dblclick(function() {

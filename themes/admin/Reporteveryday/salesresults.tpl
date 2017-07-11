@@ -20,10 +20,11 @@
             <h3 class="box-title">
                 {% lang reporteveryday_everyday = 'Kết quả bán hàng trong ngày' %}
             </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary btn-add">{% lang reporteveryday_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}salesresults'">{% lang reporteveryday_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -86,10 +87,10 @@
             </div>
             {% endfor %}
             {% endif %}
-        </div><!-- .box-body -->    
+        </div><!-- .box-body -->
     </div>
     </form>
-    <!-- /.box -->  
+    <!-- /.box -->
 </div>
 <div class="col-md-12">
     <div class="box">
@@ -111,4 +112,3 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'Reporteveryday/form.js.tpl' %}
 {% endblock custom_js %}
-

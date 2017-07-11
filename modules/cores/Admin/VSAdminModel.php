@@ -49,7 +49,7 @@ class VSAdminModel extends VSAdmin
 
     public function getListUserByGroup(){
         $sql ="SELECT a.* , g.*  FROM " . $this->_tableName . " a " .
-        "INNER JOIN " . $this->_agTable . " ag ON a." . $this->_fieldPrefix . "id=ag." . $this->_agPrefix ."admin_id " . 
+        "INNER JOIN " . $this->_agTable . " ag ON a." . $this->_fieldPrefix . "id=ag." . $this->_agPrefix ."admin_id " .
         "INNER JOIN " . $this->_gTable . " g ON g." . $this->_gPrefix . "id=ag." . $this->_agPrefix ."groups_id";
 
         $data   = $this->query($sql);
@@ -66,13 +66,18 @@ class VSAdminModel extends VSAdmin
         $this->_login->removeLogin($adminId);
     }
 
+    /**
+     * Create admin session.
+     * @param  integer $adminId
+     */
     private function __createSession($adminId = 0)
     {
-        $randomText = VSString::randomText();
-        $this->_login->addLogin($adminId, $randomText);
+        // Generate admin token
+        $token = VSString::randomText();
+        $this->_login->addLogin($adminId, $token);
 
         VSSession::set('admin_id', $adminId);
-        VSSession::set('admin_login_token', $randomText);
+        VSSession::set('admin_login_token', $token);
     }
 
     /**

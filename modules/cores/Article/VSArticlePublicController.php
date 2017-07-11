@@ -85,10 +85,24 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
-        $this->modelCategory->setDataSetting(VSSetting::s(VSRequest::vs(0).'_category_data',0));
-
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
+
+        $vars = array();
+        $var['category'] = $category;
+
+        if(VSSetting::s($this->request->vs(0).'_category_file_image', 0)) {
+            $categoryImgs = $this->modelFile->getDataByListIds('Category',$category->getId());
+            foreach($categoryImgs as $imgId => $img) {
+                if($img->getData('representative') == 2) {
+                    $category->setFeatureImage($img);
+                    unset($categoryImgs[$imgId]);
+                    break;
+                }
+            }
+
+            $vars['categoryImgs'] = $categoryImgs;
+        }
 
         $filters = array(
             'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8),
@@ -98,11 +112,8 @@ class VSArticlePublicController extends VSControllerPublic
         $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
 
-        $vars = array(
-            'category'  => $category,
-            'articles'  => $articles,
-            'articleImgs' => $articleImgs
-        );
+        $vars['articles'] = $articles;
+        $vars['articleImgs'] = $articleImgs;
 
         if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
             $article = current($articles);
@@ -152,6 +163,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Get older articles
+            $olderArticles = array();
             if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
                 $filters = array(
                     'limit' => $limit,
@@ -179,8 +191,9 @@ class VSArticlePublicController extends VSControllerPublic
                 'olderArticles' => $olderArticles
             );
 
-            $arrData['articleImgs']  = $this->modelFile->getRepresentative('article', VSArray::keys($this->model->getItems()));
-            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
+            $arrData['articleImgs']  = $this->modelFile->getRepresentative('Article', VSArray::keys($this->model->getItems()));
+            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+            $arrData['articleDocs'] = $this->modelFile->getDataByListIds('Article_docs', $article->getId());
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
@@ -225,14 +238,12 @@ class VSArticlePublicController extends VSControllerPublic
     public function postSearch()
     {
         $keyword   = $this->request->post('keyword');
-
-        VSSession::set($this->request->vs(0) . '_search_keyword', $keyword);
-        VSRedirect::to($this->request->vs(0) . '/search');
+        VSRedirect::to($this->request->vs(0) . '/search/'.$keyword);
     }
 
     public function search()
     {
-        $keyword = VSSession::get($this->request->vs(0) . '_search_keyword');
+        $keyword = $this->request->vs(2);
 
         try {
             $articles = $this->model->searchTitle($keyword);

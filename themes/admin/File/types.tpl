@@ -58,7 +58,7 @@
                 {% else %}{{ LANG.t('global_edit',"Sửa") }}{% endif %}
             </button>
             {% if not fileType.getId %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('global_reset_button',"Nhập lại") }}</button>
-            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_cancel_button',"Bỏ qua") }}">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</a>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_btn_cancel',"Bỏ qua") }}">{{ LANG.t('global_btn_cancel',"Bỏ qua") }}</a>{% endif %}
         </div>
     </div>
     </form>

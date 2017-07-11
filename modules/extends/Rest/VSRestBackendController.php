@@ -88,7 +88,7 @@ class VSRestBackendController extends VSControllerBackend
      * Saving REST from submited from.
      */
     public function postSave() {
-        $rest = $this->_checkEditId();
+        $rest = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'name' => 'required',

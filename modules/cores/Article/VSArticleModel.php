@@ -392,6 +392,10 @@ class VSArticleModel extends VSModelBackend
                 $sql .= "AND " . $this->_fieldPrefix . 'published_at<=' . $this->doQuote($to) . " ";
             }
 
+            if (isset($extra['author'])) {
+                $sql .= "AND " . $this->_fieldPrefix . 'author_id=' . $extra['author'] . " ";
+            }
+
             $result = $this->getPagingByCustomSQL($sql);
         }
 
@@ -493,7 +497,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = $this->_buildSortQuery($filters['sort']);
+                $order = "ORDER BY ".$this->_buildSortQuery($filters['sort']);
             }
         }
 

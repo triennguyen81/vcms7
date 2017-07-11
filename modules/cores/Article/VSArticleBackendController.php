@@ -30,7 +30,6 @@ class VSArticleBackendController extends VSControllerBackend
         parent::__construct();
         $this->model                      = VSModel::getInstance()->load($this);
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
-        $this->modelCategory->dataSetting = VSSetting::s('article_category_data', 0);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
@@ -335,6 +334,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+                'listArticleDocs' => VSFile::getInstance()->getDataByListIds('article_docs', $id)
             );
 
             if(VSSetting::s(VSRequest::vs(0)."_has_related_product",0)

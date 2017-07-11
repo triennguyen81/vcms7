@@ -127,7 +127,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= $this->_buildSortQuery($filters['sort']);
+            $sql .= "ORDER BY ".$this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -184,7 +184,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= $this->_buildSortQuery($filters['sort']);
+            $sql .= "ORDER BY ".$this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -541,7 +541,7 @@ class VSProductPublicModel extends VSModelPublic
             if (empty($sort)) {
                 $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
             } else {
-                $sql .= " " . $this->_buildSortQuery($sort);
+                $sql .= " ORDER BY " . $this->_buildSortQuery($sort);
             }
         }
 
@@ -668,7 +668,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= " " . $this->_buildSortQuery($filters['sort']);
+            $sql .= " ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
 
         // Paging flag

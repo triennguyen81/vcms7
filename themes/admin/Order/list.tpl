@@ -1,10 +1,12 @@
 {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
-{% for orderId,order in orders %}
+{% for orderId, order in orders %}
 <tr>
     <td>{{ order.getId }}</td>
     <td>{{ order.getCode }}
         {% if order.getUserId %}
-        <i title="{% lang order_registered_user = "Đơn hàng có đăng ký thành viên" %}" class="fa fa-2x fa-user text-aqua"></i>
+        <a href="#" title="{% lang order_registered_user = "Đơn hàng có đăng ký thành viên" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}user/detail/{{ order.getUserId }}" data-title="{% lang user_detail_title = "Thông tin thành viên" %}">
+            <i class="fa fa-2x fa-user text-aqua"></i>
+        </a>
         {% endif %}
     </td>
     <td><dl class="user-info">
@@ -24,17 +26,19 @@
         </select>
     </td>
     <td>
-        <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
-            <i class="fa fa-shopping-cart"></i>
-        </button>
-        {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
-        <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
-            <i class="fa fa-exclamation"></i>
-        </button>
-        {% endif %}
-        {% if ADMIN.isRoot %}
-        <button type="button" class="btn btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
-        {% endif %}
+        <div class="btn-group btn-group-xs">
+            <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}order/detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
+                <i class="fa fa-shopping-cart"></i>
+            </button>
+            {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
+            <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
+                <i class="fa fa-exclamation"></i>
+            </button>
+            {% endif %}
+            {% if ADMIN.isRoot %}
+            <button type="button" class="btn btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
+            {% endif %}
+        </div>
     </td>
 </tr>
 {% endfor %}

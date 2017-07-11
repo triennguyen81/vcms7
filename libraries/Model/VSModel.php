@@ -112,6 +112,14 @@ class VSModel
     }
 
     /**
+     * Set the paging elements.
+     * @param  array $pagingElements
+     */
+    public function setPagingElements($pagingElements = array()) {
+        $this->_pagingElements = $pagingElements;
+    }
+
+    /**
      * Get paging elements property
      * @return array
      */
@@ -120,6 +128,11 @@ class VSModel
         return $this->_pagingElements;
     }
 
+    /**
+     * Build sort query by parameters.
+     * @param  array  $sort with structure (field => type)
+     * @return string       - MySQL order query.
+     */
     protected function _buildSortQuery($sort = array())
     {
         $arrayOrder = array();
@@ -130,7 +143,7 @@ class VSModel
 
         if(empty($arrayOrder)) return '';
 
-        $sql = "ORDER BY ".VSString::implode(", ", $arrayOrder);
+        $sql = VSString::implode(", ", $arrayOrder);
         return $sql;
     }
 
@@ -251,6 +264,11 @@ class VSModel
         return $item;
     }
 
+    /**
+     * Parse an entity to array of data.
+     * @param  VSEntity $entity
+     * @return array
+     */
     public function parseData($entity = null)
     {
         if (empty($entity)) {

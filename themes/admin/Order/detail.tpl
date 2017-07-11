@@ -1,15 +1,15 @@
 <style type="text/css">
-/*.user-info {
+/*.order-info {
 	margin-bottom: 20px;
 }*/
-.user-info h5,
+.order-info h5,
 .more-info h5 {
 	padding: 5px;
 }
-.user-info dt {
+.order-info dt {
 	width: 75px !important;
 }
-.user-info dd {
+.order-info dd {
 	margin-left: 95px !important;
 }
 .order-type .label {
@@ -19,7 +19,7 @@
 <div class="table-responsive">
 	<div class="row">
 		<div class="col-md-6 order-type">
-			<label class="col-sm-4 control-label">Tình trạng đơn hàng: </label>
+			<label class="col-sm-4 control-label">{% lang order_status = "Tình trạng đơn hàng" %}: </label>
 			<div class="col-sm-6">
 				{% set orderStatuses = constant("VSOrderStatus::STATUS") %}
 				<select data-id="{{ order.getId }}" class="order-status form-control">
@@ -34,37 +34,37 @@
 		</div>
 		{% if SETTING.s('order_admin_detail_view_payment_method', 1)==1 %}
 		<div class="col-md-6 order-type">
-			<label>Phương thức thanh toán: </label>
+			<label>{% lang order_payment_method = "Phương thức thanh toán" %}: </label>
 			<span class="label label-info">{{ order.paymentType }}</span>
 		</div>
 		{% endif %}
 	</div>
 	<div class="row">
-		<div class="user-info col-md-4">
-			<h5 class="bg-aqua-active">Người đặt hàng</h5>
+		<div class="order-info col-md-4">
+			<h5 class="bg-aqua-active">{% lang order_user_info = "Người đặt hàng" %}</h5>
 			<dl class="dl-horizontal">
-				<dt>Họ tên:</dt><dd>{{ order.getName }}</dd>
+				<dt>{% lang order_name = "Họ tên" %}:</dt><dd>{{ order.getName }}</dd>
 				<dt>Email:</dt><dd>{{ order.getEmail }}</dd>
-				<dt>Điện thoại:</dt><dd>{{ order.getPhone }}</dd>
-				<dt>Địa chỉ:</dt><dd>{{ order.getAddress }}</dd>
+				<dt>{% lang order_phone = "Điện thoại" %}:</dt><dd>{{ order.getPhone }}</dd>
+				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getAddress }}</dd>
 			</dl>
 		</div>
-		<div class="user-info col-md-4">
-			<h5 class="bg-aqua-active">Người nhận hàng</h5>
+		<div class="order-info col-md-4">
+			<h5 class="bg-aqua-active">{% lang order_receiver_info = "Người nhận hàng" %}</h5>
 			<dl class="dl-horizontal">
-				<dt>Họ tên:</dt><dd>{{ order.getReceiverName }}</dd>
+				<dt>{% lang order_name = "Họ tên" %}:</dt><dd>{{ order.getReceiverName }}</dd>
 				<dt>Email:</dt><dd>{{ order.getReceiverEmail }}</dd>
-				<dt>Điện thoại:</dt><dd>{{ order.getReceiverPhone }}</dd>
-				<dt>Địa chỉ:</dt><dd>{{ order.getReceiverAddress }}</dd>
+				<dt>{% lang order_phone = "Điện thoại" %}:</dt><dd>{{ order.getReceiverPhone }}</dd>
+				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getReceiverAddress }}</dd>
 			</dl>
 		</div>
-		<div class="user-info col-md-4">
-			<h5 class="bg-aqua-active">Thông tin thanh toán</h5>
+		<div class="order-info col-md-4">
+			<h5 class="bg-aqua-active">{% lang order_billing_info = "Thông tin thanh toán" %}</h5>
 			<dl class="dl-horizontal">
-				<dt>Họ tên:</dt><dd>{{ order.getBillingName }}</dd>
+				<dt>{% lang order_name = "Họ tên" %}:</dt><dd>{{ order.getBillingName }}</dd>
 				<dt>Email:</dt><dd>{{ order.getBillingEmail }}</dd>
-				<dt>Điện thoại:</dt><dd>{{ order.getBillingPhone }}</dd>
-				<dt>Địa chỉ:</dt><dd>{{ order.getBillingAddress }}</dd>
+				<dt>{% lang order_phone = "Điện thoại" %}:</dt><dd>{{ order.getBillingPhone }}</dd>
+				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getBillingAddress }}</dd>
 			</dl>
 		</div>
 	</div>
@@ -114,9 +114,9 @@
 				<td>{{ item.getDescription | raw }}</td>
 				<td style="text-align:right;">
 				{% if item.getSellPrice %}
-				{{ item.getSellPrice | number_format }} 
+				{{ item.getSellPrice | number_format }}
 				{% else %}
-				{{ item.getPrice | number_format }} 
+				{{ item.getPrice | number_format }}
 				{% endif %}
 				{% lang global_currency = "VNĐ" %}</td>
 				<td>{{ item.getQuantity }}</td>

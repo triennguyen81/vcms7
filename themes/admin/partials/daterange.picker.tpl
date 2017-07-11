@@ -9,15 +9,17 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/locales/bootstrap-datepicker.{{ LANG.getContentLanguage.getCode }}.js"></script>
 {% endif %}
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        $(".picker-container").datepicker({
-            inputs: $('.datepicker'),
-			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}',
-			language: '{{ LANG.getContentLanguage.getCode }}',
-			todayBtn: 'linked',
-    		clearBtn: true
-        });
-    })
-});
+function initDateRangePicker($container,$pickers) {
+	$container.datepicker({
+		inputs: $pickers,
+		format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}',
+		language: '{{ LANG.getContentLanguage.getCode }}',
+		todayBtn: 'linked',
+		clearBtn: true
+	});
+}
+
+$(document).ready(function() {
+	initDateRangePicker($('.picker-container'),$('.datepicker'));
+})
 </script>

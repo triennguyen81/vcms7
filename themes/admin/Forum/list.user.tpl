@@ -37,7 +37,7 @@
                     <td>{{ row.getId }}</td>
                     <td>
                         {% if row.getAvatar %}
-                            <img src="{{ BASE_URL }}uploads/avatar/{{row.getAvatar}}" style="height: 120px;" alt="">                    
+                            <img src="{{ ROOT_URL }}uploads/avatar/{{row.getAvatar}}" style="height: 120px;" alt="">                    
                         {%endif  %}
                     </td>
                     <td>{{ row.getFirstName }}</td>

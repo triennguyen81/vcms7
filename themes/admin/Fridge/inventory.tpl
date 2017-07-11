@@ -3,7 +3,7 @@
 <style type="text/css">
     .title_quanlity{
         text-align: right;
-   } 
+   }
    .title_unit{
         text-align: right;
    }
@@ -23,10 +23,11 @@
             <h3 class="box-title">
                 {% lang fridge_create_title_inventory = 'Khai báo tồn kho' %}
             </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary btn-add">{% lang fridge_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}inventory'">{% lang fridge_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -63,10 +64,10 @@
             	</table>
             </div>
         </div><!-- .box-body -->
-            
+
     </div>
     </form>
-    <!-- /.box -->  
+    <!-- /.box -->
 </div>
 <div class="col-md-6">
     <div class="box">
@@ -86,4 +87,3 @@
 {% block custom_js %}
 {% include 'Fridge/form.js.tpl' %}
 {% endblock custom_js %}
-

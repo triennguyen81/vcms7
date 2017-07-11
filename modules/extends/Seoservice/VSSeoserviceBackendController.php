@@ -251,7 +251,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
     }
 
     public function edit() {
-        $client = $this->_checkEditId();
+        $client = $this->_checkRequestId();
         $clients = $this->model->getAll();
 
         $this->view->render('Seoservice/index',array(
@@ -261,7 +261,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
     }
 
     public function postSave() {
-        $client = $this->_checkEditId();
+        $client = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'name' => 'required'

@@ -30,6 +30,10 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
             $data['payment'] = VSSetting::s('shipping_shipchung_payment', 2);
         }
 
+        if(empty($data['payment_cod'])) {
+            $data['payment_cod'] = VSSetting::s('shipping_shipchung_payment_cod', 2);
+        }
+
         $postData = array(
             'From'        => array(
                 'City'     => VSSetting::s('shipping_shipchung_from_city_id', 52),
@@ -53,6 +57,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'Checking'  => $data['checking'],
                 'Fragile'   => $data['fragile'],
                 'Payment'   => $data['payment'],
+                'PaymentCod' => $data['payment_cod']
             ),
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key', "merchant_key_setting_value"),
         );
@@ -65,7 +70,12 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 
         $body = VSJson::decode($response->body);
 
-        return $body['data']['collect'];
+        $shippingFee = intval($body['data']['pvc'])
+            +intval($body['data']['vas']['cod'])
+            +intval($body['data']['vas']['protected'])
+            -intval($body['data']['discount']['pvc'])
+            -intval($body['data']['discount']['pcod']);
+        return $shippingFee;
     }
 
     public function getAreas($areaId = 0, $customVar = null)
@@ -98,7 +108,6 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 
     private function __loadAreaData($url = "", $areaId = 0, $varPrefix = "City")
     {
-
         // Identify cache path
         if (VSSetting::s('shipping_shipchung_enable_cache', 1)) {
             $jsonPath = $this->__cachePath . $varPrefix;
@@ -199,6 +208,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'City'     => VSSetting::s('shipping_shipchung_from_city_id', 52),
                 'Province' => VSSetting::s('shipping_shipchung_from_province_id', 569),
                 'Ward'     => VSSetting::s('shipping_shipchung_from_ward_id', 4312),
+                'Stock'     => VSSetting::s('shipping_shipchung_from_stock_id', '')
             ),
             'To'          => array(
                 'Name'     => $order->getReceiverName(),
@@ -210,7 +220,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'Email'    => $order->getReceiverEmail(),
             ),
             'Order'       => array(
-                'Amount'      => $order->getTotal(),
+                'Amount'      => intval($order->getTotal()),
                 'Weight'      => $order->weight(), // chua tinh duoc khoi luong
                 'Code'        => $order->getCode(), //chua tao don hang -> chua co code
                 'Quantity'    => $quantity,
@@ -242,7 +252,12 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 
         $body = VSJson::decode($response->body);
 
-        $shippingFee = intval($body['data']['ShowFee']['pvc'])+intval($body['data']['ShowFee']['cod']);
+        $order->setTrackingCode($body['data']['TrackingCode']);
+
+        $shippingFee = intval($body['data']['ShowFee']['pvc'])
+            +intval($body['data']['ShowFee']['cod'])
+            +intval($body['data']['ShowFee']['pbh'])
+            -intval($body['data']['Discount']);
         return $shippingFee;
     }
 }
