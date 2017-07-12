@@ -9,6 +9,12 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang article_list = 'Danh sách Bài viết' %}</h3>
             <div class="pull-right">
+                {% if ADMIN.isRoot %}
+                <div class="btn-group">
+                    <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
+                    <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
+                </div>
+                {% endif %}
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
                     {% lang article_btn_create = "Thêm mới" %}
                 </a>
@@ -24,7 +30,6 @@
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
                     <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                    {% if ADMIN.isRoot %}<button data-toggle="modal" data-target="#modal-migrate" class="btn btn-info" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>{% endif %}
                 </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -143,7 +148,10 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% if ADMIN.isRoot %}{% include 'Article/migrate.modal.tpl' %}{% endif %}
+{% if ADMIN.isRoot %}
+{% include 'Article/migrate.modal.tpl' %}
+{% include 'Path/reset.modal.tpl' %}
+{% endif %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}

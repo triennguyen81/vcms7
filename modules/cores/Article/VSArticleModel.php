@@ -469,8 +469,8 @@ class VSArticleModel extends VSModelBackend
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
         }
         // Auto filter
-        if ($this->_entity->hasField('virtual')
-            && !empty($requestModule) && $this->virtualFilter) {
+        if (empty($filters['module']) && $this->_entity->hasField('virtual')
+        && !empty($requestModule) && $this->virtualFilter) {
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
         }
 

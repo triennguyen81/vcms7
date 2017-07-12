@@ -34,7 +34,7 @@ $('#frm-migrate').submit(function(e){
 $('#modal-migrate').on('show.bs.modal', function (event) {
     var $url = "{{ MODULE_URL }}modules";
     $.get($url)
-    .done(function(result) {console.log("Loaded");
+    .done(function(result) {
         if(result.status === true) {
             $('#modules').html('');
             $.each(result.data, function(moduleClass, moduleName){

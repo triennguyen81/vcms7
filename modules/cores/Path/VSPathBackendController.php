@@ -26,6 +26,51 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
     }
 
+    public function postReset() {
+        $moduleName = $this->request->post('module');
+        $format = VSString::trim($this->request->post('format'));
+        $currentFormat = VSSetting::s($moduleName.'_slug_format', "%detail%/%itemname%");
+
+        try {
+            if(empty($format)) {
+                throw new VSException("Cấu trúc không được để trống", 'path_reset_empty');
+            }
+
+            $virtual = VSVirtual::getInstance();
+            $realModuleName = $moduleName;
+            if($virtual->hasModule($moduleName)) {
+                $virtualModule = $virtual->getByClass($moduleName);
+                $realModuleName = $virtualModule->getParentClass();
+            }
+            $model = VSModel::getInstance()->load(VSString::toTitle($realModuleName));
+            $items = $model->getAll(array(
+                'module' => $moduleName
+            ));
+
+            // Update new setting
+            $setting = VSSetting::getInstance();
+            $settingItem = $setting->getByKey($moduleName."_slug_format");
+            $setting->edit($settingItem->getId(), array(
+                'value' => $format
+            ));
+            $setting->updateCacheFile($moduleName."_slug_format", $format);
+
+            $path = VSPath::getInstance();
+            $this->model->setSlugFormat($format);
+            $this->model->setModuleName($moduleName);
+            foreach($items as $item) {
+                $itemPath = $path->getByReal($moduleName."/detail/".$item->getId(), VSPath::NON_REDIRECT);
+                $aliasPath = $this->model->buildSlug($item);
+                $this->model->updateField($itemPath->getId(), 'alias', $aliasPath);
+            }
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to($moduleName);
+    }
+
     public function switchView()
     {
         $view = VSSession::get('path_view_type');
