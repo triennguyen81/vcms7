@@ -12,7 +12,7 @@
         </div>
         <div class="box-body">
             <form action="{{ MODULE_URL }}{% if not edit %}group{% else %}editgroup{% endif %}" method="post">
-            {% if groupdata.getId %}<input type="hidden" name="groups_id" value="{{ groupdata.getId }}" />{% endif %}
+            {% if groupdata.getId %}<input type="hidden" name="id" value="{{ groupdata.getId }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang permission_group_title = "Tên nhóm" %}</label>
                 <input type="text" class="form-control" name="title" value="{{ groupdata.getTitle }}" />

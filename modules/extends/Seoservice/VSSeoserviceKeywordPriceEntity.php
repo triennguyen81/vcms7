@@ -28,14 +28,14 @@ class VSSeoserviceKeywordPriceEntity extends VSEntity {
 
     public function maintainPrice($position = 10) {
         if($position > 10) return false;
-        if(!isset(self::POSITION_SCALE[$position])) return false;
+        if(null === self::POSITION_SCALE[$position]) return false;
 
         return self::POSITION_SCALE[$position]*$this->getPrice()*self::MAINTAIN_SCALE;
     }
 
     public function priceAtPosition($position = 10) {
         if($position > 10) return false;
-        if(!isset(self::POSITION_SCALE[$position])) return false;
+        if(null === self::POSITION_SCALE[$position]) return false;
 
         return $this->getPositionPrice()+(self::POSITION_SCALE[$position]-1)*$this->getPrice();
     }

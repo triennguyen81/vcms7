@@ -6,6 +6,8 @@
     padding: 5px;
     margin: 10px 0px;
     background: #efefef;
+    width: 200px;
+    float: left;
 }
 </style>
 {% endblock %}

@@ -32,7 +32,23 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         parent::__construct();
 
         $this->model         = VSModel::getInstance()->load($this);
+        $this->modelAdmin = VSModel::getInstance()->load("Admin");
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+    }
+
+    public function index() {
+        $clients = $this->model->getAll();
+
+        $adminIds = array();
+        foreach($clients as $client) {
+            $adminIds[$client->getCreatorId()] = $client->getCreatorId();
+        }
+        $users = $this->modelAdmin->getByIds($adminIds);
+        
+        $this->view->make(array(
+            'clients' => $clients,
+            'users' => $users
+        ));
     }
 
     public function downloadQuotation() {
@@ -244,7 +260,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
     }
 
     public function create() {
-        $clients = $this->model->getAll();
+        $clients = $this->model->getSimpleList();
         $this->view->render('Seoservice/quotation.form', array(
             'clients' => $clients
         ));
