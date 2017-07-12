@@ -27,6 +27,11 @@
                     </div>
                 </form>
             </div>
+            {% if ADMIN.isRoot %}
+            <div class="pull-right">
+                <a href="{{ MODULE_URL}}clean" class="btn btn-default"><i class="fa fa-refresh"></i></a>
+            </div>
+            {% endif %}
         </div>
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">

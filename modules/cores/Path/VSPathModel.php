@@ -179,7 +179,9 @@ class VSPathModel extends VSPath
         }
 
         $slug = "";
-        if (VSSetting::s(VSRequest::vs(0) . '_seo_slug_has_multi_category', 0)) {
+        $moduleName = $this->__moduleName;
+        if(empty($moduleName)) $moduleName = VSRequest::vs(0);
+        if (VSSetting::s( $moduleName. '_seo_slug_has_multi_category', 0)) {
             foreach ($path as $category) {
                 $slug .= $category->getSlug() . "/";
             }
@@ -927,7 +929,7 @@ class VSPathModel extends VSPath
 
         $this->__moduleName = $moduleName;
     }
-    
+
     public function setSlugFormat($format = "") {
         if(empty($format)) return false;
 

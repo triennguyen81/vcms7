@@ -206,6 +206,7 @@ class VSDir
 
     public static function all($path = '', $recursive = false)
     {
+        $path = VSString::rightTrim($path,"/");
         if (!self::valid($path)) {
             throw new VSException(__METHOD__." - Path you specified is not a directory");
         }

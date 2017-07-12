@@ -116,7 +116,7 @@ class VSForumModel extends VSModelBackend
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->loadCategoriesForItems($items, $categories);
+            $categoryObjectModel->mapItems($items, $categories);
         }
 
         return $items;
@@ -160,7 +160,7 @@ class VSForumModel extends VSModelBackend
          $data     = $this->getPagingByCustomSQL($sql);
          $topics = $this->parseEntities($data);
 
-         $categoryObjectModel->loadCategoriesForItems($topics, $categories);
+         $categoryObjectModel->mapItems($topics, $categories);
 
          return $topics;
      }

@@ -26,6 +26,61 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
     }
 
+    public function clean() {
+        $virtual = VSVirtual::getInstance();
+        $paging = VSPaging::getInstance();
+        $paging->setCheckPage(false);
+
+        $page = VSNumber::parseInt($this->request->get('page'));
+        if($page < 1) $page = 1;
+        $paths = $this->model->getAll();
+
+        if($page == 1) {
+            $pagingElements = $this->model->getPagingElements();
+            VSSession::set('path_clean_max_page', $pagingElements['last']);
+        }
+
+        $maxPage = VSSession::get('path_clean_max_page');
+        if($page > $maxPage) VSRedirect::to('path');
+
+        $model = null;
+        $changeModel = true;
+        $previousModuleName = null;
+        foreach($paths as $path) {
+            $parts = VSString::explode("/",$path->getReal());
+            $moduleName = $parts[0];
+            if($moduleName !== $previousModuleName) {
+                $changeModel = true;
+            }
+
+            $previousModuleName = $moduleName;
+            if(!isset($parts[1])) continue;
+            if(!isset($parts[2])) continue;
+
+            $actionName = $parts[1];
+            $itemId = $parts[2];
+            if($changeModel) {
+                if($virtual->hasModule($moduleName)) {
+                    $virtualModule = $virtual->getByClass($moduleName);
+                    $realModuleName = $virtualModule->getParentClass();
+                }
+
+                $model = VSModel::getInstance()->load($realModuleName);
+                $changeModel = false;
+            }
+
+            try {
+                $item = $model->getItem($itemId);
+                continue;
+            }
+            catch(VSException $e) {
+                $this->model->remove($path->getId());
+            }
+        }
+
+        VSRedirect::to("path/clean&page=".($page+1));
+    }
+
     public function postReset() {
         $moduleName = $this->request->post('module');
         $format = VSString::trim($this->request->post('format'));
