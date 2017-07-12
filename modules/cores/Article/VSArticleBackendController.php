@@ -264,7 +264,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
-            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::vs(0)  . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Article/form', array(
