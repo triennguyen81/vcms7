@@ -13,6 +13,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private static $__instance   = null;
     protected $_entityHasParents = true;
 
+    public static function valid($path) {
+        return is_file($path);
+    }
+
     public static function write($path = "", $content = "") {
         if(empty($path)) return false;
 
@@ -544,14 +548,22 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $bytes;
     }
 
+    public static function unlink($path = "") {
+        return @unlink($path);
+    }
+
+    public static function move($path = "", $newPath = "") {
+        return rename($path, $newPath);
+    }
+
     /**
      * Exists
      * @param  string $filePath
      * @return boolean
      */
-    public static function exists($filePath = '')
+    public static function exists($path = '')
     {
-        return file_exists($filePath);
+        return self::valid($path) && file_exists($path);
     }
 
     /**

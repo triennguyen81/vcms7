@@ -21,7 +21,7 @@
 				{% if not searching %}
 				<div class="col-md-7 col-sm-7">
 					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-						{% include 'File/form_upload.tpl' %}
+						{% include 'File/form.upload.tpl' %}
 					</form>
 				</div>
 				{% endif %}

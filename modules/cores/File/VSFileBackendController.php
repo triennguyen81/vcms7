@@ -21,6 +21,129 @@ class VSFileBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    private function __importFile($folderId = 0, VSFileObject $object) {
+        $dataFile    = array(
+            'name'          => $object->name(),
+            'extension'     => $object->extension(),
+            'types_id'      => $this->modelTypes->getIdByExt($object->extension()),
+            'size'          => filesize($object->path()),
+            'real_folder'   => date('Y-m-d'),
+            'categories_id' => $folderId,
+        );
+
+        $dirPath = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFile['real_folder']) . DS;
+
+        // If file type not exists
+        if (!$dataFile['types_id']) {
+            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $object->extension()));
+            return;
+        }
+
+        // Creating folder
+        VSDir::make($dirPath);
+        $filePath = $dirPath . $dataFile['name'] . '.' . $dataFile['extension'];
+
+        // If file name has exists then rename file name with timestamp suffix
+        if (VSFile::exists($filePath)) {
+            $dataFiles['name'] .= '-' . time();
+            $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
+            $filePath    = $dirPath . $fileNameSafe;
+        }
+
+        if (VSFile::move($object->path(), $filePath)) {
+            if ($this->model->add($dataFile,true)) {
+                $notError = 1;
+            } else {
+                VSFile::remove($filePath);
+                VSDebug::logError(sprintf('Lỗi thêm dữ liệu file [%s] vào database.'), $inputFiles['name'][$k]);
+            }
+        } else {
+            VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
+        }
+    }
+
+    public function __importDirectory($folderId = 0, VSDirectoryObject $object) {
+        $parentCategory = $this->modelCategory->getItem($folderId);
+        if (empty($object->name()))
+            throw new VSException(__METHOD__." - Directory name is empty");
+
+        $data = array(
+            'title'     => $object->name(),
+            'slug'      => VSPath::getInstance()->doSlug($object->name()),
+            'parent_id' => $parentCategory->getId(),
+        );
+
+        $categoryId = $this->modelCategory->add($data, false);
+        $category = $this->modelCategory->getItem($categoryId);
+
+        return $category;
+    }
+
+    private function __importProcess($folderId = 0, $objects = array(), $depth = 0) {
+        foreach($objects as $object) {
+            if($object instanceof VSDirectoryObject) {
+                $folder = $this->__importDirectory($folderId, $object);
+                // if($depth > 0) ddd($object);
+                if(!$object->hasChildren()) continue;
+
+                $this->__importProcess($folder->getId(), $object->children(), $depth+1);
+                continue;
+            }
+
+            $this->__importFile($folderId, $object);
+        }
+    }
+
+    public function test() {
+        $result = array('status' => true, 'message' => "");
+        $path = $this->request->get('directory');
+        $folderId = $this->request->get('parent_id');
+        $createSameStructure = empty($this->request->get('create_sub_directory'))?false:true;
+
+        try {
+            $objects = VSDir::all($path, true);
+            $this->__importProcess($folderId, $objects);
+
+            $this->setMessage($this->lang->t('file_import_success', "Đồng bộ thư mục thành công"));
+        }
+        catch(VSException $e) {ddd($e->message());
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postImport() {
+        $result = array('status' => true, 'message' => "");
+        $path = $this->request->post('directory');
+        $createSameStructure = empty($this->request->post('create_sub_directory'))?false:true;
+
+        try {
+            $objects = VSDir::all($path, true);
+            ddd($objects);
+            $this->setMessage($this->lang->t('file_import_success', "Đồng bộ thư mục thành công"));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function import() {
+        $uploadPath = VSString::rightTrim(VS_UPLOAD_PATH,"/");
+        $directories = VSDir::allDir($uploadPath);
+        foreach($directories as $key => $directory) {
+            if($directory->name() == 'files') unset($directories[$key]);
+        }
+
+        $this->view->make(array(
+            'directories' => $directories
+        ));
+    }
+
     public function __construct()
     {
         parent::__construct();
