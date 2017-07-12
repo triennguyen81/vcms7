@@ -47,29 +47,42 @@ class VSPathBackendController extends VSControllerBackend
         $changeModel = true;
         $previousModuleName = null;
         foreach($paths as $path) {
-            $parts = VSString::explode("/",$path->getReal());
+            $parts = VSString::explode($path->getReal());
             $moduleName = $parts[0];
             if($moduleName !== $previousModuleName) {
                 $changeModel = true;
             }
 
-            $previousModuleName = $moduleName;
             if(!isset($parts[1])) continue;
             if(!isset($parts[2])) continue;
 
             $actionName = $parts[1];
+            if($actionName == 'category') {
+                $changeModel == true;
+                $moduleName = 'Category';
+            }
+            $previousModuleName = $moduleName;
+
             $itemId = $parts[2];
             if($changeModel) {
+                $realModuleName = $moduleName;
                 if($virtual->hasModule($moduleName)) {
                     $virtualModule = $virtual->getByClass($moduleName);
                     $realModuleName = $virtualModule->getParentClass();
                 }
 
-                $model = VSModel::getInstance()->load($realModuleName);
-                $changeModel = false;
+                if(VSModule::checkInstall($realModuleName)) {
+                    $model = VSModel::getInstance()->load($realModuleName);
+                    $changeModel = false;
+                }
+                else {
+                    $this->model->remove($path->getId());
+                    continue;
+                }
             }
 
             try {
+
                 $item = $model->getItem($itemId);
                 continue;
             }
