@@ -53,7 +53,7 @@ $('#frm-import').submit(function(e) {
             $('#message').text(data.message);
             $('#message').show();
         }
-        else $(location).reload();
+        else location.reload();
     })
     .fail(function(jqXHR, textStatus) {
         $('#message').text(textStatus);

@@ -23,7 +23,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __importFile($folderId = 0, VSFileObject $object) {
         $dataFile    = array(
-            'name'          => $object->name(),
+            'name'          => VSString::removeLast($object->name(),"."),
             'extension'     => $object->extension(),
             'types_id'      => $this->modelTypes->getIdByExt($object->extension()),
             'size'          => filesize($object->path()),
@@ -45,8 +45,8 @@ class VSFileBackendController extends VSControllerBackend
 
         // If file name has exists then rename file name with timestamp suffix
         if (VSFile::exists($filePath)) {
-            $dataFiles['name'] .= '-' . time();
-            $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
+            $dataFile['name'] .= '-' . time();
+            $fileNameSafe = $dataFile['name'] . '.' . $dataFile['extension'];
             $filePath    = $dirPath . $fileNameSafe;
         }
 
@@ -94,34 +94,16 @@ class VSFileBackendController extends VSControllerBackend
         }
     }
 
-    public function test() {
+    public function postImport() {
         $result = array('status' => true, 'message' => "");
-        $path = $this->request->get('directory');
-        $folderId = $this->request->get('parent_id');
-        $createSameStructure = empty($this->request->get('create_sub_directory'))?false:true;
+        $path = $this->request->post('directory');
+        $folderId = VSSession::get('file_folder_id');
+        $createSameStructure = empty($this->request->post('create_sub_directory'))?false:true;
 
         try {
             $objects = VSDir::all($path, true);
             $this->__importProcess($folderId, $objects);
 
-            $this->setMessage($this->lang->t('file_import_success', "Đồng bộ thư mục thành công"));
-        }
-        catch(VSException $e) {ddd($e->message());
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postImport() {
-        $result = array('status' => true, 'message' => "");
-        $path = $this->request->post('directory');
-        $createSameStructure = empty($this->request->post('create_sub_directory'))?false:true;
-
-        try {
-            $objects = VSDir::all($path, true);
-            ddd($objects);
             $this->setMessage($this->lang->t('file_import_success', "Đồng bộ thư mục thành công"));
         }
         catch(VSException $e) {
