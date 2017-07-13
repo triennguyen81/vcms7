@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSPathBackendController
+ * @category Module
+ * @package Path
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSPathBackendController extends VSControllerBackend
@@ -26,6 +31,9 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
     }
 
+    /**
+     * Clean all unused URL.
+     */
     public function clean() {
         $virtual = VSVirtual::getInstance();
         $paging = VSPaging::getInstance();
@@ -97,34 +105,49 @@ class VSPathBackendController extends VSControllerBackend
     public function postReset() {
         $moduleName = $this->request->post('module');
         $format = VSString::trim($this->request->post('format'));
-        $currentFormat = VSSetting::s($moduleName.'_slug_format', "%detail%/%itemname%");
+        // Update new setting
+        $setting = VSSetting::getInstance();
+        $settingItem = $setting->getByKey($moduleName."_slug_format");
+        $setting->edit($settingItem->getId(), array(
+            'value' => $format
+        ));
+        $setting->updateCacheFile($moduleName."_slug_format", $format);
+
+        VSRedirect::to('path/reset&module='.$moduleName);
+    }
+
+    public function reset() {
+        $moduleName = $this->request->get('module');
 
         try {
-            if(empty($format)) {
-                throw new VSException("Cấu trúc không được để trống", 'path_reset_empty');
-            }
-
             $virtual = VSVirtual::getInstance();
+            $paging = VSPaging::getInstance();
+            $paging->setCheckPage(false);
+
             $realModuleName = $moduleName;
             if($virtual->hasModule($moduleName)) {
                 $virtualModule = $virtual->getByClass($moduleName);
                 $realModuleName = $virtualModule->getParentClass();
             }
             $model = VSModel::getInstance()->load(VSString::toTitle($realModuleName));
+            // Pagination identify
+            $page = VSNumber::parseInt($this->request->get('page'));
+            if($page < 1) $page = 1;
             $items = $model->getAll(array(
-                'module' => $moduleName
+                'module' => $moduleName,
+                'paging' => true
             ));
 
-            // Update new setting
-            $setting = VSSetting::getInstance();
-            $settingItem = $setting->getByKey($moduleName."_slug_format");
-            $setting->edit($settingItem->getId(), array(
-                'value' => $format
-            ));
-            $setting->updateCacheFile($moduleName."_slug_format", $format);
+            if($page == 1) {
+                $pagingElements = $model->getPagingElements();
+                VSSession::set('path_clean_max_page', $pagingElements['last']);
+            }
+
+            $maxPage = VSSession::get('path_clean_max_page');
+            if($page > $maxPage) VSRedirect::to($moduleName);
 
             $path = VSPath::getInstance();
-            $this->model->setSlugFormat($format);
+            $this->model->setSlugFormat(VSSetting::s($moduleName.'_slug_format', '%detail%/%itemname%'));
             $this->model->setModuleName($moduleName);
             foreach($items as $item) {
                 $itemPath = $path->getByReal($moduleName."/detail/".$item->getId(), VSPath::NON_REDIRECT);
@@ -136,7 +159,7 @@ class VSPathBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to($moduleName);
+        VSRedirect::to('path/reset&module='.$moduleName.'&page='.($page+1));
     }
 
     public function switchView()

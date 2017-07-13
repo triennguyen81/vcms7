@@ -41,27 +41,3 @@
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 </form>
-<script type="text/javascript">
-$('#frm-migrate').submit(function(e){
-    var $url = $(this).attr('action')+'&'+$('#form_multi_update_articles').serialize();
-    $(this).attr('action',$url);
-});
-$('#modal-migrate').on('show.bs.modal', function (event) {
-    var $url = "{{ MODULE_URL }}modules";
-    $.get($url)
-    .done(function(result) {
-        if(result.status === true) {
-            $('#modules').html('');
-            $.each(result.data, function(moduleClass, moduleName){
-                $('#modules').append('<option value="'+moduleClass+'">'+moduleName+'</option>');
-            });
-        }
-        else {
-            notie.alert(3, result.message, 3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus, 3);
-    });
-})
-</script>
