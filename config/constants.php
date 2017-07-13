@@ -16,7 +16,7 @@
 
 
 
-define('VERSION', '7.3');
+define('VERSION', '7.4');
 
 // VS prefix
 
