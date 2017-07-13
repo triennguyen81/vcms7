@@ -203,19 +203,28 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postLogin()
     {
+        require_once VS_CONFIG_PATH . 'constants.php';
+        if ('true' === CAPTCHA) {
+            $required_captcha = "'captcha'  =>  'required'";
+        }
+        else {
+            $required_captcha = "";
+        }
+
         $valid = $this->validate->run($this->request->post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
-            'captcha'  => 'required',
+            $required_captcha,
         ));
 
         $errors = array();
         if ($valid === false) {
             $errors = $this->validate->getErrors($this);
         }
-
-        if (!VSCaptcha::verify($this->request->post('captcha'))) {
-            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
+        if ('true' === CAPTCHA) {
+            if (!VSCaptcha::verify($this->request->post('captcha'))) {
+                $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
+            }
         }
 
         if (empty($errors)) {
