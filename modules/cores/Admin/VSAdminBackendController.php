@@ -203,7 +203,6 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postLogin()
     {
-        require_once VS_CONFIG_PATH . 'constants.php';
         if ('true' === CAPTCHA) {
             $required_captcha = "'captcha'  =>  'required'";
         }
