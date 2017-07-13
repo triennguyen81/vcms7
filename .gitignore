@@ -17,6 +17,7 @@
 /demo/*
 /themes/*
 !/themes/admin
+!/themes/global
 !/themes/public*
 !/themes/vendor*
 !/themes/customtags*

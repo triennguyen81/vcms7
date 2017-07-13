@@ -31,15 +31,6 @@ class VSAdminBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function publicBarJS()
-    {
-        $script = $this->view->render('Admin/public.bar.js', array(
-            'path'     => $this->request->get('path'),
-            'langCode' => $this->request->get('code'),
-        ), false);
-        VSJS::response($script);
-    }
-
     public function publicBar()
     {
         $result   = array('status' => true);
