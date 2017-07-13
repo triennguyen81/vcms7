@@ -328,9 +328,9 @@ class VSCategoryModel extends VSCategory
 
         $this->__saveAttribute($id,$data);
 
-        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
-
         $this->end();
+        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
+        
         return true;
     }
 
