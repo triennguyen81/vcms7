@@ -373,7 +373,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $sellPrice = $item->product()->sellPrice($item->quantity());
+            $sellPrice = $promotionHandler->calculateCartItemTotal($item);
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {

@@ -98,7 +98,12 @@ class VSPromotionHandler {
         return $discount;
     }
 
+    /**
+     * Get total discount of all items.
+     * @return float
+     */
     public function totalDiscount() {
+        // If total discount is already calculated, just return it
         if(null !== $this->__totalDiscount) return $this->__totalDiscount;
 
         $totalDiscount = 0;

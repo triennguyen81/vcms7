@@ -103,7 +103,7 @@ class VSEcountStock
                     'PROD_DES'     => trim($item->getTitle()),
                     'N_QTY'        => $item->getQuantity(),
                     'N_PRICE'      => intval($item->getPrice()),
-                    'N_SUPPLY_AMT' => intval($item->getSellPrice()) * $item->getQuantity(),
+                    'N_SUPPLY_AMT' => intval($item->getTotal()),
                     'REQ_DATE'     => $orderDate,
                     'N_REQ_NO'     => $order->getId(),
                 );
