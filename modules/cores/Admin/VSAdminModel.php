@@ -155,8 +155,12 @@ class VSAdminModel extends VSAdmin
         if ($active) {
             $condition[$this->_fieldPrefix . 'status'] = 1;
         }
+        $elms = array(
+            'columns' => array(),
+            'where' => $condition
+        );
 
-        $results = $this->get(array(), $condition);
+        $results = $this->getPaging($elms);
 
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);
