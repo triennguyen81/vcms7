@@ -114,7 +114,7 @@ class VSCategoryModel extends VSCategory
             return $this->_rootModules[$moduleName];
         }
 
-        $key    = strtolower($moduleName);
+        $key    = VSString::toLower($moduleName);
         $rootId = $this->_getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
@@ -146,6 +146,7 @@ class VSCategoryModel extends VSCategory
         $data = array(
             $this->_keyField              => $key,
             $this->_fieldPrefix . 'title' => $moduleTitle,
+            $this->_fieldPrefix.'status' => 1
         );
         $itemId                          = $this->_appendChild($rootId, $data);
         $node                            = $this->_getNode($itemId);
@@ -330,7 +331,7 @@ class VSCategoryModel extends VSCategory
 
         $this->end();
         VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
-        
+
         return true;
     }
 

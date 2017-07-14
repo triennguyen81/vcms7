@@ -289,7 +289,7 @@ class VSCategoryPublicModel extends VSCategory
      * Getting all categories of a module.
      * @return array - all categories entity of module
      */
-    public function getModuleCategories($arg = null, $getDisable = true)
+    public function getModuleCategories($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
             throw new VSException("Argument must be specified to get categories");
@@ -347,12 +347,15 @@ class VSCategoryPublicModel extends VSCategory
      * @param  integer $parentId - Id of category to get its children.
      * @return array            - List of VSCategoryEntity.
      */
-    public function getChildren($parentId = 0)
+    public function getChildren($parentId = 0, $getDisable = false)
     {
         $childrenIds = $this->_getChildren($parentId);
 
         $categories = array();
         foreach ($childrenIds as $id) {
+            $category = $this->_items[$id];
+            if(!$getDisable && $category->getStatus()==0) continue;
+
             $categories[$id] = $this->_items[$id];
         }
 
