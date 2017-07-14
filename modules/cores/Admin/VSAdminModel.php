@@ -157,7 +157,8 @@ class VSAdminModel extends VSAdmin
         }
         $elms = array(
             'columns' => array(),
-            'where' => $condition
+            'where' => $condition,
+            'order' => $this->_primaryKey." DESC"
         );
 
         $results = $this->getPaging($elms);
