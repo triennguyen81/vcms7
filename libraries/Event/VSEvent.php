@@ -32,7 +32,7 @@ class VSEvent {
      */
     public static function trigger($name) {
         if(!isset(self::$__events[$name])) return;
-        
+
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
             VSArray::shift($arguments);
@@ -66,12 +66,11 @@ class VSEvent {
         if(empty($eventClass)) {
             $files = VSDir::all($path);
             foreach($files as $file) {
-                if($file == "." || $file == "..") continue;
                 // Get class
-                $className = VSString::replace($file,PHP_EXT);
+                $className = VSString::replace($file->name(),PHP_EXT);
                 if(isset(self::$__loadedEvents[$className])) continue;
                 // Load event
-                self::__loadEvent($path.$file, $className);
+                self::__loadEvent($file->path(), $className);
             }
         }
         else {
