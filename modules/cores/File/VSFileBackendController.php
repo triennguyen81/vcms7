@@ -798,6 +798,27 @@ class VSFileBackendController extends VSControllerBackend
         echo json_encode($result);
     }
 
+    public function postRemoveRepresentative()
+    {
+        $dataId     = $this->request->post('dataId');
+        $objectType = $this->request->post('objectType');
+        $itemId     = $this->request->post('itemId');
+        $result     = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
+
+        try {
+            $this->model->removeRepresentative($dataId, $objectType, $itemId);
+        } catch (VSException $e) {
+            $result['error_msg'] = $e->message();
+        }
+
+        $result['success_msg'] = $this->lang->t('file_data_change_representative_success', 'Thay đổi file đại diện thành công');
+
+        echo json_encode($result);
+    }
+
     public function postChangeRepresentative()
     {
         $dataId     = $this->request->post('dataId');
