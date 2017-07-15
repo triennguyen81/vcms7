@@ -213,7 +213,6 @@ class VSArticlePublicController extends VSControllerPublic
             if(VSSetting::s($moduleName.'_detail_load_module_category', 0)) {
                 $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
                 VSArray::shift($vars['categories']);
-                ddd($vars['categories']);
             }
 
             // Set category nav
