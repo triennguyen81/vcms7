@@ -757,6 +757,11 @@ class VSProductBackendController extends VSControllerBackend
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
         }
+        // Load article images
+        $articleIds = VSArray::keys($product->articles());
+        if(!empty($articleIds)) {
+            $vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
+        }
 
         $this->view->renderWithFile('Product/form', $vars, $product->getId());
     }
