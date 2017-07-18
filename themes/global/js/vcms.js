@@ -20,3 +20,10 @@ var $vs = {
         });
     }
 }
+/**
+ * Jquery global action
+ */
+$('.back a').click(function(e) {
+    $(window).history.back();
+    e.preventDefault();
+});
