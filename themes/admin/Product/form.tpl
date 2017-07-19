@@ -63,6 +63,11 @@
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
                     {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_document', 0) %}
+                    <li>
+                        <a href="#product_documents" data-toggle="tab">{% lang product_document = 'Tài liệu' %}</a>
+                    </li>
+                    {% endif %}
                     {% if SETTING.s('product_use_option',0) %}
                     <li>
                         <a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a>
@@ -99,6 +104,7 @@
                     {% include 'Product/form.tab.option.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
+                    {% include 'Product/form.tab.document.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
                     {% include 'Product/form.tab.related.tpl' %}
                     {% include 'Product/form.tab.article.tpl' %}

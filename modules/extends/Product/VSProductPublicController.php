@@ -222,19 +222,21 @@ class VSProductPublicController extends VSControllerPublic
      */
     public function detail()
     {
-        $id = intval($this->request->vs(2));
+        $productId = intval($this->request->vs(2));
         // Get product
         try {
-            $product = $this->model->getItem($id, true);
+            $product = $this->model->getItem($productId, true);
             $productImages = array();
-            $productImages[$id] = VSFile::getInstance()->getDataByListIds('Product', $id);
+            $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
             // Loading children images
             if($product->isConfigurable()) {
-                $productIds = VSArray::keys($product->configurableProducts());
-                foreach($productIds as $productId) {
-                    $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
+                $configurableIds = VSArray::keys($product->configurableProducts());
+                foreach($configurableIds as $configurableId) {
+                    $productImages[$configurableId] = VSFile::getInstance()->getDataByListIds('Product', $configurableId);
                 }
             }
+            // Loading documents
+            $productDocuments = VSFile::getInstance()->getDataByListIds('Product_doc', $productId);
         } catch (VSException $e) {
             $this->error404();
         }
@@ -269,6 +271,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->make(array(
                 'product'                 => $product,
                 'productImages'           => $productImages,
+                'productDocuments'        => $productDocuments
             ));
         } catch (VSException $e) {
             VSRedirect::to($this->request->vs(0));
