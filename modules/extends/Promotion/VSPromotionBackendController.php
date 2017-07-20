@@ -120,7 +120,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function postIndex() {
         $filters = VSArray::removeEmpty($this->request->post());
-        VSRedirect::to("promotion&".VSUrl::serialize($filters));
+        VSRedirect::to("promotion&".VSURL::serialize($filters));
     }
 
     /**
@@ -190,11 +190,11 @@ class VSPromotionBackendController extends VSControllerBackend
 
         // Parse and validate time
         if (!empty($data['start_date'])) {
-            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+            $startTime = VSDateTime::createFromFormat('d/m/Y H:i:s',
                 $data['start_date'] . " " . $data['start_time'] . ":00");
         }
         if(!empty($data['end_date'])) {
-            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+            $endTime = VSDateTime::createFromFormat('d/m/Y H:i:s',
                 $data['end_date'] . " " . $data['end_time'] . ":00");
         }
         if(isset($startTime) && isset($endTime) && $startTime->isLater($endTime)) {

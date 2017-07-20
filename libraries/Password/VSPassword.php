@@ -3,7 +3,7 @@
  * Class VSPassword
  * Password handle class.
  * @category Library
- * @package
+ * @package Password
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0

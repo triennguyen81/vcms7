@@ -1,19 +1,24 @@
 <?php
 /**
- * Class VSDatetime
+ * Class VSDateTime
+ * @category Library
+ * @package DateTime
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Dates' . PHP_EXT;
 use Carbon\Carbon;
 
-class VSDatetime extends DateTime
+class VSDateTime extends DateTime
 {
     private static $__instance = null;
     private static $__lang = null;
     private static $__dto = null;
 
-    public static function create($time="now",$timeZone=null) {
+    public static function create($time="now", $timeZone=null) {
         return new self($time,$timeZone);
     }
 

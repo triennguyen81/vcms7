@@ -41,7 +41,7 @@ class VSAdminEntity extends VSEntity
     public function getLastLogin()
     {
         $lastLogin = parent::getLastLogin();
-        $lastLogin = VSDatetime::getHumanDiff($lastLogin);
+        $lastLogin = VSDateTime::getHumanDiff($lastLogin);
 
         if(!$lastLogin) {
             $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login',"Chưa đăng nhập");

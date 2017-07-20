@@ -186,7 +186,7 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function postSaveDatetime() {
         $datetime = $this->request->post('value');
-        $dt = VSDatetime::createFromFormat('d/m/Y H:i:s', $datetime);
+        $dt = VSDateTime::createFromFormat('d/m/Y H:i:s', $datetime);
         $this->request->setPost('value',$dt->format('Y-m-d H:i:s'));
         $this->postSaveValue();
     }

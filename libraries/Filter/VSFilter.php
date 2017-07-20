@@ -1,9 +1,13 @@
 <?php
 /**
  * Class VSFilter
+ * @category Library
+ * @package Filter
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since 7.0
  */
-// Commented by Tony Nguyen, this should be implemented in autoLoader
-// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Filter' . PHP_EXT;
 
 class VSFilter
 {
@@ -50,8 +54,8 @@ class VSFilter
      */
     public static function XSSFilter(&$value)
     {
-        if (is_string($value)) {
-            $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        if (VSString::valid($value)) {
+            $value = VSHTML::specialChars($value, ENT_QUOTES);
         }
 
         return $value;

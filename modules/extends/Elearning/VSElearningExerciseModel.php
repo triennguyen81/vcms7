@@ -117,7 +117,7 @@ class VSElearningExerciseModel extends VSModelBackend {
             if($val =='' || empty($val)){
                 $data[$this->_oPrefix . 'end_time'] = date('Y-m-d',time()+30*86400);
             }else{
-                $date = VSDatetime::createFromFormat('d/m/Y',$val);
+                $date = VSDateTime::createFromFormat('d/m/Y',$val);
                 $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');
             }
             

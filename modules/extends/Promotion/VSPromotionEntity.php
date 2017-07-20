@@ -61,7 +61,7 @@ class VSPromotionEntity extends VSEntity {
 
 	public function start() {
 		if(empty($this->__start)) {
-			$this->__start = VSDatetime::createFromFormat('Y-m-d H:i:s', $this->getStart());
+			$this->__start = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getStart());
 		}
 
 		return $this->__start;
@@ -69,7 +69,7 @@ class VSPromotionEntity extends VSEntity {
 
 	public function end() {
 		if(empty($this->__end)) {
-			$this->__end = VSDatetime::createFromFormat('Y-m-d H:i:s', $this->getEnd());
+			$this->__end = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getEnd());
 		}
 
 		return $this->__end;
@@ -80,7 +80,7 @@ class VSPromotionEntity extends VSEntity {
 	 * @return boolean
 	 */
 	public function isValidNow() {
-		$currentTime = VSDatetime::create();
+		$currentTime = VSDateTime::create();
 		// Promotion is not come yet
 		if($currentTime->isEarlier($this->start())) {
 			return 1;

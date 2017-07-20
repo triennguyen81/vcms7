@@ -1,47 +1,123 @@
 {
-    "Admin": null,
-    "Array": null,
-    "Auth": null,
-    "BinaryTree": null,
-    "Cache": null,
-    "Captcha": null,
-    "Category": null,
-    "Config": null,
-    "Controller": null,
-    "Cookie": null,
-    "CustomTag": null,
+    "Admin": {
+        "libs": ["DateTime","Entity","Exception","Language","Model","Module","Password","Permission","Session"]
+    },
+    "Array": {
+        "libs": ["String"]
+    },
+    "BinaryTree": {
+        "libs": ["Entity","Exception","Language","Model"]
+    },
+    "Cache": {
+        "libs": ["Dir","File","Request","Setting"]
+    },
+    "Captcha": {
+        "libs": ["Session"],
+        "vendor": ["captcha"]
+    },
+    "Category": {
+        "libs": ["BinaryTree","Debug","Dir","Exception","Entity","File","Language","Setting","String","View"]
+    },
+    "Config": {
+        "libs": ["Exception"],
+        "vendor": ["Config_Lite"]
+    },
+    "Controller": {
+        "libs": ["Exception","Module","Request","Session","Setting","Validate","Virtual"]
+    },
+    "Cookie": {
+        "libs": ["Password", "String"]
+    },
     "Database": null,
-    "Datetime": null,
-    "Debug": null,
+    "Datetime": {
+        "libs": ["Language","Setting"],
+        "vendor": ["Carbon","JBZoo-Utils"]
+    },
+    "Debug": {
+        "vendor": ["tracy"]
+    },
     "Dir": null,
-    "Entity": null,
-    "Exception": null,
-    "File": null,
-    "Installer": null,
+    "Entity": {
+        "libs": ["Dir","Load","Path","Virtual"]
+    },
+    "Exception": {
+        "libs": ["Language","Debug"]
+    },
+    "File": {
+        "libs": ["Array","Category","Debug","Entity","Exception","Interface","Model","Request","String"],
+        "vendor": ["Excel","JBZoo-Utils"]
+    },
+    "Filter": {
+        "libs": ["HTML","String"]
+    },
+    "HTML": null,
+    "Installer": {
+        "libs": ["Config","Exception","Module","System"]
+    },
     "Interface": null,
-    "Json": null,
-    "Language": null,
+    "Json": {
+        "libs": ["Exception","String"]
+    },
+    "Language": {
+        "libs": ["Debug","Dir","Entity","Exception","Model","Session","Setting"],
+        "vendor": ["Config_Lite"]
+    },
     "Load": null,
-    "Log": null,
-    "Mail": null,
-    "Menu": null,
-    "Modal": null,
-    "Module": null,
-    "Paging": null,
-    "Password": null,
-    "Path": null,
-    "Permission": null,
-    "Redirect": null,
-    "Request": null,
-    "Response": null,
-    "Session": null,
-    "Setting": null,
-    "String": null,
-    "Tag": null,
-    "Uri": null,
-    "Url": null,
-    "Validate": null,
-    "View": null,
-    "Virtual": null,
-    "Xml": null
+    "Log": {
+        "libs": ["Debug","Entity","Request","Model"],
+        "vendor": ["crawler_detect"]
+    },
+    "Model": {
+        "libs": ["Array","Category","Config","Database","DateTime","Debug","Dir","Exception","File","Load","Module","Paging","Path","Request","Setting","String"]
+    },
+    "Module": {
+        "libs": ["Entity","File","Json","Model","String"]
+    },
+    "Paging": {
+        "libs": ["Redirect"]
+    },
+    "Password": {
+        "libs": ["Interface"]
+    },
+    "Path": {
+        "libs": ["Category","Entity","Exception","Language","Menu","Model","Redirect","Request","Setting","String"]
+    },
+    "Permission": {
+        "libs": ["Entity","Model"]
+    },
+    "Redirect": {
+        "libs": ["Controller","Load","URL","Virtual"]
+    },
+    "Request": {
+        "libs": ["Path","Session","URL","Exception","Interface"],
+        "vendor": ["crawler_detect","Requests"]
+    },
+    "Session": {
+        "libs": ["Filter"]
+    },
+    "Setting": {
+        "libs": ["Dir","Entity","File","Model","String"],
+        "vendor": ["Config_Lite"]
+    },
+    "String": {
+        "libs": ["Interface"],
+        "vendor": ["Stringy"]
+    },
+    "System": {
+        "libs": ["Admin","Cache","Controller","Cookie","Installer","Log","Module","Path","Request","Setting","Virtual"]
+    },
+    "URL": {
+        "libs": ["Array","Language","String"]
+    },
+    "Validate": {
+        "libs": ["Language","Module","Password","String"]
+        "vendor": ["GUMP"]
+    },
+    "View": {
+        "libs": ["Exception","File","Json","Language","Load","Module","Path","Request","Session","String","URL","Virtual"],
+        "vendor": ["Twig"]
+    },
+    "Virtual": {
+        "libs": ["Entity","Exception","Model","Module","Request","String","View"]
+    }
 }

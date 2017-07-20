@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSDir
+ * @category Library
+ * @package Dir
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 // require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Url' . PHP_EXT;
 // require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Path' . PHP_EXT;
@@ -12,7 +17,6 @@ class VSDir
      * Get the path to directory of a file.
      * @param $filePath (string) - a path to file
      * @return string - path of directory that hold the file
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getPath($filePath = "")
     {
@@ -23,7 +27,6 @@ class VSDir
      * Get path to directory that hold a class
      * @param $className (string) - Class name to get directory path
      * @return string - path to directory that hold class
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getClassPath($className = "")
     {
@@ -41,11 +44,18 @@ class VSDir
         return (is_dir($dirPath) && file_exists($dirPath));
     }
 
-    public static function make($dirPath)
+    /**
+     * Create a folder.
+     * @param  string  $dirPath
+     * @param  integer $chmod
+     * @param  boolean $recursive
+     * @return boolean
+     */
+    public static function make($dirPath, $chmod = 0755, $recursive = true)
     {
-        if (!self::exists($dirPath)) {
-            mkdir($dirPath, 0755, true); // create folder
-        }
+        if (self::exists($dirPath)) return true;
+
+        return mkdir($dirPath, $chmod, $recursive);
     }
 
     public static function md5($dir)

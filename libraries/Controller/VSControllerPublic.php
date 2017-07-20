@@ -55,7 +55,7 @@ class VSControllerPublic extends VSController
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();
         }
-        $this->view->setCanonical(VSUrl::base() . $aliasPath);
+        $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
         $this->view->addNav($this->lang->t('home_page_link_title',"Trang chủ"),'');
     }
@@ -115,7 +115,7 @@ class VSControllerPublic extends VSController
 
         if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging',$paging);
-            $this->view->addGlobal('paramString', VSUrl::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
+            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
         }
     }
 

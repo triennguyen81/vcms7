@@ -11,6 +11,7 @@
 class VSCookie
 {
     const VS_COOKIE_NAME = "VSTC"; // Viet Solution Tracking Cookie
+    const ARRAY_PREFIX = "VSA_";
 
     /**
      * Get system cookie value.
@@ -41,7 +42,7 @@ class VSCookie
      */
     public static function get($cookieName = '')
     {
-        if(isset($_COOKIE['VSA_'.$cookieName])) return unserialize($_COOKIE['VSA_'.$cookieName]);
+        if(isset($_COOKIE[self::ARRAY_PREFIX.$cookieName])) return unserialize($_COOKIE[self::ARRAY_PREFIX.$cookieName]);
         if(isset($_COOKIE[$cookieName])) return $_COOKIE[$cookieName];
 
         return null;
@@ -55,7 +56,7 @@ class VSCookie
     public static function has($cookieName = '')
     {
         if(isset($_COOKIE[$cookieName])) return true;
-        if(isset($_COOKIE['VSA_'.$cookieName])) return true;
+        if(isset($_COOKIE[self::ARRAY_PREFIX.$cookieName])) return true;
 
         return false;
     }
@@ -89,6 +90,6 @@ class VSCookie
     public static function destroy($cookieName = '')
     {
         setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
-        setcookie("VSA_".$cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
+        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
     }
 }

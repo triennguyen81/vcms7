@@ -52,12 +52,12 @@ class VSElearningModel extends VSModelBackend {
         // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
         if (isset($extra['from'])) {
-            $from = VSDatetime::getDateTimeString(
+            $from = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
         }
 
         if (isset($extra['to'])) {
-            $to = VSDatetime::getDateTimeString(
+            $to = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
         }
 

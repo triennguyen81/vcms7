@@ -201,7 +201,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
-            $this->view->setCanonical(VSUrl::base().$article->getItemSlug());
+            $this->view->setCanonical(VSURL::base().$article->getItemSlug());
 
             // Set category nav
             if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {

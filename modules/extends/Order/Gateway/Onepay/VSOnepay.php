@@ -303,7 +303,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // START OF MAIN PROGRAM
         // *********************
         // Order reference
-        $orderReference = VSDatetime::createFromFormat('Y-m-d H:i:s', $order->getCreatedAt())->format('YmdHis') . time();
+        $orderReference = VSDateTime::createFromFormat('Y-m-d H:i:s', $order->getCreatedAt())->format('YmdHis') . time();
         VSSession::set('vpc_MerchTxnRef', $orderReference);
 
         // Receiver address
@@ -337,7 +337,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_MerchTxnRef'    => $orderReference,
             'vpc_OrderInfo'      => $order->getCode(),
             'vpc_Amount'         => $amount,
-            'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
+            'vpc_ReturnURL'      => VSURL::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),
             'vpc_Command'        => 'pay',
             'vpc_Locale'         => 'vn',

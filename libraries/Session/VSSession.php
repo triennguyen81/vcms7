@@ -33,7 +33,7 @@ class VSSession
     /**
      * Start session.
      */
-    public static function init()
+    public static function start()
     {
         // if no session exist, start the session
         if (session_id() == '') {

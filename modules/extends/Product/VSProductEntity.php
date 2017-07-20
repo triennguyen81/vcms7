@@ -336,9 +336,9 @@ class VSProductEntity extends VSEntity
             return false;
         }
 
-        $currentTime = VSDatetime::create();
+        $currentTime = VSDateTime::create();
         // Special from is later than now
-        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
+        if (VSDateTime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
             return false;
         }
 
@@ -348,7 +348,7 @@ class VSProductEntity extends VSEntity
         }
 
         // But if it is earlier, mean special price expired
-        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialTo())->isEarlier($currentTime)) {
+        if (VSDateTime::createFromFormat("Y-m-d H:i:s", self::getSpecialTo())->isEarlier($currentTime)) {
             return false;
         }
 
@@ -362,9 +362,9 @@ class VSProductEntity extends VSEntity
     public function isNew()
     {
         try {
-            $currentTime = VSDatetime::create();
-            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
-            $dtTo = VSDatetime::createFromFormat("Y-m-d", $this->getNewTo());
+            $currentTime = VSDateTime::create();
+            $dtFrom = VSDateTime::createFromFormat("Y-m-d",$this->getNewFrom());
+            $dtTo = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
             // New from is earlier than now
             if($dtFrom->isLater($currentTime)) return false;
             if($dtTo->isEmpty()) {
@@ -379,18 +379,18 @@ class VSProductEntity extends VSEntity
 
     public function specialFrom()
     {
-        return VSDatetime::parseOutputDate($this->getSpecialFrom());
+        return VSDateTime::parseOutputDate($this->getSpecialFrom());
     }
 
     public function specialTo()
     {
-        return VSDatetime::parseOutputDate($this->getSpecialTo());
+        return VSDateTime::parseOutputDate($this->getSpecialTo());
     }
 
     public function newTo()
     {
         try {
-            $dtTo = VSDatetime::createFromFormat("Y-m-d",$this->getNewTo());
+            $dtTo = VSDateTime::createFromFormat("Y-m-d",$this->getNewTo());
             if($dtTo->isEmpty()) return '';
         }
         catch(Exception $e) {
@@ -403,7 +403,7 @@ class VSProductEntity extends VSEntity
     public function newFrom()
     {
         try {
-            $dtFrom = VSDatetime::createFromFormat("Y-m-d",$this->getNewFrom());
+            $dtFrom = VSDateTime::createFromFormat("Y-m-d",$this->getNewFrom());
             if($dtFrom->isEmpty()) return '';
         }
         catch(Exception $e) {

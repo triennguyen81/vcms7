@@ -156,14 +156,8 @@ class VSRequest implements VSInterfaceLibrary
     private static function __setVS()
     {
         $vsParam = trim(self::get('vs'), "/");
-        // if public
+        // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
-            /*$vs = explode("/", $vsParam);
-
-            if ($lang = VSLanguagePublic::getInstance()->getLanguageByCode($vs[0])) {
-            $vsParam = VSString::removeFirst($vsParam, "/");
-            }*/
-
             $vsParam = VSPath::getInstance()->getReal($vsParam);
         }
 
@@ -272,9 +266,9 @@ class VSRequest implements VSInterfaceLibrary
     public static function r($path = '')
     {
         if (defined('VS_ADMIN')) {
-            return VSUrl::base() . $path;
+            return VSURL::base() . $path;
         } else {
-            return VSUrl::base() . BASE_INDEX . VS_URI . $path;
+            return VSURL::base() . BASE_INDEX . VS_URI . $path;
         }
     }
 

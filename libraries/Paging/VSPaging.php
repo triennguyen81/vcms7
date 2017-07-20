@@ -1,9 +1,15 @@
 <?php
 /**
  * Class VSPaging
+ * @category Library
+ * @package Paging
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since 7.0
  */
 
-class VSPaging extends VSModelBackend {
+class VSPaging {
 	private static $__instance = null;
     private static $__defaultPageSize = 20;
     private static $__pagingStyle = "number";

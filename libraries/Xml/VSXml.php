@@ -168,7 +168,7 @@ class VSXML
         $document = self::$__document;
         $document->addChild("name",$name);
         $document->addChild("website",VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution'));
-        $document->addChild("address",VSUrl::base());
+        $document->addChild("address",VSURL::base());
         $document->addChild("createdAt",date("Y-m-d H:i:s", time()));
 
         return $document;
@@ -188,7 +188,7 @@ class VSXML
 
         $copyright->addChild("company","Viet Solution");
         $copyright->addChild("email","info@vietsol.net");
-        $copyright->addChild("year","2007-".VSDatetime::getYearNow());
+        $copyright->addChild("year","2007-".VSDateTime::getYearNow());
 
         $author = $copyright->addChild("author","Tony Nguyen");
         $author->addAttribute("nickname","BabyWolf");

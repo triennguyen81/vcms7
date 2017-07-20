@@ -8,6 +8,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 class VSInstaller
@@ -122,7 +123,6 @@ class VSInstaller
     /**
      * Commit the transaction.
      * @return [type] [description]
-     * @author BabyWolf (Tony Nguyen)
      */
     public function end()
     {
@@ -273,18 +273,9 @@ class VSInstaller
      */
     public function isCompatible()
     {
-        list($cMajor, $cMinor) = VSArray::getVersion(VERSION);
-        list($iMajor, $iMinor) = VSArray::getVersion($this->getCMSVersion());
-
-        if ($iMajor < $cMajor) {
-            return false;
-        }
-
-        if ($iMajor == $cMajor && $iMinor < $cMinor) {
-            return false;
-        }
-
-        return true;
+        return VSVersion::create($this->getCMSVersion())->isEarlier(
+            VSVerson::create(VERSION);
+        );
     }
 
     /**
@@ -447,7 +438,7 @@ class VSInstaller
     {
         $versionNum = floatval($version);
         if ($versionNum < 1) {
-            throw new Exception("Version is in invalid format, please set it with format: x.x");
+            throw new VSException("Version is in invalid format, please set it with format: x.x");
         }
 
         $this->__version = $version;
@@ -504,7 +495,7 @@ class VSInstaller
     public function load($className = "")
     {
         if (empty($className)) {
-            throw new Exception(__METHOD__ . " - Could not identify the entity to load");
+            throw new VSException(__METHOD__ . " - Could not identify the entity to load");
         }
 
         $installerPath  = $this->getPath($className);

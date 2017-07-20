@@ -98,7 +98,7 @@ class VSCoinModel extends VSModelBackend {
          $promotion = null;
          if(VSModule::checkInstall('Promotion')) {
              $modelPromotion = VSModel::getInstance()->load('Promotion');
-             $promotions = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+             $promotions = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
              if(!empty($promotions)) $promotion = current($promotions);
          }
 

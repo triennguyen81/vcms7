@@ -7,6 +7,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.4
  */
 
 class VSEvent {
@@ -32,7 +33,7 @@ class VSEvent {
      */
     public static function trigger($name) {
         if(!isset(self::$__events[$name])) return;
-        
+
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
             VSArray::shift($arguments);

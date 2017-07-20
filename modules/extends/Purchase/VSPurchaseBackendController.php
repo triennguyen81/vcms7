@@ -115,10 +115,10 @@ class VSPurchaseBackendController extends VSControllerBackend
         
         $purchaseType = 1;
         $filters = array();
-        $date=VSDatetime::create();
-        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
+        $date=VSDateTime::create();
+        $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
         $filters['from'] = $from->toDateTimeString();
-        $to  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
+        $to  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
         $filters['to'] = $to->toDateTimeString();
         $filters['type'] = 1;//Purchase inventory
         $filters['store_id'] = $storeId;
@@ -267,7 +267,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         try {
             if (!empty($data['date_at'])) {
                 $Datetime = $data['date_at'] . " " . date("H:i:s");
-                $datetime      = VSDatetime::getDateTimeString(
+                $datetime      = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $Datetime);
                 $data['date_at'] = $datetime;
             }
@@ -310,9 +310,9 @@ class VSPurchaseBackendController extends VSControllerBackend
         $date = $this->request->get("date");
 
         $filters['store'] = array($storeId);
-        $filters['from'] = VSDatetime::getDateTimeString(
+        $filters['from'] = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 00:00:00');
-        $filters['to']  = VSDatetime::getDateTimeString(
+        $filters['to']  = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 23:59:59');
         $proposeDetail = $this->modelPropose->getProposesByProduct($filters);
         $this->view->renderWithFile('Purchase/propose.detail',

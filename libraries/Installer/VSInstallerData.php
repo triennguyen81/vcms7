@@ -7,6 +7,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.1
+ * @since 7.0
  */
 
 class VSInstallerData
@@ -168,6 +169,10 @@ class VSInstallerData
      */
     private $__errorMsgs = array();
 
+    /**
+     * Add dependent data for foreign key checking
+     * @param  array $tables
+     */
     public function addDependentData($tables = array(), $columns = array())
     {
         if (count($tables) < 1) {
@@ -558,14 +563,14 @@ class VSInstallerData
     {
         $result = true;
         // $fromVersion = "1.1";
-        list($fMajor, $fMinor) = VSArray::getVersion($fromVersion);
+        $version = VSVersion::create($fromVersion);
 
         // Extracting version need to upgrade
         $versionKeys = array();
         foreach ($this->__versionMajors as $k => $versionMajor) {
-            if ($versionMajor >= $fMajor) {
+            if ($versionMajor >= $version->major()) {
                 foreach ($this->__versionMinors[$versionMajor] as $kn => $versionMinor) {
-                    if ($versionMinor > $fMinor) {
+                    if ($versionMinor > $version->minor()) {
                         $versionKeys[intval($versionMajor . $versionMinor)] = intval($versionMajor . $versionMinor);
                     }
 
@@ -1184,7 +1189,7 @@ class VSInstallerData
     public function renameColumn($old = "", $new = "")
     {
         if (empty($old) || empty($new)) {
-            throw new Exception(__METHOD__." - Old and new column name cannot be empty");
+            throw new VSException(__METHOD__." - Old and new column name cannot be empty");
         }
 
         $versionKey = $this->__getVersionKey();
@@ -1194,7 +1199,7 @@ class VSInstallerData
 
         if(isset($this->__primaries[$tableKey])) {
             if ($this->__primaries[$tableKey] == $oldName) {
-                throw new Exception(__METHOD__." - Could not rename primary key");
+                throw new VSException(__METHOD__." - Could not rename primary key");
             }
         }
 
@@ -1257,7 +1262,7 @@ class VSInstallerData
     public function dropColumn($field = "")
     {
         if (empty($field)) {
-            throw new Exception(__METHOD__." - Column name cannot be empty");
+            throw new VSException(__METHOD__." - Column name cannot be empty");
         }
 
         $versionKey = $this->__getVersionKey();
@@ -1763,7 +1768,7 @@ class VSInstallerData
         $tableKey = $this->__getTableKey();
 
         if (empty($tableKey)) {
-            throw new Exception(__METHOD__." - Table must be declare before adding column");
+            throw new VSException(__METHOD__." - Table must be declare before adding column");
         }
 
         $fieldName = $tableKey . "_" . $field;
@@ -1857,13 +1862,13 @@ class VSInstallerData
     public function addTable($tableName)
     {
         if (empty($tableName)) {
-            throw new Exception(__METHOD__." - Table name cannot be null");
+            throw new VSException(__METHOD__." - Table name cannot be null");
         }
 
         $versionKey = $this->__getVersionKey();
 
         if (empty($versionKey)) {
-            throw new Exception(__METHOD__." - Version must be declared before adding table");
+            throw new VSException(__METHOD__." - Version must be declared before adding table");
         }
 
         $this->__tables[$versionKey][] = $tableName;
@@ -1912,7 +1917,7 @@ class VSInstallerData
         $major    = intval($verArray[0]);
         $minor    = intval($verArray[1]);
         if (count($verArray) != 2) {
-            throw new Exception(__METHOD__." - Version is in invalid format, the format must be used: x.x");
+            throw new VSException(__METHOD__." - Version is in invalid format, the format must be used: x.x");
         }
 
         $majorKey = intval($this->__getMajorKey());

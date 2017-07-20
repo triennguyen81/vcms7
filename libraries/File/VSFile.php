@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSFile
+ * @since 7.0
  */
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
@@ -13,6 +14,13 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private static $__instance   = null;
     protected $_entityHasParents = true;
 
+    /**
+     * Write content to a file with specific path.
+     * @param  string $path
+     * @param  string $content
+     * @return boolean
+     * @author BabyWolf (Tony Nguyen)
+     */
     public static function write($path = "", $content = "") {
         if(empty($path)) return false;
 

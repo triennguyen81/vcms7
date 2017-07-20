@@ -1,21 +1,24 @@
 <?php
 /**
- * @Project VCMS
- * @CreatedDate 2015-11
+ * Public application routing process.
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2017 VCMS Group.
+ * @since 7.0
  */
 
 // Define CMS public application constant
 define('VS_VCMS', true);
+// Load main file
+require_once 'vsmain.php';
 // Just for time debugging
 $startTime = microtime();
 function td()
 {
     global $startTime;
-    echo ((microtime() - $startTime) * 1000);exit();
+    echo ((microtime() - $startTime) * 1000);
+    exit();
 }
 
-// Load main file
-require_once 'vsmain.php';
 VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
@@ -61,5 +64,6 @@ if(!empty($moduleName)) {
 $cache = VSCache::getInstance();
 $cache->load();
 // Add this so the 404 won't do stupid process
+ddd("go here");
 VSController::getInstance()->load($controllerName, $actionName);
 $cache->save();

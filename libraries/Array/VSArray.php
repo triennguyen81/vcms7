@@ -1,18 +1,13 @@
 <?php
 /**
  * Class VSArray
+ * Contain all method for array processing.
  * @category Library
  * @package Array
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-
-// require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
-// use Arrayzy\ArrayImitator as A;
-// use JBZoo\Utils\Arr;
-// use utilphp\util as util;
 
 class VSArray
 {
@@ -31,34 +26,77 @@ class VSArray
         return self::$__instance;
     }
 
-    public function __construct()
+    private function __construct()
     {
-        parent::__construct();
     }
 
+    /**
+     * Check if a key exist in an array.
+     * @param  string  $key
+     * @param  array  $array
+     * @return boolean
+     */
+    public static function has($key, $array) {
+        return isset($array[$key]);
+    }
+
+    /**
+     * Count number of element of an array.
+     * @param  array  $array
+     * @return integer
+     */
+    public static function count($array = array()) {
+        return count($array);
+    }
+
+    /**
+     * Check if an object is an array.
+     * @param  mixed $array
+     * @return boolean
+     */
+    public static function valid($array = null) {
+        return self::valid($array);
+    }
+    /**
+     * Get first element of an array.
+     * @param  array $array
+     * @return mixed
+     * @see http://php.net/manual/en/function.reset.php
+     */
     public static function first($array) {
         return reset($array);
     }
 
+    /**
+     * Extract the slice of an array.
+     * @param  array  $array
+     * @param  integer  $offset
+     * @param  integer  $length
+     * @param  boolean $preserveKeys
+     * @return Returns the slice. If the offset is larger than the size of the array then returns an empty array.
+     * @see http://php.net/manual/en/function.array_slice.php
+     */
     public static function slice($array, $offset, $length = null, $preserveKeys = false) {
-        return array_slice($array, $offset, $length, $preserveKeys);
+        return array_slice($array, intval($offset), $length, $preserveKeys);
     }
 
     /**
      * Pop the element off the end of array.
-     * Same as php array_pop but don't reset they key.
+     * Same as php array_pop but have option to preserve key.
      * @param  array $array
      * @return mixed       - Returns the last value of array. If array is empty (or is not an array), NULL will be returned.
      * @see http://php.net/manual/en/function.array-pop.php
      */
-    public static function pop(&$array = array()) {
-        if(empty($array) || !is_array($array)) return null;
+    public static function pop(&$array = array(), $preserveKeys = true) {
+        if(empty($array) || !self::valid($array)) return null;
 
-        $total = count($array);
+        if(false === $preserveKeys) return array_pop($array);
+
+        $total = self::count($array);
         $count = 1;
         foreach($array as $key => $value) {
             if($count == $total) {
-                unset($array[$key]);
+                self::remove($key, $array);
                 return $value;
             }
 
@@ -67,14 +105,27 @@ class VSArray
     }
 
     /**
+     * Remove an element of array by it's key.
+     * @param  array $array
+     * @param  string $key
+     */
+    public static function remove(&$array, $key) {
+        unset($array[$key]);
+
+        return $array;
+    }
+
+    /**
      * Shift an element off the beginning of array.
-     * Same as php array_shift but don't reset they key.
+     * Same as php array_shift but have option to preserve keys.
      * @param  array $array
      * @return mixed       - Returns the shifted value, or NULL if array is empty or is not an array.
      * @see http://php.net/manual/en/function.array-shift.php
      */
-    public static function shift(&$array = array()) {
-        if(empty($array) || !is_array($array)) return null;
+    public static function shift(&$array = array(), $preserveKeys = true) {
+        if(empty($array) || !self::valid($array)) return null;
+
+        if(false === $preserveKeys) return array_shift($array);
 
         foreach($array as $key => $value) {
             unset($array[$key]);
@@ -92,7 +143,7 @@ class VSArray
         if(empty($keys)) return $array;
 
         foreach($keys as $key) {
-            if(isset($array[$key])) unset($array[$key]);
+            if(self::has($key, $array)) self::remove($key, $array);
         }
 
         return $array;
@@ -118,7 +169,7 @@ class VSArray
      * @return array
      * @see http://php.net/manual/en/function.trim.php
      */
-    public static function trim($array = array(), $character_mask=" \t\n\r\0\x0B") {
+    public static function trim(&$array = array(), $character_mask=" \t\n\r\0\x0B") {
         foreach($array as $key => $value) {
             $array[$key] = trim($value);
         }
@@ -131,12 +182,12 @@ class VSArray
      * @param  array  $array
      * @return array
      */
-    public static function removeEmpty($array = array(), $recursive = false) {
-        if(!is_array($array)) return $array;
+    public static function removeEmpty(&$array = array(), $recursive = false) {
+        if(!self::valid($array)) return $array;
 
         foreach($array as $key => $element) {
-            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
-            if(empty($element)) unset($array[$key]);
+            if($recursive && self::valid($element)) $element = self::removeEmpty($element,$recursive);
+            if(empty($element)) self::remove($key,$array);
         }
 
         return $array;
@@ -147,20 +198,20 @@ class VSArray
      * @param  array  $array
      * @return array
      */
-    public static function removeNull($array = array(), $recursive = false) {
-        if(!is_array($array)) return $array;
+    public static function removeNull(&$array = array(), $recursive = false) {
+        if(!self::valid($array)) return $array;
 
         foreach($array as $key => $element) {
-            if($recursive && is_array($element)) {
+            if($recursive && self::valid($element)) {
                 $element = self::removeNull($element,$recursive);
-                if(empty($element)) unset($array[$key]);
+                if(empty($element)) self::remove($key, $array);
                 continue;
 
                 $array[$key] = $element;
                 continue;
             }
 
-            if(is_null($element) || $element == '') unset($array[$key]);
+            if(is_null($element) || $element == '') self::remove($key, $array);
         }
 
         return $array;
@@ -176,17 +227,17 @@ class VSArray
      * @return array        - Array with all value parsed to int.
      */
     public static function parseInt($array = array(),$removeNull = true, $unique = false) {
-        if(!is_array($array)) return false;
+        if(!self::valid($array)) return false;
 
         foreach($array as $k => $v) {
             if($removeNull && empty($v)) {
-                unset($array[$k]);
+                self::remove($k, $array);
                 continue;
             }
             $array[$k] = intval($v);
         }
 
-        if($unique === true) $array = array_unique($array);
+        if($unique === true) $array = self::unique($array);
 
         return $array;
     }
@@ -214,7 +265,7 @@ class VSArray
         $arguments = func_get_args();
         $array = array();
         foreach($arguments as $argument) {
-            if(is_array($argument)) $array += $argument;
+            if(self::valid($argument)) $array += $argument;
             elseif($argument !== null) $array += array($argument);
         }
 
@@ -229,82 +280,11 @@ class VSArray
         $arguments = func_get_args();
         $array = array();
         foreach($arguments as $argument) {
-            if(is_array($argument)) $array = array_merge($array,$argument);
+            if(self::valid($argument)) $array = array_merge($array,$argument);
             else $array = array_merge($array,array($argument));
         }
 
         return $array;
-    }
-
-    public static function getVersion($version = "")
-    {
-        $vers = explode(".", $version);
-        if (!isset($vers[1])) {
-            $vers[1] = 0;
-        }
-
-        $vers[0] = intval($vers[0]);
-
-        return $vers;
-    }
-
-    public static function getLibraryNames($className)
-    {
-        $libraryName  = substr($className, 2, strlen($className));
-        $libraryNames = array($libraryName);
-        $arr          = preg_split('/(?=[A-Z])/', $libraryName);
-        foreach ($arr as $key => $value) {
-            if (!empty($value)) {
-                $libraryNames[] = $value;
-            }
-        }
-        return $libraryNames;
-    }
-
-    public static function getModuleNames($className)
-    {
-        $moduleName  = VSString::getModuleName($className);
-        $moduleNames = array($moduleName);
-        $arr         = preg_split('/(?=[A-Z])/', $moduleName);
-        foreach ($arr as $key => $value) {
-            if (!empty($value)) {
-                $moduleNames[] = $value;
-            }
-        }
-        return $moduleNames;
-    }
-
-    public static function getLibraryPaths($libraryName, $className = '')
-    {
-        $paths = array(
-            VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
-        );
-        return $paths;
-    }
-
-    public static function getModulePaths($moduleName, $className = '')
-    {throw new VSException('aaa');
-        $coreModules = self::getCoreModules();
-        if (empty($coreModules) || !is_array($coreModules)) {
-            return;
-        }
-        $paths         = array();
-        if (is_array($moduleName)) {
-            foreach ($moduleName as $key => $value) {
-                if (in_array($value, $coreModules)) {
-                    $paths[] = VS_CORE_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : '');
-                }
-                $paths[] = VS_EXTEND_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : '');
-            }
-            return $paths;
-        }
-        if (in_array($moduleName, $coreModules)) {
-            $paths[] = VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : '');
-        }
-        $paths[] = VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : '');
-        //s($paths);exit;
-
-        return $paths;
     }
 
     /**
@@ -337,7 +317,7 @@ class VSArray
     {
         $tempArray = array();
 
-        if (is_array($array)) {
+        if (self::valid($array)) {
             foreach ($array as $item) {
                 if (empty($key)) {
                     $tempArray[] = $item[$value];
@@ -389,7 +369,7 @@ class VSArray
                 continue;
             }
 
-            if (is_array($value) && isset($merged[$key]) && is_array($merged[$key])) {
+            if (self::valid($value) && isset($merged[$key]) && self::valid($merged[$key])) {
                 $merged[$key] = static::mergeRecursiveDistinct($merged[$key], $value);
             } else {
                 $merged[$key] = $value;

@@ -219,13 +219,13 @@ class VSPromotionModel extends VSModelBackend
         // Converting datetime input value
         $from = null;
         if (!empty($filters['from'])) {
-            $from = VSDatetime::getDateTimeString(
+            $from = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $filters['from'] . ' 00:00:00');
             unset($filters['from']);
         }
         $to = null;
         if (!empty($filters['to'])) {
-            $to = VSDatetime::getDateTimeString(
+            $to = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $filters['to'] . ' 24:00:00');
             unset($filters['to']);
         }

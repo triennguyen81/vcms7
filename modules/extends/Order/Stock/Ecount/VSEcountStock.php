@@ -93,7 +93,7 @@ class VSEcountStock
         $sessionId     = $this->getSessionId();
         $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
 
-        $orderDate = VSDatetime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
+        $orderDate = VSDateTime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
         // Build items parameters
         $saleDetails = array();
         foreach ($items as $item) {

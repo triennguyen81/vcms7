@@ -196,7 +196,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
         try {
             if (!empty($data['report_at'])) {
                 $reportDatetime = $data['report_at'] . " " . date("H:i:s");
-                $datetime      = VSDatetime::getDateTimeString(
+                $datetime      = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $reportDatetime);
                 $data['report_at'] = $datetime;
             }
@@ -266,10 +266,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
             $to = date('d/m/Y');
         }
         $date = array('from'=>$from, 'to'=>$to );
-        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
+        $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
         $filters['from'] = $from->toDateTimeString();
 
-        $to = VSDatetime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
+        $to = VSDateTime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
         $filters['to'] = $to->toDateTimeString();
 
         $companySales = $this->model->getCompanySales($filters);
@@ -304,18 +304,18 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $list_store = $this->modelStore->getStoreUser();
 
         if(empty($from) || !isset($from) || empty($to) || !isset($to)){
-            $date=VSDatetime::create();
-            $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
+            $date=VSDateTime::create();
+            $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
             $filters['from'] = $from->toDateTimeString();
-            $to  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
+            $to  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
             $filters['to'] = $to->toDateTimeString();
 
         }else{
 
-            $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
+            $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
             $filters['from'] = $from->toDateTimeString();
 
-            $to = VSDatetime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
+            $to = VSDateTime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
             $filters['to'] = $to->toDateTimeString();
         }
         
@@ -353,10 +353,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $list_product = $this->modelProduct->getAll();
         $purchaseType = 1;
         $filters = array();
-        $date=VSDatetime::create();
-        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
+        $date=VSDateTime::create();
+        $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
         $filters['from'] = $from->toDateTimeString();
-        $to  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
+        $to  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 23:59:59");
         $filters['to'] = $to->toDateTimeString();
         $filters['type'] = 2;//Purchase inventory
         $filters['store_id'] = $storeId;
@@ -412,14 +412,14 @@ class VSReporteverydayBackendController extends VSControllerBackend
             $filters['from'] = date("Y-m-d", $fromTime) .' 00:00:00';
         } else {
 
-            $filters['from']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['from'] . " 00:00:00");
+            $filters['from']  = VSDateTime::createFromFormat('d/m/Y H:i:s', $data['from'] . " 00:00:00");
             $filters['from'] = $filters['from']->toDateTimeString();
         }
 
         if(!isset($data['to']) || empty($data['to'])){
             $filters['to'] = date("Y-m-d", $currentTime) .' 23:59:59';
         } else {
-            $filters['to']  = VSDatetime::createFromFormat('d/m/Y H:i:s', $data['to'] . " 23:59:59");
+            $filters['to']  = VSDateTime::createFromFormat('d/m/Y H:i:s', $data['to'] . " 23:59:59");
             $filters['to'] = $filters['to']->toDateTimeString();
         }
 
@@ -519,10 +519,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
         $to = $this->request->get('to');
         $filters['store'] = array($this->request->get('store'));
 
-        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
+        $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
         $filters['from'] = $from->toDateTimeString();
 
-        $to = VSDatetime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
+        $to = VSDateTime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
         $filters['to'] = $to->toDateTimeString();
 
         $modelCost = VSModel::getInstance()->load('cost');

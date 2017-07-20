@@ -67,7 +67,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $cart->calculateTotal();
 
             $modelPromotion = VSModel::getInstance()->load("Promotion");
-            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+            $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
 
             $promotionHandler = VSPromotionHandler::getInstance();
             foreach($cart->items() as $item) {
@@ -123,13 +123,13 @@ class VSCoinPublicController extends VSControllerPublic {
         $filters   = array();
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
-            $from                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
+            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
             $filters['order_from'] = $from->toDateTimeString();
         }
 
         $orderTo = $this->request->get('order_to');
         if (!empty($orderTo)) {
-            $to                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
+            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
             $filters['order_to'] = $to->toDateTimeString();
         }
 

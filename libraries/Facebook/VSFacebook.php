@@ -109,7 +109,7 @@ class VSFacebook
         $helper = $this->__fb->getRedirectLoginHelper();
 
         $permissions = ['email']; // Optional permissions
-        $loginUrl    = $helper->getLoginUrl(VSUrl::base() . $callback . "/fblogin", $permissions);
+        $loginUrl    = $helper->getLoginUrl(VSURL::base() . $callback . "/fblogin", $permissions);
 
         // Set called path to redirect later
         $this->setCalledPath();

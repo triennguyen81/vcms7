@@ -539,8 +539,8 @@ class VSPathModel extends VSPath
             );
         }
         // Remove base URL
-        $real = VSString::replace($real,VSUrl::base());
-        $alias = VSString::replace($alias,VSUrl::base());
+        $real = VSString::replace($real,VSURL::base());
+        $alias = VSString::replace($alias,VSURL::base());
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);

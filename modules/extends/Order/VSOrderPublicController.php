@@ -235,13 +235,13 @@ class VSOrderPublicController extends VSControllerPublic
         $filters   = array('paging' => true);
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
-            $from                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
+            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
             $filters['order_from'] = $from->toDateTimeString();
         }
 
         $orderTo = $this->request->get('order_to');
         if (!empty($orderTo)) {
-            $to                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
+            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
             $filters['order_to'] = $to->toDateTimeString();
         }
 
@@ -298,7 +298,7 @@ class VSOrderPublicController extends VSControllerPublic
         if(VSModule::checkInstall("Promotion")
         && !empty($products)) {
             $modelPromotion = VSModel::getInstance()->load("Promotion");
-            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+            $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
         }
 
         if ($user instanceof VSUserEntity) {
@@ -598,7 +598,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Calculate coin value with promotion
             // if (VSModule::checkInstall('Promotion')) {
             //     $modelPromotion = VSModel::getInstance()->load("Promotion");
-            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
             //     $promotion      = current($promotions);
             // }
 

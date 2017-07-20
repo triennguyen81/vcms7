@@ -7,9 +7,11 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
+require_once __DIR__."VSCustomTag".PHP_EXT;
 
 class VSView
 {
@@ -113,12 +115,10 @@ class VSView
             }
         }
         // Adding VCMS token parser, just for admin only
-        // if(defined('VS_ADMIN')) {
         VSCustomTag::add(self::$__templateEngine);
-        // }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
-        self::addGlobal('BASE_URL', VSUrl::base());
+        self::addGlobal('BASE_URL', VSURL::base());
         self::addGlobal('ROOT_URL', BASE_URL);
     }
 
@@ -246,7 +246,7 @@ class VSView
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
-        self::addGlobal('MODULE_URL', VSUrl::base() . VSRequest::vs(0) . "/");
+        self::addGlobal('MODULE_URL', VSURL::base() . VSRequest::vs(0) . "/");
         self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render

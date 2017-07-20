@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSPathEntity
+ * @category Library
+ * @package Path
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since 7.0
  */
 
 class VSPathEntity extends VSEntity {

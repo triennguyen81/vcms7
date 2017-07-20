@@ -7,6 +7,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 class VSRedirect
@@ -16,7 +17,7 @@ class VSRedirect
      */
     public static function home()
     {
-        header("location: " . VSUrl::base());
+        header("location: " . VSURL::base());
     }
 
     /**
@@ -58,12 +59,12 @@ class VSRedirect
             exit();
         }
         if (defined('VS_ADMIN')) {
-            header("location: " . VSUrl::base()  . $path);
+            header("location: " . VSURL::base()  . $path);
         } else {
             if ($path == '/') {
-                header("location: " . VSUrl::base());
+                header("location: " . VSURL::base());
             } else {
-                header("location: " . VSUrl::base() . $path);
+                header("location: " . VSURL::base() . $path);
             }
         }
         exit();

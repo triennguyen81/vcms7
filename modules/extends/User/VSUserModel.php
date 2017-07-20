@@ -220,13 +220,13 @@ class VSUserModel extends VSModelBackend
         }
         else {
             if(!empty($filters['date_from'])) {
-                $dateFrom = VSDatetime::createFromFormat('d/m/Y',$filters['date_from']);
+                $dateFrom = VSDateTime::createFromFormat('d/m/Y',$filters['date_from']);
                 $condition[] = $alias.$orderPrefix."created_at>=".$this->doQuote($dateFrom->format('Y-m-d H:i:s'));
                 $needOrderJoin = true;
-            } else $dateFrom = VSDatetime::create();
+            } else $dateFrom = VSDateTime::create();
 
             if(!empty($filters['date_to'])) {
-                $dateTo = VSDatetime::createFromFormat('d/m/Y',$filters['date_to']);
+                $dateTo = VSDateTime::createFromFormat('d/m/Y',$filters['date_to']);
                 if($dateFrom->isEarlier($dateTo)) {
                     $condition[] = $alias.$orderPrefix."created_at<=".$this->doQuote($dateTo->format('Y-m-d H:i:s'));
                     $needOrderJoin = true;
@@ -359,7 +359,7 @@ class VSUserModel extends VSModelBackend
         if(empty($format) || empty($value)) return;
 
         $mysqlFormat = array_reverse($mysqlFormat);
-        $date = VSDatetime::createFromFormat(VSString::implode("/",$format),VSString::implode("/",$value));
+        $date = VSDateTime::createFromFormat(VSString::implode("/",$format),VSString::implode("/",$value));
         $condition[] = "DATE_FORMAT(".$rules['field'].",".$this->doQuote(VSString::implode("-",$mysqlFormat,"%%%s")).")".$rules['operator'].$this->doQuote($date->format(VSString::implode("-",$mysqlFormat)));
     }
 

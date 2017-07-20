@@ -15,7 +15,7 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
 
     public static function finalize(VSUserEntity $user, VSOrderEntity $order) {
         $modelPromotion           = VSModel::getInstance()->load("Promotion");
-        // $modelPromotion->getActiveByProducts($cartProducts, VSDatetime::create()->toDateTimeString());
+        // $modelPromotion->getActiveByProducts($cartProducts, VSDateTime::create()->toDateTimeString());
         // $modelProduct = VSModel::getInstance()->load("Product");
         // $cartProducts = $modelProduct->getByIds($cart->productIds());
         // Log used coupon code

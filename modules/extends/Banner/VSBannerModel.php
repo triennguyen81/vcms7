@@ -60,8 +60,8 @@ class VSBannerModel extends VSModelBackend
             $data = array(
                 'banner_id' => $bannerId,
                 'file_id' => $fileId,
-                'from' => VSDatetime::parseInputDate($imgData['from']),
-                'to' => VSDatetime::parseInputDate($imgData['to'])
+                'from' => VSDateTime::parseInputDate($imgData['from']),
+                'to' => VSDateTime::parseInputDate($imgData['to'])
             );
 
             $this->__modelImage->add($data);

@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 class VSLoad
 {
@@ -14,7 +15,10 @@ class VSLoad
      * @var $__instance object
      */
     private static $__instance = null;
-
+    /**
+     * Store loaded class for later load.
+     * @var array
+     */
     private $__loadedClasses = array();
 
     /**
@@ -50,6 +54,10 @@ class VSLoad
         return false;
     }
 
+    /**
+     * Set class name.
+     * @param  string $__className
+     */
     public function setClassName($__className)
     {
         if (null !== $__className) {
@@ -57,11 +65,19 @@ class VSLoad
         }
     }
 
+    /**
+     * Get class name.
+     * @return string
+     */
     public function getClassName()
     {
         return $this->__className;
     }
 
+    /**
+     * Set class path.
+     * @param  string $__classPath
+     */
     public function setClassPath($__classPath)
     {
         if (null !== $__classPath) {
@@ -69,6 +85,10 @@ class VSLoad
         }
     }
 
+    /**
+     * Get class path.
+     * @return string
+     */
     public function getClassPath()
     {
         return $this->__classPath;
@@ -88,10 +108,16 @@ class VSLoad
         return self::$__instance;
     }
 
+    /**
+     * Load a class with specified class name and path.
+     * @param  string $className
+     * @param  string $classPath
+     * @return Instance of loaded class
+     */
     public function load($className = null, $classPath = null)
     {
         if (empty($className) && empty($classPath)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Class name or path not found: " . __LINE__);
+            throw new VSException(__METHOD__ . " - Class name or path not found");
         }
 
         $this->setClassName($className);

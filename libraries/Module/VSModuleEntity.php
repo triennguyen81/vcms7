@@ -28,7 +28,7 @@ class VSModuleEntity extends VSEntity
     public function getSettingURL()
     {
         $settingURI = VSModule::getURI('Setting');
-        return VSUrl::base() . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
+        return VSURL::base() . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
     }
 
     public function isUpToDate()
@@ -90,17 +90,12 @@ class VSModuleEntity extends VSEntity
         if (file_exists($installerPath)) {
             $installer = VSInstaller::getInstance()->load($installerClass);
 
-            list($cMajor, $cMinor) = VSArray::getVersion($this->getVersion());
-            list($iMajor, $iMinor) = VSArray::getVersion($installer->getVersion());
+            $currentVersion = VSVersion::create($this->getVersion());
+            $installerVersion = VSVersion::create($installer->getVersion());
 
-            if ($cMajor > $iMajor) {
+            if ($installerVersion->isEarlier($currentVersion)) {
                 $resultSource = true;
             }
-
-            if ($cMajor == $iMajor && $cMinor >= $iMinor) {
-                $resultSource = true;
-            }
-
         }
 
         if ($resultSource === false) {

@@ -10,41 +10,34 @@
  // Prevent access direct to this file
  if (!defined('VS_VCMS') && !defined('VS_ADMIN')) {
      echo "Restricted access!";
-     exit();
+     exit;
  }
 
-// PHP version checking
-if (version_compare(PHP_VERSION, '5.6.0', '<')) {
-    header('Content-Type: text/html; charset=utf-8');
-    echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.6.0 trở lên.</br>';
-    echo 'Please update PHP version 5.6.0 or later.';
-    exit;
-}
+ // Define DIRECTORY_SEPARATOR constant
+ define('DS', DIRECTORY_SEPARATOR);
+ // Define root path folder
+ define('VS_ROOT_PATH', dirname(__FILE__) . DS);
+ // Define Config path folder
+ define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
+ // Load constants, config file
+ require_once VS_CONFIG_PATH . 'constants.php';
 
-// Set default timezone
-date_default_timezone_set('Asia/Ho_Chi_Minh');
-// Define DIRECTORY_SEPARATOR constant
-define('DS', DIRECTORY_SEPARATOR);
-// Define root path folder
-define('VS_ROOT_PATH', dirname(__FILE__) . DS);
-// Define Config path folder
-define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
-// Load constants, config file
-require_once VS_CONFIG_PATH . 'constants.php';
-// Load library var dump
-if(true === DEBUG_BAR) require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
+ // Load library var dump
+ if(true === DEBUG) require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
 
 // Autoload files class
 spl_autoload_register(function ($className) {
-    // $object       = 'vs' . substr($className, 2, strlen($className));
     $libraryName  = substr($className, 2, strlen($className));
     $libraryNames = array($libraryName);
-    $arr          = preg_split('/(?=[A-Z])/', $libraryName);
-    foreach ($arr as $key => $value) {
-        if (!empty($value)) {
-            $libraryNames[] = $value;
-        }
+    $splittedNames          = preg_split('/(?=[A-Z])/', $libraryName);
+
+    $mergedName = "";
+    foreach ($splittedNames as $key => $value) {
+        if (empty($value)) continue;
+        $mergedName .= $value;
+        $libraryNames[] = $mergedName;
     }
+
     $libraryNames = array_unique($libraryNames);
     //var_dump($libraryNames);exit;
     foreach ($libraryNames as $key => $libraryName) {
@@ -58,5 +51,21 @@ spl_autoload_register(function ($className) {
     }
 });
 
-VSSession::init();
+require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
+// PHP version checking
+$currentPHPVersion = VSVersion::create(PHP_VERSION);
+$comparePHPVersion = VSVersion::create('5.6.0');
+if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
+    header('Content-Type: text/html; charset=utf-8');
+    echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.6.0 trở lên.</br>';
+    echo 'Please update PHP version 5.6.0 or later.';
+    exit;
+}
+
+// Set sytem default timezone
+$timeZone = VSSetting::s('global_default_time_zone', 'Asia/Ho_Chi_Minh');
+VSDateTimeZone::setDefault($timeZone);
+// Initialize session
+VSSession::start();
+// Enable VSDebug (tracy)
 VSDebug::enable();

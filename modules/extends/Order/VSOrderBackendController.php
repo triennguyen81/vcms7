@@ -37,8 +37,8 @@ class VSOrderBackendController extends VSControllerBackend
         $toDate = $this->request->post('export_to');
 
         try {
-            $dtFrom = VSDatetime::createFromFormat("d/m/Y",$fromDate);
-            $dtTo = VSDatetime::createFromFormat("d/m/Y",$toDate);
+            $dtFrom = VSDateTime::createFromFormat("d/m/Y",$fromDate);
+            $dtTo = VSDateTime::createFromFormat("d/m/Y",$toDate);
             // Switch date if from is later than to
             if($dtFrom->isLater($dtTo)) {
                 $dtTmp = $dtFrom;

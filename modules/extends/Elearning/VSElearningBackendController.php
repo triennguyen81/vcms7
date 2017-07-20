@@ -56,7 +56,7 @@ class VSElearningBackendController extends VSControllerBackend
 
 
     public function postSearchClass() {
-        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
         VSRedirect::to(VSRequest::vs(0) . '/searchclass&' . $paramsString);
     }
 
@@ -429,7 +429,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
     }
     private function __formatDate($date){
-        $dt = VSDatetime::createFromFormat('d/m/Y',$date);
+        $dt = VSDateTime::createFromFormat('d/m/Y',$date);
         return $dt->format('Y-m-d');
     }
     public function createClass() {
@@ -556,7 +556,7 @@ class VSElearningBackendController extends VSControllerBackend
     }
 
      public function postSearch() {
-        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 

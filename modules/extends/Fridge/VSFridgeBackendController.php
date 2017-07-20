@@ -165,10 +165,10 @@ class VSFridgeBackendController extends VSControllerBackend
             $date = date('d/m/Y');
         }
         
-        $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $date . " 00:00:00");
+        $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date . " 00:00:00");
         $filters['date_from'] = $from->toDateTimeString();
 
-        $to = VSDatetime::createFromFormat('d/m/Y H:i:s', $date . " 23:59:59");
+        $to = VSDateTime::createFromFormat('d/m/Y H:i:s', $date . " 23:59:59");
         $filters['date_to'] = $to->toDateTimeString();
         $type_input = 1;
         $FridgeInput = $this->model->getFridgeType($type_input ,$filters);

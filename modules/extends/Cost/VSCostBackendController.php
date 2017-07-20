@@ -270,15 +270,15 @@ class VSCostBackendController extends VSControllerBackend
         $type= $this->__type;
          $listStore = $this->modelStore->getAll();
         if(empty($from)){
-            $dtNow=VSDatetime::create();
-            $dtFrom=VSDatetime::createFromFormat('d/m/Y H:i:s', "01/".$dtNow->format('m/Y') . " 00:00:00");
+            $dtNow=VSDateTime::create();
+            $dtFrom=VSDateTime::createFromFormat('d/m/Y H:i:s', "01/".$dtNow->format('m/Y') . " 00:00:00");
             $filters['from']=$dtFrom->toDateTimeString();
         } else{
-            $from  = VSDatetime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
+            $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $from . " 00:00:00");
             $filters['from'] = $from->toDateTimeString();
         }
         if(!empty($to)){
-            $to  = VSDatetime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
+            $to  = VSDateTime::createFromFormat('d/m/Y H:i:s', $to . " 23:59:59");
             $filters['to'] = $to->toDateTimeString();
         }
         $costs=$this->model->getStatistics($filters);

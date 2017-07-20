@@ -151,7 +151,7 @@ class VSModelBackend extends VSModel
             }
             $dtString = $data['attribute_' . $attribute->getId().'_date']." ".$data['attribute_' . $attribute->getId().'_time'];
             if($data['attribute_' . $attribute->getId().'_date']){
-                $dt = VSDatetime::createFromFormat('d/m/Y H:i', $dtString);
+                $dt = VSDateTime::createFromFormat('d/m/Y H:i', $dtString);
                 $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
             }
         }

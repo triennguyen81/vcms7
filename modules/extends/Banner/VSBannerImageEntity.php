@@ -12,7 +12,7 @@ class VSBannerImageEntity extends VSEntity {
     
     public function to() {
         try {
-            $dtTo = VSDatetime::createFromFormat("Y-m-d H:i:s",$this->getTo());
+            $dtTo = VSDateTime::createFromFormat("Y-m-d H:i:s",$this->getTo());
             if($dtTo->isEmpty()) return '';
         }
         catch(Exception $e) {
@@ -24,7 +24,7 @@ class VSBannerImageEntity extends VSEntity {
 
     public function from() {
         try {
-            $dtFrom = VSDatetime::createFromFormat("Y-m-d H:i:s",$this->getFrom());
+            $dtFrom = VSDateTime::createFromFormat("Y-m-d H:i:s",$this->getFrom());
             if($dtFrom->isEmpty()) return '';
         }
         catch(Exception $e) {

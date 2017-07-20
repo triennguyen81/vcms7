@@ -254,14 +254,14 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         // START OF MAIN PROGRAM
         // *********************
         // Order reference
-        $orderReference = VSDatetime::createFromFormat('Y-m-d H:i:s', $order->getCreatedAt())->format('YmdHis') . time();
+        $orderReference = VSDateTime::createFromFormat('Y-m-d H:i:s', $order->getCreatedAt())->format('YmdHis') . time();
         VSSession::set('vpc_MerchTxnRef', $orderReference);
 
         // Amount calculating with shipping fee
         $shippingFee = 0;
         if(VSSetting::s('payment_gateway_include_shipping_fee',1) && $order->getShippingFee() > 0) $shippingFee = $order->getShippingFee();
 
-        $returnURL = VSUrl::base() . VSSetting::s('payment_gateway_baokim_return_url', "order/paymentreturn/baokim");
+        $returnURL = VSURL::base() . VSSetting::s('payment_gateway_baokim_return_url', "order/paymentreturn/baokim");
 
         $params = array(
             'merchant_id'		=>	strval($this->__merchantId),

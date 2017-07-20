@@ -950,10 +950,10 @@ class VSProductBackendController extends VSControllerBackend
                 $data['tier_prices'] = $this->request->post('tier_prices');
 
                 // Converting date
-                $data['new_from']     = VSDatetime::parseInputDate($data['new_from']);
-                $data['new_to']       = VSDatetime::parseInputDate($data['new_to']);
-                $data['special_from'] = VSDatetime::parseInputDate($data['special_from']);
-                $data['special_to']   = VSDatetime::parseInputDate($data['special_to']);
+                $data['new_from']     = VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = VSDateTime::parseInputDate($data['special_to']);
 
                 if ($product) {
                     $this->model->edit($productId, $data);
@@ -1013,7 +1013,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
 
         VSRedirect::to(VSRequest::vs(0) . '&' . $paramsString);
     }

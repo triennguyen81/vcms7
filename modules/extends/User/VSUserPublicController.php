@@ -666,7 +666,7 @@ class VSUserPublicController extends VSControllerPublic
         // Just validate when birthday is set
         if (isset($postData['birthday'])) {
             $conValid['birthday'] = 'date';
-            $dt = VSDatetime::createFromFormat('d/m/Y',$postData['birthday']);
+            $dt = VSDateTime::createFromFormat('d/m/Y',$postData['birthday']);
             $postData['birthday']= $dt->format('Y-m-d');
         }
 

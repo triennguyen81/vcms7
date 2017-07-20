@@ -402,7 +402,7 @@ class VSUserBackendController extends VSControllerBackend
 
     public function postIndex() {
         $filters = VSArray::removeEmpty($this->request->post());
-        VSRedirect::to("user&".VSUrl::serialize($filters));
+        VSRedirect::to("user&".VSURL::serialize($filters));
     }
 
     /**
@@ -420,7 +420,7 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->make(array(
             'items' => $users,
             'hasCoinFilters' => $hasCoinFilters,
-            'exportVars' => VSUrl::serialize(VSArray::removeKeys($filters,array('vs','page')))
+            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters,array('vs','page')))
         ));
     }
 }

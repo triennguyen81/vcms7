@@ -134,7 +134,7 @@ class VSArticleModel extends VSModelBackend
 
         if (!empty($data['publish'])) {
             $inputDatetime = $data['start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
+            $datetime      = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
             $data['published_at'] = $datetime;
         }
@@ -231,7 +231,7 @@ class VSArticleModel extends VSModelBackend
             $datetime = date("Y-m-d H:i:s", time());
         } else {
             $inputDatetime = $data['start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
+            $datetime      = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
         }
 
@@ -338,12 +338,12 @@ class VSArticleModel extends VSModelBackend
         $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
         if (isset($extra['from'])) {
-            $from = VSDatetime::getDateTimeString(
+            $from = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
         }
 
         if (isset($extra['to'])) {
-            $to = VSDatetime::getDateTimeString(
+            $to = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
         }
 

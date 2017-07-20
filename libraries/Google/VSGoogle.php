@@ -113,7 +113,7 @@ class VSGoogle {
             return;
         }
 
-        $redirectURI = VSUrl::base() . $callback . "/glogin";
+        $redirectURI = VSURL::base() . $callback . "/glogin";
         $this->__setRedirectUri($redirectURI);
         $this->__google->setScopes(array('email','profile'));
 
@@ -126,7 +126,7 @@ class VSGoogle {
     }
 
     public function loginCallback() {
-        $redirectURI = VSUrl::base() . 'user' . "/glogin";
+        $redirectURI = VSURL::base() . 'user' . "/glogin";
         $this->__google->setRedirectUri($this->__getRedirectURI());
         $this->__google->setScopes(array('email','profile'));
 

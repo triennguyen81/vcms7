@@ -37,7 +37,7 @@ class VSBannerBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $time = VSDatetime::parseInputDate($this->request->post('value'));
+            $time = VSDateTime::parseInputDate($this->request->post('value'));
 
             $modelImage = VSModel::getInstance()->load($this->model,"Image");
             $modelImage->updateField($id, $field, $time);

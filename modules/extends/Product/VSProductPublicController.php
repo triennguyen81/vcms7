@@ -298,7 +298,7 @@ class VSProductPublicController extends VSControllerPublic
             if(empty($v)) unset($params[$k]);
         }
 
-        VSRedirect::to('product/search?'.VSUrl::serialize($params));
+        VSRedirect::to('product/search?'.VSURL::serialize($params));
     }
 
     public function search()

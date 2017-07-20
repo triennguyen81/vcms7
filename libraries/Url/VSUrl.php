@@ -1,14 +1,16 @@
 <?php
 /**
- * Class VSUrl
+ * Class VSURL
+ * Contain method handling URL.
  * @category Module
- * @package Url
+ * @package URL
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.3
  */
 
-class VSUrl
+class VSURL
 {
     public static function serializeArray($param = "", $array = array()) {
         $array = VSArray::removeNull($array);

@@ -374,14 +374,6 @@ class VSEntity
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
                 }
-                //  elseif ($this->__properties[$property] == 'bool') {
-                //     $setVal = 0;
-                //     if (!empty($args[0])) {
-                //         $setVal = 1;
-                //     }
-                 //
-                //     $this->$propertyName = $setVal;
-                // }
                 else {
                     $this->$propertyName = strval($args[0]);
                 }
@@ -392,14 +384,6 @@ class VSEntity
             if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
             }
-            // elseif ($this->__properties[$property] == 'bool') {
-            //     $setVal = 0;
-            //     if (!empty($args[0])) {
-            //         $setVal = 1;
-            //     }
-            //
-            //     $this->__vars[$property] = $setVal;
-            // }
             else {
                 $this->__vars[$property] = strval($args[0]);
             }
@@ -526,11 +510,11 @@ class VSEntity
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
-            throw new Exception(__METHOD__ . " - Object must be specifed to load entity");
+            throw new VSException(__METHOD__ . " - Object must be specifed to load entity");
         }
 
         if (!$object instanceof VSModel) {
-            throw new Exception(__METHOD__ . " - Object must be instance of VSModel to load entity");
+            throw new VSException(__METHOD__ . " - Object must be instance of VSModel to load entity");
         }
 
         // Getting entity path
