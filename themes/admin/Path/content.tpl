@@ -19,7 +19,7 @@
         {% endif %}
     </td>
     <td>
-        <a target="_blank" href="{{ BASE_URL }}{{ langPath }}{{ item.getAlias }}"><i class="fa fa-external-link"></i></a>
+        <a target="_blank" href="{{ ROOT_URL }}{{ langPath }}{{ item.getAlias }}"><i class="fa fa-external-link"></i></a>
     </td>
     <td>
         <a data-objact="delete" data-objname="{{ item.getAlias }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
