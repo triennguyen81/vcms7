@@ -49,8 +49,12 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
-    public static function trim($string = "", $character_mask = " \t\n\r\0\x0B") {
-        return trim($string,$character_mask);
+    public static function rightTrim($string = "", $characterMask = " \t\n\r\0\x0B") {
+        return rtrim($string, $characterMask);
+    }
+
+    public static function trim($string = "", $characterMask = " \t\n\r\0\x0B") {
+        return trim($string, $characterMask);
     }
 
     public static function length($string = "") {

@@ -48,6 +48,12 @@ class VSContactPublicController extends VSControllerPublic
     public function postIndex()
     {
         $data = $this->request->post();
+        // Check if current request is from ajax
+        $isAjax = empty($this->request->post('ajax'))?false:true;
+        if ($isAjax) {
+            $result = array('status' => true, 'message' => '');
+        }
+
         $errors = array();
         $valid = array(
             'name'    => 'required',
@@ -82,11 +88,27 @@ class VSContactPublicController extends VSControllerPublic
                     $mail->send();
                 }
 
-                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                $message = $this->lang->t($this->request->vs(0).'_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
+                if($isAjax) {
+                    $result['message'] = $message;
+                    VSJson::response($result);
+                }
+
+                $this->setMessage($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
+        }
+
+        if($isAjax) {
+            if(count($errors) > 1) {
+                $message = $this->lang->t($this->request->vs(0).'_send_error', "Có lỗi xảy ra trong quá trình gửi yêu cầu");
+            } else $message = VSArray::first($errors);
+
+            $result['message'] = $message;
+            $result['status'] = false;
+            VSJson::response($result);
         }
 
         if(!empty($errors)) {

@@ -246,14 +246,7 @@ class VSView
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
-        $baseModule = VSModule::getURI(VSRequest::vs(0));
-        if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . "/");
-        } else {
-            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . "/");
-
-        }
-
+        self::addGlobal('MODULE_URL', VSUrl::base() . VSRequest::vs(0) . "/");
         self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render

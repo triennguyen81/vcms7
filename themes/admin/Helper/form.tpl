@@ -7,7 +7,7 @@
         </h3>
     </div>
     <div class="box-body">
-        <form action="{{ BASE_URL }}{{ BASE_ADMIN}}?vs=helper/{% if not edit %}index{% else %}edit{% endif %}" method="post">
+        <form action="{{ BASE_URL }}helper/{% if not edit %}index{% else %}edit{% endif %}" method="post">
         {% if helperdata.getId %}<input type="hidden" name="id" value="{{ helperdata.getId }}" />{% endif %}
         {% if helper_url %}<input type="hidden" name="helper_url" value="{{ helper_url }}" />{% endif %}
         <div class="form-group">

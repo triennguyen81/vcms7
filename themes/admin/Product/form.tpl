@@ -2,9 +2,6 @@
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block custom_css %}
 <style type="text/css">
-.sticky-wrapper {
-    width: 200px;
-}
 .datepicker[readonly],
 .special-picker[readonly] {
     background-color: #fff;

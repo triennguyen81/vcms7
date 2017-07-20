@@ -18,7 +18,7 @@ $(document).ready(function(){
 		  },
 		multiple: true,
 		ajax: {
-			url: "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=tag/suggest",
+			url: "{{ BASE_URL }}tag/suggest",
 			dataType: 'json',
 			delay: 250,
 			data: function (params) {

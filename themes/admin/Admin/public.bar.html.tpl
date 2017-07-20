@@ -19,7 +19,7 @@
     </ul>
     {% if hasSEO %}
     <div id="seo-panel">
-        <form id="frm-seo" action="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=seo/publicsave">
+        <form id="frm-seo" action="{{ ADMIN_URL }}seo/publicsave">
             <input type="hidden" name="path" value="{{ path }}" />
             <input type="hidden" name="from" value="{{ realPath }}" />
             <input type="hidden" name="code" value="{{ langCode }}" />

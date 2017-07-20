@@ -32,14 +32,25 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         parent::__construct();
 
         $this->model         = VSModel::getInstance()->load($this);
+        $this->modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+        $this->modelAdmin = VSModel::getInstance()->load("Admin");
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
     }
 
-    public function pricingTest() {
-        $price = $this->request->get('price');
-        $position = $this->request->get('position');
-        $positionPrice = VSSeoQuotation::calculatePositionPrice($price, $position);
-        ddd($price,$position,$positionPrice);
+    public function index() {
+        $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
+        $clients = $this->model->getAll($filters);
+
+        $adminIds = array();
+        foreach($clients as $client) {
+            $adminIds[$client->getCreatorId()] = $client->getCreatorId();
+        }
+        $users = $this->modelAdmin->getByIds($adminIds);
+
+        $this->view->make(array(
+            'clients' => $clients,
+            'users' => $users
+        ));
     }
 
     public function downloadQuotation() {
@@ -51,8 +62,8 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         $website = $modelWebsite->getItem($websiteId);
 
         // Get price list
-        $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
-        $prices = $modelKeywordPrice->getQuotation($websiteId, $quotationTime);
+        $this->modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+        $prices = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
 
         $excel = VSFileExcel::create(array(
             'author' => $this->admin->getName(),
@@ -102,21 +113,22 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         try {
             // Get client
             $client = $this->model->getItem($website->getClientId());
+            $quotationTimes = $this->modelKeywordPrice->getTotalQuotationTimeByWebsiteId($websiteId);
+            // Get price list
+            $prices = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
+            $pagingElements = $this->modelKeywordPrice->getPagingElements();
+            $this->view->render('Seoservice/quotation.view',array(
+                'client' => $client,
+                'website' => $website,
+                'prices' => $prices,
+                'quotationTimes' => $quotationTimes,
+                'paging' => $pagingElements
+            ));
         }
         catch(VSException $e) {
-            $client = null;
+            $this->setErrors($e->message());
+            VSRedirect::to('seoservice');
         }
-
-        // Get price list
-        $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
-        $prices = $modelKeywordPrice->getQuotation($websiteId, $quotationTime);
-        $pagingElements = $modelKeywordPrice->getPagingElements();
-        $this->view->render('Seoservice/quotation.view',array(
-            'client' => $client,
-            'website' => $website,
-            'prices' => $prices,
-            'paging' => $pagingElements
-        ));
     }
 
     public function postQuotation() {
@@ -164,9 +176,9 @@ class VSSeoserviceBackendController extends VSControllerBackend {
             $currentRow = 0;
             $quotations = array();
             $modelKeyword = VSModel::getInstance()->load($this->model,"Keyword");
-            $modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
+            $this->modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
             // Get quotation time of current website
-            $quotationTime = $modelKeywordPrice->getQuotationTimeByWebsiteId($websiteId)+1;
+            $quotationTime = $this->modelKeywordPrice->getLastQuotationTimeByWebsiteId($websiteId)+1;
             foreach($excel->getWorksheetIterator() as $worksheet) {
                 foreach ($worksheet->getRowIterator() as $row) {
                     $currentRow++;
@@ -215,7 +227,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
                     $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
                     $rowData['time'] = $quotationTime;
 
-                    $modelKeywordPrice->add($rowData);
+                    $this->modelKeywordPrice->add($rowData);
             	}
 
                 break;
@@ -231,10 +243,17 @@ class VSSeoserviceBackendController extends VSControllerBackend {
                 if(empty($userText)) $userText = $this->admin->getEmail();
             }
 
+            $clientText = $client->getName();
+            if(!empty($website->getName())) {
+                $clientText .= " (".$website->getName().")";
+            }
+
             $responseData = VSJson::encode(array(
-                'text' => sprintf($this->lang->t('seoservice_slack_quotation_message', "%s vừa gửi yêu cầu báo giá SEO. Bạn có thể xem và duyệt tại địa chỉ: ".
-                    "<%s|tại đây>. BoD cứ việc thong thả, không cần phải duyệt gấp, tuy nhiên *VS Super Bot* sẽ nhắc mỗi phút một lần cho đến khi báo giá được duyệt. :smirk:"),
-                    $userText, VSUrl::base() . BASE_ADMIN ."?vs=seoservice/viewquotation/".$websiteId."/".$quotationTime)
+                'text' => sprintf($this->lang->t(
+                    'seoservice_slack_quotation_message',
+                    "%s vừa gửi yêu cầu báo giá SEO cho khách hàng %s. Bạn có thể xem và duyệt tại địa chỉ: <%s|tại đây>."),
+                    $userText, $clientText, VSUrl::base()."seoservice/viewquotation/".$websiteId."/".$quotationTime
+                )
             ));
 
             VSRequest::doPost($responseData, 'https://hooks.slack.com/services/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');
@@ -251,14 +270,14 @@ class VSSeoserviceBackendController extends VSControllerBackend {
     }
 
     public function create() {
-        $clients = $this->model->getAll();
+        $clients = $this->model->getSimpleList();
         $this->view->render('Seoservice/quotation.form', array(
             'clients' => $clients
         ));
     }
 
     public function edit() {
-        $client = $this->_checkEditId();
+        $client = $this->_checkRequestId();
         $clients = $this->model->getAll();
 
         $this->view->render('Seoservice/index',array(
@@ -268,7 +287,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
     }
 
     public function postSave() {
-        $client = $this->_checkEditId();
+        $client = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'name' => 'required'

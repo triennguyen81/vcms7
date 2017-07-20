@@ -1,11 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-</style>
 {% endblock %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài tập') }}
@@ -22,9 +17,11 @@
                 {% if not edit %}{% lang elearning_create_exercise_title = "Tạo Bài tập mới" %}
                 {% else %}{% lang elearning_edit_exercise_title = "Chỉnh sửa Bài tập: " %} <b>{{ exercise.getTitle }}</b>{% endif %}
             </h3>
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~'exercises'~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang global_cancel = "Bỏ qua" %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -32,7 +29,7 @@
                 <ul class="nav nav-tabs">
                     <li class="active">
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang elearning_tab_detail = "Nội dung chính" %}</a>
-                    </li>                    
+                    </li>
                 </ul>
                 <div class="tab-content">
                     {% include 'Elearning/form.tab.exercise.tpl' %}

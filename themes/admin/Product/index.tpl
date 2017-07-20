@@ -1,10 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style type="text/css">
-.sticky-wrapper{
-    float: left;
-    width: 175px
-}
 #search_title{
     width: 300px
 }

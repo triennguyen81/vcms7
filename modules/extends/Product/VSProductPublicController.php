@@ -36,8 +36,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelCategory = VSModel::getInstance()->load('Category');
         $this->modelFile     = VSFile::getInstance();
 
-        $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
-
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
             $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);

@@ -97,7 +97,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
      */
     public function postSave()
     {
-        $menu = $this->_checkEditId();
+        $menu = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',

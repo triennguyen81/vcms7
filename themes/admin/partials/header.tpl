@@ -1,6 +1,6 @@
 <header class="main-header">
     <!-- Logo -->
-    <a href="{{ BASE_URL }}{{ BASE_ADMIN }}" class="logo">
+    <a href="{{ ROOT_URL }}{{ BASE_ADMIN }}" class="logo">
         <!-- mini logo for sidebar mini 50x50 pixels -->
         <span class="logo-mini">
             {% if SETTING.s('global_cms_logo_mini','') is not empty %}
@@ -25,12 +25,12 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <li class="dropdown"><a href="{{ BASE_URL }}" target="_blank" title="{% lang noedit global_visit_website_title = "Xem trang chủ website của bạn" %}"><i class="fa fa-globe"></i> {% lang global_visit_website = "Xem website" %}</a></li>
+                <li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
                     {% for language in LANG.getAll(true) %}
-                    <li><a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=language/change/{{ language.getId }}&url={{ REQUEST.vs() }}">{{ language.getName }} - {{ language.getNative }}</a></li>
+                    <li><a href="{{ BASE_URL }}language/change/{{ language.getId }}&url={{ REQUEST.vs() }}">{{ language.getName }} - {{ language.getNative }}</a></li>
                     {% endfor %}
                     </ul>
                 </li>
@@ -38,10 +38,10 @@
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
-                    <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_menu_title',"Chế độ quản menu admin") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_language_title',"Chế độ quản lý ngôn ngữ") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_menu_title',"Chế độ quản menu admin") }}" href="{{ BASE_URL }}admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_language_title',"Chế độ quản lý ngôn ngữ") }}" href="{{ BASE_URL }}admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
                     </ul>
                 </li>
                 {% endif %}
@@ -49,9 +49,9 @@
                 {% if ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
-                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
+                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
                     {% else %}
-                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
                     {% endif %}
                 </li>
                 {% endif %}
@@ -68,11 +68,11 @@
                         <li class="user-footer">
                             {% if not ADMIN.isRoot %}
                             <div class="pull-left">
-                                <a href="{{ MODULE_URL }}edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                                <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                             </div>
                             {% endif %}
                             <div class="pull-right">
-                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                                <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
                             </div>
                         </li>
                     </ul>

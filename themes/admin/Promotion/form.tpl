@@ -2,10 +2,6 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 <style type="text/css">
-.sticky-wrapper {
-    width: 200px;
-}
-
 #code-container {
     border: 1px solid #ccc;
     padding: 5px;

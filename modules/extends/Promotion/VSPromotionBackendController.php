@@ -35,6 +35,28 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
     }
 
+    /**
+     * View promotion detail include report and statistic.
+     */
+    public function detail() {
+        $promotionId = $this->request->vs(2);
+
+        try {
+            $promotion = $this->model->getItem($promotionId);
+            $modelStatistic = VSModel::getInstance()->load($this->model,"Statistic");
+            $statistic = $modelStatistic->loadStatistic($promotion);
+
+            $this->view->make(array(
+                'promotion' => $promotion,
+                'statistic' => $statistic
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to("promotion");
+        }
+    }
+
     public function postChangeCouponCodeLimit() {
         $couponCodeId = $this->request->post('couponCodeId');
         $limit = $this->request->post('limit');
@@ -114,6 +136,9 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotions = $this->model->getAll($filters);
         }
         catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Reset filters
+            $filters = array();
             $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
             $filters['paging'] = true;
             $promotions = $this->model->getAll($filters);
@@ -161,7 +186,7 @@ class VSPromotionBackendController extends VSControllerBackend
     public function postSave()
     {
         $data = $this->request->post();
-        $promotionId    = $this->request->vs(2);
+        $promotion = $this->_checkRequestId();
 
         // Parse and validate time
         if (!empty($data['start_date'])) {
@@ -187,7 +212,8 @@ class VSPromotionBackendController extends VSControllerBackend
             $errors = $this->validate->getErrors($this);
         }
 
-        if ($data['type'] == VSPromotionType::EARN_COIN) {
+        if ($data['type'] == VSPromotionType::EARN_COIN
+        && false === $promotion) {
             if(!VSModule::checkInstall('Coin')) {
                 $errors[] = $this->lang->t('promotion_coin_not_installed', "Module tích luỹ điểm chưa được cài đặt để thực sử dụng loại chương trình khuyến mãi này");
             }
@@ -200,7 +226,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         // Only check if product's empty for coupon code type
         if ($data['type'] == VSPromotionType::COUPON_CODE
-        && empty($promotionId)) {
+        && false === $promotion) {
             $isValidCouponCode = GUMP::is_valid($data['coupon_code'], array(
             	'code' => 'alpha_numeric'
             ));
@@ -232,9 +258,10 @@ class VSPromotionBackendController extends VSControllerBackend
 
                 $title = $this->request->post('title');
 
-                if (empty($promotionId)) {
+                if (false === $promotion) {
                     $promotionId = $this->model->add($data);
                 } else {
+                    $promotionId = $promotion->getId();
                     $this->model->edit($promotionId, $data);
                 }
 
@@ -250,22 +277,35 @@ class VSPromotionBackendController extends VSControllerBackend
             }
         }
 
+        // Redisplay form with error message
         if (!empty($errors)) {
             $this->setErrors($errors);
-
+            // Promotion field
+            // Current promotion
+            $currentPromotion = $promotion;
             $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
             if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
             if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
+            // Posted product ids
+            $productIds = $this->request->post('product_ids');
+            // Add products & users from current promotion
+            if(false !== $currentPromotion) {
+                $promotion->setType($currentPromotion->getType());
+                $promotion->setTypeEntity($currentPromotion->typeEntity());
+                $promotion->addProducts($currentPromotion->products());
+                $promotion->addUsers($currentPromotion->users());
+                $productIds = VSArray::add($productIds,$currentPromotion->productIds());
+            }
 
+            // Get products & its images
             $products = array();
             $productImgs = array();
-            $productIds = $this->request->post('product_ids');
             if(!empty($productIds)) {
                 $modelProduct = VSModel::getInstance()->load("Product");
                 $products = $modelProduct->getByIds($productIds);
                 $productImgs = $this->modelFile->getRepresentative("Product", $productIds);
             }
-
+            // Get users
             $users = array();
             $userIds = $this->request->post('user_ids');
             if(!empty($userIds)) {

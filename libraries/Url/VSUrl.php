@@ -44,8 +44,9 @@ class VSUrl
             if (!$language->isDefault()) {
                 $baseURL .= $language->getCode() . "/";
             }
+            return $baseURL;
         }
 
-        return $baseURL;
+        return $baseURL.BASE_ADMIN."?vs=";
     }
 }

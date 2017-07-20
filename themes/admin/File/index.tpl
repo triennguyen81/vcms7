@@ -21,7 +21,7 @@
 				{% if not searching %}
 				<div class="col-md-7 col-sm-7">
 					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-						{% include 'File/form_upload.tpl' %}
+						{% include 'File/form.upload.tpl' %}
 					</form>
 				</div>
 				{% endif %}
@@ -155,6 +155,9 @@
 						<td>{{ file.getDateTimeCreated }}</td>
 						<td>
 							<div class="btn-group pull-right">
+								<a href="{{ file.getUrl }}" class="btn btn-primary">
+									<i class="fa fa-download">&nbsp;</i>
+								</a>
 								{% if CALL_FROM == 'rte' %}
 									<a href="#" class="btn btn-warning apply_img" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
 										<i class="fa fa-check"></i>

@@ -31,15 +31,6 @@ class VSAdminBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function publicBarJS()
-    {
-        $script = $this->view->render('Admin/public.bar.js', array(
-            'path'     => $this->request->get('path'),
-            'langCode' => $this->request->get('code'),
-        ), false);
-        VSJS::response($script);
-    }
-
     public function publicBar()
     {
         $result   = array('status' => true);
@@ -203,19 +194,27 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postLogin()
     {
+        if ('true' === CAPTCHA) {
+            $required_captcha = "'captcha'  =>  'required'";
+        }
+        else {
+            $required_captcha = "";
+        }
+
         $valid = $this->validate->run($this->request->post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
-            'captcha'  => 'required',
+            $required_captcha,
         ));
 
         $errors = array();
         if ($valid === false) {
             $errors = $this->validate->getErrors($this);
         }
-
-        if (!VSCaptcha::verify($this->request->post('captcha'))) {
-            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
+        if ('true' === CAPTCHA) {
+            if (!VSCaptcha::verify($this->request->post('captcha'))) {
+                $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
+            }
         }
 
         if (empty($errors)) {
@@ -456,7 +455,7 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postSave()
     {
-        $admin = $this->_checkEditId();
+        $admin = $this->_checkRequestId();
         $data  = $this->request->post();
 
         $valid = array(

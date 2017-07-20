@@ -128,7 +128,7 @@ class VSElearningModel extends VSModelBackend {
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->loadCategoriesForItems($items, $categories);
+            $categoryObjectModel->mapItems($items, $categories);
         }
         return $items;
     }
@@ -181,7 +181,7 @@ class VSElearningModel extends VSModelBackend {
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
 
-         $categoryObjectModel->loadCategoriesForItems($lessons, $categories);
+         $categoryObjectModel->mapItems($lessons, $categories);
 
          return $lessons;
      }
@@ -228,7 +228,7 @@ class VSElearningModel extends VSModelBackend {
 
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-        $categoryObjectModel->loadCategoriesForItems($lessons, $categories);
+        $categoryObjectModel->mapItems($lessons, $categories);
 
         return $lessons;
      }

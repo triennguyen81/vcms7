@@ -45,7 +45,7 @@ var options = {
     {
         var menuitems = $('#sidebar-menu').sortableListsToArray();
         var menuitem;
-        var url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/move";
+        var url = "{{ BASE_URL }}adminmenu/move";
         menuitems.forEach(function(entry) {
             if(entry.id==cEl.attr("id")) {
                 menuitem = entry;

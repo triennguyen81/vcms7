@@ -37,10 +37,10 @@
                 <h4>{% lang path_confirm_option = "Vui lòng chọn phương án dưới đây" %}:</h4>
                 <label>{% lang path_choose_content = "Chọn nội dung hiển thị" %}:</label>
                 <div class="radio">
-                    <label><input id="real_view" value="{{ inputreal }}" checked type="radio" name="view" /> <b class="text-red">{{ inputreal }}</b> <a target="_blank" title="{% lang noedit path_check_live = "Kiểm tra đường dẫn này" %}" href="{{ BASE_URL }}{{ inputreal }}"><i class="fa fa-external-link"></i></a></label>
+                    <label><input id="real_view" value="{{ inputreal }}" checked type="radio" name="view" /> <b class="text-red">{{ inputreal }}</b> <a target="_blank" title="{% lang noedit path_check_live = "Kiểm tra đường dẫn này" %}" href="{{ ROOT_URL }}{{ inputreal }}"><i class="fa fa-external-link"></i></a></label>
                 </div>
                 <div class="radio">
-                    <label><input id="alias_view" value="{{ alias }}" type="radio" name="view" /> <b{% if inputalias == alias %} class="text-green"{% endif %}>{{ alias }}</b> <a target="_blank" title="{% lang noedit path_check_live = "Kiểm tra đường dẫn này" %}" href="{{ BASE_URL }}{{ alias }}"><i class="fa fa-external-link"></i></a></label>
+                    <label><input id="alias_view" value="{{ alias }}" type="radio" name="view" /> <b{% if inputalias == alias %} class="text-green"{% endif %}>{{ alias }}</b> <a target="_blank" title="{% lang noedit path_check_live = "Kiểm tra đường dẫn này" %}" href="{{ ROOT_URL }}{{ alias }}"><i class="fa fa-external-link"></i></a></label>
                 </div>
                 <p class="help-block">{% lang path_view_help = "Một trong hai đường dẫn trên có khả năng đang chứa nội dung. Bạn cần kiểm tra kỹ lưỡng và chọn nội dung hiển thị trước khi thực hiện tác vụ kế tiếp, nội dung còn lại sẽ bị loại bỏ" %}.</p>
                 <label>{% lang path_choose_destination = "Chọn đường dẫn đích" %}:</label>

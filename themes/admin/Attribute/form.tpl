@@ -6,9 +6,6 @@
     #sticker{
         right: 21px;
     }
-    .sticky-wrapper{
-        width: 120px
-    }
 </style>
 {% endblock custom_css %}
 {% block body %}
@@ -23,8 +20,10 @@
                 {% else %}{% lang attribute_edit_title = 'Chỉnh sửa thuộc tính: ' %} <b>{{ attribute.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
-                <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
             <div class="clearfix"></div>
         </div>

@@ -90,7 +90,7 @@ class VSCategoryObjectModel extends VSModelBackend
      * @param  array $items - List of objects to load their categories.
      * @param  array $categories - List of categories to map to item.
      */
-    public function loadCategoriesForItems($items, $categories)
+    public function mapItems($items, $categories)
     {
         if (empty($items) || empty($categories)) {
             return;
@@ -99,7 +99,8 @@ class VSCategoryObjectModel extends VSModelBackend
         $itemIds = VSArray::keys($items);
         $sql     = "SELECT * FROM " . $this->_tableName .
         " WHERE " . $this->_fieldPrefix . "item_id IN (" . implode(",", $itemIds) . ")" .
-        " AND " . $this->_fieldPrefix . 'object_type=' . $this->doQuote(current($items)->getModuleName());
+        " AND " . $this->_fieldPrefix . 'object_type=' . $this->doQuote(current($items)->getModuleName()).
+        " ORDER BY ".$this->_fieldPrefix."categories_id";
 
         $data = $this->query($sql);
         foreach ($data as $row) {

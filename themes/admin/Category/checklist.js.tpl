@@ -4,7 +4,7 @@ $('body').on('ifChecked ifUnchecked','.category-autosave',function(e){
     var $type = '{{ data.getModuleName }}';
     var $categoryId = $(this).data('id');
     var $id = '{{ data.getId }}';
-    var $url = '{{ BASE_URL }}{{ BASE_ADMIN}}?vs=category/';
+    var $url = '{{ BASE_URL }}category/';
     if(e.type=='ifChecked') $url += 'addobject';
     else $url += 'removeobject';
     $.post($url,{type: $type, categoryId: $categoryId, id: $id })
@@ -31,7 +31,7 @@ $('body').on('click','.category-expand', function(){
     {% set categoryString = categoryString~"&categoryIds[]="~category.getId %}
     {% endfor %}
 {% endif %}
-    var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=category/children{{ categoryString|raw }}";
+    var $url = "{{ BASE_URL }}category/children{{ categoryString|raw }}";
     var $button = $(this);
     $.get($url, {id: $id, level: $level, catprefix: '{{ catprefix }}'{% if data.getId %}, itemId: {{ data.getId }}{% endif %} })
     .done(function(data){

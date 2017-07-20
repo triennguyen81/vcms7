@@ -9,7 +9,7 @@
 $('#menu-method').on('change',function() {
     var cUrl = '{{ REQUEST.vs() }}';
     var method = $(this).val();
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/changemethod&url='+cUrl+'&method='+method;
+    var url = '{{ BASE_URL }}adminmenu/changemethod&url='+cUrl+'&method='+method;
     $(location).attr('href', url);
 });
 </script>

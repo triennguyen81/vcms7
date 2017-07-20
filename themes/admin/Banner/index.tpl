@@ -2,11 +2,6 @@
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Banner") }}
 {% endblock %}
-
-{% block custom_css %}
-{% include 'partials/stick_button_save.css.tpl' %}
-{% endblock custom_css %}
-
 {% block body %}
 <div class="col-md-12">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_banners">

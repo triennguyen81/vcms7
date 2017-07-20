@@ -68,7 +68,7 @@ class VSBannerBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $banner = $this->_checkEditId();
+        $banner = $this->_checkRequestId();
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',

@@ -15,7 +15,7 @@
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
-    var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=article/deleterelated/{{ product.getId }}";
+    var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
     var $articleId = $(this).data('id');
     $.get($url, { article_id: $articleId, type: 'Product' })
     .done(function(data){
@@ -41,7 +41,7 @@ $('#article-list').on('click','.remove-article',function(){
 $('#product-list').on('click','.remove-product',function(){
     var $articleItem = $(this).parents('.product-item');
     {% if data.getId %}
-    var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/deleterelated/{{ data.getId }}";
+    var $url = "{{ BASE_URL }}product/deleterelated/{{ data.getId }}";
     var $productId = $(this).data('id');
     $.get($url, { product_id: $productId, type: 'Article' })
     .done(function(data){

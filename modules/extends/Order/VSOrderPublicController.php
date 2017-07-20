@@ -373,7 +373,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $sellPrice = $item->product()->sellPrice($item->quantity());
+            $sellPrice = $promotionHandler->calculateCartItemTotal($item);
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
@@ -398,10 +398,7 @@ class VSOrderPublicController extends VSControllerPublic
                 );
             }
 
-            $discountByQuantity = $promotionHandler->discountByQuantity($item);
-            $discountByCouponCode = $promotionHandler->discountByCouponCode($item);
-            $total = $item->total()-$discountByQuantity-$discountByCouponCode;
-
+            $total = $promotionHandler->calculateCartItemTotal($item);
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -742,12 +739,6 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $order = $this->model->getItem($orderId);
 
-                if (!empty($coinUsing)) {
-                    $coinUsing->setOrderId($orderId);
-                    $coinUsingData = $modelCoinUsing->parseData($coinUsing);
-                    $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
-                }
-
                 // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
             } catch (VSException $e) {
@@ -910,18 +901,8 @@ class VSOrderPublicController extends VSControllerPublic
             $order->addItems($items);
 
             // Adding promotion logs
-            if ($user instanceof VSUserEntity
-            && VSModule::checkInstall('Promotion')) {
-                $cart = $this->modelCart->get();
-                $modelProduct = VSModel::getInstance()->load("Product");
-                $cartProducts = $modelProduct->getByIds($cart->productIds());
-
-                $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                $modelPromotion->getActiveByProducts($cartProducts, VSDatetime::create()->toDateTimeString());
-
-                $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
-                $modelCouponCode->log($user,$order,$cart);
-            }
+            $cart = $this->modelCart->get();
+            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
 
             // Clearing cart
             $this->modelCart->clear();

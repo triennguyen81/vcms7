@@ -192,7 +192,7 @@ class VSCostBackendController extends VSControllerBackend
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkEditId() {
+    protected function _checkRequestId() {
         $id = intval($this->request->vs(2));
         if (empty($id)) {
             return false;

@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style type="text/css">
-    
+
 </style>
 {% endblock custom_css %}
 {% block header %}{% lang changemoneys_header = 'Quản lý tiền tệ' %}{% endblock %}
@@ -17,10 +17,11 @@
             <h3 class="box-title">
                 {% lang changemoney_create_title = 'Đổi tiền xu' %}
             </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary btn-add">{% lang changemoney_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}changemoney'">{% lang changemoney_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -29,7 +30,7 @@
                 <small class="label bg-red">{% lang changemoney_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control inputSlug" id="changemoney_name" name="changemoney_name" placeholder="{% lang noedit changemomey_name = "Nhập vào tiêu đề" %}" value="{{ data.getName }}">
                 <p class="help-block">{% lang changemoneys_title_help = "Tiêu đề hiển thị trên trang nội dung" %}.</p>
-           
+
             </div>
             <div class="form-group col-md-6">
                 <label for="title">{% lang changemoney_store = 'Cửa hàng' %}</label>
@@ -39,7 +40,7 @@
                     {% endfor %}
                 </select>
                  <p class="help-block">{% lang changemoney_store_help = "Tên cửa hàng hiển thị trên trang nội dung" %}.</p>
-              
+
             </div>
                 <div class=" form-group col-md-4">
                     <label for="title">{% lang changemoney_firstday = 'Số tiền nhận' %}
@@ -59,9 +60,9 @@
                     <input type="text" class="  form-control" id="changemoney_coins" name="changemoney_coins" placeholder="{% lang noedit changemomey_coins = "Nhập vào giá trị tiền xu" %}" value="{{ data.getCoins }}">
                     <p class="help-block">{% lang changemoney_coins_help = "Tiền xu hiển thị trên trang nội dung" %}.</p>
                 </div>
-            
 
-        </div><!-- .box-body -->    
+
+        </div><!-- .box-body -->
     </div>
     </form>
     {% else %}
@@ -72,10 +73,11 @@
             <h3 class="box-title">
                 {% lang changemoney_create_title = 'Đổi tiền xu' %}
             </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary btn-add">{% lang changemoney_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}changemoney'">{% lang changemoney_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -84,7 +86,7 @@
                 <small class="label bg-red">{% lang changemoney_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control inputSlug" id="changemoney_name" name="changemoney_name" placeholder="{% lang noedit changemomey_name = "Nhập vào tiêu đề" %}" value="{{ data.getName }}">
                 <p class="help-block">{% lang changemoney_title_help = "Tiêu đề hiển thị trên trang nội dung" %}.</p>
-                 
+
             </div>
             <div class="form-group col-md-6">
                 <label for="title">{% lang changemoney_store = 'Cửa hàng' %}</label>
@@ -94,8 +96,8 @@
                     {% endfor %}
                 </select>
                    <p class="help-block">{% lang changemoney_store_help = "Tên cửa hàng hiển thị trên trang nội dung" %}.</p>
-                   
-               
+
+
             </div>
                 <div class=" form-group col-md-4">
                      <label for="title">{% lang changemoney_firstday = 'Số tiền nhận' %}
@@ -120,7 +122,7 @@
                 <thead>
                     <tr>
                         <th>
-                          
+
                         </th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th>ID</th>
@@ -144,7 +146,7 @@
                             <td>{{ row.getId }}</td>
                         {% endif %}
                          <td>
-                            
+
                                 {{row.getName}}
                         </td>
                         <td>
@@ -163,7 +165,7 @@
                          <td class="">
                             {{row.getCoins|number_format('2','.',',')}}
                         </td>
-                        
+
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <td>{{ row.getCreatedAt|date('d/m/Y')}}</td>
                         {% endif %}
@@ -175,10 +177,10 @@
             </table>
             </div>
         </div><!-- .box-body -->
-            
+
     </div>
     </form>
-    <!-- /.box -->  
+    <!-- /.box -->
     {% endif %}
 </div>
 
@@ -194,19 +196,16 @@ $('#frm').submit(function(){
     });
 
 
-$('.vsnumber').autoNumeric('init');    
-$(document).ready(function(){   
+$('.vsnumber').autoNumeric('init');
+$(document).ready(function(){
         $('.delete_changemoney').click(function(e){
             if (confirm("{% lang changemoney_delete_question = 'Bạn có muốn xóa đối tượng này ko???' %}") == true) {
                 var changemoney_id = $(this).attr('data-objid');
                 var url = '{{ MODULE_URL }}deleteChangemoney';
                 $.get(url, {id:changemoney_id})
                 location.reload();
-            }              
+            }
         });
     });
 </script>
 {% endblock custom_js %}
-
-
-

@@ -20,8 +20,11 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableObject    = TABLE_PREFIX . 'promotions_objects';
     protected $_objectPrefix  = 'promotions_objects_';
 
-    protected $_codeObjectTableName    = TABLE_PREFIX . 'codes_objects';
-    protected $_codeObjectFieldPrefix  = 'codes_objects_';
+    protected $_tableCouponCode    = TABLE_PREFIX . 'promotion_coupon_codes';
+    protected $_couponCodePrefix  = 'promotion_coupon_codes_';
+
+    protected $_tableLog = TABLE_PREFIX.'promotion_logs';
+    protected $_logPrefix = 'promotion_logs_';
 
     protected $_promotions = array();
 
@@ -34,6 +37,17 @@ class VSPromotionModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
         $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
         $this->__modelQuantity = VSModel::getInstance()->load($this,"Quantity/");
+    }
+
+    public function countObject(VSPromotionEntity $promotion, $object = null) {
+        $objectName = VSModule::parseModuleName($object);
+
+        $count = $this->count(
+            $this->_objectPrefix."promotion_id=".$promotion->getId().
+            " AND ".$this->_objectPrefix."object_type=".$this->doQuote($objectName)
+        , $this->_tableObject);
+
+        return $count;
     }
 
     /**
@@ -72,6 +86,10 @@ class VSPromotionModel extends VSModelBackend
         // Add list of products for promotion
         if(!empty($data['product_ids'])) {
             $this->__addObjects($promotionId, 'Product', $data['product_ids']);
+        }
+        // Add list of users for promotion
+        if(!empty($data['user_ids'])) {
+            $this->__addObjects($promotionId, 'User', $data['user_ids']);
         }
 
         if($promotion->getType() == VSPromotionType::COUPON_CODE) {
@@ -177,7 +195,7 @@ class VSPromotionModel extends VSModelBackend
     public function getAll($filters = array())
     {
         $isSearch = false;
-        $sql = "SELECT * FROM " . $this->_tableName;
+        $sql = "SELECT * FROM " . $this->_tableName." p ";
         $conditions = array();
         $conditions[] = $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
@@ -192,7 +210,7 @@ class VSPromotionModel extends VSModelBackend
                 );
             }
 
-            $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+            $conditions[] = "(MATCH(p.".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
 
             unset($filters['title']);
             $isSearch = true;
@@ -215,25 +233,47 @@ class VSPromotionModel extends VSModelBackend
         $timeConditions = array();
         // Build condition if user input from
         if (null !== $from) {
-            $timeConditions[] = "(".$this->_fieldPrefix."start>=".$this->doQuote($from).
-                " OR ".$this->_fieldPrefix."end>=".$this->doQuote($from).
-                " OR ".$this->_fieldPrefix."end='0000-00-00 00:00:00')";
+            $timeConditions[] = "(p.".$this->_fieldPrefix."start>=".$this->doQuote($from).
+                " OR p.".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " OR p.".$this->_fieldPrefix."end='0000-00-00 00:00:00')";
         }
         // Build condition if user input to
         if (null !== $to) {
-            $timeConditions[] = $this->_fieldPrefix."start<=".$this->doQuote($to);
+            $timeConditions[] = "p.".$this->_fieldPrefix."start<=".$this->doQuote($to);
         }
 
         // And if user input both
         if(null !== $from && null !== $to) {
-            $timeConditions[] = "((".$this->_fieldPrefix."start>=".$this->doQuote($from).
-                " AND ".$this->_fieldPrefix."start<=".$this->doQuote($to).
-                ") OR (".$this->_fieldPrefix."start<=".$this->doQuote($from).
-                " AND (".$this->_fieldPrefix."end>=".$this->doQuote($from).
-                " OR ".$this->_fieldPrefix."end='0000-00-00 00:00:00')))";
+            $timeConditions[] = "((p.".$this->_fieldPrefix."start>=".$this->doQuote($from).
+                " AND p.".$this->_fieldPrefix."start<=".$this->doQuote($to).
+                ") OR (p.".$this->_fieldPrefix."start<=".$this->doQuote($from).
+                " AND (p.".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " OR p.".$this->_fieldPrefix."end='0000-00-00 00:00:00')))";
         }
 
         if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" AND ",$timeConditions).")";
+
+        /**
+         * Coupon code conditions.
+         */
+        $hasCouponCodeJoin = false;
+        if(!empty($filters['coupon_code'])) {
+            $conditions[] = "cc.".$this->_couponCodePrefix."code LIKE ".$this->doQuote("%".$filters['coupon_code']."%");
+            $hasCouponCodeJoin = true;
+            unset($filters['coupon_code']);
+        }
+
+        if(!empty($filters['coupon_code_type'])) {
+            $conditions[] = "cc.".$this->_couponCodePrefix."type=".$filters['coupon_code_type'];
+            $hasCouponCodeJoin = true;
+            unset($filters['coupon_code_type']);
+        }
+
+        $joinCouponCode = "";
+        if(true === $hasCouponCodeJoin) {
+            $joinCouponCode = "LEFT JOIN ".$this->_tableCouponCode." cc ".
+                "ON cc.".$this->_couponCodePrefix."promotion_id=p.".$this->_primaryKey." ";
+        }
 
         /**
          * For sorting
@@ -247,7 +287,7 @@ class VSPromotionModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = $this->_buildSortQuery($filters['sort']);
+                $order = "ORDER BY ".$this->_buildSortQuery($filters['sort']);
             }
         }
         unset($filters['sort']);
@@ -270,7 +310,7 @@ class VSPromotionModel extends VSModelBackend
             $conditions[] = $this->_fieldPrefix.$key."=".$value;
         }
 
-        $sql .= " WHERE ".VSString::implode(" AND ",$conditions)." ".$order;
+        $sql .= $joinCouponCode." WHERE ".VSString::implode(" AND ",$conditions)." ".$order;
         // ddd($sql);
         $data = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $promotions = $this->parseEntities($data);
