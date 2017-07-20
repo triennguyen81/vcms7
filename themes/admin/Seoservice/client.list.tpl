@@ -4,6 +4,10 @@
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang seoservice_client_list = "Danh sách khách hàng" %}</h3>
+            {% set creatorId = REQUEST.get('creator_id') %}
+            {% if creatorId > 0 %}
+            <a id="creator-name" title="{% lang noedit seoservice_view_all = "Bỏ chế độ lọc bởi người này" %}" class="btn btn-info" href="#"><i class="fa fa-close"></i> {{ users[creatorId].getFirstName }} {{ users[creatorId].getLastName }}</a>
+            {% endif %}
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang seoservice_btn_create_quotation = "Tạo báo giá mới" %}</a>
             </div>
@@ -35,7 +39,9 @@
                     <td>{{ item.getName }}</td>
                     <td>{{ item.getEmail }}</td>
                     <td>{{ item.getPhone }}</td>
-                    {% if isCreatorOutput %}<td>{{ users[item.getCreatorId].getFirstName }}</td>{% endif %}
+                    {% if isCreatorOutput %}
+                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&creator_id={{ item.getCreatorId }}">{{ users[item.getCreatorId].getFirstName }}</a></td>
+                    {% endif %}
                     <td>{{ item.totalWebsite }}</td>
                     <td>{{ item.totalQuotation }}
                         {% if item.lastWebsiteId > 0 and item.lastQuotationTime > 0 %}

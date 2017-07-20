@@ -96,7 +96,7 @@ class VSSeoserviceModel extends VSModelBackend {
          return $clients;
      }
 
-     public function getAll()
+     public function getAll($filters = array())
      {
          $sql = "SELECT w.last_website_id, w.last_quotation_time, MAX(w.".$this->_websitePrefix."id) AS last_website_id, SUM(w.total_quotation) AS total_quotation, COUNT(w.".$this->_websitePrefix."id) AS total_website, cl.*
                     FROM ".$this->_tableName." cl
@@ -117,6 +117,9 @@ class VSSeoserviceModel extends VSModelBackend {
          $condition = array();
          if(!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
              $condition[] = "cl.".$this->_fieldPrefix."creator_id=".$this->admin->getId();
+         }
+         elseif(!empty($filters['creator_id'])) {
+             $condition[] = "cl.".$this->_fieldPrefix."creator_id=".$filters['creator_id'];
          }
 
          if(!empty($condition)) {
