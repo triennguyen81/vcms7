@@ -341,7 +341,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $categories = $this->modelCategory->getModuleCategories('Elearning');
             $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
-            $modelCategoryObject->loadCategoriesForItems($lessons,$categories);
+            $modelCategoryObject->mapItems($lessons,$categories);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
@@ -497,7 +497,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         $categories = $this->modelCategory->getModuleCategories('Elearning');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
-        $modelCategoryObject->loadCategoriesForItems($lessons,$categories);
+        $modelCategoryObject->mapItems($lessons,$categories);
 
         $this->view->make(array(
             'lessons'      => $lessons,

@@ -418,7 +418,7 @@ class VSArticleModel extends VSModelBackend
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->loadCategoriesForItems($items, $categories);
+            $categoryObjectModel->mapItems($items, $categories);
         }
 
         return $items;
@@ -457,7 +457,10 @@ class VSArticleModel extends VSModelBackend
         $condition   = array();
         $condition[] = "a." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         // Get modules category
+        // Identify request module
         $requestModule = VSRequest::vs(0);
+        if(!empty($filters['module'])) $requestModule = $filters['module'];
+
         $categories    = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
@@ -465,12 +468,7 @@ class VSArticleModel extends VSModelBackend
 
         // Virtual filter
         // Custom filter
-        if (!empty($filters['module']) && $this->_entity->hasField('virtual')) {
-            $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
-        }
-        // Auto filter
-        if ($this->_entity->hasField('virtual')
-            && !empty($requestModule) && $this->virtualFilter) {
+        if ($this->virtualFilter && !empty($requestModule) && $this->_entity->hasField('virtual')) {
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
         }
 
@@ -516,7 +514,7 @@ class VSArticleModel extends VSModelBackend
 
         $articles = $this->parseEntities($data);
 
-        $categoryObjectModel->loadCategoriesForItems($articles, $categories);
+        $categoryObjectModel->mapItems($articles, $categories);
 
         return $articles;
     }
@@ -547,7 +545,7 @@ class VSArticleModel extends VSModelBackend
             $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
-        $categoryObjectModel->loadCategoriesForItems($articles, $categories);
+        $categoryObjectModel->mapItems($articles, $categories);
 
         return $articles;
     }

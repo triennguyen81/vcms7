@@ -9,6 +9,9 @@
  */
 class VSLanguageItem extends VSModelBackend
 {
+    private static $__instance = null;
+    const ADMIN_TYPE = 0;
+    const PUBLIC_TYPE = 1;
     const TYPE = array('admin' => 0, 'public' => 1);
 
     protected $_tableName   = TABLE_PREFIX . 'lang_items';
@@ -24,6 +27,19 @@ class VSLanguageItem extends VSModelBackend
     protected $_languageId = 0;
     protected $_langType   = "";
     protected $_langPath   = "";
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
 
     public function __construct()
     {

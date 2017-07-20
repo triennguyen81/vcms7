@@ -164,7 +164,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $categories = $categoryModel->getModuleCategories($moduleName);
 
-        $categoryObjectModel->loadCategoriesForItems(array($article->getId() => $article), $categories);
+        $categoryObjectModel->mapItems(array($article->getId() => $article), $categories);
     }
     /**
      * Overwrite method of parent.
@@ -363,7 +363,7 @@ class VSArticlePublicModel extends VSModelPublic
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
 
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
-            $categoryObjectModel->loadCategoriesForItems($articles, $categories);
+            $categoryObjectModel->mapItems($articles, $categories);
         }
 
         return $articles;
@@ -492,7 +492,7 @@ class VSArticlePublicModel extends VSModelPublic
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
 
-            $categoryObjectModel->loadCategoriesForItems($articles, $categories);
+            $categoryObjectModel->mapItems($articles, $categories);
         }
 
         return $articles;

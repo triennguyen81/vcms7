@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSPathBackendController
+ * @category Module
+ * @package Path
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSPathBackendController extends VSControllerBackend
@@ -24,6 +29,137 @@ class VSPathBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
+    }
+
+    /**
+     * Clean all unused URL.
+     */
+    public function clean() {
+        $virtual = VSVirtual::getInstance();
+        $paging = VSPaging::getInstance();
+        $paging->setCheckPage(false);
+
+        $page = VSNumber::parseInt($this->request->get('page'));
+        if($page < 1) $page = 1;
+        $paths = $this->model->getAll();
+
+        if($page == 1) {
+            $pagingElements = $this->model->getPagingElements();
+            VSSession::set('path_clean_max_page', $pagingElements['last']);
+        }
+
+        $maxPage = VSSession::get('path_clean_max_page');
+        if($page > $maxPage) VSRedirect::to('path');
+
+        $model = null;
+        $changeModel = true;
+        $previousModuleName = null;
+        foreach($paths as $path) {
+            $parts = VSString::explode($path->getReal());
+            $moduleName = $parts[0];
+            if($moduleName !== $previousModuleName) {
+                $changeModel = true;
+            }
+
+            if(!isset($parts[1])) continue;
+            if(!isset($parts[2])) continue;
+
+            $actionName = $parts[1];
+            if($actionName == 'category') {
+                $changeModel == true;
+                $moduleName = 'Category';
+            }
+            $previousModuleName = $moduleName;
+
+            $itemId = $parts[2];
+            if($changeModel) {
+                $realModuleName = $moduleName;
+                if($virtual->hasModule($moduleName)) {
+                    $virtualModule = $virtual->getByClass($moduleName);
+                    $realModuleName = $virtualModule->getParentClass();
+                }
+
+                if(VSModule::checkInstall($realModuleName)) {
+                    $model = VSModel::getInstance()->load($realModuleName);
+                    $changeModel = false;
+                }
+                else {
+                    $this->model->remove($path->getId());
+                    continue;
+                }
+            }
+
+            try {
+
+                $item = $model->getItem($itemId);
+                continue;
+            }
+            catch(VSException $e) {
+                $this->model->remove($path->getId());
+            }
+        }
+
+        VSRedirect::to("path/clean&page=".($page+1));
+    }
+
+    public function postReset() {
+        $moduleName = $this->request->post('module');
+        $format = VSString::trim($this->request->post('format'));
+        // Update new setting
+        $setting = VSSetting::getInstance();
+        $settingItem = $setting->getByKey($moduleName."_slug_format");
+        $setting->edit($settingItem->getId(), array(
+            'value' => $format
+        ));
+        $setting->updateCacheFile($moduleName."_slug_format", $format);
+
+        VSRedirect::to('path/reset&module='.$moduleName);
+    }
+
+    public function reset() {
+        $moduleName = $this->request->get('module');
+
+        try {
+            $virtual = VSVirtual::getInstance();
+            $paging = VSPaging::getInstance();
+            $paging->setCheckPage(false);
+
+            $realModuleName = $moduleName;
+            if($virtual->hasModule($moduleName)) {
+                $virtualModule = $virtual->getByClass($moduleName);
+                $realModuleName = $virtualModule->getParentClass();
+            }
+            $model = VSModel::getInstance()->load(VSString::toTitle($realModuleName));
+            // Pagination identify
+            $page = VSNumber::parseInt($this->request->get('page'));
+            if($page < 1) $page = 1;
+            $items = $model->getAll(array(
+                'module' => $moduleName,
+                'paging' => true
+            ));
+
+            if($page == 1) {
+                $pagingElements = $model->getPagingElements();
+                VSSession::set('path_clean_max_page', $pagingElements['last']);
+            }
+
+            $maxPage = VSSession::get('path_clean_max_page');
+            if($page > $maxPage) VSRedirect::to($moduleName);
+
+            $path = VSPath::getInstance();
+            $this->model->setSlugFormat(VSSetting::s($moduleName.'_slug_format', '%detail%/%itemname%'));
+            $this->model->setModuleName($moduleName);
+            foreach($items as $item) {
+                $itemPath = $path->getByReal($moduleName."/detail/".$item->getId(), VSPath::NON_REDIRECT);
+                $aliasPath = $this->model->buildSlug($item);
+                $this->model->updateField($itemPath->getId(), 'alias', $aliasPath);
+            }
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('path/reset&module='.$moduleName.'&page='.($page+1));
     }
 
     public function switchView()

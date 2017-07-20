@@ -98,7 +98,12 @@ class VSPromotionHandler {
         return $discount;
     }
 
+    /**
+     * Get total discount of all items.
+     * @return float
+     */
     public function totalDiscount() {
+        // If total discount is already calculated, just return it
         if(null !== $this->__totalDiscount) return $this->__totalDiscount;
 
         $totalDiscount = 0;
@@ -145,6 +150,11 @@ class VSPromotionHandler {
 		return $coinEarning+$coinEarning*$promotion->getValue()/100;
     }
 
+    /**
+     * Calculate user's coin earning from an order.
+     * @param  VSOrderEntity $order
+     * @return integer
+     */
     public function calculateOrderCoinEarning(VSOrderEntity $order) {
         if(empty($this->__valueToCoin)) return 0;
 

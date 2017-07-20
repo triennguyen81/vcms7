@@ -191,7 +191,7 @@ class VSForumBackendController extends VSControllerBackend
         $userModel = VSModel::getInstance()->load('User');
         $categories = $this->modelCategory->getModuleCategories('Forum');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
-        $modelCategoryObject->loadCategoriesForItems($topics,$categories);
+        $modelCategoryObject->mapItems($topics,$categories);
 
         $this->view->make(array(
             'topics'      => $topics,

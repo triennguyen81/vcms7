@@ -7,25 +7,32 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">{% if not edit %}{% lang permission_group_create = "Tạo nhóm mới" %}
-                {% else %}{% lang permission_group_edit = "Chỉnh sửa nhóm: " %}<b>{{ groupdata.getTitle }}</b>{% endif %}
+                {% else %}{% lang permission_group_edit = "Chỉnh sửa nhóm: " %}<b>{{ group.getTitle }}</b>{% endif %}
             </h3>
         </div>
         <div class="box-body">
             <form action="{{ MODULE_URL }}{% if not edit %}group{% else %}editgroup{% endif %}" method="post">
-            {% if groupdata.getId %}<input type="hidden" name="groups_id" value="{{ groupdata.getId }}" />{% endif %}
+            {% if group.getId %}<input type="hidden" name="id" value="{{ group.getId }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang permission_group_title = "Tên nhóm" %}</label>
-                <input type="text" class="form-control" name="title" value="{{ groupdata.getTitle }}" />
+                <input type="text" class="form-control" name="title" value="{{ group.getTitle }}" />
             </div>
             <div class="form-group">
                 <label>{% lang permission_group_desc = "Mô tả" %}</label>
-                <textarea name="description" class="form-control" row="5">{{ groupdata.getDescription }}</textarea>
+                <textarea name="description" class="form-control" row="5">{{ group.getDescription }}</textarea>
             </div>
             <div class="form-group">
                 <label>{% lang permission_group_status = "Trạng thái" %}</label>
-                    <div class="checkbox">
-                      <input class="minimal" type="checkbox" name="status"{% if groupdata.getStatus %} checked{% endif %}> {% lang permission_group_active = "Kích hoạt" %}
-                  </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="0"{{ group.getStatus is defined and group.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                    </label>
+                </div>
             </div>
         </div>
             <div class="box-footer">

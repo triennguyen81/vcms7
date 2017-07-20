@@ -421,8 +421,12 @@ class VSModuleModel extends VSModule
         $coreModules = $this->getCores();
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
-        // ddd("go here");
-        $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);
+        $extendModules = array();
+        foreach($moduleDirs as $directory) {
+            $extendModules[] = $directory->name();
+        }
+        
+        $modules    = array_diff(array_merge($coreModules, $extendModules), $installedClass);
 
         $uninstalledModules = array();
         foreach ($modules as $moduleName) {

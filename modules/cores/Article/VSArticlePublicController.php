@@ -87,9 +87,16 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
+        $moduleName = $this->request->vs(0);
 
         $vars = array();
-        $var['category'] = $category;
+        $vars['category'] = $category;
+
+        // Load module categories
+        if(VSSetting::s($moduleName.'_category_load_module_category', 0)) {
+            $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+            VSArray::shift($vars['categories']);
+        }
 
         if(VSSetting::s($this->request->vs(0).'_category_file_image', 0)) {
             $categoryImgs = $this->modelFile->getDataByListIds('Category',$category->getId());
@@ -131,6 +138,7 @@ class VSArticlePublicController extends VSControllerPublic
     public function detail()
     {
         $id = intval($this->request->vs(2));
+        $moduleName = $this->request->vs(0);
 
         try {
             // Getting item to view detail
@@ -146,7 +154,6 @@ class VSArticlePublicController extends VSControllerPublic
             if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::getInstance()->load("Attribute");
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
-                // ddd($article);
             }
 
             $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
@@ -184,17 +191,16 @@ class VSArticlePublicController extends VSControllerPublic
                 }
             }
 
-            $arrData = array(
+            $vars = array(
                 'article' => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles' => $recentArticles,
                 'olderArticles' => $olderArticles
             );
 
-            $arrData['articleImgs']  = $this->modelFile->getRepresentative('Article', VSArray::keys($this->model->getItems()));
-            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
-            $arrData['articleDocs'] = $this->modelFile->getDataByListIds('Article_docs', $article->getId());
-
+            $vars['articleImgs']  = $this->modelFile->getRepresentative('Article', VSArray::keys($this->model->getItems()));
+            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+            $vars['articleDocs'] = $this->modelFile->getDataByListIds('Article_docs', $article->getId());
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
             $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
@@ -202,6 +208,12 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
             $this->view->setCanonical(VSURL::base().$article->getItemSlug());
+
+            // Load module categories
+            if(VSSetting::s($moduleName.'_detail_load_module_category', 0)) {
+                $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+                VSArray::shift($vars['categories']);
+            }
 
             // Set category nav
             if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
@@ -224,7 +236,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->view->addNav($article->getTitle());
             }
 
-            $this->view->make($arrData);
+            $this->view->make($vars);
         } catch (VSException $e) {
             // VSDebug::logError($e->message());
             // VSRedirect::to('/');

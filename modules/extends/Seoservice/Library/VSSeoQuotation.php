@@ -9,6 +9,12 @@
  */
 
 class VSSeoQuotation {
+    /**
+     * Calculate price with current position.
+     * @param  integer $price    - Price at top 10.
+     * @param  integer $position - Current position to calculate price.
+     * @return float
+     */
     public static function calculatePositionPrice($price = 0, $position = 300) {
         if($position < 10) return 0;
         if($position == 300) return $price;
@@ -19,6 +25,11 @@ class VSSeoQuotation {
         return $positionPrice;
     }
 
+    /**
+     * Calculate top 10 price.
+     * @param  array  $data
+     * @return float
+     */
     public static function calculatePrice($data = array()) {
         $words = explode(" ", trim($data['keyword']));
         $shortedDifficulty = 8-count($words);

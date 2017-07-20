@@ -38,9 +38,12 @@ class VSControllerPublic extends VSController
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view      = VSView::getInstance($this, $publicThemePath, VS_THEMES_CACHE_PATH . $publicTheme);
-
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         $this->view->addGlobal('PUBLIC_ASSETS_URL', $publicThemeUrl . 'assets/');
+        // Global assets URL
+        $globalAssetsURL = BASE_URL . 'themes/global/';
+        $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
+
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('PATH', VSPath::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);

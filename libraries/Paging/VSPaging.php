@@ -15,6 +15,11 @@ class VSPaging {
     private static $__pagingStyle = "number";
     private static $__pagingElements = array();
     private static $__maxDisplayPage = 5;
+	private static $__checkPage = true;
+
+	public function setCheckPage($checkPage = true) {
+		self::$__checkPage = $checkPage;
+	}
 
     public function setPagingStyle($style='number') {
         $this->__pagingStyle = $style;
@@ -103,13 +108,13 @@ class VSPaging {
         // Make sure value is int value or implicit action
         $currentPage = intval(VSRequest::get('page'));
         // Reset current page if it's implicit passing through url with wrong value
-        if(isset($_GET['page']) && $currentPage < 2) VSRedirect::r301($_GET['vs']);
+        if(self::$__checkPage && isset($_GET['page']) && $currentPage < 2) VSRedirect::r301($_GET['vs']);
         if($currentPage < 1) $currentPage = 1;
 
         $currentURL = VSRequest::vs();
         $totalPage = floor(($totalRow-1)/$pageSize)+1;
 		// 301 Redirect to last page if input page larger than total page
-		if($totalPage < $currentPage) VSRedirect::r301($_GET['vs']."?page=".$totalPage);
+		if(self::$__checkPage && $totalPage < $currentPage) VSRedirect::r301($_GET['vs']."?page=".$totalPage);
         if($totalPage < 2) return; // No need to build paging as well
 
         switch(strtolower(self::$__pagingStyle)) {

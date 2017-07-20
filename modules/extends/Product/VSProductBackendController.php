@@ -729,6 +729,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->__editInitAttribute($product);
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
+        $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
 
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
@@ -740,6 +741,7 @@ class VSProductBackendController extends VSControllerBackend
             'categorySize' => $rootCategory->size(),
             'product'         => $product,
             'listFiles'       => $listFiles,
+            'listProductDocs' => $listProductDocs,
             'relatedFiles'    => $relatedFiles,
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
@@ -756,6 +758,11 @@ class VSProductBackendController extends VSControllerBackend
                 $attributeGroup = $modelAttributeGroup->getByObject($firstConfigurableProduct);
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
+        }
+        // Load article images
+        $articleIds = VSArray::keys($product->articles());
+        if(!empty($articleIds)) {
+            $vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
         }
 
         $this->view->renderWithFile('Product/form', $vars, $product->getId());
@@ -910,6 +917,8 @@ class VSProductBackendController extends VSControllerBackend
 
         $fileIds    = $this->request->post('hd_file_product_ids');
         $files      = $this->modelFile->getByListIds($fileIds);
+        $fileDocIds    = $this->request->post('hd_file_product_doc_ids');
+        $fileDocs      = $this->modelFile->getByListIds($fileDocIds);
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {
@@ -961,6 +970,7 @@ class VSProductBackendController extends VSControllerBackend
                 } else {
                     $productId = $this->model->add($data);
                     $this->modelFile->addData($fileIds, 'product', $productId);
+                    $this->modelFile->addData($fileDocIds, 'product_doc', $productId);
                     $this->setMessage($this->lang->t('add_success', "Thêm Sản phẩm mới thành công!"));
                 }
 
@@ -989,6 +999,7 @@ class VSProductBackendController extends VSControllerBackend
                 'categories' => $categories,
                 'categorySize' => $rootCategory->size(),
                 'listFiles'  => $files,
+                'listProductDocs' => $fileDocs
             ));
             return;
         }

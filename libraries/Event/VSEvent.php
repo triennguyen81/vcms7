@@ -67,12 +67,11 @@ class VSEvent {
         if(empty($eventClass)) {
             $files = VSDir::all($path);
             foreach($files as $file) {
-                if($file == "." || $file == "..") continue;
                 // Get class
-                $className = VSString::replace($file,PHP_EXT);
+                $className = VSString::replace($file->name(),PHP_EXT);
                 if(isset(self::$__loadedEvents[$className])) continue;
                 // Load event
-                self::__loadEvent($path.$file, $className);
+                self::__loadEvent($file->path(), $className);
             }
         }
         else {

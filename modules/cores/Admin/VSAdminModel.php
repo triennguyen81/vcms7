@@ -108,14 +108,16 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!", 'admin_has_block');
         }
 
+        // Failed login tracking
         $failedLoginModel = VSModel::getInstance()->load($this, 'VSFailedLoginModel');
         $lastFailedLogin  = $failedLoginModel->getLast($admin->getId());
-        if (!empty($lastFailedLogin)) {
+        if (false !== $lastFailedLogin) {
             $lockUntil   = strtotime($lastFailedLogin->getLockUntil());
             $currentTime = time();
+            // Check if this account is locked
             if ($lockUntil > $currentTime) {
                 // Add more failed login
-                $failedLoginModel->addFailedLogin($admin->getId(), $lockUntil);
+                $failedLoginModel->save($admin->getId(), $lockUntil);
                 $timeLeft = ceil(($lockUntil - $currentTime) / 60); // in minute
                 throw new VSException(
                     "Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút",
@@ -124,14 +126,14 @@ class VSAdminModel extends VSAdmin
                 );
             }
         }
-
+        // Add failed login if input password is wrong
         if (!VSPassword::verify($password, $admin->getPassword())) {
-            $failedLoginModel->addFailedLogin($admin->getId());
+            $failedLoginModel->save($admin->getId());
             throw new VSException("Mật khẩu không đúng. Vui lòng thử lại!", "admin_password_incorrect");
         }
 
         $this->__createSession($admin->getId());
-        $failedLoginModel->deleteFailedLogin($admin->getId());
+        $failedLoginModel->removeByAdminId($admin->getId());
         $this->__updateLastLogin($admin->getId());
 
         return $admin;
@@ -155,8 +157,13 @@ class VSAdminModel extends VSAdmin
         if ($active) {
             $condition[$this->_fieldPrefix . 'status'] = 1;
         }
+        $elms = array(
+            'columns' => array(),
+            'where' => $condition,
+            'order' => $this->_primaryKey." DESC"
+        );
 
-        $results = $this->get(array(), $condition);
+        $results = $this->getPaging($elms);
 
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);

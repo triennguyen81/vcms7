@@ -15,5 +15,10 @@
 			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ fileType ~ '_extension_allow') }}</small>
 		</p>
 	{% endif %}
+		{% if SETTING.s('banner_file_' ~ fileType ~  '_show_dimension', 1) %}
+		<p class="help-block">
+			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s('banner_' ~ (fileSettingDimension ?: 'default') ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>
+		</p>
+	{% endif %}
 </div>
 <div id="list_files_banner" class="list_files">{% include 'Banner/images.tpl' %}</div>

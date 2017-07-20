@@ -12,6 +12,8 @@ class VSPathModel extends VSPath
 {
     private $__validate = false;
     private $__jsonName = 'path';
+    private $__slugFormat = '';
+    private $__moduleName = '';
 
     public function search($keyword = "", $fields = array()) {
         $sql = "SELECT * FROM ".$this->_tableName.
@@ -113,7 +115,7 @@ class VSPathModel extends VSPath
                 );
             }
             // Build alias with new data
-            $alias = $this->__buildSlug($newItem);
+            $alias = $this->buildSlug($newItem);
             // Get if there is a real path of this alias
             $real = $this->getReal($alias);
 
@@ -177,7 +179,9 @@ class VSPathModel extends VSPath
         }
 
         $slug = "";
-        if (VSSetting::s(VSRequest::vs(0) . '_seo_slug_has_multi_category', 0)) {
+        $moduleName = $this->__moduleName;
+        if(empty($moduleName)) $moduleName = VSRequest::vs(0);
+        if (VSSetting::s( $moduleName. '_seo_slug_has_multi_category', 0)) {
             foreach ($path as $category) {
                 $slug .= $category->getSlug() . "/";
             }
@@ -215,7 +219,7 @@ class VSPathModel extends VSPath
      */
     private function __buildItemSlug($entity)
     {
-        $slugFormat  = VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
+        $slugFormat  = $this->__slugFormat;//VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
         $dateVar     = "%date%";
         $detailVar   = "%detail%";
@@ -235,13 +239,15 @@ class VSPathModel extends VSPath
             $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
         }
 
-        $moduleName = "";
+        $moduleName = $this->__moduleName;
         if ($this->__hasVar($slugFormat, $moduleVar)) {
             // Module name
-            if (VSVirtual::getInstance()->isInVirtualApp()) {
-                $moduleName = VSVirtual::getInstance()->getModuleName();
-            } else {
-                $moduleName = $entity->getModuleName();
+            if(empty($moduleName)) {
+                if (VSVirtual::getInstance()->isInVirtualApp()) {
+                    $moduleName = VSVirtual::getInstance()->getModuleName();
+                } else {
+                    $moduleName = $entity->getModuleName();
+                }
             }
 
             $path = $this->getByReal($moduleName, self::NON_REDIRECT);
@@ -327,7 +333,7 @@ class VSPathModel extends VSPath
         return $slug;
     }
 
-    private function __buildSlug($entity)
+    public function buildSlug($entity)
     {
         if (!$entity instanceof VSEntity) {
             throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
@@ -364,7 +370,7 @@ class VSPathModel extends VSPath
             $languageId = $this->_language->getId();
             $realPath   = $entity->getRealPath();
 
-            $aliasPath = $this->__buildSlug($entity);
+            $aliasPath = $this->buildSlug($entity);
 
             $data = $this->validate($realPath, $aliasPath);
 
@@ -868,7 +874,7 @@ class VSPathModel extends VSPath
                 'path_add_language_empty'
             );
         }
-        
+
         $data['languages_id'] = $this->_language->getId();
 
         // Identify item slug field if this field value not passed
@@ -918,6 +924,18 @@ class VSPathModel extends VSPath
         return $items;
     }
 
+    public function setModuleName($moduleName = "") {
+        if(empty($moduleName)) return false;
+
+        $this->__moduleName = $moduleName;
+    }
+
+    public function setSlugFormat($format = "") {
+        if(empty($format)) return false;
+
+        $this->__slugFormat = $format;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -934,5 +952,6 @@ class VSPathModel extends VSPath
     public function __construct()
     {
         parent::__construct();
+        $this->__slugFormat = VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
     }
 }
