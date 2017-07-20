@@ -86,7 +86,7 @@ class VSThemeLoader
     {
         if ($controller instanceof VSFrontpagePublicController) {
             $homeSlider         = $this->modelBanner->publicGet('home_slideshow');
-            $listRecentProducts = $this->modelProduct->getRecent();
+            // $listRecentProducts = $this->modelProduct->getRecent();
 
             $controller->view->setTitle($controller->lang->t('home_title', 'VCMS 7.0'));
             $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'VCMS 7.0'));
@@ -131,7 +131,7 @@ class VSThemeLoader
             $this->__initProductIndex($controller);
         }
 
-        
+
     }
 
     public function postIndex($controller)
