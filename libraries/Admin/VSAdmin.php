@@ -22,6 +22,9 @@ class VSAdmin extends VSModelBackend
     protected $_gpPrefix = "groups_permissions_";
     protected $_gpTable  = TABLE_PREFIX . "groups_permissions";
 
+    protected $_gPrefix = "groups_";
+    protected $_gTable = TABLE_PREFIX . "groups";
+
     private static $__instance   = null;
 
     /**
@@ -83,11 +86,12 @@ class VSAdmin extends VSModelBackend
     {
         $adminId = intval(VSSession::get('admin_id'));
 
-        if ($adminId == 0) {
+        if ($adminId < 0) {
             $adminData = array(
                 'admin_id'         => $adminId,
-                'admin_email'      => 'root@vietsol.net',
-                'admin_first_name' => 'Root',
+                'admin_email'      => VSSession::get('admin_email'),
+                'admin_first_name' => VSSession::get('admin_first_name'),
+                'admin_last_name' => VSSession::get('admin_last_name')
             );
             $this->_authenticatedAdmin = $this->parseEntity($adminData);
             return;

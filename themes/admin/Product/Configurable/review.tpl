@@ -1,3 +1,9 @@
+{% if productData is empty %}
+<div class="callout callout-info">
+    <h4>{% lang product_configurable_empty = "Không có sản phẩm" %}</h4>
+    <p>{% lang product_configurable_empty_hint = "Có lỗi xảy ra trong quá trình tạo sản phẩm. Vui lòng thử lại." %}.</p>
+</div>
+{% else %}
 <form id="frm-create-configurable-product" action="{{ MODULE_URL }}configurable/createproduct" method="post">
     <input type="hidden" name="attribute_group_id" value="{{ attributeGroup.getId }}" />
     {% for attribute in attributes %}
@@ -47,16 +53,24 @@
 }
 </style>
 <script type="text/javascript">
+// Trigger form submit
 $('#frm-create-configurable-product').submit(function(e){
     var $url = $(this).attr('action');
     $.post($url, $(this).serialize())
     .done(function(data) {
+        if(data.status == false) {
+            notie.alert(3, data.message, 3);
+            $('#modal-ajax').modal('toggle');
+            return;
+        }
+
+        // If there's products
         if($('#configurable-products').children().length > 0) {
-            var $row = $(data).find('tbody').children();
+            var $row = $(data.html).find('tbody').children();
             $('#table-configurable-product-body').append($row);
         }
         else {
-            $('#configurable-products').append(data);
+            $('#configurable-products').append(data.html);
         }
 
         // Turn off model
@@ -68,3 +82,4 @@ $('#frm-create-configurable-product').submit(function(e){
     e.preventDefault();
 });
 </script>
+{% endif %}

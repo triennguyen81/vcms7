@@ -327,13 +327,13 @@ class VSPermissionBackendController extends VSControllerBackend
         }
 
         $groups    = $this->groupModel->getAll();
-        $groupData = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ));
-        if ($groupData === false) {
+        if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('permission/group', array(
-                'groupdata' => $this->groupModel->parseEntity($this->request->post()),
+                'group' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
                 'edit'      => true,
             ));
@@ -343,7 +343,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $groupId = $this->request->post('id');
         try {
             $group = $this->groupModel->getItem($groupId);
-            $this->groupModel->edit($group->getId(), $groupData);
+            $this->groupModel->edit($group->getId(), $data);
 
             $msg = sprintf($this->lang->t('permission_group_edit_success', "Nhóm %s (#%d) được cập nhật thành công"),
                 $group->getTitle(), $group->getId());
@@ -352,7 +352,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('permission/group', array(
-                'groupdata' => $this->groupModel->parseEntity($groupData),
+                'group' => $this->groupModel->parseEntity($data),
                 'groups'    => $groups,
                 'edit'      => true,
             ));
@@ -369,7 +369,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $groups = $this->groupModel->getAll();
             $this->view->render('permission/group', array(
                 'groups'    => $groups,
-                'groupdata' => $group,
+                'group' => $group,
                 'edit'      => true,
             ));
         } catch (VSException $e) {
@@ -380,30 +380,30 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function postGroup()
     {
-        $groupData = $this->validate->run($this->request->post(), array(
+        $group = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ));
 
         $groups = $this->groupModel->getAll();
 
-        if ($groupData === false) {
+        if ($group === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'groupdata' => $this->groupModel->parseEntity($this->request->post()),
+                'group' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
             ));
             return;
         }
 
         try {
-            $this->groupModel->add($groupData);
+            $this->groupModel->add($group);
             $msg = $this->lang->t('permission_group_add_success', "Nhóm người dùng đã được tạo thành công");
             $this->setMessage($msg);
             VSRedirect::to('permission/group');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'groupdata' => $this->groupModel->parseEntity($groupData),
+                'group' => $this->groupModel->parseEntity($group),
                 'groups'    => $groups,
             ));
         }
@@ -454,28 +454,6 @@ class VSPermissionBackendController extends VSControllerBackend
         }
 
         VSRedirect::to('permission');
-    }
-
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $permissionId = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($permissionId, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
     }
 
     public function postEdit()

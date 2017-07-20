@@ -36,6 +36,17 @@ class VSUserBackendController extends VSControllerBackend
     }
 
     /**
+     * View user detail in admin.
+     */
+    public function detail() {
+        $user = $this->_checkRequestId();
+
+        $this->view->make(array(
+            'user' => $user
+        ));
+    }
+
+    /**
      * Action called when select product to add to a bundle option.
      */
     public function postSelectList()
@@ -69,11 +80,12 @@ class VSUserBackendController extends VSControllerBackend
     public function selectList()
     {
         $containerId              = $this->request->get('containerId');
-        $dataFilter               = $this->request->get();
-        $dataFilter['ignore_ids'] = $this->request->get('ignore_user_ids');
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
+        $filters['paging'] = true;
 
         try {
-            $users = $this->model->getAll($dataFilter);
+            $users = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
@@ -81,7 +93,7 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->render('User/list.select', array(
             'users'       => $users,
             'containerId' => $containerId,
-            'filters'     => $dataFilter,
+            'filters'     => $filters,
         ));
     }
 
@@ -208,8 +220,16 @@ class VSUserBackendController extends VSControllerBackend
 
     public function add()
     {
+        // Get location
+        $modelLocation = VSModel::getInstance()->load("Location");
+        $locController = $modelLocation->getAPIController();
+        $provinces = $locController->getProvinces();
+        // $districts = $locController->getAreas($user->getProvince(), 'district');
+        // $wards = $locController->getAreas($user->getDistrict(), 'ward');
+
         $this->view->renderWithFile('User/form', array(
             'groups' => $this->modelGroup->getAll(),
+            'provinces' => $provinces
         ));
     }
 
@@ -219,9 +239,19 @@ class VSUserBackendController extends VSControllerBackend
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
             $this->modelGroup->loadForUsers(array($user->getId() => $user));
 
+            // Get location
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $locController = $modelLocation->getAPIController();
+            $provinces = $locController->getProvinces();
+            $districts = $locController->getAreas($user->getProvince(), 'district');
+            $wards = $locController->getAreas($user->getDistrict(), 'ward');
+
             $this->view->render('User/form', array(
                 'data'   => $user,
                 'groups' => $this->modelGroup->getAll(),
+                'provinces' => $provinces,
+                'districts' => $districts,
+                'wards' => $wards
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -281,9 +311,9 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         // Phone number checking
-        if (!empty(VSRequest::post('phone'))) {
-            $condValid['phone'] = 'phone_number';
-        }
+        // if (!empty(VSRequest::post('phone'))) {
+        //     $condValid['phone'] = 'phone_number';
+        // }
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);
@@ -327,7 +357,7 @@ class VSUserBackendController extends VSControllerBackend
         } else {
             try {
                 $postData['user_groups'] = $this->request->post('user_groups');
-                $this->model->add($postData);
+                $userId = $this->model->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('User/form', array(
@@ -336,10 +366,61 @@ class VSUserBackendController extends VSControllerBackend
                 return;
             }
 
+            if(VSModule::checkInstall("Coin")) {
+                $user = $this->model->getItem($userId);
+                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin->addAccount($user);
+            }
+
             $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
         }
 
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function export() {
+        if(VSSetting::s('user_allow_excel_export', 0) == 0) {
+            $this->setErrors($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
+            VSRedirect::to('user');
+        }
+
+        $filters = $this->request->get();
+        $filters['all'] = true;
+        $filters['unlimit'] = true;
+
+        $data = $this->model->getAll($filters);
+        if(!empty($data)) {
+            $first = current($data);
+            $columns = VSArray::keys($first);
+
+            VSFile::getInstance()->exportUsers($columns,$data);
+        }
+
+        $this->setErrors($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
+        VSRedirect::to('user');
+    }
+
+    public function postIndex() {
+        $filters = VSArray::removeEmpty($this->request->post());
+        VSRedirect::to("user&".VSUrl::serialize($filters));
+    }
+
+    /**
+     * Rendering index page.
+     */
+    public function index() {
+        $filters = $this->request->get();
+        $filters['paging'] = true;
+        // Get list of users
+        $users = $this->model->getAll($filters);
+
+        $hasCoinFilters = false;
+        if(VSModule::checkInstall("Coin")) $hasCoinFilters = true;
+
+        $this->view->make(array(
+            'items' => $users,
+            'hasCoinFilters' => $hasCoinFilters,
+            'exportVars' => VSUrl::serialize(VSArray::removeKeys($filters,array('vs','page')))
+        ));
+    }
 }

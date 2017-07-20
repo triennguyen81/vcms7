@@ -34,12 +34,16 @@ class VSCoinPublicController extends VSControllerPublic {
     }
 
     public function postUse() {
-        $usingAmount = intval($this->request->post('coin'));
+        $usingAmount = VSNumber::parseInt($this->request->post('coin'));
 
         try{
             // Check user login and get coin account
             $user = $this->__checkLogin(VSRequest::referrer());
             $coinAccount = $this->model->getByUser($user);
+
+            if(false === $coinAccount) {
+                throw new VSException("Bạn không có tài khoản điểm để sử dụng",'coin_use_no_account');
+            }
 
             if($coinAccount->getStatus() == 0) {
                 throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
@@ -52,13 +56,45 @@ class VSCoinPublicController extends VSControllerPublic {
             if($usingAmount > $coinAccount->getAmount()) {
                 throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
             }
+
+            $modelCart = VSModel::getInstance()->load("Cart");
+            $cart = $modelCart->get();
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $products = $modelProduct->getByIds($cart->productIds());
+            $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
+            $modelUserGroupPrice->loadForProducts($products);
+            $cart->addProducts($products);
+            $cart->calculateTotal();
+
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+
+            $promotionHandler = VSPromotionHandler::getInstance();
+            foreach($cart->items() as $item) {
+                $promotionHandler->discountByQuantity($item);
+                $promotionHandler->discountByCouponCode($item);
+            }
+
+            // Get coin using entity
+            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+            $coinUsing = $modelCoinUsing->getByUserId($user->getId());
+            $coinUsingAmount = 0;
+            if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
+
+            $finalTotal = $cart->total()-$promotionHandler->totalDiscount()-$coinUsingAmount*$coinAccount->coinToValue();
+            $maxCoin = VSNumber::roundDown($finalTotal/$coinAccount->coinToValue());
+            if($usingAmount > $maxCoin) {
+                throw new VSException(
+                    "Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",
+                    'coin_cart_max_use', VSNumber::format($maxCoin));
+            }
+
             // Initialize data
             $data = array(
                 'user_id' => $user->getId(),
                 'amount' => $usingAmount
             );
-            // Get coin using entity
-            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+
             $modelCoinUsing->add($data);
             // Update coin account
             $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);
@@ -99,9 +135,16 @@ class VSCoinPublicController extends VSControllerPublic {
 
         $limit  = VSSetting::s("coin_history_pagesize", 25);
         $logs = $this->modelLog->getByUser($user,$filters,$limit);
+        try{
+            $account = $this->model->getByUser($user);
+        }catch(VSException $e){
+            $account=0;
+        }
+
 
         $this->view->make(array(
             'user' => $user,
+            'account' => $account,
             'logs' => $logs
         ));
     }

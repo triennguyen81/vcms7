@@ -53,7 +53,7 @@ class VSCoinUsingModel extends VSModelBackend {
 
          $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."user_id=".intval($userId).
-            " AND ".$this->_fieldPrefix."order_id IS NULL".
+            " AND ".$this->_fieldPrefix."order_id IS NULL". // Not load finished order
             " ORDER BY ".$this->_fieldPrefix."order_id LIMIT 0,1";
          $data = $this->query($sql);
 

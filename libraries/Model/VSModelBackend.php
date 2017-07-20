@@ -74,7 +74,7 @@ class VSModelBackend extends VSModel
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
 
-        if (!$itemId) {
+        if ($itemId===false) {
             $this->back();
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
@@ -85,12 +85,14 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->isMultipleParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+        if ($this->_entityHasParents && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
-                $categoryModel = VSModel::getInstance()->load('Category');
+                $modelCategory = VSModel::getInstance()->load('Category');
+                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
                 $this->_entity->addParentIds($categoryIds);
-                $categoryModel->addCategories($this, $itemId, $categoryIds);
+                $modelCategoryObject->addToItems($this, $itemId, $categoryIds);
             } catch (VSException $e) {
                 $this->back();
                 throw $e;
@@ -132,14 +134,26 @@ class VSModelBackend extends VSModel
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
-        $attributeValues = array();
 
+        $attributeValues = array();
         foreach ($attributes as $attribute) {
-            if (!isset($data['attribute_' . $attribute->getId()])) {
+            if($attribute->getType() != VSAttributeType::DATE_TIME) {
+                if(!isset($data['attribute_' . $attribute->getId()])) {
+                    continue;
+                }
+                $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 continue;
             }
 
-            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+            if(!isset($data['attribute_'.$attribute->getId().'_date'])
+            || !isset($data['attribute_'.$attribute->getId().'_time'])) {
+                continue;
+            }
+            $dtString = $data['attribute_' . $attribute->getId().'_date']." ".$data['attribute_' . $attribute->getId().'_time'];
+            if($data['attribute_' . $attribute->getId().'_date']){
+                $dt = VSDatetime::createFromFormat('d/m/Y H:i', $dtString);
+                $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
+            }
         }
 
         $attributeModel->addObjectValues($item, null, $attributeValues);
@@ -171,23 +185,10 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
-        // Processing categories
-        if ($this->_entity->isMultipleParents()
-        && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            try {
-                $categoryModel = VSModel::getInstance()->load('Category');
-                $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-
-                $this->_entity->addParentIds($categoryIds);
-                $categoryModel->addCategories($this, $itemId, $categoryIds);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
-        }
-
         // Save attribute
         $this->__saveAttribute($itemId,$data);
+
+        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
 
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
@@ -195,6 +196,7 @@ class VSModelBackend extends VSModel
         }
 
         if ($this->_entity->hasField('slug')) {
+            $item->setId($itemId);
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);
         }
@@ -231,7 +233,6 @@ class VSModelBackend extends VSModel
         $item = $this->getItem($itemId);
         $data = array($this->_fieldPrefix.$field => $value);
         $item->init($data);
-
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
@@ -241,9 +242,9 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Remove
+     * Remove an item.
      * @param  integer $itemId
-     * @return boolean
+     * @return VSEntity - Return removed item if successful.
      */
     public function remove($itemId = 0)
     {
@@ -257,13 +258,21 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
         }
 
+        // Delete attributes
+        if (VSModule::checkInstall("Attribute")) {
+            $modelAttribute = VSModel::getInstance()->load('Attribute','',true);
+            $modelAttribute->removeObject($this, $itemId);
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $modelAttributeGroup->removeObject($this, $itemId);
+        }
+
         $this->_removePath();
         $this->_removeFileData($itemId);
 
         if($this->_noCommit === false)
             $this->end();
 
-        return true;
+        return $item;
     }
 
     protected function _removeFileData($itemId)

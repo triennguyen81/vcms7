@@ -33,7 +33,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
@@ -48,16 +48,24 @@ class VSArticlePublicController extends VSControllerPublic
     public function index()
     {
         $categories = array();
+        $articles = array();
         $limit = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
-            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
+        if(VSSetting::s($this->request->vs(0).'_public_view_load_categories',0)) {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
+        }
+
+        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
             $articles = $this->model->loadForCategories($categories,$limit);
-        } else {
+        }
+
+        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent articles
+            $loadCategory = VSSetting::s($this->request->vs(0).'_public_view_index_recent_load_category', 0);
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
-                ->getRecent($limit);
+                ->getRecent($limit, $loadCategory, array(), true);
         }
 
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
@@ -66,9 +74,10 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
+
         $this->view->render('Article/home', array(
             "articles"    => $articles,
-            "articleImgs" => $articleImgs,
+            "articleImgs"    => $articleImgs,
             'categories'  => $categories
         ));
 
@@ -77,17 +86,50 @@ class VSArticlePublicController extends VSControllerPublic
     public function category()
     {
         $id        = intval($this->request->vs(2));
-        $category  = $this->categoryModel->getItem($id);
-        $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
-        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
+        $category  = $this->modelCategory->getItem($id);
+        $moduleName = $this->request->vs(0);
+
+        $vars = array();
+        $vars['category'] = $category;
+
+        // Load module categories
+        if(VSSetting::s($moduleName.'_category_load_module_category', 0)) {
+            $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+            VSArray::shift($vars['categories']);
+        }
+
+        if(VSSetting::s($this->request->vs(0).'_category_file_image', 0)) {
+            $categoryImgs = $this->modelFile->getDataByListIds('Category',$category->getId());
+            foreach($categoryImgs as $imgId => $img) {
+                if($img->getData('representative') == 2) {
+                    $category->setFeatureImage($img);
+                    unset($categoryImgs[$imgId]);
+                    break;
+                }
+            }
+
+            $vars['categoryImgs'] = $categoryImgs;
+        }
+
+        $filters = array(
+            'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8),
+            'paging' => true
+        );
+
+        $articles  = $this->model->getByCategories(array($id), $filters);
+        $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
+
+        $vars['articles'] = $articles;
+        $vars['articleImgs'] = $articleImgs;
+
+        if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
+            $article = current($articles);
+            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+        }
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
-        $this->view->make(array(
-            'category'  => $category,
-            'articles'  => $articles,
-            'articleImgs' => $articleImgs,
-        ));
+        $this->view->make($vars);
     }
 
     /**
@@ -96,90 +138,144 @@ class VSArticlePublicController extends VSControllerPublic
     public function detail()
     {
         $id = intval($this->request->vs(2));
+        $moduleName = $this->request->vs(0);
 
         try {
             // Getting item to view detail
             $article            = $this->model->getItem($id);
             $articleIds      = array($article->getId());
 
-            $categories  = $article->getParents();
-
-            // Getting related article
-            if (VSSetting::s($this->request->vs(0) . '_public_show_related', 1)) {
-                $limit = VSSetting::s($this->request->vs(0) . '_public_related_limit', 6);
-
-                if (!empty($categories)) {
-                    $relatedArticles = $this->model->getSameCategory($id, false, $limit);
-                } else {
-                    $relatedArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
-                }
-
-                $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-
-                $this->view->addGlobal('relatedArticles', $relatedArticles);
+            if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
+                && VSModule::checkInstall("Product")) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $modelProduct->loadRelatedProducts(array($article->getId() => $article));
             }
 
-            $arrData = array(
-                'data' => $article,
+            if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
+                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttribute->loadForObjects(array($article->getId() => $article));
+            }
+
+            $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
+            // Getting related article
+            $sameCategoryArticles = array();
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 0)) {
+                $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
+            }
+
+            // Get recent articles
+            $recentArticles = array();
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
+                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+            }
+
+            // Get older articles
+            $olderArticles = array();
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
+                $filters = array(
+                    'limit' => $limit,
+                    'category_ids' => $article->parentIds(),
+                    'modules' => array($this->request->vs(0)),
+                    'other' => array(
+                        'id' => "<".$article->getId()
+                    )
+                );
+
+                $olderArticles = $this->model->getAll($filters);
+                $noOfOlderArticles = count($olderArticles);
+                if($noOfOlderArticles < $limit) {
+                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(
+                        $limit-$noOfOlderArticles,
+                        false, array($article->getId())
+                    );
+                }
+            }
+
+            $vars = array(
+                'article' => $article,
+                'sameCategoryArticles' => $sameCategoryArticles,
+                'recentArticles' => $recentArticles,
+                'olderArticles' => $olderArticles
             );
 
-            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
-            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
-
+            $vars['articleImgs']  = $this->modelFile->getRepresentative('Article', VSArray::keys($this->model->getItems()));
+            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+            $vars['articleDocs'] = $this->modelFile->getDataByListIds('Article_docs', $article->getId());
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
             $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
+            // Set canonical URL
+            $this->view->setCanonical(VSUrl::base().$article->getItemSlug());
 
-            // if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
-            //     if ($categories) {
-            //         if (!$articleCategory->isRoot()) {
-            //             $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
-            //         }
-            //     }
-            // }
+            // Load module categories
+            if(VSSetting::s($moduleName.'_detail_load_module_category', 0)) {
+                $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+                VSArray::shift($vars['categories']);
+            }
 
-            $this->view->addNav($article->getTitle(), $article->getItemSlug());
+            // Set category nav
+            if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
+                $categories  = $article->getParents();
+                // Get first not root parents
+                $firstParent = null;
+                foreach($categories as $category) {
+                    if(!$category->isRoot()) {
+                        $firstParent = $category;
+                        break;
+                    }
+                }
 
-            $this->view->make($arrData);
+                if ($firstParent instanceof VSCategoryEntity) {
+                    $this->view->addNav($firstParent->getTitle(), $firstParent->getItemSlug());
+                }
+            }
+
+            if(VSSetting::s($this->request->vs(0).'_detail_show_item_breadcrumb',1)) {
+                $this->view->addNav($article->getTitle());
+            }
+
+            $this->view->make($vars);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            VSRedirect::to('/');
+            // VSDebug::logError($e->message());
+            // VSRedirect::to('/');
+            $this->error404($e->message());
         }
     }
 
+    /**
+     * Post search processing.
+     */
     public function postSearch()
     {
-        $kw   = $this->request->post('kw');
-        $cate = $this->request->post('cate');
-
-        VSSession::set($this->request->vs(0) . '_search_keyword', $kw);
-        VSRedirect::to($this->request->vs(0) . '/searching');
+        $keyword   = $this->request->post('keyword');
+        VSRedirect::to($this->request->vs(0) . '/search/'.$keyword);
     }
 
-    public function searching()
+    public function search()
     {
-        $searchKw = VSSession::get($this->request->vs(0) . '_search_keyword');
+        $keyword = $this->request->vs(2);
 
         try {
-            $data = $this->model->searchTitle($searchKw);
+            $articles = $this->model->searchTitle($keyword);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
-        if (count($data) > 0) {
-            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được %d bài viết.'), count($data)));
+        $articleQuantity = count($articles);
+        if ($articleQuantity > 0) {
+            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
         } else {
-            $this->setMessage($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với yêu cầu tìm kiếm.'));
+            $this->setMessage(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'),$keyword));
         }
 
-        $paging = $this->model->getPagingElements();
+        $articleImgs = $this->modelFile->getRepresentative('article', VSArray::keys($articles));
 
-        $this->view->addGlobal('articleSearchKeyword', $searchKw);
-        $this->view->renderWithFile('Article/searching', array(
-            'articles'  => $data,
-            'listFiles' => $this->modelFile->getRepresentative('article', array_keys($data)),
+        $this->view->renderWithFile('Article/search', array(
+            'articles'  => $articles,
+            'keyword' => $keyword,
+            'articleImgs' => $articleImgs,
         ));
     }
 }

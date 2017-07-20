@@ -24,10 +24,12 @@ class VSFavoritePublicModel extends VSModelBackend {
              throw new VSException(__METHOD__." - Unauthorized user");
          }
 
-         $data = $this->first();
+         $data = $this->get(array(),array(
+             $this->_fieldPrefix.'user_id' => $this->_user->getId()
+         ),"ORDER BY ".$this->_primaryKey." LIMIT 0,1");
 
          if(!empty($data)) {
-             $favorite = $this->parseEntity($data);
+             $favorite = $this->parseEntity(current($data));
              return $favorite;
          }
 
@@ -52,7 +54,7 @@ class VSFavoritePublicModel extends VSModelBackend {
       * @param  integer      $id   [description]
       * @return VSFavoriteEntity
       */
-     public function getItemOfUser(VSUserEntity $user, $id = 0) {
+     public function getItemByUser(VSUserEntity $user, $id = 0) {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'user_id' => $user->getId(),
              $this->_primaryKey => $id

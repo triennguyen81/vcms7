@@ -26,6 +26,10 @@ class VSSession
         return self::$__instance;
     }
 
+    public static function all() {
+        return $_SESSION;
+    }
+
     /**
      * Start session.
      */
@@ -92,40 +96,5 @@ class VSSession
     public static function destroy()
     {
         session_destroy();
-    }
-
-    /**
-     * update session id in database
-     *
-     * @access public
-     * @static static method
-     * @param  string $userId
-     * @param  string $sessionId
-     * @return string
-     */
-    public static function updateSessionId($userId, $sessionId = null)
-    {
-    }
-
-    /**
-     * checks for session concurrency
-     *
-     * This is done as the following:
-     * UserA logs in with his session id('123') and it will be stored in the database.
-     * Then, UserB logs in also using the same email and password of UserA from another PC,
-     * and also store the session id('456') in the database
-     *
-     * Now, Whenever UserA performs any action,
-     * You then check the session_id() against the last one stored in the database('456'),
-     * If they don't match then log both of them out.
-     *
-     * @access public
-     * @static static method
-     * @return bool
-     * @see VSSession::updateSessionId()
-     * @see http://stackoverflow.com/questions/6126285/php-stop-concurrent-user-logins
-     */
-    public static function isConcurrentSessionExists()
-    {
     }
 }

@@ -175,32 +175,29 @@ class VSBinaryTree extends VSModelBackend
     protected function _getDescendants($nodeId = null)
     {
         $node = $this->_getNode($nodeId);
-
+        // Getting from descendants cache
         if (isset($this->_descendants[$nodeId])) {
             return $this->_descendants[$nodeId];
         }
 
-        $treeIds = array();
-
         // Now getting all children of root
-        $treeItemsData = $this->get(array(), array(
-            $this->_fieldPrefix . "left >"           => $node->getLeft(),
-            "AND " . $this->_fieldPrefix . "right <" => $node->getRight(),
-        ),
-            "ORDER BY " . $this->_fieldPrefix . "left"
-        );
+        $data = $this->query("SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."left > ".$node->getLeft().
+            " AND ".$this->_fieldPrefix."left < ".$node->getRight().
+            " ORDER BY ".$this->_fieldPrefix."left");
 
-        foreach ($treeItemsData as $k => $v) {
-            $treeItem                         = clone $this->_entity->init($v);
-            $treeIds[]                        = $treeItem->getId();
-            $this->_items[$treeItem->getId()] = $treeItem;
+        $ids = array();
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $ids[]                        = $item->getId();
+            $this->_items[$item->getId()] = $item;
         }
 
-        if (count($treeIds) > 0) {
-            $this->_descendants[$nodeId] = $treeIds;
+        if (count($ids) > 0) {
+            $this->_descendants[$nodeId] = $ids;
         }
 
-        return $treeIds;
+        return $ids;
     }
 
     /**
@@ -1061,40 +1058,90 @@ class VSBinaryTree extends VSModelBackend
         return true;
     }
 
-    /**
-     * Update right and left values of each node to ensure there are no gaps in the tree.
-     */
-    protected function _resetTree($nodeId=0)
-    {
-        $idsNeedToUpdate = array();
+    // /**
+    //  * Update right and left values of each node to ensure there are no gaps in the tree.
+    //  */
+    // protected function _resetTree()
+    // {
+    //     $data = $this->get(array(), array(),
+    //         "ORDER BY " . $this->_fieldPrefix . "parent_id,".$this->_fieldPrefix."left");
+    //
+    //     $left = 1;
+    //     $childLeft = $left;
+    //
+    //     foreach($data as $row) {
+    //         $childData = $this->get(array(), array(
+    //             $this->_fieldPrefix."parent_id" => $row[$this->_fieldPrefix.'parent_id']
+    //         ),"ORDER BY ".$this->_fieldPrefix."parent_id,".$this->_fieldPrefix."left");
+    //
+    //         foreach($childData as $childRow) {
+    //             $this->update(array(
+    //                 $this->_fieldPrefix.'left' => ++$childLeft,
+    //                 $this->_fieldPrefix.'right' => ++$childLeft
+    //                 ), array(
+    //                     $this->_primaryKey => $childRow[$this->_fieldPrefix.'id']
+    //             ));
+    //         }
+    //
+    //         $this->update(array(
+    //             $this->_fieldPrefix.'left' => $parentLeft,
+    //             $this->_fieldPrefix.'right' => ++$left
+    //             ), array(
+    //                 $this->_primaryKey => $row[$this->_fieldPrefix.'id']
+    //         ));
+    //     }
+    //     $currentNode = $mainNode;
+    //     $currentNode->setLeft($mainNode->getLeft()-1);
+    //     foreach ($nodesData as $key => $value) {
+    //         $node      = clone $this->_entity->init($value);
+    //         $node->setLeft($currentNode->getLeft()+2);
+    //         $node->setParentId($mainNode->getId());
+    //
+    //         $this->update(array(
+    //             $this->_fieldPrefix . "left"  => $node->getLeft(),
+    //             $this->_fieldPrefix . "right" => $node->getLeft()+1,
+    //             $this->_fieldPrefix . "parent_id" => $node->getParentId()
+    //         ),
+    //             array($this->_primaryKey => $node->getId()));
+    //
+    //         $currentNode = $node;
+    //     }
+    // }
 
-        // Getting node need to reset its branch
-        $mainNode = $this->_getNode($nodeId);
-        if($mainNode->isRoot()) {
-            throw new VSException(__METHOD__." - Cannot reset root node of VCMS");
-        }
-
-        $nodesData = $this->get(array(), array(
-                $this->_fieldPrefix.'left >' => $mainNode->getLeft(),
-                'AND '.$this->_fieldPrefix.'right <' => $mainNode->getRight()
-            ),
-            "ORDER BY " . $this->_fieldPrefix . "left");
-
-        $currentNode = $mainNode;
-        $currentNode->setLeft($mainNode->getLeft()-1);
-        foreach ($nodesData as $key => $value) {
-            $node      = clone $this->_entity->init($value);
-            $node->setLeft($currentNode->getLeft()+2);
-            $node->setParentId($mainNode->getId());
-
-            $this->update(array(
-                $this->_fieldPrefix . "left"  => $node->getLeft(),
-                $this->_fieldPrefix . "right" => $node->getLeft()+1,
-                $this->_fieldPrefix . "parent_id" => $node->getParentId()
-            ),
-                array($this->_primaryKey => $node->getId()));
-
-            $currentNode = $node;
-        }
-    }
+    // /**
+    //  * Update right and left values of each node to ensure there are no gaps in the tree.
+    //  */
+    // protected function _resetTree($nodeId=0)
+    // {
+    //     $idsNeedToUpdate = array();
+    //
+    //     // Getting node need to reset its branch
+    //     $mainNode = $this->_getNode($nodeId);
+    //     if($mainNode->isRoot()) {
+    //         throw new VSException(__METHOD__." - Cannot reset root node of VCMS");
+    //     }
+    //
+    //     $nodesData = $this->get(array(), array(
+    //             $this->_fieldPrefix.'left >' => $mainNode->getLeft(),
+    //             'AND '.$this->_fieldPrefix.'right <' => $mainNode->getRight()
+    //         ),
+    //         "ORDER BY " . $this->_fieldPrefix . "left");
+    //
+    //     $currentNode = $mainNode;
+    //     $currentNode->setLeft($mainNode->getLeft()-1);
+    //     foreach ($nodesData as $key => $value) {
+    //         $node      = clone $this->_entity->init($value);
+    //         $node->setLeft($currentNode->getLeft()+2);
+    //         $node->setParentId($mainNode->getId());
+    //
+    //         $this->update(array(
+    //             $this->_fieldPrefix . "left"  => $node->getLeft(),
+    //             $this->_fieldPrefix . "right" => $node->getLeft()+1,
+    //             $this->_fieldPrefix . "parent_id" => $node->getParentId()
+    //         ),
+    //             array($this->_primaryKey => $node->getId()));
+    //
+    //         $currentNode = $node;
+    //     }
+    // }
 }

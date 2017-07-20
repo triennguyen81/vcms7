@@ -53,6 +53,7 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('zalo')->setVarchar(50)->addComment('Tài khoản Zalo')
             ->addColumn('viber')->setVarchar(50)->addComment('Tài khoản Viber')
             ->addColumn('order')->setSmallInt(6)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
+            ->addColumn('lang')->setVarchar(2)->addComment('Ngôn ngữ hiển thị')
             ->addStatus()
         ;
 

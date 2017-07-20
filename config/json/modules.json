@@ -1,5 +1,6 @@
 {
-    "modules_cores": [
+    "core_modules": [
+        "Attribute",
         "Admin",
         "Adminmenu",
         "Setting",
@@ -18,10 +19,10 @@
         "Log"
     ],
     "allow_alias": [
+        "Contact",
         "Article",
         "Label",
         "Banner",
-        "Contact",
         "Product"
     ]
 }

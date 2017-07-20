@@ -24,11 +24,67 @@ class VSCategoryPublicModel extends VSCategory
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
     protected $_dataModel        = null;
+
     /**
-     * Flag to identify if module use this module want to store category data.
-     * @var boolean
+     * Get products by an attribute value.
+     * @param  integer $attributeId    - Attribute id.
+     * @param  string  $attributeValue - Value of attribute.
+     * @param  array   $filters    - Data filters.
+     * @return array                  - List of VSProductEntity.
      */
-    public $dataSetting = false;
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $filters = array())
+    {
+        if (empty($attributeId) || empty($attributeValue)) {
+            throw new VSException(__METHOD__ . " - Attribute id or item value is empty");
+        }
+
+        $attributeId = intval($attributeId);
+
+        $tableAttributeObject = TABLE_PREFIX."attributes_objects";
+        $attribtributeObjectPrefix = "attributes_objects_";
+        $sql = "SELECT c.* FROM " . $this->_tableName . " c " .
+            "LEFT JOIN " . $tableAttributeObject . " ao ON c." . $this->_primaryKey . "=ao." . $attribtributeObjectPrefix . "object_id ";
+
+        $condition = array();
+        // Main condition filter
+        $condition[] = "c.".$this->_fieldPrefix."status=1 AND ao." . $attribtributeObjectPrefix . "attribute_id=" . $attributeId .
+            " AND ao." . $attribtributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
+            " AND ao." . $attribtributeObjectPrefix . "object_type=".$this->doQuote('Category');
+
+        if(!empty($filters['parent'])) {
+            $parent = $filters['parent'];
+            if($parent instanceof VSCategoryEntity) {
+                $condition[] = "c.".$this->_fieldPrefix."left>".$parent->getLeft().
+                    " AND c.".$this->_fieldPrefix."right<".$parent->getRight();
+            }
+        }
+
+        // Attribute groups filter
+        if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
+            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $attribtributeObjectPrefix . "object_id ";
+
+            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ")";
+            unset($filters['attribute_groups']);
+        }
+
+        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+
+
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+        } else {
+            $sql .= " ORDER BY ".$this->_buildSortQuery($filters['sort']);
+        }
+// ddd($sql);
+        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
+        $data  = $this->getPagingByCustomSQL($sql, $limit);
+
+        $categories = $this->parseEntities($data);
+
+        return $categories;
+    }
 
     /**
      * GetInstance
@@ -48,18 +104,6 @@ class VSCategoryPublicModel extends VSCategory
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        if ($this->dataSetting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
-    }
-
-    public function setDataSetting($setting)
-    {
-        $this->dataSetting = $setting;
-
-        if ($setting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
     }
 
     /**
@@ -158,38 +202,6 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
-     * Overwrite getItem method of VSModel
-     */
-    public function getItem($id = 0, $reload = false)
-    {
-        $item = parent::getItem($id, $reload);
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData($item->getId());
-
-            if ($dataItem !== false) {
-                $item->addData($dataItem);
-            }
-        }
-
-        return $item;
-    }
-
-    /**
-     * Overwrite getItem method of VSModel
-     */
-    public function parseEntity($data = array(), $fieldPrefix = "")
-    {
-        $item = parent::parseEntity($data, $fieldPrefix);
-
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->parseEntity($data);
-            $item->addData($dataItem);
-        }
-
-        return $item;
-    }
-
-    /**
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
@@ -270,19 +282,6 @@ class VSCategoryPublicModel extends VSCategory
             $categories[$id] = $node;
         }
 
-        // Add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(VSArray::keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
-        }
-
         return $categories;
     }
 
@@ -290,7 +289,7 @@ class VSCategoryPublicModel extends VSCategory
      * Getting all categories of a module.
      * @return array - all categories entity of module
      */
-    public function getModuleCategories($arg = null, $getDisable = true)
+    public function getModuleCategories($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
             throw new VSException("Argument must be specified to get categories");
@@ -310,7 +309,7 @@ class VSCategoryPublicModel extends VSCategory
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
 
-            if ((!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) && !$getDisable) {
+            if (!$getDisable && (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus())) {
                 $node->setStatus(0);
                 continue;
             }
@@ -318,19 +317,6 @@ class VSCategoryPublicModel extends VSCategory
             $node->setLevel($level - 1);
 
             $categories[$id] = $node;
-        }
-
-        // add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(array_keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
         }
 
         $this->_moduleCategories[$moduleName] = $categories;
@@ -361,12 +347,15 @@ class VSCategoryPublicModel extends VSCategory
      * @param  integer $parentId - Id of category to get its children.
      * @return array            - List of VSCategoryEntity.
      */
-    public function getChildren($parentId = 0)
+    public function getChildren($parentId = 0, $getDisable = false)
     {
         $childrenIds = $this->_getChildren($parentId);
 
         $categories = array();
         foreach ($childrenIds as $id) {
+            $category = $this->_items[$id];
+            if(!$getDisable && $category->getStatus()==0) continue;
+
             $categories[$id] = $this->_items[$id];
         }
 

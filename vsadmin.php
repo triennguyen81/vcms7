@@ -1,13 +1,16 @@
 <?php
 /**
- * @Project VCMS
- * @CreatedDate 2015-11
+ * Admin index file.
+ * Control Admin application.
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2017 VCMS Group.
+ * @since 7.0
  */
 
 // Define admin application constant
 define('VS_ADMIN', true);
-//Load file main
-require 'main.php';
+// Load main
+require_once 'vsmain.php';
 
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
@@ -19,8 +22,9 @@ $actionName     = $actionName ? $actionName : 'index';
 // Check admin login
 $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
+
 // If admin does not logged in or session is invalid, redirect to the login page
-$noLoginRequired = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
+$noLoginRequired = array('captcha','login', 'postLogin', 'forgotpassword', 'postExisted', 'postForgotpassword', 'resetpassword', 'postChangepassword');
 if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
@@ -42,6 +46,11 @@ if ($adminLoginStatus === true) {
     if (is_null(VSSession::get('content_language_code'))) {
         $languageCode = VSSetting::s('global_public_lang', 'vi');
         VSSession::set('content_language_code', $languageCode);
+    }
+
+    if($loggedAdmin->getId() > 0 && $loggedAdmin->getForceChangePassword()==1
+    && $controllerName != 'Admin' && $actionName != 'forceChangePassword') {
+        VSRedirect::to('admin/forcechangepassword');
     }
 
     // Check if module is installed

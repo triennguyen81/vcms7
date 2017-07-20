@@ -82,7 +82,7 @@ class VSControllerBackend extends VSController
         if($this->__attributeInit() === false) return;
 
         $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
 
         // In case the add form submited
         $data = $this->request->post();
@@ -90,6 +90,10 @@ class VSControllerBackend extends VSController
 
         $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
         $this->view->addGlobal('attributeSets', $attributeGroups);
+        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup = current($attributeGroups);
+            $groupSelectedId = $attributeGroup->getId();
+        }
 
         // In case add form submited
         if ($groupSelectedId) {
@@ -160,15 +164,26 @@ class VSControllerBackend extends VSController
         }
     }
 
+    private function __addProcess() {
+        $this->__addInitAttribute();
+    }
+
+    private function __editProcess() {
+        $item = $this->_checkRequestId();
+        $this->__editInitAttribute($item);
+    }
+
     public function init()
     {
-        if($this->request->vs(1) == "add") {
-            $this->__addInitAttribute();
-        }
-
-        if($this->request->vs(1) == "edit") {
-            $item = $this->_checkEditId();
-            $this->__editInitAttribute($item);
+        $action = $this->request->vs(1);
+        switch($action) {
+            case 'create':
+            case 'add':
+                $this->__addProcess();
+                break;
+            case 'edit':
+                $this->__editProcess();
+                break;
         }
     }
 
@@ -183,7 +198,7 @@ class VSControllerBackend extends VSController
         }
 
         if(VSString::has($this->request->vs(1),"post")) {
-            $item = $this->_checkEditId();
+            $item = $this->_checkRequestId();
             if($item === false) {
                 $this->__addInitAttribute();
             }
@@ -301,15 +316,17 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkEditId() {
+    protected function _checkRequestId($model = null) {
         $id = intval($this->request->vs(2));
 
         if (empty($id)) {
             return false;
         }
 
+        if(empty($model)) $model = $this->model;
+
         try {
-            $item = $this->model->getItem($id);
+            $item = $model->getItem($id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($this->request->vs(0));

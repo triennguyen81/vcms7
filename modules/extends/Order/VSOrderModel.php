@@ -24,6 +24,107 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function processFinishedStatus(VSOrderEntity $order, $items = array()) {
+        if(VSSetting::s('order_call_finished_api', 0) != 1) return;
+
+        $stockAPIName = VSSetting::s('order_use_stock_api','');
+        if($stockAPIName != '') {
+            $stockAPI = $this->__getStockAPI($stockAPIName);
+            $stockAPI->postOrder($order, $items);
+        }
+    }
+
+    private function __getStockAPI($apiName = "") {
+        $apiName = ucfirst($apiName);
+        $className = VS.$apiName."Stock";
+        $path = __DIR__.DS."Stock".DS.$apiName.DS.$className.PHP_EXT;
+
+        if(!VSFile::exists($path)) {
+            throw new VSException(__METHOD__." - File not found: ".$path);
+        }
+
+        require_once $path;
+        if(!class_exists($className)) {
+            throw new VSException(__METHOD__." - Class not found: ".$className);
+        }
+
+        $stockAPI = new $className;
+
+        return $stockAPI;
+    }
+
+    public function getByTrackingCode($trackingCode = "") {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'tracking_code' => $trackingCode
+        ));
+
+        if(empty($data)) return false;
+
+        return $this->parseEntity(current($data));
+    }
+
+    public function getUserBoughtProductIds(VSUserEntity $user) {
+        $sql = "SELECT DISTINCT(p.".$this->_productFieldPrefix."product_id) AS id FROM ".$this->_tableName." o ".
+            "LEFT JOIN ".$this->_tableProduct." p ".
+            "ON p.".$this->_productFieldPrefix."order_id=o.".$this->_primaryKey.
+            " WHERE o.".$this->_fieldPrefix."user_id=".$user->getId();
+        $data = $this->query($sql);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return $ids;
+    }
+
+    public function getShippingController() {
+        $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
+        $shippingClassName = "VS" . $shippingName."Shipping";
+        $shippingControllerPath      = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
+
+        if (!VSFile::exists($shippingControllerPath)) {
+            throw new VSException(
+                "Hệ thống không hỗ trợ hình thức shipping mà bạn chọn",
+                'order_shipping_not_supported'
+            );
+        }
+
+        // Require necessary files
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingInterface" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShipping" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntity" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
+        require_once $shippingControllerPath;
+
+        $shippingController = VSLoad::getInstance()->load($shippingClassName,$shippingControllerPath);
+        if (!$shippingController instanceof VSShippingInterface) {
+            throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
+        }
+
+        return $shippingController;
+    }
+
+    public function export(Datetime $dtFrom, Datetime $dtTo) {
+        $fields = array('code','name','phone','email','address','total','shipping_fee','created_at','status','payment_type');
+        $sql = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields).",u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM ".$this->_tableName." o ".
+            "LEFT JOIN ".TABLE_PREFIX."users u ON u.users_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN ".TABLE_PREFIX."coins c ON c.coins_user_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN (SELECT SUM(coin_logs_outcome) AS coin_used,coin_logs_user_id FROM ".TABLE_PREFIX."coin_logs GROUP BY coin_logs_user_id) cl ON cl.coin_logs_user_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN ".TABLE_PREFIX."promotion_coupon_code_logs ccl ON ccl.promotion_coupon_code_logs_order_id=o.".$this->_primaryKey.
+            " LEFT JOIN ".TABLE_PREFIX."promotion_coupon_codes cc ON cc.promotion_coupon_codes_id=ccl.promotion_coupon_code_logs_code_id ".
+            "WHERE o.".$this->_fieldPrefix."created_at >= ".$this->doQuote($dtFrom->format('Y-m-d H:i:s')).
+            " AND o.".$this->_fieldPrefix."created_at <= ".$this->doQuote($dtTo->format('Y-m-d H:i:s'));
+        $data = $this->query($sql);
+
+        foreach($data as $key => $row) {
+            $data[$key]['orders_status'] = VSOrderStatus::STATUS[$data[$key]['orders_status']];
+            $data[$key]['orders_payment_type'] = VSPaymentType::TYPE[$data[$key]['orders_payment_type']];
+        }
+
+        return $data;
+    }
+
     /**
      * Clean all checking out order (unfinised order).
      * @return integer - Deletion result
@@ -74,41 +175,6 @@ class VSOrderModel extends VSModelBackend
         $order = $this->parseEntity(current($data));
 
         return $order;
-    }
-
-    /**
-     * Get shipping object by address.
-     * @param  mixed $address - String of address or array of partials address.
-     * @return VSProductEntity          - Product instance as shipping object.
-     */
-    public function getShipping($address = null) {
-        if(is_string($address)) {
-            $areas = VSString::explode($address,",");
-            array_shift($areas);
-            krsort($areas);
-        }
-        else {
-            $areas = $address;
-        }
-
-        $areas = VSArray::trim($areas);
-        if(empty($areas)) return false;
-
-        $modelCategory = VSModel::getInstance()->load("Category");
-        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
-
-        if(empty($categories)) return false;
-
-        $modelProduct = VSModel::getInstance()->load("Product");
-        $filters = array(
-            'limit' => 1,
-            'sort' => array('price' => "ASC")
-        );
-
-        $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
-        if(empty($product)) return false;
-
-        return $product;
     }
 
     public function getAll($filters = array())
@@ -167,7 +233,10 @@ class VSOrderModel extends VSModelBackend
         $sql .= " WHERE ".VSString::implode(" ",$condition);
         $sql .= " ORDER BY ".$this->_primaryKey." DESC";
 
-        $data = $this->getPagingByCustomSQL($sql,$limit);
+        $paging = false;
+        if(!empty($filters['paging'])) $paging = $filters['paging'];
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $orders = $this->parseEntities($data);
 
         return $orders;
@@ -301,35 +370,33 @@ class VSOrderModel extends VSModelBackend
             );
         }
 
-        // Start building mass insert query
-        $data = array(
-            $this->_productFieldPrefix . 'order_id' => intval($orderId),
-        );
-        $arrValues = $arrBind = array();
+        $modelOrderItem = VSModel::getInstance()->load($this,"Item");
+        $modelOrderSubItem = VSModel::getInstance()->load($this,"SubItem");
         foreach ($orderItems as $item) {
-            $data[$this->_productFieldPrefix.'product_id'] = $item['product_id'];
-            $data[$this->_productFieldPrefix.'title'] = $item['title'];
-            $data[$this->_productFieldPrefix.'description'] = $item['description'];
-            $data[$this->_productFieldPrefix.'image'] = $item['image'];
-            $data[$this->_productFieldPrefix.'price'] = number_format($item['price'],6,'.','');
-            $data[$this->_productFieldPrefix.'sell_price'] = number_format($item['sell_price'],6,'.','');
-            $data[$this->_productFieldPrefix.'quantity'] = $item['quantity'];
+            $item['order_id'] = $orderId;
+            $orderItemId = $modelOrderItem->add($item);
+            if ($orderItemId === false) {
+                $this->back();
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
+                    'order_add_items_error'
+                );
+            }
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?,?,?,?,?)';
-        }
+            if(count($item['subItems']) > 0) {
+                foreach($item['subItems'] as $subItem) {
+                    $subItem['parent_id'] = $orderItemId;
+                    $result = $modelOrderSubItem->add($subItem);
 
-        $insertSql = "INSERT INTO `" . $this->_tableProduct . "` " .
-        "(" . VSDatabase::getColumnString("", VSArray::keys($data)) . ")" .
-        " VALUES " . VSString::implode(",", $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
-                'order_add_items_error'
-            );
+                    if ($result === false) {
+                        $this->back();
+                        throw new VSException(
+                            "Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch",
+                            'order_add_items_error'
+                        );
+                    }
+                }
+            }
         }
 
         return true;

@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSLanguageBackendController
+ * @category Module
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSLanguageBackendController extends VSControllerBackend
@@ -216,6 +221,30 @@ class VSLanguageBackendController extends VSControllerBackend
         }
 
         VSJson::response($data);
+    }
+
+    /**
+     * Save language item in public with admin language mode.
+     */
+    public function postSavePublicItem() {
+        $key = $this->request->post('key');
+        $value = $this->request->post('value');
+        $languageId = $this->request->post('language_id');
+        $result = array('status'  => true, 'message' => '');
+
+        try {
+            $language = $this->model->getItem($languageId);
+            $languageItem = VSLanguageItem::getInstance();
+
+            $languagePath = VSLanguage::getPath($language->getCode(), 'public');
+            $languageItem->setLangPath($languagePath);
+            $languageItem->set($key, $value, $languageId, 'public');
+        } catch (VSException $e) {
+            $result['status']  = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
     }
 
     public function postSaveItem()

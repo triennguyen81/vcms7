@@ -98,16 +98,16 @@ class VSFileEntity extends VSEntity
             $bgColor    = empty($bgColor) ? '#fff' : $bgColor;
             $fileName   = $this->getFileName();
             $thumbName  = $this->getFileName("-{$width}x{$height}{$strMode}$strBgColor");
-            $folderPath = str_replace('-', DS, $this->getRealFolder());
-            $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+            $folderPath = VSString::replace($this->getRealFolder(),"-",DS);
+            $folderUrl  = VSString::replace($this->getRealFolder(),"-","/");
             $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS;
 
             VSDir::make($thumbPath);
 
             $imgPath      = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
-            $imgUrl       = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+            $imgUrl       = VS_UPLOAD_FILES_URL . $folderUrl . "/" . $fileName;
             $imgThumbPath = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS . DS . $thumbName;
-            $imgThumbUrl  = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . IMAGE_THUMBS . SLASH . $thumbName;
+            $imgThumbUrl  = VS_UPLOAD_FILES_URL . $folderUrl . "/" . IMAGE_THUMBS . "/" . $thumbName;
 
             if (is_file($imgThumbPath) && file_exists($imgThumbPath)) {
                 return $imgThumbUrl;
@@ -127,10 +127,10 @@ class VSFileEntity extends VSEntity
 
         if (in_array(strtolower($ext), $this->__imageExts)) {
             $fileName   = $this->getFileName();
-            $folderPath = str_replace('-', DS, $this->getRealFolder());
-            $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+            $folderPath = VSString::replace($this->getRealFolder(),"-",DS);
+            $folderUrl  = VSString::replace($this->getRealFolder(),"-","/");
             $imgPath    = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
-            $imgUrl     = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+            $imgUrl     = VS_UPLOAD_FILES_URL . $folderUrl . "/" . $fileName;
 
             if (is_file($imgPath) && file_exists($imgPath)) {
                 if ($absolute) {
@@ -147,10 +147,10 @@ class VSFileEntity extends VSEntity
     public function getUrl($absolute = 0)
     {
         $fileName   = $this->getFileName();
-        $folderPath = str_replace('-', DS, $this->getRealFolder());
-        $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+        $folderPath = VSString::replace($this->getRealFolder(),"-",DS);
+        $folderUrl  = VSString::replace($this->getRealFolder(),"-","/");
         $filePath   = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
-        $fileUrl    = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+        $fileUrl    = VS_UPLOAD_FILES_URL . $folderUrl . "/" . $fileName;
 
         if (is_file($filePath) && file_exists($filePath)) {
             if ($absolute) {

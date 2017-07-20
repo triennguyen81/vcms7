@@ -28,6 +28,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
+    public function getItemSlug($returnModuleSlug = true) {
+        return $this->getPath();
+    }
+
     /**
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.
@@ -97,7 +101,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
 
         if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
-            $menuPath = str_replace($langCode . SLASH, '', $menuPath);
+            $menuPath = VSString::replace($menuPath,$langCode . "/");
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
@@ -106,6 +110,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $menuPath = $path->getReal();
         }
 
-        return VSString::getFirst($menuPath, SLASH);
+        return VSString::getFirst($menuPath, "/");
     }
 }

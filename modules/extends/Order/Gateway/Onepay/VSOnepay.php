@@ -149,8 +149,13 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Extract the available receipt fields from the VPC Response
         // If not present then let the value be equal to 'No Value Returned'
         // Standard Receipt Data
-        $amount = $this->null2unknown($responseData["vpc_Amount"]);
-        if (intval($order->getTotal() * 100) != $amount) {
+        // Amount calculating with shipping fee
+        $amount = $order->getTotal();
+        if($order->getShippingFee() > 0) $amount += $order->getShippingFee();
+        $amount = intval($amount*100); // Convert for onepay
+
+        $responseAmount = intval($this->null2unknown($responseData["vpc_Amount"]));
+        if ($amount != $responseAmount) {
             throw new VSException("Số tiền bạn đã thanh toán không trùng khớp với hoá đơn", 'order_paid_amount_not_match');
         }
 
@@ -246,6 +251,11 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Processing response data and return order if success
         $order = $this->__processResponse($controller, $type);
 
+        if($order->getStatus()==VSOrderStatus::PENDING_PAID) {
+            // Change status from checking out to avoid order cleaning checking out later
+            $data['status'] = VSOrderStatus::PENDING_UNPAID;
+        }
+        
         // Update payment type
         $controller->model->edit($order->getId(), $data);
         $order->setPaymentType($data['payment_type']);

@@ -36,6 +36,7 @@ class VSModel
      */
     protected $_primaryKey = "";
 
+    public $virtualFilter = true;
     protected $_variables;
     protected static $loadPath = '';
 
@@ -111,6 +112,14 @@ class VSModel
     }
 
     /**
+     * Set the paging elements.
+     * @param  array $pagingElements
+     */
+    public function setPagingElements($pagingElements = array()) {
+        $this->_pagingElements = $pagingElements;
+    }
+
+    /**
      * Get paging elements property
      * @return array
      */
@@ -119,14 +128,23 @@ class VSModel
         return $this->_pagingElements;
     }
 
+    /**
+     * Build sort query by parameters.
+     * @param  array  $sort with structure (field => type)
+     * @return string       - MySQL order query.
+     */
     protected function _buildSortQuery($sort = array())
     {
-        $sql = "ORDER BY ";
+        $arrayOrder = array();
         foreach ($sort as $key => $order) {
-            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
+            if(empty($key) || !$this->_entity->hasField($key)) continue;
+            $arrayOrder[] = $this->_fieldPrefix . $key . " " . $order;
         }
 
-        return VSString::removeLast($sql, ", ");
+        if(empty($arrayOrder)) return '';
+
+        $sql = VSString::implode(", ", $arrayOrder);
+        return $sql;
     }
 
     /**
@@ -183,6 +201,7 @@ class VSModel
      */
     public function getByIds($ids = array(), $pageSize = 0)
     {
+        $ids = VSArray::removeNull($ids);
         if (empty($ids)) {
             return array();
         }
@@ -196,13 +215,7 @@ class VSModel
             $data = $this->getPagingByCustomSQL($sql, $pageSize);
         }
 
-        $items = array();
-        foreach ($data as $row) {
-            $item                  = $this->parseEntity($row);
-            $items[$item->getId()] = $item;
-        }
-
-        $this->_items += $items;
+        $items = $this->parseEntities($data);
 
         return $items;
     }
@@ -251,6 +264,11 @@ class VSModel
         return $item;
     }
 
+    /**
+     * Parse an entity to array of data.
+     * @param  VSEntity $entity
+     * @return array
+     */
     public function parseData($entity = null)
     {
         if (empty($entity)) {
@@ -347,7 +365,7 @@ class VSModel
      * @param  integer $pageSize - Number of records in each page.
      * @return array           - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null)
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = false)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
@@ -363,9 +381,12 @@ class VSModel
         $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
-        $altSql = VSString::removeLast($altSql, " GROUP BY");
+        // $altSql = VSString::removeLast($altSql, " GROUP BY");
 
-        $this->_totalRows = current($this->query($altSql))['numrows'];
+        $result = $this->query($altSql);
+        if(count($result) > 1) $this->_totalRows = count($result);
+        else $this->_totalRows = current($result)['numrows'];
+
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
         }
@@ -375,8 +396,7 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        // $paging                = VSPaging::getInstance();
-        $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
 
         return $this->query($sql);
     }
@@ -390,7 +410,7 @@ class VSModel
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
-            $pageSize = VSSetting::s('global_default_pagesize', 15);
+            $pageSize = intval(VSSetting::s('global_default_pagesize', 15));
         }
 
         $currentPage = intval(VSRequest::get('page'));
@@ -428,7 +448,7 @@ class VSModel
         }
 
         // Virtual data filter
-        if($this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
@@ -436,7 +456,10 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-            $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           if($count>1)
+                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            else
+                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
@@ -779,12 +802,12 @@ class VSModel
         return $this->__db->query($sql, $arrayBindWhere);
     }
 
-    public static function parse($className = "")
+    public static function parse($className = "", $forceBackend = false)
     {
         $moduleName = VSModule::parse($className);
         $modulePath = VSModule::getPath($className);
         // If this called by public application
-        if (defined('VS_VCMS')) {
+        if (defined('VS_VCMS') && false === $forceBackend) {
             // Priority to public model if it exist
             $publicModelName = VS . $moduleName . FRONTEND . MODEL;
             $publicModelFile = $publicModelName . PHP_EXT;
@@ -796,32 +819,19 @@ class VSModel
         return VS . $moduleName . MODEL;
     }
 
-    public static function parseBackend($className = "")
-    {
-        $moduleName = VSModule::parse($className);
-        $modulePath = VSModule::getPath($className);
-
-        return VS . $moduleName . MODEL;
-    }
-
     /**
      * Getting path to model by a specified class name.
      * @param $className (string) - class name to identify model path.
-     * @param boolean $autoPickType auto pick model public or not, default true (auto pick model public)
      * @return string - path to model (include file).
      */
-    public static function getModelPath($className = "", $autoPickType = true)
+    public static function getModelPath($className = "", $forceBackend = false)
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
             return false;
         }
 
-        if ($autoPickType) {
-            return $modulePath . self::parse($className) . PHP_EXT;
-        }
-
-        return $modulePath . self::parseBackend($className) . PHP_EXT;
+        return $modulePath . self::parse($className, $forceBackend) . PHP_EXT;
     }
 
     /**
@@ -862,10 +872,9 @@ class VSModel
      * @param mixed $argument String or object to identify model to load.
      * @param string $className Extend model want to load.
      * @param string $functionName function want to call after loading Model.
-     * @param string $autoPickType auto pick model public or not, default is true (auto pick model public)
      * @return object return model object loaded
      */
-    public function load($argument, $className = '', $functionName = 'index', $autoPickType = true)
+    public function load($argument, $className = '', $forceBackend = false)
     {
         // Argument must be pass to this method
         if (empty($argument)) {
@@ -885,7 +894,7 @@ class VSModel
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
             $subPath     = "";
             if ($subPath = VSString::has($className, "/", true)) {
-                $subPath .= DS;
+                $subPath .= '/';
                 $needle = "/";
                 if (VSString::length($subPath) != VSString::length($className)) {
                     $needle = $subPath;
@@ -906,8 +915,8 @@ class VSModel
         } else {
             // Load main model
             if (is_string($argument)) {
-                $modelPath = self::getModelPath($argument, $autoPickType);
-                $loadClass = $autoPickType ? self::parse($argument) : self::parseBackend($argument);
+                $modelPath = self::getModelPath($argument, $forceBackend);
+                $loadClass = self::parse($argument, $forceBackend);
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
@@ -915,8 +924,8 @@ class VSModel
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
-                $loadClass = $autoPickType ? self::parse($callerClass) : self::parseBackend($callerClass);
-                $modelPath = self::getModelPath($loadClass, $autoPickType);
+                $loadClass = self::parse($callerClass);
+                $modelPath = self::getModelPath($loadClass);
             }
         }
 
@@ -925,12 +934,6 @@ class VSModel
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
-
-        if (method_exists($model, $functionName)) {
-            //s($functionName);exit;
-            $model->$functionName();
-            //s($model);exit;
-        }
 
         return $model;
     }

@@ -46,7 +46,7 @@ class VSLabelPublicModel extends VSBinaryTree
      * @param  string $moduleName - Module name
      * @return array             - List of VSLabelEntity
      */
-    public function getModuleTopLevelModels($moduleName = "") {
+    public function getModuleTopLevelLabels($moduleName = "") {
         $rootLabel = $this->getModuleRootLabel($moduleName);
         return $this->getChildren($rootLabel->getId());
     }
@@ -279,7 +279,8 @@ class VSLabelPublicModel extends VSBinaryTree
             foreach ($levels as $id => $level) {
                 $node = $this->_items[$id];
 
-                if (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) {
+                if (!$node->getStatus() || (isset($this->_items[$node->getParentId()])
+                && !$this->_items[$node->getParentId()]->getStatus())) {
                     $node->setStatus(0);
                     continue;
                 }

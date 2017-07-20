@@ -24,7 +24,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'rte' %}
-			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
+			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
 
 		{% if types[attr.getType] == 'boolean' %}
@@ -35,7 +35,32 @@
 				</option>
 			</select>
 		{% endif %}
-
+		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+			<div class="row">
+				<div class="col-md-6">
+					<div class="input-group">
+						<div class="input-group-addon">
+							{% lang attribute_date = "Ngày" %}:
+						</div>
+						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
+						<div class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="input-group bootstrap-timepicker">
+						<div class="input-group-addon">
+							{% lang attribute_time = "Thời gian" %}:
+						</div>
+						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
+						<div class="input-group-addon">
+							<i class="fa fa-clock-o"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
@@ -118,7 +143,6 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
@@ -128,9 +152,8 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'rte' %}
-			<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
+			<textarea name="attribute_{{ attr.getId }}" class="form-control  vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
-
 		{% if types[attr.getType] == 'boolean' %}
 			<select name="attribute_{{ attr.getId }}" class="form-control">
 				<option value="0">{% lang global_no = 'Không' %}</option>
@@ -139,7 +162,32 @@
 				</option>
 			</select>
 		{% endif %}
-
+		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+			<div class="row">
+				<div class="col-md-6">
+					<div class="input-group">
+						<div class="input-group-addon">
+							{% lang attribute_date = "Ngày" %}:
+						</div>
+						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<div class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="input-group bootstrap-timepicker">
+						<div class="input-group-addon">
+							{% lang attribute_time = "Thời gian" %}:
+						</div>
+						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<div class="input-group-addon">
+							<i class="fa fa-clock-o"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
@@ -240,7 +288,51 @@ $(document).ready(function() {
 	initVSBox();
 	initVSCheck();
 	initVSSelect();
+
+	if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
+	tinymce.init({
+	    selector: 'textarea.vcms-attribute-rte',
+	    height: rteHeight,
+	    plugins: [
+	        'advlist autolink link image lists charmap print preview hr anchor pagebreak',
+	        'searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking',
+	        'save table contextmenu directionality emoticons template paste textcolor colorpicker'
+	    ],
+	    toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | print preview fullpage | forecolor backcolor | save',
+	    toolbar_items_size: 'small',
+	    image_advtab: true,
+	    relative_urls: false,
+	    convert_urls : false,
+	    image_dimensions: true,
+	    paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
+	    paste_retain_style_properties:"all",
+	    {% if SETTING.s('article_content_css','') is not empty %}
+	    content_css: [
+	        '{{ SETTING.s('article_content_css','') }}'
+	    ],{% endif %}
+	    file_browser_callback: function(field_name, url, type, win) {
+	        tinyMCE.activeEditor.windowManager.open({
+	            file : '{{ REQUEST.r }}file/index/&call-from=rte',
+	            title : 'VS File Browser',
+	            width : 1000,  // Your dimensions may differ - toy around with them!
+	            height : 600,
+	            resizable : "yes",
+	            inline : "yes",  // This parameter only has an effect if you use the inlinepopups plugin!
+	            close_previous : "no",
+	            popup_css : false // Disable TinyMCE's default popup CSS,
+	        }, {
+	            window : win,
+	            input : field_name
+	        });
+	    },
+	    setup: function (ed) {
+	        ed.on('change', function(args) {
+	            if (typeof rteChange !== 'undefined' && $.isFunction(rteChange)) {
+	                rteChange(args.target);
+	            }
+	        });
+	    }
+	});
 });
 </script>
-{% include 'partials/rte.tpl' %}
 {% endif %}

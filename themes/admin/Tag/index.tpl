@@ -45,7 +45,7 @@
                 {% else %}{% lang tag_edit_btn = "Sửa" %}{% endif %}
             </button>
             {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</button>
-            {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_cancel_button = "Bỏ qua" %}">{% lang global_cancel_button = "Bỏ qua" %}</a>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
         </div><!-- .box-footer -->
     </div>
     </form>
@@ -73,9 +73,9 @@
                     <td>
                         <input name="chkId[]" class="minimal chkTag" type="checkbox" value="{{ item.getId }}">
                     </td>
-                    <td><b><a id="tags_name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
-                    <td><a id="tags_meta_title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
-                    <td><a id="tags_slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editableText"> {{ item.getSlug }}</a></td>
+                    <td><b><a data-name="name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
+                    <td><a data-name="title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
+                    <td><a data-name="slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editable-text"> {{ item.getSlug }}</a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>

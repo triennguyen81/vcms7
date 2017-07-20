@@ -35,7 +35,7 @@ class VSSupportonlineModel extends VSModelBackend
 
         parent::edit($id, $data);
 
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
+        $labelIds = $data['labels'];
         $this->__addLabels($id, $labelIds);
 
         $this->end();
@@ -63,7 +63,7 @@ class VSSupportonlineModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
+        $labelIds = $data['labels'];
         if (!empty($labelIds)) {
             $this->__addLabels($itemId, $labelIds);
         }
@@ -74,15 +74,36 @@ class VSSupportonlineModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->all();
-        $data = array();
+        /**
+         * Determine condition
+         */
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
+       
+
+        $elements['where'] = $where;
+
+        /**
+         * For sorting
+         */
+        $orderBy = "";
+        $sc      = "";
+
+        $orderBy = $this->_fieldPrefix . 'id';
+        $sc = ' DESC';
+        $elements['order'] = $orderBy . $sc;
+
+        
+
+        $list     = $this->getPaging($elements);
+        $data = array();
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
             $data[$item->getId()]         = $item;
             $this->_items[$item->getId()] = $item;
         }
 
+       
         return $data;
     }
 }

@@ -20,6 +20,11 @@ class VSLanguage extends VSModelBackend
     private $__langCode = "";
     private $__langType = "";
     private $__langPath = "";
+    /**
+     * Store cache language items of a page for editing on language edit mode.
+     * @var array
+     */
+    private $__pageLanguageItems = array();
 
     /**
      * Application current language.
@@ -28,6 +33,36 @@ class VSLanguage extends VSModelBackend
     private $__language = null;
 
     private $_langItemModel = null;
+
+    /**
+     * Get page language item.
+     * @return array
+     */
+    public function getPageLanguageItems() {
+        return $this->__pageLanguageItems;
+    }
+
+    /**
+     * Add language item to page languague item cache.
+     * @param  string $key   - Language item key.
+     * @param  string $value - Language item value.
+     */
+    public function addPageLanguageItem($key, $value) {
+        $this->__pageLanguageItems[$key] = $value;
+    }
+
+    /**
+     * Load current application language.
+     * @return object - instance of public or admin language.
+     */
+    public static function loadLanguage() {
+        // Make sure language type is public for public application
+        if (!defined("VS_ADMIN")) {
+            return VSLanguagePublic::getInstance();
+        }
+
+        return VSLanguageBackend::getInstance();
+    }
 
     /**
      * Check if application language is default one.
@@ -90,16 +125,17 @@ class VSLanguage extends VSModelBackend
 
     /**
      * Get path of current language specified by language code.
-     * @param  string $langCode - Code to get path.
+     * @param  string $type - Language type admin or public.
+     * @param  string $code - Code to get path.
      * @return string           - Path store language item files.
      */
-    private function __getLangPath($langCode = "")
+    public static function getPath($code = "", $type = 'admin')
     {
-        if (empty($langCode)) {
+        if (empty($code)) {
             throw new VSException(__METHOD__ . " - Language code cannot be empty");
         }
 
-        return VS_LANG_PATH . $this->__langType . DS . strtolower($langCode) . DS;
+        return VS_LANG_PATH . $type . DS . strtolower($code) . DS;
     }
 
     /**
@@ -115,7 +151,7 @@ class VSLanguage extends VSModelBackend
             throw new VSException(__METHOD__." - Illegal access, this function only called by VSLanguageBackend or VSLanguagePublic class.");
         }
 
-        $this->__langPath = $this->__getLangPath($this->__langCode);
+        $this->__langPath = $this->getPath($this->__langCode, $this->__langType);
         // Load language item model
         $this->_itemModel = new VSLanguageItem();
 
@@ -182,13 +218,10 @@ class VSLanguage extends VSModelBackend
             $condition = array($this->_fieldPrefix . 'status' => 1);
         }
 
-        $languagesData = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
-        foreach ($languagesData as $k => $v) {
-            $languageItem                         = clone $this->_entity->init($v);
-            $this->_items[$languageItem->getId()] = $languageItem;
-        }
+        $data = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
+        $languages = $this->parseEntities($data);
 
-        return $this->_items;
+        return $languages;
     }
 
     /**

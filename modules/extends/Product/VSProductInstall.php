@@ -7,7 +7,7 @@
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2
  */
 
 class VSProductInstall extends VSInstaller implements VSInstallerInterface
@@ -34,7 +34,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý Sản phẩm dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.4"); // Compatible version of CMS
         $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('article'));
@@ -71,12 +71,12 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('sku')->unique()
                 ->addIndex('slug')->unique()
             /**
-             * Table store object that link to product.
+             * Table store related products.
              */
             ->addTable('products_objects')
-                ->addColumn('products_id')->setInt(11)->notNull()->unsigned()
-                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
-                ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa sản phẩm liên quan')
+                ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa sản phẩm liên quan')
+                ->addColumn('products_id')->setInt(11)->notNull()->unsigned()->addComment("ID sản phẩm liên quan")
                 ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
                 ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->setVersion("1.1")
@@ -95,8 +95,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('new_from')->setDate()->addComment('Mới từ thời gian nào')
                 ->addColumn('new_to')->setDate()->addComment('Mới từ thời gian nào')
             ->addTable('products_objects')
-                ->renameColumn('products_id','product_id')->setInt(11)->notNull()->unsigned()
-                ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
+                ->renameColumn('products_id','product_id')->setInt(11)->notNull()->unsigned()->addComment('Id sản phẩm liên quan')
+                ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa sản phẩm liên quan')
             ->addTable('product_bundle_options')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm cha")
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề tuỳ chọn')
@@ -143,7 +143,9 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->setVersion("1.2")
             ->addTable('products')
-                ->addColumn('bought')->setInt(11)->unsigned()->addComment("Số lần được mua")
+                ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lần được mua")
+                ->addColumn('is_configuration')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment("Flag configuration product")
+                ->addIndex(array('is_configuration'))
             ->addTable('product_configurable_attributes')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm configurable")
                 ->addColumn('attribute_id')->setInt(11)->unsigned()->addComment("Thuộc tính sử dụng")
@@ -159,6 +161,10 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('price')->setDecimal()->unsigned()->addComment("Giá bán")
                 ->addIndex(array('product_id','user_group_id'))
                 ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_tier_prices')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
+                ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lượng áp dụng")
+                ->addColumn('price')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment("Giá áp dụng")
         ;
         parent::_init();
     }

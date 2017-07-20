@@ -29,12 +29,150 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model                      = VSModel::getInstance()->load($this);
-        $this->categoryModel              = VSModel::getInstance()->load("VSCategoryModel");
-        $this->categoryModel->dataSetting = VSSetting::s('article_category_data', 0);
+        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
+    }
+
+    public function postMigrate() {
+        $moduleClass = VSString::toUpper($this->request->post('to_module'));
+        $articleIds = $this->request->get('chkId');
+
+        try {
+            $moduleName = $this->lang->t('article_module_name',"Bài viết");
+            $module = VSVirtual::getInstance()->getByClass($moduleClass);
+            if(false !== $module) {
+                $moduleName = $module->getName();
+            }
+
+            $quantity = $this->model->migrate($moduleClass,$articleIds);
+
+            $msg = sprintf($this->lang->t('article_migrate_success',"Chuyển %d bài viết sang module [%s - %s] thành công"),
+                $quantity, $moduleClass,$moduleName);
+            $this->setMessage($msg);
+            VSRedirect::to($moduleClass);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function modules() {
+        $result = array('status' => true);
+
+        try {
+            $virtualModel = VSModel::getInstance()->load("Virtual");
+            $modules = $virtualModel->getByParentClass("Article");
+
+            $data = array();
+            $moduleName = VSString::toLower(VSRequest::vs(0));
+            if($moduleName != 'article') {
+                $data['article'] = $this->lang->t('article_module_name',"Bài viết");
+            }
+
+            foreach($modules as $id => $module) {
+                if($moduleName == VSString::toLower($module->getClass())) continue;
+                $data[$module->getClass()] = $module->getName();
+            }
+
+            $result['data'] = $data;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postMigrateModule() {
+
+    }
+
+    /**
+     * Delete a related article from an object.
+     */
+    public function deleteRelated()
+    {
+        $objectId   = $this->request->vs(2);
+        $objectType = $this->request->get('type');
+        $relatedId  = $this->request->get('article_id');
+
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $response['message'] = $this->lang->t('article_delete_related_success', "Xoá bài viết liên quan thành công!");
+        } catch (VSException $e) {
+            $response['status']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
+
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if (empty($customTemplate)) {
+            $template = 'Article/list.articles';
+        } else {
+            $template = $customTemplate;
+        }
+
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+
+        $this->view->render($template, array(
+            'items'       => $items,
+            'articleImgs' => $articleImgs,
+            'ajax'        => true,
+        ));
+    }
+
+    /**
+     * Listing products action to add to somewhere (an HTML container).
+     */
+    public function selectList()
+    {
+        $containerId = $this->request->get('containerId');
+
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_article_ids');
+        $filters['paging'] = true;
+
+        try {
+            // Flag to get all article, no virtual module filter
+            $this->model->virtualFilter = false;
+            $articles   = $this->model->getAll($filters);
+            // $categories = $this->modelCategory->getModuleCategories('Article');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
+
+        // Get virtual modules to filter
+        $modelVirtual = VSModel::getInstance()->load("Virtual");
+        $modules = $modelVirtual->getByParentClass('Article');
+
+        $this->view->render('Article/list.select', array(
+            'articles'    => $articles,
+            'articleImgs' => $articleImgs,
+            'containerId' => $containerId,
+            'modules' => $modules,
+            // 'categories'  => $categories,
+            'filters'     => $filters,
+        ));
     }
 
     public function postUpdateFieldCategory()
@@ -44,7 +182,7 @@ class VSArticleBackendController extends VSControllerBackend
         $value = $this->request->post('value');
 
         try {
-            $this->categoryModel->updateField($id, $name, $value);
+            $this->modelCategory->updateField($id, $name, $value);
             echo 'true';
         } catch (VSException $e) {
             echo $e->message();
@@ -53,7 +191,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->view->renderWithFile('Article/form', array(
             'categories' => $categories,
@@ -62,14 +200,14 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $dataFilter = array(
+        $filters = array(
             'author'   => $this->request->get('author'),
-            'sort'     => $this->request->get('sort'),
-            'order'    => $this->request->get('order'),
+            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
             'category' => $this->request->get('category'),
+            'paging' => true
         );
 
-        $list   = $this->model->getAll($dataFilter);
+        $list   = $this->model->getAll($filters);
 
         $authorIds = array();
         foreach ($list as $article) {
@@ -90,16 +228,12 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postNew()
     {
-        // $this->validate->filterRules(array(
-        //     'content' => 'basic_tags',
-        // ));
-
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'slug'  => 'required',
         ), false);
 
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -116,7 +250,6 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            $data['article_tags'] = $this->request->post('article_tags');
             $articleId = $this->model->add($data);
 
             if ($articleId) {
@@ -131,7 +264,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
-            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::vs(0)  . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Article/form', array(
@@ -140,6 +273,11 @@ class VSArticleBackendController extends VSControllerBackend
                 'categories' => $categories,
             ));
         }
+    }
+
+    public function postSearch() {
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
     public function search()
@@ -190,12 +328,13 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $data       = $this->model->getItem($id);
-            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             $arrData    = array(
                 'categories' => $categories,
                 'data'       => $data,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+                'listArticleDocs' => VSFile::getInstance()->getDataByListIds('article_docs', $id)
             );
 
             if(VSSetting::s(VSRequest::vs(0)."_has_related_product",0)
@@ -214,7 +353,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         // $this->validate->filterRules(array(
         //     'content' => 'basic_tags',
@@ -245,7 +384,6 @@ class VSArticleBackendController extends VSControllerBackend
         $title = $this->request->post('title');
 
         try {
-            $data['tags'] = $this->request->post('tags');
             $this->model->edit($id, $data);
 
             if ($id) {
@@ -258,9 +396,12 @@ class VSArticleBackendController extends VSControllerBackend
                 }
             }
 
-            $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
+            $publicURL = $this->request->vs(0)."/detail/".$id;
+            $msg = sprintf(
+                $this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công! <a href=\"%s\" target=\"_blank\">Xem nội dung ngoài website</a>."),
+                $title, $id, $publicURL);
             $this->setMessage($msg);
-            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Article/form', array(

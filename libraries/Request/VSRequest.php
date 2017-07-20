@@ -8,11 +8,20 @@
  * @version 1.0
  */
 
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
+
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
+
 class VSRequest implements VSInterfaceLibrary
 {
     private static $__instance = null;
     private static $__vs       = null;
     private static $__vsString = "";
+    private static $__post = null;
 
     /**
      * The key that indicates an 'overridden' request method.
@@ -65,6 +74,10 @@ class VSRequest implements VSInterfaceLibrary
         'rss'  => array('application/rss+xml'),
     );
 
+    public static function isCrawler(array $headers = null, $userAgent = null) {
+        $crawlerDetect = new CrawlerDetect($headers, $userAgent);
+        return $crawlerDetect->isCrawler($userAgent);
+    }
     /**
      * GetInstance
      * @return $__instance
@@ -142,13 +155,13 @@ class VSRequest implements VSInterfaceLibrary
 
     private static function __setVS()
     {
-        $vsParam = trim(self::get('vs'), SLASH);
+        $vsParam = trim(self::get('vs'), "/");
         // if public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
-            /*$vs = explode(SLASH, $vsParam);
+            /*$vs = explode("/", $vsParam);
 
             if ($lang = VSLanguagePublic::getInstance()->getLanguageByCode($vs[0])) {
-            $vsParam = VSString::removeFirst($vsParam, SLASH);
+            $vsParam = VSString::removeFirst($vsParam, "/");
             }*/
 
             $vsParam = VSPath::getInstance()->getReal($vsParam);
@@ -159,7 +172,7 @@ class VSRequest implements VSInterfaceLibrary
             self::$__vs       = array();
         } else {
             self::$__vsString = $vsParam;
-            self::$__vs       = explode(SLASH, $vsParam);
+            self::$__vs       = explode("/", $vsParam);
         }
     }
 
@@ -259,7 +272,7 @@ class VSRequest implements VSInterfaceLibrary
     public static function r($path = '')
     {
         if (defined('VS_ADMIN')) {
-            return VSUrl::base() . BASE_ADMIN . VS_URI . $path;
+            return VSUrl::base() . $path;
         } else {
             return VSUrl::base() . BASE_INDEX . VS_URI . $path;
         }
@@ -361,6 +374,12 @@ class VSRequest implements VSInterfaceLibrary
         return static::lookup($_GET, $key, $default);
     }
 
+    public static function setPost($key, $value = "") {
+        // Just make sure this function won't by pass self::post first setting value
+        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
+        self::$__post[$key] = $value;
+    }
+
     /**
      * Get the value of an item in the $_POST array.
      *
@@ -370,7 +389,12 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function post($key = null, $default = null)
     {
-        return static::lookup($_POST, $key, $default);
+        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
+        if($key === null) return self::$__post;
+
+        if(!isset(self::$__post[$key])) return null;
+
+        return self::$__post[$key];
     }
 
     /**
@@ -1124,17 +1148,32 @@ class VSRequest implements VSInterfaceLibrary
     public static function rest($api = "", $data = array())
     {
         // Build rest url
-        $url             = VS_REST_URL . $api . DS;
-        $data['secure']  = VSSetting::s("rest_secure_code", "");
+        if(VS_REST_URL === false) {
+            throw new VSException(__METHOD__." - Rest URL is empty");
+        }
+
+        $url             = VS_REST_URL . $api . '/';
+
         $data['website'] = BASE_URL;
 
         return self::doPost($data, $url);
     }
 
-    public static function doPost($data, $url)
+    public static function doPost($data, $url, $headers = array(), $options = array())
     {
         try {
-            $response = Requests::post($url, array(), $data);
+            $response = Requests::post($url, $headers, $data, $options);
+        }
+        catch(Exception $e) {
+            throw new VSException($e->getMessage());
+        }
+
+        return $response;
+    }
+
+    public static function doGet($url, $headers = array(), $options = array()) {
+        try {
+            $response = Requests::get($url,$headers,$options);
         }
         catch(Exception $e) {
             throw new VSException($e->getMessage());

@@ -82,7 +82,7 @@ class VSModule extends VSModelBackend
         $coreModules = self::getCores();
         if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
             $path = VS_CORE_PATH . $moduleName . DS;
-            if (VSFile::exists($path)) {
+            if (VSDir::exists($path)) {
                 return $path;
             } else {
                 return false;
@@ -90,7 +90,7 @@ class VSModule extends VSModelBackend
         }
 
         $path = VS_EXTEND_PATH . $moduleName . DS;
-        if (VSFile::exists($path)) {
+        if (VSDir::exists($path)) {
             return $path;
         }
 
@@ -117,7 +117,7 @@ class VSModule extends VSModelBackend
      * @param  $className (string) - name of class to parse to module name.
      * @return string - Module name.
      */
-    public static function parse($className = '')
+    public static function parse($className = '', $forceBackend = false)
     {
         return ucfirst(VSString::replace($className,array(
             VS,
@@ -152,13 +152,13 @@ class VSModule extends VSModelBackend
     public static function getCores()
     {
         if (!empty(self::$__decodedJson)) {
-            return self::$__decodedJson['modules_cores'];
+            return self::$__decodedJson['core_modules'];
         }
 
         $modules             = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
-        return $modules['modules_cores'];
+        return $modules['core_modules'];
     }
 
     /**

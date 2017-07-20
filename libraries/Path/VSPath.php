@@ -96,11 +96,11 @@ class VSPath extends VSModelBackend
         }
 
         // Remove the first element of URL if its the language code
-        $vs = trim($_GET['vs'], SLASH);
+        $vs = trim($_GET['vs'], "/");
         // Compare if current language different from default
         if (!$this->_language->isDefault()) {
             // Remove the first element
-            $_GET['vs'] = VSString::removeFirst($_GET['vs'], SLASH);
+            $_GET['vs'] = VSString::removeFirst($_GET['vs'], "/");
             $vs         = $_GET['vs'];
         }
 
@@ -131,7 +131,7 @@ class VSPath extends VSModelBackend
         $vs = $this->pure();
         // Get page parameter
         $page = intval(VSRequest::get('page'));
-        
+
         // Redirect from real url to alias
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
@@ -149,10 +149,6 @@ class VSPath extends VSModelBackend
         // Check if this request path has alias
         if ($this->__hasAlias($vs) === true) {
             $requestPath = $this->getByAlias($vs);
-            // No need to check this, the hasAlias already did it
-            // if ($requestPath === false) {
-            //     return;
-            // }
 
             // If this path is non redirect, just return, no need to do anything else
             if ($requestPath->getRedirect() == self::NON_REDIRECT) {
@@ -273,8 +269,8 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $where = array(
-            $this->_fieldPrefix . 'real'         => $realPath,
             $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix . 'real'         => $realPath,
         );
 
         if (!empty($type)) {
@@ -307,7 +303,7 @@ class VSPath extends VSModelBackend
 
         // Custom link special case
         if ($entity instanceof VSMenuCustomLinkEntity) {
-            $path = $this->getByReal($entity->getUrl());
+            $path = $this->getByReal($entity->getUrl(),self::NON_REDIRECT);
             if ($path !== false) {
                 $itemSlug = $path->getAlias();
             } else {
@@ -331,7 +327,7 @@ class VSPath extends VSModelBackend
         }
 
         try {
-            $path = $this->getByReal($realPath);
+            $path = $this->getByReal($realPath,self::NON_REDIRECT);
 
             if ($path === false) {
                 if ($returnModuleSlug) {

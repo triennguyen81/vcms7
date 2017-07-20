@@ -73,15 +73,15 @@ class VSModuleEntity extends VSEntity
         // Checking update from REST
         $data               = array('version' => $this->getVersion());
 
-        try {
-            $response           = VSRequest::getInstance()->rest('module',$data);
-            $resultREST         = json_decode($response->body, true)['up_to_date'];
-        }
-        catch(VSException $e) {
-            $resultREST = true;
-        }
-
-        $this->__updateType = 'REST';
+        // try {
+        //     $response           = VSRequest::getInstance()->rest('module',$data);
+        //     $resultREST         = json_decode($response->body, true)['up_to_date'];
+        // }
+        // catch(VSException $e) {
+        //     $resultREST = true;
+        // }
+        //
+        // $this->__updateType = 'REST';
 
         // Checking update from module source
         $installerClass = $this->__getInstallerClass();
@@ -107,7 +107,7 @@ class VSModuleEntity extends VSEntity
             $this->__updateType = 'SOURCE';
         }
 
-        $this->__upToDate = ($resultREST && $resultSource);
+        $this->__upToDate = $resultSource;//($resultREST && $resultSource);
 
         return $this;
     }

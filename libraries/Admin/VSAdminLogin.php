@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSAdminLoginModel
+ * Class VSAdminLogin
+ * @category Library
+ * @package Admin
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAdminLogin extends VSModelBackend
@@ -37,7 +42,8 @@ class VSAdminLogin extends VSModelBackend
 
         $adminId = intval($adminId);
 
-        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId));
+        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId),
+        "ORDER BY ".$this->_primaryKey." DESC");
 
         if (empty($loginData)) {
             return false;
@@ -45,7 +51,7 @@ class VSAdminLogin extends VSModelBackend
 
         $login = $this->parseEntity(current($loginData));
 
-        if (!VSPassword::hash($token, $login->getToken())) {
+        if (!VSPassword::verify($token, $login->getToken())) {
             $this->removeLogin($adminId);
             return false;
         }

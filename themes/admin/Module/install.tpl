@@ -16,6 +16,7 @@
         </div>
     </div>
 </div>
+{% if loop.index%3==0 %}<div class="clearfix"></div>{% endif %}
 {% endfor %}
 {% endblock %}
 {% block custom_js %}

@@ -61,16 +61,44 @@ class VSFavoritePublicController extends VSControllerPublic {
         try {
             $limit = VSSetting::s('favorite_index_pagesize',9);
 
-            $favoriteItems = $this->modelItem->getByUser($user, $limit);
-            $this->view->render('Favorite/home', array(
-                'favoriteItems' => $favoriteItems
-            ));
+            $favoriteItems = $this->modelItem->getByUser($user, $limit, true);
         }
         catch(VSException $e) {
-
+            $this->setErrors($e->message());
         }
+
+        $this->view->render('Favorite/home', array(
+            'favoriteItems' => $favoriteItems
+        ));
     }
 
+    /**
+     * Remove favorite item process
+     */
+    public function remove() {
+        $user = $this->checkLogin();
+        $itemId = $this->request->vs(2);
+
+        try {
+            // Getting item
+            $item = $this->modelItem->getItem($itemId);
+            $favorite = $this->model->getItemByUser($user,$item->getFavoriteId());
+
+            $this->modelItem->remove($item->getId());
+
+            $msg = $this->lang->t('favorite_remove_item_success',"Xoá đối tượng khỏi danh mục ưa thích thành công");
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to("favorite");
+    }
+
+    /**
+     * Ajax remove.
+     */
     public function postRemove() {
         $user = $this->checkLogin();
         $itemId = $this->request->post('id');
@@ -81,10 +109,12 @@ class VSFavoritePublicController extends VSControllerPublic {
         );
 
         try {
+            // Getting item
             $item = $this->modelItem->getItem($itemId);
-            $favorite = $this->model->getItemOfUser($user,$item->getFavoriteId());
+            $favorite = $this->model->getItemByUser($user,$item->getFavoriteId());
 
             $this->modelItem->remove($item->getId());
+            $result['objectId'] = $item->getObjectId();
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -94,6 +124,9 @@ class VSFavoritePublicController extends VSControllerPublic {
         VSJson::response($result);
     }
 
+    /**
+     * Add to favorite process.
+     */
     public function postAdd() {
         $user = $this->checkLogin();
 
@@ -109,8 +142,9 @@ class VSFavoritePublicController extends VSControllerPublic {
         );
 
         try {
+            // Get favorite list
             if(empty($favoriteId)) $favorite = $this->model->getDefault();
-            else $favorite = $this->model->getItemOfUser($user, $favoriteId);
+            else $favorite = $this->model->getItemByUser($user, $favoriteId);
 
             $result['itemId'] = $this->modelItem->addToFavorite($favorite,$data);
         }

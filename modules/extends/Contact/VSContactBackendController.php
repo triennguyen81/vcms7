@@ -105,8 +105,8 @@ class VSContactBackendController extends VSControllerBackend
             VSRedirect::to('contact');
         }
 
-        $this->model->updateField($info['id'], 'contacts_reply', $info['contact_reply']);
-        $this->model->updateField($info['id'], 'contacts_view', VSContactModel::REPLIED);
+        $this->model->updateField($info['id'], 'reply', $info['contact_reply']);
+        $this->model->updateField($info['id'], 'view', VSContactModel::REPLIED);
 
         VSRedirect::to(VSRequest::vs(0));
     }

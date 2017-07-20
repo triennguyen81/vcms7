@@ -32,6 +32,19 @@ class VSJson
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
     /**
+     * Get JSON input data.
+     * @param  string or integer $key - Key to fetch data.
+     * @return mixed
+     */
+    public static function getInput($key = null) {
+        $data = self::decode(file_get_contents('php://input'),true);
+
+        if(null !== $key) return $data[$key];
+
+        return $data;
+    }
+
+    /**
      * Get the json error type.
      * @return array - Json error type with index is error code, value is error constant.
      */
@@ -165,6 +178,7 @@ class VSJson
     {
         header('Content-Type: application/json');
         echo self::encode($data);
+        exit();
     }
 
     /**

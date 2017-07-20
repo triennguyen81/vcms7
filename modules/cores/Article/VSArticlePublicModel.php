@@ -18,7 +18,83 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryPrefix = "categories_objects_";
 
+    protected $_tableObject  = TABLE_PREFIX . 'articles_objects';
+    protected $_objectPrefix = 'articles_objects_';
+
     private $__virtualFilters = array();
+
+    /**
+     * Get related articles of an object.
+     * @param  mixed  $object   - String of object name or instance of object.
+     * @param  integer $objectId
+     * @return array - List of VSArticleEntity
+     */
+    public function getRelatedArticles($object = null, $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_tableObject . " o " .
+        "ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id " .
+        "WHERE a." . $this->_fieldPrefix . "status > 0 " .
+        "AND o." . $this->_objectPrefix . "object_type=? " .
+        "AND o." . $this->_objectPrefix . "object_id=? " .
+        "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql, array($moduleName, $objectId));
+
+        $articles = $this->parseEntities($data);
+
+        return $articles;
+    }
+
+    /**
+     * Load related articles for multiple objects. All object in array must be in same object type.
+     * @param array $objects
+     * @return array - List of related articles.
+     */
+    public function loadRelatedArticles($objects = array(), $sort = array())
+    {
+        if (empty($objects)) {
+            return;
+        }
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+
+        $sql = "SELECT a.*,o." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " a" .
+        " LEFT JOIN " . $this->_tableObject . " o" .
+        " ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id" .
+        " WHERE a." . $this->_fieldPrefix . "status>0 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " AND o." . $this->_objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")";
+
+        /**
+         * For sorting
+         */
+        // Default sorting
+        $order = "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
+        if (!empty($sort)) {
+            $order = "ORDER BY ".$this->_buildSortQuery($sort);
+        }
+
+        $sql .= " " . $order;
+
+        $data     = $this->query($sql);
+        $articles = array();
+        foreach ($data as $row) {
+            $article = clone $this->_entity->init($row);
+            $objects[$row['id']]->addArticle($article);
+            $articles[$article->getId()] = $article;
+        }
+
+        $this->_items += $articles;
+
+        return $articles;
+    }
 
     /**
      * GetInstance
@@ -44,20 +120,27 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  array  $categories - List of VSCategoryEntity.
      * @return array             - List of VSArticleEntity.
      */
-    public function loadForCategories($categories = array(),$limit = 5) {
-        $sql = array();
-        foreach($categories as $categoryId => $category) {
-            $sql[] = "SELECT a.*,(".$categoryId.") as category_id FROM ".$this->_tableName." a ".
-                "LEFT JOIN ".$this->_tableCategory." co ".
-                "ON co.".$this->_categoryPrefix."item_id=a.".$this->_primaryKey.
-                " WHERE co.".$this->_categoryPrefix."categories_id=".$categoryId.
-                " LIMIT 0,".$limit;
+    public function loadForCategories($categories = array(), $limit = 5)
+    {
+        if (empty($categories)) {
+            return array();
         }
-        $articleSQL = "SELECT l.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS l";
-        $data = $this->query($articleSQL);
+
+        $sql = array();
+        foreach ($categories as $categoryId => $category) {
+            $sql[] = "SELECT a.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " a " .
+            "LEFT JOIN " . $this->_tableCategory . " co " .
+            "ON co." . $this->_categoryPrefix . "item_id=a." . $this->_primaryKey .
+            " WHERE co." . $this->_categoryPrefix . "categories_id=" . $categoryId .
+            " ORDER BY a." . $this->_fieldPrefix . "published_at DESC" .
+                " LIMIT 0," . $limit;
+        }
+
+        $articleSQL = "SELECT l.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS l";
+        $data       = $this->query($articleSQL);
 
         $articles = array();
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $article = $this->parseEntity($row);
             $categories[$row['category_id']]->addChild($article);
             $articles[$article->getId()] = $article;
@@ -81,7 +164,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $categories = $categoryModel->getModuleCategories($moduleName);
 
-        $categoryObjectModel->loadCategoriesForItems(array($article->getId() => $article), $categories);
+        $categoryObjectModel->mapItems(array($article->getId() => $article), $categories);
     }
     /**
      * Overwrite method of parent.
@@ -91,7 +174,7 @@ class VSArticlePublicModel extends VSModelPublic
      */
     public function getItem($id = 0, $reload = false)
     {
-        if (isset($this->_items[$id])) {
+        if (false === $reload && isset($this->_items[$id])) {
             $item = $this->_items[$id];
             if (empty($item->getParents())) {
                 $this->__addCategories($item);
@@ -103,18 +186,18 @@ class VSArticlePublicModel extends VSModelPublic
         $item = parent::getItem($id, $reload);
 
         if (time() < $item->unixTime()) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+            throw new VSException('Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản', 'article_earlier');
         }
 
-        if($item->getStatus() == 0)
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+        if ($item->getStatus() == 0) {
+            throw new VSException('Nội dung này đang được ẩn bởi quản trị viên', 'article_disabled');
+        }
 
         $this->__addCategories($item);
 
-        if(!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
-        && VSModule::checkInstall("Product")) {
-            $modelProduct = VSModel::getInstance()->load("Product");
-            $modelProduct->loadRelatedProducts(array($item->getId() => $item));
+        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
+            $articles = $this->getRelatedArticles("Article", $item->getId());
+            $item->addArticles($articles);
         }
 
         return $item;
@@ -123,7 +206,7 @@ class VSArticlePublicModel extends VSModelPublic
     public function virtualFilters($values = array())
     {
         // No filter if no virtual module using this module
-        if(!$this->_entity->hasField('virtual')) {
+        if (!$this->_entity->hasField('virtual')) {
             return $this;
         }
 
@@ -134,15 +217,51 @@ class VSArticlePublicModel extends VSModelPublic
             $vValues = $values;
         }
 
-        $this->__virtualFilters = array_unique(array_merge($vValues, $this->__virtualFilters));
+        $this->__virtualFilters = VSArray::unique(VSArray::merge($vValues, $this->__virtualFilters));
 
         return $this;
     }
 
-    public function getRecent($limit = 0, $ignoreId = 0)
+    public function getRecent($limit = 0, $loadCategory = false, $ignoreIds = array(), $paging = false)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
+        }
+
+        $sortKey = 'published_at';
+        if(!empty(VSRequest::vs(0))) {
+            $sortKey = VSSetting::s(VSRequest::vs(0).'_order_by','published_at');
+        }
+
+        $filters = array(
+            'limit'         => $limit,
+            'load_category' => $loadCategory,
+            'ignore_ids'    => $ignoreIds,
+            'sort'          => array($sortKey => 'DESC'),
+            'paging'        => $paging
+        );
+
+        if (!empty($this->__virtualFilters)) {
+            $filters['modules']     = $this->__virtualFilters;
+            $this->__virtualFilters = array();
+        }
+
+        $articles = $this->getAll($filters);
+
+        return $articles;
+    }
+    /**
+     * Get article by status()
+     * @param  array $virtual           - list virtuals
+     * @param  integer $limit        - Quantity of articles.
+     * @param  integer $status        - Status of articles.
+     * @return array of VSArticleEntity.
+     * @author Spider (Thanh Tung) <tuananh@vietsol.net>
+     */
+    public function getByStatus($virtual = array(), $limit = 0, $status = 1)
+    {
+        if (empty($limit)) {
+            $limit = VSSetting::s('article_status_limit', 15);
         }
 
         $limit    = intval($limit);
@@ -150,20 +269,16 @@ class VSArticlePublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
         $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
-        ' AND ' . $this->_fieldPrefix . 'status = 1' .
+        ' AND ' . $this->_fieldPrefix . 'status = ' . $status .
         ' AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
 
-        if (!empty($this->__virtualFilters)) {
-            $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
-            $this->__virtualFilters = array();
+        if (empty($virtual)) {
+            $virtual = array('article');
         }
 
-        if (!empty($ignoreId)) {
-            $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
-        }
+        $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $virtual, "'%s'") . ')';
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
-
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
         foreach ($data as $k => $v) {
@@ -184,9 +299,18 @@ class VSArticlePublicModel extends VSModelPublic
      */
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
     {
-        $item = $this->getItem($id);
+        $item    = $this->getItem($id);
+        if (empty($item->parentIds())) {
+            return array();
+        }
 
-        return $this->getByCategories(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
+        $filters = array(
+            'limit'         => $limit,
+            'load_category' => $loadCategory,
+            'ignore_id' => $item->getId()
+        );
+
+        return $this->getByCategories($item->parentIds(), $filters);
     }
 
     /**
@@ -194,7 +318,7 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  array  $ids - Id of categories.
      * @return array of VSArticleEntitty
      */
-    public function getByCategories($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
+    public function getByCategories($ids = array(), $filters = array())
     {
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
@@ -205,20 +329,27 @@ class VSArticlePublicModel extends VSModelPublic
         'ON co.' . $this->_categoryPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
         'WHERE co.' . $this->_categoryPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
-        'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
-        'AND ' . $this->_fieldPrefix . 'status = 1';
+        'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'status > 0';
 
-        if (!empty($ignoreId)) {
-            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        if (!empty($filters['ignore_id'])) {
+            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
         }
 
-        if (!empty(VSRequest::vs(0))) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
+        if (empty($filters['sort'])) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_fieldPrefix . "published_at DESC";
         } else {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC';
+            $sql .= " ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        if (empty($filters['limit'])) {
+            $filters['limit'] = 12;
+        }
+
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
+
+        $data     = $this->getPagingByCustomSQL($sql, $filters['limit'], $paging);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -226,13 +357,13 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $item;
         }
 
-        if (!empty($loadCategory)) {
+        if (isset($filters['load_category'])) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
 
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
-            $categoryObjectModel->loadCategoriesForItems($articles, $categories);
+            $categoryObjectModel->mapItems($articles, $categories);
         }
 
         return $articles;
@@ -270,10 +401,109 @@ class VSArticlePublicModel extends VSModelPublic
         return $this->search($keyword,
             array('title'),
             array(
-                // 'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC',
                 'status' => 1,
                 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             )
         );
+    }
+
+    public function getAll($filters = array())
+    {
+        $isSearch = false;
+        $sql      = "SELECT a.* FROM " . $this->_tableName . " a ";
+
+        /**
+         * Determine condition
+         */
+        $condition   = array();
+        $langCode    = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $condition[] = "a." . $this->_fieldPrefix . "lang = " . $this->doQuote($langCode);
+        $condition[] = "a." . $this->_fieldPrefix . "status > 0";
+        $condition[] = "a." . $this->_fieldPrefix . "published_at <= " . $this->doQuote(date('Y-m-d H:i:s'));
+
+        // Get request module
+        $requestModule = VSRequest::vs(0);
+
+        // Virtual filter
+        // Custom filter
+        if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
+            $condition[] = "a." . $this->_fieldPrefix . "virtual IN (" . VSString::implode(",", $filters['modules'], "'%s'") . ")";
+        }
+
+        if (!empty($filters['ignore_ids'])) {
+            $condition[] = "a." . $this->_primaryKey . " NOT IN (" . VSString::implode(",", $filters['ignore_ids']) . ")";
+        }
+
+        if (!empty($filters['author'])) {
+            $condition[] = "a." . $this->_fieldPrefix . "author_id=" . intval($filters['author']);
+        }
+
+        if(!empty($filters['other'])) {
+            foreach($filters['other'] as $field => $value) {
+                $condition[] = "a.".$this->_fieldPrefix.$field.$value;
+            }
+        }
+
+        $needCategoryJoin = false;
+        if(!empty($filters['category_ids'])) {
+            $condition[] = "co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $filters['category_ids']) . ")";
+            $needCategoryJoin = true;
+        }
+
+        /**
+         * For sorting
+         */
+        $order = "";
+        if ($isSearch === false) {
+            // Default sorting
+            $order = "ORDER BY a." . $this->_fieldPrefix . "order DESC, a." . $this->_fieldPrefix . "published_at DESC";
+            if (!empty($filters['sort'])) {
+                $order = "ORDER BY ".$this->_buildSortQuery($filters['sort']);
+            }
+        }
+
+        if($needCategoryJoin) {
+            $sql .= "LEFT JOIN " . $this->_tableCategory . " co " .
+                "ON co." . $this->_categoryPrefix . "item_id=a." . $this->_primaryKey . " " .
+                "AND co." . $this->_categoryPrefix . "object_type=" . $this->doQuote("Article");
+        }
+
+        $sql .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $order;
+        // Paging flag
+        $paging = false;
+        if(isset($filters['paging'])) $paging = $filters['paging'];
+
+        // Limited
+        $limit = null;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        $articles = $this->parseEntities($data);
+
+        if (!empty($filters['load_category'])) {
+            $categories = array();
+            // Get categories
+            $categoryModel       = VSModel::getInstance()->load('Category');
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+            if (!empty($requestModule)) {
+                $categories = $categoryModel->getModuleCategories($requestModule);
+            }
+
+            $categoryObjectModel->mapItems($articles, $categories);
+        }
+
+        return $articles;
+    }
+
+    public function getForSiteMap() {
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."status > 0 AND ".$this->_fieldPrefix."published_at <= NOW()".
+            " AND ".$this->_fieldPrefix."lang = ".$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
     }
 }

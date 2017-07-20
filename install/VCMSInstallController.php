@@ -76,7 +76,7 @@ class VCMSInstallController
     {
         $this->request = VSRequest::getInstance();
         $this->session = VSSession::getInstance();
-        $this->view    = VSView::getInstance($this, VS_INSTALL_PATH);
+        $this->view    = VSView::getInstance($this, VS_INSTALL_PATH, VS_CACHE_PATH."install");
 
         $this->view->addGlobal('INSTALL_THEME_URL', BASE_URL . 'install/Themes/');
         $this->view->addGlobal('INSTALL_URL', INSTALL_URL);

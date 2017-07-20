@@ -1,15 +1,15 @@
-<form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ data.id }}" method="post">
-{% if data.getId %}<input type="hidden" id="id" name="id" value="{{ data.id }}" />{% endif %}
+<form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ category.id }}" method="post">
+{% if category.getId %}<input type="hidden" id="id" name="id" value="{{ category.id }}" />{% endif %}
 <div id="frm-admin" class="modal fade" role="dialog">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title">
-                {% if not data.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
+                {% if not category.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
                     {% lang admin_create_title = "Tạo người dùng mới" %}
                 {% else %}<i class="fa fa-edit text-light-blue"></i>
-                    {% lang admin_edit_title = 'Chỉnh sửa thông tin: ' %} <b>{{ data.getEmail }}</b>{% endif %}
+                    {% lang admin_edit_title = 'Chỉnh sửa thông tin: ' %} <b>{{ category.getEmail }}</b>{% endif %}
                 </h4>
             </div>
             <div class="modal-body">
@@ -19,7 +19,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="" value="{{ data.getEmail }}">
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="" value="{{ category.getEmail }}">
                                     <p class="help-block">{% lang admin_email_help = "Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu." %}</p>
                                 </div>
                             </div>
@@ -28,7 +28,7 @@
                                     <label for="languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
                                     <select style="width: 100%" class="form-control select2" name="languages_id">
                                         {% for language in languages %}
-                                        <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
+                                        <option value="{{ language.getId }}"{% if language.getId == category.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
                                         {% endfor %}
                                     </select>
                                     <p class="help-block">{% lang admin_language_help = "Ngôn ngữ sử dụng khi quản trị hệ thống." %}</p>
@@ -39,14 +39,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="" value="{{ data.getFirstName }}" required>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="" value="{{ category.getFirstName }}" required>
                                     <p class="help-block">{% lang admin_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="last_name">{% lang admin_last_name = 'Họ' %}</label>
-                                    <input type="text" class="form-control" id="last_name" name="last_name" placeholder="" value="{{ data.getLastName }}">
+                                    <input type="text" class="form-control" id="last_name" name="last_name" placeholder="" value="{{ category.getLastName }}">
                                     <p class="help-block">{% lang admin_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
                                 </div>
                             </div>
@@ -72,7 +72,7 @@
                             <label for="group_ids[]">{% lang admin_group = 'Nhóm' %}</label>
                             <select class="form-control" name="group_ids[]" multiple="multiple">
                             {% for group in groups %}
-                                <option value="{{ group.getId }}"{% if data.isInGroup(group.getId) %} selected{% endif %}>{{ group.getTitle }}</option>
+                                <option value="{{ group.getId }}"{% if category.isInGroup(group.getId) %} selected{% endif %}>{{ group.getTitle }}</option>
                             {% endfor %}
                             </select>
                             <p class="help-block">{% lang admin_group_help = "Bấm chọn nhóm cho quản trị viên. Bấm chuột và giữ Shift nếu muốn chọn nhiều nhóm trong cùng một dãy liên tiếp hoặc giữ Ctrl nếu muốn chọn nhóm ở cách nhau." %}</p>
@@ -83,17 +83,23 @@
                             <label for="group_ids[]">{% lang admin_roles = 'Nhóm quyền' %}</label>
                             <select class="form-control" name="role_ids[]" multiple="multiple">
                             {% for role in roles %}
-                                <option value="{{ role.getId }}"{% if data.hasRole(role.getId) %} selected{% endif %}>{{ role.getTitle }}</option>
+                                <option value="{{ role.getId }}"{% if category.hasRole(role.getId) %} selected{% endif %}>{{ role.getTitle }}</option>
                             {% endfor %}
                             </select>
                             <p class="help-block">{% lang admin_role_help = "Bấm chọn nhóm quyền cho quản trị viên. Tính năng tương tự như chọn nhóm quản trị viên." %}</p>
                         </div>
                         {% endif %}
                         <div class="row">
-                            <div class="col-xs-4"><label>{% lang admin_status = 'Trạng thái' %}</label>
+                            <div class="col-xs-6"><label>{% lang admin_status = 'Trạng thái' %}</label>
                                 <div class="checkbox">
                                     <input type="hidden" name="status" value="0">
-                                    <input type="checkbox" id="status" name="status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
+                                    <input type="checkbox" id="status" name="status" class="minimal" value="1" {% if not data or category.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
+                                </div>
+                            </div>
+                            <div class="col-xs-6"><label>{% lang admin_force_change_password = "Yêu cầu thay đổi mật khẩu" %}</label>
+                                <div class="checkbox">
+                                    <input type="hidden" name="force_change_password" value="0">
+                                    <input type="checkbox" name="force_change_password" class="minimal" value="1" {% if not data or category.getForceChangePassword %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
                                 </div>
                             </div>
                         </div>
@@ -103,8 +109,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang project_btn_edit = "Chỉnh sửa" %}{% else %}{% lang project_btn_add = "Thêm" %}{% endif %}</button>
-                <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang project_form_close = "Bỏ qua" %}</button>
+                <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang global_btn_edit = "Chỉnh sửa" %}{% else %}{% lang global_btn_add = "Thêm" %}{% endif %}</button>
+                <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang global_btn_cancel = "Bỏ qua" %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

@@ -86,43 +86,66 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function menuItem()
     {
+        $result = array('status' => true);
         $id = $this->request->get('item_id');
+
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml', array('item' => $item, 'ajax' => true));
+            $result['html'] = $this->view->render('Menu/menuitem.html', array(
+                'item' => $item
+            ),false);
         } catch (VSException $e) {
-
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
     /**
      * Edit title of menu item. This function is private to trigger recaching.
      */
     private function postEditItem()
     {
+        $id            = $this->request->post('id');
+        $title = $this->request->post('title');
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('menu_title_save',"Tiêu đề đã được lưu")
+        );
+
         try {
-            $id            = $this->request->post('id');
-            $data['title'] = $this->request->post('title');
-            if (empty($data['title'])) {
+            if (empty($title)) {
                 throw new VSException("Tiêu đề menu không được rỗng", 'menu_edit_title_empty');
             }
 
-            $this->model->edit($id, $data);
+            $this->model->updateField($id, 'title', $title);
+            // Reload the menu content html
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml', array('item' => $item, 'ajax' => true));
+            $result['html'] = $this->view->render('Menu/menuitem.html', array(
+                'item' => $item
+            ), false);
         } catch (VSException $e) {
-            echo 'false';
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function editItem()
     {
+        $result = array('status' => true);
         $id = $this->request->get('item_id');
+
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemform', array('menuitem' => $item));
+            $result['html'] = $this->view->render('Menu/menuitem.form', array('menuitem' => $item),false);
         } catch (VSException $e) {
-
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     /**

@@ -9,12 +9,12 @@ $('#product_related').on('click','.add-related-product',function(){
 });
 // Remove an item in option
 $('#product_related').on('click','.remove-product',function(){
-    var removable = true;
+    var removable = true
     var productItem = $(this).parents('.product-item');
     // If item is not new one, make ajax delete
     if($(this).data('id') > 0) {
         var url = '{{ MODULE_URL }}deleterelated/{{ product.getId }}';
-        $.get(url, { item_id: $(this).data('id'), type: 'Product' })
+        $.get(url, { product_id: $(this).data('id'), type: 'Product' })
         .done(function(data){
             if(data.result != true) {
                 notie.alert(3, data.message, 3);

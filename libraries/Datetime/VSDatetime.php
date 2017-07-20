@@ -223,6 +223,9 @@ class VSDatetime extends DateTime
         return $this->format('Y-m-d');
     }
 
+    public function isEmpty() {
+        return ($this->getTimeStamp() < 0 || $this->getTimeStamp() === false);
+    }
     /**
      * Create a Carbon instance from a specific format.
      * @param string                   $format

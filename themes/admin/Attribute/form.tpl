@@ -6,9 +6,6 @@
     #sticker{
         right: 21px;
     }
-    .sticky-wrapper{
-        width: 120px
-    }
 </style>
 {% endblock custom_css %}
 {% block body %}
@@ -23,8 +20,10 @@
                 {% else %}{% lang attribute_edit_title = 'Chỉnh sửa thuộc tính: ' %} <b>{{ attribute.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
-                <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
             <div class="clearfix"></div>
         </div>
@@ -47,19 +46,19 @@
                         {% if not attribute.getId %}
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <select class="form-control changetype" name="type"{{ attribute.getId ? ' disabled="true"' }}>
-                        {% for key, value in listType %}
+                        {% for key, value in constant('VSAttributeType::TYPE') %}
                             <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
-                                {{ LANG.t('attribute_type_' ~ value, value) }}
+                                {{ LANG.t('attribute_type_' ~ key, value) }}
                             </option>
                         {% endfor %}
                         </select>
                         <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
                         {% else %}
                         <label>{% lang attribute_type_chosen = "Kiểu thuộc tính đã chọn" %}</label>
-                        <p><b><i>{{ LANG.t('attribute_type_'~listType[attribute.getType],listType[attribute.getType]) }}</i></b></p>
+                        <p><b><i>{{ LANG.t('attribute_type_'~attribute.getType) }}</i></b></p>
                         {% endif %}
                     </div>
-                    <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
+                    <div id="item-type" class="form-group"{{ attribute.getType not in constant('VSAttributeType::HAS_ITEM') ? ' style="display:none"' }}>
                         <label for="item_type">
                             {% lang attribute_item_type = 'Kiểu hiển thị của các giá trị' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>
                         </label>
@@ -191,19 +190,19 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="text" class="form-control item-autosave" data-field="attribute_items_title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
+                            <input type="text" class="form-control item-autosave" data-field="title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
                         </td>
                         {% if listType[attribute.getType] in ['color', 'image'] %}
                             <td>
                                 {% if listType[attribute.getType] == 'color' %}
                                     <p class="input-group attribute-colorpicker">
-                                        <input type="text" class="form-control attribute_color item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
+                                        <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
                                         <span class="input-group-addon"><i></i></span>
                                     </p><!-- .input-group -->
                                 {% endif %}
                                 {% if listType[attribute.getType] == 'image' %}
                                     <div class="input-group">
-                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}">
+                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
                                         <span class="input-group-btn">
                                             <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                                 <i class="fa fa-file"></i>
@@ -214,7 +213,7 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="text" class="form-control item-autosave" data-field="attribute_items_order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
+                            <input type="text" class="form-control item-autosave" data-field="order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
                         <td>
                             <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
@@ -260,7 +259,7 @@ $('.item-autosave').change(function(){
 $('input[name="groups[]"').on('ifChecked ifUnchecked',function(e) {
     var url = '';
     if(e.type == 'ifChecked') {
-        url = '{{ MODULE_URL }}addAttributeToGroup';
+        url = '{{ MODULE_URL }}addGroup';
     }
     else {
         url = "{{ MODULE_URL }}removeGroup";

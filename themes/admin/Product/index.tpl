@@ -1,10 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style type="text/css">
-.sticky-wrapper{
-    float: left;
-    width: 175px
-}
 #search_title{
     width: 300px
 }
@@ -55,6 +51,10 @@
                     </span>
                 </div>
             </form>
+            <div class="pull-right btn-group">
+                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = "Xuất sản phẩm ra file Excel" %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
+                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = "Nhập sản phẩm qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
+            </div>
         </div><!-- .box-body -->
     </div><!-- .box.box-info -->
     <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
@@ -66,18 +66,6 @@
                 </span>
                 {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_show_properties', 0) %}
-                    <select id="list-labels" class="form-control">
-                    {% for label in labels %}
-                        {% set listyle = label.getLevel > 0 ? ' style="padding-left: ' ~ (label.getLevel*20) ~ 'px;"' %}
-                        <option value="{{ label.getId }}"{{ listyle | raw }}>
-                            {{ label.getLabelTitle(0, '') }}
-                        </option>
-                    {% endfor %}
-                    </select>
-                    <button id="product-update-property" class="btn btn-warning" type="button" title="{% lang noedit product_button_update_property = 'Cập nhật thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-plus-circle"></i></button>
-                    <button id="product-remove-property" class="btn btn-danger" type="button" title="{% lang noedit product_button_remove_property = 'Xóa thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-times-circle"></i></button>
-                {% endif %}
                     <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
                     <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </span>
@@ -85,6 +73,11 @@
             </div>
 
             <div class="btn-group pull-right">
+                {% if SETTING.s('product_quantity_tracking',0) == 1 %}
+                <a href="{{ MODULE_URL }}quantity" class="btn btn-info">
+                    <i class="fa fa-plus"></i> {% lang product_btn_quantity = 'Cập nhật số lượng' %}
+                </a>
+                {% endif %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
@@ -105,15 +98,17 @@
                 <thead>
                     <tr>
                         <th>&nbsp;</th>
-                        <th>ID</th>
-                        <th>{% lang global_image = 'Hình ảnh' %}</th>
-                        <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
+                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                            <th>{% lang global_image = 'Hình ảnh' %}</th>
+                        {% endif %}
+                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
-                        <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
+                        <th style="width: 100px"><hasperm><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>
                         <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm></th>
                         <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm></th>
                         {% endperm %}
@@ -131,6 +126,7 @@
                             </td>
                             {% endperm %}
                             <td>{{ row.getId }}</td>
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}
                                     <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
@@ -138,7 +134,8 @@
                                     </a>
                                 {% endif %}
                             </td>
-                            <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                            {% endif %}
+                            <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                             <td>{{ row.getTypeName }}</td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                                 <td>
@@ -194,6 +191,7 @@
     </div><!-- .box -->
     </form>
 </div>
+{% include 'Product/import.form.tpl' %}
 {% endblock %}
 
 {% block custom_js %}

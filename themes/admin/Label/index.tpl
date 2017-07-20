@@ -17,23 +17,23 @@
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
-            {% if data.getId %}<input type="hidden" id="labels_id" name="id" value="{{ data.getId }}" />{% endif %}
+            {% if data.getId %}<input type="hidden" id="labels_id" name="labels_id" value="{{ data.getId }}" />{% endif %}
             <div class="box-body">
                 <div class="form-group">
                     <label for="labels_title">{% lang label_title = 'Tiêu đề' %} <small class="label bg-red">{% lang label_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control" id="labels_title" name="title" placeholder="" value="{{ data.getTitle }}">
+                    <input type="text" class="form-control" id="labels_title" name="labels_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 {% if ADMIN.isRoot %}
                 <div class="form-group">
                     <label for="labels_title">{% lang label_key = 'Khoá' %}</label>
-                    <input type="text" class="form-control" id="labels_key" name="key" placeholder="" value="{{ data.getKey }}">
+                    <input type="text" class="form-control" id="labels_key" name="labels_key" placeholder="" value="{{ data.getKey }}">
                     <p class="help-block">{% lang label_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                 </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_parent', 1) %}
                 <div class="form-group">
                     <label>{{ module.getName }} {% lang label_parent_id = 'cha' %} <small class="label bg-red">{% lang label_required = 'Bắt buộc' %}</small></label>
-                    <select class="form-control select2" id="labels_parent_id" name="parent_id">
+                    <select class="form-control select2" id="labels_parent_id" name="labels_parent_id">
                         {% for key, row in list %}
                         <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getLabelTitle() }}</option>
                         {% endfor %}
@@ -42,13 +42,16 @@
                 {% endif %}
                 <div class="form-group">
                     <label for="labels_intro">{{ LANG.t(REQUEST.vs(0) ~ '_intro', 'Mô tả') }}</label>
-                    <textarea rows="3" class="form-control" id="labels_intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
+                    <textarea rows="3" class="form-control" id="labels_intro" name="labels_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
+                {% if SETTING.s(REQUEST.vs(0) ~ '_label_file_image' , '0') %}
+                    {% include "File/data.tpl" %}
+                {% endif %}
                 <div class="row">
                     <div class="col-xs-4"><label>{% lang label_status = 'Trạng thái' %}</label>
                         <div class="checkbox">
-                            <input type="hidden" name="status" value="0">
-                            <input type="checkbox" id="labels_status" name="status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang label_active = 'Kích hoạt' %}
+                            <!-- <input type="hidden" name="labels_status" value="0"> -->
+                            <input type="checkbox" id="labels_status" name="labels_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang label_active = 'Kích hoạt' %}
                         </div>
                     </div>
                 </div>
@@ -80,6 +83,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/filer.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}

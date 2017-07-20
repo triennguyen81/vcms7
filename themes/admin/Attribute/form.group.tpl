@@ -151,11 +151,11 @@ $('#add-child').click(function(){
 
 $('.attribute-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';
+    // Identify action
+    if(e.type == 'ifChecked') url += 'addgroup';
+    else url += 'removegroup';
 
-    if(e.type == 'ifChecked') url += 'addattribute';
-    else url += 'removeattribute';
-
-    $.get(url,{ groupId: {{ group.getId }}, moduleClass: $(this).val() })
+    $.get(url,{ groupId: {{ group.getId }}, id: $(this).val() })
     .done(function(data){
         if(data.status == false) {
             notie.alert(3,data.message,3);

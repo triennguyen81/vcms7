@@ -22,7 +22,7 @@ class VSProductUserGroupPricePublicModel extends VSModelPublic {
       * @return array - List of prices.
       */
      public function loadForProducts($products = array()) {
-         if(VSSetting::s('product_use_user_group_price',0) || empty($products)) return;
+         if(VSSetting::s('product_use_user_group_price',0)==0 || empty($products)) return;
 
          $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."product_id IN (".VSString::implode(",",VSArray::keys($products)).")";

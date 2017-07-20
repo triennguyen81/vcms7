@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * Class VSLanguageNode
+ * @category CustomTag
+ * @package Lang
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
 class VSLanguageNode extends \Twig_Node
 {
 
@@ -49,11 +56,11 @@ class VSLanguageNode extends \Twig_Node
 
         if ($params[0] == 'noedit') {
             $noEdit = true;
-            array_shift($params);
+            VSArray::shift($params);
         }
 
-        $key   = array_shift($params);
-        $value = array_shift($params);
+        $key   = VSArray::shift($params);
+        $value = VSArray::shift($params);
 
         if (defined('VS_ADMIN')) {
             $lang = VSLanguageBackend::getInstance();
@@ -64,13 +71,16 @@ class VSLanguageNode extends \Twig_Node
         $text  = $lang->t($key, $value);
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
 
-        if (!empty($admin)) {
-            if ($admin->mode() == 'language' && !$noEdit) {
-                echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="' .
+        if($admin instanceof VSAdminEntity
+        && $admin->mode() == 'language') {
+            if (!$noEdit && defined('VS_ADMIN') && VSSetting::s('admin_language_mode_listing_item',0) == 0) {
+                echo '<a href="#" id="lang_key" class="editable-text" data-type="text" data-pk="' .
                     $key . '" data-value="' . $text . '" data-url="' . BASE_URL . BASE_ADMIN . '?vs=language/quickedit">' .
                     $text . "</a>";
                 return;
             }
+
+            $lang->addPageLanguageItem($key, $text);
         }
 
         if (!empty($params)) {

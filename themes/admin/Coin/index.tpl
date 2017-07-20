@@ -19,12 +19,12 @@
                     <table class="table">
                         <tr>
                             <th><input id="chkAllUsers" class="minimal" type="checkbox"></th>
-                            <th>#</th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">#</a></th>
                             <th>{% lang user_name = "Họ tên" %}</th>
                             <th>{% lang user_email = "Email" %}</th>
                             <th>{% lang user_phone = "Số điện thoại" %}</th>
-                            <th>{% lang coin_amount = "Điểm tín dụng" %}</th>
-                            <th>{% lang coin_created_date = "Ngày khởi tạo" %}</th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=amount{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_amount = "Điểm tín dụng" %}</a></th>
+                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_created_date = "Ngày khởi tạo" %}</a></th>
                             <th style="width: 80px">{% lang global_status = "Trạng thái" %}</th>
                             <th style="width: 50px">{% lang global_delete = "Xóa" %}</th>
                         </tr>
@@ -37,9 +37,9 @@
                             <td>{{ account.firstParent.getName }}</td>
                             <td>{{ account.firstParent.getEmail }}</td>
                             <td>{{ account.firstParent.getPhone }}</td>
-                            <td><a title="{% lang coin_edit_amount_title = "Bấm vào để sửa điểm" %}" id="coins_amount" class="editableText" data-type="number" data-pk="{{ account.getId }}" data-value="{{ item.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <td title="{% lang coin_edit_amount_title = "Bấm vào điểm để sửa" %}"><a data-max='2000000000' data-title="{% lang coin_max_amount = "Số điểm tối đa" %}: 2,000,000,000" data-name="amount" class="editable-text" data-parse="integer" data-type="number" data-pk="{{ account.getId }}" data-value="{{ account.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ account.getAmount }}</a></td>
-                            <td>{{ account.getCreatedDate|date('d/m/Y H:i:s') }}</td>
+                            <td>{{ account.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                             <td id="td-{{ account.getId }}">
                                 <hasperm>
                                 {% if account.getStatus %}

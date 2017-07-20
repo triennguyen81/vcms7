@@ -62,7 +62,7 @@
                             </a>
                         {% endif %}
                     </td>
-                    <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                    <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getSku }}</td>
                     <td>{{ row.getTypeName }}</td>
                     <td style="text-align:right;">đ {{ row.sellPrice|number_format(2) }}</td>
@@ -73,7 +73,6 @@
         </table>
     </div>
 </div>
-</form>
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
@@ -81,6 +80,7 @@
         </div>
     </div>
 </div>
+</form>
 <div class="row">
     <div class="col-md-12">
         {% include 'partials/paging.tpl' %}

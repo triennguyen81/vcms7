@@ -16,7 +16,8 @@ class VSCoinEntity extends VSEntity {
         if($this->__coinToValue !== null) return $this->__coinToValue;
 
         $this->__coinToValue = intval(VSSetting::s('coin_to_value','5'));
-        if($promotion instanceof VSPromotionEntity) {
+        if($promotion instanceof VSPromotionEntity
+        && $promotion->getType() == VSPromotionType::USE_COIN) {
             if($promotion->getValueType() == VSPromotionValueType::FIXED) {
                 $this->__coinToValue += $promotion->getValue();
             }

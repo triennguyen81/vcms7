@@ -37,6 +37,30 @@ class VSArray
     }
 
     /**
+     * Get last element of array. Also set pointer to last element.
+     * @param  array $array
+     * @return mixed
+     * @see http://php.net/manual/en/function.end.php
+     */
+    public static function last($array) {
+        return end($array);
+    }
+
+    /**
+     * Get first element of array. Also reset pointer to first element of array.
+     * @param  array $array
+     * @return mixed
+     * @see http://php.net/manual/en/function.reset.php
+     */
+    public static function first($array) {
+        return reset($array);
+    }
+
+    public static function slice($array, $offset, $length = null, $preserveKeys = false) {
+        return array_slice($array, $offset, $length, $preserveKeys);
+    }
+
+    /**
      * Pop the element off the end of array.
      * Same as php array_pop but don't reset they key.
      * @param  array $array
@@ -81,6 +105,8 @@ class VSArray
      * @return array
      */
     public static function removeKeys($array, $keys = array()) {
+        if(empty($keys)) return $array;
+
         foreach($keys as $key) {
             if(isset($array[$key])) unset($array[$key]);
         }
@@ -141,7 +167,15 @@ class VSArray
         if(!is_array($array)) return $array;
 
         foreach($array as $key => $element) {
-            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
+            if($recursive && is_array($element)) {
+                $element = self::removeNull($element,$recursive);
+                if(empty($element)) unset($array[$key]);
+                continue;
+
+                $array[$key] = $element;
+                continue;
+            }
+
             if(is_null($element) || $element == '') unset($array[$key]);
         }
 

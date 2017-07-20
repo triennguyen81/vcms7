@@ -11,6 +11,7 @@
 class VSControllerPublic extends VSController
 {
     private static $__instance = null;
+    public $admin;
 
     /**
      * GetInstance
@@ -37,15 +38,21 @@ class VSControllerPublic extends VSController
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view      = VSView::getInstance($this, $publicThemePath, VS_THEMES_CACHE_PATH . $publicTheme);
-
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         $this->view->addGlobal('PUBLIC_ASSETS_URL', $publicThemeUrl . 'assets/');
+        // Global assets URL
+        $globalAssetsURL = BASE_URL . 'themes/global/';
+        $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
+
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('PATH', VSPath::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+
+        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->view->addGlobal('ADMIN',$this->admin);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
@@ -120,14 +127,53 @@ class VSControllerPublic extends VSController
      * show a well-designed error message or something more useful for your users).
      * You can see this in action in action in /core/Application.php -> __construct
      */
-    public function error404()
+    public function error404($message = "")
     {
         if (!$this instanceof VSVirtualPublicController) {
+            // Find down the reason
+            // Check if module is installed
+            // $reason = $this->__get404ReasonCode();
+            // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
-            $this->view->render('Error/404');
+            $this->view->render('Error/404',array(
+                'message' => $message
+            ));
             exit;
         }
     }
+
+    // private function __get404ReasonCode() {
+    //     $moduleName = ucfirst(VSRequest::vs(0));
+    //     $className = get_class($this);
+    //     // Error from main routing, no alias, no item, module or action
+    //     if($className == 'VSControllerPublic') return 100;
+    //     // Module checking
+    //     $virtual = VSVirtual::getInstance();
+    //     $realModuleName = $virtual->revertPath($moduleName);
+    //     if(!VSModule::checkInstall($realModuleName)) return 110; // Module not installed
+    //     if(!VSModule::publicCheck($realModuleName)) return 111; // Module is not enabled for public
+    //
+    //     $action = VSRequest::vs(1);
+    //     if($action == 'category') {
+    //         $categoryId = VSRequest::vs(2);
+    //         $modelCategory = VSModel::getInstance()->load("Category");
+    //         try {
+    //             $category = $modelCategory->getItem($categoryId);
+    //         }
+    //         catch(VSException $e) { return 110; } // Category does not existed
+    //
+    //         if($category->getStatus() < 1) return 111; // Category is not enabled
+    //     }
+    //
+    //     if($action == 'detail') {
+    //         $model = VSModel::getInstance()->load($realModuleName);
+    //         try {
+    //             $item = $model->getItem($item);
+    //         } catch(VSException $e) { return 120; } // Item not existed
+    //
+    //         if($item->getStatus() < 1) return 121; // Item does not enabled
+    //     }
+    // }
 
     public function __call($method, $args)
     {

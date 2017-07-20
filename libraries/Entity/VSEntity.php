@@ -93,6 +93,22 @@ class VSEntity
     }
 
     /**
+     * Get list of parent id.
+     * @return array
+     */
+    public function parentIds() {
+        return $this->_parentIds;
+    }
+
+    /**
+     * Retrieve all parents of entity.
+     * @return array
+     */
+    public function parents() {
+        return $this->_parents;
+    }
+
+    /**
      * Add an object as parent of this entity.
      * @param  VSEntity $parent - Object to add as parent.
      */
@@ -417,7 +433,6 @@ class VSEntity
     {
         $mappingData      = array();
         $ignoreProperties = array('Id', 'CreatedAt', 'UpdatedAt');
-
         foreach ($this->__columns as $k => $v) {
             if (in_array($v, $ignoreProperties)) {
                 continue;

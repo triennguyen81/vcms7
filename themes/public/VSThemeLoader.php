@@ -28,62 +28,15 @@ class VSThemeLoader
 
     private function __construct()
     {
-        $this->modelCategory = VSModel::getInstance()->load("Category");
-        $this->modelProduct  = VSModel::getInstance()->load("Product");
-        $this->modelArticle  = VSModel::getInstance()->load("Article");
-        $this->modelLabel    = VSModel::getInstance()->load('Label');
-        $this->modelBanner   = VSModel::getInstance()->load('Banner');
-        $this->modelUser     = VSModel::getInstance()->load('User');
-        $this->modelFile     = VSFile::getInstance();
-        $this->cartModel     = VSModel::getInstance()->load('Cart');
     }
 
     public function globalLoad($controller)
     {
-        if ($controller instanceof VSControllerPublic) {
-            $moduleClass = get_class($controller);
-            $moduleName  = VSModule::parse($moduleClass);
-            // ddd($moduleName);
-
-            $controller->view->addGlobal('moduleName', $moduleName);
-
-            if ($user = $this->modelUser->getLoggedIn()) {
-                $controller->view->addGlobal('userLogined', $user);
-            }
-
-            $cart            = $this->cartModel->get();
-            $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
-            $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
-            $cartTotalPrice  = 0;
-
-            foreach ($cart as $productId => $productAmount) {
-                $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
-            }
-
-            $controller->view->addGlobal('CART', $cart);
-            $controller->view->addGlobal('CART_TOTAL_PRICE', $cartTotalPrice);
-            $controller->view->addGlobal('CART_LIST_PRODUCT', $listProduct);
-            $controller->view->addGlobal('CART_PRODUCTS_IMGS', $listProductImgs);
-            $controller->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
-            $controller->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
-            $controller->view->addGlobal('listLinks', $this->modelLabel->getModuleLabels('Link'));
-        }
-
-        if ($controller instanceof VSProductPublicController) {
-            $this->__initProductGlobal($controller);
-        }
-    }
-
-    private function __initProductGlobal($controller)
-    {
-        $listProductCategories = $this->modelCategory->getModuleCategories($controller, false);
-        array_shift($listProductCategories); // remove cate root
-
-        $controller->view->addGlobal('listProductCategories', $listProductCategories);
     }
 
     public function home($controller)
     {
+<<<<<<< HEAD
         if ($controller instanceof VSFrontpagePublicController) {
             $homeSlider         = $this->modelBanner->publicGet('home_slideshow');
             // $listRecentProducts = $this->modelProduct->getRecent();
@@ -158,5 +111,7 @@ class VSThemeLoader
         if ($controller instanceof VSProductPublicController) {
             $this->__initProductDetail($controller);
         }
+=======
+>>>>>>> 0f1c61e79f723069ca7f7102acd0fe1c878f4e51
     }
 }

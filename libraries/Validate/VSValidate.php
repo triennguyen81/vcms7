@@ -62,6 +62,10 @@ class VSValidate implements VSInterfaceLibrary
 
     }
 
+    public static function isValid($data = array(), $rules = array()) {
+        return GUMP::is_valid($data, $rules);
+    }
+
     public static function filterHTML($html)
     {
         require_once VS_VENDOR_PATH . 'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';

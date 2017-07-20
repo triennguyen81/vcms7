@@ -12,7 +12,7 @@
     <li class="{% if menu.hasChild %}active {%endif%}{% if not menu.getPath() %}treeview{% endif %}">
         <a href="#">
             <i class="fa {{ menu.getIcon() }}"></i>
-            <span id="admin_menus_title" data-value="{{ menu.getTitle }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/edittitle" data-type="text" data-pk="{{ menu.getId }}" class="editableText">{{ menu.getTitle() }}</span>
+            <span data-name="title" data-value="{{ menu.getTitle }}" data-url="{{ BASE_URL }}adminmenu/edittitle" data-type="text" data-pk="{{ menu.getId }}" class="editable-text">{{ menu.getTitle() }}</span>
             {% if menu.hasChild() %}<i class="fa fa-angle-left pull-right"></i>{% endif %}
         </a>
         {% if menu.hasChild() %}<ul class="child-menu">
@@ -21,7 +21,7 @@
             <li>
                 <a href="#">
                     <i class="fa {{ childmenu.getIcon() }}"></i>
-                    <span id="admin_menus_title" data-value="{{ childmenu.getTitle }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/edittitle" data-type="text" data-pk="{{ childmenu.getId }}" class="editableText">{{ childmenu.getTitle() }}</span>
+                    <span data-name="title" data-value="{{ childmenu.getTitle }}" data-url="{{ BASE_URL }}adminmenu/edittitle" data-type="text" data-pk="{{ childmenu.getId }}" class="editable-text">{{ childmenu.getTitle() }}</span>
                 </a>
             </li>
             {% endif %}

@@ -1,0 +1,78 @@
+1. Site name: Tên website gọi đến REST.
+2. Domain name: Tên miền website.
+3. Description: mô tả website.
+
+// Note request from ip
+'HTTP_X_REAL_IP' => string(13) "115.79.39.164"
+'HTTP_X_FORWARDED_FOR' => string(13) "115.79.39.164"
+
+$_SERVER = array(34) {
+  ["HTTP_HOST"]=>
+  string(16) "rest.vietsol.net"
+  ["HTTP_X_REAL_IP"]=>
+  string(13) "113.161.72.44"
+  ["HTTP_X_FORWARDED_FOR"]=>
+  string(13) "113.161.72.44"
+  ["HTTP_CONNECTION"]=>
+  string(5) "close"
+  ["HTTP_CACHE_CONTROL"]=>
+  string(9) "max-age=0"
+  ["HTTP_UPGRADE_INSECURE_REQUESTS"]=>
+  string(1) "1"
+  ["HTTP_USER_AGENT"]=>
+  string(120) "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36"
+  ["HTTP_ACCEPT"]=>
+  string(74) "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+  ["HTTP_ACCEPT_ENCODING"]=>
+  string(19) "gzip, deflate, sdch"
+  ["HTTP_ACCEPT_LANGUAGE"]=>
+  string(23) "en-US,en;q=0.8,vi;q=0.6"
+  ["HTTP_COOKIE"]=>
+  string(312) "_ga=GA1.2.101430073.1403756733; __utma=86081695.101430073.1403756733.1488809780.1488828007.153; __utmc=86081695; __utmz=86081695.1486612356.138.33.utmcsr=google|utmccn=(organic)|utmcmd=organic|utmctr=(not%20provided); __tawkuuid=e::vietsol.net::13hxMv/SOKt08H78We9IMJcTTKEQlNyTTDZhfR0egPOhr7Go5AWASJHLzyk35+XT::2"
+  ["PATH"]=>
+  string(60) "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  ["SERVER_SIGNATURE"]=>
+  string(0) ""
+  ["SERVER_SOFTWARE"]=>
+  string(74) "Apache/2.4.7 (Ubuntu) mod_fcgid/2.3.9 PHP/5.5.9-1ubuntu4.14 OpenSSL/1.0.1f"
+  ["SERVER_NAME"]=>
+  string(16) "rest.vietsol.net"
+  ["SERVER_ADDR"]=>
+  string(14) "103.54.250.245"
+  ["SERVER_PORT"]=>
+  string(2) "80"
+  ["REMOTE_ADDR"]=>
+  string(14) "103.54.250.245"
+  ["DOCUMENT_ROOT"]=>
+  string(43) "/home/rest/web/rest.vietsol.net/public_html"
+  ["REQUEST_SCHEME"]=>
+  string(4) "http"
+  ["CONTEXT_PREFIX"]=>
+  string(0) ""
+  ["CONTEXT_DOCUMENT_ROOT"]=>
+  string(43) "/home/rest/web/rest.vietsol.net/public_html"
+  ["SERVER_ADMIN"]=>
+  string(21) "info@rest.vietsol.net"
+  ["SCRIPT_FILENAME"]=>
+  string(58) "/home/rest/web/rest.vietsol.net/public_html/user/index.php"
+  ["REMOTE_PORT"]=>
+  string(5) "49999"
+  ["GATEWAY_INTERFACE"]=>
+  string(7) "CGI/1.1"
+  ["SERVER_PROTOCOL"]=>
+  string(8) "HTTP/1.0"
+  ["REQUEST_METHOD"]=>
+  string(3) "GET"
+  ["QUERY_STRING"]=>
+  string(0) ""
+  ["REQUEST_URI"]=>
+  string(6) "/user/"
+  ["SCRIPT_NAME"]=>
+  string(15) "/user/index.php"
+  ["PHP_SELF"]=>
+  string(15) "/user/index.php"
+  ["REQUEST_TIME_FLOAT"]=>
+  float(1488942770.709)
+  ["REQUEST_TIME"]=>
+  int(1488942770)
+}

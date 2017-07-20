@@ -15,7 +15,7 @@ function td()
 }
 
 // Load main file
-require 'main.php';
+require_once 'vsmain.php';
 VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
@@ -33,8 +33,13 @@ $controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
-$admin            = VSAdmin::getInstance();
-$adminLoginStatus = $admin->authenticate();
+VSAdmin::getInstance()->authenticate();
+$admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+if(VSSetting::s('global_site_maintenance_mode', 0) == 1
+&& null === $admin && VSFile::exists('maintenance.php')) {
+    include 'maintenance.php';
+    exit();
+}
 
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
@@ -53,5 +58,8 @@ if(!empty($moduleName)) {
     }
 }
 
+$cache = VSCache::getInstance();
+$cache->load();
 // Add this so the 404 won't do stupid process
 VSController::getInstance()->load($controllerName, $actionName);
+$cache->save();

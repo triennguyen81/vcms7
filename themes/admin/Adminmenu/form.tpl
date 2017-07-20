@@ -18,7 +18,7 @@
             <select class="form-control" name="parent_id">
                 <option value="0">{% lang adminmenu_root = "Root" %}</option>
                 {% for key, menu in items %}
-                <option value="{{ menu.getId }}"{% if menu.getId == adminmenu.parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
+                <option value="{{ menu.getId }}"{% if menu.getId == adminmenu.getParentId %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                 {% endfor %}
             </select>
             <p class="help-block">{% lang adminmenu_parent_help = "Chọn menu cha" %}</p>
@@ -61,7 +61,7 @@
             {% else %}{% lang adminmenu_edit_btn = "Sửa" %}{% endif %}
         </button>
         {% if not adminmenu.getId %}<button type="reset" class="btn btn-default pull-right">{% lang adminmenu_cancel_btn = "Bỏ qua" %}</button>
-        {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_cancel_button = "Bỏ qua" %}">{% lang global_cancel_button = "Bỏ qua" %}</a>{% endif %}
+        {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
     </div><!-- .box-footer -->
 </div>
 </form>

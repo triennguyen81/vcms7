@@ -1,8 +1,13 @@
 <?php
-
 /**
  * Class VSArticleEntity
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
@@ -12,6 +17,54 @@ class VSArticleEntity extends VSEntity
     private $__data             = array();
 
     protected $__products = array();
+    private $__articles = array();
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes    = array();
+
+    public function getTitleTag() {
+        $titleTag = parent::getTitleTag();
+        if(empty($titleTag)) return $this->getTitle();
+
+        return $titleTag;
+    }
+
+    public function attributes() {
+        return $this->__attributes;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function articles() {
+        return $this->__articles;
+    }
+
+    public function addArticle(VSArticleEntity $article) {
+        $this->__articles[$article->getId()] = $article;
+    }
+
+    public function addArticles($articles = array()) {
+        $this->__articles = $articles;
+    }
 
     public function products() {
         return $this->__products;
@@ -25,20 +78,6 @@ class VSArticleEntity extends VSEntity
 
     public function addRelatedProduct(VSProductEntity $product) {
         $this->__products[$product->getId()] = $product;
-    }
-
-    public function addData($key, $value)
-    {
-        $this->__data[$key] = $value;
-    }
-
-    public function getData($key)
-    {
-        if (isset($this->__data[$key])) {
-            return $this->__data[$key];
-        }
-
-        return '';
     }
 
     /**

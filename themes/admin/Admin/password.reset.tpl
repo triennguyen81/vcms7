@@ -25,10 +25,10 @@
                     <div class="col-sm-5">
                         <div class="input-group">
                             <input type="text" class="form-control" name="captcha" />
-                            <a class="input-group-addon" id="reload-captcha"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                            <a href="#" class="input-group-addon" id="reload-captcha"><i class="fa fa-refresh" aria-hidden="true"></i></a>
                         </div>
                     </div>
-                    <div class="col-sm-6" id="captcha-container"><img src="{{ captcha }}" /></div>
+                    <div class="col-sm-6" id="captcha-container"><img width="145" src="{{ captcha }}" /></div>
                 </div>
             </div>
             <div class="row">
@@ -50,11 +50,11 @@
 {% block custom_js %}
 <script type="text/javascript">
 // Reload captcha
-$('#reload-captcha').click(function(){
+$('#reload-captcha').click(function(e){
     $.get("{{ MODULE_URL }}captcha", function(data, status){
         $('#captcha-container').html(data);
     });
-    return false;
+    e.preventDefault();
 });
 // Validation
 $("#frm").validate({

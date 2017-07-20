@@ -54,7 +54,7 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function index()
     {
-        VSRedirect::to(VSRequest::vs(0) . SLASH . 'dev');
+        VSRedirect::to(VSRequest::vs(0) . "/" . 'dev');
     }
 
     public function add()
@@ -131,13 +131,13 @@ class VSSettingBackendController extends VSControllerBackend
         $id  = VSRequest::vs(2);
         $url = VSRequest::vs(0) . ($id ? "/edit/$id" : '/add');
 
-        $this->validate->filterRules(array(
-            'settings_value' => 'html_purifier',
-        ));
+        // $this->validate->filterRules(array(
+        //     'settings_value' => 'html_purifier',
+        // ));
 
         $postData = $this->validate->run($this->request->post(), array(
             'settings_key'   => 'required',
-            'settings_value' => 'required',
+            // 'settings_value' => 'required',
             'settings_title' => 'required',
         ), false);
 
@@ -148,6 +148,7 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         if ($id) {
+            $postData['settings_value'] = htmlentities($postData['settings_value']);
             $settingEditing = $this->model->findById($id);
 
             if ($settingEditing['settings_key'] != $postData['settings_key'] && $this->model->checkKeyExist($postData['settings_key'])) {
@@ -325,6 +326,9 @@ class VSSettingBackendController extends VSControllerBackend
                     case 'rte':
                         $value = VSString::htmlEncode(VSValidate::filterHTML($value));
                         break;
+                    case 'textarea':
+                        $value = VSString::htmlEncode($value);
+                        break;
                     case 'number':
                     case 'boolean':
                         $value = intval($value);
@@ -341,7 +345,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
 
-        VSRedirect::to(VSRequest::vs(0) . SLASH . $group->getKey());
+        VSRedirect::to(VSRequest::vs(0) . "/" . $group->getKey());
     }
 
     public function postUpdateSingle()

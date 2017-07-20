@@ -17,6 +17,9 @@
 /demo/*
 /themes/*
 !/themes/admin
+!/themes/global
 !/themes/public*
 !/themes/vendor*
 !/themes/customtags*
+exchange-detail.php
+/modules/rest*

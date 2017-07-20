@@ -31,7 +31,7 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->model = VSModel::getInstance()->load($this);
         $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode/');
         $this->modelUser = VSModel::getInstance()->load("User");
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelProduct = VSModel::getInstance()->load('Product');
         $this->modelFile     = VSFile::getInstance();
     }
@@ -40,63 +40,17 @@ class VSPromotionPublicController extends VSControllerPublic
         $code = $this->request->post('coupon_code');
 
         try {
-            // Empty coupon code
-            if (empty($code)) {
-                throw new VSException("Bạn phải nhập vào mã khuyến mãi",'promotion_coupon_code_empty');
-            }
+            $couponCode = $this->model->applyCouponCode($code);
 
-            // Get coupon code
-            $couponCode = $this->modelCouponCode->getByCode($code);
-            // Coupon code does not exist
-            if ($couponCode === false) {
-                throw new VSException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
-            }
-
-            // Check if coupon code is for current user
-            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
-                // User must login to for once coupon code
-                $user = $this->__checkLogin($this->request->referrer());
-
-                if(!$couponCode->hasUser($user)) {
-                    throw new VSException("Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",'promotion_coupon_code_no_user');
-                }
-            }
-
-            // Check valid time
-            $promotion = $this->model->getItem($couponCode->getPromotionId());
-            $isValid = $promotion->isValidNow();
-            if($isValid !== true) {
-                if($isValid == 1) {
-                    throw new VSException(
-                        "Chương trình khuyến mãi với mã bạn nhập vào chưa đến. Thời gian áp dụng khuyến mãi bắt đầu từ lúc %s.",
-                        'promotion_not_come', $promotion->start()->format('d/m/Y H:i')
-                    );
-                }
-                if($isValid == 2) {
-                    throw new VSException(
-                        "Chương trình khuyến mãi với mã bạn nhập vào đã hết hạn. Thời gian kết thúc chương trình từ lúc %s.",
-                        'promotion_expired', $promotion->end()->format('d/m/Y H:i')
-                    );
-                }
-            }
-
-            $modelCart = VSModel::getInstance()->load("Cart");
-            $cart = $modelCart->get();
-
-            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
-                $this->modelCouponCode->loadProducts($couponCode);
-                foreach($couponCode->products() as $productId => $product) {
-                    $couponCode->addObjectId("Product",$productId);
-                }
-            }
-
-            $cart->applyCouponCode($couponCode);
-            $modelCart->save();
-
-            $this->setMessage(sprintf($this->lang->t('promotion_use_once_time_coupon_code',"Bạn đã sử dụng mã 1 lần %s cho giỏ hàng"),$couponCode->getCode()));
+            $this->setMessage(sprintf($this->lang->t('promotion_use_private_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
             VSRedirect::to($this->request->referrer());
         }
-        catch(VSException $e) {
+        catch(VSUnauthenticatedUserException $e) {
+            $this->setErrors($e->message());
+            VSSession::set('login_return', $this->request->referrer());
+            VSRedirect::to('user/login');
+        }
+        catch(VSInvalidCouponCodeException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($this->request->referrer());
         }
@@ -114,7 +68,7 @@ class VSPromotionPublicController extends VSControllerPublic
 
     public function account() {
         $user = $this->__checkLogin("promotion/account");
-        $couponCodes = $this->modelCouponCode->getOnceTimeCodeByUser($user);
+        $couponCodes = $this->modelCouponCode->getPrivateCodeByUser($user);
 
         $this->view->make(array(
             'user' => $user,

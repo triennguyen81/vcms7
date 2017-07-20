@@ -112,6 +112,9 @@ class VSAdminEntity extends VSEntity
         if(!VSModule::checkInstall('Permission')) return true;
 
         if(in_array($path,$this->__ignorePath)) return true;
+        // For whom has full permission
+        if(isset($this->__permissions['full'])
+        && $this->__permissions['full'] === true) return true;
 
         // Initalize for not defined permission type
         // If type is 'Allow', then all not define is allow, else disallow
@@ -149,7 +152,7 @@ class VSAdminEntity extends VSEntity
      */
     public function isRoot()
     {
-        if ($this->getEmail() == 'root@vietsol.net' && $this->getFirstName() == 'Root') {
+        if ($this->getId() < 0 || $this->getId()==1) {
             return true;
         }
 

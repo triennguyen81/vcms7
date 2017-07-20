@@ -47,6 +47,15 @@ class VSAdminModel extends VSAdmin
         return $admins;
     }
 
+    public function getListUserByGroup(){
+        $sql ="SELECT a.* , g.*  FROM " . $this->_tableName . " a " .
+        "INNER JOIN " . $this->_agTable . " ag ON a." . $this->_fieldPrefix . "id=ag." . $this->_agPrefix ."admin_id " .
+        "INNER JOIN " . $this->_gTable . " g ON g." . $this->_gPrefix . "id=ag." . $this->_agPrefix ."groups_id";
+
+        $data   = $this->query($sql);
+        return $data;
+    }
+
     public function logout()
     {
         $adminId = VSSession::get('admin_id');
@@ -57,24 +66,40 @@ class VSAdminModel extends VSAdmin
         $this->_login->removeLogin($adminId);
     }
 
+    /**
+     * Create admin session.
+     * @param  integer $adminId
+     */
     private function __createSession($adminId = 0)
     {
-        $randomText = VSString::randomText();
-        $this->_login->addLogin($adminId, $randomText);
+        // Generate admin token
+        $token = VSString::randomText();
+        $this->_login->addLogin($adminId, $token);
 
         VSSession::set('admin_id', $adminId);
-        VSSession::set('admin_login_token', $randomText);
+        VSSession::set('admin_login_token', $token);
     }
 
+    /**
+     * Login admin.
+     * @param  string $email
+     * @param  string $password - Raw input password. Not encrypted.
+     * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
+     */
     public function login($email, $password)
     {
         // Root login
-        if (VSAuth::getInstance()->checkRoot($email, $password)) {
-            $this->__createSession();
+        $root = VSAuth::getInstance()->checkRoot($email, $password);
+        if($root !== false) {
+            VSSession::set('admin_email', $root['email']);
+            VSSession::set('admin_first_name', $root['first_name']);
+            VSSession::set('admin_last_name', $root['last_name']);
+            $adminId = -intval($root['id']);
+            $this->__createSession($adminId);
             return true;
         }
 
-        //Admin login
+        // Admin login
         $admin = $this->getByEmail($email);
         if (empty($admin)) {
             throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');
@@ -108,6 +133,8 @@ class VSAdminModel extends VSAdmin
         $this->__createSession($admin->getId());
         $failedLoginModel->deleteFailedLogin($admin->getId());
         $this->__updateLastLogin($admin->getId());
+
+        return $admin;
     }
 
     private function __updateLastLogin($adminId = 0)
@@ -128,8 +155,13 @@ class VSAdminModel extends VSAdmin
         if ($active) {
             $condition[$this->_fieldPrefix . 'status'] = 1;
         }
+        $elms = array(
+            'columns' => array(),
+            'where' => $condition,
+            'order' => $this->_primaryKey." DESC"
+        );
 
-        $results = $this->get(array(), $condition);
+        $results = $this->getPaging($elms);
 
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);
@@ -403,7 +435,7 @@ class VSAdminModel extends VSAdmin
         $this->start();
         parent::setNoCommit();
         parent::edit($id,$data);
-        
+
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return true;
@@ -436,10 +468,10 @@ class VSAdminModel extends VSAdmin
         ));
 
         $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
-        $modelPasswordReset->removePasswordReset($email);
+        $modelPasswordReset->removePasswordReset($data['email']);
 
         $this->end();
 
-        return $result;
+        return true;
     }
 }

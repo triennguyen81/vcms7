@@ -70,8 +70,13 @@ class VSView
         self::$__metaKeyword = $kw;
     }
 
+    /**
+     * Set canonical URL. For Google SEO.
+     * @param  string $url - URL to set as canonical.
+     */
     public function setCanonical($url = "")
     {
+        // For pagination
         $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
 
         if (empty($urlPaging)) {
@@ -79,14 +84,14 @@ class VSView
             return;
         }
 
-        self::$__canonical = strpos($url, '?') === false ? "{$url}?$urlPaging" : "{$url}&$urlPaging";
+        self::$__canonical = strpos($url, '?') === false ? $url."?".$urlPaging:$url."&".$urlPaging;
     }
 
     /**
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
@@ -96,7 +101,7 @@ class VSView
         return self::$__instance;
     }
 
-    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (!self::$__loader && !self::$__templateEngine) {
             Twig_Autoloader::register();
@@ -123,7 +128,7 @@ class VSView
      * @param  string $path  - Path of navigation item.
      * @param  string $icon  - Navigation item's icon.
      */
-    public static function addNav($title, $path = "", $icon = "")
+    public static function addNav($title, $path = null, $icon = "")
     {
         if (!defined('VS_ADMIN') && !empty($path)) {
             $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
@@ -241,14 +246,7 @@ class VSView
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
-        $baseModule = VSModule::getURI(VSRequest::vs(0));
-        if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . SLASH);
-        } else {
-            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . SLASH);
-
-        }
-
+        self::addGlobal('MODULE_URL', VSUrl::base() . VSRequest::vs(0) . "/");
         self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render
@@ -265,24 +263,32 @@ class VSView
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-
-        if (empty(self::$__title)) {
-            if (defined('VS_VCMS')) {
-                self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
-            }
+        // If title is empty, set default title
+        if (empty(self::$__title) && defined('VS_VCMS')) {
+            self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
         }
         self::addGlobal('TITLE', self::$__title);
-
+        // If title tag is empty, set default is title
         if (empty(self::$__titleTag)) {
             self::$__titleTag = self::$__title;
         }
-        self::addGlobal('TITLETAG', self::$__titleTag);
 
-        if (defined('VS_VCMS')) {
+        if(defined('VS_VCMS')) {
+            if(intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+                self::$__metaDescription .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+            }
+
+            if(VSSetting::s('seo_title_include_sitename',1)) {
+                self::$__titleTag .= " | ".VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            }
+
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
             self::addGlobal('CANONICAL', self::$__canonical);
         }
+
+        self::addGlobal('TITLETAG', self::$__titleTag);
 
         // Inject final process
         if(!defined('VS_INSTALL')) {

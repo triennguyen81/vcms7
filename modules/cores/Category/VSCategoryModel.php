@@ -23,12 +23,6 @@ class VSCategoryModel extends VSCategory
     protected $_menuTree;
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
-    protected $_dataModel        = null;
-    /**
-     * Flag to identify if module use this module want to store category data.
-     * @var boolean
-     */
-    public $dataSetting = false;
 
     /**
      * GetInstance
@@ -48,18 +42,10 @@ class VSCategoryModel extends VSCategory
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        if ($this->dataSetting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
     }
 
-    public function setDataSetting($setting)
-    {
-        $this->dataSetting = $setting;
-
-        if ($setting) {
-            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
-        }
+    public function getSize($id = null) {
+        return $this->_getSize($id);
     }
 
     /**
@@ -116,102 +102,6 @@ class VSCategoryModel extends VSCategory
     }
 
     /**
-     * Add multiple categories to an object.
-     * @param $object (mixed) - object to add categories.
-     * @param $itemId (int) - Id of item to add categories.
-     * @param $categoryIds (array) - array of categories' id.
-     * @return boolean.
-     */
-    public function addCategories($object, $itemId = 0, $categoryIds = array())
-    {
-        if (empty($itemId)) {
-            throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
-        }
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        // If module name is category, no thing to do next
-        if ($moduleName == 'Category') {
-            return;
-        }
-
-        $itemId = intval($itemId);
-        // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_coTable . " WHERE " .
-        "`" . $this->_coPrefix . "object_type`= ? AND `" . $this->_coPrefix . "item_id`= ?";
-
-        $result = $this->query($deleteString, array($moduleName, $itemId));
-
-        if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
-        }
-        // If categories' ids is empty, nothing to do next
-        if (empty($categoryIds)) {
-            return;
-        }
-        // Start building mass insert query
-        $data = array(
-            $this->_coPrefix . 'object_type' => $moduleName,
-            $this->_coPrefix . 'item_id'     => $itemId,
-        );
-
-        $vlString = array();
-        $values   = array();
-        foreach ($categoryIds as $id) {
-            $data[$this->_coPrefix . 'categories_id'] = intval($id);
-            $values                                   = array_merge(array_values($data), $values);
-            $vlString[]                               = "(?,?,?)";
-        }
-
-        $sqlString = "INSERT INTO " . $this->_coTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-        $sqlString .= " VALUES " . implode(",", $vlString);
-
-        $result = $this->query($sqlString, $values);
-        if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
-        }
-
-        return true;
-    }
-
-    /**
-     * Overwrite getItem method of VSModel
-     */
-    public function getItem($id = 0, $reload = false)
-    {
-        $item = parent::getItem($id, $reload);
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData($item->getId());
-
-            if ($dataItem !== false) {
-                $item->addData($dataItem);
-            }
-        }
-
-        return $item;
-    }
-
-    /**
-     * Overwrite getItem method of VSModel
-     */
-    public function parseEntity($data = array(), $fieldPrefix="")
-    {
-        $item = parent::parseEntity($data, $fieldPrefix);
-
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->parseEntity($data);
-            $item->addData($dataItem);
-        }
-
-        return $item;
-    }
-
-    /**
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      * @author BabyWolf (Tony Nguyen)
@@ -224,7 +114,7 @@ class VSCategoryModel extends VSCategory
             return $this->_rootModules[$moduleName];
         }
 
-        $key    = strtolower($moduleName);
+        $key    = VSString::toLower($moduleName);
         $rootId = $this->_getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
@@ -256,6 +146,7 @@ class VSCategoryModel extends VSCategory
         $data = array(
             $this->_keyField              => $key,
             $this->_fieldPrefix . 'title' => $moduleTitle,
+            $this->_fieldPrefix.'status' => 1
         );
         $itemId                          = $this->_appendChild($rootId, $data);
         $node                            = $this->_getNode($itemId);
@@ -289,7 +180,7 @@ class VSCategoryModel extends VSCategory
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
 
-            if ((!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) && !$getDisable) {
+            if (!$getDisable && (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus())) {
                 $node->setStatus(0);
                 continue;
             }
@@ -297,19 +188,6 @@ class VSCategoryModel extends VSCategory
             $node->setLevel($level - 1);
 
             $categories[$id] = $node;
-        }
-
-        // add category data
-        if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getCategoryData(array_keys($categories));
-
-            if ($dataItem !== false) {
-                foreach ($categories as $id => $c) {
-                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
-                        $c->addData($dataItem[$id]);
-                    }
-                }
-            }
         }
 
         $this->_moduleCategories[$moduleName] = $categories;
@@ -320,7 +198,6 @@ class VSCategoryModel extends VSCategory
     /**
      * Getting root categories of all modules
      * @return array - root module categories
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleRootCategories()
     {
@@ -364,6 +241,38 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
+    private function __saveAttribute($itemId = 0, $data = array())
+    {
+        if(empty($data['attribute_group_select'])
+        || !VSModule::checkInstall('Attribute')
+        || !VSSetting::s(VSRequest::vs(2) . '_allow_select_attribute', 1)) {
+            return;
+        }
+
+        $item = $this->getItem($itemId);
+
+        $attributeGroupId    = $data['attribute_group_select'];
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // Link product to group
+        $attributeGroupModel->addObject($attributeGroupId, $item);
+        // Get attributes of selected group
+        $attributes      = $attributeModel->getByGroupId($attributeGroupId);
+        $attributeValues = array();
+
+        foreach ($attributes as $attribute) {
+            if (!isset($data['attribute_' . $attribute->getId()])) {
+                continue;
+            }
+
+            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+        }
+
+        $attributeModel->addObjectValues($item, null, $attributeValues);
+    }
+
     public function add($data = array(), $addPath = true)
     {
         $item = clone $this->_entity->init($data,$this->_fieldPrefix);
@@ -377,19 +286,10 @@ class VSCategoryModel extends VSCategory
         }
 
         $this->_entity->setId($id);
+        $this->__saveAttribute($id, $data);
 
         if ($addPath) {
             VSModel::getInstance()->load('Path')->addPath($this->_entity);
-        }
-
-        // Add category data
-        if ($this->dataSetting) {
-            try {
-                $this->_dataModel->add($id, $data);
-            } catch (VSException $e) {
-                $this->back(); // Rollback
-                throw $e;
-            }
         }
 
         // Commit transaction
@@ -427,24 +327,11 @@ class VSCategoryModel extends VSCategory
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
         }
 
-        // Updating category data
-        if ($this->dataSetting) {
-            try {
-                $dataItem = $this->_dataModel->getCategoryData($id);
-                if ($dataItem) {
-                    $this->_dataModel->edit($id, $data);
-                } else {
-                    $this->_dataModel->add($id, $data);
-                }
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
-        }
-
-        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
+        $this->__saveAttribute($id,$data);
 
         $this->end();
+        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
+
         return true;
     }
 
@@ -452,10 +339,6 @@ class VSCategoryModel extends VSCategory
     {
         $this->start();
         try {
-            // First delete category data
-            if ($this->dataSetting) {
-                $this->_dataModel->removeCategoryData($id);
-            }
             $this->_deleteNode($id);
             unset($this->_items[$id]);
         } catch (VSException $e) {
