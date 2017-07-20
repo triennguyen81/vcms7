@@ -10,6 +10,12 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang seoservice_quotation = "Bảng báo giá từ khoá" %}</h3>
             <div class="pull-right">
+                <select id="quotation-time" style="width: 140px;" class="vsselect" name="quotation_time">
+                    <option value="0">{% lang seoservice_select_quotation_time = "Chọn lần báo giá" %}</option>
+                    {% for quotationTime in quotationTimes %}
+                    <option value="{{ quotationTime }}">{{ quotationTime }}</option>
+                    {% endfor %}
+                </select>
                 <a class="btn btn-primary" href="{{ MODULE_URL }}downloadquotation/{{ website.getId }}/{{ (prices|first).getTime }}"><i class="fa fa-download"></i> Tải báo giá</a>
             </div>
         </div>
@@ -88,4 +94,11 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+<script type="text/javascript">
+$('#quotation-time').change(function(){
+    if($(this).val() > 1) {
+        window.location.href='{{ MODULE_URL }}viewquotation/{{ website.getId }}/'+$(this).val();
+    }
+});
+</script>
 {% endblock %}
