@@ -23,7 +23,7 @@ var $vs = {
 /**
  * Jquery global action
  */
-$('.back a').click(function(e) {
-    $(window).history.back();
+$('.back a').click(function(e) { console.log('here');
+    window.history.back();
     e.preventDefault();
 });

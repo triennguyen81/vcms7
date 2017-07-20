@@ -44,7 +44,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
             $adminIds[$client->getCreatorId()] = $client->getCreatorId();
         }
         $users = $this->modelAdmin->getByIds($adminIds);
-        
+
         $this->view->make(array(
             'clients' => $clients,
             'users' => $users
@@ -243,7 +243,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
             $responseData = VSJson::encode(array(
                 'text' => sprintf($this->lang->t('seoservice_slack_quotation_message', "%s vừa gửi yêu cầu báo giá SEO. Bạn có thể xem và duyệt tại địa chỉ: ".
                     "<%s|tại đây>. BoD cứ việc thong thả, không cần phải duyệt gấp, tuy nhiên *VS Super Bot* sẽ nhắc mỗi phút một lần cho đến khi báo giá được duyệt. :smirk:"),
-                    $userText, VSUrl::base() . BASE_ADMIN ."?vs=seoservice/viewquotation/".$websiteId."/".$quotationTime)
+                    $userText, VSUrl::base() ."?vs=seoservice/viewquotation/".$websiteId."/".$quotationTime)
             ));
 
             VSRequest::doPost($responseData, 'https://hooks.slack.com/services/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');

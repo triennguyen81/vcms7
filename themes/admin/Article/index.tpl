@@ -112,9 +112,7 @@
                                 {% for category in row.getParents %}
                                 <a href="{{ languageBase }}/{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
                                 <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                    <span class="label label-default">
-                                        {{ category.getTitle }}
-                                    </span>
+                                    <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
                                 {% endfor %}
                             </td>
