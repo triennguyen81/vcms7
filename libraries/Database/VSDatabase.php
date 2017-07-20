@@ -209,7 +209,7 @@ class VSDatabase
     }
 
     /**
-     * First method
+     * Get latest record by primary key.
      * @param  string $table
      * @param  string $primaryKey
      * @param  array  $columns

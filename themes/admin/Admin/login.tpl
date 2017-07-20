@@ -1,6 +1,4 @@
 {% extends 'blank.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
 {% block body %}
 <div class="login-box">
     <div class="login-logo">
@@ -36,7 +34,10 @@
             </div>
             <div class="row">
                 <!-- /.col -->
-                <div class="col-xs-12">
+                <div class="col-xs-8">
+                    <input name="remember" type="checkbox" class="minimal" checked value="1" /> {% lang admin_remember_login = "Ghi nhớ đăng nhập" %}
+                </div>
+                <div class="col-xs-4">
                     <button type="submit" class="btn btn-primary btn-block btn-flat">{% lang admin_login = "Đăng nhập" %}</button>
                 </div>
                 <!-- /.col -->

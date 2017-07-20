@@ -35,6 +35,11 @@ class VSAdminFailedLoginModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * Get last failed login.
+     * @param  integer $adminId - Admin id.
+     * @return VSAdminFailedLoginEntity  - Or false if no failed login.
+     */
     public function getLast($adminId = 0)
     {
         $data = $this->first(array(), array($this->_fieldPrefix . "admin_id" => intval($adminId)));
@@ -43,8 +48,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
             return false;
         }
 
-        $item                         = $this->_entity->init($data);
-        $this->_items[$item->getId()] = $item;
+        $item = $this->parseEntity($data);
 
         return $item;
     }
@@ -57,7 +61,13 @@ class VSAdminFailedLoginModel extends VSModelBackend
         return $result;
     }
 
-    public function addFailedLogin($adminId = 0, $lockUntil = 0)
+    /**
+     * Save failed login of admin.
+     * @param  integer $adminId   - Admin id.
+     * @param  integer $lockUntil - Lock until time.
+     * @return integer - Record id.
+     */
+    public function save($adminId = 0, $lockUntil = 0)
     {
         if (empty($adminId)) {
             return;
@@ -90,14 +100,21 @@ class VSAdminFailedLoginModel extends VSModelBackend
         );
 
         $result = $this->insert($failedLoginData);
+
+        return $result;
     }
 
-    public function deleteFailedLogin($adminId = 0)
+    /**
+     * Remove failed login tracking record by admin id.
+     * @param  integer $adminId
+     * @return mixed - Boolean false if fail or number of affected rows.
+     */
+    public function removeByAdminId($adminId = 0)
     {
         if (empty($adminId)) {
             return;
         }
 
-        $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
+        return $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
     }
 }

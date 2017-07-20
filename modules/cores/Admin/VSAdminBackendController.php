@@ -203,14 +203,14 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postLogin()
     {
-        $valid = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
             'captcha'  => 'required',
         ));
 
         $errors = array();
-        if ($valid === false) {
+        if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
 
@@ -219,8 +219,8 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (empty($errors)) {
-            $email    = $this->request->post('email');
-            $password = $this->request->post('password');
+            $email    = $data['email'];
+            $password = $data['password'];
 
             try {
                 // If login successfully
