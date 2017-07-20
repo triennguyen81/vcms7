@@ -3,9 +3,6 @@
 #sticker{
     right: 21px;
 }
-.sticky-wrapper{
-    width: 150px
-}
 .datepicker[readonly] {
     background-color: #fff;
 }
@@ -29,8 +26,8 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        
-        $('.btn-search').click(function(){            
+
+        $('.btn-search').click(function(){
             var from = $('#search_from').val();
             var to = $('#search_to').val();
             if(to =='' || from ==''){
@@ -45,4 +42,3 @@ jQuery(function ($) {
 
 </script>
 {% endblock custom_js %}
-

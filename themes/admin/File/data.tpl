@@ -20,5 +20,10 @@
 			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(fileSettingGroup ~ '_' ~ (fileSettingDimension ?: 'default') ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>
 		</p>
 	{% endif %}
+		{% if SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~  '_file_size', 1) %}
+		<p class="help-block">
+			{% lang file_data_file_size = 'Dung lượng File Cho Phép:' %} <small class="label label-info">{{ SETTING.s(fileSettingGroup ~ '_' ~ (fileSettingDimension ?: 'default') ~ '_file_' ~ fileType ~ '_file_size', '2M') }}</small>
+		</p>
+	{% endif %}
 </div>
 <div id="list_files_{{ fileObjectType }}" class="list_files">{% include 'File/list.tpl' %}</div>

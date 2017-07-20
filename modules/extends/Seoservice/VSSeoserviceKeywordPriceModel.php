@@ -17,6 +17,21 @@ class VSSeoserviceKeywordPriceModel extends VSModelBackend {
      protected $_tableKeyword = TABLE_PREFIX.'seo_keywords';
      protected $_keywordPrefix = 'seo_keywords_';
 
+     public function getTotalQuotationTimeByWebsiteId($websiteId = 0) {
+         $data = $this->get(array(
+             'DISTINCT('.$this->_fieldPrefix.'time)'
+         ), array(
+             $this->_fieldPrefix.'website_id' => $websiteId
+         ));
+
+         $quotationTimes = array();
+         foreach($data as $row) {
+             $quotationTimes[] = $row[$this->_fieldPrefix.'time'];
+         }
+
+         return $quotationTimes;
+     }
+
      public function getQuotation($websiteId = 0, $quotationTime = 0) {
          $sql = "SELECT * FROM ".$this->_tableName." kp ".
             "LEFT JOIN ".$this->_tableKeyword." k ".
@@ -30,7 +45,9 @@ class VSSeoserviceKeywordPriceModel extends VSModelBackend {
 
          $sql .= " WHERE ".VSString::implode(" AND ",$condition);
          $sql .= " ORDER BY ".$this->_fieldPrefix."volume DESC";
-         $data = $this->getPagingByCustomSQL($sql,15,true);
+
+         $limit = VSSetting::s('seoservice_quotation_price_limit',200);
+         $data = $this->getPagingByCustomSQL($sql,$limit,true);
 
          $modelKeyword = VSModel::getInstance()->load($this,"Keyword");
          foreach($data as $row) {
@@ -42,7 +59,7 @@ class VSSeoserviceKeywordPriceModel extends VSModelBackend {
          return $this->parseEntities($data);
      }
 
-     public function getQuotationTimeByWebsiteId($websiteId = 0) {
+     public function getLastQuotationTimeByWebsiteId($websiteId = 0) {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'website_id' => $websiteId
          ),"ORDER BY ".$this->_fieldPrefix.'created_at DESC LIMIT 0,1');

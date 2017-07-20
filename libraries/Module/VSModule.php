@@ -82,7 +82,7 @@ class VSModule extends VSModelBackend
         $coreModules = self::getCores();
         if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
             $path = VS_CORE_PATH . $moduleName . DS;
-            if (VSFile::exists($path)) {
+            if (VSDir::exists($path)) {
                 return $path;
             } else {
                 return false;
@@ -90,7 +90,7 @@ class VSModule extends VSModelBackend
         }
 
         $path = VS_EXTEND_PATH . $moduleName . DS;
-        if (VSFile::exists($path)) {
+        if (VSDir::exists($path)) {
             return $path;
         }
 

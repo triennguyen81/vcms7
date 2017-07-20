@@ -1,7 +1,14 @@
 <?php
 /**
  * Class VSDir
+ * @category Library
+ * @package Dir
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
+require_once __DIR__.DS."VSDirectoryEntity".PHP_EXT;
 // require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Url' . PHP_EXT;
 // require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Path' . PHP_EXT;
 // use Webmozart\PathUtil\Path;
@@ -12,7 +19,6 @@ class VSDir
      * Get the path to directory of a file.
      * @param $filePath (string) - a path to file
      * @return string - path of directory that hold the file
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getPath($filePath = "")
     {
@@ -23,7 +29,6 @@ class VSDir
      * Get path to directory that hold a class
      * @param $className (string) - Class name to get directory path
      * @return string - path to directory that hold class
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getClassPath($className = "")
     {
@@ -38,11 +43,13 @@ class VSDir
      */
     public static function exists($dirPath)
     {
-        return (is_dir($dirPath) && file_exists($dirPath));
+        $dirPath = VSString::rightTrim($dirPath,"/");
+        return (self::valid($dirPath) && file_exists($dirPath));
     }
 
     public static function make($dirPath)
     {
+        $dirPath = VSString::rightTrim($dirPath,"/");
         if (!self::exists($dirPath)) {
             mkdir($dirPath, 0755, true); // create folder
         }
@@ -159,36 +166,73 @@ class VSDir
 
     }
 
-    public static function allDir($dir)
-    {
-
-        $result = array();
-
-        $ffs = scandir($dir);
-        foreach ($ffs as $ff) {
-            if ($ff != '.' && $ff != '..') {
-
-                // if(preg_match('/.*?\.\w+/i', $dir.$ff))
-                $result[] = $dir . $ff;
-
-                if (is_dir($dir . '/' . $ff)) {
-
-                    $tmp = self::allDir($dir . '/' . $ff);
-
-                    $result = array_merge($result, $tmp);
-                }
-            }
-        }
-        return $result;
+    /**
+     * Check if a specified path is a directory.
+     * @param  string $path
+     * @return boolean
+     */
+    public static function valid($path = "") {
+        return is_dir($path);
     }
 
-    public static function all($dirPath = '')
+    /**
+     * Get all directories from a path.
+     * @param  string $path - Directory path.
+     * @return array - List of directories.
+     */
+    public static function allDir($path = "", $recursive = false)
     {
-        if (is_dir($dirPath)) {
-            return scandir($dirPath);
+        if(!self::valid($path)) {
+            throw new VSException(__METHOD__." - Path you specified is not a directory");
         }
 
-        return false;
+        $directories = array();
+        $ffs = scandir($path);
+        foreach ($ffs as $ff) {
+            $dirPath = $path.DS.$ff;
+            if ($ff == '.' || $ff == '..' || !self::valid($dirPath)) continue;
+
+            $directory = new VSDirectoryObject($ff, $dirPath);
+            $directories[] = $directory;
+
+            if(!$recursive) continue;
+
+            $subDirectories = self::allDir($dirPath);
+            $directory->addChildren($subDirectories);
+        }
+
+        return $directories;
+    }
+
+    public static function all($path = '', $recursive = false)
+    {
+        $path = VSString::rightTrim($path,"/");
+        if (!self::valid($path)) {
+            throw new VSException(__METHOD__." - Path you specified is not a directory");
+        }
+
+        $objects = array();
+        $ffs = scandir($path);
+        foreach ($ffs as $ff) {
+            $isDirectory = false;
+            $dirPath = $path.DS.$ff;
+            if ($ff == '.' || $ff == '..') continue;
+
+            if(self::valid($dirPath)) {
+                $object = new VSDirectoryObject($ff, $dirPath);
+                $isDirectory = true;
+            }
+            else $object = new VSFileObject($ff,$dirPath);
+
+            $objects[] = $object;
+
+            if(!$isDirectory || !$recursive) continue;
+
+            $subObjects = self::all($dirPath, $recursive);
+            $object->addChildren($subObjects);
+        }
+
+        return $objects;
     }
 
     public static function listMatch($pattern)

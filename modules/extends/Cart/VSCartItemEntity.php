@@ -74,11 +74,11 @@ class VSCartItemEntity {
      * @param float $discount - External discount amount. E.g coupon code.
      * @return float
      */
-    public function total($discount = 0) {
+    public function total() {
         $count = 0;
         $total = 0;
         foreach($this->subItems() as $subItem) {
-            $total += $subItem->total($discount);
+            $total += $subItem->total($promotions);
             $count++;
         }
 
@@ -86,7 +86,10 @@ class VSCartItemEntity {
 
         if(!$this->__product instanceof VSProductEntity) return 0;
 
-        $total = ($this->__product->sellPrice($this->__quantity)-$discount)*$this->__quantity;
+        $productSellPrice = $this->__product->sellPrice($this->__quantity);
+        $total = $productSellPrice*$this->__quantity;
+
+        if($total < 0) return 0;
 
         return $total;
     }

@@ -8,10 +8,56 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS."VSPromotionTypeEntity".PHP_EXT;
+
 class VSPromotionEntity extends VSEntity {
-	private $__couponCode = null;
+	private $__typeEntity = null;
 	private $__start = null;
 	private $__end = null;
+	private $__objectIds = array();
+
+	private $__products = array();
+	private $__users = array();
+
+	public function hasUser(VSUserEntity $user) {
+		return isset($this->__users[$user->getId()]);
+	}
+
+	public function users() {
+		return $this->__users;
+	}
+
+	public function addUsers($users = array()) {
+		$this->__users += $users;
+	}
+
+	public function addUser(VSUserEntity $user) {
+		$this->__users[$user->getId()] = $user;
+	}
+
+	public function hasProduct(VSProductEntity $product) {
+		return isset($this->__products[$product->getId()]);
+	}
+
+	public function productIds() {
+		return VSArray::keys($this->__products);
+	}
+
+	public function products() {
+		return $this->__products;
+	}
+
+	public function addProducts($products = array()) {
+		$this->__products += $products;
+	}
+
+	public function addProduct(VSProductEntity $product) {
+		$this->__products[$product->getId()] = $product;
+	}
+
+	public function hasProductId($productId = 0) {
+		return isset($this->__products[$productId]);
+	}
 
 	public function start() {
 		if(empty($this->__start)) {
@@ -47,12 +93,11 @@ class VSPromotionEntity extends VSEntity {
 		return true;
 	}
 
-	public function couponCode() {
-		return $this->__couponCode;
+	public function typeEntity() {
+		return $this->__typeEntity;
 	}
-
-	public function setCouponCode(VSPromotionCouponCodeEntity $couponCode) {
-		$this->__couponCode = $couponCode;
+	public function setTypeEntity(VSPromotionTypeEntity $typeEntity) {
+		$this->__typeEntity = $typeEntity;
 	}
 
     public function __construct()  {

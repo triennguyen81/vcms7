@@ -66,13 +66,18 @@ class VSAdminModel extends VSAdmin
         $this->_login->removeLogin($adminId);
     }
 
+    /**
+     * Create admin session.
+     * @param  integer $adminId
+     */
     private function __createSession($adminId = 0)
     {
-        $randomText = VSString::randomText();
-        $this->_login->addLogin($adminId, $randomText);
+        // Generate admin token
+        $token = VSString::randomText();
+        $this->_login->addLogin($adminId, $token);
 
         VSSession::set('admin_id', $adminId);
-        VSSession::set('admin_login_token', $randomText);
+        VSSession::set('admin_login_token', $token);
     }
 
     /**
@@ -152,8 +157,13 @@ class VSAdminModel extends VSAdmin
         if ($active) {
             $condition[$this->_fieldPrefix . 'status'] = 1;
         }
+        $elms = array(
+            'columns' => array(),
+            'where' => $condition,
+            'order' => $this->_primaryKey." DESC"
+        );
 
-        $results = $this->get(array(), $condition);
+        $results = $this->getPaging($elms);
 
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);

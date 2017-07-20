@@ -20,18 +20,24 @@
                 <input type="password" class="form-control" id="password" name="password" placeholder="{% lang admin_password = "Mật khẩu" %}">
                 <span class="glyphicon glyphicon-lock form-control-feedback"></span>
             </div>
-            <div class="row form-group">
-                <div class="col-xs-12">
-                    <label>{% lang global_captcha = "Mã bảo mật" %}</label>
-                    <p class="help-block">{% lang global_captcha_help = "Nhập vào mã bảo mật bạn thấy trong hình bên dưới" %}.</p>
+            {% if constant('CAPTCHA') == 'true' %}
+                <div class="row form-group">
+                    <div class="col-xs-12">
+                        <label>{% lang global_captcha = "Mã bảo mật" %}</label>
+                        <p class="help-block">{% lang global_captcha_help = "Nhập vào mã bảo mật bạn thấy trong hình bên dưới" %}.</p>
+                    </div>
+                    <div class="col-xs-6">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="captcha" />
+                            <a href="#" class="input-group-addon" id="reload-captcha"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-xs-6" id="captcha-container">
+                        <img width="145" src="{{ captcha }}" />
+                    </div>
+                    
                 </div>
-                <div class="col-xs-5">
-                    <input type="text" class="form-control" name="captcha" />
-                </div>
-                <div class="col-xs-7">
-                    <img src="{{ captcha }}" />
-                </div>
-            </div>
+            {% endif %}
             <div class="row">
                 <!-- /.col -->
                 <div class="col-xs-8">
@@ -53,6 +59,13 @@
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">
+// Reload captcha
+$('#reload-captcha').click(function(e){
+    $.get("{{ MODULE_URL }}captcha", function(data, status){
+        $('#captcha-container').html(data);
+    });
+    e.preventDefault();
+});
 $("#frm").validate({
     rules: {
         email: {
@@ -64,7 +77,7 @@ $("#frm").validate({
             minlength: 6
         },
         captcha: {
-            required: true
+            required: {{ constant('CAPTCHA') }}
         }
     },
     messages: {

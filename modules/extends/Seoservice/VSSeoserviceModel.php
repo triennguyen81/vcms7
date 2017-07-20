@@ -13,6 +13,12 @@ class VSSeoserviceModel extends VSModelBackend {
      protected $_primaryKey     = 'seo_clients_id';
      protected $_fieldPrefix    = 'seo_clients_';
 
+     protected $_tableKeywordPrice = TABLE_PREFIX.'seo_keyword_prices';
+     protected $_keywordPricePrefix = 'seo_keyword_prices_';
+
+     protected $_tableWebsite = TABLE_PREFIX.'seo_websites';
+     protected $_websitePrefix = 'seo_websites_';
+
      public $admin = null;
 
      /**
@@ -74,26 +80,61 @@ class VSSeoserviceModel extends VSModelBackend {
          $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
      }
 
-     public function getAll()
-     {
+     public function getSimpleList() {
          $elements = array();
          $elements['pagesize'] = 15;
 
-         if(!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/quotation/all')) {
+         if(!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
              $elements['where'] = array(
                  $this->_fieldPrefix.'creator_id' => $this->admin->getId()
              );
          }
 
          $data     = $this->getPaging($elements);
-         $items = array();
-         foreach ($data as $k => $v) {
-             $item                     = clone $this->_entity->init($v);
-             $items[$item->getId()] = $item;
+         $clients = $this->parseEntities($data);
+
+         return $clients;
+     }
+
+     public function getAll($filters = array())
+     {
+         $sql = "SELECT w.last_website_id, w.last_quotation_time, MAX(w.".$this->_websitePrefix."id) AS last_website_id, SUM(w.total_quotation) AS total_quotation, COUNT(w.".$this->_websitePrefix."id) AS total_website, cl.*
+                    FROM ".$this->_tableName." cl
+                LEFT JOIN (SELECT kp1.last_website_id, kp1.last_quotation_time, kp.total_quotation, tw.".$this->_websitePrefix."client_id, tw.".$this->_websitePrefix."id
+                    FROM ".$this->_tableWebsite." tw
+		                    LEFT JOIN (SELECT MAX(tkp.".$this->_keywordPricePrefix."time) AS total_quotation, tkp.*
+                                FROM ".$this->_tableKeywordPrice." tkp
+				                GROUP BY ".$this->_keywordPricePrefix."website_id) kp
+                            ON tw.".$this->_websitePrefix."id=kp.".$this->_keywordPricePrefix."website_id
+                            LEFT JOIN (SELECT tkp1.".$this->_keywordPricePrefix."website_id AS last_website_id, tkp1.".$this->_keywordPricePrefix."time AS last_quotation_time
+                                	FROM (SELECT * FROM ".$this->_tableKeywordPrice."
+                                ORDER BY ".$this->_keywordPricePrefix."time DESC) tkp1
+                                GROUP BY tkp1.".$this->_keywordPricePrefix."website_id) kp1
+                            ON tw.".$this->_websitePrefix."id=kp1.last_website_id
+			                ORDER BY kp1.last_website_id DESC) w
+	            ON w.".$this->_websitePrefix."client_id=cl.".$this->_primaryKey;
+
+         $condition = array();
+         if(!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
+             $condition[] = "cl.".$this->_fieldPrefix."creator_id=".$this->admin->getId();
+         }
+         elseif(!empty($filters['creator_id'])) {
+             $condition[] = "cl.".$this->_fieldPrefix."creator_id=".$filters['creator_id'];
          }
 
-         $this->_items = array_merge($items, $this->_items);
+         if(!empty($condition)) {
+             $sql .= " WHERE ".VSString::implode(" AND ",$condition);
+         }
 
-         return $items;
+         $sql .= " GROUP BY cl.".$this->_primaryKey." ORDER BY cl.".$this->_primaryKey." DESC";
+         $data = $this->getPagingByCustomSQL($sql, null, true);
+
+         $clients = array();
+         foreach ($data as $row) {
+             $client = $this->parseEntity($row);
+             $clients[$client->getId()] = $client;
+         }
+
+         return $clients;
      }
 }

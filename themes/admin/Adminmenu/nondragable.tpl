@@ -2,7 +2,7 @@
 {% for menu in MENU %}
     {% if ADMIN.hasPermission(menu.getPath) %}
         <li class="{{ menu.hasChild() ? 'treeview ' }}{{ menu.isActive() ? 'active' }}">
-            <a href="{{ menu.hasChild() ? '#' : BASE_URL ~ BASE_ADMIN ~ '?vs=' ~ menu.getPath() }}">
+            <a href="{{ menu.hasChild() ? '#' : BASE_URL~ menu.getPath() }}">
                 <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
                 {% if menu.getPath() == 'contact' %}
                     <span class="label label-success">{{ totalContactNew }}</span>
@@ -18,7 +18,7 @@
                 {% for childmenu in menu.getChildren() %}
                     {% if ADMIN.hasPermission(childmenu.getPath) %}
                         <li{{ childmenu.isActive() ? ' class="active"' }}>
-                            <a href="{{ BASE_URL ~ BASE_ADMIN }}?vs={{ childmenu.getPath() }}">
+                            <a href="{{ BASE_URL }}{{ childmenu.getPath() }}">
                                 <i class="fa {{ childmenu.getIcon() }}"></i> {{ childmenu.getTitle() }}
                             </a>
                         </li>

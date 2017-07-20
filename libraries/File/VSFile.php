@@ -13,6 +13,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private static $__instance   = null;
     protected $_entityHasParents = true;
 
+    public static function valid($path) {
+        return is_file($path);
+    }
+
     public static function write($path = "", $content = "") {
         if(empty($path)) return false;
 
@@ -272,7 +276,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-        $categoryObjectModel->loadCategoriesForItems($data, $categoryModel->getModuleCategories('file'));
+        $categoryObjectModel->mapItems($data, $categoryModel->getModuleCategories('file'));
 
         return $data;
     }
@@ -397,6 +401,23 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 VSDebug::logError(sprintf('Thêm file "%s" vào đối tượng "%s#%d" thất bại', $fileExist->getFileName(), $objectType, $itemId));
             }
         }
+    }
+
+    public function removeRepresentative($filesId, $objectType, $itemId)
+    {
+        $this->__checkDataExist($filesId, $objectType, $itemId);
+
+        $this->update(
+            array(
+                $this->_dataFieldPrefix . 'representative' => 1,
+            ),
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type' => $objectType,
+                $this->_dataFieldPrefix . 'item_id'     => $itemId,
+            ),
+            '', $this->_dataTableName
+        );
     }
 
     public function setRepresentative($filesId, $objectType, $itemId)
@@ -544,14 +565,22 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $bytes;
     }
 
+    public static function unlink($path = "") {
+        return @unlink($path);
+    }
+
+    public static function move($path = "", $newPath = "") {
+        return rename($path, $newPath);
+    }
+
     /**
      * Exists
      * @param  string $filePath
      * @return boolean
      */
-    public static function exists($filePath = '')
+    public static function exists($path = '')
     {
-        return file_exists($filePath);
+        return self::valid($path) && file_exists($path);
     }
 
     /**

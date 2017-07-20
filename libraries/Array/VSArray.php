@@ -36,6 +36,26 @@ class VSArray
         parent::__construct();
     }
 
+    /**
+     * Get last element of array. Also set pointer to last element.
+     * @param  array $array
+     * @return mixed
+     * @see http://php.net/manual/en/function.end.php
+     */
+    public static function last($array) {
+        return end($array);
+    }
+
+    /**
+     * Get first element of array. Also reset pointer to first element of array.
+     * @param  array $array
+     * @return mixed
+     * @see http://php.net/manual/en/function.reset.php
+     */
+    public static function first($array) {
+        return reset($array);
+    }
+
     public static function slice($array, $offset, $length = null, $preserveKeys = false) {
         return array_slice($array, $offset, $length, $preserveKeys);
     }

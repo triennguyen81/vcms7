@@ -8,7 +8,7 @@
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
-    var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=article/deleterelated/{{ product.getId }}";
+    var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
     var $articleId = $(this).data('id');
     $.get($url, { article_id: $articleId, type: 'Product' })
     .done(function(data){
@@ -68,6 +68,9 @@ $('#frm-product').submit(function(){
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
+    // Initialize for special price start and end date
+    initDateRangePicker($(".special-container"),$('.special-picker'));
+    // For numeric
     $('#frm-product').submit(function(){
         $('.vsnumber').each(function(){
             $(this).val($(this).autoNumeric('get'));

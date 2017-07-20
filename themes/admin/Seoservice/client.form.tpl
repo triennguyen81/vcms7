@@ -1,27 +1,34 @@
 {% if ADMIN.hasPermission('rest/index') %}
-<div class="col-md-4">
+<div class="col-md-12">
     <form action="{{ MODULE_URL }}save/{{ client.getId?client.getId:'' }}" method="post">
-    <div class="box box-info">
+    <div class="box box-info{% if not client.getId %} collapsed-box{% endif %}">
         <div class="box-header with-border">
             {% if not client.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">{% if not client.getId %}{% lang seoservice_create_client = "Thêm khách hàng mới" %}
                 {% else %}{% lang seoservice_edit_client = "Chỉnh Sửa" %}: <b>{{ client.getName }}</b>{% endif %}
             </h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-{% if not edit %}plus{% else %}minus{% endif %}"></i></button>
+                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>
+            </div>
         </div>
         <div class="box-body">
-            <div class="form-group">
-                <label>{% lang seoservice_client_name = "Tên" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control" name="name" value="{{ client.getName }}" />
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>{% lang seoservice_client_name = "Tên" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                    <input type="text" class="form-control" name="name" value="{{ client.getName }}" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>{% lang seoservice_client_email = "Email" %}</label>
+                    <input type="text" class="form-control" name="email" value="{{ client.getEmail }}" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>{% lang seoservice_client_phone = "Điện thoại" %}</label>
+                    <input type="text" class="form-control" name="phone" value="{{ client.getPhone }}" />
+                </div>
             </div>
-            <div class="form-group">
-                <label>{% lang seoservice_client_email = "Email" %}</label>
-                <input type="text" class="form-control" name="email" value="{{ client.getEmail }}" />
-            </div>
-            <div class="form-group">
-                <label>{% lang seoservice_client_phone = "Điện thoại" %}</label>
-                <input type="text" class="form-control" name="phone" value="{{ client.getPhone }}" />
-            </div>
+
             <div class="form-group">
                 <label>{% lang seoservice_client_address = "Địa chỉ" %}</label>
                 <textarea name="address" class="form-control">{{ client.getAddress }}</textarea>

@@ -5,6 +5,23 @@
 
 class VSUserEntity extends VSEntity
 {
+    public function ward() {
+        $modelLocation = VSModel::getInstance()->load("Location");
+        $locController = $modelLocation->getAPIController();
+        return $locController->getWardName($this->getWard(), $this->getDistrict());
+    }
+
+    public function district() {
+        $modelLocation = VSModel::getInstance()->load("Location");
+        $locController = $modelLocation->getAPIController();
+        return $locController->getDistrictName($this->getDistrict(), $this->getProvince());
+    }
+
+    public function province() {
+        $modelLocation = VSModel::getInstance()->load("Location");
+        $locController = $modelLocation->getAPIController();
+        return $locController->getProvinceName($this->getProvince());
+    }
 
     public function __construct()
     {
@@ -47,22 +64,26 @@ class VSUserEntity extends VSEntity
         return date(VSSetting::s('global_date_time_format_' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
 
+    public function gender() {
+        return $this->getGenderText();
+    }
+
     public function getGenderText()
     {
-        if (defined('VS_ADMIN')) {
-            $langModel = VSLanguageBackend::getInstance();
-        } else {
-            $langModel = VSLanguagePublic::getInstance();
-        }
+        $lang = VSLanguage::loadLanguage();
 
         switch ($this->getGender()) {
             case 1:
-                return $langModel->t('user_gender_male', 'Nam');
+                return $lang->t('user_gender_male', 'Nam');
             case 2:
-                return $langModel->t('user_gender_female', 'Nữ');
+                return $lang->t('user_gender_female', 'Nữ');
             case 3:
-                return $langModel->t('user_gender_other', 'Khác');
+                return $lang->t('user_gender_other', 'Khác');
         }
+    }
+
+    public function name() {
+        return $this->getName();
     }
 
     public function getName() {

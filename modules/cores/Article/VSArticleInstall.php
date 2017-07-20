@@ -32,7 +32,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Chức năng quản lý Bài viết.");
         $this->_setClass($this);
         $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.4"); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
         parent::__construct();

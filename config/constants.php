@@ -7,7 +7,7 @@
  * @since 7.0
  */
 
-define('VERSION', '7.3');
+define('VERSION', '7.4');
 // VS prefix
 define('VS', 'VS');
 /**
@@ -19,6 +19,7 @@ define('ERROR_LOG', true); // Error logging of VSException
 define('SQL_DEBUG', true); // SQL Debuging
 define('TEMPLATE_DEBUG', true); // Template debug
 define('DEBUG_TRACE', true); // Display trace of exception
+define('CAPTCHA', true); // Display trace of exception
 // PHP extension constant
 define('PHP_EXT', '.php');
 // Ini extension constant

@@ -14,6 +14,15 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
     private $__children = array();
+    private $__featuredImage = null;
+
+    public function featureImage() {
+        return $this->__featuredImage;
+    }
+    
+    public function setFeatureImage(VSFileEntity $image) {
+        $this->__featuredImage = $image;
+    }
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
@@ -24,7 +33,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     {
         $this->__attributes = $attributes;
     }
-    
+
     public function attributes() {
         return $this->__attributes;
     }

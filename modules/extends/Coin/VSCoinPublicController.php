@@ -34,7 +34,7 @@ class VSCoinPublicController extends VSControllerPublic {
     }
 
     public function postUse() {
-        $usingAmount = intval($this->request->post('coin'));
+        $usingAmount = VSNumber::parseInt($this->request->post('coin'));
 
         try{
             // Check user login and get coin account
@@ -59,11 +59,20 @@ class VSCoinPublicController extends VSControllerPublic {
 
             $modelCart = VSModel::getInstance()->load("Cart");
             $cart = $modelCart->get();
-            if(empty($cart->total())) {
-                $modelProduct = VSModel::getInstance()->load("Product");
-                $products = $modelProduct->getByIds($cart->productIds());
-                $cart->addProducts($products);
-                $cart->calculateTotal();
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $products = $modelProduct->getByIds($cart->productIds());
+            $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
+            $modelUserGroupPrice->loadForProducts($products);
+            $cart->addProducts($products);
+            $cart->calculateTotal();
+
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+
+            $promotionHandler = VSPromotionHandler::getInstance();
+            foreach($cart->items() as $item) {
+                $promotionHandler->discountByQuantity($item);
+                $promotionHandler->discountByCouponCode($item);
             }
 
             // Get coin using entity
@@ -72,10 +81,12 @@ class VSCoinPublicController extends VSControllerPublic {
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
 
-            $finalTotal = $cart->total()+$coinUsingAmount*$coinAccount->coinToValue();
-            $maxCoin = $finalTotal/$coinAccount->coinToValue();
+            $finalTotal = $cart->total()-$promotionHandler->totalDiscount()-$coinUsingAmount*$coinAccount->coinToValue();
+            $maxCoin = VSNumber::roundDown($finalTotal/$coinAccount->coinToValue());
             if($usingAmount > $maxCoin) {
-                throw new VSException("Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",'coin_cart_max_use',$maxCoin);
+                throw new VSException(
+                    "Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",
+                    'coin_cart_max_use', VSNumber::format($maxCoin));
             }
 
             // Initialize data

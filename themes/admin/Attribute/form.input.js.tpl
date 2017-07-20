@@ -2,7 +2,7 @@
 {% if attributeSets is not empty %}
 function loadAttributeItems($groupId) {
     blockPage();
-    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/selectgroup/{{ MODULE_NAME|lower }}';
+    var $url = '{{ BASE_URL }}attribute/selectgroup/{{ MODULE_NAME|lower }}';
 
     $.get($url,{ groupId: $groupId })
     .done(function(data) {
@@ -21,7 +21,7 @@ $('#select-attribute-group').change(function() {
 {% endif %}
 {% if attributeGroup is defined %}
 $('.unplug-group').click(function() {
-    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/unplugGroup';
+    var url = '{{ BASE_URL }}attribute/unplugGroup';
     $.post(url,{
         groupId: $(this).data('id'),
         objectType: '{{ attributeGroup.object.getModuleName }}',
@@ -59,25 +59,25 @@ function saveValue($obj, $url, $value) {
 $('#list-attributes').on('select','.date-autosave',function(){
     var $rel = $(this).data('rel');
     var $value = $(this).val();
-    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDate';
+    var $url = '{{ BASE_URL }}attribute/saveDate';
     if($rel == 'time') {
         $value = $value + ' ' + $('#datetime-time-'+$(this).data('id')).val()+':00';
-        $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDatetime';
+        $url = '{{ BASE_URL }}attribute/saveDatetime';
     }
     saveValue($(this),$url,$value);
 });
 $('#list-attributes').on('change','.time-autosave',function(){
     var $rel = $(this).data('rel');
     var $value = $(this).val();
-    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveTime';
+    var $url = '{{ BASE_URL }}attribute/saveTime';
     if($rel == 'date') {
         $value = $('#datetime-date-'+$(this).data('id')).val()+' '+$value+':00';
-        $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveDatetime';
+        $url = '{{ BASE_URL }}attribute/saveDatetime';
     }
     saveValue($(this),$url,$value);
 });
 $('.attribute-autosave').change(function(){
-    var $url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveValue';
+    var $url = '{{ BASE_URL }}attribute/saveValue';
     saveValue($(this),$url,$(this).val());
 });
 

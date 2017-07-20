@@ -103,7 +103,7 @@ class VSEcountStock
                     'PROD_DES'     => trim($item->getTitle()),
                     'N_QTY'        => $item->getQuantity(),
                     'N_PRICE'      => intval($item->getPrice()),
-                    'N_SUPPLY_AMT' => intval($item->getSellPrice()) * $item->getQuantity(),
+                    'N_SUPPLY_AMT' => intval($item->getTotal()),
                     'REQ_DATE'     => $orderDate,
                     'N_REQ_NO'     => $order->getId(),
                 );
@@ -146,6 +146,15 @@ class VSEcountStock
                 ),
             ),
         );
+
+        if(!empty($order->getUserId())) {
+            $modelUser = VSModel::getInstance()->load("User");
+            try {
+                $user = $modelUser->getItem($order->getUserId());
+                $data['SaleList'][0]['SaleMaster']['P_DES6'] = $user->getBirthday();
+            }
+            catch(VSException $e) {}
+        }
 
         $responseData = $this->__postData($ecountSaleURL, $data);
     }

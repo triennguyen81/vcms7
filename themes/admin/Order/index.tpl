@@ -6,7 +6,7 @@
     float: left;
 }
 .user-info dt {
-    width: 80px;
+    width: 75px;
     font-weight: normal;
     font-style:italic;
     clear: both;
@@ -35,9 +35,9 @@
                                 <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     #</a></th>
                                 <th>{% lang order_code = "Mã đơn hàng" %}</th>
-                                <th style="width: 300px;">{% lang order_user = "Người đặt" %}</th>
+                                <th style="width: 350px;">{% lang order_user = "Người đặt" %}</th>
                                 <th>{% lang order_address = "Địa chỉ" %}</th>
-                                <td>{% lang order_total = "Tổng cộng" %}</th>
+                                <th style="width: 100px;">{% lang order_total = "Tổng cộng" %}</th>
                                 <th>
                                     <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                         {% lang order_date = "Ngày đặt hàng" %}
@@ -48,7 +48,7 @@
                                         {% lang global_status = "Trạng thái" %}
                                     </a>
                                 </th>
-                                <th>{% lang order_action = "Tác vụ" %}</th>
+                                <th style="width: 80px;">{% lang order_action = "Tác vụ" %}</th>
                             </tr>
                         </thead>
                         <tbody id="order-data">

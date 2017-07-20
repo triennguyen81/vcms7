@@ -2,11 +2,6 @@
 Options -Indexes
 RewriteEngine on
 
-# Redirect http to https #
-#RewriteCond %{HTTPS} off
-#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-# Redirect non www to www #
 #RewriteCond %{HTTP_HOST} !^www\.
 #RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
 
@@ -37,7 +32,7 @@ AddOutputFilterByType DEFLATE application/x-shockwave-flash
 
 order allow,deny
 allow from all
-<FilesMatch "\.(php|pl|py|jsp|asp|htm|shtml|sh|cgi|ini|tpl)$">
+<FilesMatch "\.(php|pl|py|jsp|asp|htm|shtml|sh|cgi|tpl|ini)$">
 deny from all
 </FilesMatch>
 <Files vsindex.php>
@@ -49,15 +44,9 @@ allow from all
 <Files simple-php-captcha.php>
 allow from all
 </Files>
-<Files do.php>
+<Files maps.php>
 allow from all
 </Files>
-<Files dr.php>
-allow from all
-</Files>
-<Files index.php>
-allow from all
-</Files>
-<Files VPC_PHP_QueryDR.php>
+<Files mobile_detect.php>
 allow from all
 </Files>

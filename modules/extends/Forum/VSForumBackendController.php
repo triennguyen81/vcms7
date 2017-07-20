@@ -125,7 +125,7 @@ class VSForumBackendController extends VSControllerBackend
     }
 
     public function editGroup(){
-        $group = $this->_checkEditId($this->modelGroup);
+        $group = $this->_checkRequestId($this->modelGroup);
         $ids=$this->modelGroup->getUserIdsByGroup($group->getId());
         $idUsers=array();
         foreach ($ids as $key => $value) {
@@ -140,7 +140,7 @@ class VSForumBackendController extends VSControllerBackend
     }
 
     public function postSaveGroup(){
-        $group = $this->_checkEditId($this->modelGroup);
+        $group = $this->_checkRequestId($this->modelGroup);
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -191,7 +191,7 @@ class VSForumBackendController extends VSControllerBackend
         $userModel = VSModel::getInstance()->load('User');
         $categories = $this->modelCategory->getModuleCategories('Forum');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
-        $modelCategoryObject->loadCategoriesForItems($topics,$categories);
+        $modelCategoryObject->mapItems($topics,$categories);
 
         $this->view->make(array(
             'topics'      => $topics,
@@ -211,7 +211,7 @@ class VSForumBackendController extends VSControllerBackend
     
     public function edit()
     {
-        $topic = $this->_checkEditId();
+        $topic = $this->_checkRequestId();
 
         try {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
@@ -230,7 +230,7 @@ class VSForumBackendController extends VSControllerBackend
     }
     public function postSave()
     {
-        $topic = $this->_checkEditId();
+        $topic = $this->_checkRequestId();
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'intro' => 'required',
@@ -273,7 +273,7 @@ class VSForumBackendController extends VSControllerBackend
     }
 
     public function comment(){
-        $topic = $this->_checkEditId();
+        $topic = $this->_checkRequestId();
 
         try{
             $topicId = $this->request->vs(2);

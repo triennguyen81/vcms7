@@ -2,13 +2,8 @@
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block custom_css %}
 <style type="text/css">
-#sticker{
-    right: 21px;
-}
-.sticky-wrapper{
-    width: 150px
-}
-.datepicker[readonly] {
+.datepicker[readonly],
+.special-picker[readonly] {
     background-color: #fff;
 }
 </style>
@@ -25,15 +20,17 @@
                 {% if not product.getId %}<b>{% lang product_create_title = 'Tạo Sản phẩm mới' %}</b>
                 {% else %}{% lang product_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ product.getTitle }}</b>{% endif %}
             </h3>
-            <div id="sticker" class="btn-group pull-right">
-                <button id="submit-btn" name="save" type="submit" value="save" class="btn btn-primary">{% lang product_save = 'Lưu' %}</button>
-                <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
-                <ul class="dropdown-menu">
-                    <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = "Chỉ lưu" %}</a></li>
-                    <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
-                    <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
-                </ul>
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang product_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button id="submit-btn" name="save" type="submit" value="save" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = "Chỉ lưu" %}</a></li>
+                        <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
+                        <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
+                    </ul>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
             <div class="clearfix"></div>
         </div>
@@ -61,6 +58,11 @@
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                     <li>
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
+                    </li>
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_document', 0) %}
+                    <li>
+                        <a href="#product_documents" data-toggle="tab">{% lang product_document = 'Tài liệu' %}</a>
                     </li>
                     {% endif %}
                     {% if SETTING.s('product_use_option',0) %}
@@ -99,6 +101,7 @@
                     {% include 'Product/form.tab.option.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
+                    {% include 'Product/form.tab.document.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
                     {% include 'Product/form.tab.related.tpl' %}
                     {% include 'Product/form.tab.article.tpl' %}

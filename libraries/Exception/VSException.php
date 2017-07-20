@@ -1,9 +1,18 @@
 <?php
+/**
+ * Class VSException
+ * An inherit class of PHP Exception to handle exception for VCMS.
+ * @category Library
+ * @package Exception
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
 
 class VSException extends Exception {
     private $__exceptionKey;
     private $__lang;
-    private $__vars;
+    protected $_vars;
 
     public function __construct($msg,$key=null) {
         parent::__construct($msg);
@@ -19,7 +28,7 @@ class VSException extends Exception {
         if($numArgument > 2) {
             $arguments = array_slice(func_get_args(),2);
             foreach($arguments as $argument) {
-                $this->__vars[] = $argument;
+                $this->_vars[] = $argument;
             }
         }
 
@@ -36,8 +45,8 @@ class VSException extends Exception {
     public function message() {
         if(!empty($this->__exceptionKey)) {
             $msg = $this->__lang->t($this->__exceptionKey,$this->getMessage());
-            if(!empty($this->__vars)) {
-                $strEval = '$msg = sprintf($msg,$this->__vars['.implode('],$this->__vars[',array_keys($this->__vars)).']);';
+            if(!empty($this->_vars)) {
+                $strEval = '$msg = sprintf($msg,$this->_vars['.implode('],$this->_vars[',array_keys($this->_vars)).']);';
                 eval($strEval);
             }
         }

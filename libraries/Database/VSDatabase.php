@@ -35,6 +35,7 @@ class VSDatabase
 
             self::$__instance = new self();
             self::__getConnection($host, $database, $username, $password);
+            self::$__db->query("SET time_zone = '+07:00'");
         }
         return self::$__instance;
     }

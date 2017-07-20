@@ -27,6 +27,20 @@ class VSForumCommentPublicModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getTopicIdsByUser($userId=0){
+        if(empty($userId))
+            return false;
+
+        $sql = "SELECT ".$this->_fieldPrefix."topics_id FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix."user_id=".$userId.
+            " ORDER BY " . $this->_fieldPrefix . 'created_at desc';
+        $data     = $this->getPagingByCustomSQL($sql);
+        $ids=array();
+        foreach ($data as $key => $value) {
+           $ids[]=$value['comment_topics_topics_id'];
+        }
+        return $ids;
+    }
+
     public function getCommentTopic($topicId){
         
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix."topics_id = $topicId ORDER BY " . $this->_fieldPrefix . 'created_at desc';

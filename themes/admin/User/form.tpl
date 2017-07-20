@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('user_add_edit_header',"Quản lý thành viên") }} {% endblock %}
 {% block body %}
-
 <div class="col-md-12">
     <form method="post" action="{{ MODULE_URL }}save/{{ data.getId }}">
      	<div class="box">
@@ -12,9 +11,9 @@
 	                {% if not edit %}{% lang user_create_title = 'Tạo user mới' %}
 	                {% else %}{% lang user_edit_title = 'Chỉnh sửa User: ' %} <b>{{ data.getName }}</b>{% endif %}
 	            </h3>
-	            <div class="pull-right">
-	                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'">{% lang global_cancel = 'Hủy' %}</button>
+	            <div class="pull-right btn-group">
+	                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Hủy' %}</button>
                 </div>
 	        </div><!-- .box-header -->
 	        <div class="box-body">
@@ -34,11 +33,11 @@
     	                </div>
                         <div class="form-group col-md-6">
     	                    <label>{% lang users_password = "Mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
-    	                    <input tabindex=3 class="form-control" type="text" name="password" value="" />
+    	                    <input tabindex=3 class="form-control" type="password" name="password" value="" />
     	                </div>
     	                <div class="form-group col-md-6">
     	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
-    	                    <input tabindex=3 class="form-control" type="text" name="confirm_password" value="" />
+    	                    <input tabindex=3 class="form-control" type="password" name="confirm_password" value="" />
     	                </div>
                     </div>
 	            </div>
@@ -91,6 +90,39 @@
     	                </div>
                     </div>
             	</div>
+                <div class="col-md-12 form-group">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>{% lang user_province = "Tỉnh/Thành" %}</label>
+                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vsselect">
+                                {% if not data.getProvince %}
+                                <option value="">--{% lang user_province_choose = "Chọn Tỉnh/Thành"%}--</option>
+                                {% endif %}
+                                {% for province in provinces %}
+                                <option value="{{ province.getId }}"{% if data.getProvince==province.getId %} selected{% endif %}>{{ province.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>{% lang user_district = "Quận/Huyện" %}</label>
+                            <select id="district" name="district" class="form-control vsselect"{{ data.getDistrict?'':' disabled'}}>
+                                <option value="">--{% lang user_district_choose = "Chọn Quận/Huyện" %}--</option>
+                                {% for district in districts %}
+                                <option value="{{ district.getId }}"{% if data.getDistrict==district.getId %} selected{% endif %}>{{ district.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>{% lang user_district = "Phường/Xã" %}</label>
+                            <select id="ward" name="ward" class="form-control vsselect"{{ data.getWard?'':' disabled' }}>
+                                <option value="">--{% lang user_ward_choose = "Chọn Phường/Xã" %}--</option>
+                                {% for ward in wards %}
+                                <option value="{{ ward.getId }}"{% if data.getWard==ward.getId %} selected{% endif %}>{{ ward.getTitle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 {% if SETTING.s('user_use_group', 0) %}
                 <div class="col-md-12 form-group">
                 	<label>{% lang user_group = "Nhóm thành viên" %}</label>
@@ -111,10 +143,10 @@
         </div><!-- .box -->
 	</form>
 </div>
-
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">
+{% if data.getId %}
 $('.group-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';
     if(e.type == 'ifChecked') {
@@ -133,11 +165,13 @@ $('.group-autosave').on('ifChecked ifUnchecked',function(e){
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+{% endif %}
 $('#date_choose').change(function() {
     if($(this).is(':checked')) {
         $('#datepicker').focus();
     }
 });
 </script>
+{% include 'Location/area.js.tpl' %}
 {% include 'partials/date.picker.tpl' %}
 {% endblock %}

@@ -64,7 +64,10 @@ class VSController
     public function captcha()
     {
         $captcha = VSCaptcha::create();
-        echo "<img src='" . $captcha->imageURL() . "'/>";
+        $width = $this->request->get('w');
+        if(empty($width)) $width = 145;
+
+        echo '<img width="'.$width.'" src="'.$captcha->imageURL().'" />';
     }
 
     /**

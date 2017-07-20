@@ -4,6 +4,7 @@
 	jQuery(function ($) {
 		$(document).ready(function() {
 			$('.editable-text').editable({
+				title: "Enter username",
 				display: function(value, response) {
 					return false;
 				},
@@ -11,7 +12,9 @@
 	                if(response.status == false) {
 						return response.message;
 					}
-					$(this).html(response.value);
+					var $value = response.value;
+					if($(this).data('parse')=='integer') $value = parseInt($value);
+					$(this).html($value);
 	            }
 	        });
 		});

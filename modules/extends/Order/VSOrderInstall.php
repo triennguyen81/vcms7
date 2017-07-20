@@ -31,8 +31,8 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.3"); // Compatible version of CMS
+        $this->_setVersion("1.6"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4"); // Compatible version of CMS
         $this->_setDependencies('Cart','Product','File');
 
         parent::__construct();
@@ -119,8 +119,15 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
                 ->addIndex(array('parent_id', 'product_id'))->unique()
-                // ->addForeignKey('parent_id', 'id', 'orders_products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->setVersion("1.5")
+            ->addTable('orders')
+                ->addColumn('tracking_code')->setVarchar(20)->addComment("Mã vận đơn")
+        ->setVersion("1.6")
+            ->addTable('orders_products')
+                ->addColumn('total')->setDecimal()->unsigned()->addComment('Thành tiền')
+            ->addTable('order_product_items')
+                ->addColumn('total')->setDecimal()->unsigned()->addComment('Thành tiền')
         ;
         parent::_init();
     }

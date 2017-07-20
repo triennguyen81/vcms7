@@ -1,12 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-<style type="text/css">
-    .sticky-wrapper{
-        width: 113px
-    }
-}
-</style>
 {% endblock %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
@@ -23,10 +17,11 @@
                 {% if not label.getId %}<b>{% lang costs_add_titles = 'Thêm chi phí mới' %}</b>
                 {% else %}{% lang costs_update_titless = 'Chỉnh sửa chi phí : ' %} <b>{{ label.getTitle }}</b>{% endif %}
             </h3>
-
-            <div id="sticker" class="btn-group pull-right">
-                <button type="submit" class="btn btn-primary btn-add">{% lang article_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
+            <div id="sticker" class="pull-right">
+                <div class="pull-right btn-group">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                </div>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
@@ -44,9 +39,9 @@
                     </div>
                     <div class="form-group col-md-6">
                         <label for="slug">{% lang costs_stores_id = 'Tên cửa hàng' %}</label>
-                        <select {% if edit %} {% endif %} class="form-control" id="costs_stores_id" 
-                        name="costs_stores_id">  
-                            {% for row in listStore %}                           
+                        <select {% if edit %} {% endif %} class="form-control" id="costs_stores_id"
+                        name="costs_stores_id">
+                            {% for row in listStore %}
                                 <option value="{{ row.getId }}{{label['costs_stores_id']}}" {% if row.getId == idStore %} selected {% endif %}>
                                     {{ row.getName }}
                                 </option>
@@ -55,10 +50,10 @@
                               <div class="row">
                               <div class="form-group col-md-5">
                                 <label style="margin-top: 36px;" for="slug">{% lang costs_titlesss = 'Loại chi phí' %}</label>
-                                <select  class="form-control" id="cost_type" 
+                                <select  class="form-control" id="cost_type"
                                 name="cost_type">
                                 <option disabled selected value>---Chọn chi phí---  </option>
-                                    {% for keys,item in type %}                               
+                                    {% for keys,item in type %}
                                         <option value="{{keys}}">
                                             {{ item }}
                                         </option>
@@ -75,7 +70,7 @@
                                 </div>
                             </div>
                             <div id="cost-item">
-                                
+
                             </div>
                     {% if edit  %}
                         <input type="hidden" id='label_id' name="label_id" value="{{label.getId}}">
@@ -89,7 +84,7 @@
                                 <label style="margin-left:72px;margin-top:5px;">{{item.getName}}</label>
                             </div>
                             <div class="forms-group col-md-5">
-                                <input style="margin-bottom: 5px;" type="text" class="form-control inputSlug vsnumber"  id="costs_value{{item.getType}}" name="value_old[{{item.getId}}]" 
+                                <input style="margin-bottom: 5px;" type="text" class="form-control inputSlug vsnumber"  id="costs_value{{item.getType}}" name="value_old[{{item.getId}}]"
                                 value="{{item.getValue}}{{label['value_old']}}"/>
                             </div>
                             <a data-cost='{{item.getId}}' title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" class="costs_delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
@@ -127,8 +122,8 @@ $(document).ready(function(){
 <script type="text/javascript">
 jQuery(function ($) {
 $('.vsnumber').autoNumeric('init');
-    $(document).ready(function() { 
-       
+    $(document).ready(function() {
+
         $("#cost_type").on('change', function(){
             val=$(this).val();
             var name= $(this).find(":selected").text().replace(/ \s/g, '');
@@ -142,13 +137,13 @@ $('.vsnumber').autoNumeric('init');
                         +'<div class="col-md-5  forms-group">'
                         +'   <input style="margin-bottom:5px;" class="form-control vsnumber"'
                         +' id="costs_value'+ val +'" name="value['+val+']" value="{{label.value}}"" /></div>'
-                        +'<div><a data-objact="delete" class="delete_costs" data-objname=""  data-toggle="modal" data-target="#modal-confirm"><i style="margin-top:5px;" class="text-red fa-2x fa fa-close">&nbsp;</i></a></div></div>'; 
+                        +'<div><a data-objact="delete" class="delete_costs" data-objname=""  data-toggle="modal" data-target="#modal-confirm"><i style="margin-top:5px;" class="text-red fa-2x fa fa-close">&nbsp;</i></a></div></div>';
             // itemhtml= $("#cost-item").html()+html;
             $("#cost-item").append(html);
             $('#cost-item').find('.vsnumber').autoNumeric('init');
 
         });
-    }); 
+    });
 });
 
 </script>
@@ -172,7 +167,7 @@ $('.vsnumber').autoNumeric('init');
         var url = '{{ MODULE_URL }}remove';
         $.post(url, {id_cost:cost_id,id_label:label_id})
         .done(function(data){
-            
+
             rm.remove();
               location.reload();
             // if(data.result != true) {

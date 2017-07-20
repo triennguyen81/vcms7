@@ -95,6 +95,13 @@ class VSCartPublicController extends VSControllerPublic
                 $vars['boughtProducts'] = $boughtProducts;
             }
 
+            // Load promotion for products
+            if(VSModule::checkInstall("Promotion")) {
+                $modelPromotion = VSModel::getInstance()->load("Promotion");
+                $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+                $vars['promotionHandler'] = VSPromotionHandler::getInstance();
+            }
+
             $allProducts = $boughtProducts+$products;
             // Load user group price
             if($user instanceof VSUserEntity && !empty($allProducts)) {
@@ -155,11 +162,24 @@ class VSCartPublicController extends VSControllerPublic
             $quantity = intval($this->request->post('quantity'));
             $quantity = empty($quantity) ? 1 : $quantity;
 
+            $cart = $this->model->get();
+            $item = $cart->item($product->getId());
+            $itemQuantity = 0;
+            if($item instanceof VSCartItemEntity) $itemQuantity = $item->quantity();
+
+            if(($itemQuantity+$quantity) > 16000000) {
+                $this->setErrors($this->lang->t(
+                    'cart_add_quantity_over_limit',
+                    "Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép."
+                ));
+            }
+
             // Add to cart
             $cartItem = $this->model->add($product, $quantity, $productItems);
-
             $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
-
+            // Trigger post add to cart
+            VSEvent::trigger("cart/postAdd");
+            
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
                 $this->setMessage($successMsg);
@@ -171,86 +191,37 @@ class VSCartPublicController extends VSControllerPublic
                 VSRedirect::to(VSRequest::referrer());
             }
 
-            $cart = $this->model->get();
             // If request is ajax calling
             $result['message']    = $successMsg;
             $result['quantity']   = $cart->quantity();
             $result['totalitems'] = $cart->totalItems();
             VSJson::response($result);
-        } catch (VSException $e) {
+        }
+        catch(VSUnauthenticatedUserException $e) {
+            $errorMsg = $e->message();
+        }
+        catch(VSInvalidCouponCodeException $e) {
+            $errorMsg = $e->message();
+        }
+        catch (VSException $e) {
             VSDebug::logError($e->message());
 
             $errorMsg = $e->message();
-            if (!$isAjax) {
-                $this->setErrors($errorMsg);
-                // If return parameter is not passed
-                if (empty($this->request->get('return'))) {
-                    VSRedirect::to($this->request->vs(0));
-                }
-
-                VSRedirect::to(VSRequest::referrer());
+            if ($isAjax) {
+                $result['status']  = false;
+                $result['message'] = $errorMsg;
+                VSJson::response($result);
             }
-
-            $result['status']  = false;
-            $result['message'] = $errorMsg;
-            VSJson::response($result);
         }
-    }
 
-    // public function add()
-    // {
-    //     $productId = intval($this->request->vs(2));
-    //     // Check if current request is from ajax
-    //     $isAjax = empty($this->request->get('ajax')) ? false : true;
-    //     if ($isAjax) {
-    //         $result = array('status' => true, 'message' => '');
-    //     }
-    //
-    //     try {
-    //         $product = $this->modelProduct->getItem($productId);
-    //
-    //         $quantity = $this->request->vs(3) ? intval($this->request->vs(3)) : 1;
-    //         // Add to cart
-    //         $cartItem = $this->model->add($product, $quantity);
-    //
-    //         $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
-    //
-    //         // If request is not ajax calling, make redirection
-    //         if (!$isAjax) {
-    //             $this->setMessage($successMsg);
-    //             // If return parameter is not passed
-    //             if (empty($this->request->get('return'))) {
-    //                 VSRedirect::to($this->request->vs(0));
-    //             }
-    //
-    //             VSRedirect::to(VSRequest::referrer());
-    //         }
-    //
-    //         $cart = $this->model->get();
-    //         // If request is ajax calling
-    //         $result['message']    = $successMsg;
-    //         $result['quantity']   = $cart->quantity();
-    //         $result['totalitems'] = $cart->totalItems();
-    //         VSJson::response($result);
-    //     } catch (VSException $e) {
-    //         VSDebug::logError($e->message());
-    //
-    //         $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
-    //         if (!$isAjax) {
-    //             $this->setErrors($errorMsg);
-    //             // If return parameter is not passed
-    //             if (empty($this->request->get('return'))) {
-    //                 VSRedirect::to($this->request->vs(0));
-    //             }
-    //
-    //             VSRedirect::to(VSRequest::referrer());
-    //         }
-    //
-    //         $result['status']  = false;
-    //         $result['message'] = $errorMsg;
-    //         VSJson::response($result);
-    //     }
-    // }
+        $this->setErrors($errorMsg);
+        // If return parameter is not passed
+        if (empty($this->request->get('return'))) {
+            VSRedirect::to($this->request->vs(0));
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
 
     /**
      * Remove an item in cart.
@@ -266,32 +237,13 @@ class VSCartPublicController extends VSControllerPublic
             $cart = $this->model->get();
 
             // Clear applied coupon code if cart total is not valid.
-            if(VSModule::checkInstall("Promotion")) {
-                $couponCodes = $cart->couponCodes();
-                if(!empty($couponCodes)) {
-                    $products = $this->modelProduct->getByIds($cart->productIds());
-                    $cart->addProducts($products);
-                    $cart->calculateTotal();
-
-                    $modelPromotion = VSModel::getInstance()->load("Promotion");
-                    foreach($couponCodes as $couponCode) {
-                        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
-                        $minValueText = number_format($promotion->getMinValue())." ".$this->lang->t('global_currency',"VNĐ");
-                        if($promotion->getMinValue() > $cart->total()) {
-                            $cart->removeCouponCode($couponCode);
-                            $errors[] = sprintf(
-                                $this->lang->t('cart_coupon_code_removed',"Mã khuyến mãi %s đã bị gỡ bỏ do không đủ điều kiện áp dụng với giá trị đơn hàng. Giá trị tối thiểu để áp dụng là %s."),
-                                $couponCode->getCode(), $minValueText
-                            );
-                        }
-                    }
-                }
-            }
+            VSEvent::trigger('cart/remove');
 
             // Clear all cart data if there is no item
             if (empty($cart->items())) {
                 $this->model->clear();
             }
+
             if(!empty($errors)) {
                 $this->setErrors($errors);
                 $this->model->save();

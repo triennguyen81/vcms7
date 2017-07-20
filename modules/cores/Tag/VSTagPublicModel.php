@@ -39,7 +39,7 @@ class VSTagPublicModel extends VSTag
         if (empty($sort)) {
             $sql .= " ORDER BY " . $this->_fieldPrefix . "name";
         } else {
-            $sql .= " " . $this->__buildSortQuery($sort);
+            $sql .= " ORDER BY " . $this->__buildSortQuery($sort);
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit);

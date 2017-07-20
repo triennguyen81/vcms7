@@ -295,6 +295,12 @@ class VSOrderPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
 
+        if(VSModule::checkInstall("Promotion")
+        && !empty($products)) {
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion->getActiveByProducts($products, VSDatetime::create()->toDateTimeString());
+        }
+
         if ($user instanceof VSUserEntity) {
             if (!empty($products)) {
                 $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
@@ -340,6 +346,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildOrderItems(VSCartEntity $cart)
     {
+        $promotionHandler = VSPromotionHandler::getInstance();
         $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
 
         $orderItems = array();
@@ -366,13 +373,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $couponCode = $cart->couponCodeForProductId($productId);
-            $discount   = 0;
-            if ($couponCode !== false) {
-                $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
-            }
-
-            $sellPrice = $item->product()->sellPrice($item->quantity()) - $discount;
+            $sellPrice = $promotionHandler->calculateCartItemTotal($item);
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
@@ -392,10 +393,12 @@ class VSOrderPublicController extends VSControllerPublic
                     'image'       => $orderImgName,
                     'price'       => $subItem->product()->getPrice(),
                     'sell_price'  => $subSellPrice,
+                    'total'       => $subItem->total(),
                     'quantity'    => $subItem->quantity(),
                 );
             }
 
+            $total = $promotionHandler->calculateCartItemTotal($item);
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -404,6 +407,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'image'       => $orderImgName,
                 'price'       => $item->product()->getPrice(),
                 'sell_price'  => $sellPrice,
+                'total'       => $total,
                 'quantity'    => $item->quantity(),
                 'type'        => $item->product()->getType(),
                 'subItems'    => $subItems,
@@ -592,11 +596,11 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
             // Calculate coin value with promotion
-            if (VSModule::checkInstall('Promotion')) {
-                $modelPromotion = VSModel::getInstance()->load("Promotion");
-                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
-                $promotion      = current($promotions);
-            }
+            // if (VSModule::checkInstall('Promotion')) {
+            //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+            //     $promotion      = current($promotions);
+            // }
 
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);
@@ -722,16 +726,10 @@ class VSOrderPublicController extends VSControllerPublic
                 // Build order code
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
-                $data['total']  = $cart->total() - $usedCoinValue;
-                // // Shipping fee
-                // $shippingController = $this->__getShippingController();
-                // $shippingData = array(
-                //     'wardId' => $data['ward'],
-                //     'districtId' => $data['district'],
-                //     'provinceId' => $data['province'],
-                //     'amount' => $cart->total()
-                // );
-                // $data['shipping_fee'] = $shippingController->calculate($shippingData);
+
+                $promotionHandler = VSPromotionHandler::getInstance();
+                $data['total']  = $cart->total() - $promotionHandler->totalDiscount() - $usedCoinValue;
+
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
                 }
@@ -740,27 +738,6 @@ class VSOrderPublicController extends VSControllerPublic
                 $orderId       = $this->model->add($data);
 
                 $order = $this->model->getItem($orderId);
-
-                // if(VSSetting::s('order_shipping_create_bill', 0)){
-                //     $data['code']=$data['code'].$order->getId();
-                //     $data['shipping_fee'] = $this->__getShippingFee($data);
-                //     $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
-                // }
-
-                if ($user instanceof VSUserEntity) {
-                    // Adding promotion logs
-                    if (VSModule::checkInstall('Promotion')) {
-                        $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                        $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-                        $modelPromotionCouponCode->log($user, $order, $cart);
-                    }
-                }
-
-                if (!empty($coinUsing)) {
-                    $coinUsing->setOrderId($orderId);
-                    $coinUsingData = $modelCoinUsing->parseData($coinUsing);
-                    $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
-                }
 
                 // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
@@ -922,12 +899,21 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
+
+            // Adding promotion logs
+            $cart = $this->modelCart->get();
+            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
+
             // Clearing cart
             $this->modelCart->clear();
             // Update shipping fee & create order shipping service
             $shippingController = $this->__getShippingController();
             $shippingFee        = $shippingController->create($order);
-            $this->model->edit($order->getId(), array('shipping_fee' => $shippingFee));
+            $this->model->edit($order->getId(), array(
+                'shipping_fee' => $shippingFee,
+                'tracking_code' => $order->getTrackingCode()
+            ));
+
             $order->setShippingFee($shippingFee);
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
@@ -1051,56 +1037,4 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to("order/payment");
         }
     }
-
-    // public function postbookclass(){
-    //
-    //     $modelUser = VSModel::getInstance()->load("User");
-    //     $user      = $modelUser->getLoggedIn();
-    //     if ($user === false) {
-    //         $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-    //         VSSession::set('login_return', 'cart');
-    //         VSRedirect::to('user/login');
-    //     }
-    //
-    //     $data = $this->validate->run($this->request->post(),
-    //              array(
-    //                     'name' => 'required',
-    //                     'email' => 'required|valid_email',
-    //                     'phone' => 'required'
-    //                 ), false);
-    //     $data['user_id'] = $user->getId();
-    //     $errors = $this->validate->getErrors($this);
-    //
-    //     if (!VSCaptcha::verify($data['captcha'])) {
-    //         $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-    //     }
-    //
-    //     if(!empty($errors)) {
-    //         $this->setErrors($errors);
-    //         VSRedirect::to(VSRequest::referrer());
-    //     }
-    //
-    //     $cart = $this->__loadCart($user);
-    //     if (empty($errors)) {
-    //         try {
-    //             // Build order items' data
-    //             $data['items'] = $this->__buildOrderItems($cart);
-    //
-    //             // Build order code
-    //             $data['code']   = $this->__buildCode($data);
-    //             $data['status'] = VSOrderStatus::CHECKING_OUT;
-    //             $data['total']  = $cart->total() - $usedCoinValue;
-    //
-    //             $data['token'] = VSCookie::system();
-    //             $orderId       = $this->model->add($data);
-    //
-    //             $order = $this->model->getItem($orderId);
-    //
-    //             $this->modelCart->clear();
-    //             VSRedirect::to('order/payment');
-    //         } catch (VSException $e) {
-    //             $errors[] = $e->message();
-    //         }
-    //     }
-    // }
 }

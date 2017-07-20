@@ -128,7 +128,7 @@ class VSView
      * @param  string $path  - Path of navigation item.
      * @param  string $icon  - Navigation item's icon.
      */
-    public static function addNav($title, $path = "", $icon = "")
+    public static function addNav($title, $path = null, $icon = "")
     {
         if (!defined('VS_ADMIN') && !empty($path)) {
             $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
@@ -246,14 +246,7 @@ class VSView
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
-        $baseModule = VSModule::getURI(VSRequest::vs(0));
-        if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . "/");
-        } else {
-            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . "/");
-
-        }
-
+        self::addGlobal('MODULE_URL', VSUrl::base() . VSRequest::vs(0) . "/");
         self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render
