@@ -53,6 +53,49 @@ function updateFileInfo(obj, key) {
     });
 }
 
+function removeRepresentative(obj)
+{
+    blockPage();
+
+    var dataId = obj.val();
+    var isAjax = obj.attr('data-ajax');
+    var itemId = obj.attr('data-item');
+    var object = obj.attr('data-object');
+
+    if (itemId != '' && isAjax != '') {
+        var request = $.ajax({
+            url: "{{ REQUEST.r }}file/RemoveRepresentative",
+            method: "POST",
+            data: {
+                dataId : dataId,
+                objectType : object,
+                itemId : itemId
+            }
+        });
+
+        request.done(function(data) {
+            data = JSON.parse(data);
+
+            if (data['error_msg'] == '') {
+                if (data['success_msg'] != '') {
+                    notie.alert(1, data['success_msg'], 3);
+                }
+            } else {
+                notie.alert(3, data['error_msg'], 3);
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+    }
+
+    unBlockPage();
+
+    $('#list_files_' + object + ' .file_representative').removeClass('file_representative');
+    obj.parents('.thumbnail').addClass('file_representative');
+}
+
 function updateRepresentative(obj)
 {
     blockPage();
@@ -186,6 +229,12 @@ function showListFiles(listFileIds, object, item, setting, type, responsive)
             }).on('ifChecked', function(event){
                 updateRepresentative($(this));
             });
+            $('body').on('ifClicked','#list_files_' + object + ' .rdo_representative', function(e) {
+                if($(this).prop('checked')) {
+                    $(this).iCheck('uncheck');
+                    removeRepresentative($(this));
+                }
+            });
         });
 
         request.fail(function( jqXHR, textStatus ) {
@@ -248,6 +297,12 @@ $(document).ready(function(){
         radioClass: 'iradio_square-blue'
     }).on('ifChecked', function(event) {
         updateRepresentative($(this));
+    });
+    $('body').on('ifClicked','.list_files .rdo_representative', function(e) {
+        if($(this).prop('checked')) {
+            $(this).iCheck('uncheck');
+            removeRepresentative($(this));
+        }
     });
 });
 </script>

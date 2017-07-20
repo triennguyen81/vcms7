@@ -403,6 +403,23 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
     }
 
+    public function removeRepresentative($filesId, $objectType, $itemId)
+    {
+        $this->__checkDataExist($filesId, $objectType, $itemId);
+
+        $this->update(
+            array(
+                $this->_dataFieldPrefix . 'representative' => 1,
+            ),
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type' => $objectType,
+                $this->_dataFieldPrefix . 'item_id'     => $itemId,
+            ),
+            '', $this->_dataTableName
+        );
+    }
+
     public function setRepresentative($filesId, $objectType, $itemId)
     {
         $this->__checkDataExist($filesId, $objectType, $itemId);
