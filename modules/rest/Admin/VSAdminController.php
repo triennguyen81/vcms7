@@ -42,7 +42,7 @@ class VSAdminController extends VSControllerPublic
             $currentTime = time();
             if ($lockUntil > $currentTime) {
                 // Add more failed login
-                $failedLoginModel->addFailedLogin($admin->getId(), $lockUntil);
+                $failedLoginModel->save($admin->getId(), $lockUntil);
                 $timeLeft = ceil(($lockUntil - $currentTime) / 60); // in minute
                 throw new VSException(
                     "Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút",
@@ -53,11 +53,11 @@ class VSAdminController extends VSControllerPublic
         }
 
         if (!VSPassword::verify($password, $admin->getPassword())) {
-            $failedLoginModel->addFailedLogin($admin->getId());
+            $failedLoginModel->save($admin->getId());
             throw new VSException("Mật khẩu không đúng. Vui lòng thử lại!", "admin_password_incorrect");
         }
 
-        $failedLoginModel->deleteFailedLogin($admin->getId());
+        $failedLoginModel->removeByAdminId($admin->getId());
 
         return $admin;
     }
