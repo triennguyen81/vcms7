@@ -64,6 +64,5 @@ if(!empty($moduleName)) {
 $cache = VSCache::getInstance();
 $cache->load();
 // Add this so the 404 won't do stupid process
-ddd("go here");
 VSController::getInstance()->load($controllerName, $actionName);
 $cache->save();
