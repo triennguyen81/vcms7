@@ -39,15 +39,17 @@ spl_autoload_register(function ($className) {
     }
 
     $libraryNames = array_unique($libraryNames);
+    // if($className=='VSDateTimeZone')ddd($libraryNames);
     //var_dump($libraryNames);exit;
     foreach ($libraryNames as $key => $libraryName) {
-        if (strpos($className, $libraryName)) {
-            $path = VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT;
-            if (file_exists($path)) {
-                include_once $path;
-                return;
-            }
-        }
+        $path = VS_LIBS_PATH . $libraryName;
+        if(!file_exists($path)) continue;
+
+        $filePath = $path.DS.$className.PHP_EXT;
+        if(!file_exists($filePath)) continue;
+
+        include_once $filePath;
+        return;
     }
 });
 
