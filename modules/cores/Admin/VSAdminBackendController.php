@@ -194,31 +194,26 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postLogin()
     {
-<<<<<<< HEAD
-        $data = $this->validate->run($this->request->post(), array(
-=======
-        if ('true' === CAPTCHA) {
-            $required_captcha = "'captcha'  =>  'required'";
-        }
-        else {
-            $required_captcha = "";
+        // Basic validation
+        $valid = array(
+            'email'    => 'required|valid_email',
+            'password' => 'required|max_len,100|min_len,6'
+        );
+
+        // If system require captcha input
+        if(CAPTCHA) {
+            $valid['captcha'] = 'required';
         }
 
-        $valid = $this->validate->run($this->request->post(), array(
->>>>>>> 27353fd32bb1a7d088da186b94cf7eb6a57a853e
-            'email'    => 'required|valid_email',
-            'password' => 'required|max_len,100|min_len,6',
-            $required_captcha,
-        ));
+        $data = $this->validate->run($this->request->post(), $valid);
 
         $errors = array();
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
-        if ('true' === CAPTCHA) {
-            if (!VSCaptcha::verify($this->request->post('captcha'))) {
-                $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
-            }
+
+        if (CAPTCHA && !VSCaptcha::verify($this->request->post('captcha'))) {
+            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
         }
 
         if (empty($errors)) {

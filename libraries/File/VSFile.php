@@ -32,6 +32,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return true;
     }
 
+    public static function unlink($path) {
+        return unlink($path);
+    }
+
     /**
      * GetInstance
      * @return $__instance

@@ -46,14 +46,9 @@ class VSAuth
 
         try {
             $response = VSRequest::rest('admin/login',$data);
-        } catch (Exception $e) {
-            return false;
-        }
-
-        $result = VSJson::decode($response->body, true);
-        if($result['status'] === true) {
-            return $result['data'];
-        }
+            $result = VSJson::decode($response->body, true);
+            if($result['status'] === true) return $result['data'];
+        } catch (VSException $e) {}
 
         return false;
     }

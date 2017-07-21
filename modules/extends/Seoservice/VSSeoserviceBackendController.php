@@ -171,6 +171,8 @@ class VSSeoserviceBackendController extends VSControllerBackend {
             $file         = $this->request->files('keyword_file');
 
             $excel = VSFileExcel::read($file['tmp_name']);
+            // Remove temporary file
+            VSFile::unlink($file['tmp_name']);
             $excel->setActiveSheetIndex(0);
 
             $currentRow = 0;
@@ -207,11 +209,23 @@ class VSSeoserviceBackendController extends VSControllerBackend {
                             $rowData['keyword_id'] = $keywordId;
                         }
 
-                        if($currentCell == 2) $rowData['volume'] = $cell->getCalculatedValue();
+                        if($currentCell == 2) {
+                            $searchVolume = floatval($cell->getCalculatedValue());
+                            if($searchVolume < 1000 && VSString::has($searchVolume,'.')) {
+                                $searchVolume = $searchVolume*1000;
+                            }
+
+                            $rowData['volume'] = $searchVolume;
+                        }
+
                         if($currentCell == 3) {
-                            $rowData['cpc'] = intval(VSString::replace($cell->getCalculatedValue(), array(",")));
-                            if(empty($rowData['cpc'])) $rowData['cpc'] = 200;
-                            if($rowData['cpc'] < 200) $rowData['cpc'] = $rowData['cpc']*23000/100;
+                            // Convert cpc to vnd, minimum is 200 vnđ
+                            $cpc = floatval(VSString::replace($cell->getCalculatedValue(), array(",")));
+                            if(empty($cpc)) $cpc = 200;
+                            if($cpc > 20 && $cpc < 1000 && VSString::has($cpc,'.')) $cpc = $cpc*1000;
+                            if($cpc < 200) $cpc = $cpc*VSSeoQuotation::USD;
+
+                            $rowData['cpc'] = $cpc;
                         }
 
                         if($currentCell == 4) $rowData['difficulty'] = $cell->getCalculatedValue();

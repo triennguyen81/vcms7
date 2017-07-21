@@ -55,7 +55,7 @@ class VSArray
      * @return boolean
      */
     public static function valid($array = null) {
-        return self::valid($array);
+        return is_array($array);
     }
     /**
      * Get first element of an array.
@@ -143,7 +143,7 @@ class VSArray
         if(empty($keys)) return $array;
 
         foreach($keys as $key) {
-            if(self::has($key, $array)) self::remove($key, $array);
+            if(self::has($key, $array)) self::remove($array, $key);
         }
 
         return $array;

@@ -20,7 +20,7 @@
                 <input type="password" class="form-control" id="password" name="password" placeholder="{% lang admin_password = "Mật khẩu" %}">
                 <span class="glyphicon glyphicon-lock form-control-feedback"></span>
             </div>
-            {% if constant('CAPTCHA') == 'true' %}
+            {% if constant('CAPTCHA') %}
                 <div class="row form-group">
                     <div class="col-xs-12">
                         <label>{% lang global_captcha = "Mã bảo mật" %}</label>
@@ -35,7 +35,7 @@
                     <div class="col-xs-6" id="captcha-container">
                         <img width="145" src="{{ captcha }}" />
                     </div>
-                    
+
                 </div>
             {% endif %}
             <div class="row">
