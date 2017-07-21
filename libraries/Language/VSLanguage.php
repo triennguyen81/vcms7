@@ -69,7 +69,7 @@ class VSLanguage extends VSModelBackend
      * @return boolean - True if it is default language.
      */
     public function isDefault() {
-        if($this->__language->getCode() == VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+        if($this->__language->getCode() == VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE)) {
             return true;
         }
 

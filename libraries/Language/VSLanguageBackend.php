@@ -53,7 +53,7 @@ class VSLanguageBackend extends VSLanguage
     {
         parent::__construct();
         // Getting specified default language in settings, if there is no value, use package constant
-        $languageCode = VSSetting::s('global_admin_lang', self::DEFAULT_LANGUAGE);
+        $languageCode = VSSetting::s('global_language_default_admin', self::DEFAULT_LANGUAGE);
         // Get language stored in session
         $languageId   = VSSession::get('admin_language_id');
         // Reassign language code
@@ -69,7 +69,7 @@ class VSLanguageBackend extends VSLanguage
         $contentLanguageCode = VSSession::get('content_language_code');
         // No language defined in session? Getting default
         if (empty($contentLanguageCode)) {
-            $contentLanguageCode = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
+            $contentLanguageCode = VSSetting::s('global_language_default_public', self::DEFAULT_LANGUAGE);
         }
 
         $contentLanguage = $this->getLanguageByCode($contentLanguageCode);

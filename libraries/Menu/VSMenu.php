@@ -48,7 +48,7 @@ class VSMenu extends VSBinaryTree
                 $templateName = "Menu/menu";
             }
 
-            $html = $view->renderFile($templateName, array('menuitems' => $menuItems), false);
+            $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
             if ($cacheSetting) {
                 if (!file_exists($this->__menuCachePath)) {
                     VSDir::create($this->__menuCachePath);
