@@ -30,6 +30,37 @@ class VSVirtualModel extends VSVirtual
     }
 
     /**
+     * Overwrite method of parent.
+     * @param  integer $moduleId - Module id.
+     * @return [type]            [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function remove($moduleId = 0) {
+        $module = $this->getItem($moduleId);
+
+        $this->start();
+        parent::setNoCommit();
+        parent::remove($moduleId);
+
+        $model = VSModel::getInstance()->load($module->getParentClass());
+        $result = $model->massDelete(array(
+            $model->getFieldPrefix().'virtual' => $module->getParentClass()
+        ));
+
+        if($result === false) {
+            $this->back();
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình xoá nội dung module %s thất bại",
+                'virtual_delete_content_error', $module->getName()
+            );
+        }
+
+        $this->end();
+
+        return true;
+    }
+
+    /**
      * Get list of virtual modules by parent class.
      * @param  string $class
      * @return array of VSVirtualEntity
@@ -45,7 +76,7 @@ class VSVirtualModel extends VSVirtual
 
         return $modules;
     }
-    
+
     /**
      * Overwrite add method of VSModel (parent).
      * @param array $data - Data to add.

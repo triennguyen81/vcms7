@@ -55,7 +55,6 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('parent_id')
             ->addTable('settings')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
-        // ->addColumn('module_class')->setVarchar(255)->addComment('Tên module')->notNull()
                 ->addColumn('field_type')->setText()->addComment('Loại field (number | text | textarea | rte | boolean | image)')
                 ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
                 ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
@@ -66,16 +65,16 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->setVersion("1.1")->addTable('settings')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
-            ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
+                ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
         ;
     }
 
     public function createData()
     {
-        VSSetting::s('global_admin_lang', 'vi');
-        VSSetting::s('global_public_lang', 'vi');
+        VSSetting::s('global_language_default_admin', 'vi');
+        VSSetting::s('global_language_default_public', 'vi');
         VSSetting::s('global_public_email_driver', 'smtp');
         VSSetting::s('global_public_email_host', 'smtp.gmail.com');
         VSSetting::s('global_public_email_port', '587');

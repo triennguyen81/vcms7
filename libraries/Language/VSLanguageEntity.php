@@ -49,9 +49,9 @@ class VSLanguageEntity extends VSEntity
     public function isDefault()
     {
         if(!defined("VS_ADMIN")) {
-            $defaultLangCode = VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE);
+            $defaultLangCode = VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE);
         }
-        else $defaultLangCode = VSSetting::s('global_admin_lang', VSLanguage::DEFAULT_LANGUAGE);
+        else $defaultLangCode = VSSetting::s('global_language_default_admin', VSLanguage::DEFAULT_LANGUAGE);
 
         if ($this->getCode() == $defaultLangCode) {
             return true;

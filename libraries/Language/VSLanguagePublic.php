@@ -28,7 +28,7 @@ class VSLanguagePublic extends VSLanguage
     {
         parent::__construct();
 
-        $defaultLang = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
+        $defaultLang = VSSetting::s('global_language_default_public', self::DEFAULT_LANGUAGE);
         if(empty($code)) {
             $vs          = explode("/", trim(VSRequest::get('vs'), "/"));
             if (!empty($vs)) $code = $vs[0];

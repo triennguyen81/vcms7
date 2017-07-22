@@ -44,7 +44,7 @@ if ($adminLoginStatus === true) {
     }
     // Initalize content language
     if (is_null(VSSession::get('content_language_code'))) {
-        $languageCode = VSSetting::s('global_public_lang', 'vi');
+        $languageCode = VSSetting::s('global_language_default_public', 'vi');
         VSSession::set('content_language_code', $languageCode);
     }
 
