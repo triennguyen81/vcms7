@@ -55,7 +55,6 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('meta_description')->setVarchar(200)->addComment('Meta description')
                 ->addIndex(array('name'))->fullText()
                 ->addIndex(array('name','meta_title'))->fullText()
-                ->addIndex('name')->unique()
                 ->addIndex('slug')->unique()
         /**
          * Tag & Object relation ship. Just using for many to many relationship

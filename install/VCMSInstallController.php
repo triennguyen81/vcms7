@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  * Start: December 2015
  */
 
@@ -477,15 +478,10 @@ class VCMSInstallController
         }
 
         // Getting extends modules
-        $moduleDirs = VSDir::all(VS_EXTEND_PATH);
-        foreach ($moduleDirs as $moduleName) {
-            $path = VSModule::getPath($moduleName);
-            if ($moduleName == '.' || $moduleName == '..' || !is_dir($path)) {
-                continue;
-            }
-
-            $installerClass = $installer->parse($moduleName);
-            $installerPath  = $installer->getPath($moduleName);
+        $moduleDirectories = VSDir::allDir(VS_EXTEND_PATH);
+        foreach ($moduleDirectories as $directory) {
+            $installerClass = $installer->parse($directory->name());
+            $installerPath  = $directory->path();
             if (file_exists($installerPath)) {
                 $modules['extend'][] = $installer->load($installerClass);
             }

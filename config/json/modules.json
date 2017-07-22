@@ -1,6 +1,5 @@
 {
     "core_modules": [
-        "Attribute",
         "Admin",
         "Adminmenu",
         "Setting",

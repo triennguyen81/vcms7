@@ -186,6 +186,7 @@ class VSDir
             throw new VSException(__METHOD__." - Path you specified is not a directory");
         }
 
+        $path = VSString::rightTrim($path,"/");
         $directories = array();
         $ffs = scandir($path);
         foreach ($ffs as $ff) {
