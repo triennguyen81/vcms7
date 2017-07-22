@@ -96,7 +96,7 @@ class VSArray
         $count = 1;
         foreach($array as $key => $value) {
             if($count == $total) {
-                self::remove($key, $array);
+                self::remove($array, $key);
                 return $value;
             }
 
@@ -204,21 +204,27 @@ class VSArray
         foreach($array as $key => $element) {
             if($recursive && self::valid($element)) {
                 $element = self::removeNull($element,$recursive);
-                if(empty($element)) self::remove($key, $array);
+                if(empty($element)) self::remove($array, $key);
                 continue;
 
                 $array[$key] = $element;
                 continue;
             }
 
-            if(is_null($element) || $element == '') self::remove($key, $array);
+            if(is_null($element) || $element == '') self::remove($array, $key);
         }
 
         return $array;
     }
 
-    public static function unique($array = array()) {
-        return array_unique($array);
+    /**
+     * Make an array unique value.
+     * @param  array  $array
+     * @return array
+     * @see http://php.net/manual/en/function.array-unique.php
+     */
+    public static function unique($array = array(), $sortFlag = SORT_STRING) {
+        return array_unique($array, $sortFlag);
     }
 
     /**
@@ -289,18 +295,16 @@ class VSArray
 
     /**
      * Flatten a multi-dimensional array into a one dimensional array.
-     *
-     * Contributed by Theodore R. Smith of PHP Experts, Inc. <http://www.phpexperts.pro/>
-     *
      * @param  array   $array         The array to flatten
-     * @param  boolean $preserve_keys Whether or not to preserve array keys.
+     * @param  boolean $preserveKeys  Whether or not to preserve array keys.
      *                                Keys from deeply nested arrays will
      *                                overwrite keys from shallowy nested arrays
      * @return array
      */
-    public static function arrayFlatten(array $array, $preserve_keys = true)
+    public static function flatten(array $array, $preserveKeys = true)
     {
-        util::array_flatten($array, $preserve_keys);
+        $mainArray = array();
+        //foreach($array as $
     }
 
     /**

@@ -425,7 +425,7 @@ class VSModuleModel extends VSModule
         foreach($moduleDirs as $directory) {
             $extendModules[] = $directory->name();
         }
-        
+
         $modules    = array_diff(array_merge($coreModules, $extendModules), $installedClass);
 
         $uninstalledModules = array();

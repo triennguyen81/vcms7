@@ -31,11 +31,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý Admin dành cho quản trị viên VCMS.");
         $this->_setClass($this);
         $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-<<<<<<< HEAD
-        $this->_setCMSVersion("7.3"); // Compatible version of CMS
-=======
         $this->_setCMSVersion("7.4"); // Compatible version of CMS
->>>>>>> 27353fd32bb1a7d088da186b94cf7eb6a57a853e
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Language');
         parent::__construct();
