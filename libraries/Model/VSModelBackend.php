@@ -92,7 +92,7 @@ class VSModelBackend extends VSModel
 
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
                 $this->_entity->addParentIds($categoryIds);
-                $modelCategoryObject->addToItems($this, $itemId, $categoryIds);
+                $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
             } catch (VSException $e) {
                 $this->back();
                 throw $e;

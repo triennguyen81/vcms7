@@ -155,7 +155,7 @@ class VSArticlePublicModel extends VSModelPublic
     private function __addCategories(VSArticleEntity $article)
     {
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
 
         $moduleName = 'Article';
         if ($this->_entity->hasField('virtual')) {
@@ -164,7 +164,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $categories = $categoryModel->getModuleCategories($moduleName);
 
-        $categoryObjectModel->mapItems(array($article->getId() => $article), $categories);
+        $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
     }
     /**
      * Overwrite method of parent.
@@ -362,8 +362,8 @@ class VSArticlePublicModel extends VSModelPublic
             $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
 
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
-            $categoryObjectModel->mapItems($articles, $categories);
+            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+            $modelCategoryObject->mapItems($articles, $categories);
         }
 
         return $articles;
@@ -486,13 +486,13 @@ class VSArticlePublicModel extends VSModelPublic
             $categories = array();
             // Get categories
             $categoryModel       = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
 
-            $categoryObjectModel->mapItems($articles, $categories);
+            $modelCategoryObject->mapItems($articles, $categories);
         }
 
         return $articles;

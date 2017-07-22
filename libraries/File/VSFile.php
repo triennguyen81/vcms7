@@ -283,8 +283,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-        $categoryObjectModel->loadCategoriesForItems($data, $categoryModel->getModuleCategories('file'));
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+        $modelCategoryObject->mapItems($data, $categoryModel->getModuleCategories('file'));
 
         return $data;
     }
