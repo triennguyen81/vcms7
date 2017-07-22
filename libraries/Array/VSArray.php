@@ -31,6 +31,15 @@ class VSArray
     }
 
     /**
+     * Get last element of an array.
+     * @param  array $array
+     * @return mixed
+     */
+    public static function last($array) {
+        return end($array);
+    }
+
+    /**
      * Check if a key exist in an array.
      * @param  string  $key
      * @param  array  $array

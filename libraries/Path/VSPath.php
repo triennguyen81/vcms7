@@ -261,7 +261,7 @@ class VSPath extends VSModelBackend
      * @param  integer $type     - Type of path want to get: 1 => non-redirect, 2 => redirect. Class constant should be used for this.
      * @return VSPathEntity or boolean false.
      */
-    public function getByReal($realPath = "", $type = null)
+    public function getByReal($realPath = "", $type = null, $languageCode = "")
     {
         if (empty($realPath)) {
             return false;
@@ -269,8 +269,14 @@ class VSPath extends VSModelBackend
 
         $this->checkLanguage();
 
+        $languageId = $this->_language->getId();
+        if(!empty($languageCode)) {
+            $language = VSLanguage::getInstance()->getByCode($languageCode);
+            $languageId = $language->getId();
+        }
+
         $where = array(
-            $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix . 'languages_id' => $languageId,
             $this->_fieldPrefix . 'real'         => $realPath,
         );
 
@@ -411,14 +417,19 @@ class VSPath extends VSModelBackend
         return $itemSlug;
     }
 
-    public function getAlias($real = "")
+    /**
+     * Get alias by real path.
+     * @param  string $real [description]
+     * @return string - Alias URL or real path if there is no alias.
+     */
+    public function getAlias($real = "", $type = null, $languageCode = "")
     {
         if (empty($real)) {
             return;
         }
 
         try {
-            $path = $this->getByReal($real);
+            $path = $this->getByReal($real, $type, $languageCode);
             if ($path === false) {
                 return $real;
             }

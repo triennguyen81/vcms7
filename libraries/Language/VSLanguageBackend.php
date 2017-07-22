@@ -72,7 +72,7 @@ class VSLanguageBackend extends VSLanguage
             $contentLanguageCode = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
         }
 
-        $contentLanguage = $this->getLanguageByCode($contentLanguageCode);
+        $contentLanguage = $this->getByCode($contentLanguageCode);
         $this->_setContentLanguage($contentLanguage);
     }
 }

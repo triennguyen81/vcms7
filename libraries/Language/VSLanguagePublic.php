@@ -34,7 +34,7 @@ class VSLanguagePublic extends VSLanguage
             if (!empty($vs)) $code = $vs[0];
         }
 
-        if ($lang = $this->getLanguageByCode($code)) {
+        if ($lang = $this->getByCode($code)) {
             $defaultLang = $lang->getCode();
         }
 

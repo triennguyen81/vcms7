@@ -81,7 +81,7 @@ class VSLanguage extends VSModelBackend
      * @param  string $languageCode - specified code to get language.
      * @return VSLanguageEntity
      */
-    public function getLanguageByCode($languageCode = "")
+    public function getByCode($languageCode = "")
     {
         $languageData = $this->get(array(), array($this->_fieldPrefix . "code" => $languageCode));
 
@@ -158,7 +158,7 @@ class VSLanguage extends VSModelBackend
         // Setting language path for language item
         $this->_itemModel->setLangPath($this->__langPath);
         // Getting language by code
-        $this->__language = $this->getLanguageByCode($this->__langCode);
+        $this->__language = $this->getByCode($this->__langCode);
         // Set language id for language item to pull data later
         $this->_itemModel->setLanguageId($this->__language->getId());
         // Set language type for language item to pull data later
