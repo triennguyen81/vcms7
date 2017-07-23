@@ -216,13 +216,11 @@ class VSJson
      * @param  integer $depth   - Depth to decode of recursive limit.
      * @return boolean          - return true if success, false ortherwise
      */
-    public static function encodeFile($data, $path, $options = null, $depth = null)
+    public static function encodeFile($path, $data, $options = null, $depth = null)
     {
         if (empty($path)) {
             throw new VSException(__METHOD__ . " - Path is empty!");
         }
-
-        $path = self::__validatePath($path);
 
         if (!file_exists($dir = dirname($path))) {
             mkdir($dir, 0777, true);

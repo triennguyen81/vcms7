@@ -102,6 +102,9 @@ class VSPathBackendController extends VSControllerBackend
         VSRedirect::to("path/clean&page=".($page+1));
     }
 
+    /**
+     * Rebuild alias of all content in a module.
+     */
     public function postReset() {
         $moduleName = $this->request->post('module');
         $format = VSString::trim($this->request->post('format'));
@@ -130,6 +133,7 @@ class VSPathBackendController extends VSControllerBackend
                 $realModuleName = $virtualModule->getParentClass();
             }
             $model = VSModel::getInstance()->load(VSString::toTitle($realModuleName));
+
             // Pagination identify
             $page = VSNumber::parseInt($this->request->get('page'));
             if($page < 1) $page = 1;
@@ -140,7 +144,11 @@ class VSPathBackendController extends VSControllerBackend
 
             if($page == 1) {
                 $pagingElements = $model->getPagingElements();
-                VSSession::set('path_clean_max_page', $pagingElements['last']);
+
+                $maxPage = 1;
+                if(!empty($pagingElements)) $maxPage = $pagingElements['last'];
+
+                VSSession::set('path_clean_max_page', $maxPage);
             }
 
             $maxPage = VSSession::get('path_clean_max_page');

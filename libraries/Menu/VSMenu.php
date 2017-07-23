@@ -1,6 +1,13 @@
 <?php
 /**
  * Class VSMenu
+ * Handle and render menu in system.
+ * @category Module
+ * @package
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
+ * @since 7.0
  */
 
 class VSMenu extends VSBinaryTree
@@ -12,23 +19,111 @@ class VSMenu extends VSBinaryTree
     private static $__instance = null;
     private $__menuCachePath   = VS_CACHE_PATH . "menus" . DS;
 
-    public function render($menuName = "", $templateName = "")
-    {
-        $menuKey = strtolower(VSString::alphaNumeric($menuName));
+    /**
+     * Get a menu by its key.
+     * @param  string  $key        - Key to get menu.
+     * @param  boolean $autoCreate - Auto create menu flag.
+     * @return VSMenuEntity
+     * @throws VSException
+     */
+    public function getByKey($key = "", $autoCreate = false, $menuName = "") {
+        if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
 
-        $cacheSetting = intval(VSSetting::s('menu_cache', 0));
+		$rootId = $this->_getRoot();
+        $data = $this->get(array(), array(
+						$this->_fieldPrefix.'key' => $key,
+						$this->_fieldPrefix.'parent_id' => $rootId
+					));
+        // Check if data is empty
+        if(empty($data)) {
+            if(false === $autoCreate) throw new VSException(__METHOD__." - Menu does not exist with specified key");
+            // Auto creating menu
+            $menuId = $this->_appendChild($rootId, array(
+                $this->_fieldPrefix.'key' => $key,
+                $this->_fieldPrefix.'title' => $menuName
+            ));
 
-        if ($cacheSetting) {
-            $fileCachePath = $this->__menuCachePath . $menuKey . ".html";
-            if (file_exists($fileCachePath)) {
-                $html = file_get_contents($fileCachePath);
-                echo $html;
-                return;
-            }
+            return $this->getItem($menuId);
         }
 
+        return $this->parseEntity(VSArray::first($data));
+    }
+
+    /**
+     * Create Json cache file.
+     * @param  string $cachePath - Path to json file.
+     * @param  array  $menuItems - List of VSMenuEntity to create cache.
+     * @return boolean
+     * @throws VSException
+     */
+    public function createJsonCache($cachePath = "", $menuItems = array()) {
+        $jsonCacheObjects = array();
+        foreach($menuItems as $item) {
+            $jsonCacheEntity = new VSMenuJsonCacheEntity();
+            $jsonCacheEntity->setId($item->getId());
+            $jsonCacheEntity->setLevel($item->getLevel());
+            $jsonCacheEntity->setModuleSlug($item->getModuleSlug());
+            $jsonCacheEntity->setPath($item->getPath());
+            $jsonCacheEntity->setTitle($item->getTitle());
+            $jsonCacheEntity->setTarget($item->getTarget());
+            $jsonCacheEntity->setLeft($item->getLeft());
+            $jsonCacheEntity->setRight($item->getRight());
+
+            $jsonCacheObjects[] = $jsonCacheEntity;
+        }
+
+        VSJson::encodeFile($cachePath, $jsonCacheObjects);
+    }
+
+    public function renderJsonCache($jsonPath = "", $templateName = "") {
+        $cacheContent = VSJson::decodeFile($jsonPath);
+        if(empty($cacheContent)) return;
+
+        $menuItems = array();
+        foreach($cacheContent as $row) {
+            $jsonCacheEntity = new VSMenuJsonCacheEntity();
+            $jsonCacheEntity->init($row);
+            $menuItems[$jsonCacheEntity->getId()] = $jsonCacheEntity;
+        }
+
+        $view = VSView::getInstance();
+        $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
+        echo $html;
+    }
+
+    /**
+     * Render nested set menu in VCMS.
+     * @param  string $menuName         - Name of menu. E.g: Main Menu.
+     * @param  string $templateName     - Template to render menu.
+     *                                    If this argument won't be passed, use default Menu/menu.tpl
+     */
+    public function render($menuName = "", $templateName = "")
+    {
+        // Creating menu key.
+        $menuKey = VSString::toLower(VSString::slugify($menuName));
+        if(empty($templateName)) $templateName = "Menu/menu";
+
+        // Get cache setting
+        $cacheSetting = intval(VSSetting::s('menu_cache', 0));
+        $cacheType = VSSetting::s('menu_cache_type','json');
+        // For caching
+        if ($cacheSetting == 1) {
+            $fileCachePath = $this->__menuCachePath . $menuKey . ".".$cacheType;
+            if (VSFile::exists($fileCachePath)) {
+                switch($cacheType) {
+                    case 'html':
+                        $html = VSFile::getContent($fileCachePath);
+                        echo $html;
+                        return;
+                    case 'json':
+                        $this->renderJsonCache($fileCachePath, $templateName);
+                        return;
+                }
+            }
+        }
+        // Load and render from database
         try {
-            $menu   = $this->_getByKey($menuKey, true);
+            $menu   = $this->getByKey($menuKey, true, $menuName);
             $levels = $this->_getLevels($menu->getId());
 
             $menuItems = array();
@@ -43,18 +138,21 @@ class VSMenu extends VSBinaryTree
             }
 
             $view = VSView::getInstance();
-
-            if (empty($templateName)) {
-                $templateName = "Menu/menu";
-            }
-
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
+            // Creating cache
             if ($cacheSetting) {
-                if (!file_exists($this->__menuCachePath)) {
+                if (!VSDir::exists($this->__menuCachePath)) {
                     VSDir::create($this->__menuCachePath);
                 }
 
-                file_put_contents($fileCachePath, $html);
+                switch($cacheType) {
+                    case 'html':
+                        VSFile::createContent($fileCachePath, $html);
+                        break;
+                    case 'json':
+                        $this->createJsonCache($fileCachePath, $menuItems);
+                        break;
+                }
             }
             echo $html;
         } catch (VSException $e) {

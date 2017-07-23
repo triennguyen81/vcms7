@@ -205,8 +205,9 @@ class VSMenuBackendController extends VSControllerBackend
             $this->view->render("Menu/responseFail", array('errormsg' => $e->message()));
         }
     }
+
     /**
-     * Add article to menu. This function is private to trigger recaching.
+     * Add articles to menu. This function is private to trigger recaching.
      */
     private function postArticle()
     {
@@ -224,6 +225,9 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    /**
+     * Add categories to menu. This function is private to trigger recaching.
+     */
     private function postCategory()
     {
         $categoryIds = $this->request->post('chkIdCat');
@@ -259,10 +263,31 @@ class VSMenuBackendController extends VSControllerBackend
         }
     }
 
+    public function postEdit() {
+        $menuId = $this->request->vs(2);
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('menu');
+        }
+
+        try {
+            // Auto generate key & identify parent id
+            $this->model->edit($menuId, $data);
+            $msg               = $this->lang->t('menu_edit_success', "Sửa tên menu thành công!");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
+    }
     /**
-     * Add new top level menu. This function is private to trigger recaching.
+     * Add new top level menu.
      */
-    private function postAdd()
+    public function postAdd()
     {
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -287,12 +312,18 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    /**
+     * Set chosen menu to cookie.
+     */
     private function __chooseMenu($menuId)
     {
         $mins = 24 * 60 * 30;
         VSCookie::set('chosen_menu', $menuId, $mins);
     }
 
+    /**
+     * Process call when menu is chosen.
+     */
     public function postChoose()
     {
         $menuId = $this->request->post('id');
@@ -301,6 +332,10 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    /**
+     * Get chosen menu id.
+     * @return integer - The menu id.
+     */
     private function __getChosenMenuId()
     {
         $menuId = VSCookie::get('chosen_menu');
@@ -368,9 +403,11 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addGlobal('categories', $categories);
     }
 
+    /**
+     * Render index page.
+     */
     public function index()
     {
-        // ddd($_COOKIE, $_SERVER);
         $this->__getData();
         $this->view->make();
     }

@@ -38,9 +38,9 @@
             <div class="tab-pane" id="tab_2">
                 <div class="row">
                     <div class="col-md-12">
-                        <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
+                        <form role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                             <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="title" />
+                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" name="title" />
                                 <span class="input-group-btn">
                                     <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
                                 </span>
@@ -83,10 +83,10 @@
             {% if chosenid %}
             <div class="row">
                 <div class="form-group menu-edit">
-                    <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}edit" method="post">
+                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenid }}" method="post">
                     <div class="col-md-8">
                         <div class="input-group">
-                            <input class="form-control" type="text" id="c_menus_title" name="title" value="{{ menus[chosenid].getTitle }}" />
+                            <input class="form-control" type="text" name="title" value="{{ menus[chosenid].getTitle }}" />
                             <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button></span>
                         </div>
                     </div>
