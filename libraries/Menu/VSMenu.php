@@ -125,19 +125,29 @@ class VSMenu extends VSBinaryTree
         try {
             $menu   = $this->getByKey($menuKey, true, $menuName);
             $levels = $this->_getLevels($menu->getId());
+            // Remove first item, it's the root of menu.
+            VSArray::shift($levels);
+            // If menu is empty, mean no item created,
+            // appear the instruction message if current user has logged in admin
+            $view = VSView::getInstance();
+            if(empty($levels)) {
+                $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                if(null !== $admin) {
+                    echo $view->render('Menu/message',array(
+                        'menu' => $menu
+                    ));
+                }
+
+                return;
+            }
 
             $menuItems = array();
             foreach ($levels as $id => $level) {
-                if ($id == $menu->getId()) {
-                    continue;
-                }
-
                 $node = $this->_items[$id];
                 $node->setLevel($level - 1);
                 $menuItems[$id] = $node;
             }
 
-            $view = VSView::getInstance();
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
             // Creating cache
             if ($cacheSetting) {

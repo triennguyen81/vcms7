@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 class VSMenuBackendController extends VSControllerBackend
@@ -319,6 +320,16 @@ class VSMenuBackendController extends VSControllerBackend
     {
         $mins = 24 * 60 * 30;
         VSCookie::set('chosen_menu', $menuId, $mins);
+    }
+
+    /**
+     * Choose menu with get method.
+     */
+    public function choose() {
+        $menuId = $this->request->vs('2');
+        $this->__chooseMenu($menuId);
+
+        VSRedirect::to('menu');
     }
 
     /**
