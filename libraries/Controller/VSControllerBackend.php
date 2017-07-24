@@ -9,6 +9,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 class VSControllerBackend extends VSController
@@ -125,22 +126,28 @@ class VSControllerBackend extends VSController
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
+        $attributeGroup = $attributeGroupModel->getByObject($item);
         // On adding action, group have been selected
-        if ($attributeGroup = $attributeGroupModel->getByObject($item)) {
+        if (false !== $attributeGroup) {
             $attributeGroup->setObject($item);
+            $attributes = $attributeModel->getByGroupId($attributeGroup->getId());
             $this->view->addGlobal('attributeGroup', $attributeGroup);
-            $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
+            $this->view->addGlobal('attributes', $attributes);
             $this->view->addGlobal('types', $attributeModel->getTypes());
             $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($item));
             return;
         }
 
-        // Group haven't been selected on adding action
+        // Group hasn't been selected on adding action
         // In case the add form submited
         $data = $this->request->post();
         $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
-
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
+        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+        $this->view->addGlobal('attributeSets', $attributeGroups);
+        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup = current($attributeGroups);
+            $groupSelectedId = $attributeGroup->getId();
+        }
 
         // In case add form submited
         if ($groupSelectedId) {
@@ -151,6 +158,7 @@ class VSControllerBackend extends VSController
 
                 $attributeValues = array();
                 foreach($attributes as $attribute) {
+                    if(!isset($data['attribute_'.$attribute->getId()])) continue;
                     $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
                 }
 

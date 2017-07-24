@@ -10,7 +10,7 @@
 
 class VSVersion {
     private $__major = 0;
-    private $__manor = 0;
+    private $__minor = 0;
     private $__maintenance = 0;
     private $__build = 0;
 

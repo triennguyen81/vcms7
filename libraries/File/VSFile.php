@@ -15,6 +15,29 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     protected $_entityHasParents = true;
 
     /**
+     * Put content to a file.
+     * @param  string $path    - Path to file to put content.
+     * @param  string $content
+     * @return integer - Can be boolean in some case.
+     * @author BabyWolf (Tony Nguyen)
+     * @see http://php.net/manual/en/function.file-put-contents.php
+     */
+    public static function createContent($path, $content = "") {
+        return file_put_contents($path, $content);
+    }
+
+    /**
+     * Get content of file.
+     * @param  string $path - Path go get file content.
+     * @return string       - File content.
+     * @author BabyWolf (Tony Nguyen)
+     * @see http://php.net/manual/en/function.file-get-contents.php
+     */
+    public static function getContent($path) {
+        return file_get_contents($path);
+    }
+
+    /**
      * Write content to a file with specific path.
      * @param  string $path
      * @param  string $content
@@ -283,8 +306,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-        $categoryObjectModel->loadCategoriesForItems($data, $categoryModel->getModuleCategories('file'));
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+        $modelCategoryObject->mapItems($data, $categoryModel->getModuleCategories('file'));
 
         return $data;
     }

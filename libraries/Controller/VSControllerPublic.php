@@ -1,11 +1,15 @@
 <?php
 /**
  * Class VSControllerPublic
+ * An library class extends from VSController. This contain pool method that
+ * common used of Public controller. Any Public controller should be inherited
+ * by this class.
  * @category Library
  * @package Controller
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since 7.0
  */
 
 class VSControllerPublic extends VSController

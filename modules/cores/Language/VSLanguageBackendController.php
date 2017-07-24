@@ -278,7 +278,7 @@ class VSLanguageBackendController extends VSControllerBackend
         try {
             // Getting default language
             $defaultLangCode = $this->setting->s('global_admin_lang', 'vi');
-            $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
+            $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {
                 $msg = sprintf($this->lang->t('language_no_default', "Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"), $defaultLangCode);
@@ -319,7 +319,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
             // Getting default language
             $defaultLangCode = $this->setting->s('global_admin_lang', 'vi');
-            $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
+            $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {
                 $this->setErrors($this->lang->t('language_no_default', "Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"), $defaultLangCode);

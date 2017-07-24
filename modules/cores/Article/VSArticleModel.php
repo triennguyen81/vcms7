@@ -412,13 +412,13 @@ class VSArticleModel extends VSModelBackend
 
             // Get categories
             $categoryModel       = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->mapItems($items, $categories);
+            $modelCategoryObject->mapItems($items, $categories);
         }
 
         return $items;
@@ -449,7 +449,7 @@ class VSArticleModel extends VSModelBackend
         $sql      = "SELECT a.* FROM " . $this->_tableName . " a ";
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
         /**
          * Determine condition
@@ -514,7 +514,7 @@ class VSArticleModel extends VSModelBackend
 
         $articles = $this->parseEntities($data);
 
-        $categoryObjectModel->mapItems($articles, $categories);
+        $modelCategoryObject->mapItems($articles, $categories);
 
         return $articles;
     }
@@ -522,7 +522,7 @@ class VSArticleModel extends VSModelBackend
     public function getByCategory($id = 0)
     {
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
         $requestModule = VSRequest::vs(0);
         $categories    = array();
@@ -545,7 +545,7 @@ class VSArticleModel extends VSModelBackend
             $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
-        $categoryObjectModel->mapItems($articles, $categories);
+        $modelCategoryObject->mapItems($articles, $categories);
 
         return $articles;
     }

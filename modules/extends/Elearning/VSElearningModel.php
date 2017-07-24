@@ -122,13 +122,13 @@ class VSElearningModel extends VSModelBackend {
 
             // Get categories
             $categoryModel       = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->mapItems($items, $categories);
+            $modelCategoryObject->mapItems($items, $categories);
         }
         return $items;
     }
@@ -166,7 +166,7 @@ class VSElearningModel extends VSModelBackend {
      public function getByCategory($id = 0)
      {
          $categoryModel       = VSModel::getInstance()->load('Category');
-         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+         $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
          $categories = $categoryModel->getModuleCategories('Elearning');
          if(empty($categories)) return array();
@@ -181,7 +181,7 @@ class VSElearningModel extends VSModelBackend {
          $data     = $this->getPagingByCustomSQL($sql);
          $lessons = $this->parseEntities($data);
 
-         $categoryObjectModel->mapItems($lessons, $categories);
+         $modelCategoryObject->mapItems($lessons, $categories);
 
          return $lessons;
      }
@@ -227,8 +227,8 @@ class VSElearningModel extends VSModelBackend {
         $lessons = $this->parseEntities($data);
 
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-        $categoryObjectModel->mapItems($lessons, $categories);
+        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+        $modelCategoryObject->mapItems($lessons, $categories);
 
         return $lessons;
      }

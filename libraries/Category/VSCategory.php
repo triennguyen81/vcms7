@@ -65,7 +65,7 @@ class VSCategory extends VSBinaryTree
         }
 
         try {
-            $menu   = $this->_getByKey($categoryKey, true);
+            $menu   = $this->_getByKey($categoryKey, false);
             $levels = $this->_getLevels($menu->getId());
 
             $categoryItems = array();

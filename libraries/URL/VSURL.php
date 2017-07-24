@@ -37,6 +37,18 @@ class VSURL
         return VSString::implode("&", $paramStrings);
     }
 
+    /**
+     * Get admin base URL.
+     * @return string
+     */
+    public static function baseAdmin() {
+        return BASE_ADMIN_URL."?vs=";
+    }
+
+    /**
+     * Get base URL. Depend on public or admin application, this method will return the appropirate base URL.
+     * @return string
+     */
     public static function base()
     {
         $baseURL = BASE_URL;
@@ -49,6 +61,6 @@ class VSURL
             return $baseURL;
         }
 
-        return $baseURL.BASE_ADMIN."?vs=";
+        return BASE_ADMIN_URL."?vs=";
     }
 }

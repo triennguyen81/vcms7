@@ -110,13 +110,13 @@ class VSForumModel extends VSModelBackend
 
             // Get categories
             $categoryModel       = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->mapItems($items, $categories);
+            $modelCategoryObject->mapItems($items, $categories);
         }
 
         return $items;
@@ -146,7 +146,7 @@ class VSForumModel extends VSModelBackend
     public function getByCategory($id = 0)
      {
          $categoryModel       = VSModel::getInstance()->load('Category');
-         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+         $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
          $categories = $categoryModel->getModuleCategories('Elearning');
          if(empty($categories)) return array();
@@ -160,7 +160,7 @@ class VSForumModel extends VSModelBackend
          $data     = $this->getPagingByCustomSQL($sql);
          $topics = $this->parseEntities($data);
 
-         $categoryObjectModel->mapItems($topics, $categories);
+         $modelCategoryObject->mapItems($topics, $categories);
 
          return $topics;
      }

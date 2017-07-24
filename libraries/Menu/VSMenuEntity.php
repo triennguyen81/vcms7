@@ -1,8 +1,14 @@
 <?php
 /**
  * Class VSMenuEntity
+ * @category Module
+ * @package Menu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since 7.0
  */
-require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
+// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 
 class VSMenuEntity extends VSBinaryTreeEntity
 {
@@ -100,7 +106,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
             return '';
         }
 
-        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+        if ($langCode != VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE)) {
             $menuPath = VSString::replace($menuPath,$langCode . "/");
         }
 

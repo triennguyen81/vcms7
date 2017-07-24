@@ -107,7 +107,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $modelCategoryObject = VSModel::getInstance()->load($this->model, "Object");
-            $modelCategoryObject->addToItems($type, $id, array($categoryId));
+            $modelCategoryObject->addToItem($type, $id, array($categoryId));
         } catch (VSException $e) {
             $result['status'] = false;
             $result['message'] = $e->message();

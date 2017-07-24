@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSPermissionBackendController
+ * @category Module
+ * @package Permission
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since 7.0
  */
 
 class VSPermissionBackendController extends VSControllerBackend
@@ -45,7 +51,7 @@ class VSPermissionBackendController extends VSControllerBackend
                 'status' => 'on',
             );
 
-            if ($this->model->checkExist($URL)) {
+            if ($this->model->checkExist($path)) {
                 throw new VSException("Đường dẫn này đã được thiết lập phân quyền", 'permission_add_exist');
             }
 
