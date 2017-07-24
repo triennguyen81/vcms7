@@ -514,7 +514,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             $this->setErrors($errors);
             $this->view->render('admin/index', array(
-                'data'   => $this->model->parseEntity($this->request->post()),
+                'admin'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -535,8 +535,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             $this->view->render('admin/index', array(
                 'list'      => $list,
-                'data'      => $item,
-                'edit'      => true,
+                'admin'      => $item,
                 'groups'    => $groups,
                 'roles'     => $roles,
                 'languages' => $languages,
