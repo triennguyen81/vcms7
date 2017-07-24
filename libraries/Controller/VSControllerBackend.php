@@ -8,8 +8,8 @@
  * @package Controller
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
- * @since 7.0
+ * @version 1.2
+ * @since 7.0, Controller 1.0
  */
 
 class VSControllerBackend extends VSController
@@ -186,6 +186,7 @@ class VSControllerBackend extends VSController
         $action = $this->request->vs(1);
         switch($action) {
             case 'create':
+            case 'new':
             case 'add':
                 $this->__addProcess();
                 break;
