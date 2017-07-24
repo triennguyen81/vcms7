@@ -27,20 +27,27 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
-    AdminPanel: function() {
-        // Checking if variable is defined
-        if (typeof $baseURL == 'undefined' || typeof $path == 'undefined' || typeof $langCode == 'undefined') {
-            console.log("$baseURL, $path or $langCode variable is not defined, please specify it to load Admin Panel");
-            return false;
+    /**
+     * Set menus to active state automatically which have class .vs-menu
+     */
+    autoActivateMenu: function() {
+        if(typeof $activatePath !== 'undefined') {
+            $vs.activateMenu('.vs-menu', $activatePath);
+            return;
         }
-        // Loading admin panel
-        var $adminPanelURL = $baseURL + 'publicbar?path=' + $path + '&code=' + $langCode;
-        $.get($adminPanelURL).done(function(data) {
-            if (data.status == true) $('body').append(data.html);
-            else console.log(data.message);
-        }).fail(function(jqXHR, textStatus) {
-            console.log(textStatus);
-        });
+        $vs.activateMenu('.vs-menu');
+    },
+    /**
+     * Set menu to activate state (add css class .active)
+     * @param  {selector} $container - The jQuery selector that hold the menu.
+     */
+    activateMenu: function($container, $path) {
+        if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
+        var $item = $($container+" a").filter(function(){
+            return this.href == $path;
+        }).parent();
+        $item.addClass('active');
+        $item.parentsUntil($container,$item.prop('tagName')).addClass('active')
     },
     /**
      * Check if a variable is defined
@@ -53,7 +60,12 @@ var $vs = {
     GoogleMap: function($data) {
         // Basic checking
         if (!$vs.isDefined($data) || !$vs.isDefined($data.containerId) || !$vs.isDefined($data.latitude) || !$vs.isDefined($data.longitude)) {
-            console.log('Not enough data to load Google Map. ' + 'The following json data are mandatory to pass to function: ' + '\n{' + '\n\t(string)\tcontainer\t:Name of HTML element to render Google Map.' + '\n\t(float)\t\tlatitude\t:The latitude coordinate.' + '\n\t(float)\t\tcontainer\t:The logintude coordinate.' + '\n}');
+            console.log('Not enough data to load Google Map. ' + 'The following json data are mandatory to pass to function: '
+                + '\n{'
+                + '\n\t(string)\tcontainerId\t:Name of HTML element to render Google Map.'
+                + '\n\t(float)\t\tlatitude\t:The latitude coordinate.'
+                + '\n\t(float)\t\tlongitude\t:The logintude coordinate.'
+                + '\n}');
         }
         // Loading Google Map script
         // Default Viet Solution's API Key
@@ -102,5 +114,26 @@ var $vs = {
         }).fail(function(jqxhr, settings, exception) {
             console.log('Loading Google Map script fail!');
         });
+    },
+    AdminPanel: function() {
+        // Checking if variable is defined
+        if (typeof $baseURL == 'undefined' || typeof $path == 'undefined' || typeof $langCode == 'undefined') {
+            console.log("$baseURL, $path or $langCode variable is not defined, please specify it to load Admin Panel");
+            return false;
+        }
+        // Loading admin panel
+        var $adminPanelURL = $baseURL + 'publicbar?path=' + $path + '&code=' + $langCode;
+        $.get($adminPanelURL).done(function(data) {
+            if (data.status == true) $('body').append(data.html);
+            else console.log(data.message);
+        }).fail(function(jqXHR, textStatus) {
+            console.log(textStatus);
+        });
     }
 }
+/**
+ * VS global function call.
+ */
+$(window).load(function(){
+    $vs.autoActivateMenu();
+});
