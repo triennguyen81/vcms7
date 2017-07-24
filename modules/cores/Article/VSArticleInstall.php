@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.3
+ * @since VCMS 7.0, Article 1.0
  */
 
 class VSArticleInstall extends VSInstaller implements VSInstallerInterface
@@ -31,8 +32,8 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Bài viết");
         $this->_setDescription("Chức năng quản lý Bài viết.");
         $this->_setClass($this);
-        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion("1.5"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -83,6 +84,15 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('article_id')->setInt(11)->notNull()->unsigned()->addComment("ID bài viết liên quan")
                 ->addIndex(array('article_id', 'object_type', 'object_id'))->unique()
                 ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion('1.5')
+            ->dropTable('article_data')
+            ->addTable('article_views')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('article_id')->setInt(11)->unsigned()->addComment('Id bài viết')
+                ->addColumn('views')->setMediumInt(8)->unsigned()->addComment('Số lượt xem')
+                ->addColumn('date')->setDate()->addComment('Ngày')
+                ->addIndex('article_id')->unique()
+                ->addIndex('date')->unique()
+                ->addIndex(array('article_id', 'date'))->unique()
         ;
         parent::_init();
     }

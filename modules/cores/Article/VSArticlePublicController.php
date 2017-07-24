@@ -7,6 +7,7 @@
  * @author Nam Nguyen (nam.nv@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Article 1.0
  */
 class VSArticlePublicController extends VSControllerPublic
 {
@@ -234,6 +235,12 @@ class VSArticlePublicController extends VSControllerPublic
 
             if(VSSetting::s($this->request->vs(0).'_detail_show_item_breadcrumb',1)) {
                 $this->view->addNav($article->getTitle());
+            }
+
+            // Tracking article views
+            if(VSSetting::s($this->request->vs(0).'_view_tracking', 0)) {
+                $modelView = VSModel::getInstance()->load($this->model, 'View');
+                $modelView->increase($article);
             }
 
             $this->view->make($vars);

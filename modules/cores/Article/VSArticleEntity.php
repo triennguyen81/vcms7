@@ -5,7 +5,8 @@
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, Article 1.0
  */
 
 class VSArticleEntity extends VSEntity
@@ -14,15 +15,27 @@ class VSArticleEntity extends VSEntity
     protected $_lang;
     protected $_multipleParents = true;
     private $__tagNames         = array();
-    private $__data             = array();
 
     protected $__products = array();
     private $__articles = array();
+    /**
+     * View object.
+     * @var VSArticleViewEntity
+     */
+    private $__view = null;
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
     private $__attributes    = array();
+
+    public function view() {
+        return $this->__view;
+    }
+    
+    public function setView(VSEntity $view) {
+        $this->__view = $view;
+    }
 
     public function getTitleTag() {
         $titleTag = parent::getTitleTag();

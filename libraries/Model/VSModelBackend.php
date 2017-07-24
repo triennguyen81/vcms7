@@ -6,7 +6,8 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.3
+ * @since VCMS 7.0, Model 1.0
  */
 
 class VSModelBackend extends VSModel
@@ -180,6 +181,7 @@ class VSModelBackend extends VSModel
 
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
+        $this->showQuery();
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
