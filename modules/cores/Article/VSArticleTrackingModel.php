@@ -36,8 +36,8 @@ class VSArticleTrackingModel extends VSModelBackend {
                  'date' => $today
              );
 
-             $viewId = $this->add($trackingData);
-             return $this->getItem($viewId);
+             $trackingId = $this->add($trackingData);
+             return $this->getItem($trackingId);
          }
 
          $trackingData = VSArray::first($data);

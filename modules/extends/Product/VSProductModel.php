@@ -30,25 +30,16 @@ class VSProductModel extends VSModelBackend
         // Prevent product deleting
         try {
             $product = $this->getItem($productId);
-            $newBought = $product->getBought()+$quantity;
             $newQuantity = $product->getQuantity()-$quantity;
             $this->update(array(
-                $this->_fieldPrefix.'bought' => $newBought,
                 $this->_fieldPrefix.'quantity' => $newQuantity
             ), array(
                 $this->_primaryKey => $productId
             ));
-        }
-        catch(VSException $e) { return; }
-    }
 
-    public function increaseBought($productId = 0, $quantity = 0) {
-        if(empty($productId) || empty($quantity)) return;
-        // Prevent product deleting
-        try {
-            $product = $this->getItem($productId);
-            $newQuantity = $product->getBought()+$quantity;
-            $this->updateField($product->getId(),'bought',$newQuantity);
+            // Get tracking model
+            $modelProductTracking = VSModel::getInstance()->load($this, 'Tracking');
+            $modelProductTracking->increaseBought($product, $quantity);
         }
         catch(VSException $e) { return; }
     }
