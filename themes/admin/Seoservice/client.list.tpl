@@ -27,8 +27,8 @@
                     {% endif %}
                     <th>{% lang seoservice_client_total_website = "Tổng website" %}</th>
                     <th>{% lang seoservice_client_total_quotation = "Tổng báo giá" %}</th>
-                    <th style="width: 40px">{% lang rest_edit_action = "Sửa" %}</th>
-                    <th style="width: 40px">{% lang rest_delete_action = "Xoá" %}</th>
+                    <th style="width: 40px">{% lang seoservice_edit_action = "Sửa" %}</th>
+                    {% hasperm 'seoservice/client/delete' %}<th style="width: 40px"><hasperm>{% lang rest_delete_action = "Xoá" %}</hasperm></th>{% endperm %}
                 </tr>
                 {% for item in clients %}
                 <tr>
@@ -48,8 +48,8 @@
                         <a title="{% lang seoservice_view_last_quotation = "Xem lần báo giá cuối" %}" href="{{ MODULE_URL }}viewquotation/{{ item.lastWebsiteId }}/{{ item.lastQuotationTime }}"><i class="fa fa-newspaper-o"></i></a>
                         {% endif %}
                     </td>
-                    <td><a title="{% lang noedit rest_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a title="{% lang noedit rest_delete_title = "Xoá REST này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                    <td><a title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                    {% hasperm 'seoservice/client/delete'%}<td><hasperm><a title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
                 </tr>
                 {% endfor %}
             </table>
