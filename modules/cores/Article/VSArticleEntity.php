@@ -22,19 +22,19 @@ class VSArticleEntity extends VSEntity
      * View object.
      * @var VSArticleViewEntity
      */
-    private $__view = null;
+    private $__tracking = null;
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
     private $__attributes    = array();
 
-    public function view() {
-        return $this->__view;
+    public function tracking() {
+        return $this->__tracking;
     }
-    
-    public function setView(VSEntity $view) {
-        $this->__view = $view;
+
+    public function setTracking(VSEntity $tracking) {
+        $this->__tracking = $tracking;
     }
 
     public function getTitleTag() {

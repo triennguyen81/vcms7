@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSArticleViewModel
+ * Class VSArticleTrackingModel
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -9,11 +9,11 @@
  * @since VCMS 7.4.1, Article 1.5
  */
 
-class VSArticleViewModel extends VSModelBackend {
+class VSArticleTrackingModel extends VSModelBackend {
      private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'article_views';
-     protected $_primaryKey     = 'article_views_id';
-     protected $_fieldPrefix    = 'article_views_';
+     protected $_tableName      = TABLE_PREFIX . 'article_tracking';
+     protected $_primaryKey     = 'article_tracking_id';
+     protected $_fieldPrefix    = 'article_tracking_';
      //protected $_multipleCategory = true;
 
      /**
@@ -30,24 +30,24 @@ class VSArticleViewModel extends VSModelBackend {
          ));
 
          if(empty($data)) {
-             $viewData = array(
+             $trackingData = array(
                  'article_id' => $article->getId(),
                  'views' => 1,
                  'date' => $today
              );
 
-             $viewId = $this->add($viewData);
+             $viewId = $this->add($trackingData);
              return $this->getItem($viewId);
          }
 
-         $viewData = VSArray::first($data);
-         $viewData[$this->_fieldPrefix.'views']++;
-         $view = $this->parseEntity($viewData);
-         $this->edit($view->getId(), array('views' => $view->getViews()));
+         $trackingData = VSArray::first($data);
+         $trackingData[$this->_fieldPrefix.'views']++;
+         $tracking = $this->parseEntity($trackingData);
+         $this->edit($tracking->getId(), array('views' => $tracking->getViews()));
 
-         $article->setView($view);
-         
-         return $view;
+         $article->setTracking($tracking);
+
+         return $tracking;
      }
 
      /**

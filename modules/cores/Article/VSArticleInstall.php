@@ -86,13 +86,14 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->setVersion('1.5')
             ->dropTable('article_data')
-            ->addTable('article_views')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('article_tracking')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('article_id')->setInt(11)->unsigned()->addComment('Id bài viết')
-                ->addColumn('views')->setMediumInt(8)->unsigned()->addComment('Số lượt xem')
+                ->addColumn('views')->setMediumInt(8)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt xem')
                 ->addColumn('date')->setDate()->addComment('Ngày')
                 ->addIndex('article_id')->unique()
                 ->addIndex('date')->unique()
                 ->addIndex(array('article_id', 'date'))->unique()
+                ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

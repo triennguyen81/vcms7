@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.5
  * @since VCMS 7.0, Article 1.0
  */
 class VSArticlePublicController extends VSControllerPublic
@@ -239,12 +239,12 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Tracking article views
             if(VSSetting::s($this->request->vs(0).'_view_tracking', 0)) {
-                $modelView = VSModel::getInstance()->load($this->model, 'View');
-                $modelView->increase($article);
+                $modelTracking = VSModel::getInstance()->load($this->model, 'Tracking');
+                $modelTracking->increase($article);
             }
 
             $this->view->make($vars);
-        } catch (VSException $e) {
+        } catch (VSException $e) {ddd("go here");
             // VSDebug::logError($e->message());
             // VSRedirect::to('/');
             $this->error404($e->message());

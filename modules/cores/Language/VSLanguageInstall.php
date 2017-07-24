@@ -1,7 +1,12 @@
-
 <?php
 /**
  * Class VSLanguageInstall
+ * @category Module
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.0, Language 1.0
  */
 
 class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
