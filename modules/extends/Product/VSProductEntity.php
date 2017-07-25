@@ -46,7 +46,21 @@ class VSProductEntity extends VSEntity
 
     private $__sellPrice = null;
     private $__hasDiscountedPrice = null;
+
+    /**
+     * View object.
+     * @var VSArticleViewEntity
+     */
+    private $__tracking = null;
     
+    public function tracking() {
+        return $this->__tracking;
+    }
+
+    public function setTracking(VSEntity $tracking) {
+        $this->__tracking = $tracking;
+    }
+
     public function isConfigurable() {
         return $this->getType() == VSProductType::CONFIGURABLE;
     }

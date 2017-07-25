@@ -7,7 +7,8 @@
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.2
+ * @version 1.3
+ * @since VCMS 7.0, Product 1.0
  */
 
 class VSProductInstall extends VSInstaller implements VSInstallerInterface
@@ -33,7 +34,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Sản phẩm");
         $this->_setDescription("Module quản lý Sản phẩm dành cho quản trị viên VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4"); // Compatible version of CMS
         $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
@@ -165,6 +166,18 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
                 ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lượng áp dụng")
                 ->addColumn('price')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment("Giá áp dụng")
+        ->setVersion("1.3")
+            ->addTable('products')
+                ->dropColumn('bought') // Move this one to tracking table
+            ->addTable('product_tracking')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
+                ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lần được mua")
+                ->addColumn('views')->setMediumInt(8)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt xem')
+                ->addColumn('date')->setDate()->addComment('Ngày')
+                ->addIndex('product_id')->unique()
+                ->addIndex('date')->unique()
+                ->addIndex(array('product_id', 'date'))->unique()
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSModuleEntity
+ * @category Library
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.0, Module 1.0
  */
 
 class VSModuleEntity extends VSEntity
@@ -92,7 +98,6 @@ class VSModuleEntity extends VSEntity
 
             $currentVersion = VSVersion::create($this->getVersion());
             $installerVersion = VSVersion::create($installer->getVersion());
-
             if ($installerVersion->isEarlier($currentVersion)) {
                 $resultSource = true;
             }

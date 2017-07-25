@@ -5,7 +5,8 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, Admin 1.0
  */
 
 class VSAdminBackendController extends VSControllerBackend
@@ -180,6 +181,12 @@ class VSAdminBackendController extends VSControllerBackend
     public function login()
     {
         // Get current url
+        // If admin is already logged in and authenticated
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        if($admin instanceof VSAdminEntity) {
+            VSRedirect::to('');
+        }
+
         $currentURL = VSSession::get('current_url');
         // Create captcha
         $captcha = VSCaptcha::create();
@@ -507,7 +514,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             $this->setErrors($errors);
             $this->view->render('admin/index', array(
-                'data'   => $this->model->parseEntity($this->request->post()),
+                'admin'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -528,8 +535,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             $this->view->render('admin/index', array(
                 'list'      => $list,
-                'data'      => $item,
-                'edit'      => true,
+                'admin'      => $item,
                 'groups'    => $groups,
                 'roles'     => $roles,
                 'languages' => $languages,

@@ -5,6 +5,9 @@ RewriteEngine on
 #RewriteCond %{HTTP_HOST} !^www\.
 #RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
 
+# For loading the admin public bar
+RewriteRule ^publicbar$ vsadmin.php?vs=admin/publicbar [L,QSA]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.*)$ vsindex.php?vs=$1 [L,QSA]
 </IfModule>

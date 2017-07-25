@@ -73,7 +73,7 @@
 {% endblock body %}
 
 {% block custom_js %}
-{% if edit or error %}
+{% if admin is not empty %}
 <script type="text/javascript">
 $('#frm-admin').modal('show');
 </script>

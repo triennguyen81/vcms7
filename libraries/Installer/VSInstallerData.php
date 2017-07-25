@@ -6,8 +6,8 @@
  * @package Installer
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
- * @since 7.0
+ * @version 1.2
+ * @since VCMS 7.0, Installer 1.0
  */
 
 class VSInstallerData
@@ -42,6 +42,11 @@ class VSInstallerData
      */
     private $__tables           = array();
 
+    /**
+     * Store list of table to drop.
+     * @var array
+     */
+    private $__dropTables       = array();
     /**
      * Store list of primary key of tables
      * @var array (
@@ -568,19 +573,30 @@ class VSInstallerData
         // Extracting version need to upgrade
         $versionKeys = array();
         foreach ($this->__versionMajors as $k => $versionMajor) {
-            if ($versionMajor >= $version->major()) {
-                foreach ($this->__versionMinors[$versionMajor] as $kn => $versionMinor) {
-                    if ($versionMinor > $version->minor()) {
-                        $versionKeys[intval($versionMajor . $versionMinor)] = intval($versionMajor . $versionMinor);
-                    }
+            if ($versionMajor < $version->major()) continue;
 
-                }
+            foreach ($this->__versionMinors[$versionMajor] as $kn => $versionMinor) {
+                if ($versionMinor <= $version->minor()) continue;
+
+                $versionKeys[intval($versionMajor . $versionMinor)] = intval($versionMajor . $versionMinor);
             }
         }
 
         // No later version
         if (count($versionKeys) < 1) {
             return true;
+        }
+
+        // Dropping tables, from 1.2
+        $dropTables = array();
+        foreach($this->__dropTables as $vKey => $tbls) {
+            if(!in_array($vKey, $versionKeys)) continue;
+            $dropTables += $tbls;
+        }
+
+        if(!empty($dropTables)) {
+            $strDropTables = VSString::implode(",",$dropTables,"`".TABLE_PREFIX."%s`");
+            $this->__queries[] = sprintf($this->__getQuery('drop_table'), $strDropTables);
         }
 
         // Getting tables
@@ -1853,6 +1869,31 @@ class VSInstallerData
             return;
         }
         return (string) $this->__getMajorKey() . $this->__getMinorKey();
+    }
+
+    /**
+     * Adding table to drop.
+     * @param  string $tableName - Name of table.
+     */
+    public function dropTable($tableName)
+    {
+        if (empty($tableName)) {
+            throw new VSException(__METHOD__." - Table name cannot be null");
+        }
+
+        $versionKey = $this->__getVersionKey();
+
+        if (empty($versionKey)) {
+            throw new VSException(__METHOD__." - Version must be declared before adding table");
+        }
+
+        $this->__dropTables[$versionKey][] = $tableName;
+
+        if (count($this->__dropTables[$versionKey]) > 1) {
+            next($this->__dropTables[$versionKey]);
+        }
+
+        return $this;
     }
 
     /**

@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Module 1.0
  */
 
 class VSModuleModel extends VSModule
@@ -655,13 +656,18 @@ class VSModuleModel extends VSModule
         return $modules;
     }
 
+    /**
+     * Get all modules.
+     * @param  boolean $checkUpdate - Flag to check update on list.
+     * @return array                - List of VSModuleEntity.
+     */
     public function getAll($checkUpdate = true)
     {
         $data = $this->get(array(), array(), "ORDER BY modules_class");
 
         $modules = array();
         foreach ($data as $row) {
-            $module = clone $this->_entity->init($row);
+            $module = $this->parseEntity($row);
             if ($checkUpdate) {
                 $module->checkUpdate();
             }

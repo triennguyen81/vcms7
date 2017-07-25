@@ -6,7 +6,8 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.3
+ * @since VCMS 7.0, Product 1.0
  */
 
 class VSProductPublicController extends VSControllerPublic
@@ -266,6 +267,12 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setMetaDescription($product->getMetaDescription());
             $this->view->setMetaKeyword($product->getMetaKeyword());
 
+            // Increase view
+            if(VSSetting::s($this->request->vs(0).'_view_tracking', 0)) {
+                $modelProductTracking = VSModel::getInstance()->load($this->model, 'Tracking');
+                $modelProductTracking->increaseView($product);
+            }
+            
             $this->view->make(array(
                 'product'                 => $product,
                 'productImages'           => $productImages,
