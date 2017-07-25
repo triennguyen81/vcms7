@@ -397,15 +397,14 @@ class VSArticlePublicModel extends VSModelPublic
         return false;
     }
 
-    public function searchTitle($keyword = '')
+    public function searchTitle($keyword = '', $extra = array())
     {
-        return $this->search($keyword,
-            array('title'),
-            array(
-                'status' => 1,
-                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            )
+        $filters = array(
+            'status' => 1,
+            'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
+        $filters = VSArray::merge($filters, $extra);
+        return $this->search($keyword, array('title'), $filters);
     }
 
     public function getAll($filters = array())

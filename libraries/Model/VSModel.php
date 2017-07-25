@@ -8,6 +8,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.2
+ * @since VCMS 7.0, Model 1.0
  */
 class VSModel
 {
@@ -707,11 +708,6 @@ class VSModel
         $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
         $whereSql .= ')';
 
-        if (isset($extra['order'])) {
-            $order = $extra['order'];
-            unset($extra['order']);
-        }
-
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
         if (!empty($extra['pagesize'])) {
             $pageSize = intval($extra['pagesize']);
@@ -746,10 +742,6 @@ class VSModel
         }
 
         $searchSql .= $whereSql;
-        if (isset($order)) {
-            $searchSql .= " ORDER BY " . $order;
-        }
-
         $currentPage = intval(VSRequest::get('page'));
         if ($currentPage < 1) {
             $currentPage = 1;
@@ -766,11 +758,15 @@ class VSModel
         if ($startRow < 0) {
             $startRow = 0;
         }
-        // Setting start row and limit record set
-        $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
-        // Build paging
-        $paging                = VSPaging::getInstance();
-        $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+
+        if(!isset($extra['paging'])) $extra['paging'] = true;
+        if(true === $extra['paging']) {
+            // Setting start row and limit record set
+            $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+            // Build paging
+            $paging                = VSPaging::getInstance();
+            $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+        }
 
         $results = $this->query($searchSql);
         $data    = $this->parseEntities($results);
