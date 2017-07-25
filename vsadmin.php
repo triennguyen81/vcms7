@@ -11,7 +11,9 @@
 define('VS_ADMIN', true);
 // Load main
 require_once 'vsmain.php';
-
+// Set sytem default timezone
+$timeZone = VSSetting::s('global_default_time_zone', 'Asia/Ho_Chi_Minh');
+VSDateTimeZone::setDefault($timeZone);
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
