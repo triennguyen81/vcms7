@@ -30,7 +30,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_cancel_btn = "Bỏ qua" %}</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = "Bỏ qua" %}</button>
         <button type="submit" class="btn btn-primary">{% lang order_export_btn = "Xuất dữ liệu" %}</a>
       </div>
     </div><!-- /.modal-content -->

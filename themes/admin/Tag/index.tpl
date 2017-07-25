@@ -44,7 +44,7 @@
                 {% if not edit %}{% lang tag_add_btn = "Thêm mới" %}
                 {% else %}{% lang tag_edit_btn = "Sửa" %}{% endif %}
             </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</button>
+            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_btn_cancel = "Bỏ qua" %}</button>
             {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
         </div><!-- .box-footer -->
     </div>

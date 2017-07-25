@@ -35,7 +35,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <button type="submit" name="submit" class="btn btn-primary">{% lang seoservice_btn_create_quotation = "Tạo báo giá" %}</button>
-            <a href="{{ MODULE_URL }}" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</a>
+            <a href="{{ MODULE_URL }}" class="btn btn-default pull-right">{% lang global_btn_cancel = "Bỏ qua" %}</a>
         </div><!-- .box-footer -->
     </div>
     </form>
@@ -80,7 +80,7 @@
             </div>
             <div class="modal-footer">
                 <button id="add-website-btn" type="button" class="pull-left btn btn-primary">{% lang rest_add_btn = "Thêm" %}</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_cancel_btn = "Bỏ qua" %}</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = "Bỏ qua" %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

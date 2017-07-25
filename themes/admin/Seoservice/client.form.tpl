@@ -1,54 +1,55 @@
-{% if ADMIN.hasPermission('rest/index') %}
+{% hasperm 'seoservice/client/create' %}
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}save/{{ client.getId?client.getId:'' }}" method="post">
-    <div class="box box-info{% if not client.getId %} collapsed-box{% endif %}">
-        <div class="box-header with-border">
-            {% if not client.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
-            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-            <h3 class="box-title">{% if not client.getId %}{% lang seoservice_create_client = "Thêm khách hàng mới" %}
-                {% else %}{% lang seoservice_edit_client = "Chỉnh Sửa" %}: <b>{{ client.getName }}</b>{% endif %}
-            </h3>
-            <div class="box-tools pull-right">
-                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-{% if not edit %}plus{% else %}minus{% endif %}"></i></button>
-                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>
+    <hasperm>
+        <form action="{{ MODULE_URL }}save/{{ client.getId?client.getId:'' }}" method="post">
+        <div class="box box-info{% if not client.getId %} collapsed-box{% endif %}">
+            <div class="box-header with-border">
+                {% if not client.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
+                {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+                <h3 class="box-title">{% if not client.getId %}{% lang seoservice_create_client = "Thêm khách hàng mới" %}
+                    {% else %}{% lang seoservice_edit_client = "Chỉnh Sửa" %}: <b>{{ client.getName }}</b>{% endif %}
+                </h3>
+                <div class="box-tools pull-right">
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-{% if not edit %}plus{% else %}minus{% endif %}"></i></button>
+                    <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>
+                </div>
             </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label>{% lang seoservice_client_name = "Tên" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <input type="text" class="form-control" name="name" value="{{ client.getName }}" />
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>{% lang seoservice_client_email = "Email" %}</label>
+                        <input type="text" class="form-control" name="email" value="{{ client.getEmail }}" />
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>{% lang seoservice_client_phone = "Điện thoại" %}</label>
+                        <input type="text" class="form-control" name="phone" value="{{ client.getPhone }}" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>{% lang seoservice_client_address = "Địa chỉ" %}</label>
+                    <textarea name="address" class="form-control">{{ client.getAddress }}</textarea>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-info" data-toggle="modal" data-target="#modal-website">{% lang seoservice_add_website = "Thêm website" %}</button>
+                    <div id="website-container">
+                    </div>
+                </div>
+            </div><!-- .box-body -->
+            <div class="box-footer">
+                <button type="submit" name="submit" class="btn btn-primary">
+                    {% if not client.getId %}{% lang global_btn_add = "Thêm" %}
+                    {% else %}{% lang global_btn_edit = "Sửa" %}{% endif %}
+                </button>
+                {% if not client.getId %}<button type="reset" class="btn btn-default pull-right">{% lang global_btn_cancel = "Bỏ qua" %}</button>
+                {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
+            </div><!-- .box-footer -->
         </div>
-        <div class="box-body">
-            <div class="row">
-                <div class="col-md-4 form-group">
-                    <label>{% lang seoservice_client_name = "Tên" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control" name="name" value="{{ client.getName }}" />
-                </div>
-                <div class="col-md-4 form-group">
-                    <label>{% lang seoservice_client_email = "Email" %}</label>
-                    <input type="text" class="form-control" name="email" value="{{ client.getEmail }}" />
-                </div>
-                <div class="col-md-4 form-group">
-                    <label>{% lang seoservice_client_phone = "Điện thoại" %}</label>
-                    <input type="text" class="form-control" name="phone" value="{{ client.getPhone }}" />
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>{% lang seoservice_client_address = "Địa chỉ" %}</label>
-                <textarea name="address" class="form-control">{{ client.getAddress }}</textarea>
-            </div>
-            <div class="form-group">
-                <button type="button" class="btn btn-info" data-toggle="modal" data-target="#modal-website">{% lang rest_add_website = "Thêm website" %}</button>
-                <div id="website-container">
-                </div>
-            </div>
-        </div><!-- .box-body -->
-        <div class="box-footer">
-            <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{% lang rest_add_btn = "Thêm" %}
-                {% else %}{% lang rest_edit_btn = "Sửa" %}{% endif %}
-            </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</button>
-            {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</a>{% endif %}
-        </div><!-- .box-footer -->
-    </div>
-    </form>
+        </form>
+    </hasperm>
 </div>
 <div id="modal-website" class="modal fade" role="dialog">
     <div class="modal-dialog">
@@ -89,10 +90,10 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button id="add-website-btn" type="button" class="pull-left btn btn-primary">{% lang rest_add_btn = "Thêm" %}</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_cancel_btn = "Bỏ qua" %}</button>
+                <button id="add-website-btn" type="button" class="pull-left btn btn-primary">{% lang global_btn_add = "Thêm" %}</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = "Bỏ qua" %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-{% endif %}
+{% endperm %}
