@@ -22,7 +22,68 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_tableObject  = TABLE_PREFIX . 'articles_objects';
     protected $_objectPrefix = 'articles_objects_';
 
+    protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
+    protected $_attributeObjectPrefix      = "attributes_objects_";
+    protected $_tableAttributeGroupObject  = TABLE_PREFIX . "attribute_groups_objects";
+    protected $_attributeGroupObjectPrefix = "attribute_groups_objects_";
+
     private $__virtualFilters = array();
+
+    /**
+     * Get products by an attribute value.
+     * @param  integer $attributeId    - Attribute id.
+     * @param  string  $attributeValue - Value of attribute.
+     * @param  array   $filters    - Data filters.
+     * @return array                  - List of VSProductEntity.
+     */
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $filters = array())
+    {
+        if (empty($attributeId) || empty($attributeValue)) {
+            throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
+        }
+
+        $attributeId = intval($attributeId);
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+            "LEFT JOIN " . $this->_tableAttributeObject . " ao ON a." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
+
+        $condition = array();
+        // Main condition filter
+        $condition[] = "a.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()).
+            " AND a.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId .
+            " AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
+            " AND ao." . $this->_attributeObjectPrefix . "object_type='Article'";
+
+        if(!empty($filters['module']) && $this->_entity->hasField('virtual')) {
+            $condition[] = $this->_fieldPrefix."virtual=".$this->doQuote($filters['module']);
+        }
+
+        // Attribute groups filter
+        if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
+            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $this->_attributeObjectPrefix . "object_id ";
+
+            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ")";
+            unset($filters['attribute_groups']);
+        }
+
+        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+
+
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_fieldPrefix . "published_at DESC";
+        } else {
+            $sql .= "ORDER BY ".$this->_buildSortQuery($filters['sort']);
+        }
+
+        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
+        $data  = $this->getPagingByCustomSQL($sql, $limit);
+
+        $articles = $this->parseEntities($data);
+
+        return $articles;
+    }
 
     /**
      * Get related articles of an object.
