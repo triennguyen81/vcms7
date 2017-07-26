@@ -10,6 +10,9 @@
 define('VS_VCMS', true);
 // Load main file
 require_once 'vsmain.php';
+// Set sytem default timezone
+$timeZone = VSSetting::s('global_default_time_zone', 'Asia/Ho_Chi_Minh');
+VSDateTimeZone::setDefault($timeZone);
 // Just for time debugging
 $startTime = microtime();
 function td()

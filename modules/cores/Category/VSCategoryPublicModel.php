@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Category 1.0
  */
 
 class VSCategoryPublicModel extends VSCategory
@@ -199,6 +200,27 @@ class VSCategoryPublicModel extends VSCategory
         $this->_items = VSArray::add($categories, $this->_items);
 
         return $categories;
+    }
+
+    /**
+     * Search category by title.
+     * @param  string $keyword
+     * @param  VSCategoryEntity $parentCategory
+     * @return array
+     */
+    public function searchTitle($keyword = "", $parentCategory = null) {
+        if(!$parentCategory instanceof VSCategoryEntity) {
+            $parentCategoryId = $this->_getRoot();
+            $parentCategory = $this->_items[$parentCategoryId];
+        }
+
+        $sql = "SELECT * FROM ".TABLE_PREFIX."categories c
+            WHERE c.".$this->_fieldPrefix."title LIKE '%".$keyword."%'
+            AND c.".$this->_fieldPrefix."left > ".$parentCategory->getLeft()."
+            AND c.".$this->_fieldPrefix."right < ".$parentCategory->getRight();
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
     }
 
     /**
