@@ -203,7 +203,9 @@ class VSControllerBackend extends VSController
         // Auto get paging variable
         if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging',$paging);
-            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
+
+            $params = VSArray::removeKeys($this->request->get(),array('vs','page'));
+            if(!empty($params)) $this->view->addGlobal('paramString', VSURL::serialize($params));
         }
 
         if(VSString::has($this->request->vs(1),"post")) {
