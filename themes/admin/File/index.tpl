@@ -135,10 +135,11 @@
 							{% set fileURL =  file.getImageUrl %}
 							{% if fileURL is empty %}{% set fileURL = file.getUrl %}{% endif %}
 							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
-								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
+								{% set typename = 'radio'%}
 							{% else %}
-								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
+								{% set typename = 'checkbox'%}
 							{% endif %}
+							<input name="chkId[]" class="chkFile" type="{{ typename }}" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
 						</td>
 						<td class="file_image">
 							{% if file.getImageUrl %}
@@ -149,7 +150,7 @@
 								<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 							{% endif %}
 						</td>
-						<td>{{ file.getName }}</td>
+						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getImageUrl }}"></td>
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
