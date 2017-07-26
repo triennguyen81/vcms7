@@ -8,7 +8,7 @@
 		<div class="thumbnail{{ file.getData('representative') == 2 or (file.getData('representative') is empty and dataLimit == 1) ? ' file_representative' }}">
 	        <div class="file_image">
 				{% if file.getExtension in fileIcon|keys %}
-							<a target="_blank" href="https://drive.google.com/file/d/{{ROOT_URL}}{{file.getUrl}}/preview"><i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+							<a target="_blank" href="https://docs.google.com/viewer?url={{ROOT_URL}}{{file.getUrl}}&embedded=true"><i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
 							{% else %}
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />

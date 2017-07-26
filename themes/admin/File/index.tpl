@@ -145,11 +145,21 @@
 						<td class="file_image">
 
 							{% if file.getExtension in fileIcon|keys %}
-							<a target="_blank" href="https://drive.google.com/file/d/{{ROOT_URL}}{{file.getUrl}}/preview"><i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+								<a class="js-open-modal btn" href="#" data-modal-id="popup1"> <i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+								<div id="popup1" class="modal-box">
+							  		<header> <a href="#" class="js-modal-close close">×</a>
+							   			 <h3>{{ file.getName }}</h3>
+							  		</header>
+							  		<div class="modal-body">
+							    		<iframe src="https://docs.google.com/viewer?url={{ROOT_URL}}{{ file.getImageUrl }}&embedded=true" width="100%"></iframe>
+								  	</div>
+							  		<footer> <a href="#" class="btn btn-small js-modal-close">Close</a> </footer>
+								</div>
 							{% else %}
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 								</a>
+								
 							{% endif %}
 						</td>
 						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
@@ -193,6 +203,38 @@ jQuery(function ($) {
     	{% set topSpacing = CALL_FROM in ['rte', 'form'] ? 10 : 60 %}
         $("#sticker").sticky({topSpacing: {{ topSpacing }}, zIndex: 999});
     });
+});
+</script>
+<script>
+$(function(){
+
+var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
+
+	$('a[data-modal-id]').click(function(e) {
+		e.preventDefault();
+    $("body").append(appendthis);
+    $(".modal-overlay").fadeTo(500, 0.7);
+    //$(".js-modalbox").fadeIn(500);
+		var modalBox = $(this).attr('data-modal-id');
+		$('#'+modalBox).fadeIn($(this).data());
+	});  
+  
+  
+$(".js-modal-close, .modal-overlay").click(function() {
+    $(".modal-box, .modal-overlay").fadeOut(500, function() {
+        $(".modal-overlay").remove();
+    });
+ 
+});
+ 
+$(window).resize(function() {
+    $(".modal-box").css({
+        top: -100,
+    });
+});
+ 
+$(window).resize();
+ 
 });
 </script>
 {% include 'File/js.tpl' %}
