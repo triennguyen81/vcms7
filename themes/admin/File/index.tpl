@@ -129,6 +129,7 @@
 						</td>
 					</tr>
 				{% endfor %}
+                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 				{% for file in items %}
 					<tr>
 						<td>
@@ -142,15 +143,16 @@
 							<input name="chkId[]" class="chkFile" type="{{ typename }}" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
 						</td>
 						<td class="file_image">
-							{% if file.getImageUrl %}
+
+							{% if file.getExtension in fileIcon|keys %}
+							<a target="_blank" href="https://drive.google.com/file/d/{{ROOT_URL}}{{file.getUrl}}/preview"><i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+							{% else %}
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 								</a>
-							{% else %}
-								<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 							{% endif %}
 						</td>
-						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getImageUrl }}"></td>
+						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
