@@ -40,15 +40,29 @@
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '0') %}
+                    <div class="box box-danger">
+            <div class="box-header with-border">
+              <h3 class="box-title"><i class="fa fa-circle-o text-red"></i> Chọn icon cho category</h3>
+            </div>
+            <div class="box-body">
         <p class="help-block">{{ LANG.t(REQUEST.vs(2) ~ '_image_help', "Chọn hình ảnh từ danh sách file và sau đó check chọn ảnh làm hình đại diện (góc trên bên trái ở mỗi hình)") }}.</p>
             {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
             {% include "File/data.tpl" %}
         {% endif %}
+        </div>
+        </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '0') %}
             {% set fileObjectType = 'category_icon' %}
             {% set fileSettingGroup = REQUEST.vs(2) ~ '_category_icon' %}
             {% set listFiles = listFilesIcon %}
-            {% include "File/data.tpl" %}
+            <div class="box box-danger">
+            <div class="box-header with-border">
+              <h3 class="box-title"><i class="fa fa-circle-o text-red"></i> Chọn icon cho category</h3>
+            </div>
+            <div class="box-body">{% include "File/data.tpl" %}
+            </div>
+            </div>
+            
         {% endif %}
         {% if SETTING.s(REQUEST.vs(2) ~ '_allow_select_attribute', 0) %}
         <div id="product_attributes" class="tab-pane">
