@@ -287,6 +287,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function index()
     {
+
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
         $isRoot     = 0;
 
@@ -308,7 +309,7 @@ class VSFileBackendController extends VSControllerBackend
         if ($indexFolder->getId() == $rootFolder->getId()) {
             $isRoot = 1;
         }
-
+        
         $listFolder     = $this->modelCategory->getChildren($indexFolder->getId());
         $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
 
@@ -334,14 +335,31 @@ class VSFileBackendController extends VSControllerBackend
             default:
                 $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s("file_{$fileType}_extension_allow", '')));
         }
-
+        $pathDisk = getcwd();
+        $gettotalDisk = disk_total_space($pathDisk);
+        $getfreeDisk = disk_free_space($pathDisk); 
+        $size_prefix = array( 'B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB' );
+        $base = 1024;
+        $calTotalDisk = min((int)log($gettotalDisk , $base) , count($size_prefix) - 1);
+        $calFreeDisk = min((int)log($getfreeDisk , $base) , count($size_prefix) - 1);
+        $freeDisk = sprintf('%1.2f' , $getfreeDisk / pow($base,$calFreeDisk)). ' ' . $size_prefix[$calFreeDisk];
+        $totalDisk = sprintf('%1.2f' , $gettotalDisk / pow($base,$calTotalDisk)). ' ' . $size_prefix[$calTotalDisk];
+        $usedDisk = $totalDisk-$freeDisk. '' . $size_prefix[3];
+        $percentFree = floor(($freeDisk/$totalDisk)*100);
+        $percentUsed = floor(($usedDisk/$totalDisk)*100);
         $this->view->make(array(
+            'totalDisk'       => $totalDisk,
+            'freeDisk'        => $freeDisk,
+            'usedDisk'      => $usedDisk,
+            'percentFree'      => $percentFree,
+            'percentUsed'      => $percentUsed,
             'items'         => $listFiles,
             'listFolder'    => $listFolder,
             'indexFolder'   => $indexFolder,
             'isRoot'        => $isRoot,
             'listFileTypes' => VSFileType::getInstance()->getAllIcon(),
         ));
+
     }
 
     private function __processUpload($folderId)

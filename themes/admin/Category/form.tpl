@@ -40,7 +40,7 @@
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '0') %}
-                    <div class="box box-danger">
+            <div class="box box-danger">
             <div class="box-header with-border">
               <h3 class="box-title"><i class="fa fa-circle-o text-red"></i> Chọn hình tiêu biểu cho category</h3>
               <div class="box-tools pull-right">
@@ -52,9 +52,10 @@
         <p class="help-block">{{ LANG.t(REQUEST.vs(2) ~ '_image_help', "Chọn hình ảnh từ danh sách file và sau đó check chọn ảnh làm hình đại diện (góc trên bên trái ở mỗi hình)") }}.</p>
             {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
             {% include "File/data.tpl" %}
+        
+        </div>
+        </div>
         {% endif %}
-        </div>
-        </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '0') %}
             {% set fileObjectType = 'category_icon' %}
             {% set fileSettingGroup = REQUEST.vs(2) ~ '_category_icon' %}
