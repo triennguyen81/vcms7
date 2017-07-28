@@ -6,9 +6,11 @@
 <div class="form-group">
     <label>{% lang location_input_parent_id = "Khu vực - Địa điểm" %}</label>
     <select class="form-control" id="location-parent-id" name="location[area_id]">
-        {% for area in location.parents %}
-        <option value="{{ area.getId }}">{{ area.getTitle }}</option>
-        {% endfor %}
+        {% if location.hasParents %}
+        <option value="{{ area.getId }}">
+            {% for area in location.parents|reverse%}{{ area.getTitle }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </option>
+        {% endif %}
     </select>
     <p class="help-block">{% lang location_input_parent_help = "Nhập vào tên khu vực (Tỉnh thành, quận huyện...) và chọn từ danh sách gợi ý."%}</p>
 </div>

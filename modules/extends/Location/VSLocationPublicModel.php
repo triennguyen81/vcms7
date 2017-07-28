@@ -9,7 +9,7 @@
  * @since VCMS 7.4.1, Location 1.1
  */
 
-class VSLocationPublicModel extends VSModelBackend {
+class VSLocationPublicModel extends VSModelPublic {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'locations';
      protected $_primaryKey     = 'locations_id';
@@ -17,6 +17,8 @@ class VSLocationPublicModel extends VSModelBackend {
 
      protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
      protected $_locationAreaPrefix = 'locations_areas_';
+
+     public $modelArea = null;
 
      public function getAPIController()
      {
@@ -32,14 +34,14 @@ class VSLocationPublicModel extends VSModelBackend {
          }
 
          // Require necessary files
-         require_once __DIR__ . DS . "API" . DS . "VSLocationInterface" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocationAPIInterface" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocationAPI" . PHP_EXT;
          require_once __DIR__ . DS . "API" . DS . "VSLocation" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationEntity" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationEntityInterface" . PHP_EXT;
+         require_once __DIR__ . DS . "API" . DS . "VSLocationInterface" . PHP_EXT;
          require_once $apiControllerPath;
 
          $apiController = new $apiClassName;
-         if (!$apiController instanceof VSLocationInterface) {
+         if (!$apiController instanceof VSLocationAPIInterface) {
              throw new VSException("Hình thức api không hợp lệ", 'location_invalid_api');
          }
 
@@ -53,24 +55,23 @@ class VSLocationPublicModel extends VSModelBackend {
             WHERE la.".$this->_locationAreaPrefix."area_id=".intval($locationId);
      }
 
-     public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {
-         if(empty($objectType) || empty($itemId)) {
-             throw new VSException(__METHOD__." - Object type and item id cannot be empty");
+     public function mapObjects($objects = array()) {
+         if(empty($objects)) return;
+
+         $objectType = VSModule::parseModuleName(VSArray::first($objects));
+         $sql = "SELECT * FROM ".$this->_tableName."
+            WHERE ".$this->_fieldPrefix."object_type=".$this->doQuote($objectType)."
+            AND ".$this->_fieldPrefix."object_id IN(".VSString::implode(",", VSArray::keys($objects)).")";
+
+         $data = $this->query($sql);
+         $locations = array();
+         foreach($data as $row) {
+             $location = $this->parseEntity($row);
+             $objects[$location->getObjectId()]->setLocation($location);
+             $locations[$location->getId()] = $location;
          }
 
-         $data = array(
-            'object_type'   => $objectType,
-            'item_id'       => $itemId
-        );
-
-        $locationIds = array();
-         foreach($addresses as $index => $address) {
-             $data['address'] = $address;
-             $data['area_id'] = $areas[$index];
-             $locationIds[] = $this->add($data);
-         }
-
-         return $locationIds;
+         $this->modelArea->mapLocations($locations);
      }
 
      /**
@@ -93,6 +94,8 @@ class VSLocationPublicModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+
+         $this->modelArea = VSModel::getInstance()->load($this, "Area");
      }
 
      public function getAll()

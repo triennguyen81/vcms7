@@ -76,14 +76,14 @@ class VSBinaryTree extends VSModelBackend
     public function getNode($nodeId = null)
     {
         // If nodeId is null, then get root
-        if (is_null($nodeId)) {
-            return $root;
+        if (null === $nodeId) {
+            return $this->getRoot();
         }
 
         // Make sure this node is int value
         $nodeId = intval($nodeId);
-        if (!$nodeId) {
-            throw new VSException(__METHOD__ . " - Node with specified id does not exist in database");
+        if (empty($nodeId)) {
+            throw new VSException(__METHOD__ . " - Node id is empty");
         }
 
         // If this node is already in tree, just get it from here
@@ -91,7 +91,7 @@ class VSBinaryTree extends VSModelBackend
             return $this->_items[$nodeId];
         }
 
-        $nodeData = $this->get(array(), array($this->_primaryKey => $nodeId));
+        $data = $this->get(array(), array($this->_primaryKey => $nodeId));
 
         // This node does not exist in the database
         /*if (empty($nodeData)) {
@@ -99,11 +99,10 @@ class VSBinaryTree extends VSModelBackend
         throw new VSException(__METHOD__ . " - Node with specified id does not exist in database");
         }*/
 
-        $node = clone $this->_entity->init(current($nodeData));
+        $node = $this->parseEntity(VSArray::first($data));
         // Is this one super root node?
         if ($node->getParentId() == 0) {
             throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
-            // does not allow to get super root node
         }
 
         $this->_items[$nodeId] = $node;

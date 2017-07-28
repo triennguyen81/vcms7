@@ -13,6 +13,20 @@ require_once "Trait/VSModel.php";
 
 class VSCategoryModel extends VSCategory
 {
+    private static $__instance = null;
+
+    // Schema config
+    protected $_tableName   = TABLE_PREFIX . 'categories';
+    protected $_primaryKey  = 'categories_id';
+    protected $_fieldPrefix = 'categories_';
+    protected $_keyField    = 'categories_key';
+    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix    = "categories_objects_";
+
+    protected $_menuTree;
+    protected $_rootModules      = array();
+    protected $_moduleCategories = array();
+    
     use VSCategoryModelTrait;
 
     public function getSize($id = null) {

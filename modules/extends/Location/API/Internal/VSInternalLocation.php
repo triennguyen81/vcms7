@@ -9,7 +9,7 @@
  */
 require_once __DIR__ . DS ."VSInternalLocationEntity" . PHP_EXT;
 
-class VSInternalLocation extends VSLocation implements VSLocationInterface {
+class VSInternalLocation extends VSLocationAPI implements VSLocationAPIInterface {
     const COUNTRY_LEVEL = 0;
     public $model = null;
 

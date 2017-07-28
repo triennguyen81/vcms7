@@ -73,6 +73,8 @@ class VSModuleModel extends VSModule
         $menuItems = $installer->getMenuItems();
         foreach($menuItems['path'] as $path) {
             $menuItem = $menuModel->getMenuByPath($path);
+            if(false === $menuItem) continue;
+            
             $menuModel->remove($menuItem->getId());
             // If this is root menu, all of its children deleted, no need to do anything else
             if($menuItem->getParentId() ==0) break;

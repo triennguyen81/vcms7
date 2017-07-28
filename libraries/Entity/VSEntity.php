@@ -26,11 +26,6 @@ class VSEntity
      */
     private $__moduleName = "";
     /**
-     * Flag to indentify if entity belong to multiple or single parent
-     * @var boolean
-     */
-    protected $_multipleParents = false;
-    /**
      * List of parent ids that entity belong to
      * @var array
      */
@@ -90,6 +85,14 @@ class VSEntity
         }
 
         return false;
+    }
+
+    /**
+     * Check if entity has parents.
+     * @return boolean
+     */
+    public function hasParents() {
+        return count($this->_parentIds) > 0;
     }
 
     /**
@@ -190,15 +193,6 @@ class VSEntity
         }
 
         $this->_parentIds = $ids + $this->_parentIds;
-    }
-
-    /**
-     * Check if entity has multiple parents.
-     * @return boolean
-     */
-    public function isMultipleParents()
-    {
-        return $this->_multipleParents;
     }
 
     /**

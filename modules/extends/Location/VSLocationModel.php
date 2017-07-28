@@ -56,46 +56,86 @@ class VSLocationModel extends VSModelBackend {
          return $areas;
      }
 
-     public function getByObject(VSEntity $object) {
-         $moduleName = VSModule::parseModuleName($object);
+     public function getByObject($object = null) {
+         if(empty($object)) {
+             throw new VSException(__METHOD__." - Object is not specified to get location");
+         }
+
+         $objectType = VSModule::parseModuleName($object);
          $data = $this->get(array(),array(
-             $this->_fieldPrefix.'object_type' => $moduleName,
+             $this->_fieldPrefix.'object_type' => $objectType,
              $this->_fieldPrefix.'object_id' => $object->getId()
          ));
 
-         if(empty($data)) return;
+         if(empty($data)) return false;
 
          $location = $this->parseEntity(VSArray::first($data));
+
          $this->loadAreas($location);
          $object->setLocation($location);
+
+         return $location;
      }
 
-     public function addObject($objectType = "", $objectId = 0, $data = array()) {
-         if(empty($objectType) || empty($objectId)) {
-             throw new VSException(__METHOD__." - Object type and object id is empty");
-         }
+     public function addAreas($locationId, $areaId) {
+         $areas = $this->modelArea->getPath($areaId);
 
-         $locationData = array(
-             'object_type'  => $objectType,
-             'object_id'    => $objectId,
-             'address'      => empty($data['address'])?'':$data['address'],
-             'latitude'     => empty($data['latitude'])?'':$data['latitude'],
-             'longitude'    => empty($data['longitude'])?'':$data['longitude']
+         foreach($areas as $area) {
+             $relData = array(
+                 $this->_locationAreaPrefix.'location_id' => $locationId,
+                 $this->_locationAreaPrefix.'area_id' => $area->getId()
+             );
+
+             $this->insert($relData, $this->_tableLocationArea);
+         }
+     }
+
+     public function add($data = array()) {
+         $locationId = parent::add($data);
+         if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
+     }
+
+     public function getItem($locationId = 0, $reload = false) {
+         $location = parent::getItem($locationId, $reload);
+
+         $this->loadAreas($location);
+
+         return $location;
+     }
+
+     public function edit($locationId = 0, $data = array()) {
+         parent::edit($locationId, $data);
+
+         $location = $this->getItem($location);
+
+         $this->massDelete(
+             array($this->_locationAreaPrefix.'location_id' => $locationId),
+             $this->_tableLocationArea
          );
 
-         $locationId = $this->add($locationData);
-         if(!empty($data['area_id'])) {
-             $areaId = $data['area_id'];
-             $areas = $this->modelArea->getPath($areaId);
+         if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
 
-             foreach($areas as $area) {
-                 $relData = array(
-                     $this->_locationAreaPrefix.'location_id' => $locationId,
-                     $this->_locationAreaPrefix.'area_id' => $area->getId()
-                 );
+         return $location;
+     }
 
-                 $this->insert($relData, $this->_tableLocationArea);
-             }
+     public function addObject(VSEntity $object = null, $data = array()) {
+         if(empty($object)) {
+             throw new VSException(__METHOD__." - Object is not specified to add location");
+         }
+
+         if(empty($data)) return;
+
+         $objectType = VSModule::parseModuleName($object);
+         // Check if object's location existed? If yes, just update location
+         $location = $this->getByObject($object);
+         if(false !== $location) {
+             $this->edit($location->getId(), $data);
+         }
+         else {
+             $data['object_type']  = $objectType;
+             $data['object_id']  = $object->getId();
+
+             $locationId = $this->add($data);
          }
      }
 
