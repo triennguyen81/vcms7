@@ -1,77 +1,58 @@
 <?php
 /**
- * Class VSInternalLocation
+ * Class VSInternalLocationEntity
  * @category Module
- * @package Location
+ * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.4, Location 1.0
  */
-require_once __DIR__ . DS ."VSInternalLocationEntity" . PHP_EXT;
 
-class VSInternalLocation extends VSLocationAPI implements VSLocationAPIInterface {
-    const COUNTRY_LEVEL = 0;
-    public $model = null;
+class VSInternalLocation extends VSLocation implements VSLocationInterface {
+    private $__entity = null;
 
-    public function __construct() {
-        parent::__construct();
-        $this->model = VSModel::getInstance()->load("Location");
-        $this->modelArea = VSModel::getInstance()->load($this->model,"Area");
+    public function mappingData() {
+        $data = array(
+            'type' => 'Internal',
+        );
+
+        $productId = 0;
+        if($this->__entity instanceof VSProductEntity) $productId = $this->__entity->getId();
+
+        $data['productId'] = $productId;
+
+        return $data;
+    }
+    /**
+     * Get shipping fee.
+     * @param  integer $cartTotal - Cart total to calculate fee.
+     * @return float
+     */
+    public function fee($cartTotal = 0) {
+        if(!$this->__entity instanceof VSProductEntity) return 0;
+
+        $fee = $this->__entity->sellPrice();
+        foreach($this->__entity->tierPrices() as $price) {
+            if($cartTotal >= $price->getQuantity()) {
+                $fee = $price->getPrice();
+            }
+        }
+
+        return $fee;
     }
 
-    public function getProvinces() {
-        $provinces = $this->modelArea->getChildren();
-
-        return $provinces;
+    public function setEntity(VSProductEntity $entity = null) {
+        $this->__entity = $entity;
     }
 
     /**
-     * Get shipping object by address.
-     * @param  mixed $address - String of address or array of partials address.
-     * @return VSShippingEntity          - Shipping Entity instance as shipping object.
+     * Constructor.
+     * @param  VSProductEntity $entity
      */
-    public function getByAddress($address = null) {
-        // Partialize address string
-        if(is_string($address)) {
-            $areas = VSString::explode($address,",");
-            // Remove the number and street
-            VSArray::shift($areas);
-            krsort($areas);
-        }
-        else {
-            $areas = $address;
-        }
+    public function __construct(VSProductEntity $entity = null) {
+        parent::__construct();
 
-        $areas = VSArray::trim($areas);
-        if(empty($areas)) return false;
-
-        $modelCategory = VSModel::getInstance()->load("Category");
-        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
-
-        if(empty($categories)) return false;
-
-        $modelProduct = VSModel::getInstance()->load("Product");
-        $filters = array(
-            'limit' => 1,
-            'sort' => array('price' => "ASC")
-        );
-
-        $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
-        if(empty($product)) return false;
-
-        $modelTierPrice = VSModel::getInstance()->load($modelProduct,"TierPrice/");
-        $modelTierPrice->loadForProduct($product);
-
-
-        $shipping = new VSInternalShippingEntity($product);
-
-        return $shipping;
-    }
-
-    public function calculate($data = array()){
-    }
-
-    public function getAreas($areaId = 0, $customVar = null){
-        return $this->modelArea->getChildren($areaId);
+        $this->setEntity($entity);
     }
 }

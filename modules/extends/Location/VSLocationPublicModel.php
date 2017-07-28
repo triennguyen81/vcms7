@@ -23,9 +23,9 @@ class VSLocationPublicModel extends VSModelPublic {
      public function getAPIController()
      {
          $apiName           = VSString::toTitle(VSSetting::s('location_api', 'Internal'));
-         $apiClassName      = "VS" . $apiName . "Location";
+         $apiClassName      = "VS" . $apiName . "LocationAPI";
          $apiControllerPath = __DIR__ . DS . "API" . DS . $apiName . DS . $apiClassName . PHP_EXT;
-
+// ddd($apiControllerPath);
          if (!VSFile::exists($apiControllerPath)) {
              throw new VSException(
                  "Hệ thống không hỗ trợ hình thức api mà bạn chọn",

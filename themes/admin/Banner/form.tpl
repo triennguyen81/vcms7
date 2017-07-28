@@ -31,6 +31,25 @@
                     <label for="banners_title">{% lang banner_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banner_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control inputSlug" id="banners_title" name="title" placeholder="" value="{{ banner.getTitle }}">
                 </div>
+                <div class="col-md-4 form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>{% lang banner_width = "Chiều rộng"%}</label>
+                            <div class="input-group">
+                                <input value="{{ banner.getWidth }}" name="width" type="number" class="form-control" />
+                                <span class="input-group-addon">px</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label>{% lang banner_height = "Chiều cao"%}</label>
+                            <div class="input-group">
+                                <input value="{{ banner.getHeight }}" name="height" type="number" class="form-control" />
+                                <span class="input-group-addon">px</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="help-block">{% lang banner_size_help = "Để trống nếu muốn để kích thước mặc định." %}</p>
+                </div>
                 {% if ADMIN.isRoot %}
                     <div class="col-md-4 form-group">
                         <label for="banners_key">{% lang banner_key = 'Khoá' %}</label>

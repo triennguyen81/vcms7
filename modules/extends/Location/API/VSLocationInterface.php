@@ -1,4 +1,4 @@
 <?php
 
-interface VSLocationEntityInterface {
+interface VSLocationInterface {
 }

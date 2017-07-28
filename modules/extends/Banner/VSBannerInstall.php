@@ -5,7 +5,8 @@
  * @package Banner
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.4
+ * @since VCMS 7.0, Banner 1.0
  */
 class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -34,8 +35,8 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Banner");
         $this->_setDescription("Module quản lý Banner");
         $this->_setClass($this);
-        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
         $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
@@ -78,6 +79,10 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('banner_id')
                 ->addForeignKey('banner_id', 'id', 'banners')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('file_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.4")
+            ->addTable('banners')
+                ->addColumn('width')->setSmallInt(5)->unsigned()->addComment("Chiều rộng hiển thị")
+                ->addColumn('height')->setSmallInt(5)->unsigned()->addComment("Chiều cao hiển thị")
         ;
 
         parent::_init();

@@ -26,7 +26,7 @@ class VSCategoryModel extends VSCategory
     protected $_menuTree;
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
-    
+
     use VSCategoryModelTrait;
 
     public function getSize($id = null) {
@@ -67,18 +67,6 @@ class VSCategoryModel extends VSCategory
     {
         $rootId      = $this->getRoot();
         $childrenIds = $this->_getChildren($rootId);
-
-        $categories = array();
-        foreach ($childrenIds as $id) {
-            $categories[$id] = $this->_items[$id];
-        }
-
-        return $categories;
-    }
-
-    public function getChildren($parentId = 0)
-    {
-        $childrenIds = $this->_getChildren($parentId);
 
         $categories = array();
         foreach ($childrenIds as $id) {

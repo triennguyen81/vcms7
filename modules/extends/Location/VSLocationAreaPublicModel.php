@@ -20,6 +20,8 @@
       protected $_locationAreaPrefix = 'locations_areas_';
 
       public function mapLocations($locations = array()) {
+          if(empty($locations)) return;
+          
           $sql = "SELECT la.".$this->_locationAreaPrefix."location_id AS id, a.* FROM ".$this->_tableName." a
             LEFT JOIN ".$this->_tableLocationArea." la
             ON la.".$this->_locationAreaPrefix."area_id=a.".$this->_primaryKey."
