@@ -5,7 +5,8 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, Admin 1.0
  */
 class VSAdminModel extends VSAdmin
 {
@@ -151,26 +152,32 @@ class VSAdminModel extends VSAdmin
         );
     }
 
-    public function getAll($active = false)
+    public function getAll($filters = array())
     {
-        $condition = array();
-        if ($active) {
-            $condition[$this->_fieldPrefix . 'status'] = 1;
-        }
-        $elms = array(
-            'columns' => array(),
-            'where' => $condition,
-            'order' => $this->_primaryKey." DESC"
-        );
-
-        $results = $this->getPaging($elms);
-
-        foreach ($results as $key => $value) {
-            $item                         = clone $this->_entity->init($value);
-            $this->__data[$item->getId()] = $item;
+        $conditions = array();
+        if (isset($filters['active']) && $filters['active'] === true) {
+            $conditions[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        return $this->__data;
+        $paging = true;
+        if(isset($filters['paging']) && false === $filters['paging']) {
+            $paging = false;
+        }
+
+        if(false === $paging) {
+            $data = $this->get(array(), $conditions, "ORDER BY ".$this->_primaryKey." DESC");
+        }
+        else {
+            $elms = array(
+                'columns' => array(),
+                'where' => $conditions,
+                'order' => $this->_primaryKey." DESC"
+            );
+
+            $data = $this->getPaging($elms);
+        }
+
+        $admins = $this->parseEntities($data);
     }
 
     public function getAdmin($id = 0)

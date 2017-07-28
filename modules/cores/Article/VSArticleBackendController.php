@@ -217,7 +217,10 @@ class VSArticleBackendController extends VSControllerBackend
         $authorIds  = array_unique($authorIds);
         $adminModel = VSModel::getInstance()->load('Admin');
         $authors    = $adminModel->getAdmins($authorIds);
-        $users      = $adminModel->getAll(true);
+        $users      = $adminModel->getAll(array(
+            'active' => true,
+            'paging' => false
+        ));
 
         $this->view->make(array(
             'list'      => $list,

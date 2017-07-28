@@ -36,7 +36,7 @@
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t('file_start_upload',"Bắt đầu tải file") }}</button>
 		</div><!-- .box-header -->
 	</div><!-- .box -->
-
+<div class="col-md-8">
 	<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 	<div class="box box-info">
         <div class="box-header with-border">
@@ -129,27 +129,40 @@
 						</td>
 					</tr>
 				{% endfor %}
+                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 				{% for file in items %}
 					<tr>
 						<td>
 							{% set fileURL =  file.getImageUrl %}
 							{% if fileURL is empty %}{% set fileURL = file.getUrl %}{% endif %}
 							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
-								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
+								{% set typename = 'radio'%}
 							{% else %}
-								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
+								{% set typename = 'checkbox'%}
 							{% endif %}
+							<input name="chkId[]" class="chkFile" type="{{ typename }}" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
 						</td>
 						<td class="file_image">
-							{% if file.getImageUrl %}
+
+							{% if file.getExtension in fileIcon|keys %}
+								<a class="js-open-modal btn" href="#" data-modal-id="popup1"> <i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+								<div id="popup1" class="modal-box">
+							  		<header> <a href="#" class="js-modal-close close">×</a>
+							   			 <h3>{{ file.getName }}</h3>
+							  		</header>
+							  		<div class="modal-body">
+							    		<iframe src="https://docs.google.com/viewer?url={{ROOT_URL}}{{ file.getImageUrl }}&embedded=true" width="100%"></iframe>
+								  	</div>
+							  		<footer> <a href="#" class="btn btn-small js-modal-close">Close</a> </footer>
+								</div>
+							{% else %}
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 								</a>
-							{% else %}
-								<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
+								
 							{% endif %}
 						</td>
-						<td>{{ file.getName }}</td>
+						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
@@ -176,6 +189,71 @@
 	</div><!-- .box-info -->
 	</form>
 </div>
+<div class="col-md-4">
+<div class="box box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">Dung Lượng</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i>
+                </button>
+              </div>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+              <div class="info-box bg-red">
+            <span class="info-box-icon"><i class="fa fa-hdd-o" aria-hidden="true"></i></span>
+
+            <div class="info-box-content">
+              <span class="info-box-text">Tổng Dung Lượng</span>
+              <span class="info-box-number">{{totalDisk}}</span>
+
+              <div class="progress">
+                <div class="progress-bar" style="width: 100%"></div>
+              </div>
+              <span class="progress-description">
+                    Bạn có {{totalDisk}} trên hosting
+                  </span>
+            </div>
+            <!-- /.info-box-content -->
+</div>
+<div class="info-box bg-yellow">
+            <span class="info-box-icon"><i class="fa fa-hdd-o" aria-hidden="true"></i></span>
+
+            <div class="info-box-content">
+              <span class="info-box-text">Dung Lượng Đã Dùng</span>
+              <span class="info-box-number">{{usedDisk}}</span>
+
+              <div class="progress">
+                <div class="progress-bar" style="width: {{percentUsed}}%"></div>
+              </div>
+              <span class="progress-description">
+                    Đã dùng {{percentUsed}}%
+                  </span>
+            </div>
+            <!-- /.info-box-content -->
+</div>
+<div class="info-box bg-green">
+            <span class="info-box-icon"><i class="fa fa-battery-empty" aria-hidden="true"></i></span>
+
+            <div class="info-box-content">
+              <span class="info-box-text">Dung Lượng Trống</span>
+              <span class="info-box-number">{{freeDisk}}</span>
+
+              <div class="progress">
+                <div class="progress-bar" style="width: {{percentFree}}%"></div>
+              </div>
+              <span class="progress-description">
+                    Còn Trống {{percentFree}}%
+                  </span>
+            </div>
+            <!-- /.info-box-content -->
+</div>
+                </div>
+                <!-- /.col -->
+              </div>
+</div>
+</div>
 {% endblock body %}
 
 {% block custom_js %}
@@ -190,6 +268,38 @@ jQuery(function ($) {
     	{% set topSpacing = CALL_FROM in ['rte', 'form'] ? 10 : 60 %}
         $("#sticker").sticky({topSpacing: {{ topSpacing }}, zIndex: 999});
     });
+});
+</script>
+<script>
+$(function(){
+
+var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
+
+	$('a[data-modal-id]').click(function(e) {
+		e.preventDefault();
+    $("body").append(appendthis);
+    $(".modal-overlay").fadeTo(500, 0.7);
+    //$(".js-modalbox").fadeIn(500);
+		var modalBox = $(this).attr('data-modal-id');
+		$('#'+modalBox).fadeIn($(this).data());
+	});  
+  
+  
+$(".js-modal-close, .modal-overlay").click(function() {
+    $(".modal-box, .modal-overlay").fadeOut(500, function() {
+        $(".modal-overlay").remove();
+    });
+ 
+});
+ 
+$(window).resize(function() {
+    $(".modal-box").css({
+        top: -100,
+    });
+});
+ 
+$(window).resize();
+ 
 });
 </script>
 {% include 'File/js.tpl' %}

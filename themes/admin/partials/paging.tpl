@@ -1,5 +1,6 @@
-{% set pagingURL = BASE_URL~REQUEST.vs~"&"~paramString %}
-{% if paging.total %}aa
+{% set pagingURL = BASE_URL~REQUEST.vs %}
+{% if paramString is not empty %}{% set pagingURL = pagingURL~"&"~paramString %}{% endif %}
+{% if paging.total %}
     {{ LANG.t('global_paging_no',"Trang") }} {{ paging.current }}/{{ paging.total }} {{ LANG.t('global_paging_total',"Tổng số trang") }}
     <ul class="pagination pull-right" style="margin: 2px 0px;">
         {% if paging.first %}<li class="paginate_button"><a href="{{ pagingURL }}&page={{ paging.first }}">{{ LANG.t('global_paging_first',"Trang đầu") }}</a></li>{% endif %}
