@@ -547,6 +547,12 @@ class VSProductModel extends VSModelBackend
             $modelArticle->addToObject('Product',$productId,$data['article_ids']);
         }
 
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->addObject('Product', $productId, $data['location']);
+        }
+
         $this->end();
 
         return $productId;
@@ -828,6 +834,12 @@ class VSProductModel extends VSModelBackend
             $modelArticle = VSModel::getInstance()->load("Article");
             $articles = $modelArticle->getRelatedArticles("Product",$item->getId());
             $item->addArticles($articles);
+        }
+
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->getByObject($item);
         }
 
         return $item;

@@ -128,7 +128,13 @@
                     </select>
                 </div>
                 {% endif %}
-                {% if SETTING.s(REQUEST.vs(0)~'_use_tier_price',0) %}
+                {% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}
+                <div class="col-md-12">
+                    {% set location = product.getLocation %}
+                    {% include 'Location/parent.input.tpl' %}
+                </div>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0)~'_use_tier_price', 0) %}
                     {% include 'Product/TierPrice/form.tpl' %}
                 {% endif %}
             </div>

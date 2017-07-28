@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSInternalShippingEntity
+ * Class VSInternalLocationEntity
  * @category Module
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-class VSInternalShippingEntity extends VSShippingEntity implements VSShippingEntityInterface {
+class VSInternalLocationEntity extends VSLocationEntity implements VSLocationEntityInterface {
     private $__entity = null;
 
     public function mappingData() {

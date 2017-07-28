@@ -38,7 +38,7 @@ class VSMenuModel extends VSMenu
             throw new VSException("Node id and parent id cannot be empty");
         }
 
-        return $this->_moveNodeAtIndex($nodeId,$parentId,$index);
+        return $this->moveNodeAtIndex($nodeId,$parentId,$index);
     }
 
     public function addArticles($menuId = 0, $articleIds = array()) {
@@ -148,7 +148,7 @@ class VSMenuModel extends VSMenu
      */
     public function getMenuItems($menuId) {
         try {
-            $levels = $this->_getLevels($menuId);
+            $levels = $this->getLevels($menuId);
         }
         catch(VSException $e) { return array(); }
 
@@ -164,12 +164,12 @@ class VSMenuModel extends VSMenu
     }
 
     public function getFirstMenuId() {
-        $rootId = $this->_getRoot();
+        $rootId = $this->getRoot();
         return $this->_getFirstChild($rootId);
     }
 
     public function getRootId() {
-        return $this->_getRoot();
+        return $this->getRoot();
     }
 
     /**
@@ -179,7 +179,7 @@ class VSMenuModel extends VSMenu
      */
     public function getMenus() {
         try {
-            $rootId = $this->_getRoot();
+            $rootId = $this->getRoot();
             $childrenIds = $this->_getChildren($rootId);
         }
         catch(VSException $e) { return array(); }
@@ -218,7 +218,7 @@ class VSMenuModel extends VSMenu
 
         try
         {
-            $result = $this->_updateNode($id, $item->getMappingData());
+            $result = $this->moveNodeAtIndex($id, $item->getMappingData());
             if ($result === false) {
                 throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
             }
@@ -241,7 +241,7 @@ class VSMenuModel extends VSMenu
             );
         }
 
-        $nodeSize = $this->_getSize($id);
+        $nodeSize = $this->getSize($id);
         // Begin transaction
         $this->start();
 

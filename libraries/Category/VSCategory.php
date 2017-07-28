@@ -18,17 +18,6 @@ class VSCategory extends VSBinaryTree
     private static $__instance = null;
     private $__cachePath       = VS_CACHE_PATH . 'category' . DS;
 
-    public function getPath($id)
-    {
-        try {
-            return self::getInstance()->_getPath($id);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            return array();
-        }
-    }
-
     /**
      * GetInstance
      * @return $__instance
@@ -66,7 +55,7 @@ class VSCategory extends VSBinaryTree
 
         try {
             $menu   = $this->_getByKey($categoryKey, false);
-            $levels = $this->_getLevels($menu->getId());
+            $levels = $this->getLevels($menu->getId());
 
             $categoryItems = array();
             foreach ($levels as $id => $level) {

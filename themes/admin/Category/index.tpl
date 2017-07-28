@@ -106,22 +106,5 @@ var options = {
     ignoreClass: 'clickable'
 };
 $('#menu-items').sortableLists( options );
-
-// Get edit item form
-function editItem($obj) {
-    var $url = "{{ MODULE_URL }}edititem";
-    var $id = $obj.data('id');
-    $.get($url,{ item_id: $id, module: '{{ module }}' },function(data) {
-        if(data.status == true)
-            $('#menu-content-'+$id).html(data.html);
-        else notie.alert(3, data.message, 3 );
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus, 3);
-    });
-}
-$('.menu-content').dblclick(function() {
-    editItem($(this));
-});
 </script>
 {% endblock custom_js %}

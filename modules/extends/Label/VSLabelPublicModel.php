@@ -81,7 +81,7 @@ class VSLabelPublicModel extends VSBinaryTree
         }
 
         $key    = strtolower($moduleName);
-        $rootId = $this->_getRoot();
+        $rootId = $this->getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
             $this->_keyField                  => $key,
@@ -127,7 +127,7 @@ class VSLabelPublicModel extends VSBinaryTree
         // First getting root module label
         $rootLabel = $this->getModuleRootLabel($moduleName);
         $rootLabel->setKey('@' . $moduleName);
-        $levels = $this->_getLevels($rootLabel->getId());
+        $levels = $this->getLevels($rootLabel->getId());
 
         $labels = array();
         foreach ($levels as $id => $level) {
@@ -273,7 +273,7 @@ class VSLabelPublicModel extends VSBinaryTree
         );
 
         if (isset($result[$this->_primaryKey]) && !empty($result[$this->_primaryKey])) {
-            $levels = $this->_getLevels($result[$this->_primaryKey]);
+            $levels = $this->getLevels($result[$this->_primaryKey]);
             $labels = array();
 
             foreach ($levels as $id => $level) {

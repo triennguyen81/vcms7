@@ -54,7 +54,7 @@ class VSAttributeItemModel extends VSModelBackend
 
         return $items;
     }
-    
+
     public function getAll()
     {
         $list = $this->get();
@@ -77,8 +77,9 @@ class VSAttributeItemModel extends VSModelBackend
     public function loadForAttributes($attributes = array()) {
         if(empty($attributes)) return false;
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")";
+        $sql = "SELECT * FROM ".$this->_tableName."
+            WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")
+            ORDER BY ".$this->_fieldPrefix."order DESC";
 
         $data = $this->query($sql);
         foreach($data as $row) {

@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.4, Location 1.0
  */
 
 class VSLocationModel extends VSModelBackend {
@@ -13,6 +14,11 @@ class VSLocationModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'locations';
      protected $_primaryKey     = 'locations_id';
      protected $_fieldPrefix    = 'locations_';
+
+     protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
+     protected $_locationAreaPrefix = 'locations_areas_';
+
+     public $modelArea = null;
 
      public function getAPIController()
      {
@@ -40,6 +46,57 @@ class VSLocationModel extends VSModelBackend {
          }
 
          return $apiController;
+     }
+
+     public function loadAreas(VSEntity $location = null) {
+         if(null === $location) return array();
+         $areas = $this->modelArea->getByLocation($location);
+         $location->addParents($areas);
+
+         return $areas;
+     }
+
+     public function getByObject(VSEntity $object) {
+         $moduleName = VSModule::parseModuleName($object);
+         $data = $this->get(array(),array(
+             $this->_fieldPrefix.'object_type' => $moduleName,
+             $this->_fieldPrefix.'object_id' => $object->getId()
+         ));
+
+         if(empty($data)) return;
+
+         $location = $this->parseEntity(VSArray::first($data));
+         $this->loadAreas($location);
+         $object->setLocation($location);
+     }
+
+     public function addObject($objectType = "", $objectId = 0, $data = array()) {
+         if(empty($objectType) || empty($objectId)) {
+             throw new VSException(__METHOD__." - Object type and object id is empty");
+         }
+
+         $locationData = array(
+             'object_type'  => $objectType,
+             'object_id'    => $objectId,
+             'address'      => empty($data['address'])?'':$data['address'],
+             'latitude'     => empty($data['latitude'])?'':$data['latitude'],
+             'longitude'    => empty($data['longitude'])?'':$data['longitude']
+         );
+
+         $locationId = $this->add($locationData);
+         if(!empty($data['area_id'])) {
+             $areaId = $data['area_id'];
+             $areas = $this->modelArea->getPath($areaId);
+
+             foreach($areas as $area) {
+                 $relData = array(
+                     $this->_locationAreaPrefix.'location_id' => $locationId,
+                     $this->_locationAreaPrefix.'area_id' => $area->getId()
+                 );
+
+                 $this->insert($relData, $this->_tableLocationArea);
+             }
+         }
      }
 
      public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {
@@ -82,6 +139,8 @@ class VSLocationModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+
+         $this->modelArea = VSModel::getInstance()->load($this,"Area");
      }
 
      public function getAll()

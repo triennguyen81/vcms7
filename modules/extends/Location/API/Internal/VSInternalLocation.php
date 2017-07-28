@@ -1,19 +1,26 @@
 <?php
 /**
- * Class VSInternalShipping
+ * Class VSInternalLocation
  * @category Module
- * @package Order
+ * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-require_once __DIR__ . DS ."VSInternalShippingEntity" . PHP_EXT;
+require_once __DIR__ . DS ."VSInternalLocationEntity" . PHP_EXT;
 
-class VSInternalShipping extends VSShipping implements VSShippingInterface {
+class VSInternalLocation extends VSLocation implements VSLocationInterface {
+    const COUNTRY_LEVEL = 0;
+    public $model = null;
+
+    public function __construct() {
+        parent::__construct();
+        $this->model = VSModel::getInstance()->load("Location");
+        $this->modelArea = VSModel::getInstance()->load($this->model,"Area");
+    }
 
     public function getProvinces() {
-        $modelCategory = VSModel::getInstance()->load("Category");
-        $provinces = $modelCategory->getModuleTopLevelCategories("Location");
+        $provinces = $this->modelArea->getChildren();
 
         return $provinces;
     }
@@ -65,5 +72,6 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
     }
 
     public function getAreas($areaId = 0, $customVar = null){
+        return $this->modelArea->getChildren($areaId);
     }
 }

@@ -379,7 +379,7 @@ class VSLabelModel extends VSBinaryTree
         }
 
         $key    = strtolower($moduleName);
-        $rootId = $this->_getRoot();
+        $rootId = $this->getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
             $this->_keyField                  => $key,
@@ -428,7 +428,7 @@ class VSLabelModel extends VSBinaryTree
         // First getting root module label
         $rootLabel = $this->getModuleRootLabel($moduleName);
         $rootLabel->setKey('@' . $moduleName);
-        $levels = $this->_getLevels($rootLabel->getId());
+        $levels = $this->getLevels($rootLabel->getId());
         $labels = array();
 
         foreach ($levels as $id => $level) {
@@ -455,8 +455,8 @@ class VSLabelModel extends VSBinaryTree
     public function getAll()
     {
         try {
-            $rootId = $this->_getRoot();
-            $levels = $this->_getLevels($rootId);
+            $rootId = $this->getRoot();
+            $levels = $this->getLevels($rootId);
         } catch (VSException $e) {return array();}
 
         $labels = array();
@@ -512,14 +512,14 @@ class VSLabelModel extends VSBinaryTree
 
         // Check if parent id has changed
         if ($oldItem->getParentId() != $item->getParentId()) {
-            $result = $this->_moveNodeAtIndex($id, $item->getParentId());
+            $result = $this->moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
                 $this->back();
                 throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'label_update_move_error');
             }
         }
 
-        $result = $this->_updateNode($id, $item->getMappingData());
+        $result = $this->moveNodeAtIndex($id, $item->getMappingData());
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'label_update_error');
@@ -549,7 +549,7 @@ class VSLabelModel extends VSBinaryTree
             throw new VSException("Node id and parent id cannot be empty");
         }
 
-        return $this->_moveNodeAtIndex($nodeId, $parentId, $index);
+        return $this->moveNodeAtIndex($nodeId, $parentId, $index);
     }
 
     public function reset($moduleName = "")

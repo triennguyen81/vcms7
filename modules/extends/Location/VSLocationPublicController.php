@@ -5,7 +5,8 @@
  * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.4, Location 1.0
  */
 
 class VSLocationPublicController extends VSControllerPublic {
@@ -36,8 +37,8 @@ class VSLocationPublicController extends VSControllerPublic {
         $result = array('status' => true, 'message' => '');
 
         try {
-            $locController = $this->model->getAPIController();
-            $areas = $locController->getAreas($parentId, $type);
+            $locationController = $this->model->getAPIController();
+            $areas = $locationController->getAreas($parentId, $type);
             $data = array();
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();

@@ -482,6 +482,13 @@ class VSProductPublicModel extends VSModelPublic
             $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
         }
 
+        if(!empty($filters['areas'])) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery("Product", VSArray::last($filters['areas']), $this->_primaryKey);
+            $condition[] = $this->_primaryKey." IN (".$locationQuery.")";
+            unset($filters['areas']);
+        }
+
         // Attribute filters
         $subSql       = array();
         $subSqlString = "";
@@ -504,7 +511,8 @@ class VSProductPublicModel extends VSModelPublic
                 }
 
                 // Get attribute id
-                if (!$attributeId = VSString::removeFirst($attr, "_")) {
+                $attributeId = VSString::removeFirst($attr, "_");
+                if (!is_int($attributeId)) {
                     // Using key
                     if ($attribute = $modelAttribute->getByKey($attr)) {
                         $attributeId = $attribute->getId();

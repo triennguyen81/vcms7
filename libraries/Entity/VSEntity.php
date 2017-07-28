@@ -128,12 +128,12 @@ class VSEntity
      */
     public function addParents($parents = array())
     {
-        if (!$this->_multipleParents || !is_array($parents)) {
+        if (!is_array($parents)) {
             return false;
         }
 
-        $this->_parents   = $parents + $this->_parents;
-        $this->_parentIds = array_keys($parents) + $this->_parentIds;
+        $this->_parents   += $parents;
+        $this->_parentIds += array_keys($parents);
         return true;
     }
 
@@ -349,11 +349,11 @@ class VSEntity
         $property = substr($method, 3);
         // Identify the declared property in child class
         $propertyName = '_' . lcfirst($property);
-
+        $methodType = substr($method, 0, 3);
         /**
          * Method to get value of entity's property.
          */
-        if (substr($method, 0, 3) == 'get') {
+        if ($methodType == 'get') {
             // Priority setting to declared property in child class
             if (isset($this->$propertyName)) {
                 return $this->$propertyName;
@@ -368,7 +368,7 @@ class VSEntity
         /**
          * Method to set value of entity's property.
          */
-        if (substr($method, 0, 3) == 'set') {
+        if ($methodType == 'set') {
             // Priority setting to declared property in child class
             if (isset($this->$propertyName)) {
                 if ($this->__properties[$property] == 'number') {
@@ -384,8 +384,11 @@ class VSEntity
             if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
             }
-            else {
+            elseif(!is_object($args[0])) {
                 $this->__vars[$property] = strval($args[0]);
+            }
+            else {
+                $this->__vars[$property] = $args[0];
             }
         }
     }

@@ -27,6 +27,9 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    baseURL: function() {
+        return window.location.protocol + "//" + window.location.host + "/";
+    },
     /**
      * Set menus to active state automatically which have class .vs-menu
      */

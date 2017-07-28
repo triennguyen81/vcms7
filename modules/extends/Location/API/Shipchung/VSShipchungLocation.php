@@ -65,7 +65,8 @@ class VSShipchungLocation extends VSLocation implements VSLocationInterface {
         return $areaData;
     }
 
-    public function getAreas($areaId = 0, $customVar = null) {
+    public function getAreas($parentId = 0) {
+        // Removed parameter $customVar, use function get argument later
         switch($customVar) {
             case 'district':
                 $url = VSSetting::s('shipping_shipchung_province_url',"http://services.shipchung.vn/api/merchant/rest/lading/province/");
@@ -81,7 +82,7 @@ class VSShipchungLocation extends VSLocation implements VSLocationInterface {
                 break;
         }
 
-        $areaData = $this->__loadAreaData($url, $areaId, $varPrefix);
+        $areaData = $this->__loadAreaData($url, $parentId, $varPrefix);
 
         $areas = array();
         foreach($areaData as $row) {
