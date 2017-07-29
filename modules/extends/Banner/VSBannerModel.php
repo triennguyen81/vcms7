@@ -69,7 +69,7 @@ class VSBannerModel extends VSModelBackend
     }
 
     public function edit($bannerId = 0, $data = array()) {
-        parent::edit($bannerId, $data);ddd($data);
+        parent::edit($bannerId, $data);
         $this->__addImages($bannerId,$data['banner_images']);
 
         return $bannerId;
