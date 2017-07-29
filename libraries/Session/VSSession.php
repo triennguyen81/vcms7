@@ -48,6 +48,10 @@ class VSSession
      */
     public static function set($key, $value)
     {
+        if(!is_string($key)) {
+            throw new VSException(__METHOD__." - Session key must be string");
+        }
+        
         $_SESSION[$key] = $value;
     }
 

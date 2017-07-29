@@ -9,6 +9,8 @@
  * @since VCMS 7.4, Location 1.0
  */
 
+require_once __DIR__.DS."Trait".DS."VSModel".PHP_EXT;
+
 class VSLocationModel extends VSModelBackend {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'locations';
@@ -20,34 +22,8 @@ class VSLocationModel extends VSModelBackend {
 
      public $modelArea = null;
 
-     public function getAPIController()
-     {
-         $apiName           = VSString::toTitle(VSSetting::s('location_api', 'Internal'));
-         $apiClassName      = "VS" . $apiName . "Location";
-         $apiControllerPath = __DIR__ . DS . "API" . DS . $apiName . DS . $apiClassName . PHP_EXT;
-
-         if (!VSFile::exists($apiControllerPath)) {
-             throw new VSException(
-                 "Hệ thống không hỗ trợ hình thức api mà bạn chọn",
-                 'location_api_not_supported'
-             );
-         }
-
-         // Require necessary files
-         require_once __DIR__ . DS . "API" . DS . "VSLocationInterface" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocation" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationEntity" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationEntityInterface" . PHP_EXT;
-         require_once $apiControllerPath;
-
-         $apiController = new $apiClassName;
-         if (!$apiController instanceof VSLocationInterface) {
-             throw new VSException("Hình thức api không hợp lệ", 'location_invalid_api');
-         }
-
-         return $apiController;
-     }
-
+     use VSLocationModelTrait;
+     
      public function loadAreas(VSEntity $location = null) {
          if(null === $location) return array();
          $areas = $this->modelArea->getByLocation($location);

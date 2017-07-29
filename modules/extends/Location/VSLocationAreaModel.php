@@ -86,16 +86,9 @@
 
           // Begin transaction
           $this->start();
-          $areaId = $this->appendChild($parentId, $area->getMappingData());
-
-          if (!$areaId) {
-              $this->back(); // Rollback
-              throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu khu vực", 'area_insert_error');
-          }
-
+          $area = $this->appendChild($parentId, $area->getMappingData());
           // Commit transaction
           $this->end();
-          $area->setId($areaId);
 
           return $area;
       }

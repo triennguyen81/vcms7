@@ -34,6 +34,157 @@ class VSLocationBackendController extends VSControllerBackend {
         $this->view->addNav($this->lang->t('location_nav',"Địa danh & Địa điểm"),'location');
     }
 
+    public function __importProvinces($locationController) {
+        try {
+            $provinces = $locationController->getProvinces();
+            $rootArea = $this->modelArea->getRoot();
+
+            $count = 0;
+            $maps = array();
+            foreach($provinces as $province) {
+                $area = $this->modelArea->add(array(
+                    'parent_id' => $rootArea->getId(),
+                    'title' => $province->getTitle(),
+                    'status' => 1
+                ));
+
+                $maps[$area->getId()] = $province->getId();
+                $count++;
+            }
+
+            VSSession::set('location_import_provinces', $maps);
+            $this->setMessage(sprintf(
+                $this->lang->t('location_import_province_success', "Đã cập nhật %d tỉnh thành thành công!"),
+                $count
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('location');
+    }
+
+    public function __importDistricts($locationController) {
+        $maps = VSSession::get('location_import_provinces');
+
+        $districtMaps = VSSession::get('location_import_districts');
+        if(empty($districtMaps)) $districtMaps = array();
+
+        if(empty($maps)) {
+            $this->setMessage($this->lang->t('location_import_district_success', "Cập nhật Quận/Huyện vào các Tỉnh Thành thành công"));
+            VSRedirect::to('location');
+        }
+
+        $quantity = intval($this->request->get('quantity'));
+
+        $count = 0;
+        $importedAreas = array();
+        $totalImportedAreas = 0;
+        foreach($maps as $areaId => $shipchungAreaId) {
+            if($count >= $quantity) break;
+
+            $districts = $locationController->getAreas($shipchungAreaId,'district');
+            foreach($districts as $district) {
+                $area = $this->modelArea->add(array(
+                    'parent_id' => $areaId,
+                    'title' => $district->getTitle(),
+                    'status' => 1
+                ));
+
+                $districtMaps[$area->getId()] = $district->getId();
+                $importedAreas[$area->getId()] = array(
+                    'shipchungId' => $district->getId(),
+                    'title' => $area->getTitle()
+                );
+
+                $totalImportedAreas++;
+            }
+
+            unset($maps[$areaId]);
+            $count++;
+        }
+
+        VSSession::set('location_import_provinces', $maps);
+        VSSession::set('location_import_districts', $districtMaps);
+
+        $this->setMessage(sprintf(
+            $this->lang->t('location_import_district_page_success', "Cập nhật %d Quận/Huyện vào %d Tỉnh Thành. Hệ thống sẽ tiếp tục cập nhật trong vòng 3s."),
+            $totalImportedAreas, $count
+        ));
+
+        $this->view->render('Location/import',array(
+            'importedAreas' => $importedAreas
+        ));
+    }
+
+    public function __importWards($locationController) {
+        $districtMaps = VSSession::get('location_import_districts');
+
+        if(empty($districtMaps)) {
+            $this->setMessage($this->lang->t('location_import_ward_success', "Cập nhật Phường/Xã vào các Quận/Huyện thành công"));
+            VSRedirect::to('location');
+        }
+
+        $quantity = intval($this->request->get('quantity'));
+
+        $count = 0;
+        $wardMaps = array();
+        $importedAreas = array();
+        $totalImportedAreas = 0;
+        foreach($districtMaps as $areaId => $shipchungAreaId) {
+            if($count >= $quantity) break;
+
+            $wards = $locationController->getAreas($shipchungAreaId,'ward');
+            foreach($wards as $ward) {
+                $area = $this->modelArea->add(array(
+                    'parent_id' => $areaId,
+                    'title' => $ward->getTitle(),
+                    'status' => 1
+                ));
+
+                $wardMaps[$area->getId()] = $ward->getId();
+                $importedAreas[$area->getId()] = array(
+                    'shipchungId' => $ward->getId(),
+                    'title' => $area->getTitle()
+                );
+
+                $totalImportedAreas++;
+            }
+
+            unset($districtMaps[$areaId]);
+            $count++;
+        }
+
+        VSSession::set('location_import_districts', $districtMaps);
+
+        $this->setMessage(sprintf(
+            $this->lang->t('location_import_ward_page_success', "Cập nhật %d Phường/Xã vào %d Quận/Huyện. Hệ thống sẽ tiếp tục cập nhật trong vòng 3s."),
+            $totalImportedAreas, $count
+        ));
+
+        $this->view->render('Location/import',array(
+            'importedAreas' => $importedAreas
+        ));
+    }
+
+    public function import() {
+        $locationController = $this->model->getAPIController();
+        $type = $this->request->vs(2);
+
+        switch($type) {
+            case 'province':
+                $this->__importProvinces($locationController);
+                break;
+            case 'district':
+                $this->__importDistricts($locationController);
+                break;
+            case 'ward':
+                $this->__importWards($locationController);
+                break;
+        }
+    }
+
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');

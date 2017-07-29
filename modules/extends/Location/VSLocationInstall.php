@@ -31,7 +31,7 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Địa danh & Địa điểm");
         $this->_setDescription("Module quản lý khu vực địa lý, địa danh, địa điểm");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
         parent::__construct();
     }

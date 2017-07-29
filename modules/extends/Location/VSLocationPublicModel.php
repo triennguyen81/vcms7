@@ -9,6 +9,8 @@
  * @since VCMS 7.4.1, Location 1.1
  */
 
+require_once __DIR__.DS."Trait".DS."VSModel".PHP_EXT;
+
 class VSLocationPublicModel extends VSModelPublic {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'locations';
@@ -20,34 +22,8 @@ class VSLocationPublicModel extends VSModelPublic {
 
      public $modelArea = null;
 
-     public function getAPIController()
-     {
-         $apiName           = VSString::toTitle(VSSetting::s('location_api', 'Internal'));
-         $apiClassName      = "VS" . $apiName . "LocationAPI";
-         $apiControllerPath = __DIR__ . DS . "API" . DS . $apiName . DS . $apiClassName . PHP_EXT;
-// ddd($apiControllerPath);
-         if (!VSFile::exists($apiControllerPath)) {
-             throw new VSException(
-                 "Hệ thống không hỗ trợ hình thức api mà bạn chọn",
-                 'location_api_not_supported'
-             );
-         }
-
-         // Require necessary files
-         require_once __DIR__ . DS . "API" . DS . "VSLocationAPIInterface" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationAPI" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocation" . PHP_EXT;
-         require_once __DIR__ . DS . "API" . DS . "VSLocationInterface" . PHP_EXT;
-         require_once $apiControllerPath;
-
-         $apiController = new $apiClassName;
-         if (!$apiController instanceof VSLocationAPIInterface) {
-             throw new VSException("Hình thức api không hợp lệ", 'location_invalid_api');
-         }
-
-         return $apiController;
-     }
-
+     use VSLocationModelTrait;
+     
      public function getObjectIdsByAreaIdQuery($objectType = "", $locationId = 0, $objectIdFieldAlias = "") {
          return $sql = "SELECT l.".$this->_fieldPrefix."object_id AS ".$objectIdFieldAlias." FROM ".$this->_tableName." l
             LEFT JOIN ".$this->_tableLocationArea." la
