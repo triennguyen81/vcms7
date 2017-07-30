@@ -180,16 +180,11 @@ class VSMenuModel extends VSMenu
     public function getMenus() {
         try {
             $rootId = $this->getRoot();
-            $childrenIds = $this->_getChildren($rootId);
+            $menus = $this->getChildren($rootId);
+
+            return $menus;
         }
         catch(VSException $e) { return array(); }
-
-        $menus = array();
-        foreach($childrenIds as $id) {
-            $menus[$id] = $this->_items[$id];
-        }
-
-        return $menus;
     }
 
     /**

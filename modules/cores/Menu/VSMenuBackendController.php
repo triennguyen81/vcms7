@@ -398,7 +398,7 @@ class VSMenuBackendController extends VSControllerBackend
             $moduleCategories = $categoryModel->getModuleRootCategories();
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
-                $firstModuleCategory = current($moduleCategories);
+                $firstModuleCategory = VSArray::first($moduleCategories);
                 $categories          = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
             }
         } catch (VSException $e) {

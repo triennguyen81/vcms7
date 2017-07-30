@@ -11,7 +11,9 @@
             <div class="box-body">
                 <select class="form-control" id="module-category">
                     {% for row in modulecategories %}
+                    {% if row.getTitle != 'File' %}
                     <option value="{{ row.getKey }}">{{ row.getTitle }}</option>
+                    {% endif %}
                     {% endfor %}
                 </select>
                 <div id="categories" class="form-group">

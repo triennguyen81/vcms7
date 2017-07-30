@@ -65,15 +65,8 @@ class VSCategoryModel extends VSCategory
      */
     public function getModuleRootCategories()
     {
-        $rootId      = $this->getRoot();
-        $childrenIds = $this->_getChildren($rootId);
-
-        $categories = array();
-        foreach ($childrenIds as $id) {
-            $categories[$id] = $this->_items[$id];
-        }
-
-        return $categories;
+        $root      = $this->getRoot();
+        return $this->getChildren($root->getId());
     }
 
     public function getAll()

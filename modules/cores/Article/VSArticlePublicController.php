@@ -244,7 +244,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             $this->view->make($vars);
-        } catch (VSException $e) {ddd("go here");
+        } catch (VSException $e) {
             // VSDebug::logError($e->message());
             // VSRedirect::to('/');
             $this->error404($e->message());
