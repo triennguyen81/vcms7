@@ -193,8 +193,10 @@ class VSProductPublicController extends VSControllerPublic
         if(intval($this->request->get('page')) > 1) {
             $description .= ". ".$this->lang->t('global_page',"Trang")." ".$this->request->get('page');
         }
-        $this->view->setMetaDescription($description);
 
+        $this->view->setTitle($category->getTitle());
+        $this->view->setTitleTag($category->getTitleTag()?$category->getTitleTag():$category->getTitle());
+        $this->view->setMetaDescription($description);
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
         $products    = $this->model->getByCategoryIds(array($id), array(
