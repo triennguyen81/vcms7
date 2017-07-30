@@ -33,7 +33,7 @@
 </div><!-- #product_attributes -->
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-{% if not edit %}
+{% if not category.getId %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
 {% include 'partials/rte.tpl' %}
@@ -45,7 +45,7 @@
 {% include 'partials/binarytree.reset.tpl' %}
 {% include 'Category/migrate.modal.tpl' %}
 {% endif %}
-{% include 'Category/category.js.tpl' %}
+{% include 'Category/list.categories.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 $("#frm").validate({
@@ -68,13 +68,13 @@ $("#frm").validate({
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 // Drag & drop
 var options = {
-    placeholderClass: 'menu-item-placeholder',
-    hintClass: 'menu-item-hint',
-    hintWrapperClass: 'menu-hint-wrapper',
+    placeholderClass: 'category-item-placeholder',
+    hintClass: 'category-item-hint',
+    hintWrapperClass: 'category-hint-wrapper',
     onChange: function( cEl )
     {
         var rootId = {{ rootCategory.getId }};
-        var items = $('#menu-items').sortableListsToArray();
+        var items = $('#category-items').sortableListsToArray();
         var item;
         var url = "{{ MODULE_URL }}move";
 
@@ -101,10 +101,10 @@ var options = {
         as: 'html',  // if as is not set plugin uses background image
         close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
         open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
-        openerClass: 'menu-opener'
+        openerClass: 'category-opener'
     },
     ignoreClass: 'clickable'
 };
-$('#menu-items').sortableLists( options );
+$('#category-items').sortableLists( options );
 </script>
 {% endblock custom_js %}

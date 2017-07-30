@@ -29,10 +29,6 @@ class VSCategoryModel extends VSCategory
 
     use VSCategoryModelTrait;
 
-    public function getSize($id = null) {
-        return $this->getSize($id);
-    }
-
     /**
      * Load categories for an item.
      * @param  mixed  $object - Object to identify module name load categories.

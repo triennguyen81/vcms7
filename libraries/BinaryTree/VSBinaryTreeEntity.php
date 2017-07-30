@@ -60,11 +60,7 @@ class VSBinaryTreeEntity extends VSEntity
 
     public function isLeaf()
     {
-        if ($this->getRight() == ($this->getLeft() + 1)) {
-            return true;
-        }
-
-        return false;
+        return $this->getRight() == ($this->getLeft() + 1);
     }
 
     public function isSuperRoot()

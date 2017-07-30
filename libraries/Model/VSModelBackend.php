@@ -231,10 +231,7 @@ class VSModelBackend extends VSModel
      */
     public function updateField($itemId = 0, $field = '', $value = '')
     {
-        $item = $this->getItem($itemId);
-        $data = array($this->_fieldPrefix.$field => $value);
-        $item->init($data);
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        $result = $this->update(array($this->_fieldPrefix.$field => $value), array($this->_primaryKey => $itemId));
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }

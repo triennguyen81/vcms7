@@ -1,5 +1,5 @@
-<ul class="menu-items" id="menu-items">
-    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
+<ul class="category-items" id="category-items">
+    {% set previousLevel = 1 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
     {% for item in categories %}
@@ -22,10 +22,11 @@
         {% set openUl = openUl+1 %}
         <ul>
         {% endif %}
-        <li class="menu-item" id="{{ item.getId }}"><div>
-            <div id="menu-content-{{ item.getId }}" data-id="{{ item.getId }}" class="menu-content">
+        <li class="category-item" id="{{ item.getId }}"><div>
+            <div id="category-content-{{ item.getId }}" data-id="{{ item.getId }}" class="category-content">
                 {% include 'Category/category.tpl' %}
             </div>
+            <div class="clearfix"></div>
         </div>
         {% set openLi = openLi+1 %}
         {% set previousLevel = item.getLevel %}

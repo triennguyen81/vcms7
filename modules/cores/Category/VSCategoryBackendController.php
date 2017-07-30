@@ -456,7 +456,7 @@ class VSCategoryBackendController extends VSControllerBackend
         VSRedirect::to('category/index/' . $moduleName);
     }
 
-    public function menuItem()
+    public function categoryItem()
     {
         $id = $this->request->get('item_id');
         $module = $this->request->get('module');
@@ -479,7 +479,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function editItem()
     {
-        $categoryId = $this->request->get('item_id');
+        $categoryId = $this->request->get('category_id');
         $result = array('status' => true, 'message' => '');
 
         try {
@@ -505,17 +505,16 @@ class VSCategoryBackendController extends VSControllerBackend
             $module = $this->request->post('module');
 
             if (empty($value)) {
-                throw new VSException("Tiêu đề Danh mục không được rỗng", 'edit_title_empty');
+                throw new VSException("Tiêu đề danh mục không được rỗng", 'category_edit_title_empty');
             }
 
             $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
 
-            $result['message'] = $this->lang->t('menu_title_save', "Tiêu đề đã được lưu");
+            $result['message'] = $this->lang->t('category_title_save', "Tiêu đề danh mục đã được lưu");
             $result['html'] = $this->view->render('Category/category', array(
                 'item' => $item,
-                'module' => $module,
-                'ajax' => true
+                'module' => $module
             ), false);
         } catch (VSException $e) {
             $result['status'] = false;

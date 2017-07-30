@@ -149,8 +149,6 @@ var options = {
 $('#menu-items').sortableLists( options );
 </script>
 <script type="text/javascript">
-</script>
-<script type="text/javascript">
 initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
 initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 
