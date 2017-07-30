@@ -29,10 +29,10 @@ class VSMenu extends VSBinaryTree
     public function getByKey($key = "", $autoCreate = false, $menuName = "") {
         if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
 
-		$rootId = $this->getRoot();
+		$root = $this->getRoot();
         $data = $this->get(array(), array(
 						$this->_fieldPrefix.'key' => $key,
-						$this->_fieldPrefix.'parent_id' => $rootId
+						$this->_fieldPrefix.'parent_id' => $root->getId()
 					));
         // Check if data is empty
         if(empty($data)) {
@@ -124,13 +124,13 @@ class VSMenu extends VSBinaryTree
         // Load and render from database
         try {
             $menu   = $this->getByKey($menuKey, true, $menuName);
-            $levels = $this->getLevels($menu->getId());
+            $menuItems = $this->getLevels($menu->getId());
             // Remove first item, it's the root of menu.
-            VSArray::shift($levels);
+            VSArray::shift($menuItems);
             // If menu is empty, mean no item created,
             // appear the instruction message if current user has logged in admin
             $view = VSView::getInstance();
-            if(empty($levels)) {
+            if(empty($menuItems)) {
                 $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
                 if(null !== $admin) {
                     echo $view->render('Menu/message',array(
@@ -139,13 +139,6 @@ class VSMenu extends VSBinaryTree
                 }
 
                 return;
-            }
-
-            $menuItems = array();
-            foreach ($levels as $id => $level) {
-                $node = $this->_items[$id];
-                $node->setLevel($level - 1);
-                $menuItems[$id] = $node;
             }
 
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);

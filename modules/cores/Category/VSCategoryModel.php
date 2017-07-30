@@ -144,7 +144,7 @@ class VSCategoryModel extends VSCategory
 
     public function edit($id = 0, $data = array())
     {
-        $oldItem = $this->_getNode($id);
+        $oldItem = $this->getNode($id);
         $item    = $this->_entity->init($data,$this->_fieldPrefix);
 
         // Check if admin choose itself as parent category
@@ -159,14 +159,15 @@ class VSCategoryModel extends VSCategory
         $this->start();
         // Check if parent id has changed
         if ($oldItem->getParentId() != $item->getParentId()) {
-            $result = $this->moveNodeAtIndex($id, $item->getParentId());
+            $parentNode = $this->getNode($item->getParentId());
+            $result = $this->moveNodeAtIndex($oldItem, $parentNode);
             if ($result === false) {
                 $this->back();
                 throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'category_update_move_error');
             }
         }
 
-        $result = $this->moveNodeAtIndex($id, $item->getMappingData());
+        $result = $this->updateNode($id, $item->getMappingData());
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
