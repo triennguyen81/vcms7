@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Menu 1.0
  */
 
 class VSMenuModel extends VSMenu
@@ -144,23 +145,14 @@ class VSMenuModel extends VSMenu
     /**
      * Getting items of a menu.
      * @return array - VSMenuEntity objects.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getMenuItems($menuId) {
         try {
-            $levels = $this->getLevels($menuId);
+            $menuItems = $this->getLevels($menuId);
+            VSArray::shift($menuItems);
+            return $menuItems;
         }
         catch(VSException $e) { return array(); }
-
-        $menuItems = array();
-        foreach($levels as $id => $level) {
-            if($id == $menuId) continue;
-            $node = $this->_items[$id];
-            $node->setLevel($level-1);
-            $menuItems[$id] = $node;
-        }
-
-        return $menuItems;
     }
 
     public function getFirstMenuId() {
@@ -179,8 +171,8 @@ class VSMenuModel extends VSMenu
      */
     public function getMenus() {
         try {
-            $rootId = $this->getRoot();
-            $menus = $this->getChildren($rootId);
+            $root = $this->getRoot();
+            $menus = $this->getChildren($root->getId());
 
             return $menus;
         }

@@ -1,5 +1,5 @@
 <ul class="menu-items" id="menu-items">
-    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
+    {% set previousLevel = 1 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
     {% for item in menuitems %}
