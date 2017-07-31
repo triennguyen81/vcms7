@@ -815,7 +815,6 @@ class VSProductModel extends VSModelBackend
         }
 
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
-
         $this->loadConfigurableData($item);
         // Get tier price
         if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {

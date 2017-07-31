@@ -29,11 +29,15 @@
 <!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
-
 <!-- Global js -->
 <script type="text/javascript">
 var admin_id = "{{ SESSION.get('admin_id') }}";
-
+var $moduleURL = '{{ MODULE_URL }}';
+$vsAdmin.toggleStatus({
+    selector: '.vs-status',
+    enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',
+    disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
+});
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);
     var $objChkItems = $(formId + ' ' + chkItemClass);

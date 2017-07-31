@@ -58,8 +58,7 @@
                     <td>{{ group.getId }}</td>
                     <td>{{ group.getTitle }}</td>
                     <td>{{ group.getDescription }}</td>
-                    <td id="td-{{ group.getId }}">{% if group.getStatus %}<a href="javascript:setStatus({{ group.getId }},'disable','group')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
-                        {% else %}<a href="javascript:setStatus({{ group.getId }},'enable','group')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                    <td><a class="vs-status" data-extend="group" data-status={{ group.getStatus?'true':'false' }} href="#" title="{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-{{ group.getStatus?'on':'off' }}"></i></a></td>
                     <td><a href="{{ MODULE_URL }}editgroup/{{ group.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a href="{{ MODULE_URL }}deletegroup/{{ group.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>

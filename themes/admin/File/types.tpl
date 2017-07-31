@@ -107,9 +107,7 @@
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ type.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
                         </td>
-                        <td id="td-{{ type.getId }}">{% if type.getStatus %}<a href="javascript:setStatus({{ type.getId }},'disable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                            {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
-                        </td>
+                        <td><a class="vs-status" data-id="{{ type.getId }}" data-extend="type" data-status={{ type.getStatus?'true':'false' }} href="#" title="{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-{{ type.getStatus?'on':'off' }}"></i></a></td>
                         <td>
                             <a href="{{ MODULE_URL }}types/{{ type.getId }}" title="{{ type.getName }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>

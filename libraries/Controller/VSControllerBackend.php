@@ -303,6 +303,10 @@ class VSControllerBackend extends VSController
     protected function _setStatus($status = 0, $model = null)
     {
         $itemId = $this->request->get('item_id');
+        $extendMethod = $this->request->vs(2);
+
+        if(!empty($extendMethod)) $model = VSModel::getInstance()->load($this->model, $extendMethod);
+
         $result = array(
             'status' => true,
             'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
@@ -311,7 +315,8 @@ class VSControllerBackend extends VSController
         if(empty($model)) $model = $this->model;
 
         try {
-            $model->setStatus($itemId, $status);
+            $model->updateField($itemId, 'status', $status);
+
             if($status == 1) {
                 $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
             }

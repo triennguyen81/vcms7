@@ -119,7 +119,6 @@ class VSArticlePublicController extends VSControllerPublic
 
         $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
-
         $vars['articles'] = $articles;
         $vars['articleImgs'] = $articleImgs;
 

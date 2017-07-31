@@ -236,6 +236,11 @@ class VSProductPublicController extends VSControllerPublic
                     $productImages[$configurableId] = VSFile::getInstance()->getDataByListIds('Product', $configurableId);
                 }
             }
+
+            if(count($product->getRelatedProducts()) > 0) {
+                $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($product->getRelatedProducts()));
+            }
+
             // Loading documents
             $productDocuments = VSFile::getInstance()->getDataByListIds('Product_doc', $productId);
         } catch (VSException $e) {
@@ -278,6 +283,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->make(array(
                 'product'                 => $product,
                 'productImages'           => $productImages,
+                'productImgs'             => $productImgs,
                 'productDocuments'        => $productDocuments
             ));
         } catch (VSException $e) {

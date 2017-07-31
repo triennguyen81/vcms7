@@ -22,6 +22,43 @@ window.onload = function() {
   }
 }
 $vsAdmin = {
+    toggleStatus: function($data) {
+        $('body').on('click', $data.selector, function(){
+            blockPage();
+
+            var $selector = $(this);
+            var $itemId = $(this).data('id');
+            var $status = $(this).data('status');
+            var $method = $status?'disable':'enable';
+            var $extendMethod = $(this).data('extend');
+            var $url = $moduleURL + $method + '/' + $extendMethod;
+
+            $.get($url,{ item_id: $itemId }).done(function(data) {
+                if (data.status == true) {
+                    if($status) {
+                        $selector.data('status',false);
+                        $selector.attr('title', $data.disabledText);
+                        $selector.children('i').removeClass('fa-toggle-on');
+                        $selector.children('i').addClass('fa-toggle-off');
+                    } else {
+                        $selector.data('status',true);
+                        $selector.attr('title', $data.enabledText);
+                        $selector.children('i').removeClass('fa-toggle-off');
+                        $selector.children('i').addClass('fa-toggle-on');
+                    }
+
+                    notie.alert(1,data.message,3);
+                } else {
+                    notie.alert(3, data.message, 3);
+                }
+            })
+            .fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Request failed: " + textStatus,3 );
+            });
+
+            unBlockPage();
+        });
+    },
     /**
      * Check if a variable is defined
      * @param  {mixed} $variable
