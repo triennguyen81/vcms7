@@ -10,6 +10,36 @@
  */
 
 trait VSLocationModelTrait {
+
+    public function loadAreas(VSEntity $location = null) {
+        if(null === $location) return array();
+        $areas = $this->modelArea->getByLocation($location);
+        $location->addParents($areas);
+
+        return $areas;
+    }
+
+    public function getByObject($object = null) {
+        if(empty($object)) {
+            throw new VSException(__METHOD__." - Object is not specified to get location");
+        }
+
+        $objectType = VSModule::parseModuleName($object);
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'object_type' => $objectType,
+            $this->_fieldPrefix.'object_id' => $object->getId()
+        ));
+
+        if(empty($data)) return false;
+
+        $location = $this->parseEntity(VSArray::first($data));
+
+        $this->loadAreas($location);
+        $object->setLocation($location);
+
+        return $location;
+    }
+
     /**
      * Get API Controller.
      * @return VSLocationAPI
@@ -41,5 +71,28 @@ trait VSLocationModelTrait {
         }
 
         return $apiController;
+    }
+
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->modelArea = VSModel::getInstance()->load($this, "Area");
     }
 }

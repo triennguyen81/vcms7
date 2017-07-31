@@ -23,35 +23,6 @@ class VSLocationModel extends VSModelBackend {
      public $modelArea = null;
 
      use VSLocationModelTrait;
-     
-     public function loadAreas(VSEntity $location = null) {
-         if(null === $location) return array();
-         $areas = $this->modelArea->getByLocation($location);
-         $location->addParents($areas);
-
-         return $areas;
-     }
-
-     public function getByObject($object = null) {
-         if(empty($object)) {
-             throw new VSException(__METHOD__." - Object is not specified to get location");
-         }
-
-         $objectType = VSModule::parseModuleName($object);
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'object_type' => $objectType,
-             $this->_fieldPrefix.'object_id' => $object->getId()
-         ));
-
-         if(empty($data)) return false;
-
-         $location = $this->parseEntity(VSArray::first($data));
-
-         $this->loadAreas($location);
-         $object->setLocation($location);
-
-         return $location;
-     }
 
      public function addAreas($locationId, $areaId) {
          $areas = $this->modelArea->getPath($areaId);

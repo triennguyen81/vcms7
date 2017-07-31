@@ -23,7 +23,7 @@ class VSLocationPublicModel extends VSModelPublic {
      public $modelArea = null;
 
      use VSLocationModelTrait;
-     
+
      public function getObjectIdsByAreaIdQuery($objectType = "", $locationId = 0, $objectIdFieldAlias = "") {
          return $sql = "SELECT l.".$this->_fieldPrefix."object_id AS ".$objectIdFieldAlias." FROM ".$this->_tableName." l
             LEFT JOIN ".$this->_tableLocationArea." la
@@ -48,30 +48,6 @@ class VSLocationPublicModel extends VSModelPublic {
          }
 
          $this->modelArea->mapLocations($locations);
-     }
-
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
-
-         return self::$__instance;
-     }
-
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-
-         $this->modelArea = VSModel::getInstance()->load($this, "Area");
      }
 
      public function getAll()

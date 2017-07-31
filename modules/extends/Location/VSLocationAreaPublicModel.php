@@ -9,6 +9,8 @@
  * @since VCMS 7.4.1, Locaiton 1.0
  */
 
+require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
+
  class VSLocationAreaPublicModel extends VSBinaryTree {
       private static $__instance = null;
       protected $_tableName      = TABLE_PREFIX . 'location_areas';
@@ -19,9 +21,11 @@
       protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
       protected $_locationAreaPrefix = 'locations_areas_';
 
+      use VSLocationAreaModelTrait;
+
       public function mapLocations($locations = array()) {
           if(empty($locations)) return;
-          
+
           $sql = "SELECT la.".$this->_locationAreaPrefix."location_id AS id, a.* FROM ".$this->_tableName." a
             LEFT JOIN ".$this->_tableLocationArea." la
             ON la.".$this->_locationAreaPrefix."area_id=a.".$this->_primaryKey."
@@ -51,26 +55,4 @@
       //
     //       return $areas;
     //   }
-
-      /**
-       * Get instance of object for Singleton.
-       * @return $__instance - Instance of object.
-       */
-      public static function getInstance()
-      {
-          if (null === self::$__instance) {
-              self::$__instance = new self();
-          }
-
-          return self::$__instance;
-      }
-
-      /**
-       * Class constructor. A model need to load an enity.
-       */
-      public function __construct()
-      {
-          parent::__construct();
-          $this->_entity = VSEntity::getInstance()->load($this);
-      }
  }

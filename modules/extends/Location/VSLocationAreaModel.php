@@ -9,6 +9,8 @@
  * @since VCMS 7.4.1, Locaiton 1.0
  */
 
+require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
+
  class VSLocationAreaModel extends VSBinaryTree {
       private static $__instance = null;
       protected $_tableName      = TABLE_PREFIX . 'location_areas';
@@ -18,16 +20,6 @@
 
       protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
       protected $_locationAreaPrefix = 'locations_areas_';
-
-      public function getByLocation(VSEntity $location) {
-          $sql = "SELECT a.* FROM ".$this->_tableName." a
-            LEFT JOIN ".$this->_tableLocationArea." la
-            ON la.".$this->_locationAreaPrefix."area_id=a.".$this->_primaryKey."
-            WHERE la.".$this->_locationAreaPrefix."location_id=".$location->getId();
-          $data = $this->query($sql);
-
-          return $this->parseEntities($data);
-      }
 
       public function getItem($areaId = 0, $reload = false) {
           $area = parent::getItem($areaId);
