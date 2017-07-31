@@ -216,15 +216,15 @@ class VSArticlePublicModel extends VSModelPublic
      */
     private function __addCategories(VSArticleEntity $article)
     {
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+        $modelCategory       = VSModel::getInstance()->load('Category');
+        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
 
         $moduleName = 'Article';
         if ($this->_entity->hasField('virtual')) {
             $moduleName = $article->getVirtual();
         }
 
-        $categories = $categoryModel->getModuleCategories($moduleName);
+        $categories = $modelCategory->getModuleCategories($moduleName);
 
         $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
     }
@@ -420,11 +420,11 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         if (isset($filters['load_category'])) {
-            $categoryModel = VSModel::getInstance()->load('Category');
-            $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
-            $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $rootCategory  = VSArray::first($modelCategory->getPath(VSArray::shift($ids)));
+            $categories    = $modelCategory->getModuleCategories($rootCategory->getKey());
 
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
             $modelCategoryObject->mapItems($articles, $categories);
         }
 
@@ -546,11 +546,11 @@ class VSArticlePublicModel extends VSModelPublic
         if (!empty($filters['load_category'])) {
             $categories = array();
             // Get categories
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+            $modelCategory       = VSModel::getInstance()->load('Category');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
 
             if (!empty($requestModule)) {
-                $categories = $categoryModel->getModuleCategories($requestModule);
+                $categories = $modelCategory->getModuleCategories($requestModule);
             }
 
             $modelCategoryObject->mapItems($articles, $categories);

@@ -28,7 +28,7 @@
                         <th style="width: 40px"><hasperm>{% lang admin_delete = 'Xoá' %}</hasperm></th>
                     {% endperm %}
                 </tr>
-                {% for row in list %}
+                {% for row in admins %}
                 <tr>
                     <td>{{ row.id }}</td>
                     <td>{{ row.getLastName }}</td>

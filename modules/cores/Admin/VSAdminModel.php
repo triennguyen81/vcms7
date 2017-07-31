@@ -178,6 +178,8 @@ class VSAdminModel extends VSAdmin
         }
 
         $admins = $this->parseEntities($data);
+
+        return $admins;
     }
 
     public function getAdmin($id = 0)

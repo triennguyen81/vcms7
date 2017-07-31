@@ -403,14 +403,14 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list = $this->model->getAll();
+        $admins = $this->model->getAll();
 
         $groups    = $this->__getGroups();
         $roles     = $this->__getRoles();
         $languages = $this->__getLanguages();
 
         $this->view->make(array(
-            'list'      => $list,
+            'admins'      => $admins,
             'groups'    => $groups,
             'roles'     => $roles,
             'languages' => $languages,
@@ -508,14 +508,14 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $list   = $this->model->getAll();
+            $admins   = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 
             $this->setErrors($errors);
             $this->view->render('admin/index', array(
                 'admin'   => $this->model->parseEntity($this->request->post()),
-                'list'   => $list,
+                'list'   => $admins,
                 'groups' => $groups,
                 'roles'  => $roles,
             ));
