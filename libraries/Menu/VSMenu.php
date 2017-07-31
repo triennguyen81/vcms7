@@ -29,7 +29,7 @@ class VSMenu extends VSBinaryTree
     public function getByKey($key = "", $autoCreate = false, $menuName = "") {
         if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
 
-		$rootId = $this->getRoot();
+		$rootId = $this->_getRoot();
         $data = $this->get(array(), array(
 						$this->_fieldPrefix.'key' => $key,
 						$this->_fieldPrefix.'parent_id' => $rootId
@@ -124,7 +124,7 @@ class VSMenu extends VSBinaryTree
         // Load and render from database
         try {
             $menu   = $this->getByKey($menuKey, true, $menuName);
-            $levels = $this->getLevels($menu->getId());
+            $levels = $this->_getLevels($menu->getId());
             // Remove first item, it's the root of menu.
             VSArray::shift($levels);
             // If menu is empty, mean no item created,
