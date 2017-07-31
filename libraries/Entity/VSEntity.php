@@ -375,7 +375,8 @@ class VSEntity
                 return;
             }
 
-            if ($this->__properties[$property] == 'number') {
+            if (isset($this->__properties[$property])
+            && $this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
             }
             elseif(!is_object($args[0])) {
