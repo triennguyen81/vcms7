@@ -550,7 +550,8 @@ class VSProductModel extends VSModelBackend
         // Location
         if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
             $modelLocation = VSModel::getInstance()->load("Location");
-            $modelLocation->addObject('Product', $productId, $data['location']);
+            $product = $this->getItem($productId);
+            $modelLocation->addObject($product, $data['location']);
         }
 
         $this->end();
