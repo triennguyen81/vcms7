@@ -419,11 +419,14 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $item;
         }
 
-        if (isset($filters['load_category'])) {
+        if (isset($filters['load_category']) && !empty($articles)) {
             $modelCategory = VSModel::getInstance()->load('Category');
-            $rootCategory  = VSArray::first($modelCategory->getPath(VSArray::shift($ids)));
-            $categories    = $modelCategory->getModuleCategories($rootCategory->getKey());
-
+            // Identify module name
+            $firstArticle = VSArray::first($articles);
+            if($this->_entity->hasField('virtual')) $moduleName = $firstArticle->getVirtual();
+            else $moduleName = $firstArticle->getModuleName();
+            // Get categories and map them
+            $categories    = $modelCategory->getModuleCategories($moduleName);
             $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
             $modelCategoryObject->mapItems($articles, $categories);
         }

@@ -119,23 +119,15 @@ class VSCategoryModel extends VSCategory
         $item = clone $this->_entity->init($data,$this->_fieldPrefix);
         // Begin transaction
         $this->start();
-        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
-
-        if (!$id) {
-            $this->back(); // Rollback
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'category_insert_error');
-        }
-
-        $this->_entity->setId($id);
-        $this->__saveAttribute($id, $data);
-
+        $category = $this->appendChild($item->getParentId(), $item->getMappingData());
+        $this->__saveAttribute($category->getId(), $data);
         if ($addPath) {
-            VSModel::getInstance()->load('Path')->addPath($this->_entity);
+            VSModel::getInstance()->load('Path')->addPath($category);
         }
 
         // Commit transaction
         $this->end();
-        return $id;
+        return $category;
     }
 
     public function edit($id = 0, $data = array())

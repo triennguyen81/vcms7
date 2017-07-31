@@ -19,7 +19,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function featureImage() {
         return $this->__featuredImage;
     }
-    
+
     public function setFeatureImage(VSFileEntity $image) {
         $this->__featuredImage = $image;
     }
@@ -102,7 +102,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     {
         // Identify module name
         $path         = VSCategory::getInstance()->getPath($this->getId());
-        $rootCategory = current($path);
+        $rootCategory = VSArray::first($path);
         $realPath     = $rootCategory->getKey() . '/category/' . $this->getId();
 
         return $realPath;
