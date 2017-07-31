@@ -26,7 +26,7 @@ class VSCategoryPublicModel extends VSCategory
     protected $_menuTree;
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
-    
+
     use VSCategoryModelTrait;
     /**
      * Get products by an attribute value.
@@ -222,26 +222,6 @@ class VSCategoryPublicModel extends VSCategory
 
         $categories = array();
         foreach ($childrenIds as $id) {
-            $categories[$id] = $this->_items[$id];
-        }
-
-        return $categories;
-    }
-
-    /**
-     * Get children of a category.
-     * @param  integer $parentId - Id of category to get its children.
-     * @return array            - List of VSCategoryEntity.
-     */
-    public function getChildren($parentId = 0, $getDisable = false)
-    {
-        $childrenIds = $this->_getChildren($parentId);
-
-        $categories = array();
-        foreach ($childrenIds as $id) {
-            $category = $this->_items[$id];
-            if(!$getDisable && $category->getStatus()==0) continue;
-
             $categories[$id] = $this->_items[$id];
         }
 

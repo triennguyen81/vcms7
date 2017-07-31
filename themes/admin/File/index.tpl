@@ -64,18 +64,20 @@
 	            </span>
             </div>
 		</div><!-- .box-header -->
-
 		<div class="box-body table-responsive no-padding">
-			<table class="table table-hover">
-				<tr>
-					<th></th>
-					<th></th>
-					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-					<th>{{ LANG.t('global_type', 'Type') }}</th>
-					<th>{{ LANG.t('global_size', 'Size') }}</th>
-					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th style="width: 200px">{{ LANG.t('global_action', 'Action') }}</th>
-				</tr>
+			<table class="table table-hover table-striped">
+				<thead>
+					<tr>
+						<th style="width: 40px;"></th>
+						<th style="width: 120px; "></th>
+						<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
+						<th style="width: 120px;">{{ LANG.t('global_type', 'Type') }}</th>
+						<th style="width: 120px;">{{ LANG.t('global_size', 'Size') }}</th>
+						<th style="width: 120px">{{ LANG.t('global_date', 'Date') }}</th>
+						<th style="width: 120px">{{ LANG.t('global_action', 'Action') }}</th>
+					</tr>
+				</thead>
+				<tbody>
 				{% if not isRoot and not searching %}
 					<tr>
 						<td></td>
@@ -159,10 +161,12 @@
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 								</a>
-								
+
 							{% endif %}
 						</td>
-						<td>{{ file.getName }} <br> <input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
+						<td>
+							<p style="word-wrap: break-word; width: 300px;">{{ file.getName }}</p>
+							<input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
@@ -183,6 +187,7 @@
 						</td>
 					</tr>
 				{% endfor %}
+				</tbody>
 			</table>
 		</div><!-- .box-body -->
 		<div class="box-footer"></div><!-- .box-footer -->
@@ -282,24 +287,24 @@ var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
     //$(".js-modalbox").fadeIn(500);
 		var modalBox = $(this).attr('data-modal-id');
 		$('#'+modalBox).fadeIn($(this).data());
-	});  
-  
-  
+	});
+
+
 $(".js-modal-close, .modal-overlay").click(function() {
     $(".modal-box, .modal-overlay").fadeOut(500, function() {
         $(".modal-overlay").remove();
     });
- 
+
 });
- 
+
 $(window).resize(function() {
     $(".modal-box").css({
         top: -100,
     });
 });
- 
+
 $(window).resize();
- 
+
 });
 </script>
 {% include 'File/js.tpl' %}
