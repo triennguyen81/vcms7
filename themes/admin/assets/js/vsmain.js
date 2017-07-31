@@ -125,5 +125,11 @@ $vsAdmin = {
             templateResult: $data.formatCallback, // omitted for brevity, see the source of this page
             templateSelection: $data.formatSelectionCallback // omitted for brevity, see the source of this page
         });
+        // Fix select2 position after ajax select
+        var $select2Instance = $($data.container).data('select2');
+        $select2Instance.on('results:message', function(params){
+          this.dropdown._resizeDropdown();
+          this.dropdown._positionDropdown();
+        });
     }
 }
