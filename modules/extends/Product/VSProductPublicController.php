@@ -237,6 +237,7 @@ class VSProductPublicController extends VSControllerPublic
                 }
             }
 
+            $productImgs = array();
             if(count($product->getRelatedProducts()) > 0) {
                 $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($product->getRelatedProducts()));
             }
