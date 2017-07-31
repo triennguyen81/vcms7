@@ -78,7 +78,7 @@ $(document).ready(function() {
     });
     // Submit types
     $('.save-function').click(function(){
-        $('#submit-btn').val($(this).data('type')).click();
+        $('#submit-btn').val($(this).data('type')).trigger('click');
     });
 
     // autoNumeric with defaults
@@ -92,6 +92,7 @@ $(document).ready(function() {
             $('#weight').prop('disabled',false);
         }
     });
+    $.ajaxSetup({ async: false });
     $("#frm-product").validate({
         rules: {
             title: {

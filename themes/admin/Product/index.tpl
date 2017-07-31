@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style type="text/css">
+#sticker, .product-index-sticky { float: left; width: 200px; }
 #search_title{
     width: 300px
 }
@@ -71,7 +72,6 @@
                 </span>
                 {% endperm %}
             </div>
-
             <div class="btn-group pull-right">
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <a href="{{ MODULE_URL }}quantity" class="btn btn-info">
@@ -81,6 +81,7 @@
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
+                {% if SETTING.s('product_enable_type', 0) %}
                 <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                 <ul class="dropdown-menu">
                     {% set productTypeKey = constant('VSProductType::KEY') %}
@@ -88,6 +89,7 @@
                     {% if SETTING.s('product_type_'~productTypeKey[productType],0) %}<li><a href="{{ MODULE_URL }}add/{{ productTypeKey[productType] }}">{{ LANG.t('product_type_'~productTypeKey[productType],productTypeLabel) }}</a></li>{% endif %}
                     {% endfor %}
                 </ul>
+                {% endif %}
             </div>
 
             <div class="clearfix"></div>
@@ -204,7 +206,7 @@ initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
 
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999, wrapperClassName: 'product-index-sticky'});
 
         $('#product-update-property').click(function(){
             var labelId = $('#list-labels').val();

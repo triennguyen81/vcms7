@@ -1,4 +1,14 @@
 <?php
+/**
+ * Class VSLocationAreaModelTrait
+ * @category Module
+ * @package Location
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.1, Location 1.1
+ */
+
 trait VSLocationAreaModelTrait {
     public function getByLocation(VSEntity $location) {
         $sql = "SELECT a.* FROM ".$this->_tableName." a
