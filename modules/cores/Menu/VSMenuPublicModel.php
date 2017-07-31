@@ -40,7 +40,7 @@ class VSMenuPublicModel extends VSMenu
      */
     public function getMenus() {
         try {
-            $rootId = $this->_getRoot();
+            $rootId = $this->getRoot();
             $childrenIds = $this->_getChildren($rootId);
         }
         catch(VSException $e) { return array(); }
@@ -60,7 +60,7 @@ class VSMenuPublicModel extends VSMenu
      */
     public function getMenuItems($menuId) {
         try {
-            $levels = $this->_getLevels($menuId);
+            $levels = $this->getLevels($menuId);
         }
         catch(VSException $e) { return array(); }
 
@@ -77,8 +77,8 @@ class VSMenuPublicModel extends VSMenu
 
     public function getForSitemap() {
         try {
-            $rootId = $this->_getRoot();
-            $levels = $this->_getLevels($rootId);
+            $rootId = $this->getRoot();
+            $levels = $this->getLevels($rootId);
         }
         catch(VSException $e) { return array(); }
 

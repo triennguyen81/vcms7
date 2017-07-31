@@ -15,20 +15,20 @@ class VSBannerImageModel extends VSModelBackend {
      protected $_fieldPrefix    = 'banner_images_';
      //protected $_multipleCategory = true;
 
-     public function getByBanner(VSBannerEntity $banner, $noExpired = false) {
+     public function getByBanner(VSBannerEntity $banner, $timeTracking = false) {
          $sql = "SELECT * FROM ".$this->_tableName;
 
          $condition = array();
          $condition[] = $this->_fieldPrefix."banner_id=".$banner->getId();
 
-         if($noExpired == true) {
+         if(true === $timeTracking) {
              $condition[] = $this->_fieldPrefix."from <= NOW() AND (".
                 $this->_fieldPrefix."to >= NOW() OR ".$this->_fieldPrefix."to = '0000-00-00 00:00:00')";
          }
 
          $sql .= " WHERE ".VSString::implode(" AND ", $condition);
          $data = $this->query($sql);
-         
+
          $images = array();
          foreach($data as $row) {
              $image = $this->parseEntity($row);

@@ -8,7 +8,7 @@
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
  * @version 1.3
- * @since VCMS 7.0, Product 1.0
+ * @since VCMS 7.1, Product 1.0
  */
 
 class VSProductInstall extends VSInstaller implements VSInstallerInterface
@@ -174,8 +174,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lần được mua")
                 ->addColumn('views')->setMediumInt(8)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt xem')
                 ->addColumn('date')->setDate()->addComment('Ngày')
-                ->addIndex('product_id')->unique()
-                ->addIndex('date')->unique()
+                ->addIndex('product_id')
+                ->addIndex('date')
                 ->addIndex(array('product_id', 'date'))->unique()
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;

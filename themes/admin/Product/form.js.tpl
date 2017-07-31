@@ -121,21 +121,24 @@ $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 });
 </script>
+{% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}
+    {% include 'Location/parent.input.js.tpl' %}
+{% endif %}
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
-{% if SETTING.s('product_sku_auto_input',1) %}
-<script type="text/javascript">
-    // Make sku auto input
-    var triggerSkuInput = false;
-    $('#product-title').change(function(){
-        if(triggerSkuInput === false) {
-            $('#product-sku').val($(this).val());
-        }
-    });
-    // If sku has been modified, remove auto input from title
-    $('#product-sku').keydown(function(){
-        triggerSkuInput = true;
-    });
-</script>
-{% endif %}
+    {% if SETTING.s('product_sku_auto_input',1) %}
+    <script type="text/javascript">
+        // Make sku auto input
+        var triggerSkuInput = false;
+        $('#product-title').change(function(){
+            if(triggerSkuInput === false) {
+                $('#product-sku').val($(this).val());
+            }
+        });
+        // If sku has been modified, remove auto input from title
+        $('#product-sku').keydown(function(){
+            triggerSkuInput = true;
+        });
+    </script>
+    {% endif %}
 {% endif %}

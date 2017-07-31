@@ -31,6 +31,15 @@ class VSArray
     }
 
     /**
+     * Reverse array order.
+     * @param  array  $array
+     * @return array
+     */
+    public static function reverse($array = array()) {
+        return array_reverse($array);
+    }
+
+    /**
      * Get last element of an array.
      * @param  array $array
      * @return mixed

@@ -9,6 +9,8 @@
  * @since VCMS 7.0, Category 1.0
  */
 
+require_once "Trait/VSModel.php";
+
 class VSCategoryPublicModel extends VSCategory
 {
     private static $__instance = null;
@@ -24,8 +26,8 @@ class VSCategoryPublicModel extends VSCategory
     protected $_menuTree;
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
-    protected $_dataModel        = null;
-
+    
+    use VSCategoryModelTrait;
     /**
      * Get products by an attribute value.
      * @param  integer $attributeId    - Attribute id.
@@ -88,26 +90,6 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
-    }
-
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->_entity = VSEntity::getInstance()->load($this);
-    }
-
-    /**
      * Get list of categories by title.
      * @param  array  $titles - List of title to get categories.
      * @return array         - List of VSCategoryEntity.
@@ -122,32 +104,6 @@ class VSCategoryPublicModel extends VSCategory
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
-    }
-    /**
-     * Retrieve all the descendants of a category
-     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
-     * @return array -  list items of descendants
-     */
-    public function getDescendants($id)
-    {
-        $ids = $this->_getDescendants($id);
-        $data    = array();
-
-        foreach ($ids as $v) {
-            $data[$v] = $this->_items[$v];
-        }
-
-        return $data;
-    }
-
-    /**
-     * Retrieve all the descendants of a category
-     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
-     * @return array -  ids of category descendants
-     */
-    public function getDescendantIds($id)
-    {
-        return $this->_getDescendants($id);
     }
 
     /**
@@ -210,7 +166,7 @@ class VSCategoryPublicModel extends VSCategory
      */
     public function searchTitle($keyword = "", $parentCategory = null) {
         if(!$parentCategory instanceof VSCategoryEntity) {
-            $parentCategoryId = $this->_getRoot();
+            $parentCategoryId = $this->getRoot();
             $parentCategory = $this->_items[$parentCategoryId];
         }
 
@@ -221,59 +177,6 @@ class VSCategoryPublicModel extends VSCategory
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
-    }
-
-    /**
-     * Getting root category of a module.
-     * @return VSCategoryEntity - root category of module.
-     */
-    public function getModuleRootCategory($moduleName = "")
-    {
-        $moduleName = ucfirst($moduleName);
-
-        if (isset($this->_rootModules[$moduleName])) {
-            return $this->_rootModules[$moduleName];
-        }
-
-        $key    = strtolower($moduleName);
-        $rootId = $this->_getRoot();
-        $data   = $this->get(array(), array(
-            $this->_fieldPrefix . 'parent_id' => $rootId,
-            $this->_keyField                  => $key,
-        ));
-
-        if (!empty($data)) {
-            $node                            = clone $this->_entity->init(current($data));
-            $this->_items[$node->getId()]    = $node;
-            $this->_rootModules[$moduleName] = $node;
-            return $node;
-        }
-
-        // Root category doesn't existed?
-        $moduleModel = VSModel::getInstance()->load('Module');
-        $moduleTitle = "Root";
-        if ($module = $moduleModel->getByClass($moduleName)) {
-            $moduleTitle = $module->getTitle();
-        } else {
-            $virtualModel = VSModel::getInstance()->load('Virtual');
-            try {
-                $module      = $virtualModel->getByClass($moduleName);
-                if($module === false) $moduleTitle = $moduleName;
-                else $moduleTitle = $module->getName();
-            } catch (VSException $e) {
-                $moduleTitle = $moduleName;
-            }
-        }
-
-        $data = array(
-            $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleTitle,
-        );
-        $itemId                          = $this->_appendChild($rootId, $data);
-        $node                            = $this->_getNode($itemId);
-        $this->_rootModules[$moduleName] = $node;
-
-        return $node;
     }
 
     /**
@@ -308,52 +211,13 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
-     * Getting all categories of a module.
-     * @return array - all categories entity of module
-     */
-    public function getModuleCategories($arg = null, $getDisable = false)
-    {
-        if (empty($arg)) {
-            throw new VSException("Argument must be specified to get categories");
-        }
-
-        $moduleName = VSModule::parseModuleName($arg);
-        if (isset($this->_moduleCategories[$moduleName])) {
-            return $this->_moduleCategories[$moduleName];
-        }
-
-        // First getting root module category
-        $rootCategory = $this->getModuleRootCategory($moduleName);
-        $rootCategory->setKey('@' . $moduleName);
-        $levels = $this->_getLevels($rootCategory->getId());
-
-        $categories = array();
-        foreach ($levels as $id => $level) {
-            $node = $this->_items[$id];
-
-            if (!$getDisable && (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus())) {
-                $node->setStatus(0);
-                continue;
-            }
-
-            $node->setLevel($level - 1);
-
-            $categories[$id] = $node;
-        }
-
-        $this->_moduleCategories[$moduleName] = $categories;
-
-        return $categories;
-    }
-
-    /**
      * Getting root categories of all modules
      * @return array - root module categories
      * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleRootCategories()
     {
-        $rootId      = $this->_getRoot();
+        $rootId      = $this->getRoot();
         $childrenIds = $this->_getChildren($rootId);
 
         $categories = array();
@@ -387,8 +251,8 @@ class VSCategoryPublicModel extends VSCategory
     public function getAll()
     {
         try {
-            $rootId = $this->_getRoot();
-            $levels = $this->_getLevels($rootId);
+            $rootId = $this->getRoot();
+            $levels = $this->getLevels($rootId);
         } catch (VSException $e) {return array();}
 
         $categories = array();

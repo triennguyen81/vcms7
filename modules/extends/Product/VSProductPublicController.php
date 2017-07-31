@@ -277,7 +277,7 @@ class VSProductPublicController extends VSControllerPublic
                 $modelProductTracking = VSModel::getInstance()->load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
             }
-            
+
             $this->view->make(array(
                 'product'                 => $product,
                 'productImages'           => $productImages,

@@ -6,7 +6,8 @@
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.0
+ * @since VCMS 7.3, Attribute 1.0
  */
 
 class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
@@ -51,17 +52,17 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          * Table store attribute data.
          */
             ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
-            ->addColumn('public_title')->setVarchar(128)->addComment('Tên thuộc tính hiển thị trong trang public')
-            ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định thuộc tính')
-            ->addColumn('intro')->setVarchar(255)->addComment('Mô tả thuộc tính')
-            ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
-            ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Giá trị chọn một hay nhiều')
-            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
-            ->addColumn('apply_filter')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Có áp dụng filter hay không')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex('title')->fullText()
-            ->addIndex('key')
+                ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
+                ->addColumn('public_title')->setVarchar(128)->addComment('Tên thuộc tính hiển thị trong trang public')
+                ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định thuộc tính')
+                ->addColumn('intro')->setVarchar(255)->addComment('Mô tả thuộc tính')
+                ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
+                ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Giá trị chọn một hay nhiều')
+                ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
+                ->addColumn('apply_filter')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Có áp dụng filter hay không')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
+                ->addIndex('key')
         /**
          * Table store option or value of an attribute.
          */
@@ -111,7 +112,6 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->setVersion("1.1")
         //     ->addTable('attributes_objects_text')
         //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
         //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')

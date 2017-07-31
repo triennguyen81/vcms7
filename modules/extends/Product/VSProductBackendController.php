@@ -5,7 +5,8 @@
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.3
+ * @since VCMS 7.1, Product 1.0
  */
 
 class VSProductBackendController extends VSControllerBackend
@@ -959,10 +960,10 @@ class VSProductBackendController extends VSControllerBackend
                 $data['tier_prices'] = $this->request->post('tier_prices');
 
                 // Converting date
-                $data['new_from']     = VSDateTime::parseInputDate($data['new_from']);
-                $data['new_to']       = VSDateTime::parseInputDate($data['new_to']);
-                $data['special_from'] = VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = VSDateTime::parseInputDate($data['special_to']);
+                $data['new_from']     = empty($data['new_from'])?'':VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = empty($data['new_to'])?'':VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = empty($data['special_from'])?'':VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = empty($data['special_to'])?'':VSDateTime::parseInputDate($data['special_to']);
 
                 if ($product) {
                     $this->model->edit($productId, $data);

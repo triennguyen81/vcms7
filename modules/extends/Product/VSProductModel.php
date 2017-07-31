@@ -547,33 +547,39 @@ class VSProductModel extends VSModelBackend
             $modelArticle->addToObject('Product',$productId,$data['article_ids']);
         }
 
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->addObject('Product', $productId, $data['location']);
+        }
+
         $this->end();
 
         return $productId;
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($productId = 0, $data = array())
     {
         // Beginning transaction
         $this->start();
         parent::setNoCommit();
 
-        $data['sku'] = $this->__validateSku($data['sku'], $id);
-        parent::edit($id, $data);
+        $data['sku'] = $this->__validateSku($data['sku'], $productId);
+        $product = parent::edit($productId, $data);
 
         // Tier pricing
         if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
             $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
-            $modelTierPrice->addToProduct($id, $data);
+            $modelTierPrice->addToProduct($productId, $data);
         }
 
         // Product option processing
-        $this->__addOptions($id, $data);
+        $this->__addOptions($productId, $data);
         // Configurable product processing
-        $this->__addConfigurableProducts($id,$data);
+        $this->__addConfigurableProducts($productId,$data);
         // Bundle product processing
         // Add new bundle options & their items
-        $this->__addNewBundleOptions($id, $data);
+        $this->__addNewBundleOptions($productId, $data);
 
         if(VSSetting::s('product_use_user_group_price',0) == 1 && !empty($data['user_group_price'])) {
             $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
@@ -581,7 +587,7 @@ class VSProductModel extends VSModelBackend
             $priceData = $data['user_group_price'];
             if(empty($priceData['id'])) {
                 $userGroupPriceData = array(
-                    'product_id' => $id,
+                    'product_id' => $productId,
                     'user_group_id' => 0,
                     'price' => $data['user_group_price']['price']
                 );
@@ -596,7 +602,13 @@ class VSProductModel extends VSModelBackend
         if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
         && !empty($data['article_ids'])) {
             $modelArticle = VSModel::getInstance()->load("Article");
-            $modelArticle->addToObject('Product',$id,$data['article_ids']);
+            $modelArticle->addToObject('Product',$productId,$data['article_ids']);
+        }
+
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->addObject($product, $data['location']);
         }
 
         $this->end();
@@ -788,10 +800,6 @@ class VSProductModel extends VSModelBackend
 
     public function getItem($id = 0, $reload = false)
     {
-        if (isset($this->_items[$id])) {
-            return $this->_items[$id];
-        }
-
         $item = parent::getItem($id, $reload);
 
         // Add bundle options
@@ -827,6 +835,12 @@ class VSProductModel extends VSModelBackend
             $modelArticle = VSModel::getInstance()->load("Article");
             $articles = $modelArticle->getRelatedArticles("Product",$item->getId());
             $item->addArticles($articles);
+        }
+
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->getByObject($item);
         }
 
         return $item;

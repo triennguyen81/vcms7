@@ -1,0 +1,76 @@
+<?php
+/**
+ * Class VSLocationAreaPublicModel
+ * @category Module
+ * @package Location
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.1, Locaiton 1.0
+ */
+
+ class VSLocationAreaPublicModel extends VSBinaryTree {
+      private static $__instance = null;
+      protected $_tableName      = TABLE_PREFIX . 'location_areas';
+      protected $_primaryKey     = 'location_areas_id';
+      protected $_fieldPrefix    = 'location_areas_';
+      protected $_keyField       = 'location_areas_key';
+
+      protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
+      protected $_locationAreaPrefix = 'locations_areas_';
+
+      public function mapLocations($locations = array()) {
+          if(empty($locations)) return;
+          
+          $sql = "SELECT la.".$this->_locationAreaPrefix."location_id AS id, a.* FROM ".$this->_tableName." a
+            LEFT JOIN ".$this->_tableLocationArea." la
+            ON la.".$this->_locationAreaPrefix."area_id=a.".$this->_primaryKey."
+            WHERE la.".$this->_locationAreaPrefix."location_id IN(".VSString::implode(",", VSArray::keys($locations)).")";
+          $data = $this->query($sql);
+
+          $areas = array();
+          foreach($data as $row) {
+              $area = $this->parseEntity($row);
+              $locations[$row['id']]->addParent($area);
+              $areas[$area->getId()] = $area;
+          }
+
+          return $areas;
+      }
+    //   public function getAll()
+    //   {
+    //       $rootId      = $this->getRoot();
+    //       $rootArea = $this->_items[$rootId];
+      //
+    //       $childrenIds = $this->_getChildren($rootId);
+      //
+    //       $areas = array($rootId => $rootArea);
+    //       foreach ($childrenIds as $id) {
+    //           $areas[$id] = $this->_items[$id];
+    //       }
+      //
+    //       return $areas;
+    //   }
+
+      /**
+       * Get instance of object for Singleton.
+       * @return $__instance - Instance of object.
+       */
+      public static function getInstance()
+      {
+          if (null === self::$__instance) {
+              self::$__instance = new self();
+          }
+
+          return self::$__instance;
+      }
+
+      /**
+       * Class constructor. A model need to load an enity.
+       */
+      public function __construct()
+      {
+          parent::__construct();
+          $this->_entity = VSEntity::getInstance()->load($this);
+      }
+ }

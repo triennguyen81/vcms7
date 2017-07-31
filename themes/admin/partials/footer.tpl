@@ -4,7 +4,7 @@
 <!-- Bootstrap 3.3.6 -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
 <!-- Select2 4.0.3 -->
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/i18n/vi.js"></script>
 <!-- SlimScroll 1.3.8 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js"></script>
@@ -28,6 +28,7 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
+<script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
 
 <!-- Global js -->
 <script type="text/javascript">

@@ -69,7 +69,7 @@ class VSBannerModel extends VSModelBackend
     }
 
     public function edit($bannerId = 0, $data = array()) {
-        parent::edit($bannerId, $data);
+        parent::edit($bannerId, $data);ddd($data);
         $this->__addImages($bannerId,$data['banner_images']);
 
         return $bannerId;
@@ -131,7 +131,8 @@ class VSBannerModel extends VSModelBackend
 
         if(!$banner->getStatus()) return false;
 
-        $images = $this->__modelImage->getByBanner($banner, true);
+        $timeTracking = empty(VSSetting::s('banner_time_tracking', 0))?false:true;
+        $images = $this->__modelImage->getByBanner($banner, $timeTracking);
         $banner->addImages($images);
 
         return $banner;

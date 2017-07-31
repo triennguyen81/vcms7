@@ -267,10 +267,6 @@ class VSProductPublicModel extends VSModelPublic
      */
     public function getItem($id = 0, $reload = false)
     {
-        if ($reload === false && isset($this->_items[$id])) {
-            return $this->_items[$id];
-        }
-
         $item = parent::getItem($id, $reload);
         if($item->getStatus() == 0) {
             throw new VSException("Không tìm thấy sản phẩm mà bạn yêu cầu",'product_not_exist');
@@ -291,6 +287,12 @@ class VSProductPublicModel extends VSModelPublic
         if(!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
             $modelArticle = VSModel::getInstance()->load("Article");
             $modelArticle->loadRelatedArticles(array($item->getId() => $item));
+        }
+
+        // Location
+        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation->getByObject($item);
         }
 
         return $item;
@@ -482,6 +484,13 @@ class VSProductPublicModel extends VSModelPublic
             $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
         }
 
+        if(!empty($filters['areas'])) {
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery("Product", VSArray::last($filters['areas']), $this->_primaryKey);
+            $condition[] = $this->_primaryKey." IN (".$locationQuery.")";
+            unset($filters['areas']);
+        }
+
         // Attribute filters
         $subSql       = array();
         $subSqlString = "";
@@ -504,7 +513,8 @@ class VSProductPublicModel extends VSModelPublic
                 }
 
                 // Get attribute id
-                if (!$attributeId = VSString::removeFirst($attr, "_")) {
+                $attributeId = VSString::removeFirst($attr, "_");
+                if (!is_int($attributeId)) {
                     // Using key
                     if ($attribute = $modelAttribute->getByKey($attr)) {
                         $attributeId = $attribute->getId();

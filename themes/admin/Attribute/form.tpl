@@ -102,12 +102,12 @@
                                 <label>{% lang attribute_apply_filter = "Đưa vào bộ lọc" %}?</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                                        <input id="in-filter" type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                                        <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
                                     </label>
                                 </div>
                             </div>

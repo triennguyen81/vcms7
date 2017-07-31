@@ -334,7 +334,7 @@ class VSControllerBackend extends VSController
             return false;
         }
 
-        if(empty($model)) $model = $this->model;
+        if(null === $model) $model = $this->model;
 
         try {
             $item = $model->getItem($id);
