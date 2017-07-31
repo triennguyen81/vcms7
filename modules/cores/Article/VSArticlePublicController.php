@@ -119,7 +119,6 @@ class VSArticlePublicController extends VSControllerPublic
 
         $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
-
         $vars['articles'] = $articles;
         $vars['articleImgs'] = $articleImgs;
 
@@ -244,7 +243,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             $this->view->make($vars);
-        } catch (VSException $e) {ddd("go here");
+        } catch (VSException $e) {
             // VSDebug::logError($e->message());
             // VSRedirect::to('/');
             $this->error404($e->message());
