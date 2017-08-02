@@ -304,7 +304,9 @@ class VSCategoryBackendController extends VSControllerBackend
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
         // On adding action, group have been selected
-        if ($attributeGroup = $attributeGroupModel->getByObject($item)) {
+        $attributeGroup = $attributeGroupModel->getByObject($item);
+        // ddd($attributeGroup);
+        if ($attributeGroup instanceof VSAttributeGroupEntity) {
             $attributeGroup->setObject($item);
             $this->view->addGlobal('attributeGroup', $attributeGroup);
             $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));

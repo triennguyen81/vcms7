@@ -121,7 +121,8 @@ class VSControllerBackend extends VSController
     private function __editInitAttribute($item = null)
     {
         if($this->__attributeInit() === false) return;
-
+        if($this->request->vs(0) === 'category') return;
+        
         $attributeModel      = VSModel::getInstance()->load('Attribute');
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');

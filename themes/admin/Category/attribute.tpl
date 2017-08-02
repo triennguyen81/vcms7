@@ -1,5 +1,5 @@
 <div class="row">
-    {% if attributeSets is not empty %}
+    {% if attributeSets|length > 1 %}
     <div class="form-group col-md-12">
         <label>{% lang product_select_attribute_set = 'Chọn nhóm thuộc tính' %}</label>
         <select name="attribute_group_select" id="select-attribute-group" class="form-control vsselect" style="width: 100%">
