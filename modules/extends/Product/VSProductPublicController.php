@@ -224,9 +224,13 @@ class VSProductPublicController extends VSControllerPublic
     public function detail()
     {
         $productId = intval($this->request->vs(2));
+        $vars = array();
+
         // Get product
         try {
             $product = $this->model->getItem($productId, true);
+            $vars['product'] = $product;
+
             $productImages = array();
             $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
             // Loading children images
@@ -236,14 +240,32 @@ class VSProductPublicController extends VSControllerPublic
                     $productImages[$configurableId] = VSFile::getInstance()->getDataByListIds('Product', $configurableId);
                 }
             }
-
-            $productImgs = array();
-            if(count($product->getRelatedProducts()) > 0) {
-                $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($product->getRelatedProducts()));
-            }
+            $vars['productImages'] = $productImages;
 
             // Loading documents
             $productDocuments = VSFile::getInstance()->getDataByListIds('Product_doc', $productId);
+            $vars['productDocuments'] = $productDocuments;
+
+            // Get products in same categories
+            if(VSSetting::s('product_public_detail_show_same_categories', 0)) {
+                $sameCategories = $product->parents();
+                VSArray::shift($sameCategories);
+
+                $sameCategoryProducts = $this->model->getByCategoryIds(VSArray::keys($sameCategories), array(
+                    'limit' => VSSetting::s('product_public_detail_same_categories_limit', 12),
+                    'load_category' => empty(VSSetting::s('product_public_detail_same_categories_load_category', 0))?false:true,
+                    'ignore_ids' => array($product->getId())
+                ));
+                
+                $vars['sameCategoryProducts'] = $sameCategoryProducts;
+            }
+
+            $productImgs = array();
+            $products = $this->model->getItems();
+            if(count($products) > 1) {
+                $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+            }
+            $vars['productImgs'] = $productImgs;
         } catch (VSException $e) {
             $this->error404();
         }
@@ -281,12 +303,7 @@ class VSProductPublicController extends VSControllerPublic
                 $modelProductTracking->increaseView($product);
             }
 
-            $this->view->make(array(
-                'product'                 => $product,
-                'productImages'           => $productImages,
-                'productImgs'             => $productImgs,
-                'productDocuments'        => $productDocuments
-            ));
+            $this->view->make($vars);
         } catch (VSException $e) {
             VSRedirect::to($this->request->vs(0));
         }

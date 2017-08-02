@@ -668,7 +668,7 @@ class VSProductPublicModel extends VSModelPublic
         " AND p." . $this->_fieldPrefix . "visibility IN (" . VSProductVisibility::CATALOG . "," . VSProductVisibility::CATALOG_SEARCH . ")";
 
         if (!empty($filters['ignore_ids'])) {
-            $condition[] = "AND p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            $condition[] = "p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
             unset($filters['ignore_ids']);
         }
 
