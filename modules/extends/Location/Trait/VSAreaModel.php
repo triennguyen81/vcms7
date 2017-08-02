@@ -10,6 +10,18 @@
  */
 
 trait VSLocationAreaModelTrait {
+    public function suggest($keyword, VSLocationAreaEntity $area) {
+        $sql = "SELECT * FROM ".$this->_tableName."
+            WHERE ".$this->_fieldPrefix."title LIKE ".$this->doQuote('%'.$keyword.'%')."
+            AND ".$this->_fieldPrefix."left > ".$area->getLeft()."
+            AND ".$this->_fieldPrefix."right < ".$area->getRight();
+        $data = $this->query($sql);
+
+        $areas = $this->parseEntities($data);
+
+        return $areas;
+    }
+
     public function getByLocation(VSEntity $location) {
         $sql = "SELECT a.* FROM ".$this->_tableName." a
           LEFT JOIN ".$this->_tableLocationArea." la

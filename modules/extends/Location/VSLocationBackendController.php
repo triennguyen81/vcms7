@@ -192,10 +192,7 @@ class VSLocationBackendController extends VSControllerBackend {
         if(strlen($keyword) < 3) return VSJson::response(array());
 
         $rootArea = $this->modelArea->getRoot();
-        $areas = $this->modelArea->search($keyword,array(), array(
-            'left >' => $rootArea->getLeft(),
-            'right <' => $rootArea->getRight()
-        ));
+        $areas = $this->modelArea->suggest($keyword, $rootArea);
 
         $result = array();
         foreach($areas as $area) {
