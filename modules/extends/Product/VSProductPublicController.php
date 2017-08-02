@@ -256,7 +256,7 @@ class VSProductPublicController extends VSControllerPublic
                     'load_category' => empty(VSSetting::s('product_public_detail_same_categories_load_category', 0))?false:true,
                     'ignore_ids' => array($product->getId())
                 ));
-                
+
                 $vars['sameCategoryProducts'] = $sameCategoryProducts;
             }
 
@@ -473,8 +473,8 @@ class VSProductPublicController extends VSControllerPublic
 
         $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
 
-        if($sort = $this->request->get('sort')) $filters['sort'] = $this->__parseSorting($sort);
-        else $filters['sort']       = array('updated_at' => 'DESC');
+        // if($sort = $this->request->get('sort')) $filters['sort'] = $this->__parseSorting($sort);
+        // else $filters['sort']       = array('updated_at' => 'DESC');
 
         if($limit = $this->request->get('pagesize')) $filters['limit'] = $limit;
         else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_filter_limit", 12);

@@ -205,7 +205,7 @@ class VSMenuModel extends VSMenu
 
         try
         {
-            $result = $this->moveNodeAtIndex($id, $item->getMappingData());
+            $result = parent::updateNode($id, $item->getMappingData());
             if ($result === false) {
                 throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
             }

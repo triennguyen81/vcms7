@@ -356,30 +356,32 @@ class VSProductPublicModel extends VSModelPublic
 
         // Sku & title search
         $isSearch = false;
-        if(!empty($filters['title']) && $filters['title'] == $filters['sku']) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+        if(!empty($filters['title'])) {
+            $title = VSString::implode(" ", $filters['title']);
             unset($filters['title']);
+        }
+        if(!empty($filters['sku'])) {
+            $sku = VSString::implode(" ", $filters['sku']);
             unset($filters['sku']);
+        }
+        if(!empty($title) && $title == $sku) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($title)." IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
         }
-        elseif(!empty($filters['title']) && !empty($filter['sku'])) {
+        elseif(!empty($title) && !empty($filter['sku'])) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($filters['title']." ".$filters['sku'])." IN NATURAL LANGUAGE MODE)";
-            unset($filters['title']);
-            unset($filters['sku']);
+                $this->doQuote($title." ".$sku)." IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
         }
-        elseif(!empty($filters['title'])) {
+        elseif(!empty($title)) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."title) AGAINST(".
-                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
-            unset($filters['title']);
+                $this->doQuote($title)." IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
         }
-        elseif(!empty($filters['sku'])) {
+        elseif(!empty($sku)) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($filters['sku'])." IN NATURAL LANGUAGE MODE)";
-            unset($filters['sku']);
+                $this->doQuote($sku)." IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
         }
 
