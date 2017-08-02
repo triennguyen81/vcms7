@@ -41,7 +41,7 @@ $(document).ready(function(){
 
 	    $('#btn_select_file').click(function(){
 	    	var limit = {{ FILE_DATA_LIMIT > 1 ? FILE_DATA_LIMIT : 1 }};
-	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var img_url = $('input[name="chkId[]"]:checked').data('img-url');
 	    	var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
 
 	        dialogArguments.window.$('#' + dialogArguments.input).val(img_url);
@@ -100,7 +100,7 @@ $(document).ready(function(){
 		            listFileChecked.push(listFileIds[i]);
 		        }
 		    }
-			
+
 		    if (listFileChecked.length > limit) {
 		    	var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
 		    	swal('{% lang global_error = "Lỗi!" %}', msg, 'error');
