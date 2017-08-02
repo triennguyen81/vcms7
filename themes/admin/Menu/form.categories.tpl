@@ -10,8 +10,8 @@
         <form id="frm-category" action="{{ MODULE_URL }}category" method="post">
             <div class="box-body">
                 <select class="form-control" id="module-category">
-                    {% for row in modulecategories %}
-                    {% if row.getTitle != 'File' %}
+                    {% for row in moduleCategories %}
+                    {% if row.getTitle != 'File' and SETTING.s((row.getKey|replace({'@':''}))|lower~'_show_categories', 0) == 1 %}
                     <option value="{{ row.getKey }}">{{ row.getTitle }}</option>
                     {% endif %}
                     {% endfor %}

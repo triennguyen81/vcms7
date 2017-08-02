@@ -410,7 +410,7 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addGlobal('menuitems', $menuItems);
         $this->view->addGlobal('chosenid', $chosenMenuId);
         $this->view->addGlobal('recentarticles', $recentArticles);
-        $this->view->addGlobal('modulecategories', $moduleCategories);
+        $this->view->addGlobal('moduleCategories', $moduleCategories);
         $this->view->addGlobal('categories', $categories);
     }
 

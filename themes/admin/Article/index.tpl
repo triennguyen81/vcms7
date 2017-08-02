@@ -54,7 +54,7 @@
                                 </a>
                             </th>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang article_category = "Danh mục " %}</th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
@@ -107,7 +107,7 @@
                                 </a>
                             </td>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in row.getParents %}
                                 <a href="{{ languageBase }}/{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>

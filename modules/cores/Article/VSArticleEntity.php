@@ -155,10 +155,8 @@ class VSArticleEntity extends VSEntity
 
     public function __construct()
     {
-        if(!empty(VSRequest::vs(0)) && empty(VSSetting::s(VSRequest::vs(0)."_show_category"))) {
-            $this->_multipleParents = false;
-        }
     }
+    
     public function getFiles(){
 
        return VSFile::getInstance()->getDataByListIds('article',$this->getId());
