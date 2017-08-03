@@ -153,7 +153,7 @@ class VSEntity
      * @return VSEntity
      */
     public function lastParent() {
-        return end($this->_parents);
+        return VSArray::last($this->_parents);
     }
 
     /**
@@ -162,11 +162,7 @@ class VSEntity
      */
     public function firstParentId()
     {
-        if (!$this->_multipleParents || empty($this->_parentIds)) {
-            return;
-        }
-
-        return reset($this->_parentIds);
+        return VSArray::first($this->_parentIds);
     }
 
     /**
@@ -175,11 +171,7 @@ class VSEntity
      */
     public function lastParentId()
     {
-        if (!$this->_multipleParents || empty($this->_parentIds)) {
-            return;
-        }
-
-        return end($this->_parentIds);
+        return VSArray::last($this->_parentIds);
     }
 
     /**
@@ -188,10 +180,6 @@ class VSEntity
      */
     public function addParentIds($ids = array())
     {
-        if (!$this->_multipleParents || !is_array($ids)) {
-            return;
-        }
-
         $this->_parentIds = $ids + $this->_parentIds;
     }
 
@@ -547,10 +535,6 @@ class VSEntity
         $entity->__setProperties($properties);
         $moduleName = VSModule::parse($callerClass);
         $entity->__setModuleName($moduleName);
-
-        if ($object->entityHasParents()) {
-            $entity->_multipleParents = true;
-        }
 
         return $entity;
     }

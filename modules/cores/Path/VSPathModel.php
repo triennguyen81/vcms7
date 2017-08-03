@@ -159,18 +159,7 @@ class VSPathModel extends VSPath
      */
     private function __getCategorySlug($entity)
     {
-        if ($entity->isMultipleParents()) {
-            $categoryId = $entity->lastParentId();
-        } else {
-            if (!$entity->hasField('categories_id')) {
-                return;
-            }
-            $categoryId = $entity->getParentIds();
-        }
-
-        if (empty($categoryId)) {
-            return;
-        }
+        $categoryId = $entity->lastParentId();
 
         $categoryModel = VSModel::getInstance()->load("Category");
         $path          = $categoryModel->getPath($categoryId);
