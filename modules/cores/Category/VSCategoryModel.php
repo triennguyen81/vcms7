@@ -133,7 +133,7 @@ class VSCategoryModel extends VSCategory
     public function edit($id = 0, $data = array())
     {
         $oldItem = $this->getNode($id);
-        $item    = $this->_entity->init($data,$this->_fieldPrefix);
+        $item    = clone $this->_entity->init($data,$this->_fieldPrefix);
 
         // Check if admin choose itself as parent category
         if ($oldItem->getId() == $item->getParentId()) {
@@ -164,7 +164,7 @@ class VSCategoryModel extends VSCategory
         $this->__saveAttribute($id,$data);
 
         $this->end();
-        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
+        VSModel::getInstance()->load('Path')->editPath($oldItem, $item);
 
         return true;
     }

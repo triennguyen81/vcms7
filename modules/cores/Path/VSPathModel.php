@@ -76,7 +76,7 @@ class VSPathModel extends VSPath
         if ((!$oldItem instanceof VSEntity)
             || (!$newItem instanceof VSEntity)) {
             $this->back();
-            throw new VSException("Old & new item must be instance of VSEntity");
+            throw new VSException(__METHOD__." - Old & new item must be instance of VSEntity");
         }
 
         // Get old slug, old item slug to compare and update later
@@ -85,7 +85,7 @@ class VSPathModel extends VSPath
         $oldItemSlug = $oldItem->getItemSlug(false);
 
         // If old item slug does not exist in path, just add it
-        if ($oldItemSlug === false) {
+        if (false === $oldItemSlug) {
             $this->addPath($newItem);
             return;
         }
@@ -386,7 +386,6 @@ class VSPathModel extends VSPath
                 'redirect'         => self::NON_REDIRECT,
             );
 
-            parent::setNoCommit();
             parent::add($pathData);
         } catch (VSException $e) {
             $this->back();

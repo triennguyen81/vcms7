@@ -1,7 +1,7 @@
 <style>
 .category-items {
     list-style: none;
-    padding: 0 10px;
+    padding: 0px 20px 0 35px
 }
 
 .category-items ul {
