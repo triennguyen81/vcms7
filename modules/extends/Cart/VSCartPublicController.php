@@ -43,9 +43,13 @@ class VSCartPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
 
+        $ProductImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+
         $vars = array(
-            'cart' => $cart,
+            'cart'            => $cart,
+            'ProductImgs' => $ProductImgs,
         );
+
 
         try {
             $user = null;
