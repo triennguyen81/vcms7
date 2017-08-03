@@ -122,11 +122,11 @@ class VSCartPublicController extends VSControllerPublic
         $this->view->make($vars);
     }
 
-    public function postAdd()
-    {
-        $productId = $this->request->post('product_id');
+    private function __addItem($data = array()) {
+        $productId = intval($data['product_id']);
+        $quantity = empty($data['quantity']) ? 1 : $data['quantity'];
+
         // Check if current request is from ajax
-        $isAjax = empty($this->request->post('ajax'))?false:true;
         if ($isAjax) {
             $result = array('status' => true, 'message' => '');
         }
@@ -137,7 +137,7 @@ class VSCartPublicController extends VSControllerPublic
             $productItems = array();
             // Configurable product process
             if ($product->getType() == VSProductType::CONFIGURABLE) {
-                $configurableId = $this->request->post('configurable_id');
+                $configurableId = $data['configurable_id'];
                 // If configurable id is empty
                 if(empty($configurableId)) {
                     // Ajax pop up to choose configurable attribute
@@ -159,9 +159,6 @@ class VSCartPublicController extends VSControllerPublic
                 $productItems[$configurableProduct->getId()] = $configurableProduct;
             }
 
-            $quantity = intval($this->request->post('quantity'));
-            $quantity = empty($quantity) ? 1 : $quantity;
-
             $cart = $this->model->get();
             $item = $cart->item($product->getId());
             $itemQuantity = 0;
@@ -179,12 +176,12 @@ class VSCartPublicController extends VSControllerPublic
             $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
             // Trigger post add to cart
             VSEvent::trigger("cart/postAdd");
-            
+
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
                 $this->setMessage($successMsg);
                 // If return parameter is not passed
-                if (empty($this->request->get('return'))) {
+                if (empty($data['return'])) {
                     VSRedirect::to($this->request->vs(0));
                 }
 
@@ -216,11 +213,32 @@ class VSCartPublicController extends VSControllerPublic
 
         $this->setErrors($errorMsg);
         // If return parameter is not passed
-        if (empty($this->request->get('return'))) {
+        if (empty($data['return'])) {
             VSRedirect::to($this->request->vs(0));
         }
 
         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function add() {
+        $this->__addItem(array(
+            'product_id' => $this->request->vs(2),
+            'configurable_id' => $this->request->post('configurable_id'),
+            'quantity' => $this->request->vs(3),
+            'is_ajax' => empty($this->request->get('ajax'))?false:true,
+            'return' => $this->request->get('return')
+        ));
+    }
+
+    public function postAdd()
+    {
+        $this->__addItem(array(
+            'product_id' => $this->request->post('product_id'),
+            'configurable_id' => $this->request->post('configurable_id'),
+            'quantity' => $this->request->post('quantity'),
+            'is_ajax' => empty($this->request->post('ajax'))?false:true,
+            'return' => $this->request->post('return')
+        ));
     }
 
     /**

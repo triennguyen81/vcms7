@@ -39,7 +39,9 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelProduct  = VSModel::getInstance()->load('Product');
         $this->modelCategory = VSModel::getInstance()->load('category');
         $this->modelCart     = VSModel::getInstance()->load('cart');
-        $this->modelUser     = VSModel::getInstance()->load('User');
+
+        $this->modelUser = null;
+        if(VSModule::checkInstall('User')) $this->modelUser     = VSModel::getInstance()->load('User');
 
         // Module breadcrumb
         if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
@@ -125,39 +127,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         try {
-            $modelReceiver = VSModel::getInstance()->load($this->modelUser, "Receiver");
-            $receiver      = $modelReceiver->getByUser($user);
-            if (false === $receiver) {
-                $receiver = $user;
-            }
-
-            // Get locations
-            $shippingController = $this->__getShippingController();
-            $provinces          = $shippingController->getProvinces();
-            // Process for logged in user
-            $districts   = array();
-            $wards       = array();
-            $receiver_districts = array();
-            $receiver_wards = array();
-            $shippingFee = null;
-            if (false !== $receiver) {
-                // Get districts from user's province
-                $receiver_districts = $shippingController->getAreas($receiver->getProvince(), 'district');
-                // Get wards from user's district
-                $receiver_wards = $shippingController->getAreas($receiver->getDistrict(), 'ward');
-                // Calculate shipping fee
-                if (!empty($receiver->getWard())) {
-                    $data = array(
-                        'provinceId' => $user->getProvince(),
-                        'districtId' => $user->getDistrict(),
-                        'wardId'     => $user->getWard(),
-                        'amount'     => $cart->total(),
-                    );
-
-                    $shippingFee = $shippingController->calculate($data);
-                }
-            }
-
+            VSEvent::trigger('order/receiver/info', $user);
             // Clean all checking out cart
             $this->model->cleanCheckingOut();
         } catch (VSException $e) {
@@ -166,16 +136,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $this->view->make(array(
             'cart'               => $cart,
-            'receiver'           => $receiver,
-            'provinces'          => $provinces,
-            'districts'          => $districts,
-            'receiver_districts' => $receiver_districts,
-            'billing_districts'  => $districts,
-            'wards'              => $wards,
-            'receiver_wards'     => $receiver_wards,
-            'billing_wards'      => $wards,
-            'shippingFee'        => $shippingFee,
-            'captcha'            => $captchaImg,
+            'captcha'            => $captchaImg
         ));
     }
 
@@ -339,6 +300,14 @@ class VSOrderPublicController extends VSControllerPublic
         VSRedirect::to('order/info');
     }
 
+    private function __calculateCartItemTotal(VSCartItemEntity $cartItem) {
+        if(VSModule::checkInstall('Promotion')) {
+            $promotionHandler = VSPromotionHandler::getInstance();
+            return $promotionHandler->calculateCartItemTotal($cartItem);
+        }
+
+        $cartItem->total();
+    }
     /**
      * Build order items from cart.
      * @param  VSCartEntity $cart.
@@ -346,7 +315,6 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildOrderItems(VSCartEntity $cart)
     {
-        $promotionHandler = VSPromotionHandler::getInstance();
         $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
 
         $orderItems = array();
@@ -373,7 +341,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $sellPrice = $promotionHandler->calculateCartItemTotal($item);
+            $sellPrice = $this->__calculateCartItemTotal($item);
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
@@ -398,7 +366,7 @@ class VSOrderPublicController extends VSControllerPublic
                 );
             }
 
-            $total = $promotionHandler->calculateCartItemTotal($item);
+            $total = $this->__calculateCartItemTotal($item);
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -419,12 +387,13 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
-        $user = $this->modelUser->getLoggedIn();
+        $user = false;
         // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
             return $user;
         }
 
+        $user = $this->modelUser->getLoggedIn();
         if ($user === false) {
             $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
@@ -727,8 +696,13 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
 
-                $promotionHandler = VSPromotionHandler::getInstance();
-                $data['total']  = $cart->total() - $promotionHandler->totalDiscount() - $usedCoinValue;
+                $totalCartDiscount = 0;
+                if(VSModule::checkInstall('Promotion')) {
+                    $promotionHandler = VSPromotionHandler::getInstance();
+                    $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                }
+                
+                $data['total']  = $cart->total() - $totalCartDiscount;
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
@@ -758,51 +732,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'postData' => $data,
             );
 
-            // Get locations
-            $shippingController = $this->__getShippingController();
-            $vars['provinces']  = $shippingController->getProvinces();
-            // Get list of districts with from selected user's, receiver's, billing's province
-            $districts = array();
-            if (!empty($data['province'])) {
-                $districts        = $shippingController->getAreas($data['province'], 'district');
-                $var['districts'] = $districts;
-            }
-            if (!empty($data['receiver_province'])) {
-                $receiver_districts         = $shippingController->getAreas($data['receiver_province'], 'district');
-                $vars['receiver_districts'] = $receiver_districts;
-            }
-            if (!empty($data['billing_province'])) {
-                $billing_districts         = $shippingController->getAreas($data['billing_province'], 'district');
-                $vars['billing_districts'] = $billing_districts;
-            }
-            // Get list of wards with from selected user's, receiver's, billing's province
-            $wards = array();
-            if (!empty($data['district'])) {
-                $wards         = $shippingController->getAreas($data['district'], 'ward');
-                $vars['wards'] = $wards;
-            }
-            if (!empty($data['receiver_ward'])) {
-                $receiver_wards         = $shippingController->getAreas($data['receiver_district'], 'ward');
-                $vars['receiver_wards'] = $wards;
-            }
-            if (!empty($data['billing_ward'])) {
-                $billing_wards          = $shippingController->getAreas($data['billing_district'], 'ward');
-                $vars['receiver_wards'] = $wards;
-            }
-            // Calculate shipping
-            $shippingFee = 0;
-            if (!empty($data['receiver_ward'])) {
-                $shippingData = array(
-                    'provinceId' => $data['receiver_province'],
-                    'districtId' => $data['receiver_district'],
-                    'wardId'     => $data['receiver_ward'],
-                    'amount'     => $cart->total(),
-                );
-
-                $shippingFee = $shippingController->calculate($shippingData);
-            }
-
-            $vars['shippingFee'] = $shippingFee;
+            VSEvent::trigger('order/receiver/postinfo');
 
             $this->setErrors($errors);
             $this->view->render('Order/info', $vars);

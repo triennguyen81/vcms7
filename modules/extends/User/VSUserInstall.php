@@ -8,7 +8,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.3
  *
  */
 
