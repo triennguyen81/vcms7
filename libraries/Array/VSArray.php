@@ -7,6 +7,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0
  */
 
 class VSArray
@@ -14,22 +15,21 @@ class VSArray
     private static $__instance = null;
 
     /**
-     * GetInstance
-     * @return $__instance
+     * Positionize elements of array as a circle.
+     * @param  array  $array
+     * @param  integer $resetAtIndex - Move the element at index to position 0.
+     * @return array
      */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
+    public static function rotate($array, $resetAtIndex = 0) {
+        $count = count($array);
+        $sliceElements = self::slice($array, 0, $resetAtIndex, null, true);
+        $repositionElements = self::slice($array, $resetAtIndex, null, true);
+        foreach($sliceElements as $key => $element) {
+            $repositionElements[$key] = $element;
         }
 
-        return self::$__instance;
+        return $repositionElements;
     }
-
-    private function __construct()
-    {
-    }
-
     /**
      * Reverse array order.
      * @param  array  $array
@@ -417,5 +417,22 @@ class VSArray
         }
 
         return true;
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    private function __construct()
+    {
     }
 }
