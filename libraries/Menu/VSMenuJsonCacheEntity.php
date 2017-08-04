@@ -18,6 +18,7 @@ class VSMenuJsonCacheEntity {
     public $left = 0;
     public $right = 0;
     public $objectType = "";
+    public $_object = null;
 
     public function hasChildren() {
         return !$this->isLeaf();
