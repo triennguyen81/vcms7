@@ -35,8 +35,7 @@ class VSBinaryTreeEntity extends VSEntity
     }
 
     public function hasChildren() {
-        if($this->isLeaf()) return false;
-        else return true;
+        return !$this->isLeaf();
     }
 
     public function getLevel($shiftLevel=0) {

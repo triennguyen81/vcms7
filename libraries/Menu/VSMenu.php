@@ -68,6 +68,7 @@ class VSMenu extends VSBinaryTree
             $jsonCacheEntity->setTarget($item->getTarget());
             $jsonCacheEntity->setLeft($item->getLeft());
             $jsonCacheEntity->setRight($item->getRight());
+            $jsonCacheEntity->setObjectType($item->getObjectType());
 
             $jsonCacheObjects[] = $jsonCacheEntity;
         }

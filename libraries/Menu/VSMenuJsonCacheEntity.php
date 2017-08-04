@@ -17,6 +17,44 @@ class VSMenuJsonCacheEntity {
     public $target = "";
     public $left = 0;
     public $right = 0;
+    public $objectType = "";
+
+    public function hasChildren() {
+        return !$this->isLeaf();
+    }
+
+    public function isLeaf() {
+        return $this->getRight() == ($this->getLeft() + 1);
+    }
+
+    /**
+     * Getting object of menu, in somecase to access its data.
+     * @return instance of VSEntity - object linked by menu.
+     */
+    public function getObject()
+    {
+        if ($this->_object instanceof VSEntity) {
+            return $this->_object;
+        }
+
+        try {
+            $objectType = $this->getObjectType();
+            // Special case
+            if ($objectType == 'CustomLink') {
+                $modelName = "VSMenuModel";
+                $menuModel = VSModel::getInstance()->load($modelName);
+                $model     = VSModel::getInstance()->load($menuModel, "VSMenuCustomLinkModel");
+            } else {
+                $modelName = VS . ucfirst($objectType) . MODEL;
+                $model     = VSModel::getInstance()->load($modelName);
+            }
+
+            $item          = $model->getItem($this->getItemId(), true);
+            $this->_object = $item;
+        } catch (VSException $e) {return null;}
+
+        return $this->_object;
+    }
 
     public function init($data = array()) {
         $this->setId($data['id']);
@@ -27,6 +65,7 @@ class VSMenuJsonCacheEntity {
         $this->setTarget($data['target']);
         $this->setLeft($data['left']);
         $this->setRight($data['right']);
+        $this->setObjectType($data['objectType']);
     }
     /**
      * Just php magic method.
