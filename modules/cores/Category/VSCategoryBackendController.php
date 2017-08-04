@@ -277,15 +277,15 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         try {
-            $id = $this->model->add($data);
+            $category = $this->model->add($data);
 
-            if ($id) {
+            if ($category instanceof VSCategoryEntity) {
                 $listFileIds = $this->request->post('hd_file_category_ids');
                 $listIconIds = $this->request->post('hd_file_category_icon_ids');
                 $fileModel   = VSFile::getInstance();
 
-                $fileModel->addData($listFileIds, 'category', $id);
-                $fileModel->addData($listIconIds, 'category_icon', $id);
+                $fileModel->addData($listFileIds, 'category', $category->getId());
+                $fileModel->addData($listIconIds, 'category_icon', $category->getId());
             }
 
             $msg = $this->lang->t('add_success', "Thêm Danh mục mới thành công!");
