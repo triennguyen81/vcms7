@@ -51,6 +51,12 @@ class VSCartPublicController extends VSControllerPublic
             'ProductImgs' => $ProductImgs,
             'maxQuantity' => $maxQuantity,
         );
+        //check empty cart
+        if (empty($cart->items())) {
+             $this->setMessage($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
+                    VSRedirect::to($this->request->vs(2));
+
+        }
 
         try {
             $user = null;
