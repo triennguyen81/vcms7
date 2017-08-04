@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.1, Cart 1.0
  */
 class VSCartPublicController extends VSControllerPublic
 {
@@ -43,12 +44,12 @@ class VSCartPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
         //get ProductImg show in page cart
-        $ProductImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
         //add max value for quantity can edit in admin mode, default 20
         $maxQuantity = VSSetting::s('cart_quantity_product_limit',20);
         $vars = array(
             'cart'            => $cart,
-            'ProductImgs' => $ProductImgs,
+            'productImgs' => $productImgs,
             'maxQuantity' => $maxQuantity,
         );
         //check empty cart
@@ -259,13 +260,13 @@ class VSCartPublicController extends VSControllerPublic
      * Add by phu.lv@vietsol.net
      * Date: Fri 1:07 04/08/2017
      */
-    public function removeAll()
+    public function clear()
     {
-        //one click clear all cart
+        // One click clear all cart
         $this->model->clear();
-        //set alert message
+        // Set alert message
         $this->setMessage($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
-        //redirect to parrent page
+        // Redirect to parrent page
         VSRedirect::to($this->request->vs(0));
 
     }
