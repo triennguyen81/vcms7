@@ -836,15 +836,19 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Clearing cart
             $this->modelCart->clear();
-            // Update shipping fee & create order shipping service
-            $shippingController = $this->__getShippingController();
-            $shippingFee        = $shippingController->create($order);
-            $this->model->edit($order->getId(), array(
-                'shipping_fee' => $shippingFee,
-                'tracking_code' => $order->getTrackingCode()
-            ));
 
-            $order->setShippingFee($shippingFee);
+            // Update shipping fee & create order shipping service
+            if (VSSetting::s('order_shipping_tracking', 0)) {
+                $shippingController = $this->__getShippingController();
+                $shippingFee        = $shippingController->create($order);
+                    $this->model->edit($order->getId(), array(
+                    'shipping_fee' => $shippingFee,
+                    'tracking_code' => $order->getTrackingCode()
+                ));
+
+                $order->setShippingFee($shippingFee);
+            }
+            
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));

@@ -89,7 +89,12 @@ class VSControllerBackend extends VSController
         $data = $this->request->post();
         $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
 
+        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
         $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+        foreach($attributeGroups as $groupId => $attributeGroup) {
+            if(in_array($groupId, $attributeCategoryGroupIds)) unset($attributeGroups[$groupId]);
+        }
+
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if(empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup = current($attributeGroups);
@@ -122,7 +127,7 @@ class VSControllerBackend extends VSController
     {
         if($this->__attributeInit() === false) return;
         if($this->request->vs(0) === 'category') return;
-        
+
         $attributeModel      = VSModel::getInstance()->load('Attribute');
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
@@ -143,7 +148,11 @@ class VSControllerBackend extends VSController
         // In case the add form submited
         $data = $this->request->post();
         $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
+        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
         $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+        foreach($attributeGroups as $groupId => $attributeGroup) {
+            if(in_array($groupId, $attributeCategoryGroupIds)) unset($attributeGroups[$groupId]);
+        }
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if(empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup = current($attributeGroups);
