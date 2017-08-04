@@ -42,14 +42,15 @@ class VSCartPublicController extends VSControllerPublic
         $cart     = $this->model->get();
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
-
+        //get ProductImg show in page cart
         $ProductImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
-
+        //add max value for quantity can edit in admin mode, default 20
+        $maxQuantity = VSSetting::s('cart_quantity_product_limit',20);
         $vars = array(
             'cart'            => $cart,
             'ProductImgs' => $ProductImgs,
+            'maxQuantity' => $maxQuantity,
         );
-
 
         try {
             $user = null;
@@ -168,11 +169,13 @@ class VSCartPublicController extends VSControllerPublic
             $itemQuantity = 0;
             if($item instanceof VSCartItemEntity) $itemQuantity = $item->quantity();
 
-            if(($itemQuantity+$quantity) > 16000000) {
+            if(($itemQuantity+$quantity) > VSSetting::s('cart_quantity_product_limit',20)) {
                 $this->setErrors($this->lang->t(
                     'cart_add_quantity_over_limit',
                     "Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép."
                 ));
+                    VSRedirect::to($this->request->vs(0));
+
             }
 
             // Add to cart
@@ -246,7 +249,22 @@ class VSCartPublicController extends VSControllerPublic
     }
 
     /**
-     * Remove an item in cart.
+     * Remove all item in cart by one click
+     * Add by phu.lv@vietsol.net
+     * Date: Fri 1:07 04/08/2017
+     */
+    public function removeAll()
+    {
+        //one click clear all cart
+        $this->model->clear();
+        //set alert message
+        $this->setMessage($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
+        //redirect to parrent page
+        VSRedirect::to($this->request->vs(0));
+
+    }
+    /**
+     * Remove an item in cart
      */
     public function remove()
     {
