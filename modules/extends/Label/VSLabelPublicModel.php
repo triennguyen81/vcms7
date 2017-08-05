@@ -99,8 +99,8 @@ class VSLabelPublicModel extends VSBinaryTree
             $this->_keyField              => $key,
             $this->_fieldPrefix . 'title' => $moduleName,
         );
-        $itemId                          = $this->_appendChild($rootId, $data);
-        $node                            = $this->_getNode($itemId);
+        $itemId                          = $this->appendChild($rootId, $data);
+        $node                            = $this->getNode($itemId);
         $this->_rootModules[$moduleName] = $node;
 
         return $node;

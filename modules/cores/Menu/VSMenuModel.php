@@ -45,7 +45,7 @@ class VSMenuModel extends VSMenu
     public function addArticles($menuId = 0, $articleIds = array()) {
         // Checking if chosen menu exist
         try {
-            $menu = $this->_getNode($menuId);
+            $menu = $this->getNode($menuId);
         }
         catch(VSException $e) {
             throw new VSException(
@@ -68,7 +68,7 @@ class VSMenuModel extends VSMenu
                 $this->_fieldPrefix.'object_type' => 'Article',
                 $this->_fieldPrefix.'item_id' => $article->getId()
             );
-            $this->_appendChild($menuId, $data);
+            $this->appendChild($menuId, $data);
         }
     }
 
@@ -77,7 +77,7 @@ class VSMenuModel extends VSMenu
 
         // Checking if chosen menu exist
         try {
-            $menu = $this->_getNode($menuId);
+            $menu = $this->getNode($menuId);
         }
         catch(VSException $e) {
             throw new VSException(
@@ -96,14 +96,14 @@ class VSMenuModel extends VSMenu
                 $this->_fieldPrefix.'object_type' => 'Category',
                 $this->_fieldPrefix.'item_id' => $category->getId()
             );
-            $this->_appendChild($menuId, $data);
+            $this->appendChild($menuId, $data);
         }
     }
 
     public function addCustomLink($menuId = 0, $data = array()) {
         // Checking if chosen menu exist
         try {
-            $menu = $this->_getNode($menuId);
+            $menu = $this->getNode($menuId);
         }
         catch(VSException $e) {
             throw new VSException(
@@ -125,7 +125,7 @@ class VSMenuModel extends VSMenu
             $menuData[$this->_fieldPrefix.'item_id'] = $customLinkId;
             $menuData[$this->_fieldPrefix.'parent_id'] = $menuId;
 
-            $id = $this->_appendChild($menuId, $menuData);
+            $id = $this->appendChild($menuId, $menuData);
 
             if (!$id) {
                 throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menu_add_customlink_error');
@@ -185,7 +185,7 @@ class VSMenuModel extends VSMenu
     public function add($data = array())
     {
         $item = clone $this->_entity->init($data,$this->_fieldPrefix);
-        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+        $id = $this->appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
             throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_insert_error');
@@ -221,7 +221,7 @@ class VSMenuModel extends VSMenu
      */
     public function remove($id = 0)
     {
-        $node = $this->_getNode($id);
+        $node = $this->getNode($id);
         if ($node->isRoot()) {
             throw new VSException(
                 "Bạn không được phép xoá menu root",'menu_delete_root_error'

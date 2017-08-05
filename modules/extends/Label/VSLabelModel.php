@@ -399,8 +399,8 @@ class VSLabelModel extends VSBinaryTree
             $this->_fieldPrefix . 'title' => $moduleName,
         );
 
-        $itemId                          = $this->_appendChild($rootId, $data);
-        $node                            = $this->_getNode($itemId);
+        $itemId                          = $this->appendChild($rootId, $data);
+        $node                            = $this->getNode($itemId);
         $this->_rootModules[$moduleName] = $node;
 
         return $node;
@@ -477,7 +477,7 @@ class VSLabelModel extends VSBinaryTree
         // Begin transaction
         $this->start();
 
-        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+        $id = $this->appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
             $this->back(); // Rollback
@@ -496,7 +496,7 @@ class VSLabelModel extends VSBinaryTree
 
     public function edit($id = 0, $data = array())
     {
-        $oldItem = $this->_getNode($id);
+        $oldItem = $this->getNode($id);
         $item    = $this->_entity->init($data);
 
         // Check if admin choose itself as parent label

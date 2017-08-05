@@ -27,7 +27,7 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản lý cửa hàng");
+        $this->_setTitle("Cửa hàng");
         $this->_setDescription("Module quản lý chi nhánh cửa hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
@@ -45,17 +45,13 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('stores')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment('Tên cửa hàng')
-                ->addColumn('avatar')->setVarchar(128)->addComment('Hình ảnh cửa hàng')
                 ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
                 ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
                 ->addColumn('description')->setText()->addComment('Mô tả cửa hàng')
-                ->addColumn('manager_id')->setVarchar(128)->addComment('ID user manager')
-                ->addColumn('casher_id')->setVarchar(128)->addComment('ID user casher')
-                ->addColumn('staff_id')->setVarchar(128)->addComment('ID user staff')
-                ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
-                ->addCreatedAt()->addUpdatedAt()
-                // ->addIndex(array('name','short_name','english_name'))->fulltext()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('name')->fulltext()
+                ->addIndex('address')->fulltext()
+                ->addIndex('phone')->fulltext()
         /**
          * store product table
          */
