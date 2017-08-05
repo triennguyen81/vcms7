@@ -228,7 +228,7 @@ class VSMenuModel extends VSMenu
             );
         }
 
-        $nodeSize = $this->getSize($id);
+        $nodeSize = $node->size();
         // Begin transaction
         $this->start();
 
