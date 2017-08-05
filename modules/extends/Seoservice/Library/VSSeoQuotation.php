@@ -52,11 +52,8 @@ class VSSeoQuotation {
             sqrt((1+$shortedDifficulty*0.02)*$sixMonthGoogleCost*(1+sqrt($data['difficulty'])*2)/40)*self::USD
         );
 
-        // if($price < 2500000) $price = $price*$data['difficulty']*0.15;
-        // if($price < 2500000) $price = $price*4*(1+$data['difficulty']/100);
-        // if($price < 1500000) $price = $price*1.5;
-        //
         $price = ceil($price/500000)*500000;
+        $price = $price+($price*$shortedDifficulty*15/100);
         if($price < self::MIN_PRICE) $price = self::MIN_PRICE;
 
         return $price;

@@ -223,7 +223,8 @@ class VSSeoserviceBackendController extends VSControllerBackend {
                             $cpc = floatval(VSString::replace($cell->getCalculatedValue(), array(",")));
                             if(empty($cpc)) $cpc = 200;
                             if($cpc > 20 && $cpc < 1000 && VSString::has($cpc,'.')) $cpc = $cpc*1000;
-                            if($cpc < 200) $cpc = $cpc*VSSeoQuotation::USD;
+                            if($cpc <= 100) $cpc = $cpc*VSSeoQuotation::USD;
+                            elseif($cpc < 200) $cpc = 200;
 
                             $rowData['cpc'] = $cpc;
                         }

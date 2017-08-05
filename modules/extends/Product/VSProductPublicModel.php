@@ -487,8 +487,9 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         if(!empty($filters['areas'])) {
+            $areas = VSArray::removeNull($filters['areas']);
             $modelLocation = VSModel::getInstance()->load("Location");
-            $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery("Product", VSArray::last($filters['areas']), $this->_primaryKey);
+            $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery("Product", VSArray::last($areas), $this->_primaryKey);
             $condition[] = $this->_primaryKey." IN (".$locationQuery.")";
             unset($filters['areas']);
         }
