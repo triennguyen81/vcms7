@@ -309,7 +309,7 @@ class VSFileBackendController extends VSControllerBackend
         if ($indexFolder->getId() == $rootFolder->getId()) {
             $isRoot = 1;
         }
-        
+
         $listFolder     = $this->modelCategory->getChildren($indexFolder->getId());
         $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
 
@@ -327,7 +327,7 @@ class VSFileBackendController extends VSControllerBackend
 
         switch ($fileType = VSRequest::get('type')) {
             case 'image':
-                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
+                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpeg,jpg,gif,png')));
                 break;
             case '':
                 $listFiles = $this->model->getAll($indexFolder->getId());
@@ -337,7 +337,7 @@ class VSFileBackendController extends VSControllerBackend
         }
         $pathDisk = getcwd();
         $gettotalDisk = disk_total_space($pathDisk);
-        $getfreeDisk = disk_free_space($pathDisk); 
+        $getfreeDisk = disk_free_space($pathDisk);
         $size_prefix = array( 'B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB' );
         $base = 1024;
         $calTotalDisk = min((int)log($gettotalDisk , $base) , count($size_prefix) - 1);
@@ -467,7 +467,7 @@ class VSFileBackendController extends VSControllerBackend
 
             try {
                 if (VSRequest::get('call-from') == 'rte') {
-                    $listFiles = $this->model->searchByExt($kw, explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
+                    $listFiles = $this->model->searchByExt($kw, explode(',', VSSetting::s('file_image_extension_allow', 'jpeg,jpg,gif,png')));
                 } else {
                     $listFiles = $this->model->searchByAll($kw);
                 }
