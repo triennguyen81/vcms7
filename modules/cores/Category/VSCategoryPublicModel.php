@@ -166,8 +166,7 @@ class VSCategoryPublicModel extends VSCategory
      */
     public function searchTitle($keyword = "", $parentCategory = null) {
         if(!$parentCategory instanceof VSCategoryEntity) {
-            $parentCategoryId = $this->getRoot();
-            $parentCategory = $this->_items[$parentCategoryId];
+            $parentCategory = $this->getRoot();
         }
 
         $sql = "SELECT * FROM ".TABLE_PREFIX."categories c
