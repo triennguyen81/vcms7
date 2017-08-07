@@ -36,7 +36,7 @@
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 <div class="row">
-	<div class="col-md-8">
+	<div class="col-md-12">
 		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 		<div class="box box-info">
 	        <div class="box-header with-border">
@@ -147,16 +147,7 @@
 							<td class="file_image">
 
 								{% if file.getExtension in fileIcon|keys %}
-									<a class="js-open-modal btn" href="#" data-modal-id="popup1"> <i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
-									<div id="popup1" class="modal-box">
-								  		<header> <a href="#" class="js-modal-close close">×</a>
-								   			 <h3>{{ file.getName }}</h3>
-								  		</header>
-								  		<div class="modal-body">
-								    		<iframe src="https://docs.google.com/viewer?url={{ROOT_URL}}{{ file.getImageUrl }}&embedded=true" width="100%"></iframe>
-									  	</div>
-								  		<footer> <a href="#" class="btn btn-small js-modal-close">Close</a> </footer>
-									</div>
+								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
 								{% else %}
 									<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
@@ -194,70 +185,6 @@
 		</div><!-- .box-info -->
 		</form>
 	</div>
-	<div class="col-md-4">
-		<div class="box box-default">
-            <div class="box-header with-border">
-              <h3 class="box-title">Dung Lượng</h3>
-
-              <div class="box-tools pull-right">
-                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i>
-                </button>
-              </div>
-            </div>
-            <!-- /.box-header -->
-            <div class="box-body">
-	              <div class="info-box bg-red">
-	            	<span class="info-box-icon"><i class="fa fa-hdd-o" aria-hidden="true"></i></span>
-		            <div class="info-box-content">
-		              <span class="info-box-text">Tổng Dung Lượng</span>
-		              <span class="info-box-number">{{totalDisk}}</span>
-
-		              <div class="progress">
-		                <div class="progress-bar" style="width: 100%"></div>
-		              </div>
-		              <span class="progress-description">
-		                    Bạn có {{totalDisk}} trên hosting
-		                  </span>
-		            </div>
-			            <!-- /.info-box-content -->
-				</div>
-				<div class="info-box bg-yellow">
-				            <span class="info-box-icon"><i class="fa fa-hdd-o" aria-hidden="true"></i></span>
-
-				            <div class="info-box-content">
-				              <span class="info-box-text">Dung Lượng Đã Dùng</span>
-				              <span class="info-box-number">{{usedDisk}}</span>
-
-				              <div class="progress">
-				                <div class="progress-bar" style="width: {{percentUsed}}%"></div>
-				              </div>
-				              <span class="progress-description">
-				                    Đã dùng {{percentUsed}}%
-				                  </span>
-				            </div>
-				            <!-- /.info-box-content -->
-				</div>
-				<div class="info-box bg-green">
-				            <span class="info-box-icon"><i class="fa fa-battery-empty" aria-hidden="true"></i></span>
-
-				            <div class="info-box-content">
-				              <span class="info-box-text">Dung Lượng Trống</span>
-				              <span class="info-box-number">{{freeDisk}}</span>
-
-				              <div class="progress">
-				                <div class="progress-bar" style="width: {{percentFree}}%"></div>
-				              </div>
-				              <span class="progress-description">
-				                    Còn Trống {{percentFree}}%
-				                  </span>
-				            </div>
-				            <!-- /.info-box-content -->
-				</div>
-    		</div>
-                <!-- /.col -->
-          </div>
-	  </div>
-  </div>
 </div>
 {% endblock body %}
 
