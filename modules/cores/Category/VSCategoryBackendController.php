@@ -147,16 +147,22 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function reset()
     {
-        $moduleName = $this->request->vs(2);
         try {
-            $this->model->reset($moduleName);
-            $msg = $this->lang->t('reset_success', "Danh mục được thiết lập lại thành công!");
+            $processedCount = $this->model->reset();
+            $msg = sprintf(
+                $this->lang->t('category_reset_success', "%d danh mục được thiết lập lại thành công!"),
+                $processedCount
+                );
             $this->setMessage($msg);
+
+            if(false === $processedCount) VSRedirect::to('admin');
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to('category/index/' . $moduleName);
+        $this->view->make(array(
+            'processedCount' => $processedCount
+        ));
     }
 
     private function __validateModule($moduleName = "")
