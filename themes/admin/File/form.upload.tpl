@@ -9,4 +9,7 @@
 	<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_import_folder',"Đồng bộ file từ thư mục") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}import/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_import_folder',"Đồng bộ file từ thư mục") }}">
 		<i class="fa fa-download"></i>
 	</button>
+	<a class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_empty_folder',"Xoá các thư mục rỗng") }}" href="{{ MODULE_URL }}cleanemptyfolder">
+		<i class="fa fa-trash"></i>
+	</a>
 </div>
