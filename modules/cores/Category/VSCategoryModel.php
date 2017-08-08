@@ -20,14 +20,27 @@ class VSCategoryModel extends VSCategory
     protected $_primaryKey  = 'categories_id';
     protected $_fieldPrefix = 'categories_';
     protected $_keyField    = 'categories_key';
-    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix    = "categories_objects_";
+    protected $_tableCategoryObject     = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryObjectPrefix    = "categories_objects_";
 
     protected $_menuTree;
     protected $_rootModules      = array();
     protected $_moduleCategories = array();
 
     use VSCategoryModelTrait;
+
+    /**
+     * Check if category have no linked object.
+     * @param  VSCategoryEntity $category
+     * @return boolean
+     */
+    public function isEmpty(VSCategoryEntity $category) {
+        $modelObject = VSModel::getInstance()->load($this, "Object");
+
+        $result = $modelObject->count($this->_categoryObjectPrefix."categories_id=".$category->getId());
+
+        return $result > 0;
+    }
 
     /**
      * Load categories for an item.
@@ -43,9 +56,9 @@ class VSCategoryModel extends VSCategory
         // Identify module name
         $moduleName = VSModule::parseModuleName($object);
         // Build the query
-        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
+        $sqlString = "SELECT c.* FROM " . $this->_tableCategoryObject . " AS co " .
+        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_categoryObjectPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
+        "WHERE co." . $this->_categoryObjectPrefix . "object_type=? AND co." . $this->_categoryObjectPrefix . "item_id=? " .
         "ORDER BY c." . $this->_fieldPrefix . "left";
 
         $data = $this->query($sqlString, array($moduleName, $itemId));

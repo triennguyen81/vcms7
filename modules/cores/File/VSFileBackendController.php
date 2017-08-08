@@ -21,6 +21,50 @@ class VSFileBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    public function cleanEmptyFolder() {
+        $maxFolderPerRound = intval($this->request->get('max'));
+        $refresh = intval($this->request->get('refresh'));
+        $start = intval($this->request->get('start'));
+
+        if(empty($maxFolderPerRound)) $maxFolderPerRound = 15;
+        if(empty($refresh)) $refresh = 5;
+
+        try {
+            $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+            $foldersHasNoSub = $this->modelCategory->getLeaves($rootFolder->getId(), $start, $maxFolderPerRound);
+
+            if(empty($foldersHasNoSub)) {
+                $this->setMessage($this->lang->t('file_folder_clean_empty_finished',"Toàn bộ folder rỗng đã được xoá khỏi hệ thống!"));
+                VSRedirect::to('file');
+            }
+
+            $deletedFolder = 0;
+            foreach($foldersHasNoSub as $folderId => $folder) {
+                $isEmpty = $this->model->folderHasFile($folder);
+                if(false === $isEmpty) {
+                    $this->modelCategory->remove($folderId);
+                    $deletedFolder++;
+                }
+            }
+
+            $this->setMessage(sprintf(
+                $this->lang->t('file_folder_clean_empty_success', "Đã xoá %d folder rỗng. Trình duyệt sẽ tự động xử lý tiếp tục trong %d giây"),
+                $deletedFolder, $refresh
+            ));
+
+            $start += $maxFolderPerRound;
+            $this->view->render('file/folder.cleanempty', array(
+                'max' => $maxFolderPerRound,
+                'start' => $start,
+                'refresh' => $refresh
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('file');
+        }
+    }
+
     private function __importFile($folderId = 0, VSFileObject $object) {
         $dataFile    = array(
             'name'          => VSString::removeLast($object->name(),"."),

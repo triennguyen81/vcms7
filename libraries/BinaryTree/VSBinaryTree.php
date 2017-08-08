@@ -178,7 +178,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $nodeId (int) - id of a node or NULL to start from the tree root.
      * @return array - ids of all leaves in this subtree.
      */
-    protected function _getLeaves($nodeId = null)
+    public function getLeaves($nodeId = null, $start = 0, $limit = 15)
     {
         $node = $this->getNode($nodeId);
 
@@ -187,22 +187,15 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Now getting all children of root
-        $treeItemsData = $this->get(array(), array(
-            $this->_fieldPrefix . "left >"           => $node->getLeft(),
-            "AND " . $this->_fieldPrefix . "right <" => $node->getRight(),
-            "AND " . $this->_fieldPrefix . "right =" . $this->_fieldPrefix . "left+1",
-        ),
-            "ORDER BY " . $this->_fieldPrefix . "left"
-        );
+        $sql = "SELECT * FROM ".$this->_tableName."
+            WHERE ".$this->_fieldPrefix."left > ".$node->getLeft()."
+            AND ".$this->_fieldPrefix."right < ".$node->getRight()."
+            AND ".$this->_fieldPrefix."right = ".$this->_fieldPrefix."left+1
+            LIMIT ".intval($start).",".intval($limit);
 
-        $treeIds = array();
-        foreach ($treeItemsData as $k => $v) {
-            $treeItem                         = clone $this->_entity->init($v);
-            $treeIds[]                        = $treeItem->getId();
-            $this->_items[$treeItem->getId()] = $treeItem;
-        }
+        $data = $this->query($sql);
 
-        return $treeIds;
+        return $this->parseEntities($data);
     }
 
     /**
