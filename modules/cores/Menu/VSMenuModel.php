@@ -34,12 +34,15 @@ class VSMenuModel extends VSMenu
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function move($nodeId=0,$parentId=0,$index=0) {
+    public function move($nodeId=0, $parentId=0, $index=0) {
         if(empty($nodeId) || empty($parentId)) {
             throw new VSException("Node id and parent id cannot be empty");
         }
 
-        return $this->moveNodeAtIndex($nodeId,$parentId,$index);
+        $node = $this->getNode($nodeId);
+        $parentNode = $this->getNode($parentId);
+
+        return $this->moveNodeAtIndex($node, $parentNode, $index);
     }
 
     public function addArticles($menuId = 0, $articleIds = array()) {
