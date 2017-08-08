@@ -198,7 +198,10 @@ class VSCategoryModel extends VSCategory
             throw new VSException(__METHOD__ . " - Node id and parent id cannot be empty");
         }
 
-        return $this->moveNodeAtIndex($nodeId, $parentId, $index);
+        $node = $this->getNode($nodeId);
+        $parentNode = $this->getNode($parentId);
+
+        return $this->moveNodeAtIndex($node, $parentNode, $index);
     }
 
     public function reset()
