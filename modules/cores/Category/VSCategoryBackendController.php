@@ -154,6 +154,8 @@ class VSCategoryBackendController extends VSControllerBackend
                 $processedCount
                 );
             $this->setMessage($msg);
+
+            if(false === $processedCount) VSRedirect::to('admin');
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }

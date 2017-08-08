@@ -1075,6 +1075,14 @@ class VSBinaryTree extends VSModelBackend
             $currentProcessingCount++;
 
             $parentId = $row[$this->_fieldPrefix.'parent_id'];
+            if($parentId != $previousParentId) {
+                $previousParentId = $parentId;
+
+                if($parentId == 1) $parent = $this->__getSuperRoot();
+                else $parent = $this->getNode($parentId);
+                $left = $parent->getLeft()+1;
+            }
+
             if($currentProcessingCount > $maxProcessItemInOneRound) {
                 VSSession::set('reset_tree_previous_parent_id', $parentId);
                 return $processedCount;
@@ -1102,6 +1110,8 @@ class VSBinaryTree extends VSModelBackend
             $left += 2;
             $processedCount++;
         }
+
+        return false;
     }
 
     /**
