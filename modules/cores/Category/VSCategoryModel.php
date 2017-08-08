@@ -173,7 +173,7 @@ class VSCategoryModel extends VSCategory
     {
         $this->start();
         try {
-            $this->_deleteNode($id);
+            $this->deleteNode($id);
             unset($this->_items[$id]);
         } catch (VSException $e) {
             $this->back();
@@ -201,13 +201,8 @@ class VSCategoryModel extends VSCategory
         return $this->moveNodeAtIndex($nodeId, $parentId, $index);
     }
 
-    public function reset($moduleName = '')
+    public function reset()
     {
-        if (empty($moduleName)) {
-            throw new VSException(__METHOD__ . " - Could not identify module name or it's empty");
-        }
-
-        $rootCategory = $this->getModuleRootCategory($moduleName);
-        $this->_resetTree($rootCategory->getId());
+        return $this->resetTree();
     }
 }

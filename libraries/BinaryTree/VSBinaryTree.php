@@ -960,7 +960,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $nodeId (int) - id of node
      * @return boolean - TRUE if successful, FALSE if there is an error.
      */
-    protected function _deleteNode($nodeId = 0)
+    public function deleteNode($nodeId = 0)
     {
         $node = $this->getNode($nodeId);
 
@@ -998,90 +998,134 @@ class VSBinaryTree extends VSModelBackend
         return true;
     }
 
-    // /**
-    //  * Update right and left values of each node to ensure there are no gaps in the tree.
-    //  */
-    // protected function _resetTree()
-    // {
-    //     $data = $this->get(array(), array(),
-    //         "ORDER BY " . $this->_fieldPrefix . "parent_id,".$this->_fieldPrefix."left");
-    //
-    //     $left = 1;
-    //     $childLeft = $left;
-    //
-    //     foreach($data as $row) {
-    //         $childData = $this->get(array(), array(
-    //             $this->_fieldPrefix."parent_id" => $row[$this->_fieldPrefix.'parent_id']
-    //         ),"ORDER BY ".$this->_fieldPrefix."parent_id,".$this->_fieldPrefix."left");
-    //
-    //         foreach($childData as $childRow) {
-    //             $this->update(array(
-    //                 $this->_fieldPrefix.'left' => ++$childLeft,
-    //                 $this->_fieldPrefix.'right' => ++$childLeft
-    //                 ), array(
-    //                     $this->_primaryKey => $childRow[$this->_fieldPrefix.'id']
-    //             ));
-    //         }
-    //
-    //         $this->update(array(
-    //             $this->_fieldPrefix.'left' => $parentLeft,
-    //             $this->_fieldPrefix.'right' => ++$left
-    //             ), array(
-    //                 $this->_primaryKey => $row[$this->_fieldPrefix.'id']
-    //         ));
-    //     }
-    //     $currentNode = $mainNode;
-    //     $currentNode->setLeft($mainNode->getLeft()-1);
-    //     foreach ($nodesData as $key => $value) {
-    //         $node      = clone $this->_entity->init($value);
-    //         $node->setLeft($currentNode->getLeft()+2);
-    //         $node->setParentId($mainNode->getId());
-    //
-    //         $this->update(array(
-    //             $this->_fieldPrefix . "left"  => $node->getLeft(),
-    //             $this->_fieldPrefix . "right" => $node->getLeft()+1,
-    //             $this->_fieldPrefix . "parent_id" => $node->getParentId()
-    //         ),
-    //             array($this->_primaryKey => $node->getId()));
-    //
-    //         $currentNode = $node;
-    //     }
-    // }
+    /**
+     * Update right and left values of each node to ensure there are no gaps in the tree.
+     */
+    protected function _resetTree()
+    {
+        $data = $this->get(array(), array(),
+            "ORDER BY " . $this->_fieldPrefix . "parent_id,".$this->_fieldPrefix."left");
 
-    // /**
-    //  * Update right and left values of each node to ensure there are no gaps in the tree.
-    //  */
-    // protected function _resetTree($nodeId=0)
-    // {
-    //     $idsNeedToUpdate = array();
-    //
-    //     // Getting node need to reset its branch
-    //     $mainNode = $this->getNode($nodeId);
-    //     if($mainNode->isRoot()) {
-    //         throw new VSException(__METHOD__." - Cannot reset root node of VCMS");
-    //     }
-    //
-    //     $nodesData = $this->get(array(), array(
-    //             $this->_fieldPrefix.'left >' => $mainNode->getLeft(),
-    //             'AND '.$this->_fieldPrefix.'right <' => $mainNode->getRight()
-    //         ),
-    //         "ORDER BY " . $this->_fieldPrefix . "left");
-    //
-    //     $currentNode = $mainNode;
-    //     $currentNode->setLeft($mainNode->getLeft()-1);
-    //     foreach ($nodesData as $key => $value) {
-    //         $node      = clone $this->_entity->init($value);
-    //         $node->setLeft($currentNode->getLeft()+2);
-    //         $node->setParentId($mainNode->getId());
-    //
-    //         $this->update(array(
-    //             $this->_fieldPrefix . "left"  => $node->getLeft(),
-    //             $this->_fieldPrefix . "right" => $node->getLeft()+1,
-    //             $this->_fieldPrefix . "parent_id" => $node->getParentId()
-    //         ),
-    //             array($this->_primaryKey => $node->getId()));
-    //
-    //         $currentNode = $node;
-    //     }
-    // }
+        $left = 1;
+        $childLeft = $left;
+
+        foreach($data as $row) {
+            $childData = $this->get(array(), array(
+                $this->_fieldPrefix."parent_id" => $row[$this->_fieldPrefix.'parent_id']
+            ),"ORDER BY ".$this->_fieldPrefix."parent_id,".$this->_fieldPrefix."left");
+
+            foreach($childData as $childRow) {
+                $this->update(array(
+                    $this->_fieldPrefix.'left' => ++$childLeft,
+                    $this->_fieldPrefix.'right' => ++$childLeft
+                    ), array(
+                        $this->_primaryKey => $childRow[$this->_fieldPrefix.'id']
+                ));
+            }
+
+            $this->update(array(
+                $this->_fieldPrefix.'left' => $parentLeft,
+                $this->_fieldPrefix.'right' => ++$left
+                ), array(
+                    $this->_primaryKey => $row[$this->_fieldPrefix.'id']
+            ));
+        }
+        $currentNode = $mainNode;
+        $currentNode->setLeft($mainNode->getLeft()-1);
+        foreach ($nodesData as $key => $value) {
+            $node      = clone $this->_entity->init($value);
+            $node->setLeft($currentNode->getLeft()+2);
+            $node->setParentId($mainNode->getId());
+
+            $this->update(array(
+                $this->_fieldPrefix . "left"  => $node->getLeft(),
+                $this->_fieldPrefix . "right" => $node->getLeft()+1,
+                $this->_fieldPrefix . "parent_id" => $node->getParentId()
+            ),
+                array($this->_primaryKey => $node->getId()));
+
+            $currentNode = $node;
+        }
+    }
+
+    private function __resetChildren($processedCount = 0) {
+        $maxRight = VSSession::get('reset_tree_max_right');
+        $maxProcessItemInOneRound = intval(VSRequest::get('max'));
+
+        $sqlChildren = "SELECT * FROM ".$this->_tableName."
+            WHERE ".$this->_fieldPrefix."left > ".$maxRight."
+            ORDER BY ".$this->_fieldPrefix."parent_id, ".$this->_fieldPrefix."left
+            LIMIT 0,".($maxProcessItemInOneRound+1);
+
+        $data = $this->query($sqlChildren);
+        if(empty($data)) return false;
+
+        $previousParentId = intval(VSSession::get('reset_tree_previous_parent_id'));
+
+        $left = 1;
+        if($previousParentId != 0) {
+            if($previousParentId == 1) $parent = $this->__getSuperRoot();
+            else $parent = $this->getNode($previousParentId);
+
+            $left = $parent->getLeft()+1;
+        }
+
+        $currentProcessingCount = 0;
+        foreach($data as $row) {
+            $currentProcessingCount++;
+
+            $parentId = $row[$this->_fieldPrefix.'parent_id'];
+            if($currentProcessingCount > $maxProcessItemInOneRound) {
+                VSSession::set('reset_tree_previous_parent_id', $parentId);
+                return $processedCount;
+            }
+
+            $otherLeftSql = "UPDATE ".$this->_tableName."
+                SET ".$this->_fieldPrefix."right=".$this->_fieldPrefix."right+2
+                WHERE ".$this->_fieldPrefix."right >= ?";
+
+            $this->query($otherLeftSql, array($left));
+
+            $otherRightSql = "UPDATE ".$this->_tableName."
+                SET ".$this->_fieldPrefix."left=".$this->_fieldPrefix."left+2
+                WHERE ".$this->_fieldPrefix."left >= ?";
+            $this->query($otherRightSql, array($left));
+
+            // Update current row
+            $this->update(array(
+                $this->_fieldPrefix.'left' => $left,
+                $this->_fieldPrefix.'right' => $left+1
+            ),array(
+                $this->_primaryKey => $row[$this->_primaryKey]
+            ));
+
+            $left += 2;
+            $processedCount++;
+        }
+    }
+
+    /**
+     * Update right and left values of each node to ensure there are no gaps in the tree.
+     */
+    public function resetTree()
+    {
+        $processedCount = intval(VSRequest::get('processed'));
+        // For first process, pushing whole tree
+        if($processedCount < 1) {
+            $totalItems = $this->count();
+            $maxRight = $totalItems*2;
+            $pushLeftRight = $maxRight+1000;
+            $pushSql = "UPDATE ".$this->_tableName."
+                SET ".$this->_fieldPrefix."left=".$this->_fieldPrefix."left+?,
+                ".$this->_fieldPrefix."right=".$this->_fieldPrefix."right+?";
+            $this->query($pushSql,array($pushLeftRight,$pushLeftRight));
+
+            VSSession::set('reset_tree_max_right', $maxRight);
+            VSSession::set('reset_tree_previous_parent_id', 0);
+        }
+
+        $processedCount = $this->__resetChildren($processedCount);
+
+        return $processedCount;
+    }
 }
