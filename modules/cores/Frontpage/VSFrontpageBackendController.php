@@ -34,22 +34,28 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
-        if (VSSetting::s('global_admin_dashboard',0)) {
-        // Get total order on dashboard
-        $orders  = VSModel::getInstance()->load('Order');
-        $totalOrder = count($orders->getAll());
-        $this->view->addGlobal('totalOrder', $totalOrder);
+        if (VSSetting::s('global_admin_dashboard',1)) {
+            if (VSModule::checkInstall('Order')) {
+                // Get total order on dashboard
+                $orders  = VSModel::getInstance()->load('Order');
+                $totalOrder = count($orders->getAll());
+                $this->view->addGlobal('totalOrder', $totalOrder);
+            }
         // Get free ram
         exec("free", $freeRam);
         $this->view->addGlobal('freeRam', $freeRam[0]);
-        // Get recent Article in admin
-        $article  = VSModel::getInstance()->load('Article');
-        $recentArticle = $article->getRecent();
-        $this->view->addGlobal('recentArticle', $recentArticle);
-        // Get recent Product in admin
-        $this->modelProduct = VSModel::getInstance()->load("Product");
-        $recentProduct = $this->modelProduct->getAll();
-        $this->view->addGlobal('recentProduct', $recentProduct);
+            if (VSModule::checkInstall('Article')) {
+                // Get recent Article in admin
+                $article  = VSModel::getInstance()->load('Article');
+                $recentArticle = $article->getRecent();
+                $this->view->addGlobal('recentArticle', $recentArticle);
+            }
+            if (VSModule::checkInstall('Product')) {
+                // Get recent Product in admin
+                $this->modelProduct = VSModel::getInstance()->load("Product");
+                $recentProduct = $this->modelProduct->getAll();
+                $this->view->addGlobal('recentProduct', $recentProduct);
+            }
         // Get info of Disk    
         $pathDisk = getcwd();
         $gettotalDisk = disk_total_space($pathDisk);
@@ -78,8 +84,10 @@ class VSFrontpageBackendController extends VSControllerBackend
         $rss = simplexml_load_file('http://www.vietsol.net/tin-tuc/rss');
         $vsnew = $rss->channel->item;
         // End news
-        $contactModel = VSModel::getInstance()->load('Contact');
-        $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+            if (VSModule::checkInstall('Contact')) {
+                $contactModel = VSModel::getInstance()->load('Contact');
+                $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+            }
         // TOTAL_VISITORS
         $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
         $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());

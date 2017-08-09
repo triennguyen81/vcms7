@@ -13,7 +13,7 @@
               {% for item in vsnew|slice(0, 10) %}
                 <li class="item">
                 <div class="product-img">
-                    <i class="fa fa-newspaper-o" aria-hidden="true"></i>
+                    <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
                   </div>
                   <div class="product-info">
                     <a href="{{item.link}}" class="product-title">{{item.title}}
