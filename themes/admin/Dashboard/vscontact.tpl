@@ -10,10 +10,10 @@
             <div class="box-body">
               <form action="#" method="post">
                 <div class="form-group">
-                  <input type="email" class="form-control" name="emailto" placeholder="Email to:">
+                  <input type="email" class="form-control" name="emailto" placeholder="info@vietsol.net">
                 </div>
                 <div class="form-group">
-                  <input type="text" class="form-control" name="subject" placeholder="Subject">
+                  <input type="text" class="form-control" name="subject" placeholder="[Cusommer] gửi VIETSOL: Hỗ trợ kỹ thuật website">
                 </div>
                 <div>
                   <textarea class="textarea" placeholder="Message"

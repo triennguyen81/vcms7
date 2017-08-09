@@ -4,7 +4,7 @@
 
             <div class="info-box-content">
                 <span class="info-box-text">CPU Traffic</span>
-                <span class="info-box-number">{{cpuload}}<small>%</small></span>
+                <span class="info-box-number">{{ cpuload }}<small>%</small></span>
             </div>
             <!-- /.info-box-content -->
         </div>
@@ -18,7 +18,7 @@
 
             <div class="info-box-content">
                 <span class="info-box-text">Memory</span>
-                <span class="info-box-number">760</span>
+                <span class="info-box-number">{{ freeRam }}</span>
             </div>
             <!-- /.info-box-content -->
         </div>
@@ -32,8 +32,8 @@
             <span class="info-box-icon bg-yellow"><i class="fa fa-compress" aria-hidden="true"></i></span>
 
             <div class="info-box-content">
-                <span class="info-box-text">Contact</span>
-                <span class="info-box-number">{{ totalContactNew }}</span>
+                <span class="info-box-text">New Contact</span>
+                <span class="info-box-number"><a href="vsadmin.php?vs=contact">{{ totalContactNew }}</a></span>
             </div>
             <!-- /.info-box-content -->
         </div>
@@ -46,8 +46,8 @@
             <span class="info-box-icon bg-green"><i class="fa fa-cart-plus" aria-hidden="true"></i></span>
 
             <div class="info-box-content">
-                <span class="info-box-text">Sales</span>
-                <span class="info-box-number">760</span>
+                <span class="info-box-text">Total Orders</span>
+                <span class="info-box-number"><a href="vsadmin.php?vs=order">{{totalOrder}}</a></span>
             </div>
             <!-- /.info-box-content -->
         </div>

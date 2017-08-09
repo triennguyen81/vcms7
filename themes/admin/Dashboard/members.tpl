@@ -1,10 +1,10 @@
     <!-- USERS LIST -->
     <div class="box box-danger">
         <div class="box-header with-border">
-            <h3 class="box-title">Danh sách thành viên</h3>
+            <h3 class="box-title">Danh sách quản viên</h3>
 
             <div class="box-tools pull-right">
-                <span class="label label-danger">{{members}} Members</span>
+                <span class="label label-danger">{{totalMember}} Members</span>
                 <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i>
                     </button>
             </div>
@@ -12,7 +12,7 @@
         <!-- /.box-header -->
         <div class="box-body no-padding">
             <ul class="users-list clearfix">
-                {% for item in admins %}
+                {% for item in members %}
                 <li>
                     <img src="http://localhost/AdminLTE/dist/img/user1-128x128.jpg" alt="User Image">
                     <a class="users-list-name" href="#">{{item.getFirstName}}</a>
@@ -24,7 +24,7 @@
         </div>
         <!-- /.box-body -->
         <div class="box-footer text-center">
-            <a href="javascript:void(0)" class="uppercase">View All Users</a>
+            <a href="vsadmin.php?vs=admin" class="uppercase">View All Users</a>
         </div>
         <!-- /.box-footer -->
     </div>

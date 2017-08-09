@@ -402,65 +402,6 @@ class VSAdminBackendController extends VSControllerBackend
     }
     public function index()
     {
-        /*
-        *
-        */
-        
-        if (VSSetting::s('global_admin_dashboard',0)) {
-        // Get article on dashboard
-        
-        // Get info of Disk    
-        $pathDisk = getcwd();
-        $gettotalDisk = disk_total_space($pathDisk);
-        $getfreeDisk = disk_free_space($pathDisk); 
-        $size_prefix = array( 'B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB' );
-        $base = 1024;
-        $calTotalDisk = min((int)log($gettotalDisk , $base) , count($size_prefix) - 1);
-        $calFreeDisk = min((int)log($getfreeDisk , $base) , count($size_prefix) - 1);
-        $freeDisk = sprintf('%1.2f' , $getfreeDisk / pow($base,$calFreeDisk)). ' ' . $size_prefix[$calFreeDisk];
-        $totalDisk = sprintf('%1.2f' , $gettotalDisk / pow($base,$calTotalDisk)). ' ' . $size_prefix[$calTotalDisk];
-        $usedDisk = $totalDisk-$freeDisk. '' . $size_prefix[3];
-        $percentFree = floor(($freeDisk/$totalDisk)*100);
-        $percentUsed = floor(($usedDisk/$totalDisk)*100);
-        // Get cpu info
-        function cpuload() {
-            $cpuload = sys_getloadavg();
-            return $cpuload[0];
-
-        }
-        $cpuload = floor(cpuload());
-        // Get info admin member
-        $admins = $this->model->getAll();
-        $groups    = $this->__getGroups();
-        $roles     = $this->__getRoles();
-        $languages = $this->__getLanguages();
-        $members = count($admins);
-        // Get news of vietsol.net
-        $rss = simplexml_load_file('http://www.vietsol.net/tin-tuc/rss');
-        $vsnew = $rss->channel->item;
-        
-        // End news
-        $contactModel = VSModel::getInstance()->load('Contact');
-        $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
-        // TOTAL_VISITORS
-        $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
-        $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
-        //render fronpage ` template
-        $this->view->render('Dashboard/index',array(
-            'totalDisk'       => $totalDisk,
-            'freeDisk'        => $freeDisk,
-            'usedDisk'      => $usedDisk,
-            'percentFree'      => $percentFree,
-            'percentUsed'      => $percentUsed,
-            'admins'      => $admins,
-            'groups'    => $groups,
-            'roles'     => $roles,
-            'languages' => $languages,
-            'members' => $members,
-            'cpuload' => $cpuload,
-            'vsnew' => $vsnew,
-        ));
-    } else {
         $admins = $this->model->getAll();
         $groups    = $this->__getGroups();
         $roles     = $this->__getRoles();
@@ -472,8 +413,6 @@ class VSAdminBackendController extends VSControllerBackend
             'roles'     => $roles,
             'languages' => $languages,
         ));
-
-    }
 }
 
     private function __getLanguages()

@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSFrontpageInstall
+ * Class Dashboard in Admin Panel
+ * @category Dashboar
+ * @package Admin
+ * @author  <phu.lv@vietsol.net>
+ * @version 1.0
+ * @since VCMS 7.4.1, Admin 1.0
  */
 
 class VSFrontpageInstall extends VSInstaller implements VSInstallerInterface
@@ -26,23 +31,16 @@ class VSFrontpageInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Trang chủ VCMS");
         $this->_setDescription("Module vận hành trang chủ VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies(array('dep1','dep2'));
+        $this->_setVersion("1.1");
+        $this->_setCMSVersion("7.4.1");
         parent::__construct();
     }
 
     public function init()
     {
-        // Adding menu
-        //$this->addMenu('Menu admin','adminmenu')->setIcon('bars')
-//            ->addMenu('Menu con','actionname')->setIcon('list')
-        ;
-        // Adding settings
-
+       
         // Table schema
-        $this->_installerData->setVersion("1.0");
+        $this->_installerData->setVersion("1.1");
 
     }
 

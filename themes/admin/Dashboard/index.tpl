@@ -17,17 +17,19 @@
     {% include "Dashboard/headmenu.tpl" %}
 </div>    
   <div class="col-lg-12">
-  <div class="col-md-8">     
-            <!-- /.box-header -->
-            {% include "Dashboard/analytic.tpl" %}
-            {% include "Dashboard/vscontact.tpl" %}
-            <!-- /.box-body -->        
-  </div>
+      <div class="col-md-8">     
+                <!-- /.box-header -->
+                {% include "Dashboard/recentArticle.tpl" %}
+                {% include "Dashboard/recentProduct.tpl" %}
+                <!-- /.box-body -->        
+      </div>
       <div class="col-lg-4">
+      {% include "Dashboard/analytic.tpl" %}
         {% include "Dashboard/host.tpl" %}
       </div>  
       <div class="col-lg-4">
         {% include "Dashboard/members.tpl" %}
+        {% include "Dashboard/vscontact.tpl" %}
       </div>
   </div>
 </div>  
