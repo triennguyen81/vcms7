@@ -5,6 +5,7 @@
 {% block body %}
 {% endblock %}
 {% block custom_js %}
+{% if result %}
 <script type="text/javascript">
 $(document).ready(function(){
   setInterval(function(){
@@ -12,4 +13,5 @@ $(document).ready(function(){
 }, {{ REQUEST.get('refresh')*1000 }});
 });
 </script>
+{% endif %}
 {% endblock custom_js %}
