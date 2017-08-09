@@ -41,9 +41,8 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $totalOrder = count($orders->getAll());
                 $this->view->addGlobal('totalOrder', $totalOrder);
             }
-        // Get free ram
-        exec("free", $freeRam);
-        $this->view->addGlobal('freeRam', $freeRam[0]);
+                // Get free ram
+            $freeRam =  exec("free -m",$freeRam);
             if (VSModule::checkInstall('Article')) {
                 // Get recent Article in admin
                 $article  = VSModel::getInstance()->load('Article');
@@ -102,6 +101,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             'members' => $members,
             'cpuload' => $cpuload,
             'vsnew' => $vsnew,
+            'freeRam' => $freeRam,
         ));
     } else {
         VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));

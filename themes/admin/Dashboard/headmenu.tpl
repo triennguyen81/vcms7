@@ -18,7 +18,7 @@
 
             <div class="info-box-content">
                 <span class="info-box-text">Memory</span>
-                <span class="info-box-number">{{ freeRam }}</span>
+                <span class="info-box-number">{{freeRam}}</span>
             </div>
             <!-- /.info-box-content -->
         </div>
