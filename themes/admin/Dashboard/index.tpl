@@ -29,7 +29,7 @@
       </div>  
       <div class="col-lg-4">
         {% include "Dashboard/members.tpl" %}
-        {% include "Dashboard/vscontact.tpl" %}
+        {# include "Dashboard/vscontact.tpl" #}
       </div>
   </div>
 </div>  
