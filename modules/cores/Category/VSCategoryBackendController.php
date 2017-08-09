@@ -147,6 +147,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function reset()
     {
+        $result = true;
         try {
             $processedCount = $this->model->reset();
             $msg = sprintf(
@@ -156,12 +157,15 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->setMessage($msg);
 
             if(false === $processedCount) VSRedirect::to('admin');
+
         } catch (VSException $e) {
             $this->setErrors($e->message());
+            $result = false;
         }
 
         $this->view->make(array(
-            'processedCount' => $processedCount
+            'processedCount' => $processedCount,
+            'result' => $result
         ));
     }
 
