@@ -12,7 +12,6 @@
 </small>
 {% endblock %}
 {% block body %}
-{% set flag = 0 %}
 <div class="row">
 <div class="col-lg-12">
     {% include "Dashboard/headmenu.tpl" %}
@@ -20,6 +19,7 @@
   <div class="col-lg-12">
       <div class="col-md-8">     
                 <!-- /.box-body -->
+                {% set flag = 0 %}
                 {% for item in itemOrders %}
                   {% if flag == 0 %}
                     {% if item.getStatus is not empty %}
@@ -31,6 +31,7 @@
                 <!-- /.box-body -->
                 {% include "Dashboard/recentArticle.tpl" %}
                 <!-- /.box-body -->
+                {% set flag = 0 %}
                 {% for item in recentProduct %}
                   {% if flag == 0 %}
                     {% if item.getTitle is not empty %}
