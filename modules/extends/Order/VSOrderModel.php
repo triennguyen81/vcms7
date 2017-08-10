@@ -18,6 +18,15 @@ class VSOrderModel extends VSModelBackend
     protected $_tableProduct   = TABLE_PREFIX . 'orders_products';
     protected $_productFieldPrefix = 'orders_products_';
 
+    public function countByStatus($status = null) {
+        $condition = "";
+        if(null !== $status) {
+            $condition = $this->_fieldPrefix.'status='.intval($status);
+        }
+
+        return $this->count($condition);
+    }
+
     public function __construct()
     {
         parent::__construct();

@@ -1,7 +1,7 @@
 <?php
 /**
  * Function Dashboard in Admin Panel
- * @category Dashboar
+ * @category Dashboard
  * @package Admin
  * @author  <phu.lv@vietsol.net>
  * @version 1.0
@@ -35,12 +35,6 @@ class VSFrontpageBackendController extends VSControllerBackend
     public function index()
     {
         if (VSSetting::s('global_admin_dashboard',1)) {
-            if (VSModule::checkInstall('Order')) {
-                // Get total order on dashboard
-                $orders  = VSModel::getInstance()->load('Order');
-                $totalOrder = count($orders->getAll());
-                $this->view->addGlobal('totalOrder', $totalOrder);
-            }
                 // Get free ram
             $freeRam =  exec("free -m",$freeRam);
             if (VSModule::checkInstall('Article')) {
@@ -90,8 +84,8 @@ class VSFrontpageBackendController extends VSControllerBackend
         // TOTAL_VISITORS
         $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
         $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
-        //render fronpage ` template
-        $this->view->render('Dashboard/index',array(
+
+        $vars = array(
             'totalDisk'       => $totalDisk,
             'freeDisk'        => $freeDisk,
             'usedDisk'      => $usedDisk,
@@ -102,7 +96,22 @@ class VSFrontpageBackendController extends VSControllerBackend
             'cpuload' => $cpuload,
             'vsnew' => $vsnew,
             'freeRam' => $freeRam,
-        ));
+        );
+
+        if (VSModule::checkInstall('Order')) {
+                // Get total order on dashboard
+                $modelOrder  = VSModel::getInstance()->load('Order');
+                $vars['totalOrder'] = $modelOrder->countByStatus();
+                $vars['finishedOrder'] = $modelOrder->countByStatus(VSOrderStatus::FINISHED);
+                $vars['cancelOrder'] = $modelOrder->countByStatus(VSOrderStatus::CANCELED);
+                $vars['codOrder'] = $modelOrder->countByStatus(VSOrderStatus::PENDING_COD);
+                $vars['atmOrder'] = $modelOrder->countByStatus(VSOrderStatus::PENDING_ATM);
+                $vars['deliveOrder'] = $modelOrder->countByStatus(VSOrderStatus::DELIVERY);
+                $vars['unpaidOrder'] = $modelOrder->countByStatus(VSOrderStatus::PENDING_UNPAID);
+                $vars['itemOrders'] = $modelOrder->getAll();
+            }
+        // Render fronpage  template
+        $this->view->render('Dashboard/index', $vars);
     } else {
         VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));
     }
