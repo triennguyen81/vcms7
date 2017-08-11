@@ -18,22 +18,46 @@
 </div>    
   <div class="col-lg-12">
       <div class="col-md-8">     
-                <!-- /.box-header -->
+                <!-- /.box-body -->
+                {% set flag = 0 %}
+                {% for item in itemOrders %}
+                  {% if flag == 0 %}
+                    {% if item.getStatus is not empty %}
+                      {% include "Dashboard/lastOrder.tpl" %} 
+                      {% set flag = 1 %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}  
+                <!-- /.box-body -->
                 {% include "Dashboard/recentArticle.tpl" %}
-                {% include "Dashboard/recentProduct.tpl" %}
-                <!-- /.box-body -->        
+                <!-- /.box-body -->
+                {% set flag = 0 %}
+                {% for item in recentProduct %}
+                  {% if flag == 0 %}
+                    {% if item.getTitle is not empty %}
+                      {% include "Dashboard/recentProduct.tpl" %}
+                      {% set flag = 1 %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                <!-- /.box-body -->  
       </div>
+                
+                    {% if totalOrder is not empty %}
+                      {% include "Dashboard/productStatic.tpl" %}
+                    {% endif %}
+                 
       <div class="col-lg-4">
-      {% include "Dashboard/analytic.tpl" %}
+      <!-- /.box-right-->
+        {% include "Dashboard/analytic.tpl" %}
         {% include "Dashboard/host.tpl" %}
-      </div>  
-      <div class="col-lg-4">
         {% include "Dashboard/members.tpl" %}
-        {% include "Dashboard/vscontact.tpl" %}
+        {# include "Dashboard/vscontact.tpl" #}
       </div>
   </div>
 </div>  
 <div class="col-lg-12">
+  <!-- /.box-bottom-->
     {% include "Dashboard/news.tpl" %}
 </div>
 {% endblock %}
