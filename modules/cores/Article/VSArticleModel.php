@@ -597,4 +597,14 @@ class VSArticleModel extends VSModelBackend
 
         return $article;
     }
+
+    public function countByStatus($status = null) {
+        $condition = "";
+        if(null !== $status) {
+            $condition = $this->_fieldPrefix.'status='.intval($status);
+        }
+
+        return $this->count($condition);
+        
+    }
 }

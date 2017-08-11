@@ -461,7 +461,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $admin = $this->_checkRequestId();
         $data  = $this->request->post();
-
+// ddd($data);
         $valid = array(
             'email'      => 'required|valid_email',
             'first_name' => 'required',

@@ -113,10 +113,19 @@ $(document).ready(function(){
 
 	{% if CALL_FROM == 'setting' %}
 	    $('#btn_select_file').click(function(){
-	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var img_url = $('input[name="chkId[]"]:checked').attr('data-img-url');
 	    	var setting = '{{ FILE_DATA_SETTING }}';
 
 	        parent.showSettingFiles(setting, img_url);
+	    });
+	{% endif %}
+	
+	{% if CALL_FROM == 'avatar' %}
+	    $('#btn_select_file').click(function(){
+	    	var img_url = $('input[name="chkId[]"]:checked').attr('data-img-url');
+	    	var avatar = '{{ FILE_DATA_SETTING }}';
+	    	// console.log(img_url);
+	        parent.showAvatarFiles(avatar, img_url);
 	    });
 	{% endif %}
 

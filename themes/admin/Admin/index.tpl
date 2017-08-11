@@ -16,6 +16,7 @@
             <table class="table table-hover table-striped">
                 <tr>
                     <th>ID</th>
+                    <th>{% lang admin_avatar = "Avatar" %}</th>
                     <th>{% lang admin_lastname = "Họ" %}</th>
                     <th>{% lang admin_firstname = "Tên" %}</th>
                     <th>{% lang admin_email = "Email" %}</th>
@@ -31,6 +32,9 @@
                 {% for row in admins %}
                 <tr>
                     <td>{{ row.id }}</td>
+                    <td><div class="iconAvatar">
+                                <img src="{{ row.getUserAvatar }}" class="img-responsive">
+                            </div></td>
                     <td>{{ row.getLastName }}</td>
                     <td>{{ row.getFirstName }}</td>
                     <td>{{ row.getEmail }}</td>
@@ -69,6 +73,7 @@
     </div>
     <!-- /.box -->
     </div>
+{% include 'partials/filer.tpl' %}
 {% include 'Admin/form.tpl' %}
 {% endblock body %}
 

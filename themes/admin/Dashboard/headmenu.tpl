@@ -11,19 +11,20 @@
         <!-- /.info-box -->
     </div>
    <div class="clearfix visible-sm-block"></div>
-
+{% if totalArticle is not empty %}
     <div class="col-md-3 col-sm-6 col-xs-12">
         <div class="info-box">
-            <span class="info-box-icon bg-red"><i class="fa fa-usb" aria-hidden="true"></i></span>
+            <span class="info-box-icon bg-red"><i class="fa fa-bookmark-o" aria-hidden="true"></i></span>
 
             <div class="info-box-content">
-                <span class="info-box-text">Memory</span>
-                <span class="info-box-number">{{freeRam}}</span>
+                <span class="info-box-text">Total Article</span>
+                <span class="info-box-number">{{totalArticle}}</span>
             </div>
             <!-- /.info-box-content -->
         </div>
         <!-- /.info-box -->
     </div>
+{% endif %}    
     <!-- fix for small devices only -->
     <div class="clearfix visible-sm-block"></div>
 

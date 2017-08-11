@@ -13,8 +13,9 @@
         <div class="box-body no-padding">
             <ul class="users-list clearfix">
                 {% for item in members %}
-                <li>
-                    <img src="{{ ADMIN_THEME_URL }}assets/img/m3.png" alt="User Image">
+                <li><div class="iconAvatar">
+                    <img src="{{item.getUserAvatar}}" alt="User Image">
+                    </div>
                     <a class="users-list-name" href="#">{{item.getFirstName}}</a>
                     <span class="users-list-date">{{item.getUpdatedAt}}</span>
                 </li>

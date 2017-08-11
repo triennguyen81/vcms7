@@ -4,8 +4,8 @@
  * @category Module
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2017 VCMS Group
+ * @version 1.2
  */
 class VSAdminInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -30,8 +30,8 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Admin");
         $this->_setDescription("Module quản lý Admin dành cho quản trị viên VCMS.");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Language');
         parent::__construct();
@@ -45,13 +45,14 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.0")
+        ->setVersion("1.1")
         // Admin default
             ->addTable('admin')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('email')->setVarchar(128)->addComment('Email admin')
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
+                ->addColumn('userAvatar')->setVarchar(255)->addComment('Ảnh đại diện')
                 ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
                 ->addColumn('languages_id')->setTinyInt(3)->unsigned()
                 ->addStatus()->addCreatedAt()->addUpdatedAt()

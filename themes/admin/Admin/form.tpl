@@ -15,6 +15,23 @@
                   <div class="box">
                     <div class="box-body">
                         <div class="row">
+                        <div class="col-md-12" id="frm_userAvatar">
+                            <div class="thumbnail avatar">
+                                <img src="{{ admin.getUserAvatar }}" class="img-responsive">
+                            </div>
+                                <div class="form-group">
+                                    <label for="avatar">{% lang admin_avatar = 'Avatar' %} </label>
+                                    <div class="input-group">
+                                    <input id="userAvatar" type="text" name="userAvatar" value="{{ admin.getUserAvatar }}" class="form-control">
+                                    <span class="input-group-btn">
+                                        <a href="{{ REQUEST.r }}file/index/&call-from=avatar&type=image&setting=userAvatar&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                            <i class="fa fa-image"></i>
+                                        </a>
+                                    </span>
+                                     </div>
+                                    
+                                </div>
+                            </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>

@@ -1,3 +1,19 @@
 .sticky-wrapper {
     width: 200px;
 }
+.avatar > img {
+    border-bottom-left-radius: 50%;
+    border-bottom-right-radius: 50%; 
+    border-top-left-radius: 50%; 
+    border-top-right-radius: 50%;
+    width: 50%;
+    height: 263px;
+}
+.iconAvatar > img {
+    border-bottom-left-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    width: 53px;
+    height: 53px;
+}

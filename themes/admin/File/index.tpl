@@ -1,4 +1,4 @@
-{% extends CALL_FROM in ['banner', 'rte', 'form', 'setting', 'attribute'] ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends CALL_FROM in ['banner', 'rte', 'form', 'setting', 'attribute','avatar'] ? 'ajax.tpl' : 'layout.tpl' %}
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
@@ -47,7 +47,7 @@
 						</span>
 					{% endif %}
 					<span class="input-group-btn">
-						{% if CALL_FROM in ['banner','rte', 'form', 'setting', 'attribute'] %}
+						{% if CALL_FROM in ['avatar','banner','rte', 'form', 'setting', 'attribute'] %}
 							<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
 								<i class="fa fa-check"></i>
 							</button>

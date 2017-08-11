@@ -42,6 +42,7 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $article  = VSModel::getInstance()->load('Article');
                 $recentArticle = $article->getRecent();
                 $this->view->addGlobal('recentArticle', $recentArticle);
+                $this->view->addGlobal('totalArticle', $article->countByStatus());
             }
             if (VSModule::checkInstall('Product')) {
                 // Get recent Product in admin
