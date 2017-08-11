@@ -72,5 +72,6 @@
 $.widget.bridge('uibutton', $.ui.button);
 var rteHeight = 200;
 </script>
+{% include 'partials/editable.tpl' %}
 {% include "partials/rte.tpl" %}
 {% endblock %}
