@@ -1,7 +1,7 @@
     <!-- USERS LIST -->
     <div class="box box-danger">
         <div class="box-header with-border">
-            <h3 class="box-title">Danh sách quản viên</h3>
+            <h3 class="box-title">Danh sách quản trị viên</h3>
 
             <div class="box-tools pull-right">
                 <span class="label label-danger">{{totalMember}} Members</span>
