@@ -1,11 +1,11 @@
 <?php
 /**
- * Class VSFrontpageBackendController
- * @category Module
- * @package Frontpage
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * Function Dashboard in Admin Panel
+ * @category Dashboar
+ * @package Admin
+ * @author  <phu.lv@vietsol.net>
  * @version 1.0
+ * @since VCMS 7.4.1, Admin 1.0
  */
 
 class VSFrontpageBackendController extends VSControllerBackend
@@ -34,10 +34,69 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
+        if (VSSetting::s('global_admin_dashboard',0)) {
+        // Get total order on dashboard
+        $orders  = VSModel::getInstance()->load('Order');
+        $totalOrder = count($orders->getAll());
+        $this->view->addGlobal('totalOrder', $totalOrder);
+        // Get free ram
+        exec("free", $freeRam);
+        $this->view->addGlobal('freeRam', $freeRam[0]);
+        // Get recent Article in admin
+        $article  = VSModel::getInstance()->load('Article');
+        $recentArticle = $article->getRecent();
+        $this->view->addGlobal('recentArticle', $recentArticle);
+        // Get recent Product in admin
+        $this->modelProduct = VSModel::getInstance()->load("Product");
+        $recentProduct = $this->modelProduct->getAll();
+        $this->view->addGlobal('recentProduct', $recentProduct);
+        // Get info of Disk    
+        $pathDisk = getcwd();
+        $gettotalDisk = disk_total_space($pathDisk);
+        $getfreeDisk = disk_free_space($pathDisk); 
+        $size_prefix = array( 'B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB' );
+        $base = 1024;
+        $calTotalDisk = min((int)log($gettotalDisk , $base) , count($size_prefix) - 1);
+        $calFreeDisk = min((int)log($getfreeDisk , $base) , count($size_prefix) - 1);
+        $freeDisk = sprintf('%1.2f' , $getfreeDisk / pow($base,$calFreeDisk)). ' ' . $size_prefix[$calFreeDisk];
+        $totalDisk = sprintf('%1.2f' , $gettotalDisk / pow($base,$calTotalDisk)). ' ' . $size_prefix[$calTotalDisk];
+        $usedDisk = $totalDisk-$freeDisk. '' . $size_prefix[3];
+        $percentFree = floor(($freeDisk/$totalDisk)*100);
+        $percentUsed = floor(($usedDisk/$totalDisk)*100);
+        // Get cpu info
+        function cpuload() {
+            $cpuload = sys_getloadavg();
+            return $cpuload[0];
+
+        }
+        $cpuload = floor(cpuload());
+        // Get info admin member
+        $admins = VSModel::getInstance()->load('Admin');
+        $members = $admins->getAll();
+        $totalMember = count($members);
+        // Get news of vietsol.net
+        $rss = simplexml_load_file('http://www.vietsol.net/tin-tuc/rss');
+        $vsnew = $rss->channel->item;
+        // End news
+        $contactModel = VSModel::getInstance()->load('Contact');
+        $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+        // TOTAL_VISITORS
+        $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
+        $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
+        //render fronpage ` template
+        $this->view->render('Dashboard/index',array(
+            'totalDisk'       => $totalDisk,
+            'freeDisk'        => $freeDisk,
+            'usedDisk'      => $usedDisk,
+            'percentFree'      => $percentFree,
+            'percentUsed'      => $percentUsed,
+            'totalMember'      => $totalMember,
+            'members' => $members,
+            'cpuload' => $cpuload,
+            'vsnew' => $vsnew,
+        ));
+    } else {
         VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));
-        //$this->view->make();
-        /*$countModule = VSModule::getInstance()->getCountAll();
-    $countUserAdmin = VSAdmin::getInstance()->getCountAll();
-    $this->view->render("Frontpage/dashboardIndex",array('totalModule' => $countModule, 'totalNew'=>250,'totalOrder'=>300,'totalUser'=>$countUserAdmin));*/
+    }
     }
 }

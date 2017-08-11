@@ -148,6 +148,8 @@ class VSOrderBackendController extends VSControllerBackend
         );
 
         $orders        = $this->model->getAll($filters);
+        
+
         $this->view->make(array(
             'orders'           => $orders
         ));
@@ -171,6 +173,7 @@ class VSOrderBackendController extends VSControllerBackend
         $this->view->make(array(
             'order' => $order
         ));
+
     }
 
     // public function ecounttest() {

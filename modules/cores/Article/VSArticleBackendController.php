@@ -312,7 +312,9 @@ class VSArticleBackendController extends VSControllerBackend
                 $authors   = $adminModel->getAdmins($authorIds);
             }
 
-            $users = $adminModel->getAll(true);
+            $users = $adminModel->getAll(array(
+                'paging' => false
+            ));
 
             $this->view->renderWithFile('article/index', array(
                 'list'      => $list,

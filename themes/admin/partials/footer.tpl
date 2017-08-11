@@ -30,6 +30,7 @@
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
 <!-- Global js -->
+
 <script type="text/javascript">
 var admin_id = "{{ SESSION.get('admin_id') }}";
 var $moduleURL = '{{ MODULE_URL }}';

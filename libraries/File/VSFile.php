@@ -14,6 +14,12 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private static $__instance   = null;
     protected $_entityHasParents = true;
 
+    public function folderHasFile(VSCategoryEntity $folder) {
+        $result = $this->count($this->_fieldPrefix.'categories_id='.$folder->getId());
+
+        return $result > 0;
+    }
+
     /**
      * Put content to a file.
      * @param  string $path    - Path to file to put content.

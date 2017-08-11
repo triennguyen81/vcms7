@@ -11,7 +11,7 @@
         <span class="logo-lg">
             {% if SETTING.s('global_cms_logo','') is not empty %}
             <img src="{{ SETTING.s('global_cms_logo','') }}" />
-            {% else %}<b>{{ SETTING.s('global_cms_title', 'VCMS 7.0') }}</b>{% endif %}
+            {% else %}<b>VCMS {{ constant('VERSION') }}</b>{% endif %}
         </span>
     </a>
     <!-- Header Navbar: style can be found in header.less -->
