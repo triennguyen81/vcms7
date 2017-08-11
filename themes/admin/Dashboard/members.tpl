@@ -14,7 +14,7 @@
             <ul class="users-list clearfix">
                 {% for item in members %}
                 <li>
-                    <img src="http://localhost/AdminLTE/dist/img/user1-128x128.jpg" alt="User Image">
+                    <img src="{{ ADMIN_THEME_URL }}assets/img/m3.png" alt="User Image">
                     <a class="users-list-name" href="#">{{item.getFirstName}}</a>
                     <span class="users-list-date">{{item.getUpdatedAt}}</span>
                 </li>
