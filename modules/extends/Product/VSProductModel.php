@@ -25,11 +25,14 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
-    public function suggest($keyword = '', $limit = 30) {
-        $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            LIMIT 0,'.$limit;
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+
+        if(!empty($ignoreIds))
+            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

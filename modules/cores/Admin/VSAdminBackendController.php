@@ -36,10 +36,11 @@ class VSAdminBackendController extends VSControllerBackend
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
 
         if(strlen($keyword) < 3) return VSJson::response(array());
 
-        $admins = $this->model->suggest($keyword);
+        $admins = $this->model->suggest($keyword, $ignoreIds);
 
         $result = array();
         foreach($admins as $admin) {

@@ -147,7 +147,7 @@
                     <div class="col-md-3">
                         <div class="checkbox">
                             <label>
-                                <input{{ admin.isInGroup(group.getId)?' checked':'' }} name="group_ids[]" value="{{ group.getId }}" type="checkbox" {% if admin.getId %}data-id="{{ admin.getId }}" class="minimal group-autosave"{% else %}class="minimal"{% endif %} /> {{ group.getTitle }}
+                                <input{{ admin.belongToGroup(group)?' checked':'' }} name="group_ids[]" value="{{ group.getId }}" type="checkbox" {% if admin.getId %}data-id="{{ admin.getId }}" class="minimal group-autosave"{% else %}class="minimal"{% endif %} /> {{ group.getTitle }}
                             </label>
                         </div>
                     </div>

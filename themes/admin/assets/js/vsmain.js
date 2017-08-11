@@ -47,7 +47,7 @@ $vsAdmin = {
             var $itemId = $(this).data('id');
             var $status = $(this).data('status');
             var $method = $status?'disable':'enable';
-            if($vsAdmin.isDefined($(this).data('extend'))) var $extendMethod = $(this).data('extend');
+            if($vsSystem.isDefined($(this).data('extend'))) var $extendMethod = $(this).data('extend');
             else $extendMethod = '';
 
             var $url = $moduleURL + $method + '/' + $extendMethod;
@@ -78,26 +78,18 @@ $vsAdmin = {
             unBlockPage();
         });
     },
-    /**
-     * Check if a variable is defined
-     * @param  {mixed} $variable
-     * @return {boolean}
-     */
-    isDefined: function($variable) {
-        return typeof $variable !== 'undefined';
-    },
     selectSearch: function($data) {
-        if(!$vsAdmin.isDefined($data.container)) {
+        if(!$vsSystem.isDefined($data.container)) {
             console.log('$data.container is not defined');
             return;
         }
 
-        if(!$vsAdmin.isDefined($data.url)) {
+        if(!$vsSystem.isDefined($data.url)) {
             console.log('$data.url is not defined');
             return;
         }
         // Set default format if format callback is not set
-        if(!$vsAdmin.isDefined($data.formatCallback)) {
+        if(!$vsSystem.isDefined($data.formatCallback)) {
             $data.formatCallback = function(data) {
                 var markup = "<div class='select2-result-product clearfix'>" +
                 "<div class='select2-result-product__meta'>" +
@@ -107,7 +99,7 @@ $vsAdmin = {
             };
         }
 
-        if(!$vsAdmin.isDefined($data.formatSelectionCallback)) {
+        if(!$vsSystem.isDefined($data.formatSelectionCallback)) {
             $data.formatSelectionCallback = function(data) {
                 return data.text;
             };
@@ -115,7 +107,14 @@ $vsAdmin = {
 
         $data.container.select2({
             ajax: {
-                url: $data.url,
+                url: function() {
+                    var $url = $data.url;
+                    if($vsSystem.isDefined($data.ignoreIds)) {
+                        $url += '&ignore_ids='+$data.ignoreIds;
+                    }
+
+                    return $url;
+                },
                 dataType: 'json',
                 delay: 250,
                 data: function (params) {

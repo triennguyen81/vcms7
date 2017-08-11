@@ -28,6 +28,7 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
 <!-- Global js -->
 

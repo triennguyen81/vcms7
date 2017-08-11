@@ -9,6 +9,8 @@
  * @since VCMS 7.4.2, Store 1.0
  */
 
+require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
+
 class VSStoreBackendController extends VSControllerBackend
 {
     private static $__instance = null;
@@ -29,9 +31,8 @@ class VSStoreBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        // $this->modelStoreProduct = VSModel::getInstance()->load($this->model, "StoreProduct");
-        // $this->modeProduct = VSModel::getInstance()->load('product');
-        // $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
+        $this->modelTarget = VSModel::getInstance()->load($this->model,'Target');
+        $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'TargetWeekdays');
     }
 
     public function index() {
@@ -53,8 +54,6 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function create(){
-        require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
-
         $groups = $this->__getGroups();
 
         $this->view->render('Store/form', array(
@@ -71,7 +70,6 @@ class VSStoreBackendController extends VSControllerBackend
             'name' => 'required',
         ), false);
 
-ddd($data);
         $errors = $this->validate->getErrors($this);
 
         if(empty($errors)) {
@@ -80,6 +78,13 @@ ddd($data);
                     $storeId = $this->model->add($data);
                     $msg = $this->lang->t('store_add_success', "Thêm cửa hàng mới thành công!");
                 }
+                else {
+                    $this->model->edit($store->getId(), $data);
+                    $msg = sprintf(
+                        $this->lang->t('store_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
+                        $store->getName(), $store->getId()
+                    );
+                }
 
                 $this->setMessage($msg);
                 VSRedirect::to('store');
@@ -87,103 +92,133 @@ ddd($data);
             catch(VSException $e) {
                 $errors[] = $e->message();
             }
-
         }
 
         if(!empty($errors)) {
+            $groups = $this->__getGroups();
             $this->setErrors($errors);
-            $stores = $this->model->getAll();
-            $this->view->render('store/index', array(
-                'store'       => $this->model->parseEntity($data),
-                'stores'       => $stores,
+            $this->view->render('store/form', array(
+                'store'      => $this->model->parseEntity($data),
+                'groups'     => $groups
             ));
         }
     }
 
+    public function postChangeTarget() {
+        $productTargetId = $this->request->post('product_target_id');
+        $day = $this->request->post('day');
+        $target = $this->request->post('target');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->modelTargetWeekdays->edit($productTargetId, array(
+                $day => $target
+            ));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postChangeProduct() {
+        $productTargetId = $this->request->post('product_target_id');
+        $productId = $this->request->post('product_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $modelProduct = VSModel::getInstance()->load('Product');
+            $product = $modelProduct->getItem($productId);
+            $this->modelTargetWeekdays->edit($productTargetId, array(
+                'product_id' => $product->getId(),
+                'product_title' => $product->getTitle(),
+                'product_sku' => $product->getSku()
+            ));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postRemoveTarget() {
+        $targetId = $this->request->post('target_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->modelTargetWeekdays->remove($targetId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postRemoveRole() {
+        $storeId = $this->request->post('store_id');
+        $userId = $this->request->post('user_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->model->removeRole($storeId, $userId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postChangeGroup() {
+        $storeId = $this->request->post('store_id');
+        $userId = $this->request->post('user_id');
+        $groupId = $this->request->post('group_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->model->changeGroup($storeId, $userId, $groupId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postChangeUser() {
+        $storeId = $this->request->post('store_id');
+        $userId = $this->request->post('user_id');
+        $newUserId = $this->request->post('new_user_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->model->changeUser($storeId, $userId, $newUserId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
 
     public function edit()
     {
         $store = $this->_checkRequestId();
-        $stores = $this->model->getAll();
+        $groups = $this->__getGroups();
 
-        $this->view->render('store/index', array(
+        $this->view->render('store/form', array(
             'store' => $store,
-            'stores' => $stores
+            'groups' => $groups
         ));
-    }
-
-    public function postEdit()
-    {
-        $adminModel = VSModel::getInstance()->load('VSAdminModel');
-        $list_user = $adminModel->getListUserByGroup();
-
-        $dataFilter['type'] = array(VSProductType::BUNDLE);
-        $products = $this->modeProduct->getAll($dataFilter);
-        $this->modelAttribute->loadForObjects($products);
-
-        $data = $this->validate->run($this->request->post(), array(
-            'name' => 'required',
-            'address' => 'required',
-            'manager' =>'required',
-            'casher' =>'required',
-            'staff' =>'required',
-        ), false);
-
-        $id  = $this->request->post('id');
-        $name  = $this->request->post('name');
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $data       = $this->model->getItem($id);
-            $this->view->renderWithFile('Store/form', array(
-                'data'       => $data,
-                'products' => $products,
-                'list_user' => $list_user,
-                'edit'       => true,
-            ));
-            return;
-        }
-
-        $data['manager_id'] ='';
-        foreach($data['manager'] as $k=>$v ){
-            if($data['manager_id'] ==''){
-                $data['manager_id'] = $v;
-            }else{
-                $data['manager_id'] .= '|' . $v;
-            }
-        }
-
-        $data['casher_id'] ='';
-        foreach($data['casher'] as $k=>$v ){
-            if($data['casher_id'] ==''){
-                $data['casher_id'] = $v;
-            }else{
-                $data['casher_id'] .= '|' . $v;
-            }
-        }
-
-        $data['staff_id'] ='';
-        foreach($data['staff'] as $k=>$v ){
-            if($data['staff_id'] ==''){
-                $data['staff_id'] = $v;
-            }else{
-                $data['staff_id'] .= '|' . $v;
-            }
-        }
-
-        try {
-            $this->model->edit($id, $data);
-
-            $msg = sprintf($this->lang->t('store_edit_success', "Cửa hàng %s (#%d) được cập nhật thành công!"), $name, $id);
-            $this->setMessage($msg);
-            VSRedirect::to('store' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->renderWithFile('Store/form', array(
-                'data'       => $this->model->parseEntity($data),
-                'edit'       => true,
-            ), $id);
-        }
     }
 
     public function removestore(){

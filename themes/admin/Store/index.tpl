@@ -19,6 +19,7 @@
                             <th style="width: 50px">ID</th>
                             <th>{% lang store_name = 'Tên cửa hàng' %}</th>
                             <th style="width: 200px">{% lang store_phone = 'Điện thoại' %}</th>
+                            <th style="width: 200px">{% lang store_address = 'Địa chỉ' %}</th>
                             <th>{% lang store_created_at = "Ngày tạo" %}</th>
                             <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
                             <th style="width: 50px">{% lang store_edit = 'Sửa' %}</th>
@@ -31,6 +32,7 @@
                             <td>{{ row.getId }}</td>
                             <td>{{ row.getName }}</td>
                             <td>{{ row.getPhone }}</td>
+                            <td>{{ row.getAddress }}</td>
                             <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>
                             <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>

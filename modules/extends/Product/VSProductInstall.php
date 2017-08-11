@@ -170,7 +170,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('products')
                 ->dropColumn('bought') // Move this one to tracking table
                 ->addIndex('title')->fullText()
-                ->addIndex('sku')->fullText()
+                ->addIndex('sku', 'sku_ft')->fullText()
             ->addTable('product_tracking')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lần được mua")

@@ -893,10 +893,14 @@ class VSInstallerData
 
         $tableRelationships = $this->__getTableRelationship();
         // Foreign key check and sorting table list
-        $tables = $this->__sortTablesByForeignKeys($tables, $tableRelationships);
+        $sortedTables = $this->__sortTablesByForeignKeys($tables, $tableRelationships);
+        // Remove tables not in installing module
+        foreach($sortedTables as $key => $table) {
+            if(!in_array($table, $tables)) unset($sortedTables[$key]);
+        }
 
         // Build table queries
-        $tblResult = $this->__buildCreateTableQueries($tables);
+        $tblResult = $this->__buildCreateTableQueries($sortedTables);
         if ($tblResult === false) {
             $result = $tblResult;
         }

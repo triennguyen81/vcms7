@@ -45,7 +45,10 @@ class VSControllerBackend extends VSController
         $publicTheme    = $this->setting->s('global_public_theme', 'public');
         $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
-
+        // Global assets URL
+        $globalAssetsURL = BASE_URL . 'themes/global/';
+        $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
+        
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);

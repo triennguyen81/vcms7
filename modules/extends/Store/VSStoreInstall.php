@@ -6,6 +6,7 @@
  * @author spider (tung.lct@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.4.2, Store 1.0
  */
 class VSStoreInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -54,7 +55,7 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('phone')->fulltext()
             ->addTable('store_roles')
                 ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
-                ->addColumn('user_id')->setInt(11)->addComment('Id người dùng')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
                 ->addColumn('group_id')->setTinyInt(3)->unsigned()->addComment('Id nhóm')
                 ->addIndex(array('store_id','user_id', 'group_id'))->unique()
                 ->addForeignKey('store_id','id','stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -62,9 +63,15 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('group_id','id','groups')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ->addTable('store_targets')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addColumn('time')->setSmallInt(5)->unsigned()->notNull()->defaultValue(1)->addComment('Lần thiết lập')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('store_id','time'))->unique()
+                ->addForeignKey('store_id','id','stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('store_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
-                ->addColumn('product_title')->setInt(11)->unsigned()->addComment('Tiêu đề sản phẩm')
-                ->addColumn('product_sku')->setInt(11)->unsigned()->addComment('Mã sản phẩm')
+                ->addColumn('product_title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
+                ->addColumn('product_sku')->setVarchar(50)->addComment('Mã sản phẩm') // Change to 'SKU' from version 1.1
                 ->addColumn('monday')->setSmallInt(5)->unsigned()->addComment('Thứ hai')
                 ->addColumn('tuesday')->setSmallInt(5)->unsigned()->addComment('Thứ ba')
                 ->addColumn('wednesday')->setSmallInt(5)->unsigned()->addComment('Thứ tư')
@@ -73,8 +80,9 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('saturday')->setSmallInt(5)->unsigned()->addComment('Thứ bảy')
                 ->addColumn('sunday')->setSmallInt(5)->unsigned()->addComment('Chủ nhật')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex('store_id')
+                ->addIndex('target_id')
                 ->addIndex('product_id')
+                ->addForeignKey('target_id','id','store_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
 
             ;

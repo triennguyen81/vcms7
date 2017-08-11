@@ -187,11 +187,9 @@ class VSAdminEntity extends VSEntity
         return false;
     }
 
-    public function isInGroup($groupId)
+    public function belongToGroup(VSPermissionGroupEntity $group)
     {
-        $groupId = intval($groupId);
-
-        if (isset($this->__groups[$groupId])) {
+        if (isset($this->__groups[$group->getId()])) {
             return true;
         }
 

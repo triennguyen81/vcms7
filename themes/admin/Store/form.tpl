@@ -9,6 +9,17 @@
                 <h3 class="box-title">
                     {% lang store_info_title = 'Thông tin cửa hàng' %}
                 </h3>
+                <div id="sticker" class="pull-right">
+                    <div class="pull-right btn-group">
+                        {% if not store.getId %}
+                        <button type="reset" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
+                        {% else %}
+                        <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_edit = 'Chỉnh sửa' %}</button>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
             <div class="box-body">
                 <div class="row">
@@ -70,13 +81,34 @@
                                 <tr>
                                     <th style="width: 30px;">{% lang store_no = "STT" %}</th>
                                     <th>{% lang store_roles_user = 'Người dùng' %}</th>
-                                    <th>{% lang store_roles_role = 'Vai trò' %}</th>
+                                    <th style="width: 150px;">{% lang store_roles_role = 'Vai trò' %}</th>
                                     <th style="width: 50px;">&nbsp;</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                {% set roleRowCount = store.getId?store.users|length:0 %}
+                                {% set userIgnoreIds = (store.users|keys)|join(',') %}
+                                {% for user in store.users %}
                                 <tr>
-                                    <td class="role-no">1</td>
+                                    <td class="role-no">{{ loop.index }}</td>
+                                    <td>
+                                        <select data-group-target="#group-{{ loop.index }}" data-user-id="{{ user.getId }}" data-current-user-id="{{ user.getId }}" data-id="{{ store.getId }}" style="width: 100%;" class="select-user user-autosave">
+                                            <option value="{{ user.getId }}" selected>{{ user.getFirstName }} {{ user.getLastName }}</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select id="group-{{ loop.index }}" data-id="{{ store.getId }}" data-user-id="{{ user.getId }}" style="width: 100%;" class="group-autosave select-group vs-select form-control">
+                                            <option value="">{% lang store_roles_choose_role = 'Chọn vai trò' %}</option>
+                                            {% for group in groups %}
+                                            <option value="{{ group.getId }}"{{ user.belongToGroup(group)?' selected':'' }}>{{ group.getTitle }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><button data-id="{{ store.getId }}" title="{% lang store_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                                </tr>
+                                {% endfor %}
+                                <tr>
+                                    <td class="role-no">{{ roleRowCount+1 }}</td>
                                     <td>
                                         <select name="roles[user_id][]" style="width: 100%;" class="select-user">
                                             <option value="" selected>{% lang store_roles_choose_user = 'Nhập tên người dùng' %}</option>
@@ -122,8 +154,27 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                {% set targetRowCount = store.getId?(store.targets|first).productTargets|length:0 %}
+                                {% for target in (store.targets|first).productTargets %}
                                 <tr>
-                                    <td class="target-no">1</td>
+                                    <td class="target-no">{{ loop.index }}</td>
+                                    <td>
+                                        <select data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="product-autosave select-product">
+                                            <option value="{{ target.getProductId }}" selected>{{ target.getProductTitle }}</option>
+                                        </select>
+                                    </td>
+                                    <td><input data-id="{{ target.getId }}" data-day='monday' value="{{ target.getMonday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='tuesday' value="{{ target.getTuesday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='wednesday' value="{{ target.getWednesday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='thursday' value="{{ target.getThursday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='friday' value="{{ target.getFriday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='saturday' value="{{ target.getSaturday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><input data-id="{{ target.getId }}" data-day='sunday' value="{{ target.getSunday }}" type="number" class="target-autosave form-control" min="0" /></td>
+                                    <td><button data-id="{{ target.getId }}" title="{% lang store_btn_delte_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                                </tr>
+                                {% endfor %}
+                                <tr>
+                                    <td class="target-no">{{ targetRowCount+1 }}</td>
                                     <td>
                                         <select name="targets[product_ids][]" style="width: 100%;" class="select-product">
                                             <option value="" selected>{% lang store_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
@@ -150,16 +201,17 @@
                 <div class="row">
                     <div class="col-lg-12 form-group">
                         <label>{% lang store_target_saving_type = 'Kiểu lưu' %}</label>
+                        {% if store.getId %}
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="save_type" value="1"{{ store.getId?' checked':'' }} class="minimal" /> {% lang store_target_saving_type_update = 'Chỉnh sửa' %}
+                                <input type="radio" name="targets[save_type]" value="1"{{ store.getId?' checked':'' }} class="minimal" /> {% lang store_target_saving_type_update = 'Chỉnh sửa' %}
                                 <p class="help-block">{% lang store_target_saving_type_update_help = 'Hệ thống sẽ chỉnh sửa lại chỉ tiêu được thiết lập gần nhất của cửa hàng.' %}</p>
                             </label>
-
                         </div>
+                        {% endif %}
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="save_type" value="0"{{ store.getId?'':' checked' }} class="minimal" /> {% lang store_target_saving_type_new = 'Thiết lập mới' %}
+                                <input type="radio" name="targets[save_type]" value="0"{{ store.getId?'':' checked' }} class="minimal" /> {% lang store_target_saving_type_new = 'Thiết lập mới' %}
                                 <p class="help-block">{% lang store_target_saving_type_new_help = 'Hệ thống sẽ tạo mới chỉ tiêu của cửa hàng. Chỉ tiêu cũ sẽ được lưu vào lịch sử để dành cho việc báo cáo sau này.' %}</p>
                             </label>
                         </div>

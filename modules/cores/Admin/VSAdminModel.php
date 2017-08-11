@@ -16,12 +16,16 @@ class VSAdminModel extends VSAdmin
     public $modelGroup;
     public $modelLogin;
 
-    public function suggest($keyword = '', $limit = 30) {
-        $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')
-            LIMIT 0,'.$limit;
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $condition = $this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')';
+
+        if(!empty($ignoreIds)) {
+            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+        }
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
