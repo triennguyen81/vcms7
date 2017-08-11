@@ -50,8 +50,8 @@
       <div class="col-lg-4">
       <!-- /.box-right-->
         {% include "Dashboard/analytic.tpl" %}
-        {% include "Dashboard/host.tpl" %}
         {% include "Dashboard/members.tpl" %}
+        {% include "Dashboard/host.tpl" %}
         {# include "Dashboard/vscontact.tpl" #}
       </div>
   </div>

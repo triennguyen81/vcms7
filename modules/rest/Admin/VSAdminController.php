@@ -153,6 +153,7 @@ class VSAdminController extends VSControllerPublic
                 'first_name' => $admin->getFirstName(),
                 'last_name'  => $admin->getLastName(),
                 'email'      => $admin->getEmail(),
+                'userAvatar' => $admin->getUserAvatar(),
             );
         } catch (VSException $e) {
             $result['code'] = 203; // Login fail

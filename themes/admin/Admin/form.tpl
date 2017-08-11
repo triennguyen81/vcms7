@@ -16,9 +16,11 @@
                     <div class="box-body">
                         <div class="row">
                         <div class="col-md-12" id="frm_userAvatar">
+                            {% if admin.getUserAvatar is not empty %}
                             <div class="thumbnail avatar">
                                 <img src="{{ admin.getUserAvatar }}" class="img-responsive">
                             </div>
+                            {% endif %}
                                 <div class="form-group">
                                     <label for="avatar">{% lang admin_avatar = 'Avatar' %} </label>
                                     <div class="input-group">
