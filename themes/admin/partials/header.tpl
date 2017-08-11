@@ -60,23 +60,49 @@
                 {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <i class="fa fa-user"></i> <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <!-- Menu Footer-->
-                        <li class="user-footer">
-                            {% if not ADMIN.isRoot %}
-                            <div class="pull-left">
-                                <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
-                            </div>
-                            {% endif %}
-                            <div class="pull-right">
-                                <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
-                            </div>
-                        </li>
-                    </ul>
-                </li>
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                  <img src="{% if ADMIN.getUserAvatar is not empty %}{{ ADMIN.getUserAvatar }}{%else%}{{ VENDOR_THEME_URL }}AdminLTE/dist/img/user2-160x160.jpg{% endif %}" class="user-image" alt="User Image">
+                  <span class="hidden-xs">{{ ADMIN.getFirstName }}{{ ADMIN.getLastName }}</span>
+                </a>
+                <ul class="dropdown-menu">
+                  <!-- User image -->
+                  <li class="user-header">
+                    <img src="{% if ADMIN.getUserAvatar is not empty %}{{ ADMIN.getUserAvatar }}{%else%}{{ VENDOR_THEME_URL }}AdminLTE/dist/img/user2-160x160.jpg{% endif %}" class="img-circle" alt="User Image">  
+                    <p>
+                      {{ ADMIN.getFirstName }}{{ ADMIN.getLastName }}
+                      <small>{{ ADMIN.getLastlogin }}</small>
+                    </p>
+                  </li>
+                  <!-- Menu Body -->
+                  <li class="user-body">
+                    <div class="row">
+                      <div class="col-xs-4 text-center">
+                        <a href="#">Followers</a>
+                      </div>
+                      <div class="col-xs-4 text-center">
+                        <a href="#">Sales</a>
+                      </div>
+                      <div class="col-xs-4 text-center">
+                        <a href="#">Friends</a>
+                      </div>
+                    </div>
+                    <!-- /.row -->
+                  </li>
+                  <!-- Menu Footer-->
+                  <li class="user-footer">
+                  {% if not ADMIN.isRoot %}
+                    <div class="pull-left">
+                      <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                    </div>
+                    {% endif %}
+                    <div class="pull-right">
+                      <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+              <!-- Control Sidebar Toggle Button -->
+              <li>
             </ul>
         </div>
     </nav>
