@@ -51,18 +51,18 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
         // Table schema
 
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên Banner')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
                 ->addColumn('order')->setInt(10)->defaultValue(0)->notNull()->addComment('Thứ tự Banner')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
-        ->setVersion("1.1")->addTable('banners')
+        ->addVersion("1.1")->addTable('banners')
                 ->addColumn('key')->setVarchar(255)->notNull()->addComment('Mã Banner')
-        ->setVersion("1.2")->addTable('banners')
+        ->addVersion("1.2")->addTable('banners')
                 ->addColumn('url')->setText()->addComment('Banner link URL')
-        ->setVersion("1.3")
+        ->addVersion("1.3")
             ->addTable('banners')
                 ->addColumn('description')->setVarchar(255)->addComment("Mô tả về banner")
                 ->dropColumn('url')
@@ -79,7 +79,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('banner_id')
                 ->addForeignKey('banner_id', 'id', 'banners')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('file_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.4")
+        ->addVersion("1.4")
             ->addTable('banners')
                 ->addColumn('width')->setSmallInt(5)->unsigned()->addComment("Chiều rộng hiển thị")
                 ->addColumn('height')->setSmallInt(5)->unsigned()->addComment("Chiều cao hiển thị")
@@ -88,7 +88,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

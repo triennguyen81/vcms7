@@ -35,7 +35,7 @@
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 $(document).ready(function() {
     $vsAdmin.selectSearch({
-        container: '#parent-id',
+        container: $('#parent-id'),
         url: '{{ MODULE_URL }}suggest'
     });
 });

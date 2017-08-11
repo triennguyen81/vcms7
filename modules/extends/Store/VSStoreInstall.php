@@ -32,7 +32,7 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Product');
+        $this->_setDependencies(array('Product','Admin','Permission'));
         parent::__construct();
     }
 
@@ -42,7 +42,7 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
          $this->addMenu('Cửa hàng', 'store')->setIcon('university');
         // Adding settings
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('stores')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment('Tên cửa hàng')
                 ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
@@ -52,39 +52,37 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('name')->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
-        /**
-         * store product table
-         */
-            ->addTable('store_product')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('store_id')->setInt(11)->notNull()->addComment('Id bảng stores')->unsigned()
-                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id product")
-                ->addColumn('monday')->setInt(5)->addComment('Thứ hai')
-                ->addColumn('tuesday')->setInt(5)->addComment('Thứ ba')
-                ->addColumn('wednesday')->setInt(5)->addComment('Thứ tư')
-                ->addColumn('thursday')->setInt(5)->addComment('Thứ năm')
-                ->addColumn('friday')->setInt(5)->addComment('Thứ sáu')
-                ->addColumn('saturday')->setInt(5)->addComment('Thứ bảy')
-                ->addColumn('sunday')->setInt(5)->addComment('Chủ nhật')
-                ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
+            ->addTable('store_roles')
+                ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addColumn('user_id')->setInt(11)->addComment('Id người dùng')
+                ->addColumn('group_id')->setTinyInt(3)->unsigned()->addComment('Id nhóm')
+                ->addIndex(array('store_id','user_id', 'group_id'))->unique()
+                ->addForeignKey('store_id','id','stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('user_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('group_id','id','groups')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->addTable('store_targets')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
+                ->addColumn('product_title')->setInt(11)->unsigned()->addComment('Tiêu đề sản phẩm')
+                ->addColumn('product_sku')->setInt(11)->unsigned()->addComment('Mã sản phẩm')
+                ->addColumn('monday')->setSmallInt(5)->unsigned()->addComment('Thứ hai')
+                ->addColumn('tuesday')->setSmallInt(5)->unsigned()->addComment('Thứ ba')
+                ->addColumn('wednesday')->setSmallInt(5)->unsigned()->addComment('Thứ tư')
+                ->addColumn('thursday')->setSmallInt(5)->unsigned()->addComment('Thứ năm')
+                ->addColumn('friday')->setSmallInt(5)->unsigned()->addComment('Thứ sáu')
+                ->addColumn('saturday')->setSmallInt(5)->unsigned()->addComment('Thứ bảy')
+                ->addColumn('sunday')->setSmallInt(5)->unsigned()->addComment('Chủ nhật')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('store_id', 'id', 'stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            /**
-             * store admin table
-             */
-            // ->addTable('store_admin')->setPrimaryKey('id')->setInt(11)->unsigned()
-            //     ->addColumn('store_id')->setInt(11)->notNull()->addComment('Id bảng stores')->unsigned()
-            //     ->addColumn('admin_id')->setInt(11)->unsigned()->addComment("Id admin")
-            //     ->addStatus()->setChar(1)->defaultValue(1)->notNull()->addComment('Trạng thái')
-            //     ->addCreatedAt()->addUpdatedAt()
-            //     ->addForeignKey('store_id', 'id', 'stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            //     ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('store_id')
+                ->addIndex('product_id')
+                ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+
             ;
 
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

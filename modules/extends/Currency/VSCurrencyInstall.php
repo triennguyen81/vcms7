@@ -42,7 +42,7 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('currency')->setPrimaryKey('id')->setInt(11)->notNull()->unsigned()
             ->addColumn('title')->setVarchar(50)->notNull()->addComment('Tiêu đề loại tiền tệ')
             ->addColumn('state')->setVarchar(50)->notNull()->addComment('Quốc gia tạo ra và đang sử dụng loại tiền tệ')
@@ -67,7 +67,7 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         $currencyModel = VSModel::getInstance()->load('Currency');
         $currencyModel->add(array(

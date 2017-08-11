@@ -21,18 +21,10 @@ class VSInstallerData
     private $__pdo              = null;
 
     /**
-     * Store all major version of module
+     * Store all versions of module
      * @var array (index => version number)
      */
-    private $__versionMajors    = array();
-
-    /**
-     * Store all minor version of module
-     * @var array (
-     *      major => array(index => version number)
-     * )
-     */
-    private $__versionMinors    = array();
+    private $__versions    = array();
 
     /**
      * Store list of tables
@@ -97,13 +89,23 @@ class VSInstallerData
      *      	'key' => array (key_name[, key_name]),
      *      	'table' => array (table_name[, table_name])
      *      	'column' => array (column_name[, column_name])
-     *      	'delete' => array (MySQL ON DELETE type[, MySQL ON DELETE type)
-     *      	'update' => array (MySQL ON UPDATE type[, MySQL ON UPDATE type),
+     *      	'delete' => array (MySQL ON DELETE type)
+     *      	'update' => array (MySQL ON UPDATE type),
      *
      *      )
      * )
      */
     private $__foreignKeys      = array();
+
+    /**
+     * Store list of columns to drop in tables
+     * @var array (
+     *      version => array (
+     *      	table_name => array (column_name[, column_name])
+     *      )
+     * )
+     */
+    private $__dropForeignKeys      = array();
 
     /**
      * Store list of columns to drop in tables
@@ -174,18 +176,22 @@ class VSInstallerData
      */
     private $__errorMsgs = array();
 
+    public function createTable($tableName = "", $version = "") {
+        if(isset($this->__tables[$version]));
+    }
+
     /**
      * Add dependent data for foreign key checking
      * @param  array $tables
      */
     public function addDependentData($tables = array(), $columns = array())
     {
-        if (count($tables) < 1) {
+        if (VSArray::count($tables) < 1) {
             return;
         }
 
-        $this->__dependentTables  = array_merge($tables, $this->__dependentTables);
-        $this->__dependentColumns = array_merge($columns, $this->__dependentColumns);
+        $this->__dependentTables  = VSArray::merge($tables, $this->__dependentTables);
+        $this->__dependentColumns = VSArray::merge($columns, $this->__dependentColumns);
     }
 
     public function getColumns()
@@ -197,10 +203,10 @@ class VSInstallerData
     {
         $tables = array();
         foreach ($this->__tables as $version) {
-            $tables = array_merge($version, $tables);
+            $tables = VSArray::merge($version, $tables);
         }
         // Remove duplicate tables
-        $tables = array_unique($tables);
+        $tables = VSArray::unique($tables);
 
         return $tables;
     }
@@ -280,7 +286,7 @@ class VSInstallerData
         $tables = $this->getTables();
 
         // No table? Nothing to do
-        if (count($tables) < 1) {
+        if (VSArray::count($tables) < 1) {
             return true;
         }
 
@@ -293,7 +299,7 @@ class VSInstallerData
                 $refTables[] = $refTable;
             }
         }
-        $refTables = array_unique($refTables);
+        $refTables = VSArray::unique($refTables);
 
         // Start drop tables that have no table reference to them first
         $noRefTables   = array_diff($tables, $refTables);
@@ -328,7 +334,7 @@ class VSInstallerData
 
     private function __dropRefTables($refKeyTables = array())
     {
-        if (count($this->__foreignKeys) < 1) {
+        if (VSArray::count($this->__foreignKeys) < 1) {
             return true;
         }
         $tables = array();
@@ -568,30 +574,23 @@ class VSInstallerData
     {
         $result = true;
         // $fromVersion = "1.1";
-        $version = VSVersion::create($fromVersion);
-
         // Extracting version need to upgrade
-        $versionKeys = array();
-        foreach ($this->__versionMajors as $k => $versionMajor) {
-            if ($versionMajor < $version->major()) continue;
-
-            foreach ($this->__versionMinors[$versionMajor] as $kn => $versionMinor) {
-                if ($versionMinor <= $version->minor()) continue;
-
-                $versionKeys[intval($versionMajor . $versionMinor)] = intval($versionMajor . $versionMinor);
-            }
+        $versions = array();
+        foreach ($this->__versions as $version) {
+            if($version->isEarlier($fromVersion)) continue;
+            $versions[] = $version->string();
         }
 
         // No later version
-        if (count($versionKeys) < 1) {
+        if (VSArray::count($versions) < 1) {
             return true;
         }
 
         // Dropping tables, from 1.2
         $dropTables = array();
-        foreach($this->__dropTables as $vKey => $tbls) {
-            if(!in_array($vKey, $versionKeys)) continue;
-            $dropTables += $tbls;
+        foreach($this->__dropTables as $versionKey => $table) {
+            if(!in_array($versionKey, $versions)) continue;
+            $dropTables += $table;
         }
 
         if(!empty($dropTables)) {
@@ -603,18 +602,18 @@ class VSInstallerData
         $tables     = array(); // List of tables from current module version
         $oldTables  = array(); // List of old tables
         $fullTables = array(); // List of full tables
-        foreach ($this->__tables as $vKey => $tbls) {
-            if (in_array($vKey, $versionKeys)) {
-                $tables = array_merge($tables,$tbls);
+        foreach ($this->__tables as $versionKey => $table) {
+            if (in_array($versionKey, $versions)) {
+                $tables = VSArray::merge($tables,$table);
             } else {
-                $oldTables = array_merge($oldTables,$tbls);
+                $oldTables = VSArray::merge($oldTables,$table);
             }
 
-            $fullTables = array_merge($fullTables,$tbls);
+            $fullTables = VSArray::merge($fullTables,$table);
         }
-        $tables = array_unique($tables);
-        $oldTables = array_unique($oldTables);
-        $fullTables = array_unique($fullTables);
+        $tables = VSArray::unique($tables);
+        $oldTables = VSArray::unique($oldTables);
+        $fullTables = VSArray::unique($fullTables);
 
         // Determine new tables that need to create
         $newTables = array_diff($tables, $oldTables);
@@ -625,9 +624,22 @@ class VSInstallerData
             $result = $tblResult;
         }
 
+        // Drop foreign keys
+        if(!empty($this->__dropForeignKeys)) {
+            $dfkStrings = array();
+            foreach($this->__dropForeignKeys as $table => $foreignKeys) {
+                $dfkStrings[] = VSString::implode(", ", $this->__dropForeignKeys[$table],"DROP FOREIGN KEY ".TABLE_PREFIX.$table."_ibfk%s");
+            }
+
+            $sqlTable          = $this->__getQuery('alter_table');
+            $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
+            $strDropTables = VSString::implode(",",$dropTables,"`".TABLE_PREFIX."%s`");
+            $this->__queries[] = sprintf($this->__getQuery('drop_table'), $strDropTables);
+        }
+
         // Build queries for table need to alter
         $alterTables = array_diff($tables, $newTables);
-        $alterResult = $this->__buildAlterTableQueries($versionKeys, $alterTables, $fullTables);//, $dropColumns, $renameColumns);
+        $alterResult = $this->__buildAlterTableQueries($versions, $alterTables, $fullTables);//, $dropColumns, $renameColumns);
         if ($alterResult === false) {
             $result = $alterResult;
         }
@@ -674,7 +686,12 @@ class VSInstallerData
         return $indexs;
     }
 
-    private function __getForeignKeys($table)
+    /**
+     * Get current foreign key in schema.
+     * @param  string $table - Current table name.
+     * @return array        - List of current foreign key.
+     */
+    private function __getCurrentForeignKeys($table)
     {
         $result = $this->__pdo->query(sprintf($this->__getQuery('get_key'), $table));
 
@@ -783,9 +800,9 @@ class VSInstallerData
             // Adding foreign keys
             if (isset($this->__foreignKeys[$table])) {
                 // Getting current foreign keys
-                $resultKeys = $this->__getForeignKeys($table);
+                $resultKeys = $this->__getCurrentForeignKeys($table);
                 // Getting new foreign key
-                $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
+                $intersectFK = array_intersect(VSArray::keys($this->__foreignKeys[$table]), $resultKeys);
                 foreach ($intersectFK as $keyFK => $v) {
                     unset($this->__foreignKeys[$table]['key'][$keyFK]);
                     unset($this->__foreignKeys[$table]['table'][$keyFK]);
@@ -793,18 +810,17 @@ class VSInstallerData
                     unset($this->__foreignKeys[$table]['delete'][$keyFK]);
                     unset($this->__foreignKeys[$table]['update'][$keyFK]);
                 }
-                if (count($this->__foreignKeys[$table]['key'])) {
+                if (VSArray::count($this->__foreignKeys[$table])) {
                     $fkResult = $this->__buildForeignKey($table);
                     if ($fkResult !== false) {
                         $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
-                        $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
+                        $columnStrings = VSArray::merge($columnStrings, explode(",", $fkStrings));
                     } else {
                         $result = $fkResult;
                     }
 
                 }
             }
-
             $sqlTable          = $this->__getQuery('alter_table');
             $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
         }
@@ -815,6 +831,43 @@ class VSInstallerData
     }
 
     /**
+     * Get list of table relationship from self::$__foreignKeys.
+     * @return array
+     */
+    private function __getTableRelationship() {
+        $relationship = array();
+        foreach($this->__foreignKeys as $table => $constraints) {
+            foreach($constraints as $constraint) {
+                $relationship[$table][] = $constraint['table'];
+            }
+        }
+
+        return $relationship;
+    }
+
+    /**
+     * Sort list of table by checking foreign key constraint.
+     * @param  array  $tables
+     * @param  array  $tableRelationships
+     * @return array
+     */
+    public function __sortTablesByForeignKeys($tables = array(), $tableRelationships = array()) {
+        $sortedTables = array();
+        foreach($tableRelationships as $relationship) {
+            foreach($relationship as $table) {
+                $sortedTables[] = $table;
+            }
+        }
+
+        foreach($tables as $table) {
+            if(in_array($table, $sortedTables)) continue;
+            $sortedTables[] = $table;
+        }
+
+        return $sortedTables;
+    }
+
+    /**
      * Validate table schema for installation and building query.
      */
     public function validateInstall()
@@ -822,20 +875,25 @@ class VSInstallerData
         $result = true;
 
         // No schema for any version? No need to do anything
-        if (count($this->__versionMajors) < 1) {
+        if (VSArray::count($this->__versions) < 1) {
             return true;
         }
+
         // Getting tables
         $tables = array();
         foreach ($this->__tables as $version) {
-            $tables = array_merge($tables,$version);
+            $tables = VSArray::merge($tables,$version);
         }
-        $tables = array_unique($tables);
+        $tables = VSArray::unique($tables);
 
         // There is no tables? No need to do anything
-        if (count($tables) < 1) {
+        if (VSArray::count($tables) < 1) {
             return true;
         }
+
+        $tableRelationships = $this->__getTableRelationship();
+        // Foreign key check and sorting table list
+        $tables = $this->__sortTablesByForeignKeys($tables, $tableRelationships);
 
         // Build table queries
         $tblResult = $this->__buildCreateTableQueries($tables);
@@ -890,7 +948,7 @@ class VSInstallerData
             if (isset($this->__foreignKeys[$table])) {
                 $fkResult = $this->__buildForeignKey($table);
                 if ($fkResult !== false) {
-                    $columnStrings = array_merge($columnStrings, $fkResult);
+                    $columnStrings = VSArray::merge($columnStrings, $fkResult);
                 } else {
                     $result = $fkResult;
                 }
@@ -910,21 +968,9 @@ class VSInstallerData
         $fkStrings = array();
         $result    = true;
 
-        foreach ($this->__foreignKeys[$table]['key'] as $kFK => $foreignKey) {
-            // If this column as foreign key will be drop later
-            // if (in_array($foreignKey, $dropColumns)) {
-            //     continue;
-            // }
-
+        foreach ($this->__foreignKeys[$table] as $foreignKey => $constraint) {
             // Check if there are two foreign keys point to same table
-            $refTable = $this->__foreignKeys[$table]['table'][$kFK];
-
-            // if (in_array($refTable, $refTables)) {
-            //     $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_duplicate', "Không thể có hơn 1 khoá ngoại (Foreign Key) tham chiếu đến cùng 1 bảng (Table) %s", $refTable);
-            //     $result              = false;
-            //     continue;
-            // }
-
+            $refTable = $this->__foreignKeys[$table][$foreignKey]['table'];
             $refTables[] = $refTable;
 
             // Check if column in current module exist to make it as foreign key
@@ -940,7 +986,7 @@ class VSInstallerData
             }
 
             // Check if reference table exist in columns array
-            $refCol = $this->__foreignKeys[$table]['column'][$kFK];
+            $refCol = $this->__foreignKeys[$table][$foreignKey]['column'];
             if (!isset($this->__columns[$refTable])) {
                 // If not checking in dependencies
                 if ($dependentExist === false) {
@@ -982,7 +1028,7 @@ class VSInstallerData
                 continue;
             }
 
-            $sqlForeignKey = $this->__getForeignKeySQLString($table, $kFK);
+            $sqlForeignKey = $this->__getForeignKeySQLString($table, $foreignKey);
 
             $fkStrings[] = $sqlForeignKey;
         }
@@ -994,24 +1040,32 @@ class VSInstallerData
         return $fkStrings;
     }
 
+    /**
+     * Get SQL string for foreign key.
+     * @param  string $table
+     * @param  string $key
+     * @return string
+     */
     private function __getForeignKeySQLString($table, $key)
     {
         // Foreign Key name
-        $fkName = $table . "_ibfk" . $key;
+        $symbol = "ibfk_" . $key;
         // Column as foreign keys
-        $fk = "`" . $this->__foreignKeys[$table]['key'][$key] . "`";
+        $foreignKey = "`" . $key . "`";
         // Reference table
-        $ref = $this->__foreignKeys[$table]['table'][$key];
+        $referenceTable = $this->__foreignKeys[$table][$key]['table'];
         // Reference columns
-        $refCol = "`" . $this->__foreignKeys[$table]['column'][$key] . "`";
+        $referenceColumn = "`" . $this->__foreignKeys[$table][$key]['column'] . "`";
         // On delete
-        $onDelete = $this->__foreignKeys[$table]['delete'][$key];
+        $onDelete = $this->__foreignKeys[$table][$key]['delete'];
         // On update
-        $onUpdate = $this->__foreignKeys[$table]['update'][$key];
-        //"CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
-        $sqlFK = sprintf($this->__getQuery('add_foreign_key'), $fkName, $fk, $ref, $refCol, $onDelete, $onUpdate);
+        $onUpdate = $this->__foreignKeys[$table][$key]['update'];
+        $sqlForeignKey = sprintf(
+            $this->__getQuery('add_foreign_key'),
+            $symbol, $foreignKey, $referenceTable, $referenceColumn, $onDelete, $onUpdate
+        );
 
-        return $sqlFK;
+        return $sqlForeignKey;
     }
 
     /**
@@ -1027,7 +1081,7 @@ class VSInstallerData
 
         // Check if column exist
         $intersectColumns = array_intersect($indexColumns, $this->__columns[$table]);
-        if (count($intersectColumns) != count($indexColumns)) {
+        if (VSArray::count($intersectColumns) != VSArray::count($indexColumns)) {
             $indexColumn         = current(array_diff($indexColumns, $intersectColumns));
             $this->__errorMsgs[] = $this->__buildMessage('install_column_index_not_exist', "Cột (column) %s thuộc bảng (table) %s không tồn tại để thiết lập chỉ mục (index)", $indexColumn,$table);
             return false;
@@ -1158,7 +1212,7 @@ class VSInstallerData
             'create_table'    => "CREATE TABLE IF NOT EXISTS `" . TABLE_PREFIX . "%s` (%s) COLLATE='utf8_general_ci' ENGINE=InnoDB AUTO_INCREMENT=1",
             'alter_table'     => "ALTER TABLE `" . TABLE_PREFIX . "%s` %s",
             'drop_table'      => "DROP TABLE IF EXISTS %s",
-            'add_foreign_key' => "CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
+            'add_foreign_key' => "CONSTRAINT `%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
             'get_columns'     => "DESC " . TABLE_PREFIX . "%s",
             'get_index'       => "SHOW INDEX FROM `" . TABLE_PREFIX . "%s`",
             'get_key'         => "SELECT * FROM information_schema.KEY_COLUMN_USAGE WHERE table_schema = '".VSConfig::getDatabase('database', 'backend')."' AND table_name='" . TABLE_PREFIX . "%s' AND referenced_table_name IS NOT NULL",
@@ -1237,7 +1291,7 @@ class VSInstallerData
         foreach($this->__indexs[$tableKey]['index'] as $key => $value) {
             if(in_array($oldName,$value)) {
                 // Index of one column
-                if(count($value) < 2) {
+                if(VSArray::count($value) < 2) {
                     $this->__indexs[$tableKey]['index'][$key] = array($newName);
                     $this->__indexs[$tableKey]['name'][$key] = $new;
                 }
@@ -1250,18 +1304,22 @@ class VSInstallerData
         }
 
         // Change column name of this table that reference to other table
-        if(isset($this->__foreignKeys[$tableKey])) {
-            $constraint = $this->__foreignKeys[$tableKey];
+        if(isset($this->__foreignKeys[$tableKey])
+        && isset($this->__foreignKeys[$tableKey][$oldName])) {
+            $oldForeignKey = $this->__foreignKeys[$tableKey][$oldName];
+            unset($this->__foreignKeys[$tableKey][$oldName]);
 
-            $k = array_search($oldName,$constraint['key']);
-            if($k !== false)$this->__foreignKeys[$tableKey]['key'][$k] = $newName;
+            $this->__foreignKeys[$tableKey][$newName] = $oldForeignKey;
         }
 
         // Change reference columns of foreign key from other tables
-        foreach($this->__foreignKeys as $table => $constraint) {
-            $k = array_search($tableKey,$constraint['column']);
-            if($k === false) continue;
-            $this->__foreignKeys[$table]['column'][$k] = $new;
+        foreach($this->__foreignKeys as $table => $constraints) {
+            if($table == $tableKey) continue;
+            foreach($constraints as $foreignKey => $constraint) {
+                if($constraint['column'] == $oldName) {
+                    $this->__foreignKeys[$table][$foreignKey]['column'] = $newName;
+                }
+            }
         }
 
         $this->__isRenaming = true;
@@ -1301,7 +1359,7 @@ class VSInstallerData
         // Unset in index
         foreach($this->__indexs[$tableKey]['index'] as $key => $value) {
             if(in_array($fieldName,$value)) {
-                if(count($value) < 2) {
+                if(VSArray::count($value) < 2) {
                     unset($this->__indexs[$tableKey]['index'][$key]);
                     unset($this->__indexs[$tableKey]['name'][$key]);
                     unset($this->__indexs[$tableKey]['type'][$key]);
@@ -1314,16 +1372,8 @@ class VSInstallerData
             }
         }
 
-        foreach($this->__foreignKeys as $key => $table) {
-            $k = array_search($fieldName,$table['column']);
-            if($k !== false) {
-                unset($this->__foreignKeys[$key]['key'][$k]);
-                unset($this->__foreignKeys[$key]['table'][$k]);
-                unset($this->__foreignKeys[$key]['column'][$k]);
-                unset($this->__foreignKeys[$key]['delete'][$k]);
-                unset($this->__foreignKeys[$key]['update'][$k]);
-            }
-        }
+        // Also remove foreign keys
+        $this->__removeForeignKey($tableKey, $fieldName);
 
         return $this;
     }
@@ -1353,7 +1403,7 @@ class VSInstallerData
         $foreignKey = $this->__getKeyOfForeignKey();
         $tableKey   = $this->__getTableKey();
 
-        $this->__foreignKeys[$tableKey][$action][$foreignKey] = $type;
+        $this->__foreignKeys[$tableKey][$foreignKey][$action] = $type;
         return $this;
     }
 
@@ -1372,7 +1422,7 @@ class VSInstallerData
     private function __getKeyOfForeignKey()
     {
         $tableKey = $this->__getTableKey();
-        return key($this->__foreignKeys[$tableKey]['key']);
+        return key($this->__foreignKeys[$tableKey]);
     }
 
     public function addForeignKey($column = "", $refColumn = "", $refTable = "")
@@ -1381,13 +1431,48 @@ class VSInstallerData
 
         $setForeignKey = $tableKey . "_" . $column;
 
-        $this->__foreignKeys[$tableKey]['key'][] = $setForeignKey;
-        if (count($this->__foreignKeys[$tableKey]['key']) > 1) {
-            next($this->__foreignKeys[$tableKey]['key']);
+        $this->__foreignKeys[$tableKey][$setForeignKey]['table'] = $refTable;
+        $this->__foreignKeys[$tableKey][$setForeignKey]['column'] = $refTable . "_" . $refColumn;
+        if(VSArray::count($this->__foreignKeys[$tableKey]) > 1
+        && key($this->__foreignKeys[$tableKey]) !== $setForeignKey) {
+            next($this->__foreignKeys[$tableKey]);
         }
 
-        $this->__foreignKeys[$tableKey]['table'][]  = $refTable;
-        $this->__foreignKeys[$tableKey]['column'][] = $refTable . "_" . $refColumn;
+        return $this;
+    }
+
+    /**
+     * Remove foreign key in self::$__foreignKeys
+     * @param  string $table - Table name.
+     * @param  string $key   - Column of table that added in foreign keys.
+     */
+    private function __removeForeignKey($table, $key) {
+        unset($this->__foreignKeys[$table][$key]);
+    }
+
+    /**
+     * Drop column of a table.
+     * @param  string $field - Column name or field want to drop.
+     * @return VSInstallerData - This object.
+     */
+    public function dropForeignKey($field = "")
+    {
+        if (empty($field)) {
+            throw new VSException(__METHOD__." - Column name cannot be empty");
+        }
+
+        $versionKey = $this->__getVersionKey();
+        $tableKey = $this->__getTableKey();
+
+        $fieldName  = $tableKey . "_" . $field;
+
+        // No need to do other process if column want to drop does not exist
+        if(!isset($this->__foreignKeys[$tableKey][$fieldName])) return $this;
+
+        $this->__dropForeignKeys[$tableKey][] = $fieldName;
+
+        // Unset if constraint is in foreign key arrays
+        $this->__removeForeignKey($tableKey, $fieldName);
 
         return $this;
     }
@@ -1410,7 +1495,7 @@ class VSInstallerData
         }
 
         $this->__indexs[$tableKey]['index'][] = $setIndex;
-        if (count($this->__indexs[$tableKey]['index']) > 1) {
+        if (VSArray::count($this->__indexs[$tableKey]['index']) > 1) {
             next($this->__indexs[$tableKey]['index']);
         }
 
@@ -1791,7 +1876,7 @@ class VSInstallerData
 
         $this->__columns[$tableKey][] = $fieldName;
 
-        if (count($this->__columns[$tableKey]) > 1) {
+        if (VSArray::count($this->__columns[$tableKey]) > 1) {
             next($this->__columns[$tableKey]);
         }
 
@@ -1851,24 +1936,25 @@ class VSInstallerData
      */
     private function __getTableKey()
     {
-        $versionKey = $this->__getVersionKey();
-        if (empty($versionKey) || empty($this->__tables[$versionKey])) {
+        $version = $this->__getVersionKey();
+        if (empty($version) || empty($this->__tables[$version])) {
             return;
         }
 
-        return current($this->__tables[$versionKey]);
+        return VSArray::current($this->__tables[$version]);
     }
 
     /**
-     * Get version key (major and minor)
-     * @return string - Version key
+     * Get version key.
+     * @return VSVersion
      */
     private function __getVersionKey()
     {
-        if (empty($this->__versionMajors) || empty($this->__versionMinors)) {
-            return;
+        if (empty($this->__versions)) {
+            return null;
         }
-        return (string) $this->__getMajorKey() . $this->__getMinorKey();
+
+        return VSArray::current($this->__versions)->string();
     }
 
     /**
@@ -1881,16 +1967,16 @@ class VSInstallerData
             throw new VSException(__METHOD__." - Table name cannot be null");
         }
 
-        $versionKey = $this->__getVersionKey();
+        $version = $this->__getVersionKey();
 
-        if (empty($versionKey)) {
-            throw new VSException(__METHOD__." - Version must be declared before adding table");
+        if (empty($version)) {
+            throw new VSException(__METHOD__." - Version must be declared before dropping table");
         }
 
-        $this->__dropTables[$versionKey][] = $tableName;
+        $this->__dropTables[$version][] = $tableName;
 
-        if (count($this->__dropTables[$versionKey]) > 1) {
-            next($this->__dropTables[$versionKey]);
+        if (VSArray::count($this->__dropTables[$version]) > 1) {
+            next($this->__dropTables[$version]);
         }
 
         return $this;
@@ -1906,73 +1992,31 @@ class VSInstallerData
             throw new VSException(__METHOD__." - Table name cannot be null");
         }
 
-        $versionKey = $this->__getVersionKey();
+        $version = $this->__getVersionKey();
 
-        if (empty($versionKey)) {
+        if (empty($version)) {
             throw new VSException(__METHOD__." - Version must be declared before adding table");
         }
 
-        $this->__tables[$versionKey][] = $tableName;
+        $this->__tables[$version][] = $tableName;
 
-        if (count($this->__tables[$versionKey]) > 1) {
-            next($this->__tables[$versionKey]);
+        if (VSArray::count($this->__tables[$version]) > 1) {
+            next($this->__tables[$version]);
         }
 
         return $this;
     }
 
     /**
-     * Get major version key
-     * @return integer - Version number.
-     */
-    private function __getMajorKey()
-    {
-        if (empty($this->__versionMajors)) {
-            return;
-        }
-
-        return current($this->__versionMajors);
-    }
-
-    /**
-     * Get minor version key
-     * @return integer - Version number
-     */
-    private function __getMinorKey()
-    {
-        if (count($this->__versionMinors) < 1) {
-            return;
-        }
-
-        $majorKey = $this->__getMajorKey();
-        return current($this->__versionMinors[$majorKey]);
-    }
-
-    /**
      * Creating version branch
      * @param  string $version - Version with format x.x
      */
-    public function setVersion($version)
+    public function addVersion($version)
     {
-        $verArray = explode(".", $version);
-        $major    = intval($verArray[0]);
-        $minor    = intval($verArray[1]);
-        if (count($verArray) != 2) {
-            throw new VSException(__METHOD__." - Version is in invalid format, the format must be used: x.x");
-        }
+        $this->__versions[] = VSVersion::create($version);
 
-        $majorKey = intval($this->__getMajorKey());
-        if ($major > $majorKey) {
-            $this->__versionMajors[] = $major;
-            if (count($this->__versionMajors) > 1) {
-                next($this->__versionMajors);
-            }
-
-        }
-
-        $this->__versionMinors[$major][] = $minor;
-        if (count($this->__versionMinors[$major]) > 1) {
-            next($this->__versionMinors[$major]);
+        if(VSArray::count($this->__versions) > 1) {
+            VSArray::next($this->__versions);
         }
 
         return $this;

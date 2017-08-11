@@ -8,20 +8,37 @@
  * Checking if JQuery is loaded and declare some global functions using Jquery.
 */
 window.onload = function() {
-  if (!window.jQuery) {
-      console.log("Jquery is not included. Please include it before using this script to have full VCMS' Javasript functions.");
-  }
-  else {
-      /**
-       * Jquery global action
-       */
-      $('.vs-back').click(function(e) {
+    if (!window.jQuery) {
+        console.log("Jquery is not included. Please include it before using this script to have full VCMS' Javasript functions.");
+    }
+    else {
+        /**
+        * Jquery global action
+        */
+        $('.vs-back').click(function(e) {
           window.history.back();
           e.preventDefault();
-      });
-  }
+        });
+    }
 }
+// Global loading before window onload
+$('.select2, .vs-select').select2({ language: 'vi' });
+/**
+ * Admin JS Library
+ * @type {Object}
+ */
 $vsAdmin = {
+    /**
+     * Reset numbering in list of elements that contain number.
+     * @param  {string} $selector - jQuery selector.
+     */
+    resetNumber: function($selector) {
+        var $count = 1;
+        $($selector).each(function(){
+            $(this).html($count);
+            $count++;
+        });
+    },
     toggleStatus: function($data) {
         $('body').on('click', $data.selector, function(){
             blockPage();
@@ -30,7 +47,9 @@ $vsAdmin = {
             var $itemId = $(this).data('id');
             var $status = $(this).data('status');
             var $method = $status?'disable':'enable';
-            var $extendMethod = $(this).data('extend');
+            if($vsAdmin.isDefined($(this).data('extend'))) var $extendMethod = $(this).data('extend');
+            else $extendMethod = '';
+
             var $url = $moduleURL + $method + '/' + $extendMethod;
 
             $.get($url,{ item_id: $itemId }).done(function(data) {
@@ -94,7 +113,7 @@ $vsAdmin = {
             };
         }
 
-        $($data.container).select2({
+        $data.container.select2({
             ajax: {
                 url: $data.url,
                 dataType: 'json',
@@ -126,10 +145,10 @@ $vsAdmin = {
             templateSelection: $data.formatSelectionCallback // omitted for brevity, see the source of this page
         });
         // Fix select2 position after ajax select
-        var $select2Instance = $($data.container).data('select2');
+        var $select2Instance = $data.container.data('select2');
         $select2Instance.on('results:message', function(params){
-          this.dropdown._resizeDropdown();
-          this.dropdown._positionDropdown();
+            this.dropdown._resizeDropdown();
+            this.dropdown._positionDropdown();
         });
     }
 }

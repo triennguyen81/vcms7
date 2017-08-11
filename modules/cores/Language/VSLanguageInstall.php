@@ -44,7 +44,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('languages')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
             ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
             ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
@@ -71,7 +71,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
     }
 
-    public function createData()
+    public function initData()
     {
         $language  = VSLanguage::getInstance();
         $languages = array(

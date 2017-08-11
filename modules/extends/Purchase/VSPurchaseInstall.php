@@ -45,7 +45,7 @@ class VSPurchaseInstall extends VSInstaller implements VSInstallerInterface
             // ->addMenu('Nước uống còn tồn', 'purchase/inventorywater')->setIcon('angle-right')
         ;
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         // Purchase schema
             ->addTable('purchases')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('type')->setChar(1)->notNull()->defaultValue(1)->addComment('Type product')
@@ -76,7 +76,7 @@ class VSPurchaseInstall extends VSInstaller implements VSInstallerInterface
         
     }
 
-    public function createData()
+    public function initData()
     {
     }
 }

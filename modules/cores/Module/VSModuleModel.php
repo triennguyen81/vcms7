@@ -74,7 +74,7 @@ class VSModuleModel extends VSModule
         foreach($menuItems['path'] as $path) {
             $menuItem = $menuModel->getMenuByPath($path);
             if(false === $menuItem) continue;
-            
+
             $menuModel->remove($menuItem->getId());
             // If this is root menu, all of its children deleted, no need to do anything else
             if($menuItem->getParentId() ==0) break;
@@ -97,9 +97,9 @@ class VSModuleModel extends VSModule
             );
         }
 
-        $moduleItem = $this->getItem($moduleId);
+        $module = $this->getItem($moduleId);
 
-        $moduleClass    = ucfirst($moduleItem->getClass());
+        $moduleClass    = ucfirst($module->getClass());
         $modulePath     = $this->getPath($moduleClass);
         $installerClass = VSInstaller::parse($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
@@ -114,7 +114,29 @@ class VSModuleModel extends VSModule
         $installer = VSInstaller::getInstance()->load($installerClass);
         $result    = $this->__validateInstaller($installer);
 
-        if (!$installer->validateUpgrade($moduleItem->getVersion())) {
+        $upgradePath = $modulePath."Upgrade".DS;
+        if(file_exists($upgradePath)) {
+            $files = VSDir::all($upgradePath);
+            foreach($files as $key => $file) {
+                if(VSString::getLast($file->name(), ".") == 'lock') {
+                    unset($files[$key]);
+                    continue;
+                }
+
+                $name = VSString::removeLast($file->name());
+                if(file_exists($upgradePath.$name.".lock")) {
+                    unset($files[$key]);
+                }
+            }
+
+            $firstConverterFile = VSArray::first($files);
+            require_once $firstConverterFile->path();
+            $converter = new VSUpgradeConverter();
+            $converter->run($installer);
+        }
+
+        $version = VSVersion::create($module->getVersion());
+        if (!$installer->validateUpgrade($version)) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s",
                 'module_upgrade_invalid', "<br />" . implode("<br />", $installer->getErrors())
@@ -354,9 +376,9 @@ class VSModuleModel extends VSModule
             );
         }
 
-        if (method_exists($installer, 'createData')) {
+        if (method_exists($installer, 'initData')) {
             try {
-                $installer->createData();
+                $installer->initData();
             } catch (VSException $e) {
                 $installer->back();
                 throw $e;

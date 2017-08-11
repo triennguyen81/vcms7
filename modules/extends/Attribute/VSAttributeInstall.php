@@ -47,7 +47,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         /**
          * Table store attribute data.
          */
@@ -132,7 +132,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         $langModel = VSLanguageBackend::getInstance();
         $langModel->t('attribute_type_text', 'Văn bản');

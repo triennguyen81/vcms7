@@ -25,6 +25,16 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function suggest($keyword = '', $limit = 30) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            LIMIT 0,'.$limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     public function updateQuantity($productId = 0, $quantity = 0) {
         if(empty($productId) || empty($quantity)) return;
         // Prevent product deleting

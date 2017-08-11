@@ -58,6 +58,10 @@ class VSVersion {
         return true;
     }
 
+    public function string() {
+        return $this->__major.".".$this->__minor.".".$this->__maintenance.".".$this->__build;
+    }
+
     private function __construct($versionString = "") {
         if(VSSystem::isEmpty($versionString)) return $this;
 

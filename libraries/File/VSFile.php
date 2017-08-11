@@ -122,27 +122,23 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         );
 
         if (!$fileData) {
-            throw new VSException('File [%s] chưa được kết nối với đối tượng [%s#%d]', 'file_data_representative_not_exist', $file->getFileName(), $objectType, $itemId);
+            throw new VSException('File [%s] chưa được kết nối với đối tượng [%s#%d]', 'file_data_featured_not_exist', $file->getFileName(), $objectType, $itemId);
         }
     }
     private function __getStringDataFields()
     {
         $dataFiledsSelect = array(
             // $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey,
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'item_id',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'object_id',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'order',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'representative',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'title',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'description',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'alt',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'url',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'featured',
         );
         return implode(',', $dataFiledsSelect);
     }
 
     private function __getJoinOn()
     {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey;
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'file_id';
     }
 
     private function __filterObjectType($objectType)
@@ -247,8 +243,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
         . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
         . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
-        . ' AND ' . $this->_dataFieldPrefix . 'representative=2'
+        . ' AND ' . $this->_dataFieldPrefix . 'object_id IN (' . implode(',', $listItemIds) . ')'
+        . ' AND ' . $this->_dataFieldPrefix . 'featured=2'
         . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
 
         $list = $this->query($selectQuery);
@@ -397,12 +393,12 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 continue;
             }
 
-            $order = $representative = 1;
+            $order = $featured = 1;
             if (VSRequest::post("file_{$objectType}_order_$fid")) {
                 $order = VSRequest::post("file_{$objectType}_order_$fid");
             }
-            if (VSRequest::post("file_{$objectType}_representative") == $fid) {
-                $representative = 2;
+            if (VSRequest::post("file_{$objectType}_featured") == $fid) {
+                $featured = 2;
             }
 
             $data = array(
@@ -410,7 +406,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
                 $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
                 $this->_dataFieldPrefix . 'order'            => $order,
-                $this->_dataFieldPrefix . 'representative'   => $representative,
+                $this->_dataFieldPrefix . 'featured'   => $featured,
             );
 
             if (VSRequest::post("file_{$objectType}_title_$fid")) {
@@ -440,7 +436,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $this->update(
             array(
-                $this->_dataFieldPrefix . 'representative' => 1,
+                $this->_dataFieldPrefix . 'featured' => 1,
             ),
             array(
                 $this->_dataFieldPrefix . 'object_type' => $objectType,
@@ -451,7 +447,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $this->update(
             array(
-                $this->_dataFieldPrefix . 'representative' => 2,
+                $this->_dataFieldPrefix . 'featured' => 2,
             ),
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
@@ -502,7 +498,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $this->massDelete(
             array(
                 $this->_dataFieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'     => intval($itemId),
+                $this->_dataFieldPrefix . 'object_id'     => intval($itemId),
             ),
             $this->_dataTableName
         );
@@ -904,7 +900,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             $this->_dataFieldPrefix . $this->_primaryKey => intval($fileId),
             $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
             $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-            $this->_dataFieldPrefix . 'representative'   => 2,
+            $this->_dataFieldPrefix . 'featured'   => 2,
         );
 
         try {

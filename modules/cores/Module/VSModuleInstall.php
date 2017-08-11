@@ -47,7 +47,7 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
         ;
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('modules')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('class')->setVarchar(32)->notNull()->addComment('Tên class module')
             ->addColumn('parent_class')->setVarchar(32)->addComment('Tên class cha')
@@ -61,20 +61,20 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
         // ->addForeignKey($column, $refColumn, $refTable)->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions
-        // ->setVersion("1.1")
+        // ->addVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
         //     ->dropColumn('col_2','test3_groups')
         //     ->dropColumn('col_3','test3_groups')
-        // ->setVersion("1.2")
+        // ->addVersion("1.2")
         //      ->dropColumn('col_4','test3_groups')
         //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
+        // ->addVersion("2.1")
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
+        // ->addVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function initData() {
         
     }
 }

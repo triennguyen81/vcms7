@@ -49,7 +49,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         /**
          * User table
          */
@@ -83,7 +83,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('user_id', 'group_id'))->unique()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'user_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
+        ->addVersion("1.1")
             /**
              * Reset password table data.
              */
@@ -94,12 +94,12 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addIndex(array('email','token'))
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.2")
+        ->addVersion("1.2")
             ->addTable('users')
                 ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
                 ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
                 ->addColumn('ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
-        ->setVersion("1.3")
+        ->addVersion("1.3")
             ->addTable('user_order_receivers')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id thành viên")
                 ->addColumn('first_name')->setVarchar(20)->notNull()->addComment('Tên thành viên')
@@ -120,7 +120,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

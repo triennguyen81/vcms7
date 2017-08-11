@@ -12,30 +12,28 @@ class VSAdminModel extends VSAdmin
 {
     private $__data = array();
     private $__moduleModel;
-    private $__permissionModel;
-    private $__groupModel;
-    private $_login;
+    public $modelPermission;
+    public $modelGroup;
+    public $modelLogin;
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->_login  = VSModel::getInstance()->load($this, 'VSLoginModel');
+    public function suggest($keyword = '', $limit = 30) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')
+            LIMIT 0,'.$limit;
+        $data = $this->query($sql);
 
-        if (VSModule::checkInstall('Permission')) {
-            $this->__permissionModel = VSModel::getInstance()->load('Permission');
-            $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'Group');
-            $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'Role');
-        }
+        return $this->parseEntities($data);
     }
 
-    public function getSamePermission($path = "")
+    public function getSamePermission($path = '')
     {
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-        "WHERE a." . $this->_fieldPrefix . "id IN (SELECT ag." . $this->_agPrefix . "admin_id FROM " . $this->_agTable . " ag " .
-        "LEFT JOIN " . $this->_gpTable . " gp ON gp." . $this->_gpPrefix . "groups_id=ag." . $this->_agPrefix . "groups_id " .
-        "LEFT JOIN " . $this->_pTable . " p on p." . $this->_pPrefix . "id=gp." . $this->_gpPrefix . "permissions_id " .
-        "WHERE p." . $this->_pPrefix . "path=" . $this->doQuote($path) . ")";
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
+        'WHERE a.' . $this->_fieldPrefix . 'id IN (SELECT ag.' . $this->_agPrefix . 'admin_id FROM ' . $this->_agTable . ' ag ' .
+        'LEFT JOIN ' . $this->_gpTable . ' gp ON gp.' . $this->_gpPrefix . 'groups_id=ag.' . $this->_agPrefix . 'groups_id ' .
+        'LEFT JOIN ' . $this->_pTable . ' p on p.' . $this->_pPrefix . 'id=gp.' . $this->_gpPrefix . 'permissions_id ' .
+        'WHERE p.' . $this->_pPrefix . 'path=' . $this->doQuote($path) . ')';
 
         $data   = $this->query($sql);
         $admins = array();
@@ -49,9 +47,9 @@ class VSAdminModel extends VSAdmin
     }
 
     public function getListUserByGroup(){
-        $sql ="SELECT a.* , g.*  FROM " . $this->_tableName . " a " .
-        "INNER JOIN " . $this->_agTable . " ag ON a." . $this->_fieldPrefix . "id=ag." . $this->_agPrefix ."admin_id " .
-        "INNER JOIN " . $this->_gTable . " g ON g." . $this->_gPrefix . "id=ag." . $this->_agPrefix ."groups_id";
+        $sql ='SELECT a.* , g.*  FROM ' . $this->_tableName . ' a ' .
+        'INNER JOIN ' . $this->_agTable . ' ag ON a.' . $this->_fieldPrefix . 'id=ag.' . $this->_agPrefix .'admin_id ' .
+        'INNER JOIN ' . $this->_gTable . ' g ON g.' . $this->_gPrefix . 'id=ag.' . $this->_agPrefix .'groups_id';
 
         $data   = $this->query($sql);
         return $data;
@@ -64,7 +62,7 @@ class VSAdminModel extends VSAdmin
         VSSession::forget('admin_id');
         VSSession::forget('admin_login_token');
 
-        $this->_login->removeLogin($adminId);
+        $this->modelLogin->removeLogin($adminId);
     }
 
     /**
@@ -75,7 +73,7 @@ class VSAdminModel extends VSAdmin
     {
         // Generate admin token
         $token = VSString::randomText();
-        $this->_login->addLogin($adminId, $token);
+        $this->modelLogin->addLogin($adminId, $token);
 
         VSSession::set('admin_id', $adminId);
         VSSession::set('admin_login_token', $token);
@@ -103,10 +101,10 @@ class VSAdminModel extends VSAdmin
         // Admin login
         $admin = $this->getByEmail($email);
         if (empty($admin)) {
-            throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');
+            throw new VSException('Admin với email mà bạn cung cấp không tồn tại!', 'admin_email_not_exist');
         }
         if (empty($admin->getStatus())) {
-            throw new VSException("Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!", 'admin_has_block');
+            throw new VSException('Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!', 'admin_has_block');
         }
 
         // Failed login tracking
@@ -121,7 +119,7 @@ class VSAdminModel extends VSAdmin
                 $failedLoginModel->save($admin->getId(), $lockUntil);
                 $timeLeft = ceil(($lockUntil - $currentTime) / 60); // in minute
                 throw new VSException(
-                    "Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút",
+                    'Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút',
                     'admin_locked',
                     $timeLeft
                 );
@@ -130,7 +128,7 @@ class VSAdminModel extends VSAdmin
         // Add failed login if input password is wrong
         if (!VSPassword::verify($password, $admin->getPassword())) {
             $failedLoginModel->save($admin->getId());
-            throw new VSException("Mật khẩu không đúng. Vui lòng thử lại!", "admin_password_incorrect");
+            throw new VSException('Mật khẩu không đúng. Vui lòng thử lại!', 'admin_password_incorrect');
         }
 
         $this->__createSession($admin->getId());
@@ -165,13 +163,13 @@ class VSAdminModel extends VSAdmin
         }
 
         if(false === $paging) {
-            $data = $this->get(array(), $conditions, "ORDER BY ".$this->_primaryKey." DESC");
+            $data = $this->get(array(), $conditions, 'ORDER BY '.$this->_primaryKey.' DESC');
         }
         else {
             $elms = array(
                 'columns' => array(),
                 'where' => $conditions,
-                'order' => $this->_primaryKey." DESC"
+                'order' => $this->_primaryKey.' DESC'
             );
 
             $data = $this->getPaging($elms);
@@ -190,23 +188,23 @@ class VSAdminModel extends VSAdmin
             return $admin;
         }
 
-        $sql = "SELECT g.* FROM " . $this->_agTable . " ag " .
-        "LEFT JOIN " . TABLE_PREFIX . "groups g " .
-        "ON g.groups_id=ag." . $this->_agPrefix . "groups_id " .
-        "WHERE ag." . $this->_agPrefix . "admin_id=" . $id;
+        $sql = 'SELECT g.* FROM ' . $this->_agTable . ' ag ' .
+        'LEFT JOIN ' . TABLE_PREFIX . 'groups g ' .
+        'ON g.groups_id=ag.' . $this->_agPrefix . 'groups_id ' .
+        'WHERE ag.' . $this->_agPrefix . 'admin_id=' . $id;
         $groupData = $this->query($sql);
         foreach ($groupData as $data) {
-            $group = $this->__groupModel->parseEntity($data);
+            $group = $this->modelGroup->parseEntity($data);
             $admin->addGroup($group);
         }
 
-        $sql = "SELECT r.* FROM " . TABLE_PREFIX . "admin_roles ar " .
-            "LEFT JOIN " . TABLE_PREFIX . "roles r " .
-            "ON r.roles_id=ar.admin_roles_roles_id " .
-            "WHERE ar.admin_roles_admin_id=" . $id;
+        $sql = 'SELECT r.* FROM ' . TABLE_PREFIX . 'admin_roles ar ' .
+            'LEFT JOIN ' . TABLE_PREFIX . 'roles r ' .
+            'ON r.roles_id=ar.admin_roles_roles_id ' .
+            'WHERE ar.admin_roles_admin_id=' . $id;
         $roleData = $this->query($sql);
         foreach ($roleData as $data) {
-            $role = $this->__roleModel->parseEntity($data);
+            $role = $this->modelRole->parseEntity($data);
             $admin->addRole($role);
         }
 
@@ -219,7 +217,7 @@ class VSAdminModel extends VSAdmin
      * @param  string $status
      * @return VSAdminEntity
      */
-    public function getByEmail($email = "", $status = '')
+    public function getByEmail($email = '', $status = '')
     {
         if (empty($email)) {
             return false;
@@ -248,20 +246,20 @@ class VSAdminModel extends VSAdmin
      * @return [type]         [description]
      * @author BabyWolf (Tony Nguyen)
      */
-    public function existEmail($email = "", $ignoreId = 0, $status = '')
+    public function existEmail($email = '', $ignoreId = 0, $status = '')
     {
         // Make empty email is existed.
         if (empty($email)) {
             return true;
         }
 
-        $where = $this->_fieldPrefix . "email=" . $this->doQuote($email);
+        $where = $this->_fieldPrefix . 'email=' . $this->doQuote($email);
         if (!empty($ignoreId)) {
-            $where .= " AND " . $this->_primaryKey . "<>" . intval($ignoreId);
+            $where .= ' AND ' . $this->_primaryKey . '<>' . intval($ignoreId);
         }
 
         if ($status != '') {
-            $where .= " AND " . $this->_fieldPrefix . "status=" . intval($status);
+            $where .= ' AND ' . $this->_fieldPrefix . 'status=' . intval($status);
         }
 
         $result = $this->count($where);
@@ -281,7 +279,7 @@ class VSAdminModel extends VSAdmin
     {
         $item = $this->getByEmail($data['email']);
         if ($item instanceof VSAdminEntity) {
-            throw new VSException("Admin với email mà bạn nhập đã tồn tại!", 'admin_exist_error');
+            throw new VSException('Admin với email mà bạn nhập đã tồn tại!', 'admin_exist_error');
         }
 
         // Starting transaction
@@ -310,7 +308,7 @@ class VSAdminModel extends VSAdmin
         // Starting transaction
         $this->start();
         if (!$this->delete($id)) {
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Admin", 'admin_delete_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xoá dữ liệu Admin', 'admin_delete_error');
         }
 
         if (!VSModule::checkInstall('Permission')) {
@@ -333,19 +331,19 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = "INSERT INTO " . TABLE_PREFIX . "admin_roles (admin_roles_admin_id,admin_roles_roles_id) VALUES ";
+        $sql    = 'INSERT INTO ' . TABLE_PREFIX . 'admin_roles (admin_roles_admin_id,admin_roles_roles_id) VALUES ';
         $values = array();
         foreach ($roleIds as $v) {
-            $sql .= "(?,?),";
+            $sql .= '(?,?),';
             $values[] = $adminId;
             $values[] = intval($v);
         }
 
-        $sql    = rtrim($sql, ",");
+        $sql    = rtrim($sql, ',');
         $result = $this->query($sql, $values);
         if (!$result) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm nhóm quyền cho Admin", 'admin_insert_role_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thêm nhóm quyền cho Admin', 'admin_insert_role_error');
         }
     }
 
@@ -356,19 +354,19 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = "INSERT INTO " . $this->_agTable . " (" . $this->_agPrefix . "admin_id," . $this->_agPrefix . "groups_id) VALUES ";
+        $sql    = 'INSERT INTO ' . $this->_agTable . ' (' . $this->_agPrefix . 'admin_id,' . $this->_agPrefix . 'groups_id) VALUES ';
         $values = array();
         foreach ($groupIds as $v) {
-            $sql .= "(?,?),";
+            $sql .= '(?,?),';
             $values[] = $adminId;
             $values[] = intval($v);
         }
 
-        $sql    = rtrim($sql, ",");
+        $sql    = rtrim($sql, ',');
         $result = $this->query($sql, $values);
         if (!$result) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm Admin vào nhóm", 'admin_insert_group_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thêm Admin vào nhóm', 'admin_insert_group_error');
         }
     }
 
@@ -376,7 +374,7 @@ class VSAdminModel extends VSAdmin
     {
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
-        $sqlDelete = "DELETE FROM " . $this->_agTable . " WHERE " . $this->_agPrefix . "admin_id=?";
+        $sqlDelete = 'DELETE FROM ' . $this->_agTable . ' WHERE ' . $this->_agPrefix . 'admin_id=?';
         $this->query($sqlDelete, array($adminId));
     }
 
@@ -384,7 +382,7 @@ class VSAdminModel extends VSAdmin
     {
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
-        $sqlDelete = "DELETE FROM " . TABLE_PREFIX . "admin_roles WHERE admin_roles_admin_id=?";
+        $sqlDelete = 'DELETE FROM ' . TABLE_PREFIX . 'admin_roles WHERE admin_roles_admin_id=?';
         $this->query($sqlDelete, array($adminId));
     }
 
@@ -400,8 +398,8 @@ class VSAdminModel extends VSAdmin
             return array();
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "id IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'id IN (' . implode(',', $ids) . ')';
         $data = $this->query($sql);
 
         $admins = array();
@@ -434,7 +432,7 @@ class VSAdminModel extends VSAdmin
     {
         $id = intval($id);
         if ($this->existEmail($data['email'], $id)) {
-            throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại", 'admin_update_duplicate_email');
+            throw new VSException('Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại', 'admin_update_duplicate_email');
         }
 
         $item = $this->getAdmin($id);
@@ -464,12 +462,12 @@ class VSAdminModel extends VSAdmin
     public function changePassword($data = array())
     {
         if (empty($data['email'])) {
-            throw new VSException("Không xác định được email để phụ hồi mật khẩu", "admin_change_password_email_empty");
+            throw new VSException('Không xác định được email để phụ hồi mật khẩu', 'admin_change_password_email_empty');
         }
 
         $admin = $this->getByEmail($data['email']);
         if ($admin === false) {
-            throw new VSException("Không tìm thấy tài khoản với email được cung cấp", "admin_account_not_exist");
+            throw new VSException('Không tìm thấy tài khoản với email được cung cấp', 'admin_account_not_exist');
         }
 
         $this->start();
@@ -484,5 +482,18 @@ class VSAdminModel extends VSAdmin
         $this->end();
 
         return true;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->modelLogin  = VSModel::getInstance()->load($this, 'Login');
+
+        if (VSModule::checkInstall('Permission')) {
+            $this->modelPermission = VSModel::getInstance()->load('Permission');
+            $this->modelGroup      = VSModel::getInstance()->load($this->modelPermission, 'Group');
+            $this->modelRole       = VSModel::getInstance()->load($this->modelPermission, 'Role');
+        }
     }
 }

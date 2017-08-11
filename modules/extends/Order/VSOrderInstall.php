@@ -48,7 +48,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('orders')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người đặt hàng")
                 ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
@@ -81,7 +81,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('order_id', 'product_id'))->unique()
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
+        ->addVersion("1.1")
             ->addTable('orders')
                 ->addColumn('code')->setVarchar(32)->addComment("Mã đơn hàng")
                 ->addColumn('need_invoice')->setTinyInt(1)->unsigned()->addComment("Yêu cầu xuất hoá đơn")
@@ -90,10 +90,10 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('company_tax_code')->setVarchar(12)->addComment("Mã số thuế")
                 ->addColumn('note')->setVarchar(512)->addComment("Ghi chú thêm từ Khách hàng")
                 ->addColumn('token')->setVarchar(60)->addComment("Token liên kết với system cookie")
-        ->setVersion("1.2")
+        ->addVersion("1.2")
             ->addTable('orders')
                 ->addColumn('transaction_id')->setVarchar(16)->addComment("Mã giao dịch từ Payment gateway")
-        ->setVersion("1.3")
+        ->addVersion("1.3")
             ->addTable('orders')
                 ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
                 ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
@@ -104,7 +104,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('billing_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
                 ->addColumn('billing_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
                 ->addColumn('billing_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
-        ->setVersion("1.4")
+        ->addVersion("1.4")
             ->addTable('orders_products')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('type')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment("Loại sản phẩm: Simple, Virtual, Configuration, Bundle, Group, Downloadable")
                 ->addColumn('sku')->setVarchar(50)->addComment('Mã sản phẩm')
@@ -120,10 +120,10 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
                 ->addIndex(array('parent_id', 'product_id'))->unique()
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->setVersion("1.5")
+        ->addVersion("1.5")
             ->addTable('orders')
                 ->addColumn('tracking_code')->setVarchar(20)->addComment("Mã vận đơn")
-        ->setVersion("1.6")
+        ->addVersion("1.6")
             ->addTable('orders_products')
                 ->addColumn('total')->setDecimal()->unsigned()->addComment('Thành tiền')
             ->addTable('order_product_items')
@@ -132,6 +132,6 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {}
 }

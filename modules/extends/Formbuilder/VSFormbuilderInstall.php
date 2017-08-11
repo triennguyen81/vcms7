@@ -47,7 +47,7 @@ class VSFormbuilderInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('forms')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
                 ->addColumn('title')->setVarchar(64)->addComment("Tiêu đề")
                 ->addColumn('key')->setVarchar(64)->addComment("Khoá bộ lộc")
@@ -80,7 +80,7 @@ class VSFormbuilderInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
     }
 }

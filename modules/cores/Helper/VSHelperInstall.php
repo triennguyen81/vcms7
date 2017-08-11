@@ -42,7 +42,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('helpers')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->defaultValue(0)->addComment('Id ngôn ngữ')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề hướng dẫn')
@@ -56,7 +56,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         $helperModel = VSModel::getInstance()->load('Helper');
         $langId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();

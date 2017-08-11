@@ -46,7 +46,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Tag schema.
          */
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('tags')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(64)->notNull()->addComment('Tên thẻ')
                 ->addColumn('slug')->setVarchar(64)->notNull()->addComment('Slug')
@@ -69,7 +69,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

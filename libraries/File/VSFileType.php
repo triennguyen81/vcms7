@@ -29,18 +29,6 @@ class VSFileType extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll()
-    {
-        $list = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-
-        return $data;
-    }
-
     public function getAllIcon()
     {
         $list = $this->get(

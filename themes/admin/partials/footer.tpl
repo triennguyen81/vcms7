@@ -114,16 +114,9 @@ function initVSCheck() {
     });
 }
 
-function initVSSelect() {
-    $(".select2,.vsselect").select2({
-        language: 'vi'
-    });
-}
-
 $(document).ready(function() {
     initVSBox();
 	initVSCheck();
-    initVSSelect();
 });
 
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {

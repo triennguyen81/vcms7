@@ -42,11 +42,11 @@ class VSFrontpageInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0");
+        $this->_installerData->addVersion("1.0");
 
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

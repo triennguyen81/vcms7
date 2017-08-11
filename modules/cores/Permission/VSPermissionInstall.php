@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSPermissionInstall
+ * @category Module
+ * @package Permission
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.0, Permission 1.0
  */
 
 class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
@@ -44,7 +50,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         // Group schema
             ->addTable('groups')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
             ->addColumn('title')->setVarchar(64)->notNull()->addComment('Tên nhóm')
@@ -98,21 +104,21 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
 
         parent::_init();
         // Just sample functions
-        // ->setVersion("1.1")
+        // ->addVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
         //     ->dropColumn('col_2','test3_groups')
         //     ->dropColumn('col_3','test3_groups')
         //->addForeignKey('languages_id','id','languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->setVersion("1.2")
+        // ->addVersion("1.2")
         //      ->dropColumn('col_4','test3_groups')
         //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
+        // ->addVersion("2.1")
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
+        // ->addVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData()
+    public function initData()
     {
         $permission  = VSPermission::getInstance();
         $permissions = array(

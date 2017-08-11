@@ -52,7 +52,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('products')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
                 ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Sản phẩm')
@@ -80,7 +80,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('products_id')->setInt(11)->notNull()->unsigned()->addComment("ID sản phẩm liên quan")
                 ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
                 ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
+        ->addVersion("1.1")
             ->addTable('products')
                 ->renameColumn('code','sku')->setVarchar(50)->addComment('Mã sản phẩm')
                 ->addColumn('type')->setTinyInt(1)->defaultValue(0)->addComment("Loại sản phẩm: Simple, Virtual, Configuration, Bundle, Group, Downloadable")
@@ -142,7 +142,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
                 ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tiêu đề tuỳ chọn')
                 ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.2")
+        ->addVersion("1.2")
             ->addTable('products')
                 ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lần được mua")
                 ->addColumn('is_configuration')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment("Flag configuration product")
@@ -166,7 +166,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
                 ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lượng áp dụng")
                 ->addColumn('price')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment("Giá áp dụng")
-        ->setVersion("1.3")
+        ->addVersion("1.3")
             ->addTable('products')
                 ->dropColumn('bought') // Move this one to tracking table
                 ->addIndex('title')->fullText()
@@ -184,7 +184,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

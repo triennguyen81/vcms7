@@ -31,7 +31,7 @@ class VSAdminEntity extends VSEntity
      */
     private $__ignorePath      = array(
         'admin/login', 'admin/forgotpass', 'admin/existed', 'admin/resetpath',
-        'admin/logout',
+        'admin/logout', 'admin/forcechangepassword'
     );
 
     /**

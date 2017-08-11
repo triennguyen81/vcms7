@@ -37,6 +37,24 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function suggest() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+
+        if(strlen($keyword) < 3) return VSJson::response(array());
+
+        $products = $this->model->suggest($keyword);
+
+        $result = array();
+        foreach($products as $product) {
+            $a['id'] = $product->getId();
+            $a['text'] = $product->getTitle();
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postDeleteTierPrice(){
         $id = $this->request->post('id');
         $result = array('status' => true);
@@ -908,6 +926,60 @@ class VSProductBackendController extends VSControllerBackend
         VSJson::response($message);
     }
 
+    public function postQuickSave()
+    {
+        $result = array('status' => true, 'message' => '');
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
+
+        $this->validate->filterRules(array(
+            'title'            => 'sanitize_string',
+            'sku'              => 'sanitize_string',
+            'slug'             => 'sanitize_string',
+            'title_tag'        => 'sanitize_string',
+            'meta_keyword'     => 'sanitize_string',
+            'meta_description' => 'sanitize_string',
+            'status'           => 'sanitize_numbers',
+        ));
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+            'sku'   => 'required',
+            'slug'  => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+        // Check duplicated sku
+        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'])) {
+            $errors['sku'] = $this->lang->t('product_duplicated_sku', "Mã sản phẩm bị trùng lặp");
+        }
+
+        if (empty($errors)) {
+            try {
+                $productId = $this->model->add($data);
+                $this->setMessage($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
+
+                $data['id'] = $productId;
+                $result['product'] = $data;
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $result['status'] = false;
+            $result['message'] = VSString::implode("<br />", $errors);
+        }
+
+        VSJson::response($result);
+    }
+
     public function postSave()
     {
         $product   = $this->_checkRequestId();
@@ -932,7 +1004,6 @@ class VSProductBackendController extends VSControllerBackend
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',
-            // 'intro'            => 'sanitize_string',
             'slug'             => 'sanitize_string',
             'title_tag'        => 'sanitize_string',
             'meta_keyword'     => 'sanitize_string',
@@ -944,7 +1015,6 @@ class VSProductBackendController extends VSControllerBackend
             'title' => 'required',
             'sku'   => 'required',
             'slug'  => 'required',
-            // 'title_tag'  => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);

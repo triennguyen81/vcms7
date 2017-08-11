@@ -42,7 +42,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('profiles')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
@@ -67,7 +67,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

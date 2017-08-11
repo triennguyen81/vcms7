@@ -49,7 +49,7 @@ class VSCostInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-         $this->_installerData->setVersion("1.0")
+         $this->_installerData->addVersion("1.0")
             ->addTable('costs')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('stores_id')->setInt(11)->addComment('Id cửa hàng')
@@ -61,7 +61,7 @@ class VSCostInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

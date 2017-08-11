@@ -30,6 +30,7 @@ class VSArray
 
         return $repositionElements;
     }
+
     /**
      * Reverse array order.
      * @param  array  $array
@@ -44,7 +45,7 @@ class VSArray
      * @param  array $array
      * @return mixed
      */
-    public static function last($array) {
+    public static function last(&$array) {
         return end($array);
     }
 
@@ -81,8 +82,25 @@ class VSArray
      * @return mixed
      * @see http://php.net/manual/en/function.reset.php
      */
-    public static function first($array) {
+    public static function first(&$array) {
         return reset($array);
+    }
+
+    public static function previous(&$array) {
+        return prev($array);
+    }
+
+    public static function next(&$array) {
+        return next($array);
+    }
+
+    /**
+     * Get element of array at current pointer.
+     * @param  array $array
+     * @return mixed
+     */
+    public static function current(&$array) {
+        return current($array);
     }
 
     /**

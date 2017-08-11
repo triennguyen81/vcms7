@@ -19,9 +19,7 @@
 			<div class="row">
 				{% if not searching %}
 				<div class="col-md-7 col-sm-7">
-					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-						{% include 'File/form.upload.tpl' %}
-					</form>
+					{% include 'File/form.upload.tpl' %}
 				</div>
 				{% endif %}
 				<div class="col-md-5 col-sm-5">
@@ -30,14 +28,13 @@
 					</form>
 				</div>
 			</div><!-- .row -->
-
-			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
-			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t('file_start_upload',"Bắt đầu tải file") }}</button>
+			<ul id="list-file-upload" class="list-group no-padding" style="margin: 5px 0"></ul>
+			<button id="btn-start-upload" class="btn btn-primary" style="display: none">{% lang file_btn_start_upload = "Bắt đầu tải file" %}</button>
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 <div class="row">
 	<div class="col-md-12">
-		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
+		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
 		<div class="box box-info">
 	        <div class="box-header with-border">
 				<div id="sticker" class="input-group">
@@ -82,7 +79,7 @@
 						<tr>
 							<td></td>
 							<td colspan="6">
-								<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+								<a href="{{ MODULE_URL }}index/folder/{{ currentFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 									<i class="fa fa-long-arrow-left fa-3x"></i>
 								</a>
 							</td>

@@ -1,7 +1,14 @@
 <?php
 /**
- * Class VSFileController
+ * Class VSFileBackendController
+ * @category Module
+ * @package File
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
+require_once __DIR__.DS."Type".DS."VSFileTypeUpload".PHP_EXT;
 
 class VSFileBackendController extends VSControllerBackend
 {
@@ -21,11 +28,85 @@ class VSFileBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    public function folder()
+    {
+        $this->view->make(array(
+            'parentFolderId' => VSRequest::vs(2),
+        ));
+    }
+
+    /**
+     * Post file type form process.
+     */
+    public function postTypes()
+    {
+        $type = $this->_checkRequestId($this->modelType);
+
+        $this->validate->filterRules(array(
+            'mime_type' => 'sanitize_string',
+            'status'    => 'intval',
+        ));
+
+        $postData = $this->validate->run($this->request->post(),
+            array(
+                'name'      => 'required',
+                'extension' => 'required|alpha_numeric',
+                'mime_type' => 'required',
+                'icon'      => 'required',
+            )
+        );
+
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                if(false === $type) {
+                    $this->modelType->add($postData);
+                    $msg = $this->lang->t('file_type_add_success', 'Thêm loại file thành công!');
+                }
+                else {
+                    $this->modelType->edit($type->getId(), $postData);
+                    $msg = $this->lang->t('file_type_edit_success', 'Sửa loại file thành công!');
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('file/type');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $types = $this->modelType->getAll();
+
+            $this->view->render('File/types', array(
+                'types' => $types,
+                'type'  => $type,
+            ));
+        }
+    }
+
+    /**
+     * File type page.
+     */
+    public function type()
+    {
+        $type = $this->_checkRequestId($this->modelType);
+        $types = $this->modelType->getAll();
+
+        $this->view->render('File/types', array(
+            'types' => $types,
+            'type'  => $type
+        ));
+    }
+
     private function __importFile($folderId = 0, VSFileObject $object) {
         $dataFile    = array(
             'name'          => VSString::removeLast($object->name(),"."),
             'extension'     => $object->extension(),
-            'types_id'      => $this->modelTypes->getIdByExt($object->extension()),
+            'types_id'      => $this->modelType->getIdByExt($object->extension()),
             'size'          => filesize($object->path()),
             'real_folder'   => date('Y-m-d'),
             'categories_id' => $folderId,
@@ -130,140 +211,64 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model         = VSFile::getInstance();
-        $this->modelTypes    = VSFileType::getInstance();
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelType    = VSModel::getInstance()->load($this->model, 'Type');
+        $this->modelFolder = VSModel::getInstance()->load($this->model, 'Folder');
 
         $link     = VSRequest::vs(0);
-        $callFrom = VSRequest::get('call-from');
-        if (!empty($callFrom)) {
-            $this->__paramUrl .= '&call-from=' . $callFrom;
-            $link = '';
-        }
+        $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), $link);
-
-        if (VSRequest::get('type')) {
-            $type = VSRequest::get('type');
-            $this->__paramUrl .= '&type=' . $type;
-            $this->view->addGlobal('FILE_TYPE', $type);
-        }
-
-        if (VSRequest::get('limit')) {
-            $limit = intval(VSRequest::get('limit'));
-            $this->__paramUrl .= '&limit=' . $limit;
-            $this->view->addGlobal('FILE_DATA_LIMIT', $limit);
-        }
-
-        if (VSRequest::get('object')) {
-            $object = VSRequest::get('object');
-            $this->__paramUrl .= '&object=' . $object;
-            $this->view->addGlobal('FILE_DATA_OBJECT', $object);
-        }
-
-        if (VSRequest::get('item')) {
-            $item = intval(VSRequest::get('item'));
-            $this->__paramUrl .= '&item=' . $item;
-            $this->view->addGlobal('FILE_DATA_ITEM', $item);
-        }
-
-        if (VSRequest::get('setting')) {
-            $setting = VSRequest::get('setting');
-            $this->__paramUrl .= '&setting=' . $setting;
-            $this->view->addGlobal('FILE_DATA_SETTING', $setting);
-        }
-
-        if (VSRequest::get('responsive')) {
-            $responsive = VSRequest::get('responsive');
-            $this->__paramUrl .= '&responsive=' . $responsive;
-            $this->view->addGlobal('FILE_DATA_RESPONSIVE', $responsive);
-        }
-
-        $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
-        $this->view->addGlobal('PARAM_URL', $this->__paramUrl);
-    }
-
-    public function types()
-    {
-        $id        = intval(VSRequest::vs(2));
-        $listTypes = $this->modelTypes->getAll();
-        $fileType  = $id ? $this->modelTypes->getItem($id) : array();
-
-        $this->view->make(array(
-            'listTypes' => $listTypes,
-            'fileType'  => $fileType,
-        ));
-    }
-
-    public function postTypes()
-    {
-        $id       = intval(VSRequest::vs(2));
-        $fileType = $id ? $this->modelTypes->getItem($id) : array();
-        $this->validate->filterRules(array(
-            'mime_type' => 'sanitize_string',
-            'order'     => 'intval',
-            'status'    => 'intval',
-        ));
-        $postData = $this->validate->run($this->request->post(),
-            array(
-                'name'      => 'required',
-                'extension' => 'required|alpha_numeric',
-                'mime_type' => 'required',
-                'icon'      => 'required',
-            )
-        );
-
-        if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
-
-            $this->view->render('File/types', array(
-                'listTypes' => $this->modelTypes->getAll(),
-                'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
-            ));
-
-            return;
-        }
-
-        // Add new
-        if (empty($fileType)) {
-            try {
-                $this->modelTypes->add($postData);
-            } catch (VSException $e) {
-                $this->setErrors($e->message());
-                $this->view->render('File/types', array(
-                    'listTypes' => $this->modelTypes->getAll(),
-                    'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
-                ));
-
-                return;
-            }
-
-            $msg = $this->lang->t(VSRequest::vs(1) . '_types_add_success', 'Thêm loại file thành công.');
-        } else {
-            // Edit
-            try {
-                $this->modelTypes->edit($fileType->getId(), $postData);
-            } catch (VSException $e) {
-                $this->setErrors($e->message());
-                $this->view->render('File/types', array(
-                    'listTypes' => $this->modelTypes->getAll(),
-                    'fileType'  => $fileType,
-                ));
-
-                return;
-            }
-
-            $msg = $this->lang->t(VSRequest::vs(1) . '_types_edit_success', 'Sửa loại file thành công.');
-        }
-
-        $this->setMessage($msg);
-
-        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
+        // $callFrom = VSRequest::get('call-from');
+        // if (!empty($callFrom)) {
+        //     $this->__paramUrl .= '&call-from=' . $callFrom;
+        //     $link = '';
+        // }
+        //
+        //
+        //
+        // if (VSRequest::get('type')) {
+        //     $type = VSRequest::get('type');
+        //     $this->__paramUrl .= '&type=' . $type;
+        //     $this->view->addGlobal('FILE_TYPE', $type);
+        // }
+        //
+        // if (VSRequest::get('limit')) {
+        //     $limit = intval(VSRequest::get('limit'));
+        //     $this->__paramUrl .= '&limit=' . $limit;
+        //     $this->view->addGlobal('FILE_DATA_LIMIT', $limit);
+        // }
+        //
+        // if (VSRequest::get('object')) {
+        //     $object = VSRequest::get('object');
+        //     $this->__paramUrl .= '&object=' . $object;
+        //     $this->view->addGlobal('FILE_DATA_OBJECT', $object);
+        // }
+        //
+        // if (VSRequest::get('item')) {
+        //     $item = intval(VSRequest::get('item'));
+        //     $this->__paramUrl .= '&item=' . $item;
+        //     $this->view->addGlobal('FILE_DATA_ITEM', $item);
+        // }
+        //
+        // if (VSRequest::get('setting')) {
+        //     $setting = VSRequest::get('setting');
+        //     $this->__paramUrl .= '&setting=' . $setting;
+        //     $this->view->addGlobal('FILE_DATA_SETTING', $setting);
+        // }
+        //
+        // if (VSRequest::get('responsive')) {
+        //     $responsive = VSRequest::get('responsive');
+        //     $this->__paramUrl .= '&responsive=' . $responsive;
+        //     $this->view->addGlobal('FILE_DATA_RESPONSIVE', $responsive);
+        // }
+        //
+        // $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
+        // $this->view->addGlobal('PARAM_URL', $this->__paramUrl);
     }
 
     public function postUpdateMultiTypes()
     {
-        $this->model = $this->modelTypes;
+        $this->model = $this->modelType;
 
         $this->postMultiUpdate('/types');
     }
@@ -273,9 +278,9 @@ class VSFileBackendController extends VSControllerBackend
         $id = $this->request->vs(3);
 
         try {
-            $item = $this->modelTypes->getItem($itemId);
+            $item = $this->modelType->getItem($itemId);
 
-            $this->modelTypes->remove($itemId);
+            $this->modelType->remove($itemId);
 
             $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
         } catch (VSException $e) {
@@ -285,7 +290,17 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
-    public function index()
+    public function index() {
+        $this->view->make(array(
+            // 'items'         => $listFiles,
+            // 'listFolder'    => $listFolder,
+            // 'indexFolder'   => $indexFolder,
+            // 'isRoot'        => $isRoot,
+            // 'listFileTypes' => VSFileType::getInstance()->getAllIcon(),
+        ));
+    }
+
+    public function oldindex()
     {
 
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
@@ -359,7 +374,7 @@ class VSFileBackendController extends VSControllerBackend
                     $dataFiles    = array(
                         'name'          => VSFile::getName($fileNameSafe),
                         'extension'     => $fileExt,
-                        'types_id'      => $this->modelTypes->getIdByExt($fileExt),
+                        'types_id'      => $this->modelType->getIdByExt($fileExt),
                         'size'          => intval($inputFiles['size'][$k]),
                         'real_folder'   => date('Y-m-d'),
                         'categories_id' => $folderId,
@@ -472,6 +487,9 @@ class VSFileBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * File upload processing.
+     */
     public function postUpload()
     {
         $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(2)));
@@ -646,13 +664,6 @@ class VSFileBackendController extends VSControllerBackend
         $result['success_msg'] = $this->lang->t('file_data_delete_sucess', 'Xóa file thành công');
 
         VSJson::response($result);
-    }
-
-    public function folder()
-    {
-        $this->view->make(array(
-            'cateParentId' => VSRequest::vs(2),
-        ));
     }
 
     public function saveFolder()

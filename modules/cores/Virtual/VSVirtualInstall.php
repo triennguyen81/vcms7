@@ -47,7 +47,7 @@ class VSVirtualInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('virtuals')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
                 ->addColumn('name')->setVarchar(64)->addComment('Tên module')
                 ->addColumn('intro')->setVarchar(128)->addComment('Mô tả')
@@ -60,6 +60,6 @@ class VSVirtualInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
     }
 }

@@ -37,7 +37,7 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('visitors')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('real_uri')->setText()->notNull()->addComment('Đường dẫn thực của truy cập')
             ->addColumn('vs_uri')->setVarchar(255)->notNull()->addComment('Đường dẫn VS')
@@ -48,7 +48,7 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

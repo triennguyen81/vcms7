@@ -46,7 +46,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         /**
          * Table store attribute data.
          */
@@ -111,7 +111,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->setVersion("1.1")
+        // ->addVersion("1.1")
         //     ->addTable('attributes_objects_text')
         //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
         //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
@@ -132,7 +132,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         $langModel = VSLanguageBackend::getInstance();
         $langModel->t('attribute_type_text', 'Văn bản');

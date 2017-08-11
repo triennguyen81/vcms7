@@ -7,7 +7,7 @@
  * @since 7.0
  */
 
-define('VERSION', '7.4.1');
+define('VERSION', '7.4.2');
 // VS prefix
 define('VS', 'VS');
 /**

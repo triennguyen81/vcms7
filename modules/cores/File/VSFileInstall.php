@@ -1,6 +1,13 @@
 <?php
 /**
  * Class VSFileInstall
+ * @category Module
+ * @package File
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
+ * @since VCMS 7.0, File 1.0
  */
 
 class VSFileInstall extends VSInstaller implements VSInstallerInterface
@@ -26,11 +33,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("File");
         $this->_setDescription("Chức năng quản lý file & folder trong VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Category');
-        // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies(array('dep1','dep2'));
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setDependencies(array('Category'));
         parent::__construct();
     }
 
@@ -39,63 +44,127 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Quản lý file', 'file')->setIcon('file')
             ->addMenu('Thư mục gốc', 'file/index')->setIcon('folder')
-            ->addMenu('Loại file', 'file/types')->setIcon('list');
+            ->addMenu('Loại file', 'file/type')->setIcon('list');
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
+            /**
+             * Table handle file type
+             */
             ->addTable('file_types')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(50)->addComment('Tên loại file')
-            ->addColumn('icon')->setVarchar(100)->addComment('Icon loại file')
-            ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')
-            ->addColumn('mime_type')->setVarchar(255)->addComment('Loại nội dung của file')
-            ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự loại file')
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng loại file (Bật | Tắt)')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex('extension')->unique()
-            ->addIndex('mime_type')
+                ->addColumn('name')->setVarchar(50)->addComment('Tên loại file')
+                ->addColumn('icon')->setVarchar(100)->addComment('Icon loại file')
+                ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')
+                ->addColumn('mime_type')->setVarchar(255)->addComment('Loại nội dung của file')
+                ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự loại file') // Drop in version 1.1
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('extension')->unique()
+                ->addIndex('mime_type')
+            /**
+             * Table store files
+             */
             ->addTable('files')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')->notNull()
-            ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
-            ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
-            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
-            ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
-            ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('name', 'categories_id', 'types_id'))
-            ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+                ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')->notNull()
+                ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
+                ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
+                ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
+                ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
+                ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('name', 'categories_id', 'types_id'))
+                ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+                ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+            /**
+             * Table store info linked file with objects
+             */
             ->addTable('file_data')
-            ->addColumn('files_id')->setInt(11)->unsigned()
-            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
-            ->addColumn('order')->setInt(10)->defaultValue(1)
-            ->addColumn('representative')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng sử dụng file')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
-            ->addColumn('alt')->setVarchar(255)->addComment('Nội dung thay thế của đối tượng sử dụng file')
-            ->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
-            ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+                ->addColumn('files_id')->setInt(11)->unsigned()
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
+                ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+                ->addColumn('order')->setInt(10)->defaultValue(1)
+                ->addColumn('representative')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng sử dụng file')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
+                ->addColumn('alt')->setVarchar(255)->addComment('Nội dung thay thế của đối tượng sử dụng file')
+                ->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
+                ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
+                ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion("1.1")
+            ->addTable('file_types')
+                ->dropColumn('order')
+                ->addColumn('upload_type')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Kiểu cho phép upload: None,Admin,Both')
+                ->addIndex('name')->fullText()
+            ->addTable('file_folders')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của folder')
+                ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Folder trái')
+                ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Folder phải')
+                ->addColumn('key')->setVarchar(32)->addComment('Khóa folder')
+                ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên folder')
+                ->addColumn('description')->setVarchar(512)->addComment('Mô tả folder')
+                ->addColumn('owner_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id người sở hữu')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('parent_id', 'left', 'right'))
+                ->addIndex(array('key'))
+                ->addIndex(array('title','description'))->fullText()
+            ->addTable('files')
+            // For modifying to new version
+                // ->dropForeignKey('categories_id') // Need to manually drop
+                ->renameColumn('categories_id', 'folder_id')->setInt(11)->unsigned()->notNull()->addComment('Id Folder')
+                ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->renameColumn('types_id', 'type_id')->setInt(11)->unsigned()->notNull()->addComment('Id loại file')
+                ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên file thật, không tính phần mở rộng')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
+                ->addColumn('owner_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id người sở hữu')
+                ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(2)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
+            ->addTable('file_data')
+                ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
+                ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+                ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
+                ->dropColumn('title')
+                ->dropColumn('description')
+                ->dropColumn('alt')
+                ->dropColumn('url')
+            ->addTable('file_shares')
+                ->addColumn('file_id')->setInt(11)->unsigned()->addComment('Id file')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+                ->addColumn('edit')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền chỉnh sửa')
+                ->addColumn('delete')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền xoá')
+                ->addColumn('comment')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền bình luận')
+                ->addColumn('download')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền tải về')
+                ->addCreatedAt()->addUpdatedAt()
+            ->addTable('file_folder_shares')
+                ->addColumn('folder_id')->setInt(11)->unsigned()->addComment('Id folder')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+                ->addColumn('edit')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền chỉnh sửa')
+                ->addColumn('delete')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền xoá')
+                ->addColumn('comment')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền bình luận')
+                ->addColumn('download')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền tải về')
+                ->addColumn('upload')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền tải lên')
+                ->addCreatedAt()->addUpdatedAt()
 
+
+        ;
         parent::_init();
-        // Just sample functions
-        // ->setVersion("1.1")
-        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
-        //     ->dropColumn('col_2','test3_groups')
-        //     ->dropColumn('col_3','test3_groups')
-        // ->setVersion("1.2")
-        //      ->dropColumn('col_4','test3_groups')
-        //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
-        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
-        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData()
+    public function initData()
     {
         $fileModel = VSFileType::getInstance();
+
+        $fileModel->add(
+            array(
+                'name'      => 'Image jpeg',
+                'icon'      => 'fa-file-image-o',
+                'extension' => 'jpeg',
+                'mime_type' => 'image/jpeg',
+                'order'     => 1,
+            )
+        );
 
         $fileModel->add(
             array(

@@ -42,7 +42,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
             ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
@@ -57,7 +57,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         VSSetting::s('seo_slug_format', "%detail%/%itemname%");
         VSSetting::s('seo_category_slug_format', "%parent%/%category%");

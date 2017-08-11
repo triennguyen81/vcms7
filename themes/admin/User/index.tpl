@@ -39,7 +39,7 @@
                             <th>{{ LANG.t('user_gender',"Giới tính") }}</th>
                             <th>{{ LANG.t('user_register_date',"Ngày đăng ký") }}</th>
                             <th style="width: 80px">{{ LANG.t('global_status',"Trạng thái") }}</th>
-                            <th style="width: 50px">{{ LANG.t('global_edit',"Sửa") }}</th>
+                            <th style="width: 50px">{% lang global_btn_edit = "Sủa" %}</th>
                             <th style="width: 50px">{{ LANG.t('global_delete',"Xóa") }}</th>
                         </tr>
                         {% for item in items%}

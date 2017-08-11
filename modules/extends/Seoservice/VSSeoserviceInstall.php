@@ -46,7 +46,7 @@
          // Adding settings
 
          // Table schema
-         $this->_installerData->setVersion("1.0")
+         $this->_installerData->addVersion("1.0")
              ->addTable('seo_clients')->setPrimaryKey('id')->setInt(11)->unsigned()
                  ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                  ->addColumn('name')->setVarchar(255)->notNull()->addComment('Tên khách hàng')
@@ -90,7 +90,7 @@
          parent::_init();
      }
 
-     public function createData()
+     public function initData()
      {
      }
  }

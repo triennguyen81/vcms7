@@ -191,6 +191,14 @@ class VSInstaller
     }
 
     /**
+     * Create a table defined in installer data.
+     * @param  string $tableName
+     */
+    public function createTable($tableName = "", $version = "") {
+        $this->_installerData->createTable($tableName, $version);
+    }
+
+    /**
      * Upgrade module.
      * @return boolean - true or false.
      */

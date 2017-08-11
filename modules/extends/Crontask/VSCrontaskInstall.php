@@ -46,7 +46,7 @@ class VSCrontaskInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Schema.
          */
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('crontasks')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên tác vụ')
                 ->addColumn('path')->setVarchar(255)->notNull()->addComment('Đường dẫn tác vụ')
@@ -57,7 +57,7 @@ class VSCrontaskInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

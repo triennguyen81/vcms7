@@ -39,7 +39,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('menus')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của menu')
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')
@@ -58,7 +58,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
         VSSetting::s('menu_cache', 1);
     }
