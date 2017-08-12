@@ -81,6 +81,8 @@ class VSFrontpageBackendController extends VSControllerBackend
             if (VSModule::checkInstall('Contact')) {
                 $contactModel = VSModel::getInstance()->load('Contact');
                 $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+                $this->view->addGlobal('itemContact', $contactModel->getAll());
+                // ddd($contactModel->getAll());
             }
         // TOTAL_VISITORS
         $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
@@ -98,7 +100,17 @@ class VSFrontpageBackendController extends VSControllerBackend
             'vsnew' => $vsnew,
             'freeRam' => $freeRam,
         );
-
+        if (VSModule::checkInstall('Module')) {
+            $modules = VSModel::getInstance()->load('Module');
+            $vars['modules'] = $modules->getAll();
+            
+            foreach ($vars['modules'] as $key => $value) {
+               if ($value->isUpToDate() == TRUE){
+                   unset($vars['modules'][$key]);
+               }
+            }
+            // ddd($count);
+        }
         if (VSModule::checkInstall('Order')) {
                 // Get total order on dashboard
                 $modelOrder  = VSModel::getInstance()->load('Order');
