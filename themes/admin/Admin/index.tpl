@@ -33,7 +33,7 @@
                 <tr>
                     <td>{{ row.id }}</td>
                     <td><div class="iconAvatar">
-                                <img src="{{ row.getUserAvatar }}" class="img-responsive">
+                                <img src="{{ row.getAvatar }}" class="img-responsive">
                             </div></td>
                     <td>{{ row.getLastName }}</td>
                     <td>{{ row.getFirstName }}</td>

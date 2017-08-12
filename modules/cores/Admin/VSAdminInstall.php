@@ -30,7 +30,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Admin");
         $this->_setDescription("Module quản lý Admin dành cho quản trị viên VCMS.");
         $this->_setClass($this);
-        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Language');
@@ -45,14 +45,13 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.1")
+        ->setVersion("1.0")
         // Admin default
             ->addTable('admin')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('email')->setVarchar(128)->addComment('Email admin')
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
-                ->addColumn('userAvatar')->setVarchar(255)->addComment('Ảnh đại diện')
                 ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
                 ->addColumn('languages_id')->setTinyInt(3)->unsigned()
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
@@ -85,6 +84,9 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->modifyColumn('admin_id')->setInt(11)->notNull()->addComment('Admin Id')
             ->addTable('admin')
                 ->addColumn('force_change_password')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment("Yêu cầu đổi mật khẩu")
+        ->setVersion("1.4")
+            ->addTable('admin')
+                ->addColumn('avatar')->setVarchar(255)->addComment('Ảnh đại diện')
         ;
 
         parent::_init();

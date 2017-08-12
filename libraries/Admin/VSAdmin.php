@@ -92,7 +92,8 @@ class VSAdmin extends VSModelBackend
                 'admin_id'         => $adminId,
                 'admin_email'      => VSSession::get('admin_email'),
                 'admin_first_name' => VSSession::get('admin_first_name'),
-                'admin_last_name' => VSSession::get('admin_last_name')
+                'admin_last_name' => VSSession::get('admin_last_name'),
+                'admin_avatar' => VSSession::get('admin_avatar')
             );
             $this->_authenticatedAdmin = $this->parseEntity($adminData);
             return;

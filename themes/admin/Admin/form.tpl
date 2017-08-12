@@ -16,17 +16,17 @@
                     <div class="box-body">
                         <div class="row">
                         <div class="col-md-12" id="frm_userAvatar">
-                            {% if admin.getUserAvatar is not empty %}
+                            {% if admin.getAvatar is not empty %}
                             <div class="thumbnail avatar">
-                                <img src="{{ admin.getUserAvatar }}" class="img-responsive">
+                                <img src="{{ admin.getAvatar }}" class="img-responsive">
                             </div>
                             {% endif %}
                                 <div class="form-group">
                                     <label for="avatar">{% lang admin_avatar = 'Avatar' %} </label>
                                     <div class="input-group">
-                                    <input id="userAvatar" type="text" name="userAvatar" value="{{ admin.getUserAvatar }}" class="form-control">
+                                    <input id="avatar" type="text" name="avatar" value="{{ admin.getAvatar }}" class="form-control">
                                     <span class="input-group-btn">
-                                        <a href="{{ REQUEST.r }}file/index/&call-from=avatar&type=image&setting=userAvatar&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                        <a href="{{ REQUEST.r }}file/index/&call-from=avatar&type=image&setting=avatar&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                             <i class="fa fa-image"></i>
                                         </a>
                                     </span>

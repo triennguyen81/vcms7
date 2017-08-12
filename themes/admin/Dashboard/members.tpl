@@ -14,7 +14,7 @@
             <ul class="users-list clearfix">
                 {% for item in members %}
                 <li><div class="iconAvatar">
-                    <img src="{{item.getUserAvatar}}" alt="User Image">
+                    <img src="{{item.getAvatar}}" alt="User Image">
                     </div>
                     <a class="users-list-name" href="#">{{item.getFirstName}}</a>
                     <span class="users-list-date">{{item.getUpdatedAt}}</span>
