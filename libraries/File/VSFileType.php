@@ -36,7 +36,7 @@ class VSFileType extends VSModelBackend
                 $this->_primaryKey,
                 $this->_fieldPrefix . 'extension',
                 $this->_fieldPrefix . 'icon',
-            ), array(), 'ORDER BY file_types_order'
+            ), array(), 'ORDER BY '.$this->_fieldPrefix.'name'
         );
         $data = array();
 

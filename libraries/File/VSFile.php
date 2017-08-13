@@ -122,7 +122,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+                $this->_dataFieldPrefix . 'object_id'          => intval($itemId),
             ),
             '', $this->_dataTableName
         );
@@ -196,7 +196,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $selectQuery = 'SELECT ' . $this->_dataFieldPrefix . $this->_primaryKey . ' FROM ' . $this->_dataTableName
         . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
+        . ' AND ' . $this->_dataFieldPrefix . 'object_id=' . intval($itemId);
 
         $list = $this->query($selectQuery);
         $data = array();
@@ -217,7 +217,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $dataWhere = '';
         if (!empty($itemId)) {
             $arrWhere[] = $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-            . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
+            . ' AND ' . $this->_dataFieldPrefix . 'object_id=' . intval($itemId);
         }
 
         $listIdWhere = '';
@@ -257,7 +257,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'object_id']] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -272,14 +272,14 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
         . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
         . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
+        . ' AND ' . $this->_dataFieldPrefix . 'object_id IN (' . implode(',', $listItemIds) . ')'
         . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
 
         $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'object_id']][] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -410,7 +410,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             $data = array(
                 $this->_dataFieldPrefix . $this->_primaryKey => intval($fid),
                 $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+                $this->_dataFieldPrefix . 'object_id'          => intval($itemId),
                 $this->_dataFieldPrefix . 'order'            => $order,
                 $this->_dataFieldPrefix . 'featured'   => $featured,
             );
@@ -446,7 +446,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             ),
             array(
                 $this->_dataFieldPrefix . 'object_type' => $objectType,
-                $this->_dataFieldPrefix . 'item_id'     => $itemId,
+                $this->_dataFieldPrefix . 'object_id'     => $itemId,
             ),
             '', $this->_dataTableName
         );
@@ -458,7 +458,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_dataFieldPrefix . 'object_id'          => $itemId,
             ),
             '', $this->_dataTableName
         );
@@ -479,7 +479,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_dataFieldPrefix . 'object_id'          => $itemId,
             ),
             '', $this->_dataTableName
         );
@@ -493,7 +493,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_dataFieldPrefix . 'object_id'          => $itemId,
             ),
             $this->_dataTableName
         );
@@ -905,7 +905,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array(
             $this->_dataFieldPrefix . $this->_primaryKey => intval($fileId),
             $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-            $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+            $this->_dataFieldPrefix . 'object_id'          => intval($itemId),
             $this->_dataFieldPrefix . 'featured'   => 2,
         );
 
