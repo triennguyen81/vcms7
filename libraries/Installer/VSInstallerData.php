@@ -1824,6 +1824,53 @@ class VSInstallerData
         return $this;
     }
 
+    public function addDescription($comment = '', $length = 255) {
+        if(empty($comment)) $comment = 'Mô tả';
+        $this->addColumn('description')->setVarchar($length)->addComment($comment);
+        return $this;
+    }
+
+    /**
+     * Shortcut to add name field.
+     * @param  string  $comment - Comment of field.
+     * @param  integer $length  - Default varchar(64).
+     */
+    public function addName($comment = '', $length = 64) {
+        if(empty($comment)) $comment = 'Tên';
+        $this->addColumn('name')->setVarchar($length)->addComment($comment);
+        return $this;
+    }
+
+    /**
+     * Shortcut to add address.
+     */
+    public function addAddress($comment = '') {
+        if(empty($comment)) $comment = 'Địa chỉ';
+        $this->addColumn('address')->setVarchar(128)->addComment($comment);
+        return $this;
+    }
+
+    /**
+     * Shortcut to add phone.
+     */
+    public function addPhone() {
+        $this->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
+        return $this;
+    }
+
+    /**
+     * Shortcut to add email.
+     * @param  string $comment - Comment for field.
+     */
+    public function addEmail($comment = '') {
+        if(empty($comment)) $comment = 'Email';
+        $this->addColumn('email')->setVarchar(128)->addComment($comment);
+        return $this;
+    }
+
+    /**
+     * Shortcut of slug.
+     */
     public function addSlug() {
         $this->addColumn('slug')->setVarchar(128)->addComment('Slug đối tượng');
         return $this;
