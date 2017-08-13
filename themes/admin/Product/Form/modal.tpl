@@ -18,27 +18,36 @@
                 <div class="box">
                     <div class="box-body">
                         <div class="row">
-                            <div class="form-group col-md-12">
+                            <div class="form-group col-md-6">
                                 <label for="product-title">{% lang product_title = 'Tên sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control inputSlug" id="product-title" name="title" placeholder="">
                                 <p class="help-block">{% lang product_title_help = "Ví dụ: Macbook Pro Retina - Mid 2016" %}.</p>
                             </div>
-                            <div class="form-group col-md-12">
+                            <div class="form-group col-md-6">
                                 <label for="product-sku">{% lang product_code = 'Mã sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control" id="product-sku" name="sku" placeholder="">
                                 <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>
                             </div>
                         </div>
                         <div class="row">
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
-                            <div class="form-group col-md-12">
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
+                            <div class="form-group col-md-6">
                                 <label for="product-price">{% lang product_price = 'Giá bán' %}</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control vsnumber" id="product-price" name="price" placeholder="" style="text-align: right;" />
                                     <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
                                 </div>
                             </div>
-                        {% endif %}
+                            {% endif %}
+                            <div class="form-group col-md-6">
+                                <label for="product-unit">{% lang product_unit = 'Đơn vị tính' %}</label>
+                                <select name="unit" id="product-unit" style="width: 100%" class="product-unit">
+                                    {% for unit in productUnits %}
+                                    <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
+                                    {% endfor %}
+                                </select>
+                                <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng cách gõ dấu ;.' %}</p>
+                            </div>
                         </div><!-- .row -->
                         <input class="returnSlug inputSlug" type="hidden" name="slug" />
                         <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::CATALOG_SEARCH') }}" />

@@ -5,7 +5,7 @@
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.3
+ * @version 1.4
  * @since VCMS 7.1, Product 1.0
  */
 
@@ -37,6 +37,13 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function unit() {
+        $this->view->render('Product/Unit/form');
+    }
+
+    /**
+     * Suggest a product for auto complete form.
+     */
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');

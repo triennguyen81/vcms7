@@ -1,3 +1,4 @@
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_seo', 1) %}
 <div id="product_seo" class="tab-pane">
     <div class="row">
         <div class="form-group col-md-6">
@@ -18,3 +19,6 @@
         </div>
     </div>
 </div><!-- #product_seo -->
+{% else %}
+<input class="returnSlug inputSlug" type="hidden" name="slug" />
+{% endif %}

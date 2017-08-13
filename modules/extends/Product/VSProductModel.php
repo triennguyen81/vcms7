@@ -444,7 +444,7 @@ class VSProductModel extends VSModelBackend
      * @param  array  $data      - List of products as configurable attributes.
      */
     private function __addConfigurableProducts($productId, $data = array()) {
-        if($data['type'] != VSProductType::CONFIGURABLE
+        if((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
         || empty($data['configurable_attributes'])
         || empty($data['configurable_product_ids'])) return;
 
@@ -495,6 +495,20 @@ class VSProductModel extends VSModelBackend
         }
     }
 
+    public function __getUnitId($unit = '') {
+        $modelUnit = VSModel::getInstance()->load($this,'Unit');
+
+        if(intval($unit) > 0) {
+            $unit = $modelUnit->getItem($unit);
+            $unitId = $unit->getId();
+        }
+        else {
+            $unitId = $modelUnit->add(array('title' => $unit));
+        }
+
+        return $unitId;
+    }
+
     /**
      * Add a product.
      * @param  array $data - Product data.
@@ -522,6 +536,10 @@ class VSProductModel extends VSModelBackend
         }
 
         $data['sku'] = $this->__validateSku($data['sku']);
+        if(!empty($data['unit'])) {
+            $data['unit_id'] = $this->__getUnitId($data['unit']);
+        }
+
         $productId   = parent::add($data);
 
         // Tier pricing

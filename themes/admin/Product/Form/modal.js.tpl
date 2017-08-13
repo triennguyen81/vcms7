@@ -1,6 +1,16 @@
 {% include 'partials/slug.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+var $unitSearchData = {
+    container: $('.product-unit'),
+    url: '{{ BASE_URL }}product/suggest/unit',
+    tags: true,
+    tokenSeparators: [';']
+}
+
+$(document).ready(function(){
+    $vsAdmin.selectSearch($unitSearchData);
+});
 // For numeric
 $('#frm-product').submit(function(e) {
     $('.vsnumber').each(function(){
