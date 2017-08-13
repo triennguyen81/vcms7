@@ -1,14 +1,15 @@
 <?php
 /**
- * Class VSStoreInstall
+ * Class VSPosInstall
  * @category Module
- * @package Store
+ * @package Pos
  * @author spider (tung.lct@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Store 1.0
+ * @since VCMS 7.4.2, Pos 1.0
  */
-class VSStoreInstall extends VSInstaller implements VSInstallerInterface
+
+class VSPosInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -29,10 +30,10 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
     {
         // These must be declared, the latest info of module
         $this->_setTitle("Cửa hàng");
-        $this->_setDescription("Module quản lý chi nhánh cửa hàng");
+        $this->_setDescription("Module quản lý chi nhánh cửa hàng, các điểm bán hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
         $this->_setDependencies(array('Product','Admin','Permission'));
         parent::__construct();
     }
@@ -40,38 +41,37 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-         $this->addMenu('Cửa hàng', 'store')->setIcon('university');
+         $this->addMenu('Cửa hàng', 'pos')->setIcon('university');
         // Adding settings
         // Table schema
         $this->_installerData->addVersion("1.0")
-            ->addTable('stores')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('name')->setVarchar(128)->addComment('Tên cửa hàng')
-                ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
-                ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
-                ->addColumn('description')->setText()->addComment('Mô tả cửa hàng')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addTable('poss')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addName('Tên cửa hàng')->addAddress()->addPhone()->addEmail()
+                ->addDescription()->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('name')->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
-            ->addTable('store_roles')
-                ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addIndex('email')->fulltext()
+            ->addTable('pos_roles')
+                ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
                 ->addColumn('group_id')->setTinyInt(3)->unsigned()->addComment('Id nhóm')
-                ->addIndex(array('store_id','user_id', 'group_id'))->unique()
-                ->addForeignKey('store_id','id','stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex(array('pos_id','user_id', 'group_id'))->unique()
+                ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id','id','groups')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-            ->addTable('store_targets')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('store_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
-                ->addColumn('time')->setSmallInt(5)->unsigned()->notNull()->defaultValue(1)->addComment('Lần thiết lập')
-                ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('store_id','time'))->unique()
-                ->addForeignKey('store_id','id','stores')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addTable('store_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
+            ->addTable('pos_targets')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('product_title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
-                ->addColumn('product_sku')->setVarchar(50)->addComment('Mã sản phẩm') // Change to 'SKU' from version 1.1
+                ->addColumn('product_sku')->setVarchar(50)->addComment('Mã sản phẩm')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('pos_id')
+                ->addIndex('product_id')
+                ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->addTable('pos_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('monday')->setSmallInt(5)->unsigned()->addComment('Thứ hai')
                 ->addColumn('tuesday')->setSmallInt(5)->unsigned()->addComment('Thứ ba')
                 ->addColumn('wednesday')->setSmallInt(5)->unsigned()->addComment('Thứ tư')
@@ -81,10 +81,11 @@ class VSStoreInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('sunday')->setSmallInt(5)->unsigned()->addComment('Chủ nhật')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('target_id')
-                ->addIndex('product_id')
-                ->addForeignKey('target_id','id','store_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-
+                ->addForeignKey('target_id','id','pos_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('pos_target_days')->setPrimaryKey('id')->setBigInt(11)->unsigned()
+                ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
+                ->addColumn('date')->setDate()->addComment('Ngày lưu chỉ tiêu')
+                ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số lượng chỉ tiêu')
             ;
 
         parent::_init();

@@ -5,6 +5,10 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
 $vsSystem = {
+    isEmpty: function($variable) {
+        return typeof $variable === 'undefined' || null == $variable || false === $variable
+        || 0 == $variable || '' === $variable;
+    },
     /**
      * Check if a variable is defined
      * @param  {mixed} $variable

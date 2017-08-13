@@ -22,6 +22,7 @@
                             <th>{% lang admin_lastname = "Họ" %}</th>
                             <th>{% lang admin_firstname = "Tên" %}</th>
                             <th>{% lang admin_email = "Email" %}</th>
+                            <th>{% lang admin_phone = "Điện thoại" %}</th>
                             <th>{% lang admin_last_login = "Lần đăng nhập cuối" %}</th>
                             {% hasperm 'admin/edit' %}
                             <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
@@ -40,6 +41,7 @@
                             <td>{{ row.getLastName }}</td>
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>
+                            <td>{{ row.getPhone }}</td>
                             <td>{{ row.getLastLogin }}</td>
                             {% hasperm 'admin/edit' %}
                             <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>

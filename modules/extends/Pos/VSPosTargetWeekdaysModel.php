@@ -1,26 +1,33 @@
 <?php
 /**
- * Class VSStoreTargetWeekdaysModel
+ * Class VSPosTargetWeekdaysModel
  * @category Module
- * @package Store
+ * @package Pos
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Store 1.0
+ * @since VCMS 7.4.2, Pos 1.0
  */
 
-class VSStoreTargetWeekdaysModel extends VSModelBackend {
+class VSPosTargetWeekdaysModel extends VSModelBackend {
      private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'store_target_weekdays';
-     protected $_primaryKey     = 'store_target_weekdays_id';
-     protected $_fieldPrefix    = 'store_target_weekdays_';
+     protected $_tableName      = TABLE_PREFIX . 'pos_target_weekdays';
+     protected $_primaryKey     = 'pos_target_weekdays_id';
+     protected $_fieldPrefix    = 'pos_target_weekdays_';
 
-     public function getByTarget(VSStoreTargetEntity $target) {
-         $data = $this->get(array(), array(
-             $this->_fieldPrefix.'target_id' => $target->getId()
-         ));
+     public function loadByTargets($targets = array()) {
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')';
+         $data = $this->query($sql);
 
-         return $this->parseEntities($data);
+         $weekdaysTargets = array();
+         foreach($data as $row) {
+             $weekdaysTarget = $this->parseEntity($row);
+             $targets[$row[$this->_fieldPrefix.'target_id']]->setWeekdaysTarget($weekdaysTarget);
+             $weekdaysTargets[$weekdaysTarget->getId()] = $weekdaysTarget;
+         }
+
+         return $weekdaysTargets;
      }
       /**
       * Get instance of object for Singleton.

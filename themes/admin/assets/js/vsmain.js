@@ -105,7 +105,26 @@ $vsAdmin = {
             };
         }
 
+        if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
+        if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
+
         $data.container.select2({
+            tags: true,
+            tokenSeparators: $data.tokenSeparators,
+            selectOnClose: true,
+    		createTag: function (params) {
+    		    var term = $.trim(params.term);
+
+    		    if (term === '') {
+    		      return null;
+    		    }
+
+    		    return {
+    		      id: term,
+    		      text: term,
+    		      newTag: true // add additional parameters
+    		    }
+    		},
             ajax: {
                 url: function() {
                     var $url = $data.url;

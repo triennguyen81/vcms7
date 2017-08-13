@@ -1,11 +1,11 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang store_index_header = 'Quản lý cửa hàng' %}{% endblock %}
+{% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12">
-    <div class="box">
+    <div class="box box-info">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue text-light-red"></i>
-            <h3 class="box-title">{% lang store_list = 'Danh sách Cửa hàng' %}</h3>
+            <h3 class="box-title">{% lang pos_list = 'Danh sách Cửa hàng' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
@@ -13,24 +13,26 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <div class="col-md-12">
-                <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
+                <table class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
                             <th style="width: 50px">ID</th>
-                            <th>{% lang store_name = 'Tên cửa hàng' %}</th>
-                            <th style="width: 200px">{% lang store_phone = 'Điện thoại' %}</th>
-                            <th style="width: 200px">{% lang store_address = 'Địa chỉ' %}</th>
-                            <th>{% lang store_created_at = "Ngày tạo" %}</th>
+                            <th>{% lang pos_name = 'Tên cửa hàng' %}</th>
+                            <th style="width: 200px">{% lang pos_phone = 'Điện thoại' %}</th>
+                            <th style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
+                            <th>{% lang pos_created_at = "Ngày tạo" %}</th>
                             <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
-                            <th style="width: 50px">{% lang store_edit = 'Sửa' %}</th>
-                            <th style="width: 50px">{% lang store_delete = 'Xoá' %}</th>
+                            <th style="width: 50px">{% lang pos_edit = 'Sửa' %}</th>
+                            <th style="width: 50px">{% lang pos_delete = 'Xoá' %}</th>
                         </tr>
                     </thead>
                     <tbody>
-                    {% for key, row in stores %}
+                    {% for key, row in poss %}
                         <tr>
                             <td>{{ row.getId }}</td>
-                            <td>{{ row.getName }}</td>
+                            <td>{{ row.getName }}
+                                <p class="help-block">{{ row.getDescription }}</p>
+                            </td>
                             <td>{{ row.getPhone }}</td>
                             <td>{{ row.getAddress }}</td>
                             <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>

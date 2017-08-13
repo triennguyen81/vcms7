@@ -18,8 +18,36 @@ class VSDateTime extends DateTime
     private static $__lang = null;
     private static $__dto = null;
 
+    /**
+     * Get last day of specified month.
+     * @param  string $month - Month with format Y-m. If not specified, get last day of current month.
+     * @return VSDateTime - Last day of specified month.
+     */
+    public static function lastDayOfMonth($month = null) {
+        if(null === $month) $time = self::create();
+        else $time = self::createFromFormat('Y-m', $month);
+
+        $currentMonth = $time->format('m');
+        $currentYear = $time->format('Y');
+
+        if(12 == $currentMonth) {
+            $year = intval($currentYear)+1;
+            $nextMonth = 1;
+        }
+        else {
+            $year = $currentYear;
+            $nextMonth = intval($currentMonth)+1;
+        }
+
+        $firstDayOfNextMonth = self::create($year.'-'.$nextMonth.'-01 00:00:00');
+        $lastTime = $firstDayOfNextMonth->format('U')-1;
+        $lastDay = self::createFromFormat('U',$lastTime);
+
+        return $lastDay;
+    }
+
     public static function create($time="now", $timeZone=null) {
-        return new self($time,$timeZone);
+        return new self($time, $timeZone);
     }
 
     public static function lang() {

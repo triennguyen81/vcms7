@@ -6,21 +6,21 @@ $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 var $userSearchData = {
     container: $('.select-user'),
     url: '{{ BASE_URL }}admin/suggest',
-    ignoreIds: '{{ (store.users|keys)|join(',') }}'
+    ignoreIds: '{{ (pos.users|keys)|join(',') }}'
 }
 
 var $productSearchData = {
     container: $('.select-product'),
     url: '{{ BASE_URL }}product/suggest',
-    ignoreIds: '{% for target in (store.targets|first).productTargets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
+    ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
 }
 
 $(document).ready(function(){
     $vsAdmin.selectSearch($userSearchData);
     $vsAdmin.selectSearch($productSearchData);
 });
-// Store form validate
-$("#frm-store").validate({
+// Pos form validate
+$("#frm-pos").validate({
     rules: {
         name: {
             required: true
@@ -28,13 +28,18 @@ $("#frm-store").validate({
     },
     messages: {
         name: {
-            required: "{% lang noedit store_require_title = 'Bạn chưa nhập vào tên cửa hàng' %}",
+            required: "{% lang noedit pos_require_title = 'Bạn chưa nhập vào tên cửa hàng' %}",
         }
     }
 });
 /**
  * Target functions.
  */
+// Toggle target type tab
+$('.target-type').on('ifChecked', function(e) {
+    $('.target-type-container').hide();
+    $('#'+$(this).val()).show();
+});
 var $productQuickCreateCallback = function(data) {
     var $product = data.product;
     $lastSelect = $('.select-product').last();
@@ -56,7 +61,7 @@ var $productQuickCreateCallback = function(data) {
 $('body').on('change','.target-autosave', function() {
     var $url = '{{ MODULE_URL }}changetarget';
     var $input = $(this);
-    $.post($url, { product_target_id: $(this).data('id'), day: $(this).data('day'), target: $(this).val() })
+    $.post($url, { weekdays_target_id: $(this).data('id'), day: $(this).data('day'), target: $(this).val() })
     .done(function(data) {
         if(false == data.status) {
             var $message = $('<span class="text-red"/>');
@@ -75,7 +80,7 @@ $('body').on('change','.target-autosave', function() {
 $('body').on('change','.product-autosave', function() {
     var $url = '{{ MODULE_URL }}changeproduct';
     var $select = $(this);
-    $.post($url, { product_target_id: $(this).data('id'), product_id: $(this).val() })
+    $.post($url, { target_id: $(this).data('id'), product_id: $(this).val() })
     .done(function(data) {
         if(false == data.status) {
             var $message = $('<span class="text-red"/>');
@@ -94,12 +99,18 @@ $('body').on('change','.product-autosave', function() {
 });
 
 $('body').on('change','.select-product', function() {
-    if($productSearchData.ignoreIds == '') $productSearchData.ignoreIds = $(this).val();
+    // When ignore ids is empty
+    if($vsSystem.isEmpty($productSearchData.ignoreIds)) {
+        console.log('select-product: empty');
+        $productSearchData.ignoreIds = $(this).val();
+    }
     else {
-         if(false == $vsSystem.isDefined($(this).data('product-id'))) {
+         if($vsSystem.isEmpty($(this).data('product-id'))) {
+             console.log('select-product: doesn\'t have product id');
              $productSearchData.ignoreIds += ',' + $(this).val();
          }
          else {
+             console.log('select-product: has product id');
              $productSearchData.ignoreIds = $vsString.replace($(this).data('product-id'), $(this).val(), $productSearchData.ignoreIds, ',');
          }
     }
@@ -156,6 +167,7 @@ $('body').on('click','.btn-target-add',function(){
             $select.attr('aria-hidden',false);
             $(this).parent().html($select);
             $selectProduct = $select;
+            $selectProduct.attr('data-product-id','');
         });
         $selector.parents('tbody').append($newRow);
     }).done(function(){
@@ -169,7 +181,7 @@ $('body').on('click','.btn-target-add',function(){
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button title="{% lang store_btn_delte_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button title="{% lang pos_btn_delte_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.target-no');
 });
 /**
@@ -178,7 +190,7 @@ $('body').on('click','.btn-target-add',function(){
 $('body').on('change','.group-autosave', function() {
     var $url = '{{ MODULE_URL }}changegroup';
     var $select = $(this);
-    $.post($url, { store_id: $(this).data('id'), user_id: $(this).data('user-id'), group_id: $(this).val() })
+    $.post($url, { pos_id: $(this).data('id'), user_id: $(this).data('user-id'), group_id: $(this).val() })
     .done(function(data) {
         if(false == data.status) {
             var $message = $('<span class="text-red"/>');
@@ -201,7 +213,7 @@ $('body').on('change','.group-autosave', function() {
 $('body').on('change','.user-autosave', function() {
     var $url = '{{ MODULE_URL }}changeuser';
     var $select = $(this);
-    $.post($url, { store_id: $(this).data('id'), user_id: $(this).data('current-user-id'), new_user_id: $(this).val() })
+    $.post($url, { pos_id: $(this).data('id'), user_id: $(this).data('current-user-id'), new_user_id: $(this).val() })
     .done(function(data) {
         if(false == data.status) {
             var $message = $('<span class="text-red"/>');
@@ -244,7 +256,7 @@ $('body').on('click','.btn-role-delete', function(){
         if($vsSystem.isDefined($btnDetele.data('id'))) {
             var $url = '{{ MODULE_URL }}removerole';
 
-            $.post($url, { store_id: $(this).data('id'), user_id: $(this).val() })
+            $.post($url, { pos_id: $(this).data('id'), user_id: $(this).val() })
             .done(function(data) {
                 if(false == data.status) {
                     var $message = $('<span class="text-red"/>');
@@ -307,7 +319,7 @@ $('body').on('click','.btn-role-add',function(){
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button title="{% lang store_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.role-no');
 });
 

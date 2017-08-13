@@ -1,17 +1,17 @@
 <?php
 /**
- * Class VSStoreBackendController
+ * Class VSPosBackendController
  * @category Module
- * @package Store
+ * @package Pos
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Store 1.0
+ * @since VCMS 7.4.2, Pos 1.0
  */
 
 require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
 
-class VSStoreBackendController extends VSControllerBackend
+class VSPosBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     /**
@@ -36,9 +36,9 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function index() {
-        $stores = $this->model->getAll();
+        $poss = $this->model->getAll();
         $this->view->make(array(
-            'stores' => $stores
+            'poss' => $poss
         ));
     }
 
@@ -55,14 +55,16 @@ class VSStoreBackendController extends VSControllerBackend
 
     public function create(){
         $groups = $this->__getGroups();
+        // $lastDayOfMonth = VSDateTime::lastDayOfMonth();
 
-        $this->view->render('Store/form', array(
-            'groups' => $groups
+        $this->view->render('Pos/form', array(
+            'groups' => $groups,
+            'lastDayOfMonth' => $lastDayOfMonth
         ));
     }
 
     public function postSave(){
-        $store = $this->_checkRequestId();
+        $pos = $this->_checkRequestId();
 
         $data = $this->request->post();
 
@@ -74,20 +76,20 @@ class VSStoreBackendController extends VSControllerBackend
 
         if(empty($errors)) {
             try {
-                if(false === $store) {
-                    $storeId = $this->model->add($data);
-                    $msg = $this->lang->t('store_add_success', "Thêm cửa hàng mới thành công!");
+                if(false === $pos) {
+                    $posId = $this->model->add($data);
+                    $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
                 }
                 else {
-                    $this->model->edit($store->getId(), $data);
+                    $this->model->edit($pos->getId(), $data);
                     $msg = sprintf(
-                        $this->lang->t('store_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
-                        $store->getName(), $store->getId()
+                        $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
+                        $pos->getName(), $pos->getId()
                     );
                 }
 
                 $this->setMessage($msg);
-                VSRedirect::to('store');
+                VSRedirect::to('pos');
             }
             catch(VSException $e) {
                 $errors[] = $e->message();
@@ -97,21 +99,21 @@ class VSStoreBackendController extends VSControllerBackend
         if(!empty($errors)) {
             $groups = $this->__getGroups();
             $this->setErrors($errors);
-            $this->view->render('store/form', array(
-                'store'      => $this->model->parseEntity($data),
+            $this->view->render('pos/form', array(
+                'pos'      => $this->model->parseEntity($data),
                 'groups'     => $groups
             ));
         }
     }
 
     public function postChangeTarget() {
-        $productTargetId = $this->request->post('product_target_id');
+        $weekdaysTargetId = $this->request->post('weekdays_target_id');
         $day = $this->request->post('day');
         $target = $this->request->post('target');
         $result = array('status' => true, 'message' => '');
 
         try {
-            $this->modelTargetWeekdays->edit($productTargetId, array(
+            $this->modelTargetWeekdays->edit($weekdaysTargetId, array(
                 $day => $target
             ));
         }
@@ -124,14 +126,14 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function postChangeProduct() {
-        $productTargetId = $this->request->post('product_target_id');
+        $targetId = $this->request->post('target_id');
         $productId = $this->request->post('product_id');
         $result = array('status' => true, 'message' => '');
 
         try {
             $modelProduct = VSModel::getInstance()->load('Product');
             $product = $modelProduct->getItem($productId);
-            $this->modelTargetWeekdays->edit($productTargetId, array(
+            $this->modelTargetWeekdays->edit($targetId, array(
                 'product_id' => $product->getId(),
                 'product_title' => $product->getTitle(),
                 'product_sku' => $product->getSku()
@@ -150,7 +152,7 @@ class VSStoreBackendController extends VSControllerBackend
         $result = array('status' => true, 'message' => '');
 
         try {
-            $this->modelTargetWeekdays->remove($targetId);
+            $this->modelTarget->remove($targetId);
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -161,12 +163,12 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function postRemoveRole() {
-        $storeId = $this->request->post('store_id');
+        $posId = $this->request->post('pos_id');
         $userId = $this->request->post('user_id');
         $result = array('status' => true, 'message' => '');
 
         try {
-            $this->model->removeRole($storeId, $userId);
+            $this->model->removeRole($posId, $userId);
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -177,13 +179,13 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function postChangeGroup() {
-        $storeId = $this->request->post('store_id');
+        $posId = $this->request->post('pos_id');
         $userId = $this->request->post('user_id');
         $groupId = $this->request->post('group_id');
         $result = array('status' => true, 'message' => '');
 
         try {
-            $this->model->changeGroup($storeId, $userId, $groupId);
+            $this->model->changeGroup($posId, $userId, $groupId);
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -194,13 +196,13 @@ class VSStoreBackendController extends VSControllerBackend
     }
 
     public function postChangeUser() {
-        $storeId = $this->request->post('store_id');
+        $posId = $this->request->post('pos_id');
         $userId = $this->request->post('user_id');
         $newUserId = $this->request->post('new_user_id');
         $result = array('status' => true, 'message' => '');
 
         try {
-            $this->model->changeUser($storeId, $userId, $newUserId);
+            $this->model->changeUser($posId, $userId, $newUserId);
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -212,23 +214,23 @@ class VSStoreBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $store = $this->_checkRequestId();
+        $pos = $this->_checkRequestId();
         $groups = $this->__getGroups();
 
-        $this->view->render('store/form', array(
-            'store' => $store,
+        $this->view->render('pos/form', array(
+            'pos' => $pos,
             'groups' => $groups
         ));
     }
 
-    public function removestore(){
-        $storeId = intval($this->request->vs(2));
-        $store = $this->model->getItem($storeId);
+    public function removepos(){
+        $posId = intval($this->request->vs(2));
+        $pos = $this->model->getItem($posId);
         $status =1;
-        if($store->getStatus()){
+        if($pos->getStatus()){
             $status =0;
         }
-        $this->model->setStatus($storeId, $status);
+        $this->model->setStatus($posId, $status);
         VSRedirect::to(VSRequest::vs(0));
     }
 }
