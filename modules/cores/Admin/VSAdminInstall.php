@@ -48,7 +48,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.0')
         // Admin schema
             ->addTable('admin')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('email')->setVarchar(128)->addComment('Email admin')
+                ->addEmail('Email admin')
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
@@ -74,7 +74,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Password Resets
             ->addTable('admin_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email admin')
+                ->addEmail('Email admin')
                 ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
                 ->addCreatedAt()
                 ->addIndex('email')
@@ -86,8 +86,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('force_change_password')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Yêu cầu đổi mật khẩu')
         ->addVersion('1.2')
             ->addTable('admin')
-                ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
-                ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
+                ->addPhone()->addAddress()
                 ->renameColumn('languages_id', 'language_id')->setTinyInt(3)->unsigned()
         ;
 

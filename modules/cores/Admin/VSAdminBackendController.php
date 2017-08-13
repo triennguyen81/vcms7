@@ -653,18 +653,23 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $id   = $this->request->vs(2);
-        $list = $this->model->getAll();
+        $admin = $this->_checkRequestId();
 
         try {
-            $item      = $this->model->getAdmin($id);
-            $groups    = $this->__getGroups();
-            $roles     = $this->__getRoles();
+            $groups = array();
+            if(VSSetting::s('admin_assign_group_in_form', 0) == 1) {
+                $groups    = $this->__getGroups();
+            }
+
+            $roles = array();
+            if(VSSetting::s('admin_assign_role_in_form', 0) == 1) {
+                $roles     = $this->__getRoles();
+            }
+
             $languages = $this->__getLanguages();
 
             $this->view->render('admin/form', array(
-                'list'      => $list,
-                'admin'      => $item,
+                'admin'      => $admin,
                 'groups'    => $groups,
                 'roles'     => $roles,
                 'languages' => $languages,

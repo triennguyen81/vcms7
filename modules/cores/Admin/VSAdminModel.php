@@ -34,10 +34,10 @@ class VSAdminModel extends VSAdmin
     public function getSamePermission($path = '')
     {
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
-        'WHERE a.' . $this->_fieldPrefix . 'id IN (SELECT ag.' . $this->_agPrefix . 'admin_id FROM ' . $this->_agTable . ' ag ' .
-        'LEFT JOIN ' . $this->_gpTable . ' gp ON gp.' . $this->_gpPrefix . 'groups_id=ag.' . $this->_agPrefix . 'groups_id ' .
-        'LEFT JOIN ' . $this->_pTable . ' p on p.' . $this->_pPrefix . 'id=gp.' . $this->_gpPrefix . 'permissions_id ' .
-        'WHERE p.' . $this->_pPrefix . 'path=' . $this->doQuote($path) . ')';
+        'WHERE a.' . $this->_fieldPrefix . 'id IN (SELECT ag.' . $this->_adminGroupPrefix . 'admin_id FROM ' . $this->_tableAdminGroup . ' ag ' .
+        'LEFT JOIN ' . $this->_tableGroupPermission. ' gp ON gp.' . $this->_groupPermissionPrefix . 'groups_id=ag.' . $this->_adminGroupPrefix . 'groups_id ' .
+        'LEFT JOIN ' . $this->_permissionTable . ' p on p.' . $this->_permissionPrefix . 'id=gp.' . $this->_groupPermissionPrefix . 'permissions_id ' .
+        'WHERE p.' . $this->_permissionPrefix . 'path=' . $this->doQuote($path) . ')';
 
         $data   = $this->query($sql);
         $admins = array();
@@ -52,8 +52,8 @@ class VSAdminModel extends VSAdmin
 
     public function getListUserByGroup(){
         $sql ='SELECT a.* , g.*  FROM ' . $this->_tableName . ' a ' .
-        'INNER JOIN ' . $this->_agTable . ' ag ON a.' . $this->_fieldPrefix . 'id=ag.' . $this->_agPrefix .'admin_id ' .
-        'INNER JOIN ' . $this->_gTable . ' g ON g.' . $this->_gPrefix . 'id=ag.' . $this->_agPrefix .'groups_id';
+        'INNER JOIN ' . $this->_tableAdminGroup . ' ag ON a.' . $this->_fieldPrefix . 'id=ag.' . $this->_adminGroupPrefix .'admin_id ' .
+        'INNER JOIN ' . $this->_tableGroup . ' g ON g.' . $this->_groupPrefix . 'id=ag.' . $this->_adminGroupPrefix .'groups_id';
 
         $data   = $this->query($sql);
         return $data;
@@ -184,18 +184,18 @@ class VSAdminModel extends VSAdmin
         return $admins;
     }
 
-    public function getAdmin($id = 0)
+    public function getItem($itemId = 0, $reload = false)
     {
-        $admin = $this->getItem($id);
+        $admin = parent::getItem($itemId);
 
         if (!VSModule::checkInstall('Permission')) {
             return $admin;
         }
 
-        $sql = 'SELECT g.* FROM ' . $this->_agTable . ' ag ' .
+        $sql = 'SELECT g.* FROM ' . $this->_tableAdminGroup . ' ag ' .
         'LEFT JOIN ' . TABLE_PREFIX . 'groups g ' .
-        'ON g.groups_id=ag.' . $this->_agPrefix . 'groups_id ' .
-        'WHERE ag.' . $this->_agPrefix . 'admin_id=' . $id;
+        'ON g.groups_id=ag.' . $this->_adminGroupPrefix . 'groups_id ' .
+        'WHERE ag.' . $this->_adminGroupPrefix . 'admin_id=' . $itemId;
         $groupData = $this->query($sql);
         foreach ($groupData as $data) {
             $group = $this->modelGroup->parseEntity($data);
@@ -205,7 +205,7 @@ class VSAdminModel extends VSAdmin
         $sql = 'SELECT r.* FROM ' . TABLE_PREFIX . 'admin_roles ar ' .
             'LEFT JOIN ' . TABLE_PREFIX . 'roles r ' .
             'ON r.roles_id=ar.admin_roles_roles_id ' .
-            'WHERE ar.admin_roles_admin_id=' . $id;
+            'WHERE ar.admin_roles_admin_id=' . $itemId;
         $roleData = $this->query($sql);
         foreach ($roleData as $data) {
             $role = $this->modelRole->parseEntity($data);
@@ -358,7 +358,7 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' . $this->_agTable . ' (' . $this->_agPrefix . 'admin_id,' . $this->_agPrefix . 'groups_id) VALUES ';
+        $sql    = 'INSERT INTO ' . $this->_tableAdminGroup . ' (' . $this->_adminGroupPrefix . 'admin_id,' . $this->_adminGroupPrefix . 'groups_id) VALUES ';
         $values = array();
         foreach ($groupIds as $v) {
             $sql .= '(?,?),';
@@ -378,7 +378,7 @@ class VSAdminModel extends VSAdmin
     {
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
-        $sqlDelete = 'DELETE FROM ' . $this->_agTable . ' WHERE ' . $this->_agPrefix . 'admin_id=?';
+        $sqlDelete = 'DELETE FROM ' . $this->_tableAdminGroup . ' WHERE ' . $this->_adminGroupPrefix . 'admin_id=?';
         $this->query($sqlDelete, array($adminId));
     }
 
@@ -439,7 +439,6 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại', 'admin_update_duplicate_email');
         }
 
-        $item = $this->getAdmin($id);
         if (!empty($data['password'])) {
             $data['password'] = VSPassword::hash($data['password']);
         }
