@@ -46,8 +46,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->addVersion("1.0")
             ->addTable('poss')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addName('Tên cửa hàng')->addAddress()->addPhone()->addEmail()
-                ->addDescription()->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('name')->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
@@ -86,6 +85,17 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('date')->setDate()->addComment('Ngày lưu chỉ tiêu')
                 ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số lượng chỉ tiêu')
+            /**
+             * Table store 1-1 relationship between warehouse and pos.
+             * This mean the internal warehouse of a store.
+             */
+            ->addTable('pos_warehouses')
+                ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addColumn('warehouse_id')->setInt(11)->unsigned()->addComment('Id kho hàng')
+                ->addColumn('is_internal')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Kho hàng nội bộ')
+                ->addIndex('pos_id')
+                ->addIndex('warehouse_id')
+                ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
 
         parent::_init();

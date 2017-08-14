@@ -14,7 +14,29 @@ class VSProductUnitModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'product_units';
      protected $_primaryKey     = 'product_units_id';
      protected $_fieldPrefix    = 'product_units_';
-     //protected $_multipleCategory = true;
+
+     /**
+      * Get unit entity by title.
+      * @param  string $title - Title to get unit.
+      * @return VSUnitEntity
+      */
+     public function getByTitle($title = '') {
+         $data = $this->get(array(),array(
+             $this->_fieldPrefix.'title' => $title
+         ));
+
+         if(empty($data)) return false;
+
+         return $this->parseEntity(VSArray::first($data));
+     }
+
+     public function suggest($keyword = '', $limit = 30) {
+         $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+         $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+         $data = $this->query($sql);
+
+         return $this->parseEntities($data);
+     }
 
      /**
       * Get instance of object for Singleton.

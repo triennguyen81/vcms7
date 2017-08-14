@@ -49,10 +49,19 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    /**
+     *  Make a string's first character uppercase but also applied for UTF-8.
+     * @param  string $string   - The input string.
+     * @return sting            - The resulting string.
+     */
+    public static function ucFirst($string = "") {
+        return mb_strtoupper(mb_substr($string, 0, 1)).mb_substr($string, 1);
+    }
+
     public static function valid($value = "") {
         return is_string($value);
     }
-    
+
     public static function rightTrim($string = "", $characterMask = " \t\n\r\0\x0B") {
         return rtrim($string, $characterMask);
     }

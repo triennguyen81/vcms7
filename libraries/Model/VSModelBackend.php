@@ -108,7 +108,8 @@ class VSModelBackend extends VSModel
         }
 
         // Check if this entity has slug field, insert to path
-        if ($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')
+        && VSSetting::s('path_auto_add', 1)) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->addPath($this->_entity);
         }
@@ -196,7 +197,8 @@ class VSModelBackend extends VSModel
             $this->end();
         }
 
-        if ($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')
+        && VSSetting::s('path_auto_add', 1)) {
             $item->setId($itemId);
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);

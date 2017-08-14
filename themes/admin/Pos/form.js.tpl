@@ -15,9 +15,23 @@ var $productSearchData = {
     ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
 }
 
+var $warehouseSearchData = {
+    container: $('.warehouse-product'),
+    url: '{{ BASE_URL }}product/suggest',
+}
+
+var $warehouseUnitSearchData = {
+    container: $('.warehouse-product-unit'),
+    url: '{{ BASE_URL }}product/suggest/unit',
+    tags: true,
+    tokenSeparators: [';']
+}
+
 $(document).ready(function(){
     $vsAdmin.selectSearch($userSearchData);
     $vsAdmin.selectSearch($productSearchData);
+    $vsAdmin.selectSearch($warehouseSearchData);
+    $vsAdmin.selectSearch($warehouseUnitSearchData);
 });
 // Pos form validate
 $("#frm-pos").validate({
@@ -33,6 +47,106 @@ $("#frm-pos").validate({
     }
 });
 /**
+ * Warehouse functions.
+ */
+ $('body').on('click','.btn-product-delete', function(){
+     var $row = $(this).parents('tr');
+
+     $row.remove();
+     $vsAdmin.resetNumber('.warehouse-no');
+ });
+ $('body').on('click','.btn-product-add',function(){
+     var $differ = $.Deferred();
+     var $selector = $(this);
+     var $selectProduct = null;
+     var $selectUnit = null;
+
+     $differ.done(function(){
+         var $row = $selector.parents('tr');
+         var $newRow = $row.clone();
+         // Make select function for select product
+         $newRow.find('.warehouse-product').each(function(){
+             var $select = $(this).clone();
+             $select.removeClass('select2-hidden-accessible');
+             $select.attr('aria-hidden',false);
+             $(this).parent().html($select);
+             $selectProduct = $select;
+             $selectProduct.attr('data-product-id','');
+         });
+         $selector.parents('tbody').append($newRow);
+         // Make select function for select group
+         $newRow.find('.warehouse-product-unit').each(function(){
+             var $select = $(this).clone();
+             $select.removeClass('select2-hidden-accessible');
+             $select.attr('aria-hidden',false);
+             $(this).parent().html($select);
+             $selectUnit = $select;
+         });
+         $selector.parents('tbody').append($newRow);
+     }).done(function(){
+         $vsAdmin.selectSearch({
+             container: $selectProduct,
+             url: '{{ BASE_URL }}product/suggest'
+         });
+         $vsAdmin.selectSearch({
+             container: $selectUnit,
+             url: '{{ BASE_URL }}product/suggest/unit',
+             tags: true,
+             tokenSeparators: [';']
+         });
+     });
+
+     $differ.resolve();
+
+     // Change plus button to delete button
+     $(this).replaceWith($('<button title="{% lang pos_btn_delete_product_title = 'Xoá sản phẩm này' %}" type="button" class="btn-product-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+     $vsAdmin.resetNumber('.warehouse-no');
+ });
+
+$('body').on('change','.warehouse-product', function() {
+    var $productId = $(this).val();
+    var $url = '{{ BASE_URL }}product/productunit';
+    var $input = $(this);
+
+    $.post($url, { product_id: $productId })
+    .done(function(data) {
+        if(false == data.status) {
+            var $message = $('<span class="text-red"/>');
+            $message.text(data.message);
+            $input.parent('td:nth-child(2)').append($message);
+        }
+        else {
+            $input.parents('tr').find('.warehouse-product-unit').each(function(){
+                $(this).select2({ data: [{ id: data.unit.id, text: data.unit.title }] });
+                $(this).val(data.unit.id).trigger('change');
+            });
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        var $message = $('<span class="text-red"/>');
+        $message.text(textStatus);
+        $input.parent('td:nth-child(2)').append($message);
+    });
+});
+
+var warehouseCreateProduct = function(data) {
+    var $product = data.product;
+    $lastSelect = $('.warehouse-product').last();
+    if($lastSelect.val() == '') {
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+    else {
+        $('.btn-product-add').trigger('click');
+        $lastSelect = $('.warehouse-product').last();
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+
+    $('#modal-product').modal('hide');
+    $('#frm-product').trigger('reset');
+}
+/**
  * Target functions.
  */
 // Toggle target type tab
@@ -40,7 +154,8 @@ $('.target-type').on('ifChecked', function(e) {
     $('.target-type-container').hide();
     $('#'+$(this).val()).show();
 });
-var $productQuickCreateCallback = function(data) {
+
+var taretCreateProduct = function(data) {
     var $product = data.product;
     $lastSelect = $('.select-product').last();
     if($lastSelect.val() == '') {
@@ -49,8 +164,8 @@ var $productQuickCreateCallback = function(data) {
     }
     else {
         $('.btn-target-add').trigger('click');
-        $lastSelect = $('.select-user').last();
-        $lastSelect.select2({ data: [{ id: $product.id, text: $admin.title }] });
+        $lastSelect = $('.select-product').last();
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
 
@@ -101,16 +216,13 @@ $('body').on('change','.product-autosave', function() {
 $('body').on('change','.select-product', function() {
     // When ignore ids is empty
     if($vsSystem.isEmpty($productSearchData.ignoreIds)) {
-        console.log('select-product: empty');
         $productSearchData.ignoreIds = $(this).val();
     }
     else {
          if($vsSystem.isEmpty($(this).data('product-id'))) {
-             console.log('select-product: doesn\'t have product id');
              $productSearchData.ignoreIds += ',' + $(this).val();
          }
          else {
-             console.log('select-product: has product id');
              $productSearchData.ignoreIds = $vsString.replace($(this).data('product-id'), $(this).val(), $productSearchData.ignoreIds, ',');
          }
     }
@@ -181,7 +293,7 @@ $('body').on('click','.btn-target-add',function(){
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button title="{% lang pos_btn_delte_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.target-no');
 });
 /**

@@ -37,8 +37,59 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    /**
+     * Get unit of specified product's id.
+     */
+    public function postProductUnit() {
+        $productId = $this->request->post('product_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $product = $this->model->getItem($productId);
+            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+            $unit = $modelUnit->getItem($product->getUnitId());
+            $result['unit'] = array(
+                'id' => $unit->getId(),
+                'title' => $unit->getTitle()
+            );
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function unit() {
         $this->view->render('Product/Unit/form');
+    }
+
+    private function __suggestProduct($keyword, $ignoreIds) {
+        $products = $this->model->suggest($keyword, $ignoreIds);
+
+        $result = array();
+        foreach($products as $product) {
+            $a['id'] = $product->getId();
+            $a['text'] = $product->getTitle();
+            $result[] = $a;
+        }
+
+        return $result;
+    }
+
+    private function __suggestUnit($keyword) {
+        $modelUnit = VSModel::getInstance()->load($this->model,'Unit');
+        $units = $modelUnit->suggest($keyword);
+
+        $result = array();
+        foreach($units as $unit) {
+            $a['id'] = $unit->getId();
+            $a['text'] = $unit->getTitle();
+            $result[] = $a;
+        }
+
+        return $result;
     }
 
     /**
@@ -48,16 +99,17 @@ class VSProductBackendController extends VSControllerBackend
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
+        $type = $this->request->vs(2);
 
         if(strlen($keyword) < 3) return VSJson::response(array());
 
-        $products = $this->model->suggest($keyword, $ignoreIds);
-
-        $result = array();
-        foreach($products as $product) {
-            $a['id'] = $product->getId();
-            $a['text'] = $product->getTitle();
-            $result[] = $a;
+        switch($type) {
+            case 'unit':
+                    $result = $this->__suggestUnit($keyword);
+                break;
+            default:
+                    $result = $this->__suggestProduct($keyword, $ignoreIds);
+                break;
         }
 
         VSJson::response($result);

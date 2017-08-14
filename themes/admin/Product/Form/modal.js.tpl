@@ -1,6 +1,14 @@
 {% include 'partials/slug.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+var $productQuickCreateCallback = null;
+$('#modal-product').on('show.bs.modal', function (event) {
+    var $button = $(event.relatedTarget); // Button that triggered the modal
+    if(!$vsSystem.isEmpty($button.data('callback'))) {
+        $productQuickCreateCallback = $button.data('callback');
+    }
+});
+
 var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
@@ -41,22 +49,19 @@ $('#frm-product').validate({
     submitHandler: function(form) {
         var $url = $('#frm-product').attr('action');
         $.post($url, $('#frm-product').serialize())
-        .done(function(data) {console.log(data);
+        .done(function(data) {
             if(false == data.status) {
                 $('#product-modal-error-message').html(data.message);
                 $('#product-modal-error').show('slow');
             }
             else {
-                if(typeof $productQuickCreateCallback !== 'undefined') {
-                    $productQuickCreateCallback(data);
-                }
+                $vsSystem.callback($productQuickCreateCallback, data);
             }
         })
         .fail(function( jqXHR, textStatus ) {
             $('#admin-modal-error-message').html(data.message);
             $('#admin-modal-error').show('slow');
         });
-        console.log($url);
     }
 });
 </script>

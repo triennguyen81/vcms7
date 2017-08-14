@@ -7,7 +7,7 @@
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.3
+ * @version 1.4
  * @since VCMS 7.1, Product 1.0
  */
 

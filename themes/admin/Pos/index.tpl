@@ -30,7 +30,7 @@
                     {% for key, row in poss %}
                         <tr>
                             <td>{{ row.getId }}</td>
-                            <td>{{ row.getName }}
+                            <td>{{ row.getTitle }}
                                 <p class="help-block">{{ row.getDescription }}</p>
                             </td>
                             <td>{{ row.getPhone }}</td>

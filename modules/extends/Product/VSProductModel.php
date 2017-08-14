@@ -495,15 +495,25 @@ class VSProductModel extends VSModelBackend
         }
     }
 
-    public function __getUnitId($unit = '') {
+    /**
+     * Get unit id wheter unit value is unit id or just title.
+     * Also auto create unit if not existed in database.
+     * @param  string $unitValue
+     * @return integer - Unit id
+     */
+    public function getUnitId($unitValue = '') {
         $modelUnit = VSModel::getInstance()->load($this,'Unit');
+        $unitValue = VSString::ucFirst($unitValue);
 
-        if(intval($unit) > 0) {
-            $unit = $modelUnit->getItem($unit);
+        if(intval($unitValue) > 0) {
+            $unit = $modelUnit->getItem($unitValue);
             $unitId = $unit->getId();
         }
         else {
-            $unitId = $modelUnit->add(array('title' => $unit));
+            // $unit value is a string
+            $unit = $modelUnit->getByTitle($unitValue);
+            if(false === $unit) $unitId = $modelUnit->add(array('title' => $unitValue));
+            else $unitId = $unit->getId();
         }
 
         return $unitId;
@@ -537,7 +547,7 @@ class VSProductModel extends VSModelBackend
 
         $data['sku'] = $this->__validateSku($data['sku']);
         if(!empty($data['unit'])) {
-            $data['unit_id'] = $this->__getUnitId($data['unit']);
+            $data['unit_id'] = $this->getUnitId($data['unit']);
         }
 
         $productId   = parent::add($data);

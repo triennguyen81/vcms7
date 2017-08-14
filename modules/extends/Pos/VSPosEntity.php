@@ -12,6 +12,19 @@
 class VSPosEntity extends VSEntity {
 	private $__users = array();
 	private $__targets = array();
+	/**
+	 * Internal warehouse of this store.
+	 * @var VSWarehouseEntity
+	 */
+	private $__warehouse = null;
+
+	public function warehouse() {
+		return $this->__warehouse;
+	}
+	
+	public function setWarehouse(VSWarehouseEntity $warehouse) {
+		$this->__warehouse = $warehouse;
+	}
 
 	public function targets() {
 		return $this->__targets;

@@ -59,7 +59,7 @@ class VSPosBackendController extends VSControllerBackend
 
         $this->view->render('Pos/form', array(
             'groups' => $groups,
-            'lastDayOfMonth' => $lastDayOfMonth
+            // 'lastDayOfMonth' => $lastDayOfMonth
         ));
     }
 
@@ -84,7 +84,7 @@ class VSPosBackendController extends VSControllerBackend
                     $this->model->edit($pos->getId(), $data);
                     $msg = sprintf(
                         $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
-                        $pos->getName(), $pos->getId()
+                        $pos->getTitle(), $pos->getId()
                     );
                 }
 

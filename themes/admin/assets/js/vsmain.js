@@ -78,6 +78,10 @@ $vsAdmin = {
             unBlockPage();
         });
     },
+    /**
+     * Apply select2 with remote call to select form control.
+     * @param  {json} $data - See list of data below.
+     */
     selectSearch: function($data) {
         if(!$vsSystem.isDefined($data.container)) {
             console.log('$data.container is not defined');
@@ -109,7 +113,7 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
 
         $data.container.select2({
-            tags: true,
+            tags: $data.tags,
             tokenSeparators: $data.tokenSeparators,
     		createTag: function (params) {
     		    var term = $.trim(params.term);

@@ -23,19 +23,19 @@ class VSModel
      * Name of table that this model connect data.
      * @var string
      */
-    protected $_tableName = "";
+    protected $_tableName = '';
 
     /**
      * Table field prefix.
      * @var string
      */
-    protected $_fieldPrefix = "";
+    protected $_fieldPrefix = '';
 
     /**
      * Primary key field of schema.
      * @var string
      */
-    protected $_primaryKey = "";
+    protected $_primaryKey = '';
 
     public $virtualFilter = true;
     protected $_variables;
@@ -139,12 +139,12 @@ class VSModel
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
             if(empty($key) || !$this->_entity->hasField($key)) continue;
-            $arrayOrder[] = $this->_fieldPrefix . $key . " " . $order;
+            $arrayOrder[] = $this->_fieldPrefix . $key . ' ' . $order;
         }
 
         if(empty($arrayOrder)) return '';
 
-        $sql = VSString::implode(", ", $arrayOrder);
+        $sql = VSString::implode(', ', $arrayOrder);
         return $sql;
     }
 
@@ -246,8 +246,8 @@ class VSModel
 
         $data = $this->get(array(), array($this->_primaryKey => $itemId));
         if (empty($data)) {
-            $key     = $this->_entity->getModuleName() . "_item_not_exist";
-            $message = "Không tìm thấy đối tượng " . $this->_entity->getModuleName() . " với id được cung cấp";
+            $key     = $this->_entity->getModuleName() . '_item_not_exist';
+            $message = 'Không tìm thấy đối tượng ' . $this->_entity->getModuleName() . ' với id được cung cấp';
             throw new VSException($message, $key);
         }
 
@@ -289,7 +289,7 @@ class VSModel
      * @param  array  $data
      * @return VSEntity
      */
-    public function parseEntity($data = array(), $fieldPrefix = "")
+    public function parseEntity($data = array(), $fieldPrefix = '')
     {
         if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
@@ -366,7 +366,7 @@ class VSModel
      * @param  integer $pageSize - Number of records in each page.
      * @return array           - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = false)
+    protected function getPagingByCustomSQL($sql = '', $pageSize = null, $paging = false)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
@@ -379,10 +379,10 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
-        $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
-        $altSql = VSString::removeLast($altSql, " ORDER BY");
-        // $altSql = VSString::removeLast($altSql, " GROUP BY");
+        $select = VSString::removeFirst(VSString::getFirst($sql, 'FROM '), ' ');
+        $altSql = VSString::replace($sql, $select, 'COUNT(*) as numrows ');
+        $altSql = VSString::removeLast($altSql, ' ORDER BY');
+        // $altSql = VSString::removeLast($altSql, ' GROUP BY');
 
         $result = $this->query($altSql);
         if(count($result) > 1) $this->_totalRows = count($result);
@@ -396,7 +396,7 @@ class VSModel
             $startRow = 0;
         }
 
-        $sql .= " LIMIT " . $startRow . "," . $pageSize;
+        $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
         if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
 
         return $this->query($sql);
@@ -423,9 +423,9 @@ class VSModel
 
         $columns = empty($elms['columns']) ? array() : $elms['columns'];
         $where   = empty($elms['where']) ? array() : $elms['where'];
-        $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
+        $order   = empty($elms['order']) ? '' : 'ORDER BY ' . $elms['order'];
 
-        $whereSQL  = "";
+        $whereSQL  = '';
         $customSQL = false;
         $count     = 1;
         foreach ($where as $field => $value) {
@@ -633,7 +633,7 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where = "", $tableName = "")
+    protected function count($where = '', $tableName = '')
     {
         if (empty($tableName)) {
             $tableName = $this->_tableName;
@@ -676,7 +676,7 @@ class VSModel
     public function search($keyword, $columns = array(), $extra = array())
     {
         $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
-        $noSpace      = str_replace(" ", "", $cleanKeyword);
+        $noSpace      = str_replace(' ', '', $cleanKeyword);
         if (strlen($noSpace) < 3) {
             throw new VSException(
                 'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
@@ -700,7 +700,7 @@ class VSModel
         }
 
         if (empty($columns)) {
-            throw new VSException(__METHOD__ . " - No specified field to search");
+            throw new VSException(__METHOD__ . ' - No specified field to search');
         }
 
         // Prepare query for counting & search
@@ -723,7 +723,7 @@ class VSModel
                 }
 
                 if (is_array($value)) {
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` IN (" . VSString::implode(",", $value, "'%s'") . ")";
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
                     continue;
                 }
 
@@ -731,11 +731,11 @@ class VSModel
                     $value = $this->doQuote($value);
                 }
 
-                if (strstr(trim($field, " "), " ")) {
-                    $f = explode(" ", $field);
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $f[0] . "` " . $f[1] . " " . $value;
+                if (strstr(trim($field, ' '), ' ')) {
+                    $f = explode(' ', $field);
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $f[0] . '` ' . $f[1] . ' ' . $value;
                 } else {
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` = " . $value;
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` = ' . $value;
                 }
 
             }
@@ -762,7 +762,7 @@ class VSModel
         if(!isset($extra['paging'])) $extra['paging'] = true;
         if(true === $extra['paging']) {
             // Setting start row and limit record set
-            $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+            $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
@@ -790,14 +790,14 @@ class VSModel
         /*if (!defined('VS_ADMIN')) {
         $select = VSString::getFirst($sql, ' ');
         if ($select !== 'SELECT') {
-        throw new VSException(__METHOD__ . " - Query restricted");
+        throw new VSException(__METHOD__ . ' - Query restricted');
         }
         }*/
 
         return $this->__db->query($sql, $arrayBindWhere);
     }
 
-    public static function parse($className = "", $forceBackend = false)
+    public static function parse($className = '', $forceBackend = false)
     {
         $moduleName = VSModule::parse($className);
         $modulePath = VSModule::getPath($className);
@@ -819,7 +819,7 @@ class VSModel
      * @param $className (string) - class name to identify model path.
      * @return string - path to model (include file).
      */
-    public static function getModelPath($className = "", $forceBackend = false)
+    public static function getModelPath($className = '', $forceBackend = false)
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
@@ -835,7 +835,7 @@ class VSModel
      * @param  string $callerClass - Caller class to parse.
      * @return string              - Name of custom class after parsed.
      */
-    private static function __parseCustom($className = "", $callerClass = "")
+    private static function __parseCustom($className = '', $callerClass = '')
     {
         $moduleName      = VSModule::parse($callerClass);
         $parsedClassName = VSModule::parse($className);
@@ -873,24 +873,24 @@ class VSModel
     {
         // Argument must be pass to this method
         if (empty($argument)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify object for loading Model");
+            throw new Exception(__METHOD__. ' - Could not identify object for loading Model');
         }
 
         // Argument must be string or object
         if (!is_string($argument) && !is_object($argument)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Argument to load module must be called object or string of model name to identify module path");
+            throw new Exception(__METHOD__. ' - Argument to load module must be called object or string of model name to identify module path');
         }
 
         // First identify model path
-        $modelPath = "";
-        $loadClass = "";
+        $modelPath = '';
+        $loadClass = '';
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $subPath     = "";
-            if ($subPath = VSString::has($className, "/", true)) {
+            $subPath     = '';
+            if ($subPath = VSString::has($className, '/', true)) {
                 $subPath .= '/';
-                $needle = "/";
+                $needle = '/';
                 if (VSString::length($subPath) != VSString::length($className)) {
                     $needle = $subPath;
                 }
@@ -925,7 +925,7 @@ class VSModel
         }
 
         if (!file_exists($modelPath)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+            throw new VSException(__METHOD__. ' - Could not locate model file: ' . $modelPath);
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
