@@ -5,7 +5,7 @@
  * @package Permission
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
  * @since VCMS 7.0, Permission 1.0
  */
 
@@ -32,8 +32,8 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Phân quyền");
         $this->_setDescription("Chức năng phân quyền quản trị viên theo nhóm, vai trò, quyền đặc biệt cho từng quản trị viên.");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Admin');
         parent::__construct();
@@ -53,53 +53,65 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->addVersion("1.0")
         // Group schema
             ->addTable('groups')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
-            ->addColumn('title')->setVarchar(64)->notNull()->addComment('Tên nhóm')
-            ->addColumn('description')->setVarchar(128)->addComment('Mô tả nhóm')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addTitle('Tên nhóm')->notNull()->addDescription()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
         // Permission schema
             ->addTable('permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('title')->setVarchar(64)->notNull()->addComment('Tên quyền')
-            ->addColumn('description')->setVarchar(128)->addComment('Mô tả quyền')
-            ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('title', 'path'))->fullText()
+                ->addTitle('Tên quyền')->notNull()->addDescription()
+                ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('title', 'path'))->fullText()
         // Group & Permission relationship
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
-            ->addColumn('permissions_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('groups_id', 'permissions_id'))
-            ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('permissions_id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+                ->addColumn('permissions_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('groups_id', 'permissions_id'))
+                ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('permissions_id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Admin & Group relationship
             ->addTable('admin_groups')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
-            ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('admin_id', 'groups_id'))->unique()
-            ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
+                ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('admin_id', 'groups_id'))->unique()
+                ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Role schema
             ->addTable('roles')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('title')->setVarchar(64)->notNull()->addComment('Tên nhóm')
-            ->addColumn('description')->setVarchar(128)->addComment('Mô tả nhóm')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addTitle('Tên nhóm')->notNull()->addDescription()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
         // Admin & Role relationship
             ->addTable('admin_roles')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
-            ->addColumn('roles_id')->setSmallInt(3)->unsigned()->addComment('Id role')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('admin_id', 'roles_id'))
-            ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
+                ->addColumn('roles_id')->setSmallInt(3)->unsigned()->addComment('Id role')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('admin_id', 'roles_id'))
+                ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Group & Permission relationship
             ->addTable('groups_roles')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
-            ->addColumn('roles_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('groups_id', 'roles_id'))
-            ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+                ->addColumn('roles_id')->setSmallInt(6)->unsigned()->addComment('Id role')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('groups_id', 'roles_id'))
+                ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.1')
+            ->addTable('groups')
+                ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
+            ->addTable('roles')
+                ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
+            ->addTable('groups_permissions')
+                ->renameColumn('groups_id','group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+                ->renameColumn('permissions_id','permission_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
+            ->addTable('admin_groups')
+                ->renameColumn('groups_id','group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+            ->addTable('admin_roles')
+                ->renameColumn('roles_id','role_id')->setSmallInt(3)->unsigned()->addComment('Id role')
+            ->addTable('groups_roles')
+                ->renameColumn('groups_id','group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
+                ->renameColumn('roles_id','role_id')->setSmallInt(6)->unsigned()->addComment('Id role')
         ;
 
         parent::_init();
