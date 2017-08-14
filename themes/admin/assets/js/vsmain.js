@@ -111,7 +111,6 @@ $vsAdmin = {
         $data.container.select2({
             tags: true,
             tokenSeparators: $data.tokenSeparators,
-            selectOnClose: true,
     		createTag: function (params) {
     		    var term = $.trim(params.term);
 

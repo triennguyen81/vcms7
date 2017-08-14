@@ -5,6 +5,17 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
 $vsSystem = {
+    /**
+     * Call a function by its name.
+     * @param  {string} $functionName - Name of function to call.
+     * @param  {mixed}  $data         - Data pass to function.
+     */
+    callback: function($functionName, $data) {
+        if(!$vsSystem.isEmpty($functionName)
+        && typeof window[$functionName] === 'function') {
+            window[$functionName]($data);
+        } else console.log($functionName + ' is not a function.');
+    },
     isEmpty: function($variable) {
         return typeof $variable === 'undefined' || null == $variable || false === $variable
         || 0 == $variable || '' === $variable;
