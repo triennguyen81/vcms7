@@ -220,10 +220,6 @@ class VSAdminmenuModel extends VSModelBackend
                     continue;
                 }
 
-                if ($menuItem->isActive()) {
-                    $menus[$menuItem->getParentId()]->setActive();
-                }
-
                 $menus[$menuItem->getParentId()]->addChild($menuItem);
             } else {
                 $menus[$menuItem->getId()] = $menuItem;

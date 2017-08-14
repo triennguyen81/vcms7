@@ -40,6 +40,10 @@ $vsAdmin.toggleStatus({
     enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',
     disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
 });
+// Activate menu
+$('#sidebar-menu .active').parents('li').each(function() {
+    $(this).addClass('active');
+});
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);
     var $objChkItems = $(formId + ' ' + chkItemClass);

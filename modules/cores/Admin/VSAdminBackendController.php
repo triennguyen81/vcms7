@@ -97,15 +97,9 @@ class VSAdminBackendController extends VSControllerBackend
     }
 
     public function create() {
-        $groups = array();
-        if(VSSetting::s('admin_assign_group_in_form', 0) == 1) {
-            $groups    = $this->__getGroups();
-        }
+        $groups    = $this->__getGroups();
+        $roles     = $this->__getRoles();
 
-        $roles = array();
-        if(VSSetting::s('admin_assign_role_in_form', 0) == 1) {
-            $roles     = $this->__getRoles();
-        }
 
         $languages = $this->__getLanguages();
 
@@ -526,8 +520,8 @@ class VSAdminBackendController extends VSControllerBackend
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
 
         if ($moduleModel->checkInstall('Permission')) {
-            $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $roleModel       = VSModel::getInstance()->load($permissionModel, 'VSRoleModel');
+            $modelPermission = VSModel::getInstance()->load('VSPermissionModel');
+            $roleModel       = VSModel::getInstance()->load($modelPermission, 'VSRoleModel');
             $roles           = $roleModel->getAll(true);
         }
 
@@ -541,9 +535,12 @@ class VSAdminBackendController extends VSControllerBackend
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
 
         if (VSModule::checkInstall('Permission')) {
-            $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $groupModel      = VSModel::getInstance()->load($permissionModel, 'VSGroupModel');
-            $groups          = $groupModel->getAll(true);
+            $modelPermission = VSModel::getInstance()->load('Permission');
+            $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+            $groups          = $modelGroup->getAll(array(
+                'view_in_admin_form' => 1,
+                'status' => 1
+            ));
         }
 
         return $groups;
@@ -656,15 +653,8 @@ class VSAdminBackendController extends VSControllerBackend
         $admin = $this->_checkRequestId();
 
         try {
-            $groups = array();
-            if(VSSetting::s('admin_assign_group_in_form', 0) == 1) {
-                $groups    = $this->__getGroups();
-            }
-
-            $roles = array();
-            if(VSSetting::s('admin_assign_role_in_form', 0) == 1) {
-                $roles     = $this->__getRoles();
-            }
+            $groups    = $this->__getGroups();
+            $roles     = $this->__getRoles();
 
             $languages = $this->__getLanguages();
 
