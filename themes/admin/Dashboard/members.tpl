@@ -16,7 +16,7 @@
                 <li><div class="iconAvatar">
                     <img src="{{item.getAvatar}}" alt="User Image">
                     </div>
-                    <a class="users-list-name" href="#">{{item.getFirstName}}</a>
+                    <a class="users-list-name" href="vsadmin.php?vs=admin/edit/{{item.getId}}">{{item.getFirstName}}</a>
                     <span class="users-list-date">{{item.getUpdatedAt}}</span>
                 </li>
                 {% endfor %}

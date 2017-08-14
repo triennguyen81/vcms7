@@ -101,13 +101,13 @@
                       <span class="label label-warning">{{modules|length}}</span>
                     </a>
                     <ul class="dropdown-menu">
-                      <li class="header">You have 10 notifications</li>
+                      <li class="header">Có {{modules|length}} Module cần cập nhật phiên bản mới</li>
                       <li>
                         <!-- inner menu: contains the actual data -->
                         <ul class="menu">
                         {% for item in modules %}
                         <li>
-                        <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
+                        <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
                           </li>
                         {% endfor %} 
                         </ul>

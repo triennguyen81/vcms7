@@ -15,7 +15,7 @@
                   <div class="box">
                     <div class="box-body">
                         <div class="row">
-                        <div class="col-md-12" id="frm_userAvatar">
+                        <div class="col-md-12" id="frm_avatar">
                             {% if admin.getAvatar is not empty %}
                             <div class="thumbnail avatar">
                                 <img src="{{ admin.getAvatar }}" class="img-responsive">
