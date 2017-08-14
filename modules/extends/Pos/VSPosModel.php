@@ -29,6 +29,7 @@ class VSPosModel extends VSModelBackend
 
     public $modelTarget = null;
     public $modelTargetWeekdays = null;
+    public $admin = null;
 
     public function __construct()
     {
@@ -36,7 +37,8 @@ class VSPosModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPosEntity');
 
         $this->modelTarget = VSModel::getInstance()->load($this, 'Target');
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this,'TargetWeekdays');
+        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'TargetWeekdays');
+        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
     }
 
 
@@ -93,6 +95,7 @@ class VSPosModel extends VSModelBackend
 
             $product = $modelProduct->getItem($productId);
             $targetData = array(
+                'creator_id' => $this->__getCreatorId(),
                 'pos_id' => $posId,
                 'product_id' => $product->getId(),
                 'product_title' => $product->getTitle(),
@@ -120,20 +123,23 @@ class VSPosModel extends VSModelBackend
      * @param  integer $posId - Id of POS to retrieve warehouse.
      * @return mixed - FALSE if no warehouse yet, ware house entity if there is ware house
      */
-    public function hasWarehouse($posId = 0) {
-        $data = $this->get(array(),array(
+    public function hasWarehouse($posId = 0)
+    {
+        $data = $this->get(array(), array(
             $this->_posWarehousePrefix.'pos_id' => intval($posId),
             $this->_posWarehousePrefix.'is_internal' => 1
-        ),'', $this->_tablePosWarehouse);
+        ), '', $this->_tablePosWarehouse);
 
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         $row = VSArray::first($data);
         $warehouseId = $row[$this->_posWarehousePrefix.'warehouse_id'];
         $modelWarehouse = VSModel::getInstance()->load('Warehouse');
         // Check if warehouse is alreay exist
         $warehouse = $modelWarehouse->hasId($warehouseId);
-        if(false === $warehouse) {
+        if (false === $warehouse) {
             // Warehouse does not existd, delete the relationship
             $this->massDelete(array(
                 $this->_posWarehousePrefix.'warehouse_id' => $warehouseId
@@ -144,31 +150,42 @@ class VSPosModel extends VSModelBackend
 
         return $warehouse;
     }
+
+    private function __getCreatorId()
+    {
+        return $this->admin->getId()>0?$this->admin->getId():1;
+    }
+
     /**
      * Add products to warehouse.
      * @param  integer $posId - Id of pos.
      * @param  array   $data  - Data to add to warehouse.
      */
-    private function __addWarehouse($posId = 0, $data = array()) {
+    private function __addWarehouse($posId = 0, $data = array())
+    {
         // Checking pos id
         if (empty($posId)) {
             throw new VSException(__METHOD__.' - Pos id is empty to add products to warehouse');
         }
         // No need to do anything if data is empty
-        if(empty($data['product_ids'])) return;
+        if (empty($data['product_ids'])) {
+            return;
+        }
 
         // Check if POS has its internal warehouse yet
+        $pos = parent::getItem($posId);
         $warehouse = $this->hasWarehouse($posId);
-        if(false === $warehouse) {
+        $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+        if (false === $warehouse) {
             // Creating internal warehouse with info same as POS
-            $pos = $this->getItem($posId);
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
             $warehouseId = $modelWarehouse->add(array(
+                'creator_id' => $this->__getCreatorId(),
                 'title' => $pos->getTitle(),
                 'description' => $pos->getDescription(),
                 'phone' => $pos->getPhone(),
                 'email' => $pos->getEmail(),
-                'address' => $pos->getAddress()
+                'address' => $pos->getAddress(),
+                'status' => 1
             ));
 
             // Mapping created warehouse as POS' internal warehouse
@@ -179,34 +196,59 @@ class VSPosModel extends VSModelBackend
             ), $this->_tablePosWarehouse);
 
             $warehouse = $modelWarehouse->getItem($warehouseId);
+        } else {
+            // Synchronize internal warehouse info with POS if warehouse is existed
+            $modelWarehouse->edit($warehouse->getId(), array(
+                'title' => $pos->getTitle(),
+                'description' => $pos->getDescription(),
+                'phone' => $pos->getPhone(),
+                'email' => $pos->getEmail(),
+                'address' => $pos->getAddress()
+            ));
+
+            $warehouseId = $warehouse->getId();
         }
 
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
-        $modelWarehouseTrackingDay = VSModel::getInstance()->load($modelWarehouse,'TrackingDay');
+        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking');
+        $modelWarehouseTrackingDay = VSModel::getInstance()->load($modelWarehouse, 'TrackingDay');
 
         $modelProduct = VSModel::getInstance()->load('Product');
-        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+        $modelProductUnit = VSModel::getInstance()->load($modelProduct, 'Unit');
 
-        foreach($data['product_ids'] as $key => $productId) {
-            $unitId = $modelProduct->getUnitId($data['unit'][$key]);
+        foreach ($data['product_ids'] as $key => $productId) {
+            if (empty($productId)) continue;
 
+            $deposit = $data['deposit'][$key];
+            $quantity = $data['quantity'][$key];
+            $unitValue = $data['unit'][$key];
+            if(empty($unitValue) || (empty($deposit) xor empty($quantity))) {
+                continue;
+            }
+
+            $unitId = $modelProduct->getUnitId($unitValue);
             $tracking = $modelWarehouseTracking->has($warehouseId, $productId, $unitId);
-            if(false === $tracking) {
+            if (false === $tracking) {
                 // If there is no tracking recored in warehouse yet, create it
                 $product = $modelProduct->getItem($productId);
                 $trackingId = $modelWarehouseTracking->add(array(
+                    'creator_id' => $this->__getCreatorId(),
                     'warehouse_id' => $warehouse->getId(),
                     'product_id' => $product->getId(),
                     'product_title' => $product->getTitle(),
                     'product_sku' => $product->getSku(),
-                    'unit_id' => $unitId
+                    'unit_id' => $unitId,
+                    'quantity' => $quantity
                 ));
-            } else $trackingId = $tracking->getId();
+            } else {
+                $trackingId = $tracking->getId();
+            }
 
             $trackingDayId = $modelWarehouseTrackingDay->add(array(
+                'user_id' => $this->__getCreatorId(),
                 'tracking_id' => $trackingId,
                 'date' => VSDateTime::create()->format('Y-m-d'),
-                'quantity' => $data['quantity'][$key]
+                'deposit' => $deposit,
+                'quantity' => $quantity
             ));
         }
     }
@@ -222,6 +264,7 @@ class VSPosModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
         // First add pos data
+        $data['creator_id'] = $this->__getCreatorId();
         $posId = parent::add($data);
 
         // Add roles to pos
@@ -282,7 +325,10 @@ class VSPosModel extends VSModelBackend
 
         // Add roles to pos
         $this->__addRoles($posId, $data['roles']);
+        // Add product targets to pos
         $this->__addTargets($posId, $data['targets']);
+        // Add initial products to warehouse
+        $this->__addWarehouse($posId, $data['warehouse']);
 
         $this->end();
     }
@@ -308,17 +354,21 @@ class VSPosModel extends VSModelBackend
         }
     }
 
-    public function loadTargets(VSPosEntity $pos) {
+    public function loadTargets(VSPosEntity $pos)
+    {
         $targets = $this->modelTarget->getByPos($pos);
         $pos->addTargets($targets);
 
         return $targets;
     }
 
-    public function loadWarehouseTrackingInfo(VSPosEntity $pos) {
+    public function loadWarehouseTrackingInfo(VSPosEntity $pos)
+    {
         $warehouse = $this->hasWarehouse($pos->getId());
+        if(false === $warehouse) return false;
+
         $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
+        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking');
         $modelWarehouseTracking->loadByWarehouse($warehouse);
 
         $pos->setWarehouse($warehouse);

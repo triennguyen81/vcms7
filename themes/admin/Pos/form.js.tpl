@@ -49,13 +49,19 @@ $("#frm-pos").validate({
 /**
  * Warehouse functions.
  */
- $('body').on('click','.btn-product-delete', function(){
+$('body').on('keyup','.warehouse-deposit', function() {
+    if($('#sync-deposit-quantity').is(':checked')) {
+        $(this).parents('tr').find('.warehouse-quantity').val($(this).val());
+    }
+});
+
+$('body').on('click','.btn-product-delete', function(){
      var $row = $(this).parents('tr');
 
      $row.remove();
      $vsAdmin.resetNumber('.warehouse-no');
- });
- $('body').on('click','.btn-product-add',function(){
+});
+$('body').on('click','.btn-product-add',function(){
      var $differ = $.Deferred();
      var $selector = $(this);
      var $selectProduct = null;

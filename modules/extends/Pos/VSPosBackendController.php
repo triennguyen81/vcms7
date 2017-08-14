@@ -48,18 +48,16 @@ class VSPosBackendController extends VSControllerBackend
 
         $modelPermission = VSModel::getInstance()->load('Permission');
         $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
-        $groups          = $modelGroup->getAll(true);
+        $groups          = $modelGroup->getAll();
 
         return $groups;
     }
 
     public function create(){
         $groups = $this->__getGroups();
-        // $lastDayOfMonth = VSDateTime::lastDayOfMonth();
 
         $this->view->render('Pos/form', array(
             'groups' => $groups,
-            // 'lastDayOfMonth' => $lastDayOfMonth
         ));
     }
 
@@ -69,7 +67,7 @@ class VSPosBackendController extends VSControllerBackend
         $data = $this->request->post();
 
         $postData = $this->validate->run($data, array(
-            'name' => 'required',
+            'title' => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
@@ -101,7 +99,7 @@ class VSPosBackendController extends VSControllerBackend
             $this->setErrors($errors);
             $this->view->render('pos/form', array(
                 'pos'      => $this->model->parseEntity($data),
-                'groups'     => $groups
+                'groups'   => $groups
             ));
         }
     }
