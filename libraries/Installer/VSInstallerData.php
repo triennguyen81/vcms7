@@ -744,7 +744,7 @@ class VSInstallerData
                 }
 
                 if (empty($this->__columnProperties[$column]['type'])) {
-                    $this->__errorMsgs[] = $this->__buildMessage('install_column_no_type', "Cột (Column) thuộc bảng (Table) %s chưa xác định kiểu dữ liệu", $column, $table);
+                    $this->__errorMsgs[] = $this->__buildMessage('install_column_no_type', "Cột %s thuộc bảng %s chưa xác định kiểu dữ liệu", $column, $table);
                     $result              = false;
                     continue;
                 }
@@ -852,17 +852,22 @@ class VSInstallerData
      * @return array
      */
     public function __sortTablesByForeignKeys($tables = array(), $tableRelationships = array()) {
+        $tables = VSArray::combine($tables, $tables);
         $sortedTables = array();
-        foreach($tableRelationships as $relationship) {
-            foreach($relationship as $table) {
-                $sortedTables[] = $table;
+        foreach($tableRelationships as $table => $dependencies) {
+            foreach($dependencies as $dependency) {
+                if(!isset($sortedTables[$dependency])) {
+                    array_unshift($sortedTables, $dependency);
+                    continue;
+                }
+
+                $sortedTables[$dependency] = $dependency;
             }
+
+            $sortedTables[$table] = $table;
         }
 
-        foreach($tables as $table) {
-            if(in_array($table, $sortedTables)) continue;
-            $sortedTables[] = $table;
-        }
+        $sortedTables = VSArray::unique($sortedTables);
 
         return $sortedTables;
     }
@@ -917,7 +922,7 @@ class VSInstallerData
             $columnStrings = array();
             foreach ($this->__columns[$table] as $column) {
                 if (empty($this->__columnProperties[$column]['type'])) {
-                    $this->__errorMsgs[] = $this->__buildMessage('install_column_no_type', "Cột (Column) thuộc bảng (Table) %s chưa xác định kiểu dữ liệu", $column, $table);
+                    $this->__errorMsgs[] = $this->__buildMessage('install_column_no_type', "Cột %s thuộc bảng %s chưa xác định kiểu dữ liệu", $column, $table);
                     $result              = false;
                     continue;
                 }
@@ -1824,9 +1829,42 @@ class VSInstallerData
         return $this;
     }
 
+    /**
+     * Shortcut to add abstract multi - multi schema relationship.
+     */
+    public function addAbstractMultiRelationship() {
+        $this->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
+            ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng');
+        return $this;
+    }
+
+    /**
+     * Shortcut to add location fields include: Title, description, phone, email, address.
+     */
+    public function addLocation() {
+        $this->addTitle()->addDescription()->addPhone()->addEmail()->addAddress();
+        return $this;
+    }
+
+    /**
+     * Shortcut to add description field.
+     * @param  string  $comment - Field comment.
+     * @param  integer $length  - Default varchar(255).
+     */
     public function addDescription($comment = '', $length = 255) {
         if(empty($comment)) $comment = 'Mô tả';
         $this->addColumn('description')->setVarchar($length)->addComment($comment);
+        return $this;
+    }
+
+    /**
+     * Shortcut to add name field.
+     * @param  string  $comment - Comment of field.
+     * @param  integer $length  - Default varchar(64).
+     */
+    public function addTitle($comment = '', $length = 64) {
+        if(empty($comment)) $comment = 'Tiêu đề';
+        $this->addColumn('title')->setVarchar($length)->addComment($comment);
         return $this;
     }
 
@@ -1854,7 +1892,7 @@ class VSInstallerData
      * Shortcut to add phone.
      */
     public function addPhone() {
-        $this->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
+        $this->addColumn('phone')->setVarchar(20)->addComment('Điện thoại');
         return $this;
     }
 

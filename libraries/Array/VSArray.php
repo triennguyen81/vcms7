@@ -15,6 +15,17 @@ class VSArray
     private static $__instance = null;
 
     /**
+     * Creates an array by using one array for keys and another for its values.
+     * @param  array  $keys     - Array of keys to be used. Illegal values for key will be converted to string.
+     * @param  array  $values   - Array of values to be used.
+     * @return array - The combined array, FALSE if the number of elements for each array isn't equal.
+     * @link http://php.net/manual/en/function.array-combine.php
+     */
+    public static function combine($keys = array(), $values = array()) {
+        return array_combine($keys, $values);
+    }
+
+    /**
      * Positionize elements of array as a circle.
      * @param  array  $array
      * @param  integer $resetAtIndex - Move the element at index to position 0.
@@ -156,7 +167,7 @@ class VSArray
      * Same as php array_shift but have option to preserve keys.
      * @param  array $array
      * @return mixed       - Returns the shifted value, or NULL if array is empty or is not an array.
-     * @see http://php.net/manual/en/function.array-shift.php
+     * @link http://php.net/manual/en/function.array-shift.php
      */
     public static function shift(&$array = array(), $preserveKeys = true) {
         if(empty($array) || !self::valid($array)) return null;
