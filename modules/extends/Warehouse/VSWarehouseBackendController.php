@@ -31,12 +31,63 @@ class VSWarehouseBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking');
+        $this->modelTrackingDay = VSModel::getInstance()->load($this->model,'TrackingDay');
+    }
+
+    public function postDeposit() {
+        $data = $this->request->post();
+        try {
+            $warehouse = $this->model->getItem($data['warehouse_id']);
+            $this->modelTracking->deposit($warehouse, $data);
+            // Set success message
+            $this->setMessage(sprintf(
+                $this->lang->t('warehouse_deposit_success','Kho hàng %s (#%d) đã được nhập hàng thành công'),
+                $warehouse->getTitle(), $warehouse->getId()
+            ));
+
+            VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            // Otherwise redirect to deposit page
+            VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
+        }
+    }
+
+    public function deposit() {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            // Load trackings of warehouse
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+            // Load last deposit tracking by list of product trackings
+            $this->modelTrackingDay->loadLastDeposit($trackings);
+            // Load last quantity tracking by list of product trackings
+            $this->modelTrackingDay->loadLastQuantity($trackings);
+
+            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+            $productUnits = $modelProductUnit->getAll();
+
+            $this->view->render('warehouse/deposit', array(
+                'warehouse' => $warehouse,
+                'productUnits' => $productUnits
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('warehouse');
+        }
     }
 
     public function index() {
-        $poss = $this->model->getAll();
+        $warehouses = $this->model->getAll();
         $this->view->make(array(
-            'poss' => $poss
+            'warehouses' => $warehouses
         ));
     }
 

@@ -11,6 +11,24 @@
 
 class VSWarehouseTrackingEntity extends VSEntity {
     private $__unit = null;
+    private $__depositTrackingDays = array();
+    private $__quantityTrackingDays = array();
+
+    public function quantityTrackingDays() {
+        return $this->__quantityTrackingDays;
+    }
+
+    public function addQuantityTrackingDay($trackingDay) {
+        $this->__quantityTrackingDays[$trackingDay->getId()] = $trackingDay;
+    }
+
+    public function depositTrackingDays() {
+        return $this->__depositTrackingDays;
+    }
+
+    public function addDepositTrackingDay($trackingDay) {
+        $this->__depositTrackingDays[$trackingDay->getId()] = $trackingDay;
+    }
 
     public function unit() {
         return $this->__unit;

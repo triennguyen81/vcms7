@@ -34,7 +34,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
-        $this->_setDependencies('Product');
+        $this->_setDependencies(array('Admin','Product'));
         parent::__construct();
     }
 
@@ -48,11 +48,13 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->addVersion("1.0")
             ->addTable('warehouses')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addIndex('phone')->fullText()
                 ->addIndex('email')->fullText()
             ->addTable('warehouse_delivery_points')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addIndex('phone')->fullText()
@@ -62,17 +64,22 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addAbstractMultiRelationship()
                 ->addForeignKey('warehouse_id', 'id', 'warehouses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('warehouse_trackings')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addColumn('warehouse_id')->setInt(11)->unsigned()->addComment('Id kho hàng')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('product_title')->setVarchar(128)->notNull()->addComment('Tên sản phẩm')
                 ->addColumn('product_sku')->setVarchar(50)->addComment('Mã sản phẩm')
                 ->addColumn('unit_id')->setSmallInt(5)->unsigned()->addComment('Id đơn vị tính')
+                ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Tồn kho hiện tại')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('warehouse_id', 'product_id', 'unit_id'))->unique()
                 ->addIndex('warehouse_id')
                 ->addIndex('product_id')
                 ->addForeignKey('warehouse_id', 'id', 'warehouses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ->addTable('warehouse_tracking_days')->setPrimaryKey('id')->setBigInt(20)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()
+                ->addColumn('deliver_id')->setInt(11)->unsigned()->addComment('Id người giao hàng')
                 ->addColumn('tracking_id')->setInt(11)->unsigned()->addComment('Id liên kết sản phẩm kho hàng')
                 ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
                 ->addColumn('deposit')->setInt(11)->unsigned()->addComment('Số hàng nhập')

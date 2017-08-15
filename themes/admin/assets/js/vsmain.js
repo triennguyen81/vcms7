@@ -23,6 +23,18 @@ window.onload = function() {
 }
 // Global loading before window onload
 $('.select2, .vs-select').select2({ language: 'vi' });
+// Make select2 auto open when focused
+$(window).keyup(function(e){
+    if(e.keyCode == 9) {
+        var $focused = $(':focus');
+        if($focused.hasClass('select2-selection')) {
+            $focused.parents('tr').find('.warehouse-product-unit').each(function(){
+                $(this).select2('open');
+            });
+        }
+    }
+});
+
 /**
  * Admin JS Library
  * @type {Object}

@@ -14,6 +14,47 @@ class VSWarehouseTrackingDayModel extends VSModelBackend {
     protected $_primaryKey = 'warehouse_tracking_days_id';
     protected $_fieldPrefix = 'warehouse_tracking_days_';
 
+    private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
+        return 'SELECT td.* FROM (
+                SELECT * FROM '.$this->_tableName.'
+                WHERE '.$this->_fieldPrefix.'tracking_id IN ('.VSString::implode(',', VSArray::keys($trackings)).')
+                AND '.$this->_fieldPrefix.$type.' IS NOT NULL
+                ORDER BY '.$this->_fieldPrefix.'date DESC, '.$this->_fieldPrefix.'created_at DESC
+            ) td GROUP BY '.$this->_fieldPrefix.'tracking_id';
+    }
+
+    public function loadLastQuantity($trackings = array()) {
+        if(empty($trackings)) return array();
+        
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'quantity');
+        $data = $this->query($sql);
+
+        $trackingDays = array();
+        foreach($data as $row) {
+            $trackingDay = $this->parseEntity($row);
+            $trackingDays[$trackingDay->getId()] = $trackingDay;
+            $trackings[$trackingDay->getTrackingId()]->addQuantityTrackingDay($trackingDay);
+        }
+
+        return $trackingDays;
+    }
+
+    public function loadLastDeposit($trackings = array()) {
+        if(empty($trackings)) return array();
+
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings);
+        $data = $this->query($sql);
+
+        $trackingDays = array();
+        foreach($data as $row) {
+            $trackingDay = $this->parseEntity($row);
+            $trackingDays[$trackingDay->getId()] = $trackingDay;
+            $trackings[$trackingDay->getTrackingId()]->addDepositTrackingDay($trackingDay);
+        }
+
+        return $trackingDays;
+    }
+
     public function __construct()
     {
         parent::__construct();

@@ -60,25 +60,13 @@ class VSProductUnitModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
-     public function getAll($active = false)
+     public function getAll()
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
-         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
-        //  foreach ($data as $k => $v) {
-        //      $item                     = clone $this->_entity->init($v);
-        //      $items[$item->getId()] = $item;
-        //  }
-         //
-        //  $this->_items = array_merge($items, $this->_items);
-         //
-        //  return $items;
+         $elements = array();
+         $data     = $this->getPaging($elements);
+
+         $units = $this->parseEntities($data);
+
+         return $units;
      }
 }

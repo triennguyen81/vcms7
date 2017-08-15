@@ -61,6 +61,7 @@ $('body').on('click','.btn-product-delete', function(){
      $row.remove();
      $vsAdmin.resetNumber('.warehouse-no');
 });
+
 $('body').on('click','.btn-product-add',function(){
      var $differ = $.Deferred();
      var $selector = $(this);

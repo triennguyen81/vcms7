@@ -1,3 +1,6 @@
 .sticky-wrapper {
     width: 200px;
 }
+.datepicker.dropdown-menu {
+	z-index: 10002 !important;
+}

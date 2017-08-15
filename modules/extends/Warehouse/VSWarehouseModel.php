@@ -41,14 +41,27 @@ class VSWarehouseModel extends VSModelBackend {
         $elements = array();
         $where    = array();
         if (isset($filters['status']) && $filters['status'] === true) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+            $where[$this->_fieldPrefix . 'status'] = 1;
         }
 
         $elements['where'] = $where;
 
         $data     = $this->getPaging($elements);
-        $this->_poss  = $this->parseEntities($data);
+        $warehouses = array();
+        $creatorIds = array();
+        foreach($data as $row) {
+            $warehouse = $this->parseEntity($row);
+            $warehouses[$warehouse->getId()] = $warehouse;
+            $creatorIds[] = $warehouse->getCreatorId();
+        }
 
-        return $this->_poss;
+        $modelAdmin = VSModel::getInstance()->load('Admin');
+        $creators = $modelAdmin->getByIds($creatorIds);
+        foreach($warehouses as $warehouse) {
+            if(!isset($creators[$warehouse->getCreatorId()])) continue;
+            $warehouse->setCreator($creators[$warehouse->getCreatorId()]);
+        }
+
+        return $warehouses;
     }
 }

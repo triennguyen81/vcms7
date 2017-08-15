@@ -220,12 +220,15 @@ class VSUserBackendController extends VSControllerBackend
 
     public function add()
     {
-        // Get location
-        $modelLocation = VSModel::getInstance()->load("Location");
-        $locController = $modelLocation->getAPIController();
-        $provinces = $locController->getProvinces();
-        // $districts = $locController->getAreas($user->getProvince(), 'district');
-        // $wards = $locController->getAreas($user->getDistrict(), 'ward');
+        $provinces = array();
+        if(VSModule::checkInstall('Location')) {
+            // Get location
+            $modelLocation = VSModel::getInstance()->load("Location");
+            $locController = $modelLocation->getAPIController();
+            $provinces = $locController->getProvinces();
+            // $districts = $locController->getAreas($user->getProvince(), 'district');
+            // $wards = $locController->getAreas($user->getDistrict(), 'ward');
+        }
 
         $this->view->renderWithFile('User/form', array(
             'groups' => $this->modelGroup->getAll(),

@@ -14,6 +14,79 @@ class VSWarehouseTrackingModel extends VSModelBackend {
     protected $_primaryKey = 'warehouse_trackings_id';
     protected $_fieldPrefix = 'warehouse_trackings_';
 
+    public $modelTrackingDay = null;
+
+    public function deposit(VSWarehouseEntity $warehouse, $data = array()) {
+        if(empty($data) || empty($data['tracking_ids'])) {
+            throw new VSException(__METHOD__.' - Data is empty to deposit');
+        }
+
+        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+
+        $count = 0;
+        foreach($data['tracking_ids'] as $key => $trackingId) {
+            // Just ignore if deposit is empty
+            $deposit = $data['deposits'][$key];
+            if(empty($deposit)) continue;
+
+            $trackingId = intval($trackingId);
+            if($trackingId > 0) {
+                // Tracking id is not null
+                // Make sure tracking is exist in system
+                try {
+                    $tracking = parent::getItem($trackingId);
+                    // Ignore if tracking status is disabled
+                    if($tracking->getStatus() == 0) continue;
+                }
+                catch(VSException $e) {
+                    // Notify errors
+                    VSAlert::setErrors($e->message());
+                    continue;
+                }
+            }
+            else {
+                // Tracking doesn't existed yet
+                $unitId = $modelProduct->getUnitId($data['units'][$key]);
+                $productId = $data['product_ids'][$key];
+                // Check if warehouse has tracking by warehouse id, product id, unit id
+                $tracking = $this->has($warehouse->getId(), $productId, $unitId);
+                if(false === $tracking) {
+                    // If there is no tracking recored in warehouse yet, create it
+                    $product = $modelProduct->getItem($productId);
+                    $trackingId = $this->add(array(
+                        'creator_id' => $this->_getCreatorId(),
+                        'warehouse_id' => $warehouse->getId(),
+                        'product_id' => $product->getId(),
+                        'product_title' => $product->getTitle(),
+                        'product_sku' => $product->getSku(),
+                        'unit_id' => $unitId,
+                        'quantity' => $deposit, // The intial quantity will be equal to deposit quantity
+                        'status' => 1
+                    ));
+                }
+                else {
+                    $trackingId = $tracking->getId();
+                    // Re-enable if tracking status is disabled
+                    if($tracking->getStatus()==0) {
+                        $this->updateField($trackingId, 'status', 1);
+                    }
+                }
+            }
+
+            $this->modelTrackingDay->add(array(
+                'user_id' => $this->_getCreatorId(),
+                'tracking_id' => $trackingId,
+                'date' => VSDateTime::create($data['date'])->format('Y-m-d'),
+                'deposit' => $deposit
+            ));
+
+            $count++;
+        }
+
+        if($count === 0)
+            throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
+    }
     /**
      * Load all trackings of a warehouse.
      * @param  VSWarehouseEntity $warehouse
@@ -40,7 +113,7 @@ class VSWarehouseTrackingModel extends VSModelBackend {
         $units = $modelProductUnit->getByIds($unitIds);
         foreach($trackings as $tracking) {
             if(!isset($units[$tracking->getUnitId()])) continue;
-            
+
             $tracking->setUnit($units[$tracking->getUnitId()]);
         }
 
@@ -72,6 +145,8 @@ class VSWarehouseTrackingModel extends VSModelBackend {
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+
+        $this->modelTrackingDay = VSModel::getInstance()->load($this,'TrackingDay');
     }
 
 

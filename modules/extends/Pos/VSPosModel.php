@@ -237,19 +237,25 @@ class VSPosModel extends VSModelBackend
                     'product_title' => $product->getTitle(),
                     'product_sku' => $product->getSku(),
                     'unit_id' => $unitId,
-                    'quantity' => $quantity
+                    'quantity' => $quantity,
+                    'status' => 1
                 ));
             } else {
                 $trackingId = $tracking->getId();
+                // Re-enable if status is disabled
+                $modelWarehouseTracking->updateField($tracking->getId(),'status',1);
             }
 
-            $trackingDayId = $modelWarehouseTrackingDay->add(array(
+            $trackingDayData = array(
                 'user_id' => $this->__getCreatorId(),
                 'tracking_id' => $trackingId,
-                'date' => VSDateTime::create()->format('Y-m-d'),
-                'deposit' => $deposit,
-                'quantity' => $quantity
-            ));
+                'date' => VSDateTime::create()->format('Y-m-d')
+            );
+
+            if($deposit != '') $trackingDayData['deposit'] = $deposit;
+            if($quantity != '') $trackingDayData['quantity'] = $quantity;
+
+            $trackingDayId = $modelWarehouseTrackingDay->add($trackingDayData);
         }
     }
 

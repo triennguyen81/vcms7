@@ -15,6 +15,8 @@ class VSModelBackend extends VSModel
     private static $__instance = null;
     private $__db;
 
+    public $admin = null;
+
     /**
      * Get field prefix property
      * @return string - Field prefix.
@@ -50,6 +52,18 @@ class VSModelBackend extends VSModel
         }
 
         parent::__construct($this->__db);
+    }
+
+    /**
+     * Get currently logged in user id as creator id or author id.
+     * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
+     */
+    public function _getCreatorId() {
+        if(null === $this->admin) {
+            $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        }
+        
+        return $this->admin->getId()>0?$this->admin->getId():1;
     }
 
     /**
