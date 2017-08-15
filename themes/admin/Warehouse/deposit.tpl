@@ -33,8 +33,10 @@
                             <select name="deliver_id" style="width: 200px;" class="deliver">
                             </select>
                             <span class="input-group-btn inline">
-                                <button data-toggle="modal" data-target="#modal-user" data-callback="warehouseCreateUser"  type="button" class="btn-add-user btn btn-info">Thêm người giao hàng</button></span>
+                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn-add-user btn btn-info">Thêm người giao hàng</button>
+                            </span>
                         </div>
+                        <p class="help-block">Bấm thêm người giao hàng nếu không tìm thấy trong danh sách.</p>
                     </div>
                 </div>
                 <div class="row">
@@ -72,12 +74,12 @@
                                     <td>{{ tracking.unit.getTitle }}
                                         <input type="hidden" name="units[]" value="" />
                                     </td>
-                                    {% set quantityTrackingDay = tracking.quantityTrackingDays|first %}
-                                    <td>{{ quantityTrackingDay is empty?'':quantityTrackingDay.getQuantity }}</td>
-                                    <td>{{ quantityTrackingDay is empty?'':(quantityTrackingDaty.getDate)|date('d/m/Y') }}</td>
-                                    {% set depositTrackingDay = tracking.depositTrackingDays|first %}
-                                    <td>{{ depositTrackingDay is empty?'':depositTrackingDay.getDeposit }}</td>
-                                    <td>{{ depositTrackingDay is empty?'':(depositTrackingDay.getDate)|date('d/m/Y') }}</td>
+                                    {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
+                                    <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
+                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.getDate)|date('d/m/Y') }}</td>
+                                    {% set depositTrackingItem = tracking.depositTrackingItems|first %}
+                                    <td>{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
+                                    <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.getDate)|date('d/m/Y') }}</td>
                                     <td><button data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}" data-url="{{ MODULE_URL }}deletetracking/{{ tracking.getId }}" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn-delete-row btn btn-danger"><i class="fa fa-close"></i></button></td>
                                 </tr>
                                 {% endfor %}
@@ -128,8 +130,8 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Warehouse/deposit.js.tpl' %}
-{% include 'User/form.modal.tpl' %}
-{% include 'User/form.modal.js.tpl' %}
+{% include 'Profile/form.modal.tpl' %}
+{% include 'Profile/form.modal.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock custom_js %}

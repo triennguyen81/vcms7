@@ -29,7 +29,6 @@ class VSPosModel extends VSModelBackend
 
     public $modelTarget = null;
     public $modelTargetWeekdays = null;
-    public $admin = null;
 
     public function __construct()
     {
@@ -95,7 +94,7 @@ class VSPosModel extends VSModelBackend
 
             $product = $modelProduct->getItem($productId);
             $targetData = array(
-                'creator_id' => $this->__getCreatorId(),
+                'creator_id' => $this->_getCreatorId(),
                 'pos_id' => $posId,
                 'product_id' => $product->getId(),
                 'product_title' => $product->getTitle(),
@@ -151,11 +150,6 @@ class VSPosModel extends VSModelBackend
         return $warehouse;
     }
 
-    private function __getCreatorId()
-    {
-        return $this->admin->getId()>0?$this->admin->getId():1;
-    }
-
     /**
      * Add products to warehouse.
      * @param  integer $posId - Id of pos.
@@ -179,7 +173,7 @@ class VSPosModel extends VSModelBackend
         if (false === $warehouse) {
             // Creating internal warehouse with info same as POS
             $warehouseId = $modelWarehouse->add(array(
-                'creator_id' => $this->__getCreatorId(),
+                'creator_id' => $this->_getCreatorId(),
                 'title' => $pos->getTitle(),
                 'description' => $pos->getDescription(),
                 'phone' => $pos->getPhone(),
@@ -203,24 +197,33 @@ class VSPosModel extends VSModelBackend
                 'description' => $pos->getDescription(),
                 'phone' => $pos->getPhone(),
                 'email' => $pos->getEmail(),
-                'address' => $pos->getAddress()
+                'address' => $pos->getAddress(),
+                'status' => 1 // Status must be enable
             ));
 
             $warehouseId = $warehouse->getId();
         }
 
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking');
-        $modelWarehouseTrackingDay = VSModel::getInstance()->load($modelWarehouse, 'TrackingDay');
+        // Add tracking time
+        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'TrackingTime');
+        $trackingTimeId = $modelWarehouseTrackingTime->add(array(
+            'warehouse_id' => $warehouseId,
+            'user_id' => $this->_getCreatorId(),
+            'date' => VSDateTime::create()->format('Y-m-d')
+        ));
 
+        // Loading neccessary model
+        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
+        $modelWarehouseTrackingItem = VSModel::getInstance()->load($modelWarehouse,'TrackingItem');
         $modelProduct = VSModel::getInstance()->load('Product');
         $modelProductUnit = VSModel::getInstance()->load($modelProduct, 'Unit');
 
         foreach ($data['product_ids'] as $key => $productId) {
             if (empty($productId)) continue;
 
-            $deposit = $data['deposit'][$key];
-            $quantity = $data['quantity'][$key];
-            $unitValue = $data['unit'][$key];
+            $deposit = $data['deposits'][$key];
+            $quantity = $data['quantities'][$key];
+            $unitValue = $data['units'][$key];
             if(empty($unitValue) || (empty($deposit) xor empty($quantity))) {
                 continue;
             }
@@ -231,13 +234,13 @@ class VSPosModel extends VSModelBackend
                 // If there is no tracking recored in warehouse yet, create it
                 $product = $modelProduct->getItem($productId);
                 $trackingId = $modelWarehouseTracking->add(array(
-                    'creator_id' => $this->__getCreatorId(),
+                    'creator_id' => $this->_getCreatorId(),
                     'warehouse_id' => $warehouse->getId(),
                     'product_id' => $product->getId(),
                     'product_title' => $product->getTitle(),
                     'product_sku' => $product->getSku(),
                     'unit_id' => $unitId,
-                    'quantity' => $quantity,
+                    'quantity' => $quantity, // Initialize quantity
                     'status' => 1
                 ));
             } else {
@@ -247,15 +250,15 @@ class VSPosModel extends VSModelBackend
             }
 
             $trackingDayData = array(
-                'user_id' => $this->__getCreatorId(),
+                'user_id' => $this->_getCreatorId(),
                 'tracking_id' => $trackingId,
-                'date' => VSDateTime::create()->format('Y-m-d')
+                'tracking_time_id' => $trackingTimeId,
             );
 
             if($deposit != '') $trackingDayData['deposit'] = $deposit;
             if($quantity != '') $trackingDayData['quantity'] = $quantity;
 
-            $trackingDayId = $modelWarehouseTrackingDay->add($trackingDayData);
+            $trackingDayId = $modelWarehouseTrackingItem->add($trackingDayData);
         }
     }
 
@@ -270,7 +273,7 @@ class VSPosModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
         // First add pos data
-        $data['creator_id'] = $this->__getCreatorId();
+        $data['creator_id'] = $this->_getCreatorId();
         $posId = parent::add($data);
 
         // Add roles to pos
@@ -390,7 +393,9 @@ class VSPosModel extends VSModelBackend
         // Get targets
         $this->loadTargets($pos);
         // Get warehouse tracking info
-        $this->loadWarehouseTrackingInfo($pos);
+        if(VSModule::checkInstall('Warehouse')) {
+            $this->loadWarehouseTrackingInfo($pos);
+        }
 
         return $pos;
     }

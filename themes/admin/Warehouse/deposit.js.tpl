@@ -6,7 +6,7 @@ $(".datepicker").datepicker({
 
 var $deliverSearchData = {
     container: $('.deliver'),
-    url: '{{ BASE_URL }}user/suggest',
+    url: '{{ BASE_URL }}profile/suggest',
 }
 
 var $warehouseSearchData = {
@@ -26,7 +26,20 @@ $(document).ready(function(){
     $vsAdmin.selectSearch($warehouseSearchData);
     $vsAdmin.selectSearch($warehouseUnitSearchData);
 });
+/**
+ * Profile functions
+ */
+ var warehouseCreateProfile = function(data) {
+     var $profile = data.profile;
+     $('.deliver').select2({ data: [{ id: $profile.id, text: $profile.first_name + ' ' + $profile.last_name }] });
+     $('.deliver').val($profile.id).trigger('change');
 
+     $('#modal-profile').modal('hide');
+     $('#frm-profile').trigger('reset');
+ }
+/**
+ * Product target functions
+ */
 $('body').on('change','.warehouse-product', function() {
     var $productId = $(this).val();
     var $url = '{{ BASE_URL }}product/productunit';
@@ -41,7 +54,12 @@ $('body').on('change','.warehouse-product', function() {
         }
         else {
             $input.parents('tr').find('.warehouse-product-unit').each(function(){
-                $(this).select2({ data: [{ id: data.unit.id, text: data.unit.title }] });
+                // Getting current select2 data
+                var $selectData = $(this).select2('data');
+                // Push more data
+                $selectData.push({id:data.unit.id,text:data.unit.title});
+                // Reset data with new option
+                $(this).select2("data", $selectData, true);
                 $(this).val(data.unit.id).trigger('change');
             });
         }

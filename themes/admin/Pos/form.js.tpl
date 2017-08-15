@@ -124,7 +124,12 @@ $('body').on('change','.warehouse-product', function() {
         }
         else {
             $input.parents('tr').find('.warehouse-product-unit').each(function(){
-                $(this).select2({ data: [{ id: data.unit.id, text: data.unit.title }] });
+                // Getting current select2 data
+                var $selectData = $(this).select2('data');
+                // Push more data
+                $selectData.push({id:data.unit.id,text:data.unit.title});
+                // Reset data with new option
+                $(this).select2("data", $selectData, true);
                 $(this).val(data.unit.id).trigger('change');
             });
         }

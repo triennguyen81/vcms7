@@ -18,30 +18,37 @@
                 </tr>
             </thead>
             <tbody>
+                {% set warehouseRowCount = pos.warehouse.trackings|length %}
                 {% for tracking in pos.warehouse.trackings %}
                 <tr>
-                    <td class="warehouse-no">{{ loop.index }}</td>
+                    <td>
+                        <span class="warehouse-no">{{ loop.index }}</span>
+                        <input type="hidden" name="warehouse[tracking_ids][]" value="{{ tracking.getId }}" />
+                    </td>
                     <td>{{ tracking.getProductTitle }}
                         <input type="hidden" name="warehouse[product_ids][]" value="{{ tracking.getProductId }}" />
                     </td>
-                    <td><input name="warehouse[deposit][]" type="number" class="warehouse-deposit form-control" /></td>
-                    <td><input name="warehouse[quantity][]" type="number" class="warehouse-quantity form-control" /></td>
+                    <td><input name="warehouse[deposits][]" type="number" class="warehouse-deposit form-control" /></td>
+                    <td><input name="warehouse[quantities][]" type="number" class="warehouse-quantity form-control" /></td>
                     <td>{{ tracking.unit.getTitle }}
-                        <input type="hidden" name="warehouse[unit][]" value="{{ tracking.unit.getId }}" />
+                        <input type="hidden" name="warehouse[units][]" value="{{ tracking.unit.getId }}" />
                     </td>
                     <td>&nbsp;</td>
                 </tr>
                 {% endfor %}
                 <tr>
-                    <td class="warehouse-no">1</td>
+                    <td class="warehouse-no">
+                        <span class="warehouse-no">{{ warehouseRowCount+1 }}</span>
+                        <input type="hidden" name="warehouse[tracking_ids][]" />
+                    </td>
                     <td>
                         <select name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-product">
                             <option value="" selected>{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
                         </select>
                     </td>
-                    <td><input name="warehouse[deposit][]" type="number" class="warehouse-deposit form-control" /></td>
-                    <td><input name="warehouse[quantity][]" type="number" class="warehouse-quantity form-control" /></td>
-                    <td><select name="warehouse[unit][]" style="width: 100%" class="warehouse-product-unit">
+                    <td><input name="warehouse[deposits][]" type="number" class="warehouse-deposit form-control" /></td>
+                    <td><input name="warehouse[quantities][]" type="number" class="warehouse-quantity form-control" /></td>
+                    <td><select name="warehouse[units][]" style="width: 100%" class="warehouse-product-unit">
                         {% for unit in productUnits %}
                         <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
                         {% endfor %}

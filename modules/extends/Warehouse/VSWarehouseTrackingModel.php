@@ -14,7 +14,8 @@ class VSWarehouseTrackingModel extends VSModelBackend {
     protected $_primaryKey = 'warehouse_trackings_id';
     protected $_fieldPrefix = 'warehouse_trackings_';
 
-    public $modelTrackingDay = null;
+    public $modelTrackingItem = null;
+    public $modelTrackingTime = null;
 
     public function deposit(VSWarehouseEntity $warehouse, $data = array()) {
         if(empty($data) || empty($data['tracking_ids'])) {
@@ -25,6 +26,7 @@ class VSWarehouseTrackingModel extends VSModelBackend {
         $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
 
         $count = 0;
+        $dataTrackingItems = array();
         foreach($data['tracking_ids'] as $key => $trackingId) {
             // Just ignore if deposit is empty
             $deposit = $data['deposits'][$key];
@@ -74,18 +76,30 @@ class VSWarehouseTrackingModel extends VSModelBackend {
                 }
             }
 
-            $this->modelTrackingDay->add(array(
+            $dataTrackingItems[] = array(
                 'user_id' => $this->_getCreatorId(),
                 'tracking_id' => $trackingId,
-                'date' => VSDateTime::create($data['date'])->format('Y-m-d'),
                 'deposit' => $deposit
-            ));
+            );
 
             $count++;
         }
 
-        if($count === 0)
+        if($count === 0) {
             throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
+        }
+        // Tracking time have to be placed here to prevent empty tracking items inserted
+        $trackingTimeId = $this->modelTrackingTime->add(array(
+            'warehouse_id' => $warehouseId,
+            'deliver_id' => $data['deliver_id'],
+            'user_id' => $this->_getCreatorId(),
+            'date' => VSDateTime::create($data['date'])->format('Y-m-d')
+        ));
+
+        foreach($dataTrackingItems as $dataTrackingItem) {
+            $dataTrackingItem['tracking_time_id'] = $trackingTimeId;
+            $this->modelTrackingItem->add($dataTrackingItem);
+        }
     }
     /**
      * Load all trackings of a warehouse.
@@ -146,7 +160,8 @@ class VSWarehouseTrackingModel extends VSModelBackend {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->modelTrackingDay = VSModel::getInstance()->load($this,'TrackingDay');
+        $this->modelTrackingItem = VSModel::getInstance()->load($this,'TrackingItem');
+        $this->modelTrackingTime = VSModel::getInstance()->load($this,'TrackingTime');
     }
 
 

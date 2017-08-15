@@ -32,7 +32,7 @@ class VSWarehouseBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking');
-        $this->modelTrackingDay = VSModel::getInstance()->load($this->model,'TrackingDay');
+        $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'TrackingItem');
     }
 
     public function postDeposit() {
@@ -65,9 +65,9 @@ class VSWarehouseBackendController extends VSControllerBackend
             // Load trackings of warehouse
             $trackings = $this->modelTracking->loadByWarehouse($warehouse);
             // Load last deposit tracking by list of product trackings
-            $this->modelTrackingDay->loadLastDeposit($trackings);
+            $this->modelTrackingItem->loadLastDeposit($trackings);
             // Load last quantity tracking by list of product trackings
-            $this->modelTrackingDay->loadLastQuantity($trackings);
+            $this->modelTrackingItem->loadLastQuantity($trackings);
 
             $modelProduct = VSModel::getInstance()->load('Product');
             $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
