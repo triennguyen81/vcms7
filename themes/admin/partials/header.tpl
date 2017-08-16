@@ -94,17 +94,17 @@
                   </li>
                 {% endif %}
                     <!-- Notifications: style can be found in dropdown.less -->
-                {% if ADMIN.isRoot %}    
-                <li class="dropdown notifications-menu">
+                <!-- {% if ADMIN.isRoot %}     -->
+               <!--  <li class="dropdown notifications-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                       <i class="fa fa-bell-o"></i>
                       <span class="label label-warning">{{modules|length}}</span>
                     </a>
                     <ul class="dropdown-menu">
                       <li class="header">Có {{modules|length}} Module cần cập nhật phiên bản mới</li>
-                      <li>
+                      <li> -->
                         <!-- inner menu: contains the actual data -->
-                        <ul class="menu">
+                        <!-- <ul class="menu">
                         {% for item in modules %}
                         <li>
                         <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
@@ -115,7 +115,7 @@
                       <li class="footer"><a href="#">View all</a></li>
                     </ul>
                   </li>
-                 {% endif %} 
+                 {% endif %}  -->
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
