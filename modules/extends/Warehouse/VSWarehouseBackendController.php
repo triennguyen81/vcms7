@@ -35,6 +35,50 @@ class VSWarehouseBackendController extends VSControllerBackend
         $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'TrackingItem');
     }
 
+    public function postQuantity() {
+        $data = $this->request->post();
+        try {
+            $warehouse = $this->model->getItem($data['warehouse_id']);
+            $this->modelTracking->updateQuantity($warehouse, $data);
+            // Set success message
+            $this->setMessage(sprintf(
+                $this->lang->t('warehouse_quantity_success','Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
+                $warehouse->getTitle(), $warehouse->getId()
+            ));
+
+            VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            // Otherwise redirect to deposit page
+            VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
+        }
+    }
+
+    public function quantity() {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            // Load trackings of warehouse
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+            // Load last deposit tracking by list of product trackings
+            $this->modelTrackingItem->loadLastDeposit($trackings);
+            // Load last quantity tracking by list of product trackings
+            $this->modelTrackingItem->loadLastQuantity($trackings);
+
+            $this->view->render('warehouse/form.quantity', array(
+                'warehouse' => $warehouse
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('warehouse');
+        }
+    }
+
     public function postDeleteTracking() {
         $trackingId = $this->request->post('tracking_id');
         $result = array('status' => true, 'message' => '');

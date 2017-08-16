@@ -28,7 +28,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input type="text" placeholder="{% lang noedit warehouse_deposit_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+                           <input type="text" placeholder="{% lang noedit warehouse_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
                         </div>
                     </div>
                     <div class="col-md-4 col-sm-6 col-xs-6">
@@ -128,7 +128,6 @@
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
             </div>
-            <p class="help-block"><i class="fa fa-info-circle text-aqua"></i> <b>Tồn kho</b>: Check chọn để cập nhật số lượng nhập kho vào tồn kho.</p>
             <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi muốn xoá những hạng mục trên. Những hạng mục bị xoá cũng sẽ bị xoá khỏi bảng báo cáo ghi nhận nhập hàng.</p>
             <p class="help-block"><i class="fa fa-info-circle text-aqua"></i> Tương tự, những hạng mục sản phẩm được thêm cũng sẽ được bổ sung vào danh mục ghi nhận nhập hàng trong báo cáo.</p>
         </div>

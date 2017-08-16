@@ -9,7 +9,7 @@
  * @since VCMS 7.4.2, Pos 1.0
  */
 
-class VSPosModel extends VSModelBackend
+class VSPosModel extends VSModelERP
 {
     protected $_tableName  = TABLE_PREFIX . 'poss';
     protected $_primaryKey = 'poss_id';
@@ -204,29 +204,13 @@ class VSPosModel extends VSModelBackend
             $warehouseId = $warehouse->getId();
         }
 
-        if(empty($data['date'])) $date = VSDateTime::create();
-        else {
-            $language = VSLanguageBackend::getInstance();
-            $date = VSDateTime::createFromFormat(
-                $language->t('datetime_format_input_date','d/m/Y'), $data['date']
-            );
-        }
-        // Add tracking time
-        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'TrackingTime');
-        $trackingTimeId = $modelWarehouseTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
-            'user_id' => $this->_getCreatorId(),
-            'deliver_id' => $data['deliver_id'],
-            'date' => $date->format('Y-m-d'),
-            'note' => $data['note']
-        ));
-
         // Loading neccessary model
         $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
         $modelWarehouseTrackingItem = VSModel::getInstance()->load($modelWarehouse,'TrackingItem');
         $modelProduct = VSModel::getInstance()->load('Product');
-        $modelProductUnit = VSModel::getInstance()->load($modelProduct, 'Unit');
 
+        $count = 0;
+        $dataTrackingItems = array();
         foreach ($data['product_ids'] as $key => $productId) {
             if (empty($productId)) continue;
 
@@ -264,7 +248,6 @@ class VSPosModel extends VSModelBackend
             }
 
             $dataTrackingItem = array(
-                'user_id' => $this->_getCreatorId(),
                 'tracking_id' => $trackingId,
                 'tracking_time_id' => $trackingTimeId,
             );
@@ -272,7 +255,29 @@ class VSPosModel extends VSModelBackend
             if($deposit != '') $dataTrackingItem['deposit'] = $deposit;
             if($quantity != '') $dataTrackingItem['quantity'] = $quantity;
 
-            $trackingItemId = $modelWarehouseTrackingItem->add($dataTrackingItem);
+            $dataTrackingItems[] = $dataTrackingItem;
+            $count++;
+        }
+
+        // If tracking item is empty, just return
+        if($count == 0) return;
+        // Tracking time have to be placed here to prevent empty tracking items inserted
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
+
+        // Add tracking time
+        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'TrackingTime');
+        $trackingTimeId = $modelWarehouseTrackingTime->add(array(
+            'warehouse_id' => $warehouseId,
+            'user_id' => $this->_getCreatorId(),
+            'deliver_id' => $data['deliver_id'],
+            'date' => $date->format('Y-m-d'),
+            'note' => $data['note']
+        ));
+        // Add tracking items now
+        foreach($dataTrackingItems as $dataTrackingItem) {
+            $dataTrackingItem['tracking_time_id'] = $trackingTimeId;
+            $modelWarehouseTrackingItem->add($dataTrackingItem);
         }
     }
 

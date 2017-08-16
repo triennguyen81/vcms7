@@ -9,7 +9,7 @@
  * @since VCMS 7.4.2, Warehouse 1.0
  */
 
-class VSWarehouseTrackingModel extends VSModelBackend {
+class VSWarehouseTrackingModel extends VSModelERP {
     protected $_tableName  = TABLE_PREFIX . 'warehouse_trackings';
     protected $_primaryKey = 'warehouse_trackings_id';
     protected $_fieldPrefix = 'warehouse_trackings_';
@@ -17,13 +17,74 @@ class VSWarehouseTrackingModel extends VSModelBackend {
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
 
+    public function updateQuantity(VSWarehouseEntity $warehouse, $data = array()) {
+        if(empty($data) || empty($data['tracking_ids'])) {
+            throw new VSException(__METHOD__.' - Data is empty to update quantity');
+        }
+        // Load product model
+        $modelProduct = VSModel::getInstance()->load('Product');
+
+        $count = 0;
+        $dataTrackingItems = array();
+        foreach($data['tracking_ids'] as $key => $trackingId) {
+            // Just ignore if quantity is empty
+            $quantity = $data['quantities'][$key];
+            if(empty($quantity)) continue;
+
+            $trackingId = intval($trackingId);
+            // Make sure tracking is exist in system
+            try {
+                $tracking = parent::getItem($trackingId);
+                // Ignore if tracking status is disabled
+                if($tracking->getStatus() == 0) continue;
+
+                // If there is tracking record and not disabled
+                $trackingId = $tracking->getId();
+                // Update new quantity, for quantity update this must be overwrited
+                $this->updateField($trackingId, 'quantity', $quantity);
+            }
+            catch(VSException $e) {
+                // Notify errors
+                VSAlert::setErrors($e->message());
+                continue;
+            }
+
+            $dataTrackingItems[] = array(
+                'tracking_id' => $trackingId,
+                'quantity' => $quantity
+            );
+
+            $count++;
+        }
+
+        if($count === 0) {
+            throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
+        }
+
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
+
+        // Tracking time have to be placed here to prevent empty tracking items inserted
+        $trackingTimeId = $this->modelTrackingTime->add(array(
+            'warehouse_id' => $warehouseId,
+            'deliver_id' => $data['deliver_id'],
+            'user_id' => $this->_getCreatorId(),
+            'date' => $date->format('Y-m-d'),
+            'note' => $data['note']
+        ));
+
+        foreach($dataTrackingItems as $dataTrackingItem) {
+            $dataTrackingItem['tracking_time_id'] = $trackingTimeId;
+            $this->modelTrackingItem->add($dataTrackingItem);
+        }
+    }
+
     public function deposit(VSWarehouseEntity $warehouse, $data = array()) {
         if(empty($data) || empty($data['tracking_ids'])) {
             throw new VSException(__METHOD__.' - Data is empty to deposit');
         }
-
+        // Load product model
         $modelProduct = VSModel::getInstance()->load('Product');
-        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
 
         $count = 0;
         $dataTrackingItems = array();
@@ -68,6 +129,7 @@ class VSWarehouseTrackingModel extends VSModelBackend {
                     ));
                 }
                 else {
+                    // If there is tracking record
                     $trackingId = $tracking->getId();
                     $dataTracking = array();
                     // Update new quantity
@@ -92,13 +154,8 @@ class VSWarehouseTrackingModel extends VSModelBackend {
             throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
         }
 
-        if(empty($data['date'])) $date = VSDateTime::create();
-        else {
-            $language = VSLanguageBackend::getInstance();
-            $date = VSDateTime::createFromFormat(
-                $language->t('datetime_format_input_date','d/m/Y'), $data['date']
-            );
-        }
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
