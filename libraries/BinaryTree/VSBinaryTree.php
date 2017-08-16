@@ -302,9 +302,32 @@ class VSBinaryTree extends VSModelBackend
      * @param $parentId (int) - id of parent node to get children.
      * @return array - ids of all children nodes
      */
-    public function getChildren($parentId = null)
+    public function getChildren($parentId = null, $getDisabled = false)
     {
-        return $this->getFirstNChildren($parentId);
+        if(is_null($parentId)) $parentNode = $this->getRoot();
+        else $parentNode = $this->getNode($parentId);
+
+        // No children just return array
+        if ($parentNode->isLeaf()) {
+            return array();
+        }
+
+        $conditions = array($this->_fieldPrefix . 'parent_id' => $parentNode->getId());
+        if(false === $getDisabled) $conditions[$this->_fieldPrefix.'status'] = 1;
+
+        $limit = '';
+        $amount = intval($amount);
+        if ($amount > 0) {
+            $limit = 'LIMIT 0,' . intval($amount);
+        }
+
+        $order = 'ASC';
+        $sOther       = 'ORDER BY ' . $this->_fieldPrefix . 'left ' . $order . ' ' . $limit;
+        $childrenData = $this->get(array(), $conditions, $sOther);
+
+        $children = $this->parseEntities($childrenData);
+
+        return $children;
     }
 
     /**
