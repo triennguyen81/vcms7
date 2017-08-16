@@ -82,6 +82,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người nhập hàng')
                 ->addColumn('deliver_id')->setInt(11)->unsigned()->addComment('Id người giao hàng')
                 ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
+                ->addColumn('note')->setText()->addComment('Ghi chú')
                 ->addCreatedAt()->addUpdatedat()
                 ->addIndex('warehouse_id')
                 ->addIndex('user_id')

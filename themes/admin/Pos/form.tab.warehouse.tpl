@@ -6,7 +6,7 @@
         <div class="form-group">
             <input id="sync-deposit-quantity" value="1" type="checkbox" class="minimal" /> {% lang pos_warehouse_synchronize_deposit_quantity = 'Đồng bộ nhập kho với tồn kho' %}
         </div>
-        <table class="table table-responsive table-hover table-striped">
+        <table class="table table-responsive table-hover table-striped" style="max-width: 800px;">
             <thead>
                 <tr>
                     <th style="width: 30px;">{% lang pos_no = "STT" %}
@@ -49,6 +49,7 @@
                     <td><input name="warehouse[deposits][]" type="number" class="warehouse-deposit form-control" /></td>
                     <td><input name="warehouse[quantities][]" type="number" class="warehouse-quantity form-control" /></td>
                     <td><select name="warehouse[units][]" style="width: 100%" class="warehouse-product-unit">
+                        <option value="">{% lang product_unit_select = 'Nhập đơn vị' %}</option>
                         {% for unit in productUnits %}
                         <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
                         {% endfor %}
@@ -65,5 +66,9 @@
                 </tr>
             </tfoot>
         </table>
+        <div class="form-group">
+            <label>{% lang warehouse_note = 'Ghi chú' %}</label>
+            <textarea style="max-width: 600px;" rows=5 name="warehouse[note]" class="form-control" placeholder="{% lang warehouse_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>
+        </div>
     </div>
 </div>

@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col-lg-6 col-md-12">
+    <div class="col-lg-6 col-md-12" style="max-width: 600px;">
         <div class="row">
             <div class="col-lg-6 col-md-6">
                 <div class="form-group">
@@ -42,7 +42,7 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-6 col-md-12">
+    <div class="col-lg-6 col-md-12" style="max-width: 600px;">
         <label>{% lang pos_roles = 'Phân vai trò' %}</label>
         <p class="help-block">{% lang pos_roles_help = 'Nhập tên, họ, email để tìm tên người dùng. Sau đó chọn vai trò tương ứng cho cửa hàng. Có thể tạm bỏ qua và phân vai trò bằng cách chỉnh sửa sau khi tạo cửa hàng.' %}</p>
         {% if groups is empty %}

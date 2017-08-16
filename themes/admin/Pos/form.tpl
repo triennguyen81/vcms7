@@ -2,7 +2,7 @@
 {% block header %}{% lang pos_setup_header = 'Thiết lập cửa hàng' %}{% endblock %}
 {% block body %}<!-- Default box -->
 <form id="frm-pos" name="frm" role="form" action="{{ MODULE_URL }}save/{{ pos.getId }}" method="post">
-    <div class="col-lg-12 col-md-12 col-sm-12">
+    <div class="col-lg-12" style="max-width: 1240px;">
         <div class="box box-info">
             <div class="box-header with-border">
                 <i class="fa fa-info-circle text-light-blue"></i>

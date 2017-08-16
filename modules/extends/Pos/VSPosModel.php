@@ -210,6 +210,7 @@ class VSPosModel extends VSModelBackend
             'warehouse_id' => $warehouseId,
             'user_id' => $this->_getCreatorId(),
             'date' => VSDateTime::create()->format('Y-m-d')
+            'note' => $data['note']
         ));
 
         // Loading neccessary model

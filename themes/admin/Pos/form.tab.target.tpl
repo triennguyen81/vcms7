@@ -1,7 +1,7 @@
 <div class="row">
     <div class="col-lg-12">
         <p class="help-block">{% lang pos_target_help = 'Thiết lập chỉ tiêu bằng cách nhập vào tên sản phẩm và điền vào số lượng muốn thiết lập theo ngày tương ứng.' %}</p>
-        <table class="table table-responsive table-hover table-striped">
+        <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
             <thead>
                 <tr>
                     <th style="width: 30px;">{% lang pos_no = "STT" %}
