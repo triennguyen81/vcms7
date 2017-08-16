@@ -41,6 +41,28 @@ $(window).keyup(function(e){
  */
 $vsAdmin = {
     /**
+     * Ajax calling with post method.
+     * @return {boolean}
+     */
+    post: function($url, $options) {
+        $.post($url, $options.data)
+        .done(function($response) {
+            if(false == $response.status) {
+                $options.fail($response);
+            }
+            else {
+                $options.success($response);
+                return true;
+            }
+        })
+        .fail(function( $jqXHR, $textStatus ) {
+            var $response = { jqXHR: $jqxHR, message: $textStatus };
+            $options.fail($response);
+        });
+
+        return false;
+    },
+    /**
      * Reset numbering in list of elements that contain number.
      * @param  {string} $selector - jQuery selector.
      */

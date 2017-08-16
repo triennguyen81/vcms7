@@ -14,7 +14,10 @@ $vsSystem = {
         if(!$vsSystem.isEmpty($functionName)
         && typeof window[$functionName] === 'function') {
             window[$functionName]($data);
+            return true;
         } else console.log($functionName + ' is not a function.');
+
+        return false;
     },
     isEmpty: function($variable) {
         return typeof $variable === 'undefined' || null == $variable || false === $variable

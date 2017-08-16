@@ -35,6 +35,8 @@
 <script type="text/javascript">
 var admin_id = "{{ SESSION.get('admin_id') }}";
 var $moduleURL = '{{ MODULE_URL }}';
+var $languageCode = '{{ LANG.getLanguage.getCode }}';
+
 $vsAdmin.toggleStatus({
     selector: '.vs-status',
     enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',

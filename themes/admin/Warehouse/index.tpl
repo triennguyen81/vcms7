@@ -43,7 +43,7 @@
                             <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>
                             <td class="btn-group">
                                 <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-default" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
-                                <a href="#" class="btn btn-default" title="{% lang warehouse_input_quantity = 'Điều chỉnh hàng tồn' %}"><i class="fa fa-tasks"></i></a>
+                                <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-default" title="{% lang warehouse_input_quantity = 'Điều chỉnh hàng tồn' %}"><i class="fa fa-tasks"></i></a>
                             </td>
                             <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>

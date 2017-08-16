@@ -55,7 +55,6 @@ class VSPosBackendController extends VSControllerBackend
 
     public function create(){
         $groups = $this->__getGroups();
-
         $this->view->render('Pos/form', array(
             'groups' => $groups,
         ));
@@ -214,6 +213,24 @@ class VSPosBackendController extends VSControllerBackend
     {
         $pos = $this->_checkRequestId();
         $groups = $this->__getGroups();
+
+        if(VSModule::checkInstall('Warehouse')) {
+            $warehouse = $this->model->hasWarehouse($pos->getId());
+            if(false !== $warehouse) {
+                $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
+                // Load trackings of warehouse
+                $trackings = $modelWarehouseTracking->loadByWarehouse($warehouse);
+                // Load warehouse tracking items
+                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse,'TrackingItem');
+                // Load last deposit tracking by list of product trackings
+                $modelTrackingItem->loadLastDeposit($trackings);
+                // Load last quantity tracking by list of product trackings
+                $modelTrackingItem->loadLastQuantity($trackings);
+
+                $pos->setWarehouse($warehouse);
+            }
+        }
 
         $this->view->render('pos/form', array(
             'pos' => $pos,

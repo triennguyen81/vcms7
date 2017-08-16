@@ -5,7 +5,7 @@
 jQuery(function ($) {
     $(document).ready(function() {
         $(".datepicker").datepicker({
-			format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}"
+            format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}"
 		});
     })
 });

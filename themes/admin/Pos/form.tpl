@@ -61,9 +61,11 @@
 </form>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 {% include 'Pos/form.js.tpl' %}
 {% include 'Admin/form.modal.tpl' %}
 {% include 'Admin/form.modal.js.tpl' %}
+{% include 'Warehouse/input.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock %}

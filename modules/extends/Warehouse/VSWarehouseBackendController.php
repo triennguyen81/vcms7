@@ -35,6 +35,19 @@ class VSWarehouseBackendController extends VSControllerBackend
         $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'TrackingItem');
     }
 
+    public function postDeleteTracking() {
+        $trackingId = $this->request->post('tracking_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->modelTracking->remove($trackingId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+    }
+
     public function postDeposit() {
         $data = $this->request->post();
         try {
@@ -68,7 +81,7 @@ class VSWarehouseBackendController extends VSControllerBackend
             $this->modelTrackingItem->loadLastDeposit($trackings);
             // Load last quantity tracking by list of product trackings
             $this->modelTrackingItem->loadLastQuantity($trackings);
-
+            // Load product units
             $modelProduct = VSModel::getInstance()->load('Product');
             $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
             $productUnits = $modelProductUnit->getAll();

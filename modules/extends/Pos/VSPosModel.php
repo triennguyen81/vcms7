@@ -204,12 +204,20 @@ class VSPosModel extends VSModelBackend
             $warehouseId = $warehouse->getId();
         }
 
+        if(empty($data['date'])) $date = VSDateTime::create()->format('Y-m-d');
+        else {
+            $language = VSLanguageBackend::getInstance();
+            $date = VSDateTime::createFromFormat(
+                $language->t('datetime_format_input_date','d/m/Y'), $data['date']
+            );
+        }
         // Add tracking time
         $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'TrackingTime');
         $trackingTimeId = $modelWarehouseTrackingTime->add(array(
             'warehouse_id' => $warehouseId,
             'user_id' => $this->_getCreatorId(),
-            'date' => VSDateTime::create()->format('Y-m-d')
+            'deliver_id' => $data['deliver_id'],
+            'date' => $date->format('Y-m-d'),
             'note' => $data['note']
         ));
 
@@ -372,20 +380,6 @@ class VSPosModel extends VSModelBackend
         return $targets;
     }
 
-    public function loadWarehouseTrackingInfo(VSPosEntity $pos)
-    {
-        $warehouse = $this->hasWarehouse($pos->getId());
-        if(false === $warehouse) return false;
-
-        $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking');
-        $modelWarehouseTracking->loadByWarehouse($warehouse);
-
-        $pos->setWarehouse($warehouse);
-
-        return $warehouse;
-    }
-
     public function getItem($itemId = 0, $reload = false)
     {
         $pos = parent::getItem($itemId, $reload);
@@ -393,10 +387,6 @@ class VSPosModel extends VSModelBackend
         $this->loadRoles($pos);
         // Get targets
         $this->loadTargets($pos);
-        // Get warehouse tracking info
-        if(VSModule::checkInstall('Warehouse')) {
-            $this->loadWarehouseTrackingInfo($pos);
-        }
 
         return $pos;
     }
