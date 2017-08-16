@@ -3,7 +3,7 @@
 {% block body %}
 <form action="{{ MODULE_URL }}deposit" method="post">
 <input type="hidden" name="warehouse_id" value="{{ warehouse.getId }}" />
-<div class="col-xl-10 col-lg-12">
+<div class="col-lg-12" style="width: 1240px">
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
@@ -113,6 +113,10 @@
                         </table>
                     </div>
                 </div>
+            </div>
+            <div class="col-lg-6 form-group">
+                <label>{% lang warehouse_note = "Ghi chú" %}</label>
+                <textarea placeholder="{% lang warehouse_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}" rows=5 name="note" class="form-control"></textarea>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">

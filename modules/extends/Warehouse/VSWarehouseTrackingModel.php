@@ -93,7 +93,8 @@ class VSWarehouseTrackingModel extends VSModelBackend {
             'warehouse_id' => $warehouseId,
             'deliver_id' => $data['deliver_id'],
             'user_id' => $this->_getCreatorId(),
-            'date' => VSDateTime::create($data['date'])->format('Y-m-d')
+            'date' => VSDateTime::create($data['date'])->format('Y-m-d'),
+            'note' => $data['note']
         ));
 
         foreach($dataTrackingItems as $dataTrackingItem) {
