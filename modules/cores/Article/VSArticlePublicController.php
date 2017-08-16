@@ -95,7 +95,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         // Load module categories
         if(VSSetting::s($moduleName.'_category_load_module_category', 0)) {
-            $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+            $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName, true);
             VSArray::shift($vars['categories']);
         }
 
