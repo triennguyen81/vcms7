@@ -33,6 +33,15 @@ $("#frm-pos").validate({
     }
 });
 /**
+ * Warehouse functions.
+ */
+ // Synchronize input of deposit to quantity when typing
+ $('body').on('keyup','.warehouse-deposit', function() {
+     if($('#sync-deposit-quantity').is(':checked')) {
+         $(this).parents('tr').find('.warehouse-quantity').val($(this).val());
+     }
+ });
+/**
  * Target functions.
  */
 // Toggle target type tab

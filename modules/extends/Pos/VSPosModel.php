@@ -204,7 +204,7 @@ class VSPosModel extends VSModelBackend
             $warehouseId = $warehouse->getId();
         }
 
-        if(empty($data['date'])) $date = VSDateTime::create()->format('Y-m-d');
+        if(empty($data['date'])) $date = VSDateTime::create();
         else {
             $language = VSLanguageBackend::getInstance();
             $date = VSDateTime::createFromFormat(
@@ -254,20 +254,25 @@ class VSPosModel extends VSModelBackend
                 ));
             } else {
                 $trackingId = $tracking->getId();
+                $dataTracking = array();
+                // Update new quantity
+                if(!empty($quantity)) $dataTracking['quantity'] = $tracking->getQuantity()+$quantity;
                 // Re-enable if status is disabled
-                $modelWarehouseTracking->updateField($tracking->getId(),'status',1);
+                if($tracking->getStatus() == 0) $dataTracking['status'] = 1;
+                // Edit if data is not empty
+                if(!empty($dataTracking)) $modelWarehouseTracking->edit($trackingId, $dataTracking);
             }
 
-            $trackingDayData = array(
+            $dataTrackingItem = array(
                 'user_id' => $this->_getCreatorId(),
                 'tracking_id' => $trackingId,
                 'tracking_time_id' => $trackingTimeId,
             );
 
-            if($deposit != '') $trackingDayData['deposit'] = $deposit;
-            if($quantity != '') $trackingDayData['quantity'] = $quantity;
+            if($deposit != '') $dataTrackingItem['deposit'] = $deposit;
+            if($quantity != '') $dataTrackingItem['quantity'] = $quantity;
 
-            $trackingDayId = $modelWarehouseTrackingItem->add($trackingDayData);
+            $trackingItemId = $modelWarehouseTrackingItem->add($dataTrackingItem);
         }
     }
 

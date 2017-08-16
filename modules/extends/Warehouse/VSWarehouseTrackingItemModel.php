@@ -19,7 +19,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
 
     private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
         return 'SELECT td.* FROM (
-                    SELECT ti.* FROM '.$this->_tableName.' ti
+                    SELECT tt.*, ti.* FROM '.$this->_tableName.' ti
                     LEFT JOIN '.$this->_tableTrackingTime.' tt
                     ON tt.'.$this->_trackingTimePrefix.'id=ti.'.$this->_fieldPrefix.'tracking_time_id
                     WHERE ti.'.$this->_fieldPrefix.'tracking_id IN ('.VSString::implode(',', VSArray::keys($trackings)).')

@@ -69,10 +69,13 @@ class VSWarehouseTrackingModel extends VSModelBackend {
                 }
                 else {
                     $trackingId = $tracking->getId();
-                    // Re-enable if tracking status is disabled
-                    if($tracking->getStatus()==0) {
-                        $this->updateField($trackingId, 'status', 1);
-                    }
+                    $dataTracking = array();
+                    // Update new quantity
+                    if(!empty($quantity)) $dataTracking['quantity'] = $tracking->getQuantity()+$deposit;
+                    // Re-enable if status is disabled
+                    if($tracking->getStatus() == 0) $dataTracking['status'] = 1;
+                    // Edit if data is not empty
+                    if(!empty($dataTracking)) $this->edit($trackingId, $dataTracking);
                 }
             }
 
@@ -88,12 +91,21 @@ class VSWarehouseTrackingModel extends VSModelBackend {
         if($count === 0) {
             throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
         }
+
+        if(empty($data['date'])) $date = VSDateTime::create();
+        else {
+            $language = VSLanguageBackend::getInstance();
+            $date = VSDateTime::createFromFormat(
+                $language->t('datetime_format_input_date','d/m/Y'), $data['date']
+            );
+        }
+
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
             'warehouse_id' => $warehouseId,
             'deliver_id' => $data['deliver_id'],
             'user_id' => $this->_getCreatorId(),
-            'date' => VSDateTime::create($data['date'])->format('Y-m-d'),
+            'date' => $date->format('Y-m-d'),
             'note' => $data['note']
         ));
 

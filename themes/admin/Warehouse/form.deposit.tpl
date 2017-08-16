@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang warehouse_deposit_header = 'Nhập hàng vào kho' %}{% endblock %}
 {% block body %}
-<form action="{{ MODULE_URL }}deposit" method="post">
+<form id="frm-warehouse-deposit" action="{{ MODULE_URL }}deposit" method="post">
 <input type="hidden" name="warehouse_id" value="{{ warehouse.getId }}" />
 <div class="col-lg-12" style="width: 1240px">
     <div class="box box-info">
@@ -12,14 +12,18 @@
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang warehouse_name = 'Kho hàng' %}: <b>{{ warehouse.getTitle }}</b></h3>
-            <p class="help-block"><u>Phone</u>: {{ warehouse.getPhone }} - <u>Address</u>: {{ warehouse.getAddress }}- <u>Email</u>: {{ warehouse.getEmail }}</p>
+            <p class="help-block">
+                <u>{% lang warehouse_phone = 'Điện thoại' %}</u>: {{ warehouse.getPhone }}
+                - <u>{% lang warehouse_address = 'Địa chỉ' %}</u>: {{ warehouse.getAddress }}
+                - <u>{% lang warehouse_email = 'Email' %}</u>: {{ warehouse.getEmail }}
+            </p>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <div class="col-lg-12">
                 <div class="row form-group">
                     <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
-                        <label>Ngày nhập hàng</label>
+                        <label>{% lang warehouse_deposit_date = 'Ngày nhập hàng' %}</label>
                         <div class="input-group">
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
@@ -28,15 +32,15 @@
                         </div>
                     </div>
                     <div class="col-md-4 col-sm-6 col-xs-6">
-                        <label>Người giao hàng</label>
+                        <label>{% lang warehouse_deposit_deliver = 'Người giao hàng' %}</label>
                         <div class="input-group">
-                            <select name="deliver_id" style="width: 200px;" class="deliver">
+                            <select name="deliver_id" style="width: 200px;" class="warehouse-deliver">
                             </select>
                             <span class="input-group-btn inline">
-                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn-add-user btn btn-info">Thêm người giao hàng</button>
+                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
                             </span>
                         </div>
-                        <p class="help-block">Bấm thêm người giao hàng nếu không tìm thấy trong danh sách.</p>
+                        <p class="help-block">{% lang profile_btn_quick_create_help = 'Bấm thêm người giao hàng nếu không tìm thấy trong danh sách.' %}</p>
                     </div>
                 </div>
                 <div class="row">
@@ -46,19 +50,17 @@
                                 <tr>
                                     <th style="width: 30px;" rowspan=2>{% lang warehouse_no = "STT" %}
                                     <th rowspan=2>{% lang warehouse_product = 'Sản phẩm' %}</th>
-                                    <th style="width: 120px;" rowspan=2>{% lang warehouse_quantity = 'Số lượng' %}</th>
+                                    <th style="width: 120px;" rowspan=2>{% lang warehouse_title_quantity = 'Số lượng' %}</th>
                                     <th style="width: 180px;" rowspan=2>{% lang warehouse_unit = 'Đơn vị tính' %}</th>
-                                    <th style="width: 70px;">Tồn kho</th>
                                     <th style="width: 50px;" rowspan=2>&nbsp;</th>
-                                    <th colspan=2>Ghi nhận tồn gần nhất</th>
-                                    <th colspan=2>Lần nhập hàng gần nhất</th>
+                                    <th colspan=2>{% lang warehouse_latest_input_quantity = 'Ghi nhận tồn gần nhất' %}</th>
+                                    <th colspan=2>{% lang warehouse_latest_input_deposit = 'Lần nhập hàng gần nhất' %}</th>
                                 </tr>
                                 <tr>
-                                    <th><input type="checkbox" class="minimal" /></th>
-                                    <th style="width: 100px;">Số lượng</th>
-                                    <th style="width: 100px;">Ngày</th>
-                                    <th style="width: 100px;">Số lượng</th>
-                                    <th style="width: 100px;">Ngày</th>
+                                    <th style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
+                                    <th style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
+                                    <th style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
+                                    <th style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -70,40 +72,38 @@
                                         <input type="hidden" name="tracking_ids[]" value="{{ tracking.getId }}" />
                                     </td>
                                     <td>{{ tracking.getProductTitle }}
-                                        <input type="hidden" name="product_ids[]" value="" />
+                                        <input type="hidden" name="product_ids[]" />
                                     </td>
                                     <td><input name="deposits[]" type="number" class="form-control" /></td>
                                     <td>{{ tracking.unit.getTitle }}
-                                        <input type="hidden" name="units[]" value="" />
+                                        <input type="hidden" name="units[]" />
                                     </td>
-                                    <td><input type="checkbox" class="minimal" /></td>
-                                    <td><button data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}" data-url="{{ MODULE_URL }}deletetracking/{{ tracking.getId }}" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn-delete-row btn btn-danger"><i class="fa fa-close"></i></button></td>
+                                    <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
-                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.getDate)|date('d/m/Y') }}</td>
+                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.trackingTime.getDate)|date('d/m/Y') }}</td>
                                     {% set depositTrackingItem = tracking.depositTrackingItems|first %}
                                     <td>{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
-                                    <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.getDate)|date('d/m/Y') }}</td>
+                                    <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                 </tr>
                                 {% endfor %}
+                                {# New tracking #}
                                 <tr>
                                     <td>
                                         <span class="warehouse-no">{{ rowCount+1 }}</span>
-                                        <input type="hidden" name="tracking_ids[]" value="" />
+                                        <input type="hidden" name="tracking_ids[]" />
                                     </td>
                                     <td>
-                                        <select name="product_ids[]" style="width: 100%;" class="warehouse-product">
+                                        <select name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
                                             <option value="" selected>{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
                                         </select>
                                     </td>
                                     <td><input name="deposits[]" type="number" class="form-control" /></td>
-                                    <td><select name="units[]" style="width: 100%" class="warehouse-product-unit">
-                                        {% for unit in productUnits %}
-                                        <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
-                                        {% endfor %}
-                                    </select></td>
-                                    <td><input type="checkbox" class="minimal" />
-                                    <td colspan="5"><button title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}" type="button" class="btn-row-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+                                    <td>
+                                        <select name="units[]" style="width: 100%" class="warehouse-tracking-unit">
+                                        </select>
+                                    </td>
+                                    <td colspan="5"><button type="button" class="btn-warehouse-tracking-add btn btn-info" title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}"><i class="fa fa-plus"></i></button></td>
                                 </tr>
                             </tbody>
                             <tfoot>
@@ -120,7 +120,7 @@
             </div>
             <div class="col-lg-6 form-group">
                 <label>{% lang warehouse_note = "Ghi chú" %}</label>
-                <textarea placeholder="{% lang warehouse_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}" rows=5 name="note" class="form-control"></textarea>
+                <textarea rows=5 name="note" class="form-control" placeholder="{% lang warehouse_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
@@ -138,9 +138,8 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Warehouse/deposit.js.tpl' %}
-{% include 'Profile/form.modal.tpl' %}
-{% include 'Profile/form.modal.js.tpl' %}
+{% include 'Warehouse/input.js.tpl' %}
+{% include 'Warehouse/form.deposit.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock custom_js %}

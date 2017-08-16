@@ -4,7 +4,8 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
 <script type="text/javascript">
 $(".datepicker").datepicker({
-    format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}"
+    format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}",
+    endDate: 'now'
 });
 // Select2 remote search config for deliver
 var $deliverSearchData = {
@@ -57,12 +58,6 @@ var warehouseCreateProfile = function(data) {
     $('#modal-profile').modal('hide');
     $('#frm-profile').trigger('reset');
 }
-// Synchronize input of deposit to quantity when typing
-$('body').on('keyup','.warehouse-deposit', function() {
-    if($('#sync-deposit-quantity').is(':checked')) {
-        $(this).parents('tr').find('.warehouse-quantity').val($(this).val());
-    }
-});
 // Process when click delete not tracked product
 // This button created when called .btn-warehouse-tracking-add.
 $('body').on('click','.btn-warehouse-tracking-delete', function(){

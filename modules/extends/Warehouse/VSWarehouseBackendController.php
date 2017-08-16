@@ -81,14 +81,9 @@ class VSWarehouseBackendController extends VSControllerBackend
             $this->modelTrackingItem->loadLastDeposit($trackings);
             // Load last quantity tracking by list of product trackings
             $this->modelTrackingItem->loadLastQuantity($trackings);
-            // Load product units
-            $modelProduct = VSModel::getInstance()->load('Product');
-            $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
-            $productUnits = $modelProductUnit->getAll();
 
-            $this->view->render('warehouse/deposit', array(
-                'warehouse' => $warehouse,
-                'productUnits' => $productUnits
+            $this->view->render('warehouse/form.deposit', array(
+                'warehouse' => $warehouse
             ));
         }
         catch(VSException $e) {
