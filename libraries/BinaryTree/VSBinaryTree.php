@@ -313,7 +313,8 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $conditions = array($this->_fieldPrefix . 'parent_id' => $parentNode->getId());
-        if(false === $getDisabled) $conditions[$this->_fieldPrefix.'status'] = 1;
+        if(false === $getDisabled
+        && $$this->_entity->hasField('status')) $conditions[$this->_fieldPrefix.'status'] = 1;
 
         $limit = '';
         $amount = intval($amount);
