@@ -45,16 +45,15 @@ class VSWarehouseBackendController extends VSControllerBackend
                 $this->lang->t('warehouse_quantity_success','Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
-
-            VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
-            // Otherwise redirect to deposit page
-            VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
         }
+
+        // Otherwise redirect to deposit page
+        VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
     }
 
     public function quantity() {
@@ -90,6 +89,8 @@ class VSWarehouseBackendController extends VSControllerBackend
             $result['status'] = false;
             $result['message'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function postDeposit() {
@@ -102,16 +103,14 @@ class VSWarehouseBackendController extends VSControllerBackend
                 $this->lang->t('warehouse_deposit_success','Kho hàng %s (#%d) đã được nhập hàng thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
-
-            VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
-            // Otherwise redirect to deposit page
-            VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
         }
+
+        VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
     }
 
     public function deposit() {

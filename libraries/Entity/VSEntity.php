@@ -397,6 +397,15 @@ class VSEntity
         return $this;
     }
 
+    public function toArray() {
+        $data = array();
+        foreach($this->__vars as $field => $value) {
+            $data[lcfirst($field)] = $value;
+        }
+
+        return $data;
+    }
+
     /**
      * Fill values from entity's properties to fields of database. Usually using for preparing data to insert, update to database.
      * @return array of data match with fields in table data that this entity mapped.

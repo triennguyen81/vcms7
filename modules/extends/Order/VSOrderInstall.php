@@ -5,7 +5,8 @@
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.2
+ * @version 1.6
+ * @since VCMS 7.0, Order 1.0
  */
 
 class VSOrderInstall extends VSInstaller implements VSInstallerInterface
@@ -31,9 +32,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.6"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
-        $this->_setDependencies('Cart','Product','File');
+        $this->_setVersion("1.7"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setDependencies('Product','File');
 
         parent::__construct();
     }
@@ -42,9 +43,6 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Đơn hàng', 'order')->setIcon('credit-card');
-        // ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
-        // ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
-        // ->addMenu('Thuộc tính đơn giản', 'productproperties')->setIcon('angle-right');
         // Adding settings
 
         // Table schema

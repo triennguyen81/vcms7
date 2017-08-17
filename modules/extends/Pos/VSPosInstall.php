@@ -34,7 +34,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
-        $this->_setDependencies(array('Product','Admin','Permission'));
+        $this->_setDependencies(array('Product','Admin','Permission','Order'));
         parent::__construct();
     }
 
@@ -101,6 +101,17 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('pos_id')
                 ->addIndex('warehouse_id')
                 ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('pos_sales')
+                ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người bán hàng')
+                ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
+                ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
+                ->addIndex(array('pos_id','user_id','order_id'))
+                ->addIndex('user_id')
+                ->addIndex('order_id')
+                ->addForeignKey('pos_id','id','poss')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('user_id','id','admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('order_id','id','orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
 
         parent::_init();

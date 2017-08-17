@@ -33,6 +33,40 @@ class VSPosBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
         $this->modelTarget = VSModel::getInstance()->load($this->model,'Target');
         $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'TargetWeekdays');
+        $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale');
+    }
+
+    public function postSale() {
+        $data = $this->request->post();
+
+        try {
+            $pos = $this->model->getItem($data['pos_id']);
+            $this->modelSale->addToPos($pos, $data);
+            $this->setMessage($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['pos_id'])) VSRedirect::to('pos');
+        }
+
+        VSRedirect::to('pos/sale/'.$data['pos_id']);
+    }
+
+    public function sale() {
+        $posId = $this->request->vs(2);
+
+        try {
+            $pos = $this->model->getItem($posId);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('pos');
+        }
+
+        $this->view->render('pos/sale.form', array(
+            'pos' => $pos
+        ));
     }
 
     public function index() {

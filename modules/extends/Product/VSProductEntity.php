@@ -52,7 +52,7 @@ class VSProductEntity extends VSEntity
      * @var VSArticleViewEntity
      */
     private $__tracking = null;
-    
+
     public function tracking() {
         return $this->__tracking;
     }

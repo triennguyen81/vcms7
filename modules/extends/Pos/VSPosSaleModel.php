@@ -1,0 +1,130 @@
+<?php
+/**
+ * Class VSPosSaleModel
+ * @category Module
+ * @package Pos
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.2, Pos 1.0
+ */
+
+class VSPosSaleModel extends VSModelERP {
+     private static $__instance = null;
+     protected $_tableName      = TABLE_PREFIX . 'pos_sales';
+     protected $_primaryKey     = 'pos_sales_id';
+     protected $_fieldPrefix    = 'pos_sales_';
+
+     public function addToPos(VSPosEntity $pos, $data = array()) {
+         // First build order items
+         $count = 0;
+         $orderTotal = 0;
+         $dataProducts = array();
+         $modelProduct = VSModel::getInstance()->load('Product');
+         foreach($data['product_ids'] as $key => $productId) {
+             $quantity = $data['quantities'][$key];
+             if(empty($productId) || empty($quantity)) continue;
+
+             try {
+                $product = $modelProduct->getItem($productId);
+             }
+             catch(VSException $e) {
+                 // Notify errors
+                 VSAlert::setErrors($e->message());
+                 continue;
+             }
+
+             $productTotal = $product->getPrice()*$quantity;
+             $dataProduct = array(
+                 'product_id' => $product->getId(),
+                 'title' => $product->getTitle(),
+                 'sku' => $product->getSku(),
+                 'description' => $product->getDescription(),
+                 'price' => $product->getPrice(),
+                 'sell_price' => $product->getPrice(),
+                 'quantity' => $quantity,
+                 'total' => $productTotal
+             );
+
+             $dataProducts[] = $dataProduct;
+             $orderTotal += $productTotal;
+             $count++;
+         }
+
+         if($count === 0) {
+             throw new VSException('Bạn chưa nhập sản phẩm nào để ghi nhận bán hàng','pos_sale_product_empty');
+         }
+
+         $dataOrder = array(
+             'name' => $pos->getTitle(),
+             'phone' => $pos->getPhone(),
+             'email' => $pos->getEmail(),
+             'address' => $pos->getAddress(),
+             'note' => $data['note'],
+             'billing_name' => $pos->getTitle(),
+             'billing_phone' => $pos->getPhone(),
+             'billing_email' => $pos->getEmail(),
+             'billing_address' => $pos->getAddress(),
+             'receiver_name' => $pos->getTitle(),
+             'receiver_phone' => $pos->getPhone(),
+             'receiver_email' => $pos->getEmail(),
+             'receiver_address' => $pos->getAddress(),
+             'total' => $orderTotal,
+             'items' => $dataProducts
+         );
+
+         $modelOrder = VSModel::getInstance()->load('Order');
+         $orderId = $modelOrder->add($dataOrder);
+
+         $this->add(array(
+             'pos_id' => $pos->getId(),
+             'user_id' => $this->_getCreatorId(),
+             'order_id' => $orderId,
+             'date' => $this->parseInputDate($data['date'])->format('Y-m-d')
+         ));
+     }
+
+     /**
+      * Get instance of object for Singleton.
+      * @return $__instance - Instance of object.
+      */
+     public static function getInstance()
+     {
+         if (null === self::$__instance) {
+             self::$__instance = new self();
+         }
+
+         return self::$__instance;
+     }
+
+     /**
+      * Class constructor. A model need to load an enity.
+      */
+     public function __construct()
+     {
+         parent::__construct();
+         $this->_entity = VSEntity::getInstance()->load($this);
+     }
+
+     public function getAll($active = false)
+     {
+        //  $elements = array();
+        //  $where    = array($this->_fieldPrefix . '' => );
+        //  if ($active) {
+        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //  }
+        //  $elements['where'] = $where;
+        //  $elements['pagesize'] = ;
+         //
+        //  $data     = $this->getPaging($elements);
+        //  $items = array();
+        //  foreach ($data as $k => $v) {
+        //      $item                     = clone $this->_entity->init($v);
+        //      $items[$item->getId()] = $item;
+        //  }
+         //
+        //  $this->_items = array_merge($items, $this->_items);
+         //
+        //  return $items;
+     }
+}

@@ -37,6 +37,27 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postProduct() {
+        $productId = $this->request->post('product_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $product = $this->model->getItem($productId);
+            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+            $unit = $modelUnit->getItem($product->getUnitId());
+
+            $dataProduct = $product->toArray();
+            $dataProduct['unit'] = $unit->toArray();
+            $result['product'] = $dataProduct;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     /**
      * Get unit of specified product's id.
      */
