@@ -184,7 +184,7 @@ class VSAttributeGroupModel extends VSModelBackend
         $groupId = intval($groupId);
         $where = array($this->_objectPrefix.'group_id' => $groupId);
         if(!empty($object)) {
-            $moduleName = VSModule::parseModuleName($object);
+            $moduleName = VSModule::parseName($object);
             $where[$this->_objectPrefix.'object_type'] = $moduleName;
         }
 
@@ -221,7 +221,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableObject . ' ON ' .
@@ -256,7 +256,7 @@ class VSAttributeGroupModel extends VSModelBackend
         if(empty($objectId) && $object instanceof VSEntity) $objectId = $object->getId();
         if(empty($objectId)) return false;
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         if(isset($this->__objects[$moduleName][$objectId])) {
@@ -380,7 +380,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
         $groupId    = intval($groupId);
 
@@ -405,7 +405,7 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__." - Object is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Delete group object
@@ -439,7 +439,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
         // Make sure group existed
         $group = $this->getItem($groupId);
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // if ($objectEdited = $this->getByObject($object, $objectId)) {

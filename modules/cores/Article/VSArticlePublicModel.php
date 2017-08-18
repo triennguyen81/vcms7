@@ -97,7 +97,7 @@ class VSArticlePublicModel extends VSModelPublic
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
@@ -126,7 +126,7 @@ class VSArticlePublicModel extends VSModelPublic
             return;
         }
 
-        $moduleName = VSModule::parseModuleName(current($objects));
+        $moduleName = VSModule::parseName(current($objects));
 
         $sql = "SELECT a.*,o." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " a" .
         " LEFT JOIN " . $this->_tableObject . " o" .

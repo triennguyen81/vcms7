@@ -1859,7 +1859,7 @@ class VSInstallerData
     /**
      * Shortcut to add abstract multi - multi schema relationship.
      */
-    public function addAbstractMultiRelationship() {
+    public function addAbstractRelationship() {
         $this->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
             ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng');
         return $this;

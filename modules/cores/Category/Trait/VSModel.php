@@ -20,7 +20,7 @@ trait VSCategoryModelTrait {
             throw new VSException("Argument must be specified to get categories");
         }
 
-        $moduleName = VSModule::parseModuleName($arg);
+        $moduleName = VSModule::parseName($arg);
         if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
         }

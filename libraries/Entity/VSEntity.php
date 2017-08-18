@@ -389,9 +389,9 @@ class VSEntity
 
         foreach ($this->__columns as $k => $v) {
             $field = VSString::replace($k, $fieldPrefix);
-            if (isset($data[$field])) {
-                $this->{'set' . $v}($data[$field]);
-            }
+            if (!isset($data[$field])) continue;
+
+            $this->{'set' . $v}($data[$field]);
         }
 
         return $this;

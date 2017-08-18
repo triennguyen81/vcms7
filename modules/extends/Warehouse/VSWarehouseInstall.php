@@ -61,7 +61,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('email')->fullText()
             ->addTable('warehouses_delivery_points')
                 ->addColumn('warehouse_id')->setInt(11)->unsigned()->addComment('Id kho hàng')
-                ->addAbstractMultiRelationship()
+                ->addAbstractRelationship()
                 ->addForeignKey('warehouse_id', 'id', 'warehouses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('warehouse_trackings')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')

@@ -54,7 +54,7 @@ class VSCategoryModel extends VSCategory
             return array();
         }
         // Identify module name
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         // Build the query
         $sqlString = "SELECT c.* FROM " . $this->_tableCategoryObject . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_categoryObjectPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .

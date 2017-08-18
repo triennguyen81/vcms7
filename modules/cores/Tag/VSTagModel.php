@@ -75,7 +75,7 @@ class VSTagModel extends VSTag
             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $itemId     = intval($itemId);
 
         // Beginning transaction

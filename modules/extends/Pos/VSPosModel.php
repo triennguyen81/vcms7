@@ -281,6 +281,32 @@ class VSPosModel extends VSModelERP
         }
     }
 
+    public function getDefaultAccounting($posId = 0) {
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos',$posId, true);
+        if(false !== $accounting) return $accounting;
+
+        $pos = parent::getItem($posId);
+
+        $language = VSLanguageBackend::getInstance();
+        $description = $language->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
+        $description .= ' '.$pos->getTitle();
+
+        $accountingId = $modelAccounting->add(array(
+            'title' => $pos->getTitle(),
+            'description' => $description,
+            'owner_id' => $this->_getCreatorId(),
+            'object_type' => 'Pos',
+            'object_id' => $pos->getId(),
+            'is_default' => 1
+        ));
+
+        $accounting = $modelAccounting->getItem($accountingId);
+
+        return $accounting;
+    }
+
     /**
      * Overwrite method of parent.
      * @param  array $data - Data to add.
@@ -301,6 +327,10 @@ class VSPosModel extends VSModelERP
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
         $this->__addWarehouse($posId, $data['warehouse']);
+
+        if(VSModule::checkInstall('Accounting')) {
+            $this->getDefaultAccounting($posId);
+        }
 
         $this->end();
 
@@ -357,6 +387,10 @@ class VSPosModel extends VSModelERP
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
         $this->__addWarehouse($posId, $data['warehouse']);
+        // Add accounting
+        if(VSModule::checkInstall('Accounting')) {
+            $this->getDefaultAccounting($posId);
+        }
 
         $this->end();
     }

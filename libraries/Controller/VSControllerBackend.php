@@ -370,7 +370,7 @@ class VSControllerBackend extends VSController
     public function index()
     {
         // Get the module name
-        $moduleName  = VSModule::parseModuleName($this);
+        $moduleName  = VSModule::parseName($this);
         // Get all items for index listing
         $items = $this->model->getAll();
 

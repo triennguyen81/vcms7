@@ -36,7 +36,7 @@ class VSAttributeModel extends VSModelBackend
     public function getByObjectType($object = null) {
         if(empty($object)) return array();
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
 
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
@@ -64,7 +64,7 @@ class VSAttributeModel extends VSModelBackend
             return;
         }
 
-        $moduleName = VSModule::parseModuleName(current($objects));
+        $moduleName = VSModule::parseName(current($objects));
         $objectIds  = VSArray::keys($objects);
 
         // If attributes of object type not loaded. Load it.
@@ -105,7 +105,7 @@ class VSAttributeModel extends VSModelBackend
      */
     public function removeObject($object = '', $objectId = 0)
     {
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Delete attributes' values
@@ -355,7 +355,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__." - Object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $count = $this->count(
@@ -411,7 +411,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__." - Object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         if(empty($moduleName)) $moduleName = ucfirst(VSRequest::vs(0));
 
         $objectId   = intval($objectId);
@@ -451,7 +451,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__." - Object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Start building mass insert query

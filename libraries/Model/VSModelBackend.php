@@ -62,7 +62,7 @@ class VSModelBackend extends VSModel
         if(null === $this->admin) {
             $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         }
-        
+
         return $this->admin->getId()>0?$this->admin->getId():1;
     }
 
@@ -338,7 +338,7 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = array(), $tableName = '')
     {
-        if(empty($data)) {
+        if(empty($data)) {ddd($data);
             throw new VSException(__METHOD__." - Data is empty to insert");
         }
 

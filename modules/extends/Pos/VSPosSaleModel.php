@@ -15,6 +15,12 @@ class VSPosSaleModel extends VSModelERP {
      protected $_primaryKey     = 'pos_sales_id';
      protected $_fieldPrefix    = 'pos_sales_';
 
+     /**
+      * Add sale to POS.
+      * @param  VSPosEntity $pos
+      * @param  array       $data
+      * @return VSOrderEntity
+      */
      public function addToPos(VSPosEntity $pos, $data = array()) {
          // First build order items
          $count = 0;
@@ -56,6 +62,7 @@ class VSPosSaleModel extends VSModelERP {
          }
 
          $dataOrder = array(
+             'code' => VSSetting::s('order_code_prefix', 'VSO'),
              'name' => $pos->getTitle(),
              'phone' => $pos->getPhone(),
              'email' => $pos->getEmail(),
@@ -82,6 +89,10 @@ class VSPosSaleModel extends VSModelERP {
              'order_id' => $orderId,
              'date' => $this->parseInputDate($data['date'])->format('Y-m-d')
          ));
+
+         $order = $modelOrder->getItem($orderId);
+
+         return $order;
      }
 
      /**

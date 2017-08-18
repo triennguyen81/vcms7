@@ -80,7 +80,7 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
+        $moduleName = VSModule::parseName($this);
         $methodAction = "init".ucfirst($actionName).$moduleName;
         $methodModule = "init".$moduleName;
 
@@ -101,7 +101,7 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
+        $moduleName = VSModule::parseName($this);
         $methodAction = "final".ucfirst($actionName).$moduleName;
         $methodModule = "final".$moduleName;
 

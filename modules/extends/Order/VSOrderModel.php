@@ -392,7 +392,7 @@ class VSOrderModel extends VSModelBackend
                 );
             }
 
-            if(count($item['subItems']) > 0) {
+            if(!empty($item['subItems'])) {
                 foreach($item['subItems'] as $subItem) {
                     $subItem['parent_id'] = $orderItemId;
                     $result = $modelOrderSubItem->add($subItem);
@@ -432,7 +432,8 @@ class VSOrderModel extends VSModelBackend
         parent::setNoCommit();
 
         $data['total'] = number_format($data['total'],6,'.','');
-        $data['shipping_fee'] = number_format($data['shipping_fee'],6,'.','');
+        $shippingFee = empty($data['shipping_fee'])?0:$data['shipping_fee'];
+        $data['shipping_fee'] = number_format($shippingFee,6,'.','');
         $orderId = parent::add($data);
         // Edit order code
         $order = $this->getItem($orderId);

@@ -121,7 +121,7 @@ class VSValidate implements VSInterfaceLibrary
             throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $langGroup  = VSString::toLower(VSModule::parseModuleName($object));
+        $langGroup  = VSString::toLower(VSModule::parseName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
         $errors    = self::$__validator->errors();

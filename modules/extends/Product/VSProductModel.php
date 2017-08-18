@@ -671,7 +671,7 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $sql = "DELETE FROM " . $this->__tableObject . " " .
@@ -720,7 +720,7 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Object or item id is empty.");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Beginning transaction
@@ -768,7 +768,7 @@ class VSProductModel extends VSModelBackend
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $sql = "SELECT p.* FROM " . $this->_tableName . " p " .

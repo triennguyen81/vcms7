@@ -118,7 +118,7 @@ class VSCategoryPublicModel extends VSCategory
             return array();
         }
         // Identify module name
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         // Build the query
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
@@ -138,7 +138,7 @@ class VSCategoryPublicModel extends VSCategory
             return array();
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
@@ -188,7 +188,7 @@ class VSCategoryPublicModel extends VSCategory
             throw new VSException("Argument must be specified to get categories");
         }
 
-        $moduleName = VSModule::parseModuleName($arg);
+        $moduleName = VSModule::parseName($arg);
 
         // First getting root module category
         $rootCategory = $this->getModuleRootCategory($moduleName);

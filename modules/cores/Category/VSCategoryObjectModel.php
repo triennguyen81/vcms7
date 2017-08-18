@@ -21,7 +21,7 @@ class VSCategoryObjectModel extends VSModelBackend
             throw new VSException(__METHOD__." - Object, item id or category id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $result = $this->massDelete(array(
             $this->_fieldPrefix.'object_type' => $moduleName,
@@ -48,7 +48,7 @@ class VSCategoryObjectModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
         }
         // Identify class name
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         // If module name is category, no thing to do next
         if ($moduleName == 'Category') {
             return;
