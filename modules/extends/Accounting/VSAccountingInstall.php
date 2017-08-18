@@ -1,0 +1,87 @@
+<?php
+/**
+ * Class VSAccountingInstall
+ * @category Module
+ * @package Accounting
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.2, Attribute 1.0
+ */
+
+class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Kế toán");
+        $this->_setDescription("Module quản lý thu chi, quỹ trong VCMS");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setDependencies(array('Currency'));
+        parent::__construct();
+    }
+
+    public function init()
+    {
+        // Adding menu
+        $this->addMenu('Kế toán', 'accounting')->setIcon('usd');
+        // Adding settings
+
+        // Table schema
+        $this->_installerData->addVersion("1.0")
+            ->addTable('accountings')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addTitle()->addDescription()
+                ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id chủ tài khoản')
+                ->addAbstractRelationship() // Account can be also belong to an object like store, business, etc.
+                ->addColumn('is_default')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Tài khoản mặc định hoặc tài khoản chính')
+                ->addColumn('balance')->setDecimal()->unsigned()->defaultValue(0)->addComment('Số dư tài khoản')
+                ->addColumn('currency_id')->setTinyInt(3)->unsigned()->addComment('Id tiền tệ chính sử dụng cho tài khoản')
+                ->addIndex('owner_id')
+                ->addIndex('is_default')
+                ->addForeignKey('currency_id', 'id', 'currencies')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('accounting_transactions')->setPrimaryKey('id')->setBigInt(20)->unsigned()
+                ->addColumn('accounting_id')->setInt(11)->unsigned()->addComment('Id tài khoản giao dịch')
+                ->addColumn('date')->setDate()->addComment('Ngày ghi nhận giao dịch')
+                ->addColumn('number')->setInt(11)->unsigned()->addComment('Số giao dịch, tính trên tài khoản')
+                ->addDescription('Diễn giải')
+                ->addColumn('deposit')->setDecimal()->unsigned()->addComment('Nạp tiền, ghi có')
+                ->addColumn('withdraw')->setDecimal()->unsigned()->addComment('Rút tiền, ghi nợ')
+                ->addColumn('balance')->setDecimal()->addComment('Số dư tại thời điểm phát sinh giao dịch')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('accounting_id','date'))
+                ->addForeignKey('accounting_id','id','accountings')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->addTable('accounting_transaction_receipts')->setPrimaryKey('id')->setBigInt(20)->unsigned()
+                ->addColumn('transaction_id')
+                ->addColumn('code')->setVarchar(32)->addComment('Mã chứng từ')
+                ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
+                ->addAbstractRelationship()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('transaction_id','object_type'))
+                ->addIndex('code')
+                ->addIndex('date')
+                ->addForeignKey('transaction_id','id','accounting_transactions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ;
+
+        parent::_init();
+    }
+
+    public function initData()
+    {
+    }
+}
