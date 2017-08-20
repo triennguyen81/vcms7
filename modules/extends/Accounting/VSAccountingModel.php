@@ -15,10 +15,91 @@ class VSAccountingModel extends VSModelERP {
      protected $_primaryKey     = 'accountings_id';
      protected $_fieldPrefix    = 'accountings_';
 
+     protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
+     protected $_accountingCategoryPrefix = 'accountings_transaction_categories_';
+
      public $modelTransaction = null;
-     public $modelTransactionReceipt = null;
+     public $modelReceipt = null;
+     public $modelCategory = null;
 
      public $modelCurrency = null;
+
+     /**
+      * Check if an account has linked category id.
+      * @param  VSAccountingEntity $accounting
+      * @param  integer            $categoryId
+      * @return boolean
+      */
+     public function hasCategoryId(VSAccountingEntity $accounting, $categoryId = 0) {
+         $result = $this->count(
+             $this->_accountingCategoryPrefix.'accounting_id='.$accounting->getId().'
+             AND '.$this->_accountingCategoryPrefix.'category_id='.$categoryId
+         , $this->_tableAccountingCategory);
+
+         return $result > 0;
+     }
+
+     /**
+      * Add a transaction to accounting's account.
+      * @param  VSAccountingEntity $accounting - Account to add transaction.
+      * @param  array              $data       - Transaction data.
+      */
+     public function addTransaction(VSAccountingEntity $accounting, $data = array()) {
+         $data['accounting_id'] = $accounting->getId();
+         // Check if accounting has linked with input category id
+         $categoryValue = $data['category'];
+         if(!is_int($categoryValue)) {
+             // User may input a string
+             $transactionCategory = $this->modelCategory->getByTitle($categoryValue);
+             if(false === $transactionCategory) {
+                 $transactionCategory = $this->modelCategory->appendChild(null, array(
+                     'title' => $categoryValue
+                 ));
+             }
+
+             $transactionCategoryId = $transactionCategory->getId();
+         } else $transactionCategoryId = $categoryValue;
+
+         $hasCategoryId = $this->hasCategoryId($accounting, $transactionCategoryId);
+         if(!$hasCategoryId) {
+             // Add it for later search
+             $this->modelCategory->addToAccounting($transactionCategoryId, $accounting->getId());
+         }
+
+         $data['category_id'] = $transactionCategoryId;
+         $data['user_id'] = $this->_getCreatorId();
+         // Parsing date
+         $date = $this->parseInputDate($data['date']);
+         $data['date'] = $date->format('Y-m-d');
+         // Get last transaction to identify number
+         $lastTransaction = $this->modelTransaction->getLastByAccounting($accounting);
+         if(false === $lastTransaction) $transactioNumber = 1;
+         else $transactionNumber = $lastTransaction->getNumber()+1;
+         // Identify deposit or withdraw
+         if($data['transaction_type'] == VSAccountingTransactionType::DEPOSIT) {
+            $data['deposit'] = $data['amount'];
+            $data['balance'] = $accounting->getBalance()+$data['amount'];
+         } else {
+            $data['withdraw'] = $data['amount'];
+            $data['balance'] = $accounting->getBalance()-$data['amount'];
+         }
+
+         $transactionId = $this->modelTransaction->add($data);
+         // Adding transaction receipt
+         if(!empty($data['receipt']) & !empty($data['receipt']['code'])) {
+             $dataReceipt = $data['receipt'];
+             $dataReceipt['transaction_id'] = $transactionId;
+             $dataReceipt['date'] = $date->format('Y-m-d');
+             $this->modelReceipt->add($dataReceipt);
+         }
+
+         // Edit accounting balance
+         $this->edit($accounting->getId(), array(
+            'balance' => $data['balance']
+         ));
+
+         return $this->modelTransaction->getItem($transactionId);
+     }
 
      public function getItem($accountingId = 0, $reload = false) {
          $accounting = parent::getItem($accountingId, $reload);
@@ -100,7 +181,8 @@ class VSAccountingModel extends VSModelERP {
          $this->_entity = VSEntity::getInstance()->load($this);
 
          $this->modelTransaction = VSModel::getInstance()->load($this,'Transaction');
-         $this->modelTransactionReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
+         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
+         $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
          $this->modelCurrency = VSModel::getInstance()->load('Currency');
      }
 

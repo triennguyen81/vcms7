@@ -58,7 +58,7 @@ class VSModelBackend extends VSModel
      * Get currently logged in user id as creator id or author id.
      * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
      */
-    public function _getCreatorId() {
+    protected function _getCreatorId() {
         if(null === $this->admin) {
             $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         }

@@ -31,6 +31,29 @@ class VSAccountingBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelCategory = VSModel::getInstance()->load($this->model,'TransactionCategory');
+    }
+
+    public function suggestCategory() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $accountingId = $this->request->vs(2);
+        $transactionType = $this->request->vs(3);
+
+        if(strlen($keyword) < 3) return VSJson::response(array());
+
+        $accounting = $this->model->getItem($accountingId);
+        $categories = $this->modelCategory->suggestByAccounting($accounting, $transactionType);
+        $result = array();
+
+        foreach($categories as $category) {
+            $a['id'] = $category->getId();
+            $a['text'] = $category->getTitle();
+
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
     }
 
     public function postQuantity() {
@@ -91,24 +114,25 @@ class VSAccountingBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    public function postDeposit() {
+    public function postTransaction() {
         $data = $this->request->post();
+
         try {
-            $warehouse = $this->model->getItem($data['warehouse_id']);
-            $this->modelTracking->deposit($warehouse, $data);
+            $accounting = $this->model->getItem($data['accounting_id']);
+            $transaction = $this->model->addTransaction($accounting, $data);
             // Set success message
             $this->setMessage(sprintf(
-                $this->lang->t('warehouse_deposit_success','Kho hàng %s (#%d) đã được nhập hàng thành công'),
-                $warehouse->getTitle(), $warehouse->getId()
+                $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
+                $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
             ));
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            if(empty($data['accounting_id'])) VSRedirect::to('accounting');
         }
 
-        VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
+        VSRedirect::to('accounting/transaction/'.$data['accounting_id']);
     }
 
     public function transaction() {

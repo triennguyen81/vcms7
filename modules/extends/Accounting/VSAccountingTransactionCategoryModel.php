@@ -17,6 +17,58 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      protected $_keyField    = 'accounting_transaction_categories_key';
      protected $_useLanguageRoot = false;
 
+     protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
+     protected $_accountingCategoryPrefix = 'accountings_transaction_categories_';
+
+     public function getByTitle($title = '') {
+         $data = $this->first(array(),array(
+             $this->_fieldPrefix.'title' => $title
+         ));
+
+         if(empty($data)) return false;
+
+         return $this->parseEntity($data);
+     }
+
+     /**
+      * Load transaction categories of an accounting account together with transaction type.
+      * @param  VSAccountingEntity  - $accounting
+      * @param  integer             - $transactionType. @see: VSAccountingTransactionType
+      * @return array               - List of VSAccountingTransactionCategoryEntity
+      */
+     public function suggestByAccounting(VSAccountingEntity $accounting, $transactionType = 0, $keyword = '') {
+         if(!VSArray::hasKey($transactionType, VSAccountingTransactionType::TYPE)) {
+             throw new VSException(__METHOD__.' - Using undefined transaction type.
+             Please refer or define more type in Accounting/Type/VSTransaction.php');
+         }
+
+         $sql = 'SELECT tc.* FROM '.$this->_tableName.' tc
+            LEFT JOIN '.$this->_tableAccountingCategory.' ac
+            ON ac.'.$this->_accountingCategoryPrefix.'category_id=tc.'.$this->_primaryKey.'
+            WHERE tc.'.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
+            AND ac.'.$this->_accountingCategoryPrefix.'accounting_id='.$accounting->getId();
+         $data = $this->query($sql);
+
+         $categories = $this->parseEntities($data);
+
+         return $categories;
+     }
+
+     public function addToAccounting($categoryId = 0, $accountingId = 0) {
+         if(empty($categoryId) || empty($accountingId)) {
+             throw new VSException(__METHOD__.' - Category id or accounting id is empty');
+         }
+
+         $result = $this->insert(array(
+             $this->_accountingCategoryPrefix.'accounting_id' => $accountingId,
+             $this->_accountingCategoryPrefix.'category_id' => $categoryId
+         ), $this->_tableAccountingCategory);
+
+         if(false === $result) {
+             throw new VSException(__METHOD__.' - There is an error while adding category to accounting');
+         }
+     }
+
      /**
       * Get a category by its key.
       * @param  string $key
@@ -35,6 +87,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
 
          return $this->parseEntity(VSArray::first($data));
      }
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.

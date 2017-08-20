@@ -67,9 +67,9 @@ class VSVersion {
 
         $sequences = VSString::explode($versionString, ".");
         $this->__major = VSNumber::parseInt($sequences[0]);
-        if (VSArray::has(1, $sequences)) $this->__minor = VSNumber::parseInt($sequences[1]);
-        if (VSArray::has(2, $sequences)) $this->__maintenance = VSNumber::parseInt($sequences[2]);
-        if (VSArray::has(3, $sequences)) $this->__build = VSNumber::parseInt($sequences[3]);
+        if (VSArray::hasKey(1, $sequences)) $this->__minor = VSNumber::parseInt($sequences[1]);
+        if (VSArray::hasKey(2, $sequences)) $this->__maintenance = VSNumber::parseInt($sequences[2]);
+        if (VSArray::hasKey(3, $sequences)) $this->__build = VSNumber::parseInt($sequences[3]);
 
         return $this;
     }

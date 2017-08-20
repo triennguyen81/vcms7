@@ -14,7 +14,19 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_tableName      = TABLE_PREFIX . 'accounting_transactions';
      protected $_primaryKey     = 'accounting_transactions_id';
      protected $_fieldPrefix    = 'accounting_transactions_';
-     //protected $_multipleCategory = true;
+
+     public $modelReceipt = null;
+
+     public function getItem($transactionId = 0, $reload = false) {
+         $transaction = parent::getItem($transactionId);
+         // Get category
+         if(!empty($transaction->getCategoryId())) {
+             $transactionCategory = $this->modelCategory->getItem($transaction->getCategoryId());
+             $transaction->setCategory($transactionCategory);
+         }
+
+         return $transaction;
+     }
 
      /**
       * Overwrite method of parent.
@@ -40,7 +52,14 @@ class VSAccountingTransactionModel extends VSModelERP {
              } catch(VSException $e) {}
          }
 
-         return parent::add($data);
+         $transactionId = parent::add($data);
+
+         if(!empty($data['receipt'])) {
+             $data['receipt']['transaction_id'] = $transactionId;
+             $receiptId = $this->modelReceipt->add($data['receipt']);
+         }
+
+         return $transactionId;
      }
 
      /**
@@ -78,6 +97,8 @@ class VSAccountingTransactionModel extends VSModelERP {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
+         $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
      }
 
      public function getAll($active = false)

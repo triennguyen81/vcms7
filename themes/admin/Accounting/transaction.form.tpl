@@ -12,62 +12,74 @@
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang accounting_name = 'Tài khoản' %}: <b>{{ accounting.getTitle }}</b></h3>
-            <p class="help-block inline">- Số dư hiện tại: <b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></p>
+            <p class="help-block inline">- {% lang accounting_current_balance = 'Số dư hiện tại' %}: <b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></p>
             <p class="help-block">{{ accounting.getDescription }}</p>
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
-            <div class="col-lg-12">
+        <div class="box-body no-padding">
+            <div id="transaction-error" class="alert alert-danger alert-dismissible" style="display: none;">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                <h4><i class="icon fa fa-ban"></i> {% lang global_error_header = 'Có lỗi xảy ra!' %}</h4>
+                <div id="transaction-error-message"></div>
+            </div>
+            <div class="col-lg-7 col-md-12">
                 <div class="row">
-                    <div class="col-lg-2 form-group">
-                        <label>Ngày ghi nhận</label>
+                    <div class="col-lg-4 col-sm-6 col-xs-4 form-group">
+                        <label>{% lang accounting_transaction_date = 'Ngày ghi nhận' %}</label>
                         <div class="input-group">
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input type="text" placeholder="{% lang noedit warehouse_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+                           <input type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
                         </div>
                     </div>
-                    <div class="col-lg-2 form-group">
+                    <div class="col-lg-4 col-sm-6 col-xs-4 form-group">
                         <label>{% lang accounting_transaction_type = "Loại giao dịch" %}</label>
-                        <select name="transaction_type" class="vs-select form-control">
+                        <select id="transaction-type" name="transaction_type" class="vs-select form-control">
                             {% for key, text in constant('VSAccountingTransactionType::TYPE') %}
                             <option value="{{ key }}">{{ LANG.t('accounting_transaction_type_'~key, text) }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-lg-3 form-group">
-                        <label>Chi tiết</label>
-                        <select class="vs-select form-control">
-                            <option value="1">CCC</option>
-                            <option value="2">CDM</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-5 form-group">
-                        <label>Đối tác giao dịch</label>
+                    <div class="col-lg-4 col-sm-12 col-xs-4 form-group">
+                        <label>{% lang accounting_transaction_amount = 'Số tiền' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <div class="input-group">
-                            <select name="person_id" style="width: 200px;" class="accounting-person">
-                            </select>
-                            <span class="input-group-btn inline">
-                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
-                            </span>
+                            <input type="text" class="form-control" name="amount" />
+                            <div class="input-group-addon">{{ accounting.currency.getSymbol }}</div>
                         </div>
-                        <p class="help-block">{% lang profile_btn_quick_create_help = 'Bấm thêm người giao hàng nếu không tìm thấy trong danh sách.' %}</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12 form-group">
+                        <label>{% lang accounting_transaction_category = 'Hạng mục' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <select name="category" class="accounting-transaction-category form-control">
+                            <option value="">{% lang accounting_transaction_category_input = 'Nhập chi tiết' %}</option>
+                        </select>
+                        <p class="help-block">{% lang accounting_transaction_category_help = 'Dành để thống kê thu chi theo hạng mục. Ví dụ: Thu tiền nước, Đóng tiền nhà.' %}</p>
+                    </div>
+                    <div class="col-lg-12 form-group">
+                        <label>{% lang accounting_transaction_description = 'Nội dung giao dịch' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <textarea rows=4 name="description" class="form-control"></textarea>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-3 form-group">
-                <label>Số tiền</label>
-                <input type="text" class="form-control" name="receipt[code]" />
-            </div>
-            <div class="col-lg-3 form-group">
-                <label>Số chứng từ</label>
-                <input type="text" class="form-control" name="receipt[code]" />
-                <p class="help-block">Không bắt buộc</p>
-            </div>
-            <div class="col-lg-6 form-group">
-                <label>Ghi chú</label>
-                <textarea class="form-control"></textarea>
+            <div class="col-lg-5 col-md-12">
+                <div class="form-group">
+                    <label>{% lang accounting_transaction_person = 'Đối tác giao dịch' %}</label>
+                    <div class="input-group">
+                        <select name="person_id" style="width: 200px;" class="accounting-person">
+                        </select>
+                        <span class="input-group-btn inline">
+                            <button data-toggle="modal" data-target="#modal-profile" data-callback="accountingCreateProfile"  type="button" class="btn btn-info">{% lang accounting_person_btn_quick_create = 'Thêm hồ sơ đối tác' %}</button>
+                        </span>
+                    </div>
+                    <p class="help-block">{% lang accounting_person_btn_quick_create_help = 'Bấm thêm hồ sơ đối tác nếu không tìm thấy trong danh sách.' %}</p>
+                </div>
+                <div class="form-group">
+                    <label>{% lang accounting_receipt_code = 'Mã chứng từ' %}</label>
+                    <input type="text" class="form-control" name="receipt[code]" />
+                    <p class="help-block">{% lang accounting_receipt_code_help = 'Giao dịch có kèm chứng từ. Nhập tại đây' %}</p>
+                </div>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">

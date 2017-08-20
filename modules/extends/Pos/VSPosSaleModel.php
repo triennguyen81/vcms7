@@ -99,13 +99,10 @@ class VSPosSaleModel extends VSModelERP {
              $accounting = $modelPos->getDefaultAccounting($pos->getId());
              $modelAccounting = VSModel::getInstance()->load('Accounting');
              // Add transaction
+             // Get date from order
              $stringTime = $order->getCreatedAt();
              $date = VSDateTime::createFromFormat('Y-m-d H:i:s', $stringTime);
-
-             $modelTransaction = VSModel::getInstance()->load($modelAccounting,'Transaction');
-             $lastTransaction = $modelTransaction->getLastByAccounting($accounting);
-             if(false === $lastTransaction) $transactioNumber = 1;
-             else $transactionNumber = $lastTransaction->getNumber()+1;
+             $stringDate = $date->format($language->t('datetime_format_input_date','d/m/Y'));
 
              $language = VSLanguageBackend::getInstance();
              $description = sprintf($language->t(
@@ -113,31 +110,23 @@ class VSPosSaleModel extends VSModelERP {
                  'Bán hàng theo đơn hàng số %s'), $order->getCode()
              );
 
-             $balance = $accounting->getBalance()+$order->getTotal();
-             $transactionId = $modelTransaction->add(array(
-                 'accounting_id' => $accounting->getId(),
-                 'category_id' => $pos->saleTransactionCategory()->getId(),
-                 'user_id' => $this->_getCreatorId(),
-                 'date' => $date->format('Y-m-d'),
-                 'number' => $transactionNumber,
+             $dataTransaction = array(
+                 'category' => $pos->saleTransactionCategory()->getId(),
+                 'date' => $stringDate,
                  'description' => $description,
-                 'deposit' => $order->getTotal(),
-                 'balance' => $balance
-             ));
+                 'transaction_type' => VSAccountingTransactionType::DEPOSIT,
+                 'amount' => $order->getTotal(),
+                 'receipt' => array(
+                    'code' => $order->getCode(),
+                    'date' => $stringDate,
+                    'object_type' => 'Order',
+                    'object_id' => $order->getId()
+                 )
+             );
 
-             $modelTransactionReceipt = VSModel::getInstance()->load($modelAccounting,'TransactionReceipt');
-             $modelTransactionReceipt->add(array(
-                 'transaction_id' => $transactionId,
-                 'code' => $order->getCode(),
-                 'date' => $date->format('Y-m-d'),
-                 'object_type' => 'Order',
-                 'object_id' => $order->getId()
-             ));
-             // Edit accounting balance
-             $modelAccounting->edit($accounting->getId(), array(
-                'balance' => $balance
-             ));
+             $modelAccounting->addTransaction($accounting, $dataTransaction);
          }
+
          return $order;
      }
 

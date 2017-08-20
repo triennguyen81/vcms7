@@ -10,5 +10,13 @@
  */
 
 class VSAccountingTransactionEntity extends VSEntity {
+    private $__category = null;
 
+    public function category() {
+        return $this->__category;
+    }
+
+    public function setCategory(VSAccountingTransactionCategoryEntity $category) {
+        $this->__category = $category;
+    }
 }

@@ -61,12 +61,22 @@ class VSArray
     }
 
     /**
+     * Check if a value existed in array.
+     * @param  mixed  $value
+     * @param  array  $array
+     * @return boolean
+     */
+    public static function has($value, $array) {
+        return in_array($value, $array);
+    }
+
+    /**
      * Check if a key exist in an array.
      * @param  string  $key
      * @param  array  $array
      * @return boolean
      */
-    public static function has($key, $array) {
+    public static function hasKey($key, $array) {
         return isset($array[$key]);
     }
 
@@ -190,7 +200,7 @@ class VSArray
         if(empty($keys)) return $array;
 
         foreach($keys as $key) {
-            if(self::has($key, $array)) self::remove($array, $key);
+            if(self::hasKey($key, $array)) self::remove($array, $key);
         }
 
         return $array;
