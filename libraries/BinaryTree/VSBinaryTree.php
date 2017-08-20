@@ -16,6 +16,7 @@ class VSBinaryTree extends VSModelBackend
     protected $_currentLang     = 'vi';
     protected $_descendants     = array();
     protected $_mandatoryFields = array('parent_id', 'left', 'right');
+    protected $_useLanguageRoot = true;
 
     public function __construct()
     {
@@ -44,6 +45,9 @@ class VSBinaryTree extends VSModelBackend
      */
     public function getRoot()
     {
+        // If binary tree does use language as root
+        if(false === $this->_useLanguageRoot) return $this->__getSuperRoot();
+
         // Check if root is already added in tree, just get from tree
         if (!empty($this->_items)) {
             $root = VSArray::first($this->_items);
@@ -54,16 +58,16 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Getting root from database
-        $rootData = $this->get(array(), array($this->_keyField => '@' . $this->_currentLang));
+        $dataRoot = $this->get(array(), array($this->_keyField => '@' . $this->_currentLang));
 
         // There is no root? Auto creating it
-        if (empty($rootData)) {
+        if (empty($dataRoot)) {
             // Get super root
             $root    = $this->appendChild();
             return $root;
         }
 
-        $root                         = $this->parseEntity(VSArray::first($rootData));
+        $root                         = $this->parseEntity(VSArray::first($dataRoot));
 
         return $root;
     }
@@ -389,23 +393,23 @@ class VSBinaryTree extends VSModelBackend
      */
     private function __getSuperRoot()
     {
-        $superRootData = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
+        $dataSuperRoot = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
 
         // If super root menu is not existed, just creating it
-        if (empty($superRootData)) {
-            $superRootData = array(
+        if (empty($dataSuperRoot)) {
+            $dataSuperRoot = array(
                 $this->_fieldPrefix . 'parent_id' => 0,
                 $this->_fieldPrefix . 'left'      => 1,
                 $this->_fieldPrefix . 'right'     => 2,
                 $this->_keyField                  => '@root',
             );
-            $superRootId   = $this->insert($superRootData);
-            $superRootData = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
+            $superRootId   = $this->insert($dataSuperRoot);
+            $dataSuperRoot = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
         }
 
-        $item = clone $this->_entity->init(current($superRootData));
+        $superRoot = clone $this->_entity->init(current($dataSuperRoot));
 
-        return $item;
+        return $superRoot;
     }
 
     /**
@@ -484,22 +488,22 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Enough parent info, now just start creating node
-        $treeItemData = array(
-            $this->_fieldPrefix . 'parent_id' => $parentId,
-            $this->_fieldPrefix . 'left'      => $parentRight,
-            $this->_fieldPrefix . 'right'     => $parentRight + 1,
+        $dataTreeItem = array(
+            'parent_id' => $parentId,
+            'left'      => $parentRight,
+            'right'     => $parentRight + 1,
         );
         // Make sure $data doesn't have protect fields to damage the tree structure
         $data         = $this->__protectFields($data);
-        $treeItemData = array_merge($treeItemData, $data);
-        $itemId       = $this->insert($treeItemData);
+        $dataTreeItem = array_merge($dataTreeItem, $data);
+        $itemId       = $this->add($dataTreeItem);
         if (!$itemId) {
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
 
         // Build item with full data to tree
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $child = $this->parseEntity(VSArray::first($treeItemData));
+        $dataTreeItem          = $this->get(array(), array($this->_primaryKey => $itemId));
+        $child = $this->parseEntity(VSArray::first($dataTreeItem));
 
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
@@ -570,17 +574,17 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $insertData                                    = $this->__protectFields($data);
-        $insertData[$this->_fieldPrefix . 'parent_id'] = $node->getParentId();
-        $insertData[$this->_fieldPrefix . 'left']      = $node->getRight() + 1;
-        $insertData[$this->_fieldPrefix . 'right']     = $node->getRight() + 2;
+        $insertData['parent_id'] = $node->getParentId();
+        $insertData['left']      = $node->getRight() + 1;
+        $insertData['right']     = $node->getRight() + 2;
 
-        $itemId = $this->insert($insertData);
+        $itemId = $this->add($insertData);
         if (!$itemId) {
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
 
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode          = clone $this->_entity->init(current($treeItemData));
+        $dataTreeItem          = $this->get(array(), array($this->_primaryKey => $itemId));
+        $insertedNode          = clone $this->_entity->init(current($dataTreeItem));
         $this->_items[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -604,18 +608,17 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $insertData                                    = $this->__protectFields($data);
-        $insertData[$this->_fieldPrefix . 'parent_id'] = $node->getParentId();
-        $insertData[$this->_fieldPrefix . 'left']      = $node->getLeft();
-        $insertData[$this->_fieldPrefix . 'right']     = $node->getLeft() + 1;
+        $insertData['parent_id'] = $node->getParentId();
+        $insertData['left']      = $node->getLeft();
+        $insertData['right']     = $node->getLeft() + 1;
 
-        $itemId = $this->insert($insertData);
+        $itemId = $this->add($insertData);
         if (!$itemId) {
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
 
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode          = clone $this->_entity->init(current($treeItemData));
-        $this->_items[$itemId] = $insertedNode;
+        $dataTreeItem          = $this->get(array(), array($this->_primaryKey => $itemId));
+        $insertedNode = $this->parseEntity(VSArray::first($dataTreeItem));
 
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($insertedNode->getLeft(), $itemId);
@@ -661,7 +664,7 @@ class VSBinaryTree extends VSModelBackend
 
         $updateData = $this->__protectFields($nodeData);
 
-        return $this->update($updateData, array($this->_primaryKey => $nodeId));
+        return $this->edit($nodeId, $updateData);
     }
 
     /**
@@ -671,11 +674,7 @@ class VSBinaryTree extends VSModelBackend
      */
     private function __protectFields($data = array())
     {
-        $protectedFields = array($this->_primaryKey,
-            $this->_fieldPrefix . 'parent_id',
-            $this->_fieldPrefix . 'left',
-            $this->_fieldPrefix . 'right',
-        );
+        $protectedFields = array('id','parent_id','left','right');
         foreach ($protectedFields as $v) {
             unset($data[$v]);
         }

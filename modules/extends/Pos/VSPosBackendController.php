@@ -42,14 +42,6 @@ class VSPosBackendController extends VSControllerBackend
         try {
             $pos = $this->model->getItem($data['pos_id']);
             $order = $this->modelSale->addToPos($pos, $data);
-
-            if(VSModule::checkInstall('Accounting')) {
-                // In case default account of this POS not existed yet
-                $accounting = $this->model->getDefaultAccounting($pos->getId());
-                $modelAccounting = VSModel::getInstance()->load('Accounting');
-                $modelAccounting->addOrder($accounting, $order);
-            }
-
             $this->setMessage($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
         }
         catch(VSException $e) {

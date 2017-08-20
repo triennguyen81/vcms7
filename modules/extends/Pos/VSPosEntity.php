@@ -17,11 +17,20 @@ class VSPosEntity extends VSEntity {
 	 * @var VSWarehouseEntity
 	 */
 	private $__warehouse = null;
+	private $__saleTransactionCategory = null;
+
+	public function saleTransactionCategory() {
+		return $this->__saleTransactionCategory;
+	}
+
+	public function setSaleTransactionCategory(VSAccountingTransactionCategoryEntity $transactionCategory) {
+		$this->__saleTransactionCategory = $transactionCategory;
+	}
 
 	public function warehouse() {
 		return $this->__warehouse;
 	}
-	
+
 	public function setWarehouse(VSWarehouseEntity $warehouse) {
 		$this->__warehouse = $warehouse;
 	}

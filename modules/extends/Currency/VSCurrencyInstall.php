@@ -74,7 +74,7 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
     {
         $currencyModel = VSModel::getInstance()->load('Currency');
         $currencyModel->add(array(
-            'title'         => 'Vietnamese đồng',
+            'title'         => 'Vietnam Dong',
             'symbol'        => 'đ',
             'iso_code' => 'VND',
             'is_default' => 1

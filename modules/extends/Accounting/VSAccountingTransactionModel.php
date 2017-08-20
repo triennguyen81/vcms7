@@ -17,6 +17,33 @@ class VSAccountingTransactionModel extends VSModelERP {
      //protected $_multipleCategory = true;
 
      /**
+      * Overwrite method of parent.
+      * @param  array $data
+      * @return integer - Id of added object.
+      */
+     public function add($data = array()) {
+         if(!empty($data['person_id'])) {
+             try {
+                 $modelProfile = VSModel::getInstance()->load('Profile');
+                 $person = $modelProfile->getItem($data['person_id']);
+                 $data['person_first_name'] = $person->getFirstName();
+                 $data['person_last_name'] = $person->getLastName();
+             } catch(VSException $e) {}
+         }
+
+         if(!empty($data['user_id'])) {
+             try {
+                 $modelAdmin = VSModel::getInstance()->load('Admin');
+                 $admin = $modelAdmin->getItem($data['user_id']);
+                 $data['user_first_name'] = $admin->getFirstName();
+                 $data['user_last_name'] = $admin->getLastName();
+             } catch(VSException $e) {}
+         }
+
+         return parent::add($data);
+     }
+
+     /**
       * Get last transaction of an account.
       * @param  VSAccountingEntity $accounting
       * @return VSAccountingTransactionEntity

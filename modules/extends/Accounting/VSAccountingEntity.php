@@ -10,5 +10,22 @@
  */
 
 class VSAccountingEntity extends VSEntity {
-    
+    private $__currency = null;
+    private $__owner = null;
+
+    public function owner() {
+        return $this->__owner;
+    }
+
+    public function setOwner(VSAdminEntity $owner) {
+        $this->__owner = $owner;
+    }
+
+    public function currency() {
+        return $this->__currency;
+    }
+
+    public function setCurrency(VSCurrencyEntity $currency) {
+        $this->__currency = $currency;
+    }
 }

@@ -3,7 +3,7 @@
 {% block body %}
 <form id="frm-warehouse-deposit" action="{{ MODULE_URL }}deposit" method="post">
 <input type="hidden" name="warehouse_id" value="{{ warehouse.getId }}" />
-<div class="col-lg-12" style="width: 1240px">
+<div class="col-lg-12" style="max-width: 1240px">
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">

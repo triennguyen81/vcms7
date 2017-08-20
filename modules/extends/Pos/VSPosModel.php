@@ -27,6 +27,9 @@ class VSPosModel extends VSModelERP
     protected $_tablePosWarehouse = TABLE_PREFIX.'pos_warehouses';
     protected $_posWarehousePrefix = 'pos_warehouses_';
 
+    protected $_tableTransactionCategory = TABLE_PREFIX.'pos_transaction_category';
+    protected $_transactionCategoryPrefix = 'pos_transaction_category_';
+
     public $modelTarget = null;
     public $modelTargetWeekdays = null;
 
@@ -281,15 +284,55 @@ class VSPosModel extends VSModelERP
         }
     }
 
+    public function getSaleTransactionCategory($posId = 0) {
+        if(empty($posId)) {
+            throw new VSException(__METHOD__.' - Pos id is empty');
+        }
+
+        $data = $this->first(array(),array(
+            $this->_transactionCategoryPrefix.'pos_id' => $posId
+        ), $this->_tableTransactionCategory);
+
+        if(empty($data)) return false;
+
+        try {
+            $modelAccounting = VSModel::getInstance()->load('Accounting');
+            $modelTransactionCategory = VSModel::getInstance()->load('TransactionCategory');
+            $transactionCategory = $modelTransactionCategory->getItem($data[$this->_transactionCategoryPrefix.'category_id']);
+        }
+        catch(VSException $e) {
+            return false;
+        }
+
+        return $transactionCategory;
+    }
+
     public function getDefaultAccounting($posId = 0) {
+        $pos = parent::getItem($posId);
+        $language = VSLanguageBackend::getInstance();
+        
         $modelAccounting = VSModel::getInstance()->load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos',$posId, true);
-        if(false !== $accounting) return $accounting;
+        if(false !== $accounting) {
+            // Check if there is transaction category for POS sale yet
+            $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'TransactionCategory');
+            $transactionCategory = $modelTransactionCategory->getByKey('pos_sale');
+            // If not create it
+            if(false === $transactionCategory) {
+                // Append it under super root
+                $transactionCategory = $modelTransactionCategory->appendChild(null, array(
+                    'title' => $language->t('pos_sale_transaction_category_title', 'Bán hàng'),
+                    'key' => 'pos_sale',
+                    'description' => $language->t('pos_sale_transaction_category_description', 'Bán hàng tại các cửa hàng (POS)')
+                ));
+            }
 
-        $pos = parent::getItem($posId);
+            $pos->setSaleTransactionCategory($transactionCategory);
 
-        $language = VSLanguageBackend::getInstance();
+            return $accounting;
+        }
+
         $description = $language->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
         $description .= ' '.$pos->getTitle();
 
@@ -301,7 +344,24 @@ class VSPosModel extends VSModelERP
             'object_id' => $pos->getId(),
             'is_default' => 1
         ));
+        // Check if POS have default transaction category yet
+        $transactionCategory = $this->getSaleTransactionCategory($posId);
+        if(false === $transactionCategory) {
+            // Check if there is transaction category for POS sale yet
+            $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'TransactionCategory');
+            $transactionCategory = $modelTransactionCategory->getByKey('pos_sale');
+            // If not create it
+            if(false === $transactionCategory) {
+                // Append it under super root
+                $transactionCategory = $modelTransactionCategory->appendChild(null, array(
+                    'title' => $language->t('pos_sale_transaction_category_title', 'Bán hàng'),
+                    'key' => 'pos_sale',
+                    'description' => $language->t('pos_sale_transaction_category_description', 'Bán hàng tại các cửa hàng (POS)')
+                ));
+            }
+        }
 
+        $pos->setSaleTransactionCategory($transactionCategory);
         $accounting = $modelAccounting->getItem($accountingId);
 
         return $accounting;

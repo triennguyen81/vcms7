@@ -16,50 +16,22 @@ class VSAccountingModel extends VSModelERP {
      protected $_fieldPrefix    = 'accountings_';
 
      public $modelTransaction = null;
+     public $modelTransactionReceipt = null;
 
-     public function addOrder(VSAccountingEntity $accounting, VSOrderEntity $order) {
-         // Add transaction
-         $stringTime = $order->getCreatedAt();
-         $date = VSDateTime::createFromFormat('Y-m-d H:i:s', $stringTime);
+     public $modelCurrency = null;
 
-         $lastTransaction = $this->modelTransaction->getLastByAccounting($accounting);
-         if(false === $lastTransaction) $transactioNumber = 1;
-         else $transactionNumber = $lastTransaction->getNumber()+1;
+     public function getItem($accountingId = 0, $reload = false) {
+         $accounting = parent::getItem($accountingId, $reload);
+         $currency = $this->modelCurrency->getItem($accounting->getCurrencyId());
+         $accounting->setCurrency($currency);
 
-         $language = VSLanguageBackend::getInstance();
-         $description = sprintf($language->t(
-             'accounting_add_transaction_by_order_description',
-             'Bán hàng theo đơn hàng số %s'), $order->getCode()
-         );
-
-         $balance = $accounting->getBalance()+$order->getTotal();
-         $transactionId = $this->modelTransaction->add(array(
-             'accounting_id' => $accounting->getId(),
-             'date' => $date->format('Y-m-d'),
-             'number' => $transactionNumber,
-             'description' => $description,
-             'deposit' => $order->getTotal(),
-             'balance' => $balance
-         ));
-
-         $this->modelTransactionReceipt->add(array(
-             'transaction_id' => $transactionId,
-             'code' => $order->getCode(),
-             'date' => $date->format('Y-m-d'),
-             'object_type' => 'Order',
-             'object_id' => $order->getId()
-         ));
-
-         $this->edit($accounting->getId(), array(
-            'balance' => $balance
-         ));
+         return $accounting;
      }
 
      public function add($data = array()) {
          // If no currency id passed, get default
          if(empty($data['currency_id'])) {
-             $modelCurrency = VSModel::getInstance()->load('Currency');
-             $currency = $modelCurrency->getDefault();
+             $currency = $this->modelCurrency->getDefault();
              $data['currency_id'] = $currency->getId();
          }
 
@@ -129,27 +101,34 @@ class VSAccountingModel extends VSModelERP {
 
          $this->modelTransaction = VSModel::getInstance()->load($this,'Transaction');
          $this->modelTransactionReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
+         $this->modelCurrency = VSModel::getInstance()->load('Currency');
      }
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
-         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
-        //  foreach ($data as $k => $v) {
-        //      $item                     = clone $this->_entity->init($v);
-        //      $items[$item->getId()] = $item;
-        //  }
-         //
-        //  $this->_items = array_merge($items, $this->_items);
-         //
-        //  return $items;
+         $elements = array();
+         $data     = $this->getPaging($elements);
+
+         $adminIds = array();
+         $currencyIds = array();
+         $accountings = array();
+         foreach($data as $row) {
+             $accounting = $this->parseEntity($row);
+             $accountings[$accounting->getId()] = $accounting;
+             $currencyIds[$accounting->getCurrencyId()] = $accounting->getCurrencyId();
+             $adminIds[$accounting->getOwnerId()] = $accounting->getOwnerId();
+         }
+
+         $modelAdmin = VSModel::getInstance()->load('Admin');
+         $admins = $modelAdmin->getByIds($adminIds);
+
+         $currencies = $this->modelCurrency->getByIds($currencyIds);
+         foreach($accountings as $accounting) {
+             $accounting->setCurrency($currencies[$accounting->getCurrencyId()]);
+             $accounting->setOwner($admins[$accounting->getOwnerId()]);
+         }
+
+
+         return $accountings;
      }
 }
