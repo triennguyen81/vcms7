@@ -284,6 +284,11 @@ class VSPosModel extends VSModelERP
         }
     }
 
+    /**
+     * Get sale transaction category of POS.
+     * @param  integer $posId
+     * @return VSAccountingTransactionCategoryEntity
+     */
     public function getSaleTransactionCategory($posId = 0) {
         if(empty($posId)) {
             throw new VSException(__METHOD__.' - Pos id is empty');
@@ -307,6 +312,52 @@ class VSPosModel extends VSModelERP
         return $transactionCategory;
     }
 
+    /**
+     * Add default acounting to POS.
+     * @param  integer $posId - POS id.
+     * @return VSAccountingEntity
+     */
+    public function addDefaultAccounting($posId = 0) {
+        $pos = parent::getItem($posId);
+        $language = VSLanguageBackend::getInstance();
+
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $description = $language->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
+        $description .= ' '.$pos->getTitle();
+
+        $accountingId = $modelAccounting->add(array(
+            'title' => $pos->getTitle(),
+            'description' => $description,
+            'owner_id' => $this->_getCreatorId(),
+            'object_type' => 'Pos',
+            'object_id' => $pos->getId(),
+            'is_default' => 1
+        ));
+
+        $accounting = $modelAccounting->getItem($accountingId);
+
+        // Check if there is transaction category for POS sale yet
+        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'TransactionCategory');
+        // Check if there is transaction category for POS sale yet
+        $transactionCategory = $modelTransactionCategory->getByKey('pos_sale');
+        // If not create it
+        if(false === $transactionCategory) {
+            // Append it under super root
+            $transactionCategory = $modelTransactionCategory->appendChild(null, array(
+                'title' => $language->t('pos_sale_transaction_category_title', 'Bán hàng'),
+                'key' => 'pos_sale',
+                'description' => $language->t('pos_sale_transaction_category_description', 'Bán hàng tại các cửa hàng (POS)')
+            ));
+        }
+
+        // Add it for later search
+        $modelTransactionCategory->addToAccounting(
+            $transactionCategoryId, $accounting->getId(), true
+        );
+
+        return $accounting;
+    }
+
     public function getDefaultAccounting($posId = 0) {
         $pos = parent::getItem($posId);
         $language = VSLanguageBackend::getInstance();
@@ -316,19 +367,7 @@ class VSPosModel extends VSModelERP
         $accounting = $modelAccounting->hasDefaultOfObject('Pos',$posId, true);
         // If default accounting does not exist, create it
         if(false === $accounting) {
-            $description = $language->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
-            $description .= ' '.$pos->getTitle();
-
-            $accountingId = $modelAccounting->add(array(
-                'title' => $pos->getTitle(),
-                'description' => $description,
-                'owner_id' => $this->_getCreatorId(),
-                'object_type' => 'Pos',
-                'object_id' => $pos->getId(),
-                'is_default' => 1
-            ));
-
-            $accounting = $modelAccounting->getItem($accountingId);
+            $accounting = $this->addDefaultAccounting($posId);
         }
 
         // Check if there is transaction category for POS sale yet
@@ -346,9 +385,13 @@ class VSPosModel extends VSModelERP
                     'key' => 'pos_sale',
                     'description' => $language->t('pos_sale_transaction_category_description', 'Bán hàng tại các cửa hàng (POS)')
                 ));
-
-                $modelTransactionCategory->addToAccounting($transactionCategory->getId(), $accountingId);
             }
+        }
+        // In case accounting & category existed but not linked yet
+        $hasCategoryId = $modelAccounting->hasCategoryId($accounting, $transactionCategory->getId());
+        if(!$hasCategoryId) {
+            // Add it for later search
+            $modelTransactionCategory->addToAccounting($transactionCategoryId, $accounting->getId(), true);
         }
 
         $pos->setSaleTransactionCategory($transactionCategory);
@@ -378,7 +421,7 @@ class VSPosModel extends VSModelERP
         $this->__addWarehouse($posId, $data['warehouse']);
         // Add default accounting account if accounting module is installled
         if(VSModule::checkInstall('Accounting')) {
-            $this->getDefaultAccounting($posId);
+            $this->addDefaultAccounting($posId);
         }
 
         $this->end();

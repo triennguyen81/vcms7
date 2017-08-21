@@ -9,6 +9,8 @@
  * @since VCMS 7.4.2, Accounting 1.0
  */
 
+require_once __DIR__.DS.'Type'.DS.'VSTransaction'.PHP_EXT;
+
 class VSAccountingModel extends VSModelERP {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'accountings';

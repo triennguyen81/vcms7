@@ -11,6 +11,15 @@
 
 class VSAccountingTransactionEntity extends VSEntity {
     private $__category = null;
+    private $__receipt = null;
+
+    public function receipt() {
+        return $this->__receipt;
+    }
+
+    public function setReceipt(VSAccountingTransactionReceiptEntity $receipt) {
+        $this->__receipt = $receipt;
+    }
 
     public function category() {
         return $this->__category;

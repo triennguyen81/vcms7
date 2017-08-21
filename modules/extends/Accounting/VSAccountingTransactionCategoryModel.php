@@ -20,6 +20,28 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
      protected $_accountingCategoryPrefix = 'accountings_transaction_categories_';
 
+     public function getByAccounting(VSAccountingEntity $accounting, $transactionType = null) {
+         if(!VSArray::hasKey($transactionType, VSAccountingTransactionType::TYPE)) {
+             throw new VSException(__METHOD__.' - Transaction type is illegal to get categories');
+         }
+
+         $filterField = 'is_income';
+         if($transactionType == VSAccountingTransactionType::WITHDRAW) {
+             $filterField = 'is_outcome';
+         }
+
+         $sql = 'SELECT * FROM '.$this->_tableName.' tc
+            LEFT JOIN '.$this->_tableAccountingCategory.' ac
+            ON ac.'.$this->_accountingCategoryPrefix.'category_id = tc.'.$this->_primaryKey.'
+            WHERE ac.'.$this->_accountingCategoryPrefix.'accounting_id = '.$accounting->getId().'
+            AND ac.'.$this->_accountingCategoryPrefix.$filterField.' = 1';
+        $data = $this->query($sql);
+        
+        $categories = $this->parseEntities($data);
+
+        return $categories;
+     }
+
      public function getByTitle($title = '') {
          $data = $this->first(array(),array(
              $this->_fieldPrefix.'title' => $title
@@ -54,15 +76,19 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
          return $categories;
      }
 
-     public function addToAccounting($categoryId = 0, $accountingId = 0) {
+     public function addToAccounting($categoryId = 0, $accountingId = 0, $isIncome = false, $isOutcome = false) {
          if(empty($categoryId) || empty($accountingId)) {
              throw new VSException(__METHOD__.' - Category id or accounting id is empty');
          }
 
-         $result = $this->insert(array(
+         $data = array(
              $this->_accountingCategoryPrefix.'accounting_id' => $accountingId,
-             $this->_accountingCategoryPrefix.'category_id' => $categoryId
-         ), $this->_tableAccountingCategory);
+             $this->_accountingCategoryPrefix.'category_id' => $categoryId,
+             $this->_accountingCategoryPrefix.'is_income' => $isIncome?1:0,
+             $this->_accountingCategoryPrefix.'is_outcome' => $isOutcome?1:0,
+         );
+
+         $result = $this->insert($data, $this->_tableAccountingCategory);
 
          if(false === $result) {
              throw new VSException(__METHOD__.' - There is an error while adding category to accounting');

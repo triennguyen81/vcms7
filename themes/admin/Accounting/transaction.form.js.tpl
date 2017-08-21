@@ -10,7 +10,7 @@ $(".datepicker").datepicker({
 
 var $categorySearchData = {
     container: $('.accounting-transaction-category'),
-    url: '{{ BASE_URL }}accounting/suggestcategory/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
+    url: '{{ MOUDLE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
     tags: true,
     tokenSeparators: [';']
 };
@@ -35,6 +35,6 @@ var accountingCreateProfile = function(data) {
 }
 
 $('#transaction-type').change(function(){
-    $categorySearchData.url = '{{ BASE_URL }}accounting/suggestcategory/{{ accounting.getId }}/'+$(this).val();
+    $categorySearchData.url = '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/'+$(this).val();
 })
 </script>

@@ -12,6 +12,35 @@
 class VSAccountingEntity extends VSEntity {
     private $__currency = null;
     private $__owner = null;
+    private $__transactions = array();
+    private $__totalDeposit = null;
+    private $__totalWithdraw = null;
+
+    public function totalWithdraw() {
+        if(null === $this->__totalWithdraw) {
+            foreach($this->__transactions as $transaction) {
+                $this->__totalDeposit += floatval($transaction->getDeposit());
+                $this->__totalWithdraw += floatval($transaction->getWithdraw());
+            }
+        }
+
+        return $this->__totalWithdraw;
+    }
+
+    public function totalDeposit() {
+        if(null === $this->__totalDeposit) {
+            foreach($this->__transactions as $transaction) {
+                $this->__totalDeposit += floatval($transaction->getDeposit());
+                $this->__totalWithdraw += floatval($transaction->getWithdraw());
+            }
+        }
+
+        return $this->__totalDeposit;
+    }
+
+    public function addTransactions($transactions = array()) {
+        $this->__transactions += $transactions;
+    }
 
     public function owner() {
         return $this->__owner;

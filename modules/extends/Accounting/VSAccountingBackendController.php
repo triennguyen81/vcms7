@@ -9,8 +9,6 @@
  * @since VCMS 7.4.2, Accounting 1.0
  */
 
-require_once __DIR__.DS.'Type'.DS.'VSTransaction'.PHP_EXT;
-
 class VSAccountingBackendController extends VSControllerBackend
 {
     private static $__instance = null;
@@ -31,10 +29,89 @@ class VSAccountingBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelTransaction = VSModel::getInstance()->load($this->model,'Transaction');
         $this->modelCategory = VSModel::getInstance()->load($this->model,'TransactionCategory');
     }
 
-    public function suggestCategory() {
+    public function postView() {
+        $accountingId = $this->request->vs(2);
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to('accounting/view/'.$accountingId.'&' . $paramsString);
+    }
+
+    public function view() {
+        $accountingId = $this->request->vs(2);
+        $filters = $this->request->get();
+
+        try {
+            $accountings = $this->model->getAll();
+            if(!isset($accountings[$accountingId])) {
+                throw new VSException(
+                    'Không tìm thấy tài khoản mà bạn yêu cầu: #%d',
+                    'accounting_not_found', $accountingId
+                );
+            }
+
+            $accounting = $accountings[$accountingId];
+            // Get transaction in date range
+            $transactions = $this->modelTransaction->getByAccounting($accounting, $filters);
+            // Identify value for date picker boxes
+            $stringDateFrom = '';
+            if(empty($filters['from'])) {
+                $from = VSDateTime::create()->subtractDay(60);
+                $stringDateFrom = $from->format($this->lang->t('datetime_format_input_date','d/m/Y'));
+            } else $stringDateFrom = $filters['from'];
+
+            $stringDateTo = '';
+            if(!empty($filters['to'])) $stringDateTo = $filters['to'];
+            // Categories
+            $categories = array();
+            if(!empty($filters['transaction_type'])) {
+                $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
+            }
+
+            $this->view->make(array(
+                'accountings' => $accountings,
+                'accounting' => $accounting,
+                'transactions' => $transactions,
+                'dateFrom' => $stringDateFrom,
+                'dateTo' => $stringDateTo,
+                'categories' => $categories
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    public function postCategories() {
+        $accountingId = $this->request->post('accounting_id');
+        $transactionType = $this->request->post('transaction_type');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $accounting = $this->model->getItem($accountingId);
+            $categories = $this->modelCategory->getByAccounting($accounting, $transactionType);
+            $cs = array();
+            foreach($categories as $category) {
+                $cs[] = array('id' => $category->getId(), 'title' => $category->getTitle());
+            }
+
+            $result['categories'] = $cs;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    /**
+     * Suggest category.
+     */
+    public function suggestCategories() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');
         $accountingId = $this->request->vs(2);
@@ -51,64 +128,6 @@ class VSAccountingBackendController extends VSControllerBackend
             $a['text'] = $category->getTitle();
 
             $result[] = $a;
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postQuantity() {
-        $data = $this->request->post();
-        try {
-            $warehouse = $this->model->getItem($data['warehouse_id']);
-            $this->modelTracking->updateQuantity($warehouse, $data);
-            // Set success message
-            $this->setMessage(sprintf(
-                $this->lang->t('warehouse_quantity_success','Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
-                $warehouse->getTitle(), $warehouse->getId()
-            ));
-        }
-        catch(VSException $e) {
-            $this->setErrors($e->message());
-            // Redirect to main page if ware house id is empty
-            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
-        }
-
-        // Otherwise redirect to deposit page
-        VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
-    }
-
-    public function quantity() {
-        $warehouseId = $this->request->vs(2);
-
-        try {
-            $warehouse = $this->model->getItem($warehouseId);
-            // Load trackings of warehouse
-            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
-            // Load last deposit tracking by list of product trackings
-            $this->modelTrackingItem->loadLastDeposit($trackings);
-            // Load last quantity tracking by list of product trackings
-            $this->modelTrackingItem->loadLastQuantity($trackings);
-
-            $this->view->render('warehouse/form.quantity', array(
-                'warehouse' => $warehouse
-            ));
-        }
-        catch(VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('warehouse');
-        }
-    }
-
-    public function postDeleteTracking() {
-        $trackingId = $this->request->post('tracking_id');
-        $result = array('status' => true, 'message' => '');
-
-        try {
-            $this->modelTracking->remove($trackingId);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
         }
 
         VSJson::response($result);
@@ -154,27 +173,6 @@ class VSAccountingBackendController extends VSControllerBackend
         $accountings = $this->model->getAll();
         $this->view->make(array(
             'accountings' => $accountings
-        ));
-    }
-
-    private function __getGroups()
-    {
-        $groups = array();
-
-        $modelPermission = VSModel::getInstance()->load('Permission');
-        $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
-        $groups          = $modelGroup->getAll(true);
-
-        return $groups;
-    }
-
-    public function create(){
-        $groups = $this->__getGroups();
-        // $lastDayOfMonth = VSDateTime::lastDayOfMonth();
-
-        $this->view->render('Pos/form', array(
-            'groups' => $groups,
-            'lastDayOfMonth' => $lastDayOfMonth
         ));
     }
 

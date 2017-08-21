@@ -15,7 +15,78 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_primaryKey     = 'accounting_transactions_id';
      protected $_fieldPrefix    = 'accounting_transactions_';
 
+     protected $_tableReceipt = TABLE_PREFIX.'accounting_transaction_receipts';
+     protected $_receiptPrefix = 'accounting_transaction_receipts_';
+
+     protected $_tableCategory = TABLE_PREFIX.'accounting_transaction_categories';
+     protected $_categoryPrefix = 'accounting_transaction_categories_';
+
      public $modelReceipt = null;
+
+     /**
+      * Get transaction of an accounting's account.
+      * @param  VSAccountingEntity $accounting
+      * @return array - List of transactions in account.
+      */
+     public function getByAccounting(VSAccountingEntity $accounting, $filters = array()) {
+         $conditions = array();
+         $conditions[] = 't.'.$this->_fieldPrefix.'accounting_id='.$accounting->getId();
+         // For date range filter
+         if(empty($filters['from']) && empty($filters['to'])) {
+             $conditions[] = '(t.'.$this->_fieldPrefix.'date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE())';
+         }
+         else {
+             if(!empty($filters['from'])) {
+                 $dateFrom = $this->parseInputDate($filters['from']);
+                 $conditions[] = 't.'.$this->_fieldPrefix.'date >= '.$this->doQuote($dateFrom->format('Y-m-d'));
+             }
+             if(!empty($filters['to'])) {
+                 $dateTo = $this->parseInputDate($filters['to']);
+                 $conditions[] = 't.'.$this->_fieldPrefix.'date <= '.$this->doQuote($dateFrom->format('Y-m-d'));
+             }
+         }
+         // For transaction type filter
+         if(!empty($filters['transaction_type'])) {
+             if($filters['transaction_type'] == VSAccountingTransactionType::DEPOSIT) {
+                 $conditions[] = 't.'.$this->_fieldPrefix.'deposit IS NOT NULL';
+             }
+             else $conditions[] = 't.'.$this->_fieldPrefix.'withdraw IS NOT NULL';
+         }
+         // Category filter
+         if(!empty($filters['category_id'])) {
+             $conditions[] = 't.'.$this->_fieldPrefix.'category_id = '.intval($filters['category_id']);
+         }
+
+         $sql = 'SELECT * FROM '.$this->_tableName.' t
+            LEFT JOIN '.$this->_tableReceipt.' tr
+            ON tr.'.$this->_receiptPrefix.'transaction_id=t.'.$this->_primaryKey.'
+            LEFT JOIN '.$this->_tableCategory.' tc
+            ON tc.'.$this->_categoryPrefix.'id=t.'.$this->_fieldPrefix.'category_id
+            WHERE '.VSString::implode(' AND ', $conditions).'
+            ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';
+        $data = $this->query($sql);
+
+        $transactions = array();
+        foreach($data as $row) {
+            $transaction = $this->parseEntity($row);
+
+            if(!empty($row[$this->_receiptPrefix.'id'])) {
+                $receipt = $this->modelReceipt->parseEntity($row);
+                $transaction->setReceipt($receipt);
+            }
+
+            if(!empty($row[$this->_categoryPrefix.'id'])) {
+                $category = $this->modelCategory->parseEntity($row);
+                $transaction->setCategory($category);
+            }
+
+            $transactions[$transaction->getId()] = $transaction;
+        }
+
+        $accounting->addTransactions($transactions);
+
+        return $transactions;
+     }
 
      public function getItem($transactionId = 0, $reload = false) {
          $transaction = parent::getItem($transactionId);

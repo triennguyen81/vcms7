@@ -12,19 +12,25 @@
  */
 
 class VSModelERP extends VSModelBackend {
+    public $lang = null;
+
+    public function __construct() {
+        parent::__construct();
+        $this->lang = VSLanguageBackend::getInstance();
+    }
+
     /**
      * Parse date input data, if it's empty, make it's today.
      * @param  string $dateString
-     * @return VSDateTimeEntity
+     * @return VSDateTime
      */
     public function parseInputDate($dateString = '') {
         $date = null;
 
         if(empty($dateString)) $date = VSDateTime::create();
         else {
-            $language = VSLanguageBackend::getInstance();
             $date = VSDateTime::createFromFormat(
-                $language->t('datetime_format_input_date','d/m/Y'), $dateString
+                $this->lang->t('datetime_format_input_date','d/m/Y'), $dateString
             );
         }
 

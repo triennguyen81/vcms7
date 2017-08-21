@@ -19,6 +19,17 @@ class VSDateTime extends DateTime
     private static $__dto = null;
 
     /**
+     * Subtract day of this instance.
+     * @param  integer $day - Number of day to subtract
+     * @return VSDateTime
+     */
+    public function subtractDay($day = 0) {
+        $this->sub(new DateInterval('P'.intval($day).'D'));
+
+        return $this;
+    }
+
+    /**
      * Get last day of specified month.
      * @param  string $month - Month with format Y-m. If not specified, get last day of current month.
      * @return VSDateTime - Last day of specified month.
