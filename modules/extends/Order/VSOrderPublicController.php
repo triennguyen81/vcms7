@@ -300,13 +300,22 @@ class VSOrderPublicController extends VSControllerPublic
         VSRedirect::to('order/info');
     }
 
+    private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem) {
+        // if(VSModule::checkInstall('Promotion')) {
+        //     $promotionHandler = VSPromotionHandler::getInstance();
+        //     return $promotionHandler->calculateCartItemTotal($cartItem);
+        // }
+
+        return $cartItem->sellPrice();
+    }
+
     private function __calculateCartItemTotal(VSCartItemEntity $cartItem) {
         if(VSModule::checkInstall('Promotion')) {
             $promotionHandler = VSPromotionHandler::getInstance();
             return $promotionHandler->calculateCartItemTotal($cartItem);
         }
 
-        $cartItem->total();
+        return $cartItem->total();
     }
     /**
      * Build order items from cart.
@@ -341,7 +350,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
 
-            $sellPrice = $this->__calculateCartItemTotal($item);
+            $sellPrice = $this->__calculateCartItemSellPrice($item);
 
             $subItems = array();
             foreach ($item->subItems() as $subProductId => $subItem) {
@@ -701,7 +710,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $promotionHandler = VSPromotionHandler::getInstance();
                     $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
                 }
-                
+
                 $data['total']  = $cart->total() - $totalCartDiscount;
 
                 if (empty($data['receiver'])) {
@@ -848,7 +857,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $order->setShippingFee($shippingFee);
             }
-            
+
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));

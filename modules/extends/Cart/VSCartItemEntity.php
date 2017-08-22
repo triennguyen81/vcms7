@@ -94,6 +94,14 @@ class VSCartItemEntity {
         return $total;
     }
 
+    public function sellPrice() {
+        if(!$this->__product instanceof VSProductEntity) return 0;
+
+        $productSellPrice = $this->__product->sellPrice($this->__quantity);
+
+        return $productSellPrice;
+    }
+
     public function id() {
         return $this->__id;
     }
