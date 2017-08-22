@@ -29,7 +29,8 @@ class VSValidate implements VSInterfaceLibrary
         return self::$__instance;
     }
 
-    public function autoLoader() {
+    public function autoLoader()
+    {
         $vendors = array(
             'GUMP' => VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT,
         );
@@ -63,7 +64,8 @@ class VSValidate implements VSInterfaceLibrary
 
     }
 
-    public static function isValid($data = array(), $rules = array()) {
+    public static function isValid($data = array(), $rules = array())
+    {
         return GUMP::is_valid($data, $rules);
     }
 
@@ -121,7 +123,7 @@ class VSValidate implements VSInterfaceLibrary
             throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $langGroup  = VSString::toLower(VSModule::parseModuleName($object));
+        $langGroup = VSString::toLower(VSModule::parseModuleName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
         $errors    = self::$__validator->errors();
@@ -130,8 +132,8 @@ class VSValidate implements VSInterfaceLibrary
         $errorsResult = array();
         $count        = 0;
         foreach ($errorMsgs as $message) {
-            $field    = VSString::removeFirst($errors[$count]['field'], "_", true);
-            $key = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
+            $field          = VSString::removeFirst($errors[$count]['field'], "_", true);
+            $key            = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
             $errorsResult[] = self::$__lang->t($key, $message);
             $count++;
         }
@@ -142,5 +144,25 @@ class VSValidate implements VSInterfaceLibrary
     public function getErrorFields()
     {
         return self::$__validator->errors();
+    }
+
+    /**
+     * Check if a variable is empty.
+     * @param  mixed  $var
+     * @return boolean
+     */
+    public static function isEmpty($var = null)
+    {
+        return empty($var);
+    }
+
+    /**
+     * Check variable is null
+     * @param  mixed  $var
+     * @return boolean
+     */
+    public static function isNull($var = null)
+    {
+        return is_null($var);
     }
 }

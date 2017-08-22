@@ -9,23 +9,31 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSVersion".PHP_EXT;
-class VSSystem {
+class VSSystem
+{
     /**
-     * Check if a variable is empty.
-     * @param  mixed  $var
-     * @return boolean
+     * Get server info for both Windows and Linux
+     * @return [type] [description]
      */
-    public static function isEmpty($var = null) {
-        return empty($var);
-    }
+    public static function getServerLoad()
+    {
+        $load = array();
+        if (PHP_OS == 'win') {
+            $wmi        = new COM("Winmgmts://");
+            $server     = $wmi->execquery("SELECT LoadPercentage FROM Win32_Processor");
+            $cpu_num    = 0;
+            $load_total = 0;
+            foreach ($server as $cpu) {
+                $cpu_num++;
+                $load_total += $cpu->loadpercentage;
+            }
 
-    /**
-     * Check variable is null
-     * @param  mixed  $var
-     * @return boolean
-     */
-    public static function isNull($var = null) {
-        return is_null($var);
+            $load[] = round($load_total / $cpu_num);
+
+        } else {
+            $load = sys_getloadavg();
+        }
+
+        return $load[0];
     }
 }

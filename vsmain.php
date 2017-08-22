@@ -7,33 +7,38 @@
  * @since 7.0
  */
 
- // Prevent access direct to this file
- if (!defined('VS_VCMS') && !defined('VS_ADMIN')) {
-     echo "Restricted access!";
-     exit;
- }
+// Prevent access direct to this file
+if (!defined('VS_VCMS') && !defined('VS_ADMIN')) {
+    echo "Restricted access!";
+    exit;
+}
 
- // Define DIRECTORY_SEPARATOR constant
- define('DS', DIRECTORY_SEPARATOR);
- // Define root path folder
- define('VS_ROOT_PATH', dirname(__FILE__) . DS);
- // Define Config path folder
- define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
- // Load constants, config file
- require_once VS_CONFIG_PATH . 'constants.php';
+// Define DIRECTORY_SEPARATOR constant
+define('DS', DIRECTORY_SEPARATOR);
+// Define root path folder
+define('VS_ROOT_PATH', dirname(__FILE__) . DS);
+// Define Config path folder
+define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
+// Load constants, config file
+require_once VS_CONFIG_PATH . 'constants.php';
 
- // Load library var dump
- if(true === DEBUG) require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
+// Load library var dump
+if (true === DEBUG) {
+    require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
+}
 
 // Autoload files class
 spl_autoload_register(function ($className) {
-    $libraryName  = substr($className, 2, strlen($className));
-    $libraryNames = array($libraryName);
-    $splittedNames          = preg_split('/(?=[A-Z])/', $libraryName);
+    $libraryName   = substr($className, 2, strlen($className));
+    $libraryNames  = array($libraryName);
+    $splittedNames = preg_split('/(?=[A-Z])/', $libraryName);
 
     $mergedName = "";
     foreach ($splittedNames as $key => $value) {
-        if (empty($value)) continue;
+        if (empty($value)) {
+            continue;
+        }
+
         $mergedName .= $value;
         $libraryNames[] = $mergedName;
     }
@@ -43,17 +48,21 @@ spl_autoload_register(function ($className) {
     //var_dump($libraryNames);exit;
     foreach ($libraryNames as $key => $libraryName) {
         $path = VS_LIBS_PATH . $libraryName;
-        if(!file_exists($path)) continue;
+        if (!file_exists($path)) {
+            continue;
+        }
 
-        $filePath = $path.DS.$className.PHP_EXT;
-        if(!file_exists($filePath)) continue;
+        $filePath = $path . DS . $className . PHP_EXT;
+        if (!file_exists($filePath)) {
+            continue;
+        }
 
         include_once $filePath;
         return;
     }
 });
 
-require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
+// require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
 $currentPHPVersion = VSVersion::create(PHP_VERSION);
 $comparePHPVersion = VSVersion::create('5.6.0');
