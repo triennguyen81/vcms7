@@ -32,9 +32,16 @@
                 {% for row in admins %}
                 <tr>
                     <td>{{ row.id }}</td>
+                    
                     <td><div class="iconAvatar">
+                    {% if row.getAvatar is not empty %}
                                 <img src="{{ row.getAvatar }}" class="img-responsive">
-                            </div></td>
+                           {%else %}
+                                <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" class="img-responsive">
+                                     
+                    {% endif %}
+                        </div>
+                    </td>
                     <td>{{ row.getLastName }}</td>
                     <td>{{ row.getFirstName }}</td>
                     <td>{{ row.getEmail }}</td>
