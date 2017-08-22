@@ -32,28 +32,6 @@ class VSFrontpageBackendController extends VSControllerBackend
         parent::__construct();
     }
 
-    public function getServerLoad()
-    {
-        $load = array();
-        if (stristr(PHP_OS, 'win')) {
-            $wmi        = new COM("Winmgmts://");
-            $server     = $wmi->execquery("SELECT LoadPercentage FROM Win32_Processor");
-            $cpu_num    = 0;
-            $load_total = 0;
-            foreach ($server as $cpu) {
-                $cpu_num++;
-                $load_total += $cpu->loadpercentage;
-            }
-
-            $load[] = round($load_total / $cpu_num);
-
-        } else {
-            $load = sys_getloadavg();
-        }
-
-        return $load[0];
-    }
-
     public function index()
     {
         if (VSSetting::s('global_admin_dashboard', 1)) {
@@ -86,7 +64,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             $percentFree  = floor(($freeDisk / $totalDisk) * 100);
             $percentUsed  = floor(($usedDisk / $totalDisk) * 100);
 
-            $cpuload = floor($this->getServerLoad());
+            $cpuload = floor(VSSystem::getServerLoad());
             // Get info admin member
             $admins      = VSModel::getInstance()->load('Admin');
             $members     = $admins->getAll();
