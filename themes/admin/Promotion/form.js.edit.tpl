@@ -1,3 +1,4 @@
+{% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
 <script type="text/javascript">
 $('#coupon-code-limit').change(function() {
     var $url = "{{ MODULE_URL }}changecouponcodelimit";
@@ -10,3 +11,4 @@ $('#coupon-code-limit').change(function() {
     });
 });
 </script>
+{% endif %}

@@ -1,5 +1,9 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+
+{% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/jquery.dataTables.min.css">
+{% endif %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 <style type="text/css">
 #code-container {
@@ -62,14 +66,52 @@
             <!-- /.box-body -->
         </div>
         <!-- /.box -->
+        {% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+            {% include 'Promotion/index.code.tpl' %}
+        {% endif %}
     </form>
 </div>
 {% endblock %}
+
 {% block custom_js %}
-    {% include 'Promotion/form.js.tpl' %}
-    {% if not promotion.getId %}
-        {% include 'Promotion/form.js.new.tpl' %}
-    {% else %}
-        {% include 'Promotion/form.js.edit.tpl' %}
-    {% endif %}
+
+{% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+{% include 'partials/editable.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/jquery.dataTables.min.js" type="text/javascript"></script>
+{#<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.min.js" type="text/javascript"></script>#}
+<script type="text/javascript">
+$(document).ready(function() {
+    $('#treetable').DataTable( {
+        // "lengthMenu": [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
+        'language': {
+            "emptyTable":     "Không có dữ liệu",
+            "info":           "Hiển thị từ _START_ đến _END_ của _TOTAL_ mã",
+            "infoEmpty":      "Đang hiển thị từ 0 đến 0 của 0 mã",
+            "infoFiltered":   "(kết quả lọc từ tất cả _MAX_ mã)",
+            "infoPostFix":    "",
+            "thousands":      ",",
+            "lengthMenu":     "Hiển thị _MENU_ mã",
+            "loadingRecords": "Đang tải...",
+            "processing":     "Đang thực hiện...",
+            "search":         "Tìm mã:",
+            "zeroRecords":    "Không có mã nào phù hợp",
+            "paginate": {
+                "first":      "Trang đầu",
+                "last":       "Trang cuối",
+                "next":       "Tiếp theo",
+                "previous":   "Trước đó"
+            },
+        }
+    });
+});
+</script>
+{% endif %}
+
+{% include 'Promotion/form.js.tpl' %}
+{% if not promotion.getId %}
+    {% include 'Promotion/form.js.new.tpl' %}
+{% else %}
+    {% include 'Promotion/form.js.edit.tpl' %}
+{% endif %}
+
 {% endblock %}
