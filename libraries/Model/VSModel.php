@@ -329,7 +329,7 @@ class VSModel
     /**
      * Start transaction
      */
-    protected function start()
+    public function start()
     {
         $this->__db->start();
     }
@@ -337,7 +337,7 @@ class VSModel
     /**
      * Commit the transaction
      */
-    protected function end()
+    public function end()
     {
         $this->__db->end();
     }
@@ -345,7 +345,7 @@ class VSModel
     /**
      * Start PDO Rollback
      */
-    protected function back()
+    public function back()
     {
         $this->__db->back();
     }

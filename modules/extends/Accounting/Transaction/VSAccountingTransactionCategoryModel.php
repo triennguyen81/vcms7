@@ -36,7 +36,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
             WHERE ac.'.$this->_accountingCategoryPrefix.'accounting_id = '.$accounting->getId().'
             AND ac.'.$this->_accountingCategoryPrefix.$filterField.' = 1';
         $data = $this->query($sql);
-        
+
         $categories = $this->parseEntities($data);
 
         return $categories;
@@ -114,6 +114,13 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
          return $this->parseEntity(VSArray::first($data));
      }
 
+     public function getAll() {
+         $categories = $this->getLevels();
+
+         VSArray::shift($categories);
+
+         return $categories;
+     }
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -134,27 +141,5 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-     }
-
-     public function getAll($active = false)
-     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
-         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
-        //  foreach ($data as $k => $v) {
-        //      $item                     = clone $this->_entity->init($v);
-        //      $items[$item->getId()] = $item;
-        //  }
-         //
-        //  $this->_items = array_merge($items, $this->_items);
-         //
-        //  return $items;
      }
 }

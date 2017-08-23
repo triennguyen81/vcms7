@@ -29,8 +29,8 @@ class VSAccountingBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelTransaction = VSModel::getInstance()->load($this->model,'Transaction');
-        $this->modelCategory = VSModel::getInstance()->load($this->model,'TransactionCategory');
+        $this->modelTransaction = VSModel::getInstance()->load($this->model,'Transaction/');
+        $this->modelCategory = VSModel::getInstance()->load($this->model,'Transaction/TransactionCategory');
     }
 
     public function postView() {
@@ -76,6 +76,60 @@ class VSAccountingBackendController extends VSControllerBackend
                 'transactions' => $transactions,
                 'dateFrom' => $stringDateFrom,
                 'dateTo' => $stringDateTo,
+                'categories' => $categories
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    public function postSaveCategory() {
+        $category = $this->_checkRequestId();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                if(false === $category) {
+                    $parentId = empty($data['parent_id'])?null:$data['parent_id'];
+                    $this->modelCategory->appendChild($parentId,$data);
+                    $message = $this->lang->t('accounting_category_add_success','Hạng mục thu/chi được thêm vào thành công');
+                }
+                else {
+                    $this->modelCategory->edit($category->getId(), $data);
+                    $message = $this->lang->t('accounting_category_edit_success','Hạng mục thu/chi được chỉnh sửa thành công');
+                }
+
+                $this->setMessage($message);
+                VSRedirect::to('accounting/categories');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+
+            $categories = $this->modelCategory->getAll();
+            $category = $this->modelCategory->parseEntity($data);
+            $this->view->render('Accounting/Category/main', array(
+                'category' => $category,
+                'categories' => $categories
+            ));
+        }
+    }
+
+    public function categories() {
+        try {
+            $categories = $this->modelCategory->getAll();
+            $this->view->render('Accounting/Category/main', array(
                 'categories' => $categories
             ));
         }
@@ -176,46 +230,60 @@ class VSAccountingBackendController extends VSControllerBackend
         ));
     }
 
-    public function postSave(){
-        $pos = $this->_checkRequestId();
+    public function edit() {
+        $accountingId = $this->request->vs(2);
 
-        $data = $this->request->post();
-
-        $postData = $this->validate->run($data, array(
-            'name' => 'required',
-        ), false);
-
-        $errors = $this->validate->getErrors($this);
-
-        if(empty($errors)) {
-            try {
-                if(false === $pos) {
-                    $posId = $this->model->add($data);
-                    $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
-                }
-                else {
-                    $this->model->edit($pos->getId(), $data);
-                    $msg = sprintf(
-                        $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
-                        $pos->getName(), $pos->getId()
-                    );
-                }
-
-                $this->setMessage($msg);
-                VSRedirect::to('pos');
-            }
-            catch(VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-
-        if(!empty($errors)) {
-            $groups = $this->__getGroups();
-            $this->setErrors($errors);
-            $this->view->render('pos/form', array(
-                'pos'      => $this->model->parseEntity($data),
-                'groups'     => $groups
+        try {
+            $accounting = $this->model->getItem($accountingId);
+            $this->view->render('Accounting/form',array(
+                'accounting' => $accounting
             ));
         }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('accounting');
+        }
     }
+    // public function postSave(){
+    //     $pos = $this->_checkRequestId();
+    //
+    //     $data = $this->request->post();
+    //
+    //     $postData = $this->validate->run($data, array(
+    //         'name' => 'required',
+    //     ), false);
+    //
+    //     $errors = $this->validate->getErrors($this);
+    //
+    //     if(empty($errors)) {
+    //         try {
+    //             if(false === $pos) {
+    //                 $posId = $this->model->add($data);
+    //                 $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
+    //             }
+    //             else {
+    //                 $this->model->edit($pos->getId(), $data);
+    //                 $msg = sprintf(
+    //                     $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
+    //                     $pos->getName(), $pos->getId()
+    //                 );
+    //             }
+    //
+    //             $this->setMessage($msg);
+    //             VSRedirect::to('pos');
+    //         }
+    //         catch(VSException $e) {
+    //             $errors[] = $e->message();
+    //         }
+    //     }
+    //
+    //     if(!empty($errors)) {
+    //         $groups = $this->__getGroups();
+    //         $this->setErrors($errors);
+    //         $this->view->render('pos/form', array(
+    //             'pos'      => $this->model->parseEntity($data),
+    //             'groups'     => $groups
+    //         ));
+    //     }
+    // }
 }

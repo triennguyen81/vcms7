@@ -63,6 +63,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
                 ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
                 ->addColumn('key')->setVarchar(32)->addComment('Khoá để truy xuất hạng mục')
+                ->addColumn('is_operating')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hạng mục thuộc giao dịch vận hành')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addIndex('key')

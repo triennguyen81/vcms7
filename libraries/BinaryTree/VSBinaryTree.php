@@ -102,7 +102,7 @@ class VSBinaryTree extends VSModelBackend
 
         $node = $this->parseEntity(VSArray::first($data));
         // Is this one super root node?
-        if ($node->getParentId() == 0) {
+        if ($this->_useLanguageRoot && $node->getParentId() == 0) {
             throw new VSException(__METHOD__ . ' - VCMS does not allow to get super root node');
         }
 

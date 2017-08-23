@@ -1,12 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
-<style type="text/css">
-.vs-header-filter {
-    display: inline-block;
-    float: none;
-}
-</style>
 {% endblock %}
 {% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block body %}
@@ -34,7 +28,7 @@
                             <div class="input-group-addon">
                                  <i class="fa fa-calendar"></i>
                             </div>
-                           <input id="pos-sale-view-date" name="from" value="{{ dateFrom }}" class="date-picker form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
+                           <input id="pos-sale-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
                         </div>
                     </div>
                 </div>
@@ -62,7 +56,7 @@
                 {% for target in saleStatistic.targets %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td>{{ target.getProductTitle }}</td>
+                        <td><a href="#" data-id="{{ target.getId }}" data-expand=false class="btn-sale-detail">{{ target.getProductTitle }}</a></td>
                         <td align="right">{{ saleStatistic.sale(target.getId).quantity }}</td>
                         <td align="right">{{ target.totalQuantityTargetByDateRange(dateRange)|number_format }}</td>
                         <td align="right">{{ saleStatistic.sale(target.getId).total|number_format(2) }}</td>
@@ -77,6 +71,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
 {% include 'Pos/sale.view.js.tpl' %}
 {% endblock custom_js %}

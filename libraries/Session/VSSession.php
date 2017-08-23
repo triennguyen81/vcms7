@@ -8,6 +8,7 @@
  * @author Nam Nguyen Viet
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Session 1.0
  */
 class VSSession
 {
@@ -51,7 +52,7 @@ class VSSession
         if(!is_string($key)) {
             throw new VSException(__METHOD__." - Session key must be string");
         }
-        
+
         $_SESSION[$key] = $value;
     }
 

@@ -182,9 +182,9 @@ class VSAccountingModel extends VSModelERP {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
 
-         $this->modelTransaction = VSModel::getInstance()->load($this,'Transaction');
-         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
-         $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
+         $this->modelTransaction = VSModel::getInstance()->load($this,'Transaction/');
+         $this->modelReceipt = VSModel::getInstance()->load($this,'Transaction/TransactionReceipt');
+         $this->modelCategory = VSModel::getInstance()->load($this,'Transaction/TransactionCategory');
          $this->modelCurrency = VSModel::getInstance()->load('Currency');
      }
 
