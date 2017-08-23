@@ -251,6 +251,72 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $this->insert($data, $this->_tableLimit);
     }
 
+    /**
+     * Add object for coupon code
+     * @param  integer         $codeId       id of coupon code
+     * @param  string|object   $object       object type
+     * @param  array           $objectIds    array of list object id
+     * @return void
+     */
+    public function addObjects($codeId = 0, $object = '', $objectIds = array())
+    {
+        if (empty($object)) {
+            throw new VSException(__METHOD__ . " - Object is empty");
+        }
+
+        if (empty($codeId)) {
+            throw new VSException(__METHOD__ . " - Coupon code id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+
+        // delete linked object
+        $this->massDelete(array(
+            $this->_objectPrefix . 'code_id'     => $codeId,
+            $this->_objectPrefix . 'object_type' => $moduleName,
+        ), $this->_tableObject);
+
+        $data = array(
+            $this->_objectPrefix . 'code_id'     => $codeId,
+            $this->_objectPrefix . 'object_type' => $moduleName,
+        );
+
+        foreach ($objectIds as $id) {
+            if (!empty($id)) {
+                $data[$this->_objectPrefix . 'object_id'] = $id;
+                $this->insert($data, $this->_tableObject);
+            }
+        }
+    }
+
+    public function getObjectIds($codeId = 0, $object = '')
+    {
+        if (empty($object)) {
+            return array();
+        }
+
+        if (empty($codeId)) {
+            return array();
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+
+        $data = $this->get(array(),
+            array(
+                $this->_objectPrefix . 'code_id'     => $codeId,
+                $this->_objectPrefix . 'object_type' => $moduleName,
+            ),
+            '', $this->_tableObject
+        );
+        $list = array();
+
+        foreach ($data as $v) {
+            $list[] = $v[$this->_objectPrefix . 'object_id'];
+        }
+
+        return $list;
+    }
+
     public function getAll($promotionId = 0)
     {
         $sql = 'SELECT cc.*,li.' . $this->_limitPrefix . 'limit FROM ' . $this->_tableName . ' cc ' .

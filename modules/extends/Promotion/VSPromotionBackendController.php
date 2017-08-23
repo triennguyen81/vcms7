@@ -76,6 +76,23 @@ class VSPromotionBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
+    public function postChangeCouponCodeCollaborator()
+    {
+        $couponCodeId   = $this->request->post('ccid');
+        $collaboratorId = $this->request->post('coid');
+        $result         = array('status' => true);
+
+        try {
+            $this->modelCouponCode->addObjects($couponCodeId, 'Collaborator', array($collaboratorId));
+            $result['message'] = $this->lang->t('promotion_coupon_code_change_collaborator_success', 'Gán mã khuyến mãi cho CTV thành công');
+        } catch (VSException $e) {
+            $result['status']  = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function search()
     {
         $title = $this->request->get('title');
@@ -176,12 +193,18 @@ class VSPromotionBackendController extends VSControllerBackend
             $productImgs = array();
             $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->products()));
 
+            $collaborators = array();
+            if (VSModule::checkInstall('Collaborator')) {
+                $collaborators = VSModel::getInstance()->load('Collaborator')->getAll();
+            }
+
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion'       => $promotion,
                 'discountProduct' => $this->model->getDiscountProduct($promotion->getId()),
                 'productImgs'     => $productImgs,
                 'listFiles'       => $this->modelFile->getDataByListIds('promotion', $id),
                 'couponCodes'     => $this->modelCouponCode->getAll($promotion->getId()),
+                'collaborators'   => $collaborators,
             ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
