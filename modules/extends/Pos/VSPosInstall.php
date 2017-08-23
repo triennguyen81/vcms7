@@ -73,6 +73,17 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('creator_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            /**
+             * Table store history of product price change. This for calculating sales target later.
+             */
+            ->addTable('pos_target_prices')->setPrimaryKey()->setBigInt(20)->unsigned()
+                ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id '
+                ->addColumn('price')->setDecimal()->unsigned()->addComment('Giá tại thời điểm thay đổi')
+                ->addCreatedAt()
+                ->addIndex(array('target_id','created_at'))
+                ->addForeignKey('target_id','id','pos_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ->addTable('pos_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('monday')->setSmallInt(5)->unsigned()->addComment('Thứ hai')
@@ -88,7 +99,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('pos_target_days')->setPrimaryKey('id')->setBigInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
-                ->addColumn('date')->setDate()->addComment('Ngày lưu chỉ tiêu')
+                ->addColumn('date')->setDate()->notNull()->addComment('Ngày lưu chỉ tiêu')
                 ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số lượng chỉ tiêu')
             /**
              * Table store 1-1 relationship between warehouse and pos.

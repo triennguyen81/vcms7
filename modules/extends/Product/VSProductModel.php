@@ -607,7 +607,10 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
+
+        VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
         $product = parent::edit($productId, $data);
+
 
         // Tier pricing
         if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {

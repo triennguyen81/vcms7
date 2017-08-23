@@ -1,0 +1,81 @@
+<?php
+/**
+ * Class VSPosTargetDayModel
+ * @category Module
+ * @package Pos
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.2, Pos 1.0
+ */
+
+class VSPosTargetDayModel extends VSModelBackend {
+     private static $__instance = null;
+     protected $_tableName      = TABLE_PREFIX . 'pos_target_days';
+     protected $_primaryKey     = 'pos_target_days_id';
+     protected $_fieldPrefix    = 'pos_target_days_';
+     //protected $_multipleCategory = true;
+
+     public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
+         if(empty($targets) || null === $dateRange) return array();
+
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
+            AND ('.$this->_fieldPrefix.'date BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+            AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
+         $data = $this->query($sql);
+
+         $dayTargets = array();
+         foreach($data as $row) {
+             $dayTarget = $this->parseEntity($row);
+             $targets[$row[$this->_fieldPrefix.'target_id']]->addDayTarget($dayTarget);
+             $dayTargets[$dayTarget->getId()] = $dayTarget;
+         }
+
+         return $dayTargets;
+     }
+
+     /**
+      * Get instance of object for Singleton.
+      * @return $__instance - Instance of object.
+      */
+     public static function getInstance()
+     {
+         if (null === self::$__instance) {
+             self::$__instance = new self();
+         }
+
+         return self::$__instance;
+     }
+
+     /**
+      * Class constructor. A model need to load an enity.
+      */
+     public function __construct()
+     {
+         parent::__construct();
+         $this->_entity = VSEntity::getInstance()->load($this);
+     }
+
+     public function getAll($active = false)
+     {
+        //  $elements = array();
+        //  $where    = array($this->_fieldPrefix . '' => );
+        //  if ($active) {
+        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //  }
+        //  $elements['where'] = $where;
+        //  $elements['pagesize'] = ;
+         //
+        //  $data     = $this->getPaging($elements);
+        //  $items = array();
+        //  foreach ($data as $k => $v) {
+        //      $item                     = clone $this->_entity->init($v);
+        //      $items[$item->getId()] = $item;
+        //  }
+         //
+        //  $this->_items = array_merge($items, $this->_items);
+         //
+        //  return $items;
+     }
+}

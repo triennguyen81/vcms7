@@ -11,7 +11,7 @@
 
 require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
 
-class VSPosBackendController extends VSControllerBackend
+class VSPosBackendController extends VSControllerERP
 {
     private static $__instance = null;
     /**
@@ -31,14 +31,14 @@ class VSPosBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelTarget = VSModel::getInstance()->load($this->model,'Target');
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'TargetWeekdays');
-        $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale');
+        $this->modelTarget = VSModel::getInstance()->load($this->model,'Target/');
+        $this->modelTargetPrice = VSModel::getInstance()->load($this->model,'Target/TargetPrice');
+        $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'Target/TargetWeekdays');
+        $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
-    public function postSale() {
+    private function __addSale() {
         $data = $this->request->post();
-
         try {
             $pos = $this->model->getItem($data['pos_id']);
             $order = $this->modelSale->addToPos($pos, $data);
@@ -47,14 +47,55 @@ class VSPosBackendController extends VSControllerBackend
         catch(VSException $e) {
             $this->setErrors($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos');
+            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
         }
 
-        VSRedirect::to('pos/sale/'.$data['pos_id']);
+        VSRedirect::to('pos/sale/add/'.$data['pos_id']);
     }
 
-    public function sale() {
-        $posId = $this->request->vs(2);
+    private function __viewTargetSaleDetail() {
+        $targetId = $this->request->post('target_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $target = $this->modelTarget->getItem($targetId);
+            // Get saved date range
+            $startDate = $this->getStartDate();
+            $endDate = $this->getEndDate();
+            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+            $saleDetails = $this->modelSale->getByTarget($target,$dateRange);
+
+            $result['html'] = $this->view->render('Pos/sale.view.items', array(
+                'target' => $target,
+                'saleDetails' => $saleDetails
+            ),false);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postSale() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'add':
+                    $this->__addSale();
+                break;
+            case 'detail':
+                    $this->__viewTargetSaleDetail();
+                break;
+        }
+    }
+
+    /**
+     * Add sale to a POS form.
+     */
+    private function __addSaleForm() {
+        $posId = $this->request->vs(3);
 
         try {
             $pos = $this->model->getItem($posId);
@@ -69,7 +110,59 @@ class VSPosBackendController extends VSControllerBackend
         ));
     }
 
+    private function __viewSale() {
+        $posId = $this->request->vs(3);
+
+        try {
+            $poss = $this->model->getAll();
+            $pos = $this->model->getItem($posId);
+            // Get saved date range
+            $startDate = $this->getStartDate();
+            $endDate = $this->getEndDate();
+            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+            // Get Target
+            $targets = $this->modelTarget->getByPos($pos, true);
+            $target = VSArray::first($targets);
+            $this->modelTarget->loadTargetDays($targets, $dateRange);
+            $this->modelTargetPrice->loadByTargets($targets, $dateRange);
+            // Get sale record
+            $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $targets, $dateRange);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
+        }
+
+        $this->view->render('pos/sale.view', array(
+            'poss' => $poss,
+            'pos' => $pos,
+            'saleStatistic' => $saleStatistic,
+            'dateRange' => $dateRange
+        ));
+    }
+
+    public function sale() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'add':
+                    $this->__addSaleForm();
+                break;
+            case 'view':
+                    $this->__viewSale();
+                break;
+        }
+    }
+
     public function index() {
+        $poss = $this->model->getAll();
+        $this->view->make(array(
+            'poss' => $poss
+        ));
+    }
+
+    public function list() {
         $poss = $this->model->getAll();
         $this->view->make(array(
             'poss' => $poss

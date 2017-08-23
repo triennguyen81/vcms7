@@ -48,7 +48,7 @@ class VSControllerBackend extends VSController
         // Global assets URL
         $globalAssetsURL = BASE_URL . 'themes/global/';
         $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
-        
+
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
@@ -63,10 +63,8 @@ class VSControllerBackend extends VSController
         }
 
         // Load admin menu
-        if (VSModule::checkInstall('Adminmenu')) {
-            $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
-            $this->view->addGlobal('MENU', $adminMenus);
-        }
+        $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
+        $this->view->addGlobal('MENU', $adminMenus);
 
         // Load count contact info new
         if (VSModule::checkInstall('Contact')) {
@@ -196,6 +194,11 @@ class VSControllerBackend extends VSController
 
     public function init()
     {
+        // For event handler
+        if(VSModule::checkInstall('Pos')) {
+            VSEvent::load('Pos');
+        }
+
         $action = $this->request->vs(1);
         switch($action) {
             case 'create':

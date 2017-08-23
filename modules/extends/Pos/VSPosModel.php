@@ -31,6 +31,7 @@ class VSPosModel extends VSModelERP
     protected $_transactionCategoryPrefix = 'pos_transaction_category_';
 
     public $modelTarget = null;
+    public $modelTargetPrice = null;
     public $modelTargetWeekdays = null;
 
     public function __construct()
@@ -38,8 +39,9 @@ class VSPosModel extends VSModelERP
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPosEntity');
 
-        $this->modelTarget = VSModel::getInstance()->load($this, 'Target');
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'TargetWeekdays');
+        $this->modelTarget = VSModel::getInstance()->load($this, 'Target/');
+        $this->modelTargetPrice = VSModel::getInstance()->load($this,'Target/TargetPrice');
+        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'Target/TargetWeekdays');
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
     }
 
@@ -104,6 +106,11 @@ class VSPosModel extends VSModelERP
                 'product_sku' => $product->getSku()
             );
             $targetId = $this->modelTarget->add($targetData);
+
+            $this->modelTargetPrice->add(array(
+                'target_id' => $targetId,
+                'price' => $product->getPrice()
+            ));
 
             $targetWeekdaysData = array(
                 'target_id' => $targetId,
@@ -294,9 +301,9 @@ class VSPosModel extends VSModelERP
             throw new VSException(__METHOD__.' - Pos id is empty');
         }
 
-        $data = $this->first(array(),array(
+        $data = $this->get(array(),array(
             $this->_transactionCategoryPrefix.'pos_id' => $posId
-        ), $this->_tableTransactionCategory);
+        ), 'LIMIT 0,1', $this->_tableTransactionCategory);
 
         if(empty($data)) return false;
 
@@ -391,7 +398,7 @@ class VSPosModel extends VSModelERP
         $hasCategoryId = $modelAccounting->hasCategoryId($accounting, $transactionCategory->getId());
         if(!$hasCategoryId) {
             // Add it for later search
-            $modelTransactionCategory->addToAccounting($transactionCategoryId, $accounting->getId(), true);
+            $modelTransactionCategory->addToAccounting($transactionCategory->getId(), $accounting->getId(), true);
         }
 
         $pos->setSaleTransactionCategory($transactionCategory);

@@ -5,7 +5,8 @@
  * @package DateTime
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, DateTime 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
@@ -17,6 +18,16 @@ class VSDateTime extends DateTime
     private static $__instance = null;
     private static $__lang = null;
     private static $__dto = null;
+
+    /**
+     * Add day of this instance.
+     * @param  integer $day - Number of day to add.
+     */
+    public function addDay($day = 0) {
+        $this->add(new DateInterval('P'.intval($day).'D'));
+
+        return $this;
+    }
 
     /**
      * Subtract day of this instance.

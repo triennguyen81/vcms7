@@ -56,12 +56,15 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('products')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
                 ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Sản phẩm')
-                ->addColumn('code')->setVarchar(50)->addComment('Mã sản phẩm') // Change to 'SKU' from version 1.1
+                // Change to 'SKU' from version 1.1
+                ->addColumn('code')->setVarchar(50)->addComment('Mã sản phẩm')
                 ->addColumn('intro')->setText()->addComment('Giới thiệu sản phẩm')
                 ->addColumn('content')->setText()->addComment('Nội dung sản phẩm')
-                ->addColumn('in_stock')->setInt(11)->addComment('Số sản phẩm tồn kho') // Change to 'quantity' from version 1.1
+                // Change to 'quantity' from version 1.1
+                ->addColumn('in_stock')->setInt(11)->addComment('Số sản phẩm tồn kho')
                 ->addColumn('price')->setInt(11)->unsigned()->addComment('Giá bán')
-                ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá khuyến mãi') // Change to special_price from version 1.1
+                // Change to special_price from version 1.1
+                ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá khuyến mãi')
                 ->addColumn('title_tag')->setVarchar(150)->addComment('Tag tiêu đề Sản phẩm')
                 ->addColumn('meta_keyword')->setVarchar(150)->addComment('Từ khóa Sản phẩm')
                 ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Sản phẩm')
@@ -144,6 +147,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.2')
             ->addTable('products')
+                // Dropped in version 1.3
                 ->addColumn('bought')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lần được mua')
                 ->addColumn('is_configuration')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Flag configuration product')
                 ->addIndex(array('is_configuration'))

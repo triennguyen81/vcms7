@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang pos_form_sale_header = 'Ghi nhận bán hàng' %}{% endblock %}
 {% block body %}
-<form id="frm-warehouse-deposit" action="{{ MODULE_URL }}sale" method="post">
+<form id="frm-warehouse-deposit" action="{{ MODULE_URL }}sale/add" method="post">
 <input type="hidden" name="pos_id" value="{{ pos.getId }}" />
 <div class="col-lg-12" style="width: 1040px">
     <div class="box box-info">

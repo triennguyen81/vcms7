@@ -9,11 +9,91 @@
  * @since VCMS 7.4.2, Pos 1.0
  */
 
+require_once __DIR__.DS.'VSPosSaleStatistic'.PHP_EXT;
+
 class VSPosSaleModel extends VSModelERP {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'pos_sales';
      protected $_primaryKey     = 'pos_sales_id';
      protected $_fieldPrefix    = 'pos_sales_';
+
+     protected $_tableOrder = TABLE_PREFIX.'orders';
+     protected $_prefixOrder = 'orders_';
+
+     protected $_tableOrderProduct = TABLE_PREFIX.'orders_products';
+     protected $_prefixOrderProduct = 'orders_products_';
+
+     protected $_tableTarget = TABLE_PREFIX.'pos_targets';
+     protected $_prefixTarget = 'pos_targets_';
+
+     public $modelOrder = null;
+
+     public function getByTarget(VSPosTargetEntity $target, VSDateTimeRange $dateRange = null) {
+         $sql = 'SELECT ps.'.$this->_fieldPrefix.'date AS \'date\',
+                SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
+                SUM(op.'.$this->_prefixOrderProduct.'total) AS total
+            FROM '.$this->_tableName.' ps
+            LEFT JOIN '.$this->_tableOrder.' o
+                ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
+            LEFT JOIN '.$this->_tableOrderProduct.' op
+                ON op.'.$this->_prefixOrderProduct.'order_id = ps.'.$this->_fieldPrefix.'order_id
+            WHERE op.'.$this->_prefixOrderProduct.'product_id = '.$target->getProductId().'
+            AND ps.'.$this->_fieldPrefix.'pos_id = '.$target->getPosId().'
+            AND (ps.'.$this->_fieldPrefix.'date
+                BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')
+            GROUP BY ps.'.$this->_fieldPrefix.'date
+            ORDER BY ps.'.$this->_fieldPrefix.'date';
+         $data = $this->query($sql);
+
+         $saleDetails = array();
+         foreach($data as $row) {
+             $saleDetails[] = new VSPosSaleDetail($row);
+         }
+
+         return $saleDetails;
+     }
+
+     public function getStatisticByPosTargets(VSPosEntity $pos, $targets = array(), VSDateTimeRange $dateRange = null) {
+         $conditions = array();
+         $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+         if(null === $dateRange) {
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'date = CURDATE()';
+         }
+         else {
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'date
+                BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
+         }
+
+         $sql = 'SELECT SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
+            SUM(op.'.$this->_prefixOrderProduct.'price) as total,
+            t.'.$this->_prefixTarget.'id AS target_id FROM '.$this->_tableName.' ps
+            LEFT JOIN '.$this->_tableOrder.' o
+                ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
+            LEFT JOIN '.$this->_tableOrderProduct.' op
+                ON op.'.$this->_prefixOrderProduct.'order_id = o.'.$this->_prefixOrder.'id
+            LEFT JOIN '.$this->_tableTarget.' t
+                ON t.'.$this->_prefixTarget.'product_id = op.'.$this->_prefixOrderProduct.'product_id
+                AND t.'.$this->_prefixTarget.'pos_id = '.$pos->getId().'
+            WHERE '.VSString::implode(' AND ', $conditions).'
+            AND t.'.$this->_prefixTarget.'id IS NOT NULL
+            ORDER BY o.'.$this->_prefixOrder.'created_at';
+         $data = $this->query($sql);
+
+         $statistic = new VSPosSaleStatistic();
+         $statistic->addTargets($targets);
+
+         $sales = array();
+         foreach($data as $row) {
+             if(empty($row['quantity'])) continue;
+
+             $posSale = new VSPosSale($row);
+             $statistic->addSale($posSale);
+         }
+
+         return $statistic;
+     }
 
      /**
       * Add sale to POS.
@@ -150,6 +230,8 @@ class VSPosSaleModel extends VSModelERP {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+
+         $this->modelOrder = VSModel::getInstance()->load('Order');
      }
 
      public function getAll($active = false)

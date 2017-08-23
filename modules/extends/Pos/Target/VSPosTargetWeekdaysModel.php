@@ -15,6 +15,17 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
      protected $_primaryKey     = 'pos_target_weekdays_id';
      protected $_fieldPrefix    = 'pos_target_weekdays_';
 
+     public function getByTarget(VSPosTargetEntity $target) {
+         $data = $this->first(array(), array(
+             $this->_fieldPrefix.'target_id' => $target->getId()
+         ));
+
+         $weekdaysTarget = $this->parseEntity($data);
+         $target->setWeekdaysTarget($weekdaysTarget);
+
+         return $weekdaysTarget;
+     }
+
      public function loadByTargets($targets = array()) {
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')';

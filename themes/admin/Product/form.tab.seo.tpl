@@ -20,5 +20,5 @@
     </div>
 </div><!-- #product_seo -->
 {% else %}
-<input class="returnSlug inputSlug" type="hidden" name="slug" />
+<input class="returnSlug inputSlug" type="hidden" name="slug" value="{{ product.getSlug }}" />
 {% endif %}
