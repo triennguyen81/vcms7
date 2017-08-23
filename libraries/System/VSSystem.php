@@ -18,7 +18,7 @@ class VSSystem
     public static function getServerLoad()
     {
         $load = array();
-        if (PHP_OS == 'win') {
+        if (stristr(PHP_OS, 'win')) {
             $wmi        = new COM("Winmgmts://");
             $server     = $wmi->execquery("SELECT LoadPercentage FROM Win32_Processor");
             $cpu_num    = 0;

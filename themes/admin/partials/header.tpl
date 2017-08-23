@@ -58,9 +58,9 @@
                 <!-- Helper function -->
                 {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
                 {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
-                                {% if totalContactNew is not empty %}
+                 <!-- {% if totalContactNew is not empty %} -->
                 <!-- Messages: style can be found in dropdown.less-->
-                  <li class="dropdown messages-menu">
+                  <!-- <li class="dropdown messages-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                       <i class="fa fa-envelope-o"></i>
                       <span class="label label-success">{{ totalContactNew }}</span>
@@ -68,11 +68,11 @@
                     <ul class="dropdown-menu">
                       <li class="header">Bạn có {{totalContactNew}} tin nhắn mới</li>
                       <li>
-                        <!-- inner menu: contains the actual data -->
+                        
                         <ul class="menu">
                         {% for item in itemContact %}
                         {% if item.getView == 1 %}
-                          <li><!-- start message -->
+                          <li>
                             <a href="vsadmin.php?vs=contact/view/{{ item.getId }}">
                               <div class="pull-left">
                                 <i class="fa fa-envelope-o" aria-hidden="true"></i>
@@ -86,13 +86,13 @@
                           </li>
                           {% endif %}
                           {% endfor %}
-                          <!-- end message -->
+                         
                         </ul>
                       </li>
                       <li class="footer"><a href="{{ADMIN_URL}}Contact">Xem toàn bộ tin nhắn</a></li>
                     </ul>
-                  </li>
-                {% endif %}
+                  </li> -->
+                <!-- {% endif %} -->
                     <!-- Notifications: style can be found in dropdown.less -->
                 <!-- {% if ADMIN.isRoot %}     -->
                <!--  <li class="dropdown notifications-menu">
@@ -119,13 +119,13 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ VENDOR_THEME_URL }}AdminLTE/dist/img/user2-160x160.jpg{% endif %}" class="user-image" alt="User Image">
+                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ VENDOR_THEME_URL }}img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ VENDOR_THEME_URL }}AdminLTE/dist/img/user2-160x160.jpg{% endif %}" class="img-circle" alt="User Image">  
+                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">  
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.getLastlogin }}</small>

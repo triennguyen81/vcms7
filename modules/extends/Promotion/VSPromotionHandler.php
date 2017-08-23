@@ -83,7 +83,8 @@ class VSPromotionHandler
         if (empty($quantity)
             || !$promotion instanceof VSPromotionEntity
             || !$promotion->hasProduct($product)
-            || $promotion->getType() != VSPromotionType::COUPON_CODE) {
+            || $promotion->getType() != VSPromotionType::COUPON_CODE
+            || $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
             return 0;
         }
 
@@ -136,6 +137,11 @@ class VSPromotionHandler
         foreach ($this->__discountedByCouponCode as $discount) {
             $totalDiscount += $discount;
         }
+
+        /*if ($this->__inputCouponCodePromotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+        $cart = VSModel::getInstance()->load("Cart")->get();
+        $totalDiscount += ($cart->calculateTotal() * $this->__inputCouponCodePromotion->getValue() / 100);
+        }*/
 
         $this->__totalDiscount = $totalDiscount;
 
@@ -289,6 +295,7 @@ class VSPromotionHandler
 
         $discount         = 0;
         $productSellPrice = $product->sellPrice($quantity);
+
         foreach ($this->getQuantityPromotions() as $promotion) {
             if (!$promotion->hasProduct($product)) {
                 continue;
@@ -299,13 +306,46 @@ class VSPromotionHandler
                 continue;
             }
 
+            $modelPromotion   = VSModel::getInstance()->load("Promotion");
+            $cart             = VSModel::getInstance()->load("Cart")->get();
             $discountQuantity = 0;
+            $appliedProducts  = $promotion->products();
+            $discountProduct  = $modelPromotion->getDiscountProduct($promotion->getId());
+            $cartItems        = $cart->items();
+
             if (empty($typeEntity->getQuantity())) {
                 $discountQuantity = $this->__quantity;
             } elseif ($typeEntity->getType() == VSPromotionQuantityType::EACH) {
-                $discountQuantity = $quantity - $quantity % $typeEntity->getQuantity();
+                $verifyTotal = 0;
+                foreach ($cartItems as $k => $v) {
+                    // $k is product id
+                    // $v is cart item entity
+                    if (array_key_exists($k, $appliedProducts)) {
+                        $verifyTotal += $v->quantity();
+                    }
+                }
+
+                if ($verifyTotal >= $typeEntity->getQuantity()) {
+                    $discountQuantity = $quantity;
+                }
             } else {
-                $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
+                // if discount product has exist
+                if ($discountProduct) {
+                    $verifyTotal = 0;
+                    foreach ($cartItems as $k => $v) {
+                        // $k is product id
+                        // $v is cart item entity
+                        if (array_key_exists($k, $appliedProducts)) {
+                            $verifyTotal += $v->quantity();
+                        }
+                    }
+
+                    if ($verifyTotal >= $typeEntity->getQuantity() && $discountProduct->getId() == $item->id()) {
+                        $discountQuantity = 1;
+                    }
+                } else {
+                    $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
+                }
             }
 
             if ($promotion->getValueType() == VSPromotionValueType::FIXED) {

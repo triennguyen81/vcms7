@@ -41,7 +41,9 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelCart     = VSModel::getInstance()->load('cart');
 
         $this->modelUser = null;
-        if(VSModule::checkInstall('User')) $this->modelUser     = VSModel::getInstance()->load('User');
+        if (VSModule::checkInstall('User')) {
+            $this->modelUser = VSModel::getInstance()->load('User');
+        }
 
         // Module breadcrumb
         if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
@@ -135,8 +137,8 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $this->view->make(array(
-            'cart'               => $cart,
-            'captcha'            => $captchaImg
+            'cart'    => $cart,
+            'captcha' => $captchaImg,
         ));
     }
 
@@ -151,7 +153,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
-        $id = $this->request->vs(2);
+        $id   = $this->request->vs(2);
         $vars = array();
 
         try {
@@ -169,11 +171,11 @@ class VSOrderPublicController extends VSControllerPublic
 
             if (VSModule::checkInstall("Coin")) {
                 // Get coin account
-                $modelCoin   = VSModel::getInstance()->load("Coin");
+                $modelCoin           = VSModel::getInstance()->load("Coin");
                 $vars['coinAccount'] = $modelCoin->getByUser($user);
 
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
-                $vars['coinUsing']      = $modelCoinUsing->getByOrderId($order->getId());
+                $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $vars['coinUsing'] = $modelCoinUsing->getByOrderId($order->getId());
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -256,8 +258,8 @@ class VSOrderPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
 
-        if(VSModule::checkInstall("Promotion")
-        && !empty($products)) {
+        if (VSModule::checkInstall("Promotion")
+            && !empty($products)) {
             $modelPromotion = VSModel::getInstance()->load("Promotion");
             $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
         }
@@ -300,7 +302,8 @@ class VSOrderPublicController extends VSControllerPublic
         VSRedirect::to('order/info');
     }
 
-    private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem) {
+    private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem)
+    {
         // if(VSModule::checkInstall('Promotion')) {
         //     $promotionHandler = VSPromotionHandler::getInstance();
         //     return $promotionHandler->calculateCartItemTotal($cartItem);
@@ -309,8 +312,9 @@ class VSOrderPublicController extends VSControllerPublic
         return $cartItem->sellPrice();
     }
 
-    private function __calculateCartItemTotal(VSCartItemEntity $cartItem) {
-        if(VSModule::checkInstall('Promotion')) {
+    private function __calculateCartItemTotal(VSCartItemEntity $cartItem)
+    {
+        if (VSModule::checkInstall('Promotion')) {
             $promotionHandler = VSPromotionHandler::getInstance();
             return $promotionHandler->calculateCartItemTotal($cartItem);
         }
@@ -375,7 +379,7 @@ class VSOrderPublicController extends VSControllerPublic
                 );
             }
 
-            $total = $this->__calculateCartItemTotal($item);
+            $total        = $this->__calculateCartItemTotal($item);
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
@@ -527,11 +531,11 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate user input info
         $userInfo = array();
-        if(VSSetting::s('order_check_area', 1))
+        if (VSSetting::s('order_check_area', 1)) {
             if (isset($data['user'])) {
                 $errors = $this->__validateOrderAreas($data['user']);
             }
-
+        }
 
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
@@ -706,12 +710,15 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
 
                 $totalCartDiscount = 0;
-                if(VSModule::checkInstall('Promotion')) {
-                    $promotionHandler = VSPromotionHandler::getInstance();
+                if (VSModule::checkInstall('Promotion')) {
+                    $promotionHandler  = VSPromotionHandler::getInstance();
                     $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                    if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                        $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                    }
                 }
 
-                $data['total']  = $cart->total() - $totalCartDiscount;
+                $data['total'] = $cart->total() - $totalCartDiscount;
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
@@ -850,14 +857,13 @@ class VSOrderPublicController extends VSControllerPublic
             if (VSSetting::s('order_shipping_tracking', 0)) {
                 $shippingController = $this->__getShippingController();
                 $shippingFee        = $shippingController->create($order);
-                    $this->model->edit($order->getId(), array(
-                    'shipping_fee' => $shippingFee,
-                    'tracking_code' => $order->getTrackingCode()
+                $this->model->edit($order->getId(), array(
+                    'shipping_fee'  => $shippingFee,
+                    'tracking_code' => $order->getTrackingCode(),
                 ));
 
                 $order->setShippingFee($shippingFee);
             }
-
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));

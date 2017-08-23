@@ -64,13 +64,13 @@
                  </div>
             </div>
             <!-- /.box-body -->
-        </div>
-        <!-- /.box -->
-        {% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
-            {% include 'Promotion/index.code.tpl' %}
-        {% endif %}
+        </div><!-- /.box -->
     </form>
-</div>
+
+    {% if promotion is defined and promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+        {% include 'Promotion/index.code.tpl' %}
+    {% endif %}
+</div><!-- .col-md-12 -->
 {% endblock %}
 
 {% block custom_js %}
@@ -81,7 +81,7 @@
 {#<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.min.js" type="text/javascript"></script>#}
 <script type="text/javascript">
 $(document).ready(function() {
-    $('#treetable').DataTable( {
+    $('#couponCodeTable').DataTable( {
         // "lengthMenu": [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
         'language': {
             "emptyTable":     "Không có dữ liệu",
@@ -101,7 +101,8 @@ $(document).ready(function() {
                 "next":       "Tiếp theo",
                 "previous":   "Trước đó"
             },
-        }
+        },
+        'order': []
     });
 });
 </script>

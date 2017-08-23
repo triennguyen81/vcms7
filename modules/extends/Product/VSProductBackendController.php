@@ -37,44 +37,48 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
-    public function postDeleteTierPrice(){
-        $id = $this->request->post('id');
+    public function postDeleteTierPrice()
+    {
+        $id     = $this->request->post('id');
         $result = array('status' => true);
         try {
-            $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+            $modelTierPrice = VSModel::getInstance()->load($this->model, "TierPrice/");
             $modelTierPrice->deleteItem($id);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function postUpdateQuantity() {
-        $id = $this->request->post('id');
+    public function postUpdateQuantity()
+    {
+        $id       = $this->request->post('id');
         $quantity = $this->request->post('quantity');
-        $result = array('status' => true);
+        $result   = array('status' => true);
 
         try {
             $this->model->updateField($id, 'quantity', $quantity);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function quantity() {
+    public function quantity()
+    {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $filters = $this->request->get();
+        $filters    = $this->request->get();
 
         try {
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
-            else $filters['sort'] = array('quantity' => 'ASC');
+            if (!empty($filters['sort'])) {
+                $filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+            } else {
+                $filters['sort'] = array('quantity' => 'ASC');
+            }
 
             $filters['type'] = array(VSProductType::VIRTUAL, VSProductType::SIMPLE);
 
@@ -92,22 +96,23 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function postImport() {
+    public function postImport()
+    {
         // Getting submit data
-        $file         = $this->request->files('import_file');
+        $file = $this->request->files('import_file');
 
         try {
-            $excel         = VSFile::loadExcel($file['tmp_name']);
+            $excel          = VSFile::loadExcel($file['tmp_name']);
             $modelAttribute = VSModel::getInstance()->load("Attribute");
 
-            $fields = array();
+            $fields     = array();
             $fieldCount = 0;
-            $aFields = array();
-            $products = array();
+            $aFields    = array();
+            $products   = array();
             $attributes = array();
             // Worksheet loop
-            foreach($excel->getWorksheetIterator() as $worksheet) {
-                foreach($worksheet->getRowIterator() as $row) {
+            foreach ($excel->getWorksheetIterator() as $worksheet) {
+                foreach ($worksheet->getRowIterator() as $row) {
                     // Product data
                     $product = array();
                     // Attribute data of product
@@ -117,40 +122,43 @@ class VSProductBackendController extends VSControllerBackend
 
                     $cellInterator = $row->getCellIterator();
                     $cellInterator->setIterateOnlyExistingCells(false);
-                    foreach($cellInterator as $cell) {
+                    foreach ($cellInterator as $cell) {
                         // First row, assign to field name
-                        if($row->getRowIndex() == 1) {
+                        if ($row->getRowIndex() == 1) {
                             $fieldName = $cell->getCalculatedValue();
                             // Product fields
-                            if(VSString::has($fieldName,"products_")) {
+                            if (VSString::has($fieldName, "products_")) {
                                 $fields[$cellIndex] = $fieldName;
                                 continue;
                             }
                             // Attribute fields
-                            $aFields[$cellIndex] = $fieldName;
-                            $attribute = $modelAttribute->getByKey($fieldName);
+                            $aFields[$cellIndex]    = $fieldName;
+                            $attribute              = $modelAttribute->getByKey($fieldName);
                             $attributes[$fieldName] = $attribute;
                             continue;
                         }
                         // Produt data
-                        if($cellIndex < $fieldCount) $product[$fields[$cellIndex]] = "".$cell->getCalculatedValue();
-                        else {
-                            if(!isset($aFields[$cellIndex])) break;
+                        if ($cellIndex < $fieldCount) {
+                            $product[$fields[$cellIndex]] = "" . $cell->getCalculatedValue();
+                        } else {
+                            if (!isset($aFields[$cellIndex])) {
+                                break;
+                            }
 
-                            $attr[$aFields[$cellIndex]] = "".$cell->getCalculatedValue();
+                            $attr[$aFields[$cellIndex]] = "" . $cell->getCalculatedValue();
                         }
                         $cellIndex++;
                     }
 
-                    if($row->getRowIndex() == 1) {
+                    if ($row->getRowIndex() == 1) {
                         $fieldCount = count($fields);
                     }
 
                     // Editing product
-                    if($row->getRowIndex() > 1) {
+                    if ($row->getRowIndex() > 1) {
                         // $products[] = $product;
                         // $attributes[] = $attribute;
-                        $this->model->importRow(VSArray::shift($product),$product,$attributes,$attr);
+                        $this->model->importRow(VSArray::shift($product), $product, $attributes, $attr);
                     }
                 }
             }
@@ -164,27 +172,28 @@ class VSProductBackendController extends VSControllerBackend
         VSRedirect::to('product');
     }
 
-    public function export() {
+    public function export()
+    {
         $data = $this->model->export();
         VSFile::exportExcel($data);
     }
 
-    public function postTierUpdate() {
-        $id = $this->request->post('id');
-        $type = $this->request->post('type');
-        $value = $this->request->post('value');
+    public function postTierUpdate()
+    {
+        $id     = $this->request->post('id');
+        $type   = $this->request->post('type');
+        $value  = $this->request->post('value');
         $result = array('status' => true, 'message' => '');
 
-         try {
-             $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
-             $modelTierPrice->updateField($id, $type, $value);
-         }
-         catch(VSException $e) {
-             $result['status'] = false;
-             $result['message'] = $e->message();
-         }
+        try {
+            $modelTierPrice = VSModel::getInstance()->load($this->model, "TierPrice/");
+            $modelTierPrice->updateField($id, $type, $value);
+        } catch (VSException $e) {
+            $result['status']  = false;
+            $result['message'] = $e->message();
+        }
 
-         VSJson::response($result);
+        VSJson::response($result);
     }
 
     /**
@@ -220,12 +229,18 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
-
-        $this->view->render($template, array(
+        $vars        = array(
             'items'       => $items,
             'productImgs' => $productImgs,
             'ajax'        => true,
-        ));
+        );
+
+        if (VSModule::checkInstall('Promotion')) {
+            $vars['selectProduct']      = 1;
+            $vars['selectProductLabel'] = $this->lang->t('promotion_discount', 'Giảm giá');
+        }
+
+        $this->view->render($template, $vars);
     }
 
     /**
@@ -489,12 +504,14 @@ class VSProductBackendController extends VSControllerBackend
     public function index()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $filters = $this->request->get();
+        $filters    = $this->request->get();
 
         try {
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            if (!empty($filters['sort'])) {
+                $filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+            }
 
-            if(VSSetting::s('product_admin_hide_configuration_product',0) == 1) {
+            if (VSSetting::s('product_admin_hide_configuration_product', 0) == 1) {
                 $filters['simple'] = array('is_configuration' => 0);
             }
 
@@ -645,10 +662,9 @@ class VSProductBackendController extends VSControllerBackend
         // $this->__addInitAttribute();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
+        if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
+        } else {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
         }
 
@@ -656,7 +672,7 @@ class VSProductBackendController extends VSControllerBackend
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
-            'categorySize' => $rootCategory->size(),
+            'categorySize'    => $rootCategory->size(),
             'productType'     => $productTypeValue,
             'hasWeight'       => $hasWeight,
             'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -717,19 +733,18 @@ class VSProductBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $product    = $this->_checkRequestId();
+        $product = $this->_checkRequestId();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
+        if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
+        } else {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
         }
 
         $this->__editInitAttribute($product);
 
-        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
+        $listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
         $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
 
         $productIds   = array_keys($product->getRelatedProducts());
@@ -739,7 +754,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $vars = array(
             'categories'      => $categories,
-            'categorySize' => $rootCategory->size(),
+            'categorySize'    => $rootCategory->size(),
             'product'         => $product,
             'listFiles'       => $listFiles,
             'listProductDocs' => $listProductDocs,
@@ -750,19 +765,19 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         // Load configurable group id
-        if($product->getType() == VSProductType::CONFIGURABLE) {
+        if ($product->getType() == VSProductType::CONFIGURABLE) {
             $firstConfigurableProduct = current($product->configurableProducts());
 
-            if(false !== $firstConfigurableProduct) {
-                $modelAttribute = VSModel::getInstance()->load("Attribute");
-                $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
-                $attributeGroup = $modelAttributeGroup->getByObject($firstConfigurableProduct);
+            if (false !== $firstConfigurableProduct) {
+                $modelAttribute           = VSModel::getInstance()->load("Attribute");
+                $modelAttributeGroup      = VSModel::getInstance()->load($modelAttribute, "Group");
+                $attributeGroup           = $modelAttributeGroup->getByObject($firstConfigurableProduct);
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
         }
         // Load article images
         $articleIds = VSArray::keys($product->articles());
-        if(!empty($articleIds)) {
+        if (!empty($articleIds)) {
             $vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
         }
 
@@ -918,14 +933,13 @@ class VSProductBackendController extends VSControllerBackend
 
         $fileIds    = $this->request->post('hd_file_product_ids');
         $files      = $this->modelFile->getByListIds($fileIds);
-        $fileDocIds    = $this->request->post('hd_file_product_doc_ids');
-        $fileDocs      = $this->modelFile->getByListIds($fileDocIds);
+        $fileDocIds = $this->request->post('hd_file_product_doc_ids');
+        $fileDocs   = $this->modelFile->getByListIds($fileDocIds);
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
+        if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
+        } else {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
         }
 
@@ -957,13 +971,13 @@ class VSProductBackendController extends VSControllerBackend
             try {
                 // Get back some lost data after validated
                 $data['tier_quantities'] = $this->request->post('tier_quantities');
-                $data['tier_prices'] = $this->request->post('tier_prices');
+                $data['tier_prices']     = $this->request->post('tier_prices');
 
                 // Converting date
-                $data['new_from']     = empty($data['new_from'])?'':VSDateTime::parseInputDate($data['new_from']);
-                $data['new_to']       = empty($data['new_to'])?'':VSDateTime::parseInputDate($data['new_to']);
-                $data['special_from'] = empty($data['special_from'])?'':VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to'])?'':VSDateTime::parseInputDate($data['special_to']);
+                $data['new_from']     = empty($data['new_from']) ? '' : VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = empty($data['new_to']) ? '' : VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = empty($data['special_from']) ? '' : VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = empty($data['special_to']) ? '' : VSDateTime::parseInputDate($data['special_to']);
 
                 if ($product) {
                     $this->model->edit($productId, $data);
@@ -975,8 +989,11 @@ class VSProductBackendController extends VSControllerBackend
                     $this->setMessage($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
                 }
 
-                if(false === $product) $product = $this->model->getItem($productId);
-                if($product->isConfigurable() && VSSetting::s($this->request->vs(0).'_configuration_price', 0) == 0) {
+                if (false === $product) {
+                    $product = $this->model->getItem($productId);
+                }
+
+                if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
                     $this->model->syncConfigurablePrice($product);
                 }
 
@@ -996,11 +1013,11 @@ class VSProductBackendController extends VSControllerBackend
 
             $this->setErrors($errors);
             $this->view->renderWithFile('Product/form', array(
-                'product'    => $this->model->parseEntity($this->request->post()),
-                'categories' => $categories,
-                'categorySize' => $rootCategory->size(),
-                'listFiles'  => $files,
-                'listProductDocs' => $fileDocs
+                'product'         => $this->model->parseEntity($this->request->post()),
+                'categories'      => $categories,
+                'categorySize'    => $rootCategory->size(),
+                'listFiles'       => $files,
+                'listProductDocs' => $fileDocs,
             ));
             return;
         }

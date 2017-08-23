@@ -16,7 +16,7 @@
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
 
-// initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
+initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
 
 $("#sticker").sticky({
     topSpacing: 60,
@@ -73,5 +73,12 @@ $('#generate-btn').click(function() {
         $('#promotion-coupon-code').val(data[0]);
     });
 });
+
+function initPromotion() {
+    if ($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} || 
+        $('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+        $('#product-list .select').toggle(false);
+    }
+}
 </script>
 {# end GENERAL INCLUDING #}

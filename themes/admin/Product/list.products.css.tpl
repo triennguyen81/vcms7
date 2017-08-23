@@ -14,4 +14,14 @@
     overflow: hidden;
     line-height: 18px;
 }
+.product-item .select {
+	position: absolute;
+	right: 50px;
+	bottom: 7px;
+	cursor: pointer;
+}
+.product-item .selected {
+	background: #a6e473;
+	box-shadow: 5px 5px 5px #ccc
+}
 </style>

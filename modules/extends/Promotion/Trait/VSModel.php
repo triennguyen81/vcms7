@@ -1,4 +1,4 @@
-<?PHP
+<?php
 /**
  * Class VSPromotionModelTrait
  * @category Module
@@ -8,21 +8,28 @@
  * @version 1.0
  */
 
-trait VSPromotionModelTrait {
+trait VSPromotionModelTrait
+{
+    protected $_tableDiscountProduct  = TABLE_PREFIX . 'promotions_discount_products';
+    protected $_discountProductPrefix = 'promotions_discount_products_';
+
     /**
      * Get promotion by id.
      * @param  integer $id
      * @param  boolean $reload [description]
      * @return VSPromotionEntity
      */
-    public function getItem($id = 0, $reload = false) {
-        $promotion = parent::getItem($id,$reload);
+    public function getItem($id = 0, $reload = false)
+    {
+        $promotion = parent::getItem($id, $reload);
 
         $typeEntity = $this->getTypeEntity($promotion);
-        if(false !== $typeEntity) $promotion->setTypeEntity($typeEntity);
+        if (false !== $typeEntity) {
+            $promotion->setTypeEntity($typeEntity);
+        }
 
-        if($promotion->getType() == VSPromotionType::COUPON_CODE
-        && $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+        if ($promotion->getType() == VSPromotionType::COUPON_CODE
+            && $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
             $this->loadUsers($promotion);
         }
 
@@ -31,9 +38,10 @@ trait VSPromotionModelTrait {
         return $promotion;
     }
 
-    public function getTypeEntity(VSPromotionEntity $promotion) {
+    public function getTypeEntity(VSPromotionEntity $promotion)
+    {
         $typeEntity = null;
-        switch($promotion->getType()) {
+        switch ($promotion->getType()) {
             case VSPromotionType::COUPON_CODE:
                 $typeEntity = $this->__modelCouponCode->getByPromotion($promotion);
                 break;
@@ -43,7 +51,9 @@ trait VSPromotionModelTrait {
                 break;
         }
 
-        if(!$typeEntity instanceof VSPromotionTypeEntity) return false;
+        if (!$typeEntity instanceof VSPromotionTypeEntity) {
+            return false;
+        }
 
         return $typeEntity;
     }
@@ -52,18 +62,19 @@ trait VSPromotionModelTrait {
      * Load products for a coupon code.
      * @param  VSPromotionCouponCodeEntity $couponCode
      */
-    public function loadProducts(VSPromotionEntity $promotion) {
+    public function loadProducts(VSPromotionEntity $promotion)
+    {
         $productPrefix = "products_";
-        $sql = "SELECT p.* FROM ".TABLE_PREFIX."products p ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON p.".$productPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."promotion_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=?";
+        $sql           = "SELECT p.* FROM " . TABLE_PREFIX . "products p " .
+        "LEFT JOIN " . $this->_tableObject . " cco " .
+        "ON p." . $productPrefix . "id=cco." . $this->_objectPrefix . "object_id " .
+        "WHERE cco." . $this->_objectPrefix . "promotion_id=? " .
+        "AND cco." . $this->_objectPrefix . "object_type=?";
 
-        $data = $this->query($sql,array($promotion->getId(),'Product'));
+        $data = $this->query($sql, array($promotion->getId(), 'Product'));
 
         $modelProduct = VSModel::getInstance()->load("Product");
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $product = $modelProduct->parseEntity($row);
             $promotion->addProduct($product);
         }
@@ -73,21 +84,51 @@ trait VSPromotionModelTrait {
      * Load products for a promotion
      * @param  VSPromotionCouponCodeEntity $couponCode
      */
-    public function loadUsers(VSPromotionEntity $promotion) {
+    public function loadUsers(VSPromotionEntity $promotion)
+    {
         $userPrefix = 'users_';
-        $sql = "SELECT u.* FROM ".TABLE_PREFIX."users u ".
-            "LEFT JOIN ".$this->_tableObject." cco ".
-            "ON u.".$userPrefix."id=cco.".$this->_objectPrefix."object_id ".
-            "WHERE cco.".$this->_objectPrefix."promotion_id=? ".
-            "AND cco.".$this->_objectPrefix."object_type=? ".
-            "ORDER BY u.".$userPrefix."first_name,u.".$userPrefix."last_name";
+        $sql        = "SELECT u.* FROM " . TABLE_PREFIX . "users u " .
+        "LEFT JOIN " . $this->_tableObject . " cco " .
+        "ON u." . $userPrefix . "id=cco." . $this->_objectPrefix . "object_id " .
+        "WHERE cco." . $this->_objectPrefix . "promotion_id=? " .
+        "AND cco." . $this->_objectPrefix . "object_type=? " .
+            "ORDER BY u." . $userPrefix . "first_name,u." . $userPrefix . "last_name";
 
-        $data = $this->query($sql,array($promotion->getId(),'User'));
+        $data = $this->query($sql, array($promotion->getId(), 'User'));
 
         $modelUser = VSModel::getInstance()->load("User");
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $user = $modelUser->parseEntity($row);
             $promotion->addUser($user);
         }
+    }
+
+    /**
+     * Get discount product of promotion
+     * @param  integer $promotionId promotion id
+     * @return ProductEntity|Boolean
+     */
+    public function getDiscountProduct($promotionId = 0)
+    {
+        $promotion = $this->getItem($promotionId);
+
+        if ($promotion) {
+            $data = $this->get(
+                array(),
+                array($this->_discountProductPrefix . 'promotion_id' => $promotion->getId()),
+                '', $this->_tableDiscountProduct
+            );
+
+            if (empty($data)) {
+                return false;
+            }
+
+            $productModel = VSModel::getInstance()->load('Product');
+            $data         = current($data);
+
+            return $productModel->getItem($data[$this->_discountProductPrefix . 'product_id']);
+        }
+
+        return false;
     }
 }

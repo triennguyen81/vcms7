@@ -146,6 +146,7 @@ $('#frm-add-products').submit(function(e){
         $('#{{ containerId }}').append(data);
         // Turn off model
         $('#modal-ajax').modal('toggle');
+        initSelectProduct();
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );

@@ -93,6 +93,10 @@ class VSPromotionModel extends VSModelBackend
         if (!empty($data['product_ids'])) {
             $this->__addObjects($promotionId, 'Product', $data['product_ids']);
         }
+        // Add discount product for promotion
+        if (!empty($data['product_id_selected'])) {
+            $this->__addDiscountProduct($promotionId, $data['product_id_selected']);
+        }
         // Add list of users for promotion
         if (!empty($data['user_ids'])) {
             $this->__addObjects($promotionId, 'User', $data['user_ids']);
@@ -138,6 +142,10 @@ class VSPromotionModel extends VSModelBackend
         // Add list of products for promotion
         if (!empty($data['product_ids'])) {
             $this->__addObjects($promotionId, 'Product', $data['product_ids']);
+        }
+        // Add discount product for promotion
+        if (!empty($data['product_id_selected'])) {
+            $this->__addDiscountProduct($promotionId, $data['product_id_selected']);
         }
         // Add list of users for promotion
         if (!empty($data['user_ids'])) {
@@ -212,6 +220,38 @@ class VSPromotionModel extends VSModelBackend
         if ($result === false) {
             throw new VSException(__METHOD__ . " - There was an error while deleting object");
         }
+    }
+
+    /**
+     * Select discount product in list product that applied promotion
+     * @param  integer $promotionId promotion id
+     * @param  integer $productId   discount product id
+     * @return void
+     */
+    private function __addDiscountProduct($promotionId = 0, $productId = 0)
+    {
+        if (empty($promotionId) || empty($productId)) {
+            return;
+        }
+
+        $resultDelete = $this->massDelete(
+            array(
+                $this->_discountProductPrefix . 'promotion_id' => $promotionId,
+            ),
+            $this->_tableDiscountProduct
+        );
+
+        if ($result === false) {
+            throw new VSException(__METHOD__ . " - There was an error while updating discount product for promotion");
+        }
+
+        $this->insert(
+            array(
+                $this->_discountProductPrefix . 'promotion_id' => $promotionId,
+                $this->_discountProductPrefix . 'product_id'   => $productId,
+            ),
+            $this->_tableDiscountProduct
+        );
     }
 
     public function getAll($filters = array())

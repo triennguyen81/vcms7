@@ -5,18 +5,17 @@
     </div>
     <!-- /.box-header -->
     <div class="box-body">
-        {# include 'Promotion/search.form.tpl' #}
-        <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
+        <form id="form_multi_update_coupon_code" action="{{ MODULE_URL }}MultiUpdateCouponCode/{{ promotion. getId }}" method="post">
+        <table id="couponCodeTable" class="table dataTable table-responsive table-hover table-striped">
             <thead>
                 <tr>
-                    {#<th style="width: 50px">
-                        <div id="sticker" class="input-group">
-                            <input name="chkAll" id="chkAllCodes" class="minimal" type="checkbox">
-                        </div>
-                    </th>#}
+                    <th style="padding-left: 10px">
+                        <input name="chkAll" id="chkAllCodes" class="minimal" type="checkbox">
+                        <button name="action_multi_delete" type="submit" class="btn btn-xs btn-danger" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}" value="1"><i class="fa fa-trash"></i></button>
+                    </th>
                     <th>
                         {% lang promotion_coupon_code = "Mã khuyến mãi" %}
-                    </th>                    
+                    </th>
                     <th>
                         {% lang promotion_coupon_code_created = 'Ngày tạo mã' %}
                     </th>
@@ -33,9 +32,9 @@
             </thead>
             {% for key, row in couponCodes %}
                 <tr>
-                    {#<td>
+                    <td>
                         <input name="chkId[]" class="minimal chkCode" type="checkbox" value="{{ row.getId }}">
-                    </td>#}
+                    </td>
                     <td>
                         {#<a href="#" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editCouponCode/{{ row.getId }}" data-title="{% lang noedit promotion_coupon_code_edit_title = "Sửa mã khuyến mãi" %}" title="{% lang noedit promotion_coupon_code_edit_code = "Bấm vào đây để chỉnh sửa mã khuyến mãi này" %}">#}
                         <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
@@ -59,5 +58,6 @@
                 </tr>
             {% endfor %}
         </table>
+        </form>
     </div><!-- .box-body -->
 </div><!-- .box -->

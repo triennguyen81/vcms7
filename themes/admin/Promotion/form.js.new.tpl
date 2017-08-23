@@ -7,6 +7,7 @@ $("#promotion-value-type").change(function(){
         $('#unit').html("{% lang promotion_value_type_percent = '%' %}");
     }
 });
+
 $("#promotion-type").change(function(){
     switch($(this).val()) {
         case '{{ constant("VSPromotionType::QUANTITY") }}':
@@ -17,6 +18,12 @@ $("#promotion-type").change(function(){
             $('#products').toggle(true);
             $('#coupon-code-limit-container').toggle(false);
             $('.buying-quantity').toggle(true);
+
+            if ($('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+                $('#product-list .select').toggle(false);
+            } else {
+                $('#product-list .select').toggle(true);
+            }
         break;
 
         case '{{ constant("VSPromotionType::EARN_COIN") }}':
@@ -27,6 +34,7 @@ $("#promotion-type").change(function(){
             $('#products').toggle(true);
             $('#coupon-code-limit-container').toggle(false);
             $('.buying-quantity').toggle(false);
+            $('#product-list .select').toggle(false);
         break;
 
         case '{{ constant("VSPromotionType::USE_COIN") }}':
@@ -37,6 +45,7 @@ $("#promotion-type").change(function(){
             $('#products').toggle(false);
             $('#coupon-code-limit-container').toggle(false);
             $('.buying-quantity').toggle(false);
+            $('#product-list .select').toggle(false);
         break;
 
         default:
@@ -46,34 +55,44 @@ $("#promotion-type").change(function(){
             $('#members').toggle(true);
             $('#products').toggle(true);
             $('.buying-quantity').toggle(false);
+            $('#product-list .select').toggle(false);
 
             if($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
-                $('#members,#promotion-coupon-code,#generate-btn').toggle(true);
+                $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(true);
                 $('#coupon-code-limit-container,#multi-code').toggle(false);
             } else {
                 if ($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
                     $('#members,#multi-code').toggle(false);
-                    $('#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
+                    $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
                 } else {
-                    $('#members,#promotion-coupon-code,#generate-btn').toggle(false);
+                    $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(false);
                     $('#coupon-code-limit-container,#multi-code').toggle(true);
                 }
             }
         break;
     }
 });
+
 $("#promotion-coupon-code-type").change(function(){
     if($(this).val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
-        $('#members,#promotion-coupon-code,#generate-btn').toggle(true);
+        $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(true);
         $('#coupon-code-limit-container,#multi-code').toggle(false);
     } else {
         if ($(this).val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
             $('#members,#multi-code').toggle(false);
-            $('#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
+            $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
         } else {
-            $('#members,#promotion-coupon-code,#generate-btn').toggle(false);
+            $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(false);
             $('#coupon-code-limit-container,#multi-code').toggle(true);
         }
     }
 });
+
+$('#quantity-type').change(function() {
+    if($(this).val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+        $('#product-list .select').toggle(false);
+    } else {
+        $('#product-list .select').toggle(true);
+    }
+})
 </script>

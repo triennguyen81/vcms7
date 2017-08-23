@@ -177,10 +177,11 @@ class VSPromotionBackendController extends VSControllerBackend
             $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->products()));
 
             $this->view->renderWithFile('Promotion/form', array(
-                'promotion'   => $promotion,
-                'productImgs' => $productImgs,
-                'listFiles'   => $this->modelFile->getDataByListIds('promotion', $id),
-                'couponCodes' => $this->modelCouponCode->getAll($promotion->getId()),
+                'promotion'       => $promotion,
+                'discountProduct' => $this->model->getDiscountProduct($promotion->getId()),
+                'productImgs'     => $productImgs,
+                'listFiles'       => $this->modelFile->getDataByListIds('promotion', $id),
+                'couponCodes'     => $this->modelCouponCode->getAll($promotion->getId()),
             ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -418,6 +419,13 @@ class VSPromotionBackendController extends VSControllerBackend
                 'status'  => false,
             ));
         }
+    }
+
+    public function postMultiUpdateCouponCode()
+    {
+        $promotionId = intval($this->request->vs(2));
+
+        $this->postMultiUpdate('/edit/' . $promotionId, $this->modelCouponCode);
     }
 
     /**

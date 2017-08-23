@@ -143,15 +143,15 @@
         </div>
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
-            <select name="quantity[type]" class="vsselect" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
+            <select id="quantity-type" name="quantity[type]" class="vsselect" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
                 <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
                 <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
             </select>
         </div>
     </div>
-    <div class="row" id="members-products"{% if promotion.getType == constant("VSPromotionType::USE_COIN") and promotion is defined %} style="display:none;"{% endif %}>
+    <div class="row" id="members-products"{{ promotion.getType == constant("VSPromotionType::USE_COIN") and promotion is defined ? ' style="display:none;"' }}>
         <div class="col-md-12">
-            <div class="row" id="members"{% if promotion.getId and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display:none;"{% endif %}>
+            <div class="row" id="members"{{ promotion.getId and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") ? ' style="display:none;"' }}>
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>
@@ -168,6 +168,7 @@
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>
+            {% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
             <div class="row" id="products">
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>
@@ -182,9 +183,15 @@
                     {% else %}
                         {% set items = products %}
                     {% endif %}
+                    {% set selectProduct = 0 %}
+                        {% set selectProductLabel = LANG.t('promotion_discount', 'Giảm giá') %}
+                    {% if discountProduct %}
+                        {% set selectProduct = discountProduct.getId %}
+                    {% endif %}
                     {% include 'Product/list.products.tpl' %}
                 </div>
-            </div>
-        </div>
+            </div><!-- #products -->
+            {% endif %}
+        </div><!-- .col-md-12 -->
     </div>
 </div><!-- #info -->

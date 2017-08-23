@@ -3,7 +3,7 @@
 <div class="col-md-4 product-item">
     {% if not objectId %}<input type="hidden" name="product_ids[]" value="{{ item.getId }}" />{% endif %}
     <input type="hidden" name="ignore_product_ids[]" value="{{ item.getId }}" />
-    <div class="product-item-border">
+    <div class="product-item-border{{ selectProduct is defined and selectProduct == item.getId ? ' selected' }}">
         <div class="row">
             <div class="col-md-5">
                 <img src="{{ productImgs[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
@@ -17,8 +17,14 @@
                     <button data-id="{{ item.getId }}" type="button" class="remove-product btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
                 </div>
                 </div>
-            </div>
+            </div><!-- .col-md-7 -->
+        </div><!-- .row -->
+    </div><!-- .product-item-border -->
+    {% if selectProduct is defined %}
+        <div class="select">
+            <label for="selected-{{ item.getId }}">{{ selectProductLabel }}</label>
+            <input id="selected-{{ item.getId }}" type="radio" name="product_id_selected" value="{{ item.getId }}"{{ selectProduct == item.getId ? ' checked="checked"' }}>
         </div>
-    </div>
+    {% endif %}
 </div>
 {% endfor %}
