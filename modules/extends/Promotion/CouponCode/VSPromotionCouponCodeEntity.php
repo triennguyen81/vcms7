@@ -8,62 +8,127 @@
  * @version 1.0
  */
 
-class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity {
-	private $__usedUserIds = array();
+class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
+{
+    private $__usedUserIds = array();
 
-	private $__limit = 0;
-	private $__usedQuantity = 0;
+    private $__limit        = 0;
+    private $__usedQuantity = 0;
+    private $__objects      = array();
+    private $__orders       = array(); // array of Order Entities
 
-	public function getUsedQuantity() {
-		return $this->__usedQuantity;
-	}
+    /**
+     * Get private var objects
+     * @return array value of objects
+     */
+    public function getObjects()
+    {
+        return $this->__objects;
+    }
 
-	public function setUsedQuantity($quantity = 0) {
-		$this->__usedQuantity = $quantity;
-	}
+    /**
+     * Set private var objects
+     * @return void
+     */
+    public function setObjects($arr = array())
+    {
+        if (is_array($arr)) {
+            $this->__objects = $arr;
+        }
+    }
 
-	public function getLimit() {
-		return $this->__limit;
-	}
+    /**
+     * Get private var orders
+     * @return array value of orders
+     */
+    public function getOrders()
+    {
+        return $this->__orders;
+    }
 
-	public function setLimit($limit = 0) {
-		$this->__limit = $limit;
-	}
+    /**
+     * Set private var orders
+     * @param $value var need set for orders
+     * @return void
+     */
+    public function setOrders($arr = array())
+    {
+        if (is_array($arr)) {
+            $this->__orders = $arr;
+        }
+    }
 
-	public function hasUsedByUserId($userId = 0) {
-		if(in_array($userId,$this->__usedUserIds)) return true;
+    public function getOrdersTotal()
+    {
+        $total = 0;
+        foreach ($this->__orders as $order) {
+            $total += ($order->getShippingFee() + $order->getTotal());
+        }
 
-		return false;
-	}
+        return $total;
+    }
 
-	public function addUsedUserId($userId = 0) {
-		$this->__usedUserIds[] = $userId;
-	}
+    public function getUsedQuantity()
+    {
+        return $this->__usedQuantity;
+    }
 
-	/**
-	 * Retrieve promotion of coupon code.
-	 * @return VSPromotionEntity
-	 */
-	public function promotion() {
-		return $this->firstParent();
-	}
+    public function setUsedQuantity($quantity = 0)
+    {
+        $this->__usedQuantity = $quantity;
+    }
 
-	/**
-	 * Parse a price with apllied coupon code.
-	 * @param  integer $price - Price to parse.
-	 * @return float - Parsed price.
-	 */
-	public function parsePrice($price = 0) {
+    public function getLimit()
+    {
+        return $this->__limit;
+    }
+
+    public function setLimit($limit = 0)
+    {
+        $this->__limit = $limit;
+    }
+
+    public function hasUsedByUserId($userId = 0)
+    {
+        if (in_array($userId, $this->__usedUserIds)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function addUsedUserId($userId = 0)
+    {
+        $this->__usedUserIds[] = $userId;
+    }
+
+    /**
+     * Retrieve promotion of coupon code.
+     * @return VSPromotionEntity
+     */
+    public function promotion()
+    {
+        return $this->firstParent();
+    }
+
+    /**
+     * Parse a price with apllied coupon code.
+     * @param  integer $price - Price to parse.
+     * @return float - Parsed price.
+     */
+    public function parsePrice($price = 0)
+    {
         $promotion = $this->firstParent();
-        if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+        if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
             $price = $price - $promotion->getValue();
             return $price;
         }
 
-        $price = $price*(100-$promotion->getValue())/100;
+        $price = $price * (100 - $promotion->getValue()) / 100;
         return $price;
     }
 
-    public function __construct()  {
+    public function __construct()
+    {
     }
 }

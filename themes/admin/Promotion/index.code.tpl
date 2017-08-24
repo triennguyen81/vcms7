@@ -49,17 +49,18 @@
                             data-name="limit" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit }}</a>
                     </td>
+
                     {% if collaborators is not empty %}
                     <td>
                         <select name="collaborators" class="vsselect" data-id="{{ row.getId }}">
                             <option value="">{% lang promotion_coupon_code_select_collaborator = '-- Chọn Cộng Tác Viên --' %}</option>
                         {% for key, co in collaborators %}
-                            <option value="{{ co.getId }}">{{ co.getName }}</option>
+                            <option value="{{ co.getId }}"{{ row.getObjects['Collaborator'][0] == co.getId ? ' selected=""' }}>{{ co.getName }}</option>
                         {% endfor %}
                         </select>
                     </td>
                     {% endif %}
-                    <td></td>
+                    <td>{{ row.getOrdersTotal|number_format }} đ</td>
                     {#<td>
                         <a title="{% lang promotion_coupon_code_btn_edit = "Sửa thông tin mã khuyến mãi này" %}" href="{{ MODULE_URL }}editCouponCode/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                     </td>#}

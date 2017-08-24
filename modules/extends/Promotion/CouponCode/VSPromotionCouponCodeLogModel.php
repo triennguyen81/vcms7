@@ -8,47 +8,51 @@
  * @version 1.0
  */
 
-class VSPromotionCouponCodeLogModel extends VSModelBackend {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'promotion_coupon_code_logs';
-     protected $_primaryKey     = 'promotion_coupon_code_logs_id';
-     protected $_fieldPrefix    = 'promotion_coupon_code_logs_';
-     //protected $_multipleCategory = true;
+class VSPromotionCouponCodeLogModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'promotion_coupon_code_logs';
+    protected $_primaryKey     = 'promotion_coupon_code_logs_id';
+    protected $_fieldPrefix    = 'promotion_coupon_code_logs_';
+    //protected $_multipleCategory = true;
 
-     public function hasUsedByUser(VSPromotionCouponCodeEntity $couponCode, VSUserEntity $user) {
-         $result = $this->count(
-             $this->_fieldPrefix.'code_id='.$couponCode->getId()." AND ".
-             $this->_fieldPrefix.'user_id='.$user->getId()
-         );
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-         if($result < 1) return false;
+        return self::$__instance;
+    }
 
-         return true;
-     }
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+    public function getAll($active = false)
+    {
+    }
 
-         return self::$__instance;
-     }
+    public function hasUsedByUser(VSPromotionCouponCodeEntity $couponCode, VSUserEntity $user)
+    {
+        $result = $this->count(
+            $this->_fieldPrefix . 'code_id=' . $couponCode->getId() . " AND " .
+            $this->_fieldPrefix . 'user_id=' . $user->getId()
+        );
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
+        if ($result < 1) {
+            return false;
+        }
 
-     public function getAll($active = false)
-     {
-     }
+        return true;
+    }
 }
