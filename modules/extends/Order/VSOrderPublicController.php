@@ -775,6 +775,7 @@ class VSOrderPublicController extends VSControllerPublic
         try {
             $order = $this->model->getLastCheckingOut();
             $items = $this->modelItem->getByOrderId($order->getId());
+            $cart  = $this->__loadCart($user);
 
             $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
@@ -790,10 +791,50 @@ class VSOrderPublicController extends VSControllerPublic
             );
             $shippingFee = $shippingController->calculate($shippingData);
 
-            $this->view->make(array(
+            $coinUsingAmount = 0;
+            if (VSModule::checkInstall('Coin')) {
+                $modelCoin      = VSModel::getInstance()->load("Coin");
+                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
+                if ($coinUsing !== false) {
+                    $coinUsingAmount = $coinUsing->getAmount();
+                }
+            }
+            // Calculate coin value with promotion
+            // if (VSModule::checkInstall('Promotion')) {
+            //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
+            //     $promotion      = current($promotions);
+            // }
+
+            // Default value
+            $coinToValue = VSSetting::s('coin_to_value', 5);
+            if (!empty($promotion)) {
+                if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
+                    $usedCoinValue = $coinUsingAmount * ($coinToValue + $promotion->getValue());
+                } else {
+                    $usedCoinValue = $coinUsingAmount * ($coinToValue * $promotion->getValue() / 100);
+                }
+            } else {
+                $usedCoinValue = $coinUsingAmount * $coinToValue;
+            }
+
+            $vars = array(
                 'order'       => $order,
                 'shippingFee' => $shippingFee,
-            ));
+            );
+            $totalCartDiscount = 0;
+            if (VSModule::checkInstall('Promotion')) {
+                $promotionHandler  = VSPromotionHandler::getInstance();
+                $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                    $discountByMultiCode         = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                    $vars['discountByMultiCode'] = $discountByMultiCode;
+                }
+                $vars['promotionHandler'] = $promotionHandler;
+            }
+
+            $this->view->make($vars);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('order');
