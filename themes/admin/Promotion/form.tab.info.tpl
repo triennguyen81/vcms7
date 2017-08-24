@@ -99,7 +99,7 @@
             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
             <select class="form-control" name="coupon_code[type]" id="promotion-coupon-code-type"{{ promotion.getId ? ' disabled' }}>
                 {% for value, text in constant("VSPromotionCouponCodeType::TYPE") %}
-                    <option value="{{ value }}"{{ promotion.typeEntity.getType == value ? ' selected'}}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
+                    <option value="{{ value }}"{{ promotion.typeEntity.getType == value or (promotion.typeEntity.getType is empty and constant("VSPromotionCouponCodeType::MULTI_CODE") == value and promotion is defined) ? ' selected=""'}}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -110,10 +110,10 @@
                 </div>
                 <div class="col-md-6">
                     <div id="code-container">
-                        {% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+                        {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined %}
                             <input{{ promotion.getId ? ' disabled' }} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code[code]" value="{{ promotion.getId ? promotion.typeEntity.getCode:REQUEST.post('coupon_code')['code'] }}" />
                         {% endif %}
-                        <div id="multi-code" class="input-group"{{ promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") ? ' style="display: none;"' }}>
+                        <div id="multi-code" class="input-group"{{ (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined ? ' style="display: none;"' }}>
                             <span class="input-group-addon">{% lang global_amount = 'Số lượng' %}</span>
                             <input data-coupon-code-id="{{ promotion.typeEntity.getId }}" value="1" name="coupon_code[amount]" type="number" class="form-control" style="text-align: right;" />
                         </div><!-- #multi-code -->

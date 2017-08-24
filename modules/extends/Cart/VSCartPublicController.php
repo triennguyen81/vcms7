@@ -97,7 +97,7 @@ class VSCartPublicController extends VSControllerPublic
                     $filters = array(
                         'limit'      => $productLimit - $productQuantity,
                         'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-                        'sort'       => array('bought' => 'DESC'),
+                        // 'sort'       => array('bought' => 'DESC'),
                         'virtual'    => array('Product'),
                     );
 
@@ -129,7 +129,7 @@ class VSCartPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
-        // ddd($vars['promotionHandler']->totalDiscount());
+
         // Calculate cart total
         $cart->calculateTotal();
         $this->view->make($vars);

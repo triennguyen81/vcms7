@@ -255,6 +255,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         // Only check if product's empty for coupon code type
         if ($data['type'] == VSPromotionType::COUPON_CODE
+            && $data['coupon_code']['type'] != VSPromotionCouponCodeType::MULTI_CODE
             && false === $promotion) {
             $isValidCouponCode = $this->validate->isValid($data['coupon_code'], array(
                 'code' => 'alpha_numeric',

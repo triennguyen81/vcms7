@@ -423,7 +423,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildAddress($data = array())
     {
-        if (!isset($data['province'])) {
+        if (empty($data['province'])) {
             return $data;
         }
 
