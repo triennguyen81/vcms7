@@ -29,8 +29,8 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . "attribute_groups_objects";
     protected $_attributeGroupObjectPrefix = "attribute_groups_objects_";
 
-    protected $_tableUserGroupPrice     = TABLE_PREFIX . 'product_user_group_price';
-    protected $_userGroupPricePrefix    = 'product_user_group_price_';
+    protected $_tableUserGroupPrice  = TABLE_PREFIX . 'product_user_group_price';
+    protected $_userGroupPricePrefix = 'product_user_group_price_';
 
     const VIEWED = 'viewed_products';
 
@@ -82,22 +82,22 @@ class VSProductPublicModel extends VSModelPublic
 
         // User price
         $userPriceSql = "";
-        if(VSSetting::s('product_use_user_group_price',0) == 1) {
+        if (VSSetting::s('product_use_user_group_price', 0) == 1) {
             $modelUser = VSModel::getInstance()->load("User");
-            $user = $modelUser->getLoggedIn();
-            if(false !== $user) {
-                $sql .= "LEFT JOIN " . $this->_tableUserGroupPrice." up " .
+            $user      = $modelUser->getLoggedIn();
+            if (false !== $user) {
+                $sql .= "LEFT JOIN " . $this->_tableUserGroupPrice . " up " .
                 "ON up." . $this->_userGroupPricePrefix . "product_id=p." . $this->_primaryKey . " ";
-                $userPriceSql = "(up.".$this->_userGroupPricePrefix."price >= ".$range[0];
-                if(!empty($range[1])) {
-                    $userPriceSql .= " AND up.".$this->_userGroupPricePrefix."price <= ".$range[1];
+                $userPriceSql = "(up." . $this->_userGroupPricePrefix . "price >= " . $range[0];
+                if (!empty($range[1])) {
+                    $userPriceSql .= " AND up." . $this->_userGroupPricePrefix . "price <= " . $range[1];
                 }
 
                 $userPriceSql .= ")";
             }
         }
 
-        $mainSql = "WHERE p.".$this->_fieldPrefix."status=1  AND p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $mainSql    = "WHERE p." . $this->_fieldPrefix . "status=1  AND p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
         $priceSql   = "(p." . $this->_fieldPrefix . "price >= " . $range[0];
         $specialSql = "(p." . $this->_fieldPrefix . "special_from <= NOW() " .
         "AND (p." . $this->_fieldPrefix . "special_to >= NOW() " .
@@ -110,8 +110,11 @@ class VSProductPublicModel extends VSModelPublic
         $priceSql .= ")";
         $specialSql .= ")";
 
-        $sql .= $mainSql." AND (".$priceSql ." OR ".$specialSql;
-        if(!empty($userPriceSql)) $sql .= " OR ".$userPriceSql;
+        $sql .= $mainSql . " AND (" . $priceSql . " OR " . $specialSql;
+        if (!empty($userPriceSql)) {
+            $sql .= " OR " . $userPriceSql;
+        }
+
         $sql .= ")";
 
         // Visibility filters
@@ -119,15 +122,15 @@ class VSProductPublicModel extends VSModelPublic
             $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
         }
 
-        if(!empty($condition)) {
-            $sql .= " AND ".VSString::implode(" AND ",$condition);
+        if (!empty($condition)) {
+            $sql .= " AND " . VSString::implode(" AND ", $condition);
         }
 
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= "ORDER BY ".$this->_buildSortQuery($filters['sort']);
+            $sql .= "ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -154,14 +157,14 @@ class VSProductPublicModel extends VSModelPublic
         $attributeId = intval($attributeId);
 
         $sql = "SELECT p.* FROM " . $this->_tableName . " p " .
-            "LEFT JOIN " . $this->_tableAttributeObject . " ao ON p." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
+        "LEFT JOIN " . $this->_tableAttributeObject . " ao ON p." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
 
         $condition = array();
         // Main condition filter
-        $condition[] = "p.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()).
-            " AND p.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId .
-            " AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
-            " AND ao." . $this->_attributeObjectPrefix . "object_type='Product'";
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
+        " AND p." . $this->_fieldPrefix . "status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId .
+        " AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
+        " AND ao." . $this->_attributeObjectPrefix . "object_type='Product'";
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
@@ -177,14 +180,13 @@ class VSProductPublicModel extends VSModelPublic
             $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
         }
 
-        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
-
+        $sql .= "WHERE " . VSString::implode(" AND ", $condition);
 
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= "ORDER BY ".$this->_buildSortQuery($filters['sort']);
+            $sql .= "ORDER BY " . $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -213,7 +215,7 @@ class VSProductPublicModel extends VSModelPublic
         "(SELECT ao.attributes_objects_value,p.products_price FROM " . $this->_tableName . " p " .
         "LEFT JOIN " . TABLE_PREFIX . "attributes_objects ao " .
         "ON p." . $this->_primaryKey . "=ao." . $attributeObjectPrefix . "object_id " .
-        "WHERE p.".$this->_fieldPrefix."status=1 AND ao." . $attributeObjectPrefix . "object_type='Product' " .
+        "WHERE p." . $this->_fieldPrefix . "status=1 AND ao." . $attributeObjectPrefix . "object_type='Product' " .
         "AND ao." . $attributeObjectPrefix . "value IN(" . VSString::implode(",", $attributeItemIds) . ") " .
         "AND ao." . $attributeObjectPrefix . "attribute_id=" . intval($attributeId) . " " .
             ") ap " .
@@ -244,7 +246,7 @@ class VSProductPublicModel extends VSModelPublic
         $sql = "SELECT p.*,o." . $this->__objectPrefix . "object_id AS id FROM " . $this->_tableName . " p" .
         " LEFT JOIN " . $this->__tableObject . " o" .
         " ON p." . $this->_primaryKey . "=o." . $this->__objectPrefix . "product_id" .
-        " WHERE p.".$this->_fieldPrefix."status=1 AND o." . $this->__objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " WHERE p." . $this->_fieldPrefix . "status=1 AND o." . $this->__objectPrefix . "object_type=" . $this->doQuote($moduleName) .
         " AND o." . $this->__objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
         " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
 
@@ -268,8 +270,8 @@ class VSProductPublicModel extends VSModelPublic
     public function getItem($id = 0, $reload = false)
     {
         $item = parent::getItem($id, $reload);
-        if($item->getStatus() == 0) {
-            throw new VSException("Không tìm thấy sản phẩm mà bạn yêu cầu",'product_not_exist');
+        if ($item->getStatus() == 0) {
+            throw new VSException("Không tìm thấy sản phẩm mà bạn yêu cầu", 'product_not_exist');
         }
 
         if ($item->getType() == VSProductType::BUNDLE) {
@@ -284,13 +286,13 @@ class VSProductPublicModel extends VSModelPublic
         $this->loadRelatedProducts(array($item->getId() => $item));
 
         // Get related articles
-        if(!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $modelArticle = VSModel::getInstance()->load("Article");
             $modelArticle->loadRelatedArticles(array($item->getId() => $item));
         }
 
         // Location
-        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::getInstance()->load("Location");
             $modelLocation->getByObject($item);
         }
@@ -351,37 +353,34 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = array();
-        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote( VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
         " AND p." . $this->_fieldPrefix . "status=1";
 
         // Sku & title search
         $isSearch = false;
-        if(!empty($filters['title'])) {
+        if (!empty($filters['title'])) {
             $title = VSString::implode(" ", $filters['title']);
             unset($filters['title']);
         }
-        if(!empty($filters['sku'])) {
+        if (!empty($filters['sku'])) {
             $sku = VSString::implode(" ", $filters['sku']);
             unset($filters['sku']);
         }
-        if(!empty($title) && $title == $sku) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($title)." IN NATURAL LANGUAGE MODE)";
+        if (!empty($title) && $title == $sku) {
+            $condition[] = "MATCH(p." . $this->_fieldPrefix . "title,p." . $this->_fieldPrefix . "sku) AGAINST(" .
+            $this->doQuote($title) . " IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
-        }
-        elseif(!empty($title) && !empty($filter['sku'])) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($title." ".$sku)." IN NATURAL LANGUAGE MODE)";
+        } elseif (!empty($title) && !empty($filter['sku'])) {
+            $condition[] = "MATCH(p." . $this->_fieldPrefix . "title,p." . $this->_fieldPrefix . "sku) AGAINST(" .
+            $this->doQuote($title . " " . $sku) . " IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
-        }
-        elseif(!empty($title)) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."title) AGAINST(".
-                $this->doQuote($title)." IN NATURAL LANGUAGE MODE)";
+        } elseif (!empty($title)) {
+            $condition[] = "MATCH(p." . $this->_fieldPrefix . "title) AGAINST(" .
+            $this->doQuote($title) . " IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
-        }
-        elseif(!empty($sku)) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."sku) AGAINST(".
-                $this->doQuote($sku)." IN NATURAL LANGUAGE MODE)";
+        } elseif (!empty($sku)) {
+            $condition[] = "MATCH(p." . $this->_fieldPrefix . "sku) AGAINST(" .
+            $this->doQuote($sku) . " IN NATURAL LANGUAGE MODE)";
             $isSearch = true;
         }
 
@@ -426,9 +425,9 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['special_price']);
         }
         // Discount range
-        if(!empty($filters['discount_range'])) {
-            $condition[] = "(100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)>=" .$filters['discount_range'][0].
-            " AND (100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)<=" .$filters['discount_range'][1];
+        if (!empty($filters['discount_range'])) {
+            $condition[] = "(100-p." . $this->_fieldPrefix . "special_price/p." . $this->_fieldPrefix . "price*100)>=" . $filters['discount_range'][0] .
+            " AND (100-p." . $this->_fieldPrefix . "special_price/p." . $this->_fieldPrefix . "price*100)<=" . $filters['discount_range'][1];
             unset($filters['discount_range']);
         }
 
@@ -462,12 +461,11 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['price_range']);
         }
         // Virtual filter
-        if($this->_entity->hasField('virtual')) {
+        if ($this->_entity->hasField('virtual')) {
             if (!empty(VSRequest::vs(0)) && empty($filters['virtual'])) {
                 $condition[] = "p." . $this->_fieldPrefix . "virtual=" . $this->doQuote(VSRequest::vs(0));
-            }
-            elseif(!empty($filters['virtual'])) {
-                $condition[] = "p.".$this->_fieldPrefix."virtual IN (".VSString::implode(',',$filters['virtual'],"'%s'").")";
+            } elseif (!empty($filters['virtual'])) {
+                $condition[] = "p." . $this->_fieldPrefix . "virtual IN (" . VSString::implode(',', $filters['virtual'], "'%s'") . ")";
             }
         }
 
@@ -486,11 +484,11 @@ class VSProductPublicModel extends VSModelPublic
             $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
         }
 
-        if(!empty($filters['areas'])) {
-            $areas = VSArray::removeNull($filters['areas']);
+        if (!empty($filters['areas'])) {
+            $areas         = VSArray::removeNull($filters['areas']);
             $modelLocation = VSModel::getInstance()->load("Location");
             $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery("Product", VSArray::last($areas), $this->_primaryKey);
-            $condition[] = $this->_primaryKey." IN (".$locationQuery.")";
+            $condition[]   = $this->_primaryKey . " IN (" . $locationQuery . ")";
             unset($filters['areas']);
         }
 
@@ -510,9 +508,9 @@ class VSProductPublicModel extends VSModelPublic
                 }
                 // Declare negative statement
                 $not = "";
-                if(VSString::has($attr,"not_")) {
-                    $not = "NOT ";
-                    $attr = VSString::removeFirst($attr,"_");
+                if (VSString::has($attr, "not_")) {
+                    $not  = "NOT ";
+                    $attr = VSString::removeFirst($attr, "_");
                 }
 
                 // Get attribute id
@@ -530,7 +528,7 @@ class VSProductPublicModel extends VSModelPublic
 
                 $subSql[$count] = "(SELECT " . $this->_attributeObjectPrefix . "object_id FROM " . $this->_tableAttributeObject .
                 " WHERE " . $this->_attributeObjectPrefix . "attribute_id=" . intval($attributeId) .
-                " AND " . $this->_attributeObjectPrefix . "value ".$not."IN (" . VSString::implode(", ", $filter, "'%s'") . ")" .
+                " AND " . $this->_attributeObjectPrefix . "value " . $not . "IN (" . VSString::implode(", ", $filter, "'%s'") . ")" .
                 " AND " . $this->_attributeObjectPrefix . "object_type='Product') ao" . $count;
                 if ($count > 1) {
                     $subSql[$count] .= " ON ao1." . $this->_attributeObjectPrefix . "object_id=ao" . $count . "." . $this->_attributeObjectPrefix . "object_id";
@@ -550,7 +548,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Ordering
-        if($isSearch === false) {
+        if ($isSearch === false) {
             if (empty($sort)) {
                 $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
             } else {
@@ -559,7 +557,9 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $paging = false;
-        if(isset($filters['paging'])) $paging = $filters['paging'];
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
@@ -577,12 +577,17 @@ class VSProductPublicModel extends VSModelPublic
     public function getRecent($limit = 0, $ignoreId = 0)
     {
         $filters = array(
-            'sort' => array('created_at' => 'DESC', 'updated_at' => 'DESC', 'order' => 'DESC'),
+            'sort'       => array('created_at' => 'DESC', 'updated_at' => 'DESC', 'order' => 'DESC'),
             'visibility' => array(VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG),
         );
 
-        if(!empty($limit)) $filters['limit'] = $limit;
-        if(!empty($ignoreId)) $filters['ignore_ids'] = array($ignoreId);
+        if (!empty($limit)) {
+            $filters['limit'] = $limit;
+        }
+
+        if (!empty($ignoreId)) {
+            $filters['ignore_ids'] = array($ignoreId);
+        }
 
         $products = $this->getAll($filters);
 
@@ -617,10 +622,10 @@ class VSProductPublicModel extends VSModelPublic
             $sql[] = "SELECT p.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " p " .
             "LEFT JOIN " . $this->_tableCategory . " co " .
             "ON co." . $this->_categoryPrefix . "item_id=p." . $this->_primaryKey .
-            " WHERE p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")" .
+            " WHERE p." . $this->_fieldPrefix . "status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")" .
             " GROUP BY p." . $this->_primaryKey .
-            " ORDER BY ".$this->_fieldPrefix."updated_at DESC, ".$this->_primaryKey." DESC ".
-            " LIMIT 0," . $limit;
+            " ORDER BY " . $this->_fieldPrefix . "updated_at DESC, " . $this->_primaryKey . " DESC " .
+                " LIMIT 0," . $limit;
         }
         $productSQL = "SELECT a.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS a";
         $data       = $this->query($productSQL);
@@ -666,7 +671,7 @@ class VSProductPublicModel extends VSModelPublic
         " ON co." . $this->_categoryPrefix . "item_id = p." . $this->_primaryKey;
 
         $condition   = array();
-        $condition[] = "p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Product') .
+        $condition[] = "p." . $this->_fieldPrefix . "status=1 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Product') .
         " AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $ids) . ")" .
         " AND p." . $this->_fieldPrefix . "visibility IN (" . VSProductVisibility::CATALOG . "," . VSProductVisibility::CATALOG_SEARCH . ")";
 
@@ -686,7 +691,9 @@ class VSProductPublicModel extends VSModelPublic
 
         // Paging flag
         $paging = false;
-        if(isset($filters['paging'])) $paging = $filters['paging'];
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
 
         $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $products = $this->parseEntities($data);
@@ -725,7 +732,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $products = $this->getByIds(VSCookie::get(self::VIEWED), array(
             'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-            'pagesize' => $limit
+            'pagesize'   => $limit,
         ));
 
         if (empty($products)) {
