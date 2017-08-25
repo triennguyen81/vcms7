@@ -341,7 +341,7 @@ class VSPromotionHandler
                     }
 
                     if ($verifyTotal >= $typeEntity->getQuantity() && $discountProduct->getId() == $item->id()) {
-                        $discountQuantity = 1;
+                        $discountQuantity = VSNumber::roundDown($verifyTotal / $typeEntity->getQuantity());
                     }
                 } else {
                     $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());

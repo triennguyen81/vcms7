@@ -8,20 +8,21 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSOrderStatus".PHP_EXT;
+require_once __DIR__ . DS . "VSOrderStatus" . PHP_EXT;
 
 class VSOrderModel extends VSModelBackend
 {
     protected $_tableName          = TABLE_PREFIX . 'orders';
     protected $_primaryKey         = 'orders_id';
     protected $_fieldPrefix        = 'orders_';
-    protected $_tableProduct   = TABLE_PREFIX . 'orders_products';
+    protected $_tableProduct       = TABLE_PREFIX . 'orders_products';
     protected $_productFieldPrefix = 'orders_products_';
 
-    public function countByStatus($status = null) {
+    public function countByStatus($status = null)
+    {
         $condition = "";
-        if(null !== $status) {
-            $condition = $this->_fieldPrefix.'status='.intval($status);
+        if (null !== $status) {
+            $condition = $this->_fieldPrefix . 'status=' . intval($status);
         }
 
         return $this->count($condition);
@@ -33,28 +34,32 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function processFinishedStatus(VSOrderEntity $order, $items = array()) {
-        if(VSSetting::s('order_call_finished_api', 0) != 1) return;
+    public function processFinishedStatus(VSOrderEntity $order, $items = array())
+    {
+        if (VSSetting::s('order_call_finished_api', 0) != 1) {
+            return;
+        }
 
-        $stockAPIName = VSSetting::s('order_use_stock_api','');
-        if($stockAPIName != '') {
+        $stockAPIName = VSSetting::s('order_use_stock_api', '');
+        if ($stockAPIName != '') {
             $stockAPI = $this->__getStockAPI($stockAPIName);
             $stockAPI->postOrder($order, $items);
         }
     }
 
-    private function __getStockAPI($apiName = "") {
-        $apiName = ucfirst($apiName);
-        $className = VS.$apiName."Stock";
-        $path = __DIR__.DS."Stock".DS.$apiName.DS.$className.PHP_EXT;
+    private function __getStockAPI($apiName = "")
+    {
+        $apiName   = ucfirst($apiName);
+        $className = VS . $apiName . 'Stock';
+        $path      = __DIR__ . DS . 'Stock' . DS . $apiName . DS . $className . PHP_EXT;
 
-        if(!VSFile::exists($path)) {
-            throw new VSException(__METHOD__." - File not found: ".$path);
+        if (!VSFile::exists($path)) {
+            throw new VSException(__METHOD__ . ' - File not found: ' . $path);
         }
 
         require_once $path;
-        if(!class_exists($className)) {
-            throw new VSException(__METHOD__." - Class not found: ".$className);
+        if (!class_exists($className)) {
+            throw new VSException(__METHOD__ . ' - Class not found: ' . $className);
         }
 
         $stockAPI = new $className;
@@ -62,35 +67,40 @@ class VSOrderModel extends VSModelBackend
         return $stockAPI;
     }
 
-    public function getByTrackingCode($trackingCode = "") {
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'tracking_code' => $trackingCode
+    public function getByTrackingCode($trackingCode = "")
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'tracking_code' => $trackingCode,
         ));
 
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         return $this->parseEntity(current($data));
     }
 
-    public function getUserBoughtProductIds(VSUserEntity $user) {
-        $sql = "SELECT DISTINCT(p.".$this->_productFieldPrefix."product_id) AS id FROM ".$this->_tableName." o ".
-            "LEFT JOIN ".$this->_tableProduct." p ".
-            "ON p.".$this->_productFieldPrefix."order_id=o.".$this->_primaryKey.
-            " WHERE o.".$this->_fieldPrefix."user_id=".$user->getId();
+    public function getUserBoughtProductIds(VSUserEntity $user)
+    {
+        $sql = "SELECT DISTINCT(p." . $this->_productFieldPrefix . "product_id) AS id FROM " . $this->_tableName . " o " .
+        "LEFT JOIN " . $this->_tableProduct . " p " .
+        "ON p." . $this->_productFieldPrefix . "order_id=o." . $this->_primaryKey .
+        " WHERE o." . $this->_fieldPrefix . "user_id=" . $user->getId();
         $data = $this->query($sql);
 
         $ids = array();
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $ids[] = $row['id'];
         }
 
         return $ids;
     }
 
-    public function getShippingController() {
-        $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
-        $shippingClassName = "VS" . $shippingName."Shipping";
-        $shippingControllerPath      = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
+    public function getShippingController()
+    {
+        $shippingName           = VSString::toTitle(VSSetting::s('order_shipping_api', 'Internal'));
+        $shippingClassName      = "VS" . $shippingName . "Shipping";
+        $shippingControllerPath = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
 
         if (!VSFile::exists($shippingControllerPath)) {
             throw new VSException(
@@ -106,7 +116,7 @@ class VSOrderModel extends VSModelBackend
         require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
         require_once $shippingControllerPath;
 
-        $shippingController = VSLoad::getInstance()->load($shippingClassName,$shippingControllerPath);
+        $shippingController = VSLoad::getInstance()->load($shippingClassName, $shippingControllerPath);
         if (!$shippingController instanceof VSShippingInterface) {
             throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
         }
@@ -114,20 +124,21 @@ class VSOrderModel extends VSModelBackend
         return $shippingController;
     }
 
-    public function export(Datetime $dtFrom, Datetime $dtTo) {
-        $fields = array('code','name','phone','email','address','total','shipping_fee','created_at','status','payment_type');
-        $sql = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields).",u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM ".$this->_tableName." o ".
-            "LEFT JOIN ".TABLE_PREFIX."users u ON u.users_id=o.".$this->_fieldPrefix."user_id ".
-            "LEFT JOIN ".TABLE_PREFIX."coins c ON c.coins_user_id=o.".$this->_fieldPrefix."user_id ".
-            "LEFT JOIN (SELECT SUM(coin_logs_outcome) AS coin_used,coin_logs_user_id FROM ".TABLE_PREFIX."coin_logs GROUP BY coin_logs_user_id) cl ON cl.coin_logs_user_id=o.".$this->_fieldPrefix."user_id ".
-            "LEFT JOIN ".TABLE_PREFIX."promotion_coupon_code_logs ccl ON ccl.promotion_coupon_code_logs_order_id=o.".$this->_primaryKey.
-            " LEFT JOIN ".TABLE_PREFIX."promotion_coupon_codes cc ON cc.promotion_coupon_codes_id=ccl.promotion_coupon_code_logs_code_id ".
-            "WHERE o.".$this->_fieldPrefix."created_at >= ".$this->doQuote($dtFrom->format('Y-m-d H:i:s')).
-            " AND o.".$this->_fieldPrefix."created_at <= ".$this->doQuote($dtTo->format('Y-m-d H:i:s'));
+    public function export(Datetime $dtFrom, Datetime $dtTo)
+    {
+        $fields = array('code', 'name', 'phone', 'email', 'address', 'total', 'shipping_fee', 'created_at', 'status', 'payment_type');
+        $sql    = "SELECT " . VSDatabase::getColumnString($this->_fieldPrefix, $fields) . ",u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM " . $this->_tableName . " o " .
+        "LEFT JOIN " . TABLE_PREFIX . "users u ON u.users_id=o." . $this->_fieldPrefix . "user_id " .
+        "LEFT JOIN " . TABLE_PREFIX . "coins c ON c.coins_user_id=o." . $this->_fieldPrefix . "user_id " .
+        "LEFT JOIN (SELECT SUM(coin_logs_outcome) AS coin_used,coin_logs_user_id FROM " . TABLE_PREFIX . "coin_logs GROUP BY coin_logs_user_id) cl ON cl.coin_logs_user_id=o." . $this->_fieldPrefix . "user_id " .
+        "LEFT JOIN " . TABLE_PREFIX . "promotion_coupon_code_logs ccl ON ccl.promotion_coupon_code_logs_order_id=o." . $this->_primaryKey .
+        " LEFT JOIN " . TABLE_PREFIX . "promotion_coupon_codes cc ON cc.promotion_coupon_codes_id=ccl.promotion_coupon_code_logs_code_id " .
+        "WHERE o." . $this->_fieldPrefix . "created_at >= " . $this->doQuote($dtFrom->format('Y-m-d H:i:s')) .
+        " AND o." . $this->_fieldPrefix . "created_at <= " . $this->doQuote($dtTo->format('Y-m-d H:i:s'));
         $data = $this->query($sql);
 
-        foreach($data as $key => $row) {
-            $data[$key]['orders_status'] = VSOrderStatus::STATUS[$data[$key]['orders_status']];
+        foreach ($data as $key => $row) {
+            $data[$key]['orders_status']       = VSOrderStatus::STATUS[$data[$key]['orders_status']];
             $data[$key]['orders_payment_type'] = VSPaymentType::TYPE[$data[$key]['orders_payment_type']];
         }
 
@@ -138,14 +149,17 @@ class VSOrderModel extends VSModelBackend
      * Clean all checking out order (unfinised order).
      * @return integer - Deletion result
      */
-    public function cleanCheckingOut() {
+    public function cleanCheckingOut()
+    {
         $token = VSCookie::system();
-        if(empty($token)) return;
+        if (empty($token)) {
+            return;
+        }
 
         $condition = array(
-                $this->_fieldPrefix.'token' => $token,
-                $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
-            );
+            $this->_fieldPrefix . 'token'  => $token,
+            $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
+        );
 
         $result = $this->massDelete($condition);
 
@@ -155,26 +169,29 @@ class VSOrderModel extends VSModelBackend
      * Get last order that is in status checking out.
      * @return VSOrderEntity
      */
-    public function getLastCheckingOut($orderId = 0) {
+    public function getLastCheckingOut($orderId = 0)
+    {
         $token = VSCookie::system();
-        if(empty($token)) {
+        if (empty($token)) {
             throw new VSException(
                 "Không xác định được đơn hàng để xử lý giao dịch",
                 'order_checking_out_token_empty'
             );
         }
         $condition = array(
-                $this->_fieldPrefix.'token' => $token,
-                $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
-            );
-
-        if(!empty($orderId)) $condition[$this->_primaryKey] = $orderId;
-
-        $data = $this->get(array(),$condition,
-            "ORDER BY ".$this->_primaryKey." DESC LIMIT 0,1"
+            $this->_fieldPrefix . 'token'  => $token,
+            $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
         );
 
-        if(empty($data)) {
+        if (!empty($orderId)) {
+            $condition[$this->_primaryKey] = $orderId;
+        }
+
+        $data = $this->get(array(), $condition,
+            "ORDER BY " . $this->_primaryKey . " DESC LIMIT 0,1"
+        );
+
+        if (empty($data)) {
             throw new VSException(
                 "Không xác định được đơn hàng để xử lý giao dịch",
                 'order_checking_out_token_empty'
@@ -190,8 +207,11 @@ class VSOrderModel extends VSModelBackend
     {
         $elements = array();
 
-        if(empty($filters['pagesize'])) $elements['pagesize'] = VSSetting::s('order_admin_pagesize', 20);
-        else $elements['pagesize'] = $filters['pagesize'];
+        if (empty($filters['pagesize'])) {
+            $elements['pagesize'] = VSSetting::s('order_admin_pagesize', 20);
+        } else {
+            $elements['pagesize'] = $filters['pagesize'];
+        }
 
         /**
          * For sorting
@@ -226,26 +246,28 @@ class VSOrderModel extends VSModelBackend
 
     public function getByUser(VSUserEntity $user, $filters = array(), $limit = 12)
     {
-        $sql = "SELECT * FROM ".$this->_tableName;
+        $sql = "SELECT * FROM " . $this->_tableName;
 
-        $condition = array();
-        $condition[] = $this->_fieldPrefix."user_id=".$user->getId();
+        $condition   = array();
+        $condition[] = $this->_fieldPrefix . "user_id=" . $user->getId();
 
-        if(!empty($filters['order_from'])) {
-            $condition[] = "AND ".$this->_fieldPrefix."created_at>=".$this->doQuote($filters['order_from']);
+        if (!empty($filters['order_from'])) {
+            $condition[] = "AND " . $this->_fieldPrefix . "created_at>=" . $this->doQuote($filters['order_from']);
         }
 
-        if(!empty($filters['order_to'])) {
-            $condition[] = "AND ".$this->_fieldPrefix."created_at<=".$this->doQuote($filters['order_to']);
+        if (!empty($filters['order_to'])) {
+            $condition[] = "AND " . $this->_fieldPrefix . "created_at<=" . $this->doQuote($filters['order_to']);
         }
 
-        $sql .= " WHERE ".VSString::implode(" ",$condition);
-        $sql .= " ORDER BY ".$this->_primaryKey." DESC";
+        $sql .= " WHERE " . VSString::implode(" ", $condition);
+        $sql .= " ORDER BY " . $this->_primaryKey . " DESC";
 
         $paging = false;
-        if(!empty($filters['paging'])) $paging = $filters['paging'];
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        $data   = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $orders = $this->parseEntities($data);
 
         return $orders;
@@ -379,11 +401,11 @@ class VSOrderModel extends VSModelBackend
             );
         }
 
-        $modelOrderItem = VSModel::getInstance()->load($this,"Item");
-        $modelOrderSubItem = VSModel::getInstance()->load($this,"SubItem");
+        $modelOrderItem    = VSModel::getInstance()->load($this, "Item");
+        $modelOrderSubItem = VSModel::getInstance()->load($this, "SubItem");
         foreach ($orderItems as $item) {
             $item['order_id'] = $orderId;
-            $orderItemId = $modelOrderItem->add($item);
+            $orderItemId      = $modelOrderItem->add($item);
             if ($orderItemId === false) {
                 $this->back();
                 throw new VSException(
@@ -392,10 +414,10 @@ class VSOrderModel extends VSModelBackend
                 );
             }
 
-            if(count($item['subItems']) > 0) {
-                foreach($item['subItems'] as $subItem) {
+            if (count($item['subItems']) > 0) {
+                foreach ($item['subItems'] as $subItem) {
                     $subItem['parent_id'] = $orderItemId;
-                    $result = $modelOrderSubItem->add($subItem);
+                    $result               = $modelOrderSubItem->add($subItem);
 
                     if ($result === false) {
                         $this->back();
@@ -416,9 +438,12 @@ class VSOrderModel extends VSModelBackend
      * @param  string $code
      * @return VSOrderEntity
      */
-    public function getByCode($code = "") {
-        $data = $this->get(array(),array($this->_fieldPrefix."code" => $code));
-        if(empty($data)) return false;
+    public function getByCode($code = "")
+    {
+        $data = $this->get(array(), array($this->_fieldPrefix . "code" => $code));
+        if (empty($data)) {
+            return false;
+        }
 
         $order = $this->parseEntity(current($data));
 
@@ -431,13 +456,13 @@ class VSOrderModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $data['total'] = number_format($data['total'],6,'.','');
-        $data['shipping_fee'] = number_format($data['shipping_fee'],6,'.','');
-        $orderId = parent::add($data);
+        $data['total']        = number_format($data['total'], 6, '.', '');
+        $data['shipping_fee'] = number_format($data['shipping_fee'], 6, '.', '');
+        $orderId              = parent::add($data);
         // Edit order code
         $order = $this->getItem($orderId);
         // Combine code prefix with order id
-        $code = $order->getCode().$orderId;
+        $code = $order->getCode() . $orderId;
         parent::edit($orderId, array('code' => $code));
 
         $this->__addObjects($orderId, $data['items']);

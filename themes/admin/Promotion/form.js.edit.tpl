@@ -40,19 +40,19 @@ $(document).ready(function() {
         },
         'order': []
     });
+});
 
-    $('#couponCodeTable select[name="collaborators"]').change(function() {
-    	$.post('{{ MODULE_URL }}changeCouponCodeCollaborator', {
-    		ccid: $(this).data('id'),
-    		coid: $(this).val()
-    	})
-	    .done(function(data){
-	        if(data.status == false) notie.alert(3, data.message, 3);
-	        else notie.alert(1, data.message, 3);
-	    })
-	    .fail(function( jqXHR, textStatus ) {
-	        notie.alert(3, "Request failed: " + textStatus, 3 );
-	    });
+$('#couponCodeTable select[name="collaborators"]').change(function() {
+    $.post('{{ MODULE_URL }}changeCouponCodeCollaborator', {
+        ccid: $(this).data('id'),
+        coid: $(this).val()
+    })
+    .done(function(data){
+        if(data.status == false) notie.alert(3, data.message, 3);
+        else notie.alert(1, data.message, 3);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus, 3 );
     });
 });
 </script>

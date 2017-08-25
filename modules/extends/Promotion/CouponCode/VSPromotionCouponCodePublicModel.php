@@ -10,17 +10,17 @@
 
 class VSPromotionCouponCodePublicModel extends VSModelPublic
 {
-    protected $_tableName  = TABLE_PREFIX . 'promotion_coupon_codes';
-    protected $_primaryKey = 'promotion_coupon_codes_id';
-    protected $_fieldPrefix    = 'promotion_coupon_codes_';
+    protected $_tableName   = TABLE_PREFIX . 'promotion_coupon_codes';
+    protected $_primaryKey  = 'promotion_coupon_codes_id';
+    protected $_fieldPrefix = 'promotion_coupon_codes_';
 
-    protected $_tablePromotion = TABLE_PREFIX . 'promotions';
+    protected $_tablePromotion  = TABLE_PREFIX . 'promotions';
     protected $_promotionPrefix = "promotions_";
 
-    protected $_tableLog = TABLE_PREFIX."promotion_coupon_code_logs";
+    protected $_tableLog  = TABLE_PREFIX . "promotion_coupon_code_logs";
     protected $_logPrefix = "promotion_coupon_code_logs_";
 
-    protected $_tableLimit = TABLE_PREFIX.'promotion_coupon_code_limit';
+    protected $_tableLimit  = TABLE_PREFIX . 'promotion_coupon_code_limit';
     protected $_limitPrefix = 'promotion_coupon_code_limit_';
 
     public function __construct()
@@ -64,40 +64,46 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * @param  VSOrderEntity $order
      * @return boolen - true if success.
      */
-    public function log(VSUserEntity $user, VSOrderEntity $order) {
-        $modelCouponCodeLog = VSModel::getInstance()->load($this,"CouponCodeLog");
+    public function log(VSUserEntity $user, VSOrderEntity $order)
+    {
+        $modelCouponCodeLog  = VSModel::getInstance()->load($this, 'CouponCodeLog');
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
 
-        $modelCouponCodeLimit = VSModel::getInstance()->load($this, "CouponCodeLimit");
+        $modelCouponCodeLimit = VSModel::getInstance()->load($this, 'CouponCodeLimit');
 
         $this->start();
         // Get applied coupon code
         $promotionHandler = VSPromotionHandler::getInstance();
-        $promotion = $promotionHandler->getInputCouponCode();
-        if(false === $promotion) {
+        $promotion        = $promotionHandler->getInputCouponCode();
+        if (false === $promotion) {
             return true;
         }
 
         $couponCode = $promotion->typeEntity();
-        if(!$couponCode instanceof VSPromotionCouponCodeEntity) return true;
+        if (!$couponCode instanceof VSPromotionCouponCodeEntity) {
+            return true;
+        }
 
         $data = array(
-            'user_id' => $user->getId(),
-            'order_id' => $order->getId()
+            'user_id'  => $user->getId(),
+            'order_id' => $order->getId(),
         );
 
-        $lang = VSLanguagePublic::getInstance();
-        $logFormat = $lang->t('promotion_coupon_code_log','%s sử dụng %s (%s) cho giao dịch số #%s');
+        $lang            = VSLanguagePublic::getInstance();
+        $logFormat       = $lang->t('promotion_coupon_code_log', '%s sử dụng %s (%s) cho giao dịch số #%s');
         $data['code_id'] = $couponCode->getId();
         $data['message'] = sprintf($logFormat,
             $user->getName(),
-            $lang->t('promotion_coupon_code_type_'.$couponCode->getType(),VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
+            $lang->t('promotion_coupon_code_type_' . $couponCode->getType(), VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
             $couponCode->getCode(),
             $order->getId()
         );
         $modelCouponCodeLog->add($data);
 
-        if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) return true;//continue;
+        if ($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+            return true;
+        }
+//continue;
 
         $modelCouponCodeLimit->increaseUsedQuantity($couponCode);
 
@@ -127,23 +133,25 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * @param  VSPromotionCouponCodeEntity $couponCode
      * @return VSPromotionCouponCodeEntity
      */
-    public function loadLimit(VSPromotionCouponCodeEntity $couponCode) {
+    public function loadLimit(VSPromotionCouponCodeEntity $couponCode)
+    {
         // Just return if this coupon code is private, no need to load others
-        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
+        if ($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
             return $couponCode;
         }
 
         // Get limited quantity
-        $data = $this->get(array(),array(
-            $this->_limitPrefix.'code_id' => $couponCode->getId()
+        $data = $this->get(array(), array(
+            $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
-
-        if(empty($data)) return $couponCode;
+        if (empty($data)) {
+            return $couponCode;
+        }
 
         $limitData = current($data);
-        $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
-        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix.'used_quantity']);
+        $couponCode->setLimit($limitData[$this->_limitPrefix . 'limit']);
+        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix . 'used_quantity']);
 
         return $couponCode;
     }
@@ -168,28 +176,34 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * Load coupon code for a prommotion.
      * @param  VSPromotionEntity $promotion
      */
-    public function getByPromotion(VSPromotionEntity $promotion) {
-        if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
+    public function getByPromotion(VSPromotionEntity $promotion)
+    {
+        if ($promotion->getType() != VSPromotionType::COUPON_CODE) {
+            return;
+        }
 
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix."promotion_id" => $promotion->getId()
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . "promotion_id" => $promotion->getId(),
         ));
 
         $couponCode = $this->parseEntity(current($data));
         $promotion->setTypeEntity($couponCode);
         // Just return if this coupon code is private, no need to load others
-        if($couponCode->getType()==VSPromotionCouponCodeType::PRIVATE_CODE) {
+        if ($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
             return $couponCode;
         }
         // Get limited quantity
-        $data = $this->get(array(),array(
-            $this->_limitPrefix.'code_id' => $couponCode->getId()
+        $data = $this->get(array(), array(
+            $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
-        if(empty($data)) return $couponCode;
+        if (empty($data)) {
+            return $couponCode;
+        }
+
         $limitData = current($data);
-        $couponCode->setLimit($limitData[$this->_limitPrefix.'limit']);
-        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix.'used_quantity']);
+        $couponCode->setLimit($limitData[$this->_limitPrefix . 'limit']);
+        $couponCode->setUsedQuantity($limitData[$this->_limitPrefix . 'used_quantity']);
 
         return $couponCode;
     }
