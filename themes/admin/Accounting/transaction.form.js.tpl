@@ -10,7 +10,7 @@ $(".datepicker").datepicker({
 
 var $categorySearchData = {
     container: $('.accounting-transaction-category'),
-    url: '{{ MOUDLE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
+    url: '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
     tags: true,
     tokenSeparators: [';']
 };

@@ -3,6 +3,11 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <style type="text/css">
 #pos-header-options { position: absolute; left: 200px; top: 10px; }
+#sales-chart-legend { text-align: center; }
+#sales-chart-legend ul { display: inline-block; padding-top: 20px; list-style: none; }
+#sales-chart-legend ul li { padding-right: 10px; display: inline-block; }
+#sales-chart-legend ul li span { display: inline-block; width: 40px; margin-right: 5px; }
+#sales-chart-legend ul li:first-child span { vertical-align: middle; height: 3px; }
 </style>
 {% endblock %}
 {% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
@@ -36,110 +41,100 @@
 {% block body %}
 <div style="padding-top: 0px;">&nbsp;</div>
 {% include 'Pos/index.header.tpl' %}
-<div class="col-lg-12">
+<div class="col-lg-8">
     <div class="box box-info">
         <div class="box-header">
             <i class="fa fa-bar-chart-o text-light-blue"></i>
             <h3 class="box-title">{% lang pos_report_title = 'Thống kê' %}</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <div class="col-md-8">
-                  <p class="text-center">
-                      Doanh số target - Doanh số thực - Chi phí - Lợi Nhuận
-                      Cột & đường (Lợi nhuận)
-                    <strong>Sales: 1 Jan, 2014 - 30 Jul, 2014</strong>
-                  </p>
-                  <div class="chart">
+            <div class="col-md-12">
+                <p class="text-center">
+                    <strong class="help-block inline">{% lang pos_sale_in_daterange = "Hoạt động bán hàng trong thời gian" %}:</strong> <strong><i>{{ dateRange.toString('dS M, Y',30) }}</i></strong>
+                </p>
+                <div class="chart">
                     <!-- Sales Chart Canvas -->
                     <canvas id="salesChart" style="height: 180px; width: 973px;" width="973" height="180"></canvas>
-                  </div>
-                  <!-- /.chart-responsive -->
-            </div>
-            <div class="col-md-4">
-                  <p class="text-center">
-                    <strong>Goal Completion</strong>
-                  </p>
-
-                  <div class="progress-group">
-                    <span class="progress-text">Add Products to Cart</span>
-                    <span class="progress-number"><b>160</b>/200</span>
-
-                    <div class="progress sm">
-                      <div class="progress-bar progress-bar-aqua" style="width: 80%"></div>
-                    </div>
-                  </div>
-                  <!-- /.progress-group -->
-                  <div class="progress-group">
-                    <span class="progress-text">Complete Purchase</span>
-                    <span class="progress-number"><b>310</b>/400</span>
-
-                    <div class="progress sm">
-                      <div class="progress-bar progress-bar-red" style="width: 80%"></div>
-                    </div>
-                  </div>
-                  <!-- /.progress-group -->
-                  <div class="progress-group">
-                    <span class="progress-text">Visit Premium Page</span>
-                    <span class="progress-number"><b>480</b>/800</span>
-
-                    <div class="progress sm">
-                      <div class="progress-bar progress-bar-green" style="width: 80%"></div>
-                    </div>
-                  </div>
-                  <!-- /.progress-group -->
-                  <div class="progress-group">
-                    <span class="progress-text">Send Inquiries</span>
-                    <span class="progress-number"><b>250</b>/500</span>
-
-                    <div class="progress sm">
-                      <div class="progress-bar progress-bar-yellow" style="width: 80%"></div>
-                    </div>
-                  </div>
-                  <!-- /.progress-group -->
+                    <div id="sales-chart-legend"></div>
                 </div>
+                <!-- /.chart-responsive -->
+            </div>
         </div><!-- .box-body -->
-        <div class="box-footer">
-              <div class="row">
-                <div class="col-sm-3 col-xs-6">
-                  <div class="description-block border-right">
-                    <span class="description-percentage text-green"><i class="fa fa-caret-up"></i> 17%</span>
-                    <h5 class="description-header">$35,210.43</h5>
-                    <span class="description-text">TOTAL REVENUE</span>
-                  </div>
-                  <!-- /.description-block -->
-                </div>
-                <!-- /.col -->
-                <div class="col-sm-3 col-xs-6">
-                  <div class="description-block border-right">
-                    <span class="description-percentage text-yellow"><i class="fa fa-caret-left"></i> 0%</span>
-                    <h5 class="description-header">$10,390.90</h5>
-                    <span class="description-text">TOTAL COST</span>
-                  </div>
-                  <!-- /.description-block -->
-                </div>
-                <!-- /.col -->
-                <div class="col-sm-3 col-xs-6">
-                  <div class="description-block border-right">
-                    <span class="description-percentage text-green"><i class="fa fa-caret-up"></i> 20%</span>
-                    <h5 class="description-header">$24,813.53</h5>
-                    <span class="description-text">TOTAL PROFIT</span>
-                  </div>
-                  <!-- /.description-block -->
-                </div>
-                <!-- /.col -->
-                <div class="col-sm-3 col-xs-6">
-                  <div class="description-block">
-                    <span class="description-percentage text-red"><i class="fa fa-caret-down"></i> 18%</span>
-                    <h5 class="description-header">1200</h5>
-                    <span class="description-text">GOAL COMPLETIONS</span>
-                  </div>
-                  <!-- /.description-block -->
-                </div>
-              </div>
-              <!-- /.row -->
-            </div>
+        {% if dateRange.getTotalDays > 30 %}
+        <div class="box-footer text-red">
+            <i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng 30 ngày kể từ ngày bắt đầu.</b>' %}
+        </div>
+        {% endif %}
     </div><!-- .box -->
+    <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-bar-chart-o text-light-blue"></i>
+            <h3 class="box-title">{% lang pos_warehouse = 'Kho hàng' %}</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+            </div>
+        </div>
+        <!-- /.box-header -->
+        <div class="box-body">
+            <div class="col-md-12">
+                <table class="table dataTable table-responsive table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
+                            <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
+                            <th>Nhập kho</th>
+                            <th style="width: 200px">Kiểm kê tồn kho</th>
+                            <th>Đơn vị</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for trackingRecord in warehouseStatistic.trackings %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ trackingRecord.tracking.getProductTitle }}</td>
+                            <td>{{ trackingRecord.deposit }}</td>
+                            <td>{{ trackingRecord.quantity }}</td>
+                            <td>{{ trackingRecord.tracking.unit.getTitle }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div><!-- .box-body -->
+    </div><!-- .box -->
+</div>
+<div class="col-lg-4">
+    <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-bar-chart-o text-light-blue"></i>
+            <h3 class="box-title">Chỉ tiêu sản phẩm</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+            </div>
+        </div>
+        <!-- /.box-header -->
+        <div class="box-body">
+            {% set barColor = ['aqua','red','green','yellow','primary','success','warning','danger'] %}
+            {% for target in saleStatistic.targets %}
+            <div class="progress-group">
+            <span class="progress-text">{{ target.getProductTitle }}</span>
+            <span class="progress-number"><b>{{ saleStatistic.sales.saleByTarget(target.getId).quantity|number_format }}</b>/{{ target.totalQuantityTargetByDateRange(dateRange) }}</span>
+
+            <div class="progress sm">
+              <div class="progress-bar progress-bar-{{ barColor[loop.index0 ] }}" style="width: {{ saleStatistic.sales.saleByTarget(target.getId).quantity/target.totalQuantityTargetByDateRange(dateRange)*100 }}%"></div>
+            </div>
+            </div>
+            <!-- /.progress-group -->
+            {% endfor %}
+        </div>
+    </div>
 </div>
 {% endblock %}
 {% block custom_js %}

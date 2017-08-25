@@ -65,6 +65,13 @@ class VSPosBackendController extends VSControllerERP
             $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
             $saleDetails = $this->modelSale->getByTarget($target,$dateRange);
 
+            if(empty($saleDetails)) {
+                throw new VSException(
+                    'Không có hoạt động bán hàng nào cho sản phẩm này đối với ngày được chọn',
+                    'pos_sale_detail_empty'
+                );
+            }
+
             $result['html'] = $this->view->render('Pos/sale.view.items', array(
                 'target' => $target,
                 'saleDetails' => $saleDetails
@@ -156,9 +163,59 @@ class VSPosBackendController extends VSControllerERP
     }
 
     public function index() {
-        $poss = $this->model->getAll();
+        $posId = $this->request->vs(2);
+
+        try {
+            // Get saved date range
+            $startDate = $this->getStartDate();
+            $endDate = $this->getEndDate();
+            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+
+            $poss = $this->model->getAll();
+            if(!empty($posId)) {
+                $pos = $this->model->getItem($posId);
+                // Get Target
+                $targets = $this->modelTarget->getByPos($pos, true);
+                $target = VSArray::first($targets);
+                $this->modelTarget->loadTargetDays($targets, $dateRange);
+                $this->modelTargetPrice->loadByTargets($targets, $dateRange);
+                // Get sale record
+                $saleStatistic = $this->modelSale->getStatisticByDateRange($dateRange, $pos);
+                $saleStatistic->addTargets($targets);
+                $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $targets, $dateRange);
+                // Get POS' Accounting account
+                $posDefaultAccounting = $this->model->getDefaultAccounting($pos->getId());
+                $posStatistic = new VSPosStatistic();
+                $posStatistic->addAccounting($posDefaultAccounting);
+                // Get accounting's transactions of POS
+                $modelAccounting = VSModel::getInstance()->load('Accounting');
+                $modelTransaction = VSModel::getInstance()->load($modelAccounting,'Transaction/');
+                $transactions = $modelTransaction->getOperatingCostByDateRange($dateRange, $posDefaultAccounting);
+                $posStatistic->addTransactions($transactions);
+            }
+
+            // Get warehouse statistic
+            // Get warehouse of POS
+            $warehouse = null;
+            if(!empty($posId)) $warehouse = $this->model->hasWarehouse($posId);
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
+            // Load tracking products by warehouse
+            $warehouseStatistic = $modelTracking->getStatisticByDateRange($dateRange, $warehouse);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
+        }
+
         $this->view->make(array(
-            'poss' => $poss
+            'dateRange' => $dateRange,
+            'poss' => $poss,
+            'pos' => $pos,
+            'posStatistic' => $posStatistic,
+            'saleStatistic' => $saleStatistic,
+            'warehouseStatistic' => $warehouseStatistic
         ));
     }
 

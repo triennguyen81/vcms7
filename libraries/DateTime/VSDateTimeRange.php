@@ -6,13 +6,50 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.4.2, DateTime 1.1
  */
 
 class VSDateTimeRange {
     protected $_startDate = null;
     protected $_endDate = null;
 
-    public function toString($format, $separator = ' - ') {
+    /**
+     * Create array of date in range.
+     * @param  integer $max - Maximum elements of array.
+     * @return array        - List of VSDateTime.
+     */
+    public function toArray($max = null) {
+        $date = clone $this->_startDate;
+        if(null === $max) $endDate = $this->_endDate;
+        else {
+            $endDate = clone $date;
+            $endDate->addDay(intval($max));
+        }
+
+        $arrayDates = array();
+        while(!$date->isLater($endDate)) {
+            $arrayDates[] = clone $date;
+            $date->addDay(1);
+        }
+
+        return $arrayDates;
+    }
+
+    public function join($dateFormat = 'M jS', $step = 1, $separator = ',', $format = '') {
+        $date = clone $this->_startDate;
+
+        $arrayDates = array();
+        while(!$date->isLater($this->_endDate)) {
+            $arrayDates[] = $date->format($dateFormat);
+            $date->addDay(1);
+        }
+
+        $stringDates = VSString::implode($separator, $arrayDates, $format);
+
+        return $stringDates;
+    }
+
+    public function toString($format, $max = null, $separator = ' - ') {
         return $this->_startDate->format($format).$separator.$this->_endDate->format($format);
     }
 
@@ -40,6 +77,14 @@ class VSDateTimeRange {
         else $endDate = $now;
 
         return new self($startDate, $endDate);
+    }
+
+    public static function create(VSDateTime $startDate = null, VSDatetime $endDate = null) {
+        if(null === $startDate) $startDate = VSDateTime::create();
+        if(null === $endDate) $endDate = VSDateTime::create();
+
+        return new self($startDate, $endDate);
+
     }
 
     public function __construct(VSDateTime $startDate = null, VSDateTime $endDate = null) {

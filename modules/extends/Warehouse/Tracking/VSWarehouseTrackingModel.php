@@ -14,8 +14,65 @@ class VSWarehouseTrackingModel extends VSModelERP {
     protected $_primaryKey = 'warehouse_trackings_id';
     protected $_fieldPrefix = 'warehouse_trackings_';
 
+    protected $_tableTrackingTime = TABLE_PREFIX.'warehouse_tracking_times';
+    protected $_prefixTrackingTime = 'warehouse_tracking_times_';
+
+    protected $_tableTrackingItem = TABLE_PREFIX.'warehouse_tracking_items';
+    protected $_prefixTrackingItem = 'warehouse_tracking_items_';
+
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
+
+    public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null) {
+        $subConditions = array();
+
+        $subConditions[] = '(tt.'.$this->_prefixTrackingTime.'date
+            BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+            AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
+
+        if(null !== $warehouse) {
+            $subConditions[] = 'tt.'.$this->_prefixTrackingTime.'warehouse_id = '.$warehouse->getId();
+        }
+
+        $sql = 'SELECT t.*, tti.* FROM '.$this->_tableName.' t
+            LEFT JOIN (
+            	SELECT
+            		SUM('.$this->_prefixTrackingItem.'deposit) AS deposit,
+            		SUM('.$this->_prefixTrackingItem.'quantity) AS quantity,
+            		'.$this->_prefixTrackingItem.'tracking_id AS tracking_id
+            	FROM '.$this->_tableTrackingTime.' tt
+            	RIGHT JOIN '.$this->_tableTrackingItem.' ti
+            		ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_prefixTrackingTime.'id
+            	WHERE '.VSString::implode(' AND ', $subConditions).'
+            	GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
+            ) tti ON tti.tracking_id=t.'.$this->_primaryKey;
+        $data = $this->query($sql);
+
+        $statistic = VSWarehouseStatistic::getInstance();
+
+        $unitIds = array();
+        $trackings = array();
+        foreach($data as $row) {
+            $trackingEntity = $this->parseEntity($row);
+            $tracking = new VSWarehouseTracking($trackingEntity, $row);
+            $trackings[] = $tracking;
+            $unitIds[] = $trackingEntity->getUnitId();
+        }
+
+        $statistic->addTrackings($trackings);
+
+        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+
+        $units = $modelProductUnit->getByIds($unitIds);
+        foreach($trackings as $tracking) {
+            if(!isset($units[$tracking->tracking()->getUnitId()])) continue;
+
+            $tracking->tracking()->setUnit($units[$tracking->tracking()->getUnitId()]);
+        }
+
+        return $statistic;
+    }
 
     public function updateQuantity(VSWarehouseEntity $warehouse, $data = array()) {
         if(empty($data) || empty($data['tracking_ids'])) {
@@ -237,17 +294,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
     public function getAll($filters = array())
     {
-        // $elements = array();
-        // $where    = array();
-        // if (isset($filters['status']) && $filters['status'] === true) {
-        //     $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        // }
-        //
-        // $elements['where'] = $where;
-        //
-        // $data     = $this->getPaging($elements);
-        // $this->_poss  = $this->parseEntities($data);
-        //
-        // return $this->_poss;
+        $data = $this->get(array(),array());
+        return $this->parseEntities($data);
     }
 }

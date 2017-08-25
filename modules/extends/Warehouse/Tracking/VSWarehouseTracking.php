@@ -1,0 +1,39 @@
+<?php
+/**
+ * Class VSWarehouseTracking
+ * @category Module
+ * @package Warehouse
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.4.2, Warehouse 1.0
+ */
+
+class VSWarehouseTracking {
+    protected $_tracking = null;
+    protected $_deposit = null;
+    protected $_quantity = null;
+
+    public function quantity() {
+        return $this->_quantity;
+    }
+    
+    public function deposit() {
+        return $this->_deposit;
+    }
+
+    public function __construct(VSWarehouseTrackingEntity $tracking, $data = array()) {
+        $this->_tracking = $tracking;
+        $this->_deposit = empty($data['deposit'])?0:$data['deposit'];
+        $this->_quantity = empty($data['quantity'])?0:$data['quantity'];
+    }
+
+    public function tracking() {
+        return $this->_tracking;
+    }
+
+    public function setTracking(VSWarehouseTrackingEntity $tracking) {
+        $this->_tracking = $tracking;
+        return $this;
+    }
+}

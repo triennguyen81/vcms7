@@ -9,6 +9,8 @@
  * @since VCMS 7.4.2, Pos 1.0
  */
 
+require_once __DIR__.DS.'VSPosStatistic'.PHP_EXT;
+
 class VSPosModel extends VSModelERP
 {
     protected $_tableName  = TABLE_PREFIX . 'poss';
@@ -378,7 +380,7 @@ class VSPosModel extends VSModelERP
         }
 
         // Check if there is transaction category for POS sale yet
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'TransactionCategory');
+        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
         // Check if POS have default transaction category yet
         $transactionCategory = $this->getSaleTransactionCategory($posId);
         if(false === $transactionCategory) {

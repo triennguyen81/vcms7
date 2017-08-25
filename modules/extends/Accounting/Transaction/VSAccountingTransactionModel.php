@@ -19,9 +19,39 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_receiptPrefix = 'accounting_transaction_receipts_';
 
      protected $_tableCategory = TABLE_PREFIX.'accounting_transaction_categories';
-     protected $_categoryPrefix = 'accounting_transaction_categories_';
+     protected $_prefixCategory = 'accounting_transaction_categories_';
+
+     protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
+     protected $_prefixAccountingCategory = 'accountings_transaction_categories_';
 
      public $modelReceipt = null;
+
+     public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
+         $sql = 'SELECT SUM(t.'.$this->_fieldPrefix.'withdraw) AS total_withdraw, t.* FROM '.$this->_tableName.' t
+            LEFT JOIN '.$this->_tableCategory.' tc
+            	ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id
+            LEFT JOIN '.$this->_tableAccountingCategory.' ac
+            	ON ac.'.$this->_prefixAccountingCategory.'category_id = t.'.$this->_fieldPrefix.'category_id
+            WHERE t.'.$this->_fieldPrefix.'withdraw IS NOT NULL
+            AND tc.'.$this->_prefixCategory.'is_operating=1
+            AND ac.'.$this->_prefixAccountingCategory.'accounting_id = '.$accounting->getId().'
+            AND (t.'.$this->_fieldPrefix.'date
+                BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')
+            GROUP BY '.$this->_fieldPrefix.'date
+            ORDER BY '.$this->_fieldPrefix.'date';
+         $data = $this->query($sql);
+
+         $transactions = array();
+         foreach($data as $row) {
+             // Replace column value
+             $row[$this->_fieldPrefix.'withdraw'] = $row['total_withdraw'];
+             $transaction = $this->parseEntity($row);
+             $transactions[$transaction->getId()] = $transaction;
+         }
+
+         return $transactions;
+     }
 
      /**
       * Get transaction of an accounting's account.
@@ -61,7 +91,7 @@ class VSAccountingTransactionModel extends VSModelERP {
             LEFT JOIN '.$this->_tableReceipt.' tr
             ON tr.'.$this->_receiptPrefix.'transaction_id=t.'.$this->_primaryKey.'
             LEFT JOIN '.$this->_tableCategory.' tc
-            ON tc.'.$this->_categoryPrefix.'id=t.'.$this->_fieldPrefix.'category_id
+            ON tc.'.$this->_prefixCategory.'id=t.'.$this->_fieldPrefix.'category_id
             WHERE '.VSString::implode(' AND ', $conditions).'
             ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';
         $data = $this->query($sql);
@@ -75,7 +105,7 @@ class VSAccountingTransactionModel extends VSModelERP {
                 $transaction->setReceipt($receipt);
             }
 
-            if(!empty($row[$this->_categoryPrefix.'id'])) {
+            if(!empty($row[$this->_prefixCategory.'id'])) {
                 $category = $this->modelCategory->parseEntity($row);
                 $transaction->setCategory($category);
             }

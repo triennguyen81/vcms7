@@ -31,8 +31,8 @@ class VSWarehouseBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking');
-        $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'TrackingItem');
+        $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking/');
+        $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'Tracking/TrackingItem');
     }
 
     public function postQuantity() {

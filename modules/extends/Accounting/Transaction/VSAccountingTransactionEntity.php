@@ -12,6 +12,18 @@
 class VSAccountingTransactionEntity extends VSEntity {
     private $__category = null;
     private $__receipt = null;
+    private $__date = null;
+
+    public function date() {
+        return $this->__date;
+    }
+
+    public function init($data = array(), $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+
+        $this->__date = VSDateTime::createFromFormat('Y-m-d', $this->getDate());
+        return $this;
+    }
 
     public function receipt() {
         return $this->__receipt;

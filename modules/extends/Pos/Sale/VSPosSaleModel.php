@@ -54,6 +54,51 @@ class VSPosSaleModel extends VSModelERP {
          return $saleDetails;
      }
 
+     public function getStatisticByDateRange(VSDateTimeRange $dateRange = null, VSPosEntity $pos = null) {
+         if(null === $dateRange) {
+             $startDate = VSDateTime::create()->subtractDay(7);
+             $dateRange = VSDateTimeRange::create($startDate);
+         }
+
+         $conditions = array();
+         $conditions[] = 'ps.'.$this->_fieldPrefix.'date
+            BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+            AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
+
+         if(null !== $pos) {
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+         }
+
+         $sql = 'SELECT SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
+            SUM(op.'.$this->_prefixOrderProduct.'price) as total,
+            ps.'.$this->_fieldPrefix.'date FROM '.$this->_tableName.' ps
+            LEFT JOIN '.$this->_tableOrder.' o
+                ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
+            LEFT JOIN '.$this->_tableOrderProduct.' op
+                ON op.'.$this->_prefixOrderProduct.'order_id = o.'.$this->_prefixOrder.'id
+            WHERE '.VSString::implode(' AND ', $conditions).'
+            GROUP BY ps.'.$this->_fieldPrefix.'date
+            ORDER BY ps.'.$this->_fieldPrefix.'date';
+         $data = $this->query($sql);
+
+         $statistic = VSPosSaleStatistic::getInstance();
+
+         $posSales = VSPosSales::getInstance();
+         $statistic->setSales($posSales);
+
+         $count = 0;
+         foreach($data as $row) {
+             if(empty($row['quantity'])) continue;
+             $row['id'] = $count;
+             $row['date'] = $row[$this->_fieldPrefix.'date'];
+             $posSale = new VSPosSale($row);
+             $posSales->addSaleByDay($posSale);
+             $count++;
+         }
+
+         return $statistic;
+     }
+
      public function getStatisticByPosTargets(VSPosEntity $pos, $targets = array(), VSDateTimeRange $dateRange = null) {
          $conditions = array();
          $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
@@ -66,30 +111,41 @@ class VSPosSaleModel extends VSModelERP {
                 AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
          }
 
-         $sql = 'SELECT SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
-            SUM(op.'.$this->_prefixOrderProduct.'price) as total,
-            t.'.$this->_prefixTarget.'id AS target_id FROM '.$this->_tableName.' ps
-            LEFT JOIN '.$this->_tableOrder.' o
-                ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
-            LEFT JOIN '.$this->_tableOrderProduct.' op
-                ON op.'.$this->_prefixOrderProduct.'order_id = o.'.$this->_prefixOrder.'id
-            LEFT JOIN '.$this->_tableTarget.' t
-                ON t.'.$this->_prefixTarget.'product_id = op.'.$this->_prefixOrderProduct.'product_id
-                AND t.'.$this->_prefixTarget.'pos_id = '.$pos->getId().'
-            WHERE '.VSString::implode(' AND ', $conditions).'
-            AND t.'.$this->_prefixTarget.'id IS NOT NULL
-            ORDER BY o.'.$this->_prefixOrder.'created_at';
+         $sql = 'SELECT t.'.$this->_prefixTarget.'id AS id, p.*
+            FROM '.$this->_tableTarget.' t
+            LEFT JOIN
+            	(SELECT '.$this->_prefixOrderProduct.'product_id AS product_id,
+                    SUM('.$this->_prefixOrderProduct.'quantity) AS quantity,
+                    SUM('.$this->_prefixOrderProduct.'total) AS total
+            	FROM (
+            		SELECT op.'.$this->_prefixOrderProduct.'product_id,
+                        op.'.$this->_prefixOrderProduct.'quantity,
+                        op.'.$this->_prefixOrderProduct.'total
+            		FROM '.$this->_tableOrderProduct.' op
+            		LEFT JOIN '.$this->_tableOrder.' o
+                        ON o.'.$this->_prefixOrder.'id = op.'.$this->_prefixOrderProduct.'order_id
+            		RIGHT JOIN '.$this->_tableName.' ps
+                        ON ps.'.$this->_fieldPrefix.'order_id = o.'.$this->_prefixOrder.'id
+            		WHERE ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId().'
+                    AND (ps.'.$this->_fieldPrefix.'date
+                        BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+                        AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')
+            		GROUP BY o.'.$this->_prefixOrder.'id, op.'.$this->_prefixOrderProduct.'product_id
+            		ORDER BY ps.'.$this->_fieldPrefix.'date
+            	) pl
+            	GROUP BY pl.'.$this->_prefixOrderProduct.'product_id) p
+            ON p.product_id = t.'.$this->_prefixTarget.'product_id
+            WHERE t.'.$this->_prefixTarget.'pos_id = '.$pos->getId();
          $data = $this->query($sql);
 
-         $statistic = new VSPosSaleStatistic();
-         $statistic->addTargets($targets);
-
-         $sales = array();
+         $statistic = VSPosSaleStatistic::getInstance();
+         $posSales = VSPosSales::getInstance();
+         $statistic->setSales($posSales);
          foreach($data as $row) {
              if(empty($row['quantity'])) continue;
 
              $posSale = new VSPosSale($row);
-             $statistic->addSale($posSale);
+             $posSales->addSaleByTarget($posSale);
          }
 
          return $statistic;
@@ -182,9 +238,9 @@ class VSPosSaleModel extends VSModelERP {
              // Get date from order
              $stringTime = $order->getCreatedAt();
              $date = VSDateTime::createFromFormat('Y-m-d H:i:s', $stringTime);
+             $language = VSLanguageBackend::getInstance();
              $stringDate = $date->format($language->t('datetime_format_input_date','d/m/Y'));
 
-             $language = VSLanguageBackend::getInstance();
              $description = sprintf($language->t(
                  'accounting_add_transaction_by_order_description',
                  'Bán hàng theo đơn hàng số %s'), $order->getCode()

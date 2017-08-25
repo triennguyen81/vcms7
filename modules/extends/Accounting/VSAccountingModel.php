@@ -18,7 +18,10 @@ class VSAccountingModel extends VSModelERP {
      protected $_fieldPrefix    = 'accountings_';
 
      protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
-     protected $_accountingCategoryPrefix = 'accountings_transaction_categories_';
+     protected $_prefixAccountingCategory = 'accountings_transaction_categories_';
+
+     protected $_tableCategory = TABLE_PREFIX.'accounting_transaction_categories';
+     protected $_prefixCategory = 'accounting_transaction_categories_';
 
      public $modelTransaction = null;
      public $modelReceipt = null;
@@ -34,8 +37,8 @@ class VSAccountingModel extends VSModelERP {
       */
      public function hasCategoryId(VSAccountingEntity $accounting, $categoryId = 0) {
          $result = $this->count(
-             $this->_accountingCategoryPrefix.'accounting_id='.$accounting->getId().'
-             AND '.$this->_accountingCategoryPrefix.'category_id='.$categoryId
+             $this->_prefixAccountingCategory.'accounting_id='.$accounting->getId().'
+             AND '.$this->_prefixAccountingCategory.'category_id='.$categoryId
          , $this->_tableAccountingCategory);
 
          return $result > 0;

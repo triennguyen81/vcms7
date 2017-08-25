@@ -9,6 +9,8 @@
  * @since VCMS 7.4.2, Warehouse 1.0
  */
 
+require_once __DIR__.DS.'VSWarehouseStatistic'.PHP_EXT;
+
 class VSWarehouseModel extends VSModelBackend {
     protected $_tableName  = TABLE_PREFIX . 'warehouses';
     protected $_primaryKey = 'warehouses_id';

@@ -34,6 +34,7 @@
                 <h1>
                     {% block header %}{% endblock %}
                 </h1>
+                {% block header_extends %}{% endblock %}
                 <ol class="breadcrumb">
                     <li>
                 		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">

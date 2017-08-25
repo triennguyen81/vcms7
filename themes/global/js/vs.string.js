@@ -7,10 +7,10 @@
 $vsString = {
     /**
      * Replace matched elements of string by another.
-     * @param  {string} $needle   - Needle string to replace.
-     * @param  {string} $haystack - New value replaced with.
-     * @param  {string} $string   - String need to replace.
-     * @return {string}
+     * @param  {String} $needle   - Needle string to replace.
+     * @param  {String} $haystack - New value replaced with.
+     * @param  {String} $string   - String need to replace.
+     * @return {String}
      */
     replace: function($needle, $haystack, $string, $separator) {
         var $array = $string.toString().split($separator);
@@ -21,11 +21,21 @@ $vsString = {
         return $array.join($separator);
     },
     /**
+     * Remove first elements of a string specified separator.
+     * @param  {String} $string             - String need to remove its first element.
+     * @param  {String} [$separator=' ']    - Optional. Default value is space.
+     * @return {String}                     - String after removed.
+     */
+    removeFirst: function($string, $separator = ' ') {
+        var $array = $string.toString().split($separator).splice(1,$string.length);
+        return $array.join($separator);
+    },
+    /**
      * Remove matched element from a string.
-     * @param  {string} $needle Element to remove.
-     * @param  {string} $string    String want to remove element.
-     * @param  {string} $separator Separator to explode string.
-     * @return {string}
+     * @param  {String} $needle Element to remove.
+     * @param  {String} $string    String want to remove element.
+     * @param  {String} $separator Separator to explode string.
+     * @return {String}
      */
     remove: function($needle, $string, $separator) {
         var $array = $string.toString().split($separator);

@@ -9,21 +9,53 @@
  * @since VCMS 7.4.2, Pos 1.0
  */
 
+require_once __DIR__.DS.'VSPosSales'.PHP_EXT;
 require_once __DIR__.DS.'VSPosSale'.PHP_EXT;
 require_once __DIR__.DS.'VSPosSaleDetail'.PHP_EXT;
 
 class VSPosSaleStatistic {
+    private static $__instance = null;
     protected $_targets = array();
-    protected $_sales = array();
+    protected $_saleTargetByDays = array();
 
-    public function sale($saleId = 0) {
-        if(!isset($this->_sales[$saleId])) return null;
+    protected $_sales = null;
 
-        return $this->_sales[$saleId];
+    public function saleTargetOnDay(VSDateTime $date) {
+        $dateString = $date->format('Y-m-d');
+        if(isset($this->_saleTargetByDays[$dateString])) return $this->_saleTargetByDays[$dateString];
+
+        $saleTarget = 0;
+        foreach($this->_targets as $target) {
+            $saleTarget += $target->daySale($date);
+        }
+
+        $this->_saleTargetByDays[$dateString] = $saleTarget;
+
+        return $saleTarget;
     }
 
-    public function addSale(VSPosSale $sale) {
-        $this->_sales[$sale->id()] = $sale;
+    public function sales() {
+        return $this->_sales;
+    }
+
+    public function setSales(VSPosSales $sales) {
+        $this->_sales = $sales;
+    }
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    private function __construct()
+    {
     }
 
     public function targets() {

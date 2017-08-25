@@ -15,6 +15,7 @@ class VSPosSale {
      * @var integer
      */
     protected $_id = null;
+    protected $_date = null;
     protected $_quantity = null;
     protected $_total = null;
 
@@ -30,8 +31,13 @@ class VSPosSale {
         return $this->_id;
     }
 
+    public function date() {
+        return $this->_date;
+    }
+
     public function __construct($data = array()) {
-        $this->_id = empty($data['target_id'])?0:$data['target_id'];
+        $this->_id = empty($data['id'])?0:$data['id'];
+        $this->_date = empty($data['date'])?null:VSDateTime::createFromFormat('Y-m-d', $data['date']);
         $this->_quantity = empty($data['quantity'])?0:$data['quantity'];
         $this->_total = empty($data['total'])?0:$data['total'];
     }
