@@ -36,9 +36,9 @@ class VSLabelBackendController extends VSControllerBackend
         try {
             $this->model->reset($moduleName);
             $msg = $this->lang->t('label_reset_success', "Cấu trúc các thành phần được thiết lập lại thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to($moduleName . '/index');
@@ -91,7 +91,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         if (empty($listErrors)) {
             $msg = sprintf($this->lang->t('label_add_success', "Thêm %s mới thành công!"), $module->getName());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to($moduleName . '/index');
         }
 
@@ -122,7 +122,7 @@ class VSLabelBackendController extends VSControllerBackend
                 'listFiles' => $files
             ),$id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($moduleName . '/index');
         }
     }
@@ -183,7 +183,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         if (empty($listErrors)) {
             $msg = sprintf($this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"), $module->getName(), $title, $label->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to($moduleName . '/index');
         }
 

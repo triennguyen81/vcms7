@@ -58,11 +58,11 @@ class VSRestBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             $msg = sprintf($this->lang->t('rest_edit_success', "Chỉnh sửa thông tin REST %s thành công"),$item->getName());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('rest');
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'data' => $this->model->getEntity($data),
                 'list'    => $list,
@@ -107,7 +107,7 @@ class VSRestBackendController extends VSControllerBackend
                     $this->model->edit($rest->getId(),$data);
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('rest');
             }
             catch(VSException $e) {

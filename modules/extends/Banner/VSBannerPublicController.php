@@ -62,7 +62,7 @@ class VSBannerPublicController extends VSControllerPublic
                 'data' => $data,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('/');
         }
     }

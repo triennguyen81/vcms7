@@ -73,9 +73,9 @@ class VSVirtualBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('virtual_import_success', 'Dữ liệu module ảo được cập nhật thành công!');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('virtual');
@@ -102,7 +102,7 @@ class VSVirtualBackendController extends VSControllerBackend
             $filename = 'virtuals'.date('.Y-m-d.His', time());
             $xml->download($filename);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('virtual');
         }
     }
@@ -141,10 +141,10 @@ class VSVirtualBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('virtual_edit_success', 'Module ảo %s (#%d) được cập nhật thành công'),
                 $item->getName(), $id);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('virtual');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('virtual/index', array(
                 'data'    => $this->model->parseEntity($data),
                 'list'    => $list,
@@ -170,7 +170,7 @@ class VSVirtualBackendController extends VSControllerBackend
                 'modules' => $aliasModules,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('virtual');
         }
     }
@@ -199,10 +199,10 @@ class VSVirtualBackendController extends VSControllerBackend
         try {
             $this->model->add($data);
             $msg = $this->lang->t('virtual_add_success', 'Thêm module ảo thành công!');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('virtual');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'data'    => $this->model->parseEntity($data),
                 'modules' => $aliasModules,

@@ -70,7 +70,7 @@ class VSPosBackendController extends VSControllerERP
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('admin/list');
         }
     }
@@ -80,10 +80,10 @@ class VSPosBackendController extends VSControllerERP
         try {
             $pos = $this->model->getItem($data['pos_id']);
             $order = $this->modelSale->addToPos($pos, $data);
-            $this->setMessage($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
+            VSAlert::setSuccess($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['pos_id'])) VSRedirect::to('pos/list');
         }
@@ -146,7 +146,7 @@ class VSPosBackendController extends VSControllerERP
             $pos = $this->model->getItem($posId);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('pos');
         }
 
@@ -174,7 +174,7 @@ class VSPosBackendController extends VSControllerERP
             $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $targets, $dateRange);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['pos_id'])) VSRedirect::to('pos/list');
         }
@@ -253,7 +253,7 @@ class VSPosBackendController extends VSControllerERP
             $warehouseStatistic = $modelTracking->getStatisticByDateRange($dateRange, $warehouse);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['pos_id'])) VSRedirect::to('pos/list');
         }
@@ -320,7 +320,7 @@ class VSPosBackendController extends VSControllerERP
                     );
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('pos');
             }
             catch(VSException $e) {

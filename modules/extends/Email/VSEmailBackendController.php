@@ -127,7 +127,7 @@ class VSEmailBackendController extends VSControllerBackend
             try {
                 $this->model->add($postData);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('email/add_edit', array(
                     // 'listCategory'  => $listCategory,
                     'email' => $this->model->parseEntity($this->request->post()),
@@ -142,7 +142,7 @@ class VSEmailBackendController extends VSControllerBackend
             try {
                 $this->model->edit($emails->getId(), $postData);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('email/add_edit', array(
                     // 'listCategory'  => $listCategory,
                     'email' => $emails,
@@ -154,7 +154,7 @@ class VSEmailBackendController extends VSControllerBackend
             $msg = $this->lang->t(VSRequest::vs(1) . '_edit_success', 'Sửa Email thành công.');
         }
 
-        $this->setMessage($msg);
+        VSAlert::setSuccess($msg);
 
         VSRedirect::to(VSRequest::vs(0));
     }

@@ -246,7 +246,7 @@ class VSModuleModel extends VSModule
         // Check if this module is compatible to VCMS version
         if ($installer->isCompatible() === false) {
             throw new VSException(
-                'Module %s không tương thích với version của VCMS',
+                'Module %s không tương thích với version của VCMS.',
                 'module_installer_not_compatible', $installer->getTitle()
             );
         }
@@ -264,9 +264,11 @@ class VSModuleModel extends VSModule
 
         if (count($uninstalledDeps) > 0) {
             throw new VSException(
-                'Module %s cần được cài đặt trước khi install %s',
+                'Module %s cần được cài đặt trước khi install %s.
+                Bấm vào đường link tương ứng sau đây để tiến hành cài đặt: %s',
                 'module_dependencies_not_installed',
-                implode(', ', $uninstalledDeps), $installer->getTitle()
+                VSString::implode(', ', $uninstalledDeps), $installer->getTitle(),
+                VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
             );
         }
 

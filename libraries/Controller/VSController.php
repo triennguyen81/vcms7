@@ -78,8 +78,7 @@ class VSController
      */
     public function setMessage($msg = "", $title = "")
     {
-        VSSessionFlash::set('message', $msg);
-        VSSessionFlash::set('messageTitle', $title);
+        throw new VSException(__METHOD__.' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
     }
 
     /**
@@ -88,24 +87,7 @@ class VSController
      */
     public function setErrors($errorMsgs = null)
     {
-        if (empty($errorMsgs)) {
-            return;
-        }
-
-        $storedMsgs = VSSessionFlash::get('errors');
-        if (empty($storedMsgs)) {
-            $storedMsgs = array();
-        }
-
-        if (is_array($errorMsgs)) {
-            array_map('addslashes', $errorMsgs);
-            $storedMsgs += $errorMsgs;
-        } else {
-            // Not an array
-            $storedMsgs[] = (string) addslashes($errorMsgs);
-        }
-
-        VSSessionFlash::set('errors', $storedMsgs);
+        throw new VSException(__METHOD__.' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
     }
 
     public static function getClassName()

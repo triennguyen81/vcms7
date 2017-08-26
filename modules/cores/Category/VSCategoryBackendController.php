@@ -47,10 +47,10 @@ class VSCategoryBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('category_migrate_to_module_success', 'Danh mục [%s] đã được chuyển sang module [%s] thành công!'),
                 $category->getTitle(), $moduleCategory->getTitle());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('category/index/'.$moduleCategory->getKey());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -154,12 +154,12 @@ class VSCategoryBackendController extends VSControllerBackend
                 $this->lang->t('category_reset_success', '%d danh mục được thiết lập lại thành công!'),
                 $processedCount
                 );
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
             if(false === $processedCount) VSRedirect::to('admin');
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $result = false;
         }
 
@@ -238,7 +238,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeValues', $attributeValues);
                 $this->view->addGlobal('types', $attributeModel->getTypes());
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
     }
@@ -299,11 +299,11 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
             $this->__addInitAttribute();
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Category/index', array(
                 'data'   => $this->model->parseEntity($data),
                 'list'   => $list,
@@ -384,7 +384,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ), $id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('category/index/' . $moduleName);
         }
     }
@@ -432,13 +432,13 @@ class VSCategoryBackendController extends VSControllerBackend
             $fileModel->addData($listIconIds, 'category_icon', $id);
 
             $msg = sprintf($this->lang->t('edit_success', 'Danh mục %s (#%d) được cập nhật thành công!'), $title, $id);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
@@ -469,9 +469,9 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->model->remove($id);
             $msg = sprintf($this->lang->t('delete_success', 'Danh mục %s (#%d) được cập nhật thành công!'),
                 $title, $item->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('category/index/' . $moduleName);

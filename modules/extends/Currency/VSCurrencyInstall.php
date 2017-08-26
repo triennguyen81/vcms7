@@ -33,7 +33,7 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý các loại Tiền tệ");
         $this->_setClass($this);
         $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         parent::__construct();
     }
 

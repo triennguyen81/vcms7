@@ -266,14 +266,14 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             $articles = $this->model->searchTitle($keyword);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $articleQuantity = count($articles);
         if ($articleQuantity > 0) {
-            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
+            VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
         } else {
-            $this->setMessage(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'),$keyword));
+            VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'),$keyword));
         }
 
         $articleImgs = $this->modelFile->getRepresentative('article', VSArray::keys($articles));

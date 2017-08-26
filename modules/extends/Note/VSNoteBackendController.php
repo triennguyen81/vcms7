@@ -40,10 +40,10 @@ class VSNoteBackendController extends VSControllerBackend
 
         try {
             $this->model->add($data);
-            $this->setMessage($this->lang->t('note_add_success', "Thêm ghi chú mới thành công!"));
+            VSAlert::setSuccess($this->lang->t('note_add_success', "Thêm ghi chú mới thành công!"));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('note');

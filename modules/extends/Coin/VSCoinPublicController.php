@@ -101,7 +101,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $data = $this->model->parseData($coinAccount);
             $this->model->edit($coinAccount->getId(),$data);
         } catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());

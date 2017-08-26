@@ -248,18 +248,8 @@ class VSView
     {
         self::addGlobal('MODULE_URL', VSURL::base() . VSRequest::vs(0) . '/');
         self::addGlobal('MODULE_NAME', $moduleName);
-
-        // Check if there is any message need to render
-        if ($errors = VSSessionFlash::get('errors')) {
-            self::addGlobal('ERRORS', $errors);
-        }
-
-        if ($msg = VSSessionFlash::get('message')) {
-            self::addGlobal('MESSAGE', $msg);
-        }
-        if ($msgTitle = VSSessionFlash::get('messageTitle')) {
-            self::addGlobal('MESSAGETITLE', $msgTitle);
-        }
+        // Asslign Alert, this should be clone to make main handler empty
+        self::addGlobal('ALERT', clone VSAlertHandler::getInstance());
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);

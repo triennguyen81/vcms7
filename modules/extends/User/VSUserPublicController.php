@@ -91,7 +91,7 @@ class VSUserPublicController extends VSControllerPublic
 
                 $userId = $this->model->edit($user->getId(), $data);
 
-                $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                VSAlert::setSuccess($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
                 $this->model->createLoggedInSession($user->getId());
                 VSRedirect::to("user");
             }
@@ -119,7 +119,7 @@ class VSUserPublicController extends VSControllerPublic
             $user = $this->model->getItem($userId);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         // Render change password form
         $this->view->render('user/password.change',array(
@@ -161,7 +161,7 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to('user/changepassword');
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('user/password.reset');
         }
     }
@@ -216,7 +216,7 @@ class VSUserPublicController extends VSControllerPublic
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('user/forgotpassword');
         }
     }
@@ -264,7 +264,7 @@ class VSUserPublicController extends VSControllerPublic
                 $data['password'] = VSPassword::hash($password);
 
                 $userId = $this->model->edit($userLoggedIn->getId(), $data);
-                $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                VSAlert::setSuccess($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
 
                 VSRedirect::to('user');
             } catch (VSException $e) {
@@ -444,7 +444,7 @@ class VSUserPublicController extends VSControllerPublic
         try {
             $userId = $this->model->add($postData);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSSession::set('register_data', $this->request->post());
             VSSession::set('register_error_message', $e->message());
             VSRedirect::to(VSRequest::referrer());
@@ -466,7 +466,7 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::referrer());
         }
 
-        $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSAlert::setSuccess($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
         if ($returnURL = VSSessionFlash::get('login_return')) {
             VSRedirect::to($returnURL);
         }
@@ -510,7 +510,7 @@ class VSUserPublicController extends VSControllerPublic
         if ($postData !== false) {
             try {
                 $this->model->login($postData);
-                $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                VSAlert::setSuccess($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
 
                 if ($returnURL = VSSessionFlash::get('login_return')) {
                     VSRedirect::to($returnURL);
@@ -560,7 +560,7 @@ class VSUserPublicController extends VSControllerPublic
             }
 
             $this->model->createLoggedInSession($userId);
-            $this->setMessage($this->lang->t('user_login_gl_success', "Bạn đã đăng nhập thành công thông qua Google"));
+            VSAlert::setSuccess($this->lang->t('user_login_gl_success', "Bạn đã đăng nhập thành công thông qua Google"));
 
             if($returnURL = VSSessionFlash::get('login_return')) {
                 VSRedirect::to($returnURL);
@@ -569,7 +569,7 @@ class VSUserPublicController extends VSControllerPublic
                 VSRedirect::to($google->getCalledPath());
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($google->getCalledPath());
         }
     }
@@ -610,7 +610,7 @@ class VSUserPublicController extends VSControllerPublic
             }
 
             $this->model->createLoggedInSession($userId);
-            $this->setMessage($this->lang->t('user_login_fb_success', "Bạn đã đăng nhập thành công thông qua Facebook"));
+            VSAlert::setSuccess($this->lang->t('user_login_fb_success', "Bạn đã đăng nhập thành công thông qua Facebook"));
 
             if($returnURL = VSSessionFlash::get('login_return')) {
                 VSRedirect::to($returnURL);
@@ -619,7 +619,7 @@ class VSUserPublicController extends VSControllerPublic
                 VSRedirect::to($fb->getCalledPath());
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($fb->getCalledPath());
         }
     }
@@ -803,12 +803,12 @@ class VSUserPublicController extends VSControllerPublic
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('User/account');
             return;
         }
 
-        $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSAlert::setSuccess($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
         VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
     }
 
@@ -905,7 +905,7 @@ class VSUserPublicController extends VSControllerPublic
                 if(false === $receiver) $modelReceiver->add($postData);
                 else $modelReceiver->edit($receiver->getId(),$postData);
 
-                $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                VSAlert::setSuccess($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
                 VSRedirect::to('User/receiver');
 
             } catch (VSException $e) {
@@ -941,7 +941,7 @@ class VSUserPublicController extends VSControllerPublic
                 $wards = $locController->getAreas($receiver->getDistrict(), 'ward');
             }
             catch(VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
 
@@ -974,7 +974,7 @@ class VSUserPublicController extends VSControllerPublic
                 $wards = $locController->getAreas($user->getDistrict(), 'ward');
             }
             catch(VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
 

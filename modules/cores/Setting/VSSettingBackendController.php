@@ -196,7 +196,7 @@ class VSSettingBackendController extends VSControllerBackend
             $successMsg = $this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm cấu hình thành công');
         }
 
-        $this->setMessage($successMsg);
+        VSAlert::setSuccess($successMsg);
 
         VSRedirect::to(VSRequest::getVSBack());
     }
@@ -263,7 +263,7 @@ class VSSettingBackendController extends VSControllerBackend
             $successMsg = $this->lang->t(VSRequest::vs(0) . '_groups_add_success', 'Thêm nhóm cấu hình thành công');
         }
 
-        $this->setMessage($successMsg);
+        VSAlert::setSuccess($successMsg);
 
         VSRedirect::to(VSRequest::getVSBack());
     }
@@ -301,7 +301,7 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         if (!empty($successMsg)) {
-            $this->setMessage($successMsg);
+            VSAlert::setSuccess($successMsg);
         }
 
         if (VSRequest::vs(2) == 'group' && !empty(VSRequest::vs(3))) {
@@ -343,7 +343,7 @@ class VSSettingBackendController extends VSControllerBackend
             }
         }
 
-        $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
+        VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
 
         VSRedirect::to(VSRequest::vs(0) . '/' . $group->getKey());
     }
@@ -387,7 +387,7 @@ class VSSettingBackendController extends VSControllerBackend
         $id = intval(VSRequest::vs(2));
 
         if ($this->groupModel->deleteById($id)) {
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_groups_delete_success', 'Xóa nhóm cấu hình thành công'));
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_groups_delete_success', 'Xóa nhóm cấu hình thành công'));
         } else {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_groups_delete_error', 'Xóa nhóm cấu hình thất bại'));
         }

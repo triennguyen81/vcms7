@@ -83,10 +83,10 @@ class VSReporteverydayBackendController extends VSControllerBackend
         try {
             $changemoneyId = $this->modelChangemoney->add($data);
             $msg = $this->lang->t('Changemoney_success', "Đổi tiền thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('Reporteveryday/changemoney' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Reporteveryday/changemoney', array(
                 'data'       => $data,
             ));
@@ -106,7 +106,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
 
             return $this->view->renderWithFile('Reporteveryday/Changemoney',$arrData);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -131,17 +131,17 @@ class VSReporteverydayBackendController extends VSControllerBackend
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
             
-            //$this->setMessage($msg);
+            //VSAlert::setSuccess($msg);
             VSRedirect::to('Reporteveryday/editchangemoney/' . $id);
         }
         
         try {
             $this->modelChangemoney->edit($id, $data); 
             $msg = sprintf($this->lang->t('changemoney_edit_success', "Đổi tiền %s (#%d) được cập nhật thành công!"), $name, $id);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('Reporteveryday/changemoney');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Reporteveryday/editchangemoney', array(
                 'data'       => $this->modelChangemoney->parseEntity($data),
                 'edit'       => true,
@@ -213,7 +213,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
 
             $ReporteverydayId = $this->model->add($data);
             $msg = $this->lang->t('reporteveryday_add_success', "Thêm mới thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
             VSRedirect::to('reporteveryday/salesresults');
         } catch (VSException $e) {
@@ -222,7 +222,7 @@ class VSReporteverydayBackendController extends VSControllerBackend
             $list_store = $this->modelStore->getStoreUser();
             $date = date('d/m/Y') ;
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Reporteveryday/salesresults', 
                         array(  'report'=>$report,
                                 'list_store' => $list_store,

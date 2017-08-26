@@ -48,7 +48,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('poss')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('name')->fulltext()
+                ->addIndex('title')->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
                 ->addIndex('email')->fulltext()
@@ -76,7 +76,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             /**
              * Table store history of product price change. This for calculating sales target later.
              */
-            ->addTable('pos_target_prices')->setPrimaryKey()->setBigInt(20)->unsigned()
+            ->addTable('pos_target_prices')->setPrimaryKey('id')->setBigInt(20)->unsigned()
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Giá tại thời điểm thay đổi')

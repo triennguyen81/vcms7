@@ -69,7 +69,7 @@ class VSFileBackendController extends VSControllerBackend
                     $msg = $this->lang->t('file_type_edit_success', 'Sửa loại file thành công!');
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('file/type');
             }
             catch(VSException $e) {
@@ -185,7 +185,7 @@ class VSFileBackendController extends VSControllerBackend
             $objects = VSDir::all($path, true);
             $this->__importProcess($folderId, $objects);
 
-            $this->setMessage($this->lang->t('file_import_success', 'Đồng bộ thư mục thành công'));
+            VSAlert::setSuccess($this->lang->t('file_import_success', 'Đồng bộ thư mục thành công'));
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -282,9 +282,9 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->modelType->remove($itemId);
 
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::vs(0) . '/' . VSRequest::vs(1));
@@ -444,7 +444,7 @@ class VSFileBackendController extends VSControllerBackend
         } // end if uploaded file
 
         if ($notError) {
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
         } else {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_upload_fail', 'Tải file lên thất bại'));
         }
@@ -471,12 +471,12 @@ class VSFileBackendController extends VSControllerBackend
                 }
 
                 if (empty($listFiles)) {
-                    $this->setMessage($this->lang->t('global_search_empty', 'Không có kết quả tìm kiếm phù hợp'));
+                    VSAlert::setSuccess($this->lang->t('global_search_empty', 'Không có kết quả tìm kiếm phù hợp'));
                 } else {
-                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
+                    VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
                 }
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
 
@@ -552,7 +552,7 @@ class VSFileBackendController extends VSControllerBackend
                 }
             }
 
-            $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file '%s' thành công'), $fileName));
+            VSAlert::setSuccess(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file '%s' thành công'), $fileName));
         } else {
             $msgDeleteFail = sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_fail', 'Xóa file '%s' không thành công.'), $file->getFileName());
 
@@ -585,7 +585,7 @@ class VSFileBackendController extends VSControllerBackend
                     $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
                 }
 
-                $this->setMessage($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
+                VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
             } else {
                 $this->setErrors($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
             }
@@ -598,7 +598,7 @@ class VSFileBackendController extends VSControllerBackend
                     $this->__deleteFile($v, $folderId);
                 }
 
-                $this->setMessage($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
+                VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
             } else {
                 $this->setErrors($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
             }
@@ -713,7 +713,7 @@ class VSFileBackendController extends VSControllerBackend
 
         if (empty($folderChildren) && empty($listFiles)) {
             if ($this->modelCategory->remove($folder->getId())) {
-                $this->setMessage($this->lang->t(VSRequest::vs(0) . '_delete_folder_success', 'Xóa thư mục thành công'));
+                VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_delete_folder_success', 'Xóa thư mục thành công'));
             }
         } else {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_folder_error', 'Chỉ cho phép xóa thư mục rỗng'));

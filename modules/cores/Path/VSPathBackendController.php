@@ -164,7 +164,7 @@ class VSPathBackendController extends VSControllerBackend
             }
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('path/reset&module='.$moduleName.'&page='.($page+1));
@@ -229,10 +229,10 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setValidate();
             $this->model->addByAlias($real, $alias);
             $msg = $this->lang->t('path_update_success', 'Hệ thống đường dẫn được cập nhật thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/alias', array(
                 'list'       => $list,
                 'real'       => $real,
@@ -292,10 +292,10 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setValidate();
             $this->model->addByReal($real, $alias);
             $msg = $this->lang->t('path_update_success', 'Hệ thống đường dẫn được cập nhật thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/real', array(
                 'list'       => $list,
                 'real'       => $real,
@@ -417,10 +417,10 @@ class VSPathBackendController extends VSControllerBackend
                 $this->model->add($data);
             }
             $msg = $this->lang->t('path_add_success', 'Thêm đường dẫn mới thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/index',array(
                 'data'        => $this->model->parseEntity($data),
                 'list'        => $list,

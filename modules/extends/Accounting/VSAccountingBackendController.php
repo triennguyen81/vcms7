@@ -80,7 +80,7 @@ class VSAccountingBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('accounting');
         }
     }
@@ -106,7 +106,7 @@ class VSAccountingBackendController extends VSControllerBackend
                     $message = $this->lang->t('accounting_category_edit_success','Hạng mục thu/chi được chỉnh sửa thành công');
                 }
 
-                $this->setMessage($message);
+                VSAlert::setSuccess($message);
                 VSRedirect::to('accounting/categories');
             }
             catch(VSException $e) {
@@ -134,7 +134,7 @@ class VSAccountingBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('accounting');
         }
     }
@@ -194,13 +194,13 @@ class VSAccountingBackendController extends VSControllerBackend
             $accounting = $this->model->getItem($data['accounting_id']);
             $transaction = $this->model->addTransaction($accounting, $data);
             // Set success message
-            $this->setMessage(sprintf(
+            VSAlert::setSuccess(sprintf(
                 $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
                 $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['accounting_id'])) VSRedirect::to('accounting');
         }
@@ -218,7 +218,7 @@ class VSAccountingBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('accounting');
         }
     }
@@ -240,7 +240,7 @@ class VSAccountingBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('accounting');
         }
     }
@@ -269,7 +269,7 @@ class VSAccountingBackendController extends VSControllerBackend
     //                 );
     //             }
     //
-    //             $this->setMessage($msg);
+    //             VSAlert::setSuccess($msg);
     //             VSRedirect::to('pos');
     //         }
     //         catch(VSException $e) {
