@@ -57,9 +57,9 @@ class VSPermissionBackendController extends VSControllerBackend
 
             $this->model->add($permissionData);
             $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         VSRedirect::to($URL);
     }
@@ -80,9 +80,9 @@ class VSPermissionBackendController extends VSControllerBackend
             $this->roleModel->removeRole($roleId);
             $msg = sprintf($this->lang->t('permission_role_delete_success', 'Nhóm quyền %s (#%d) đã được xoá thành công'),
                 $roleTitle, $roleId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('permission/role');
@@ -120,10 +120,10 @@ class VSPermissionBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('permission_role_edit_success', 'Nhóm %s (#%d) được cập nhật thành công'),
                 $role->getTitle(), $role->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission/role');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('permission/role', array(
                 'roledata' => $this->roleModel->parseEntity($roleData),
                 'roles'    => $roles,
@@ -149,7 +149,7 @@ class VSPermissionBackendController extends VSControllerBackend
                 'edit'     => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('permission/role');
         }
     }
@@ -199,10 +199,10 @@ class VSPermissionBackendController extends VSControllerBackend
             $roleData['group_ids'] = $this->request->post('group_ids');
             $this->roleModel->addRole($roleData);
             $msg = $this->lang->t('permission_role_add_success', 'Nhóm quyền đã được tạo thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission/role');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'roledata' => $this->roleModel->parseEntity($roleData),
                 'roles'    => $roles,
@@ -241,10 +241,10 @@ class VSPermissionBackendController extends VSControllerBackend
             $permissionId = $this->model->add($permissionData);
             $this->groupModel->addPermission($groupId, $permissionId);
             $msg = $this->lang->t('permission_group_assign_add_success', 'Quyền đã được thêm cho nhóm');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission/assigngroup/' . $groupId);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('permission/assigngroup', array(
                 'permissiondata' => $this->model->parseEntity($permissionData),
             ));
@@ -317,9 +317,9 @@ class VSPermissionBackendController extends VSControllerBackend
             $this->groupModel->remove($groupId);
             $msg = sprintf($this->lang->t('permission_group_delete_success', 'Nhóm %s (#%d) đã được xoá thành công'),
                 $groupTitle, $groupId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('permission/group');
@@ -353,10 +353,10 @@ class VSPermissionBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('permission_group_edit_success', 'Nhóm %s (#%d) được cập nhật thành công'),
                 $group->getTitle(), $group->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission/group');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('permission/group', array(
                 'group' => $this->groupModel->parseEntity($data),
                 'groups'    => $groups,
@@ -379,7 +379,7 @@ class VSPermissionBackendController extends VSControllerBackend
                 'edit'      => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('permission/group');
         }
     }
@@ -404,10 +404,10 @@ class VSPermissionBackendController extends VSControllerBackend
         try {
             $this->groupModel->add($group);
             $msg = $this->lang->t('permission_group_add_success', 'Nhóm người dùng đã được tạo thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission/group');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'group' => $this->groupModel->parseEntity($group),
                 'groups'    => $groups,
@@ -454,9 +454,9 @@ class VSPermissionBackendController extends VSControllerBackend
             $this->model->remove($permissionId);
             $msg = sprintf($this->lang->t('permission_delete_success', 'Quyền %s (#%d) đã được xoá thành công'),
                 $permissionTitle, $permissionId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('permission');
@@ -491,10 +491,10 @@ class VSPermissionBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('permission_edit_success', 'Quyền %s (#%d) được cập nhật thành công'),
                 $permissionItem->getTitle(), $permissionItem->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('permission/index', array(
                 'permissiondata' => $this->model->parseEntity($permissionData),
                 'permissions'    => $permissions,
@@ -517,7 +517,7 @@ class VSPermissionBackendController extends VSControllerBackend
                 'edit'           => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('permission');
         }
     }
@@ -543,10 +543,10 @@ class VSPermissionBackendController extends VSControllerBackend
         try {
             $this->model->add($permissionData);
             $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('permission');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'permissiondata' => $this->model->parseEntity($permissionData),
                 'permissions'    => $permissions,

@@ -60,10 +60,10 @@ class VSHelperBackendController extends VSControllerBackend
             $this->model->edit($helperId, $helperData);
             $msg = sprintf($this->lang->t('helper_edit_success', 'Nội dung hướng dẫn %s (#%d) được cập nhật thành công'),
                 $helper->getTitle(), $helperId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('helper');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('helper/index', array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
@@ -86,7 +86,7 @@ class VSHelperBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('helper');
         }
     }
@@ -128,7 +128,7 @@ class VSHelperBackendController extends VSControllerBackend
 
             $this->model->add($helperData);
             $msg = $this->lang->t('helper_add_success', 'Thêm hướng dẫn mới thành công');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             $helperURL = $this->request->post('helper_url');
             if (empty($helperURL)) {
                 VSRedirect::to('helper');
@@ -137,7 +137,7 @@ class VSHelperBackendController extends VSControllerBackend
             }
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,

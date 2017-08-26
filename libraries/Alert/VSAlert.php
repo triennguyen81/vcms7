@@ -5,75 +5,119 @@
  * @package Alert
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.4, Alert 1.0
  */
 
 class VSAlert
 {
-    public static function getMessages() {
-        $storedMessages = VSSessionFlash::get('messages');
-        if (empty($storedMessages)) {
-            $storedMessages = array();
+    const ERROR = 1;
+    const WARNING = 2;
+    const SUCCESS = 3;
+    const INFO = 4;
+
+    const SESSION_NAME = 'alert';
+
+    /**
+     * Load alert from session.
+     * @return VSAlertHandler - Loaded handler.
+     */
+    public static function load() {
+        $data = VSSessionFlash::get(self::SESSION_NAME);
+        $alert = VSAlertHandler::getInstance();
+        foreach($data as $groupId => $dataGroup) {
+            $alert->add($groupId, $dataGroup['messages'], $dataGroup['title']);
         }
 
-        return $storedMessages;
+        return $alert;
     }
 
     /**
-     * Set a successfull message.
-     * @param  string $msg   - Message.
-     * @param  string $title - Title.
+     * Save alert to session.
+     * @return VSAlertHandler - Saved handler.
      */
-    public static function setMessages($messages = null, $title = "")
-    {
-        if (empty($messages)) {
-            return;
+    public static function save() {
+        $alert = VSAlertHandler::getInstance();
+        // If alert is not empty
+        if(!$alert->isEmpty()) {
+            // Store it into session
+            $alert->save();
         }
 
-        $storedMessages = self::getMessages();
-        if (is_array($messages)) {
-            array_map('addslashes', $messages);
-            $storedMessages += $messages;
-        } else {
-            // Not an array
-            $storedMessages[] = (string) addslashes($messages);
-        }
-
-        VSSessionFlash::set('messages', $storedMessages);
-
-        if(!empty($title)) VSSessionFlash::set('messageTitle', $title);
+        return $alert;
     }
 
+    /**
+     * Get info alert group.
+     * @return VSAlertGroup
+     */
+    public static function getInfo() {
+        return VSAlertHandler::getInstance()->getInfo();
+    }
 
-    public static function getErrors() {
-        $storedMessages = VSSessionFlash::get('errors');
-        if (empty($storedMessages)) {
-            $storedMessages = array();
-        }
+    /**
+     * Get warning alert group.
+     * @return VSAlertGroup
+     */
+    public static function getWarning() {
+        return VSAlertHandler::getInstance()->getWarning();
+    }
 
-        return $storedMessages;
+    /**
+     * Get success alert group.
+     * @return VSAlertGroup
+     */
+    public static function getSuccess() {
+        return VSAlertHandler::getInstance()->getSuccess();
+    }
+
+    /**
+     * Get error alert group.
+     * @return VSAlertGroup
+     */
+    public static function getError() {
+        return VSAlertHandler::getInstance()->getError();
+    }
+
+    /**
+     * Set info messages.
+     * @param   mixed   $errorMessages  - String of message or array contain list of messages.
+     * @param   string  $title          - Title of alert group.
+     * @return  VSAlertHandler
+     */
+    public static function setInfo($messages = null, $title = '') {
+        return VSAlertHandler::getInstance()->add(self::INFO, $messages, $title);
+    }
+
+    /**
+     * Set warning messages.
+     * @param   mixed   $errorMessages  - String of message or array contain list of messages.
+     * @param   string  $title          - Title of alert group.
+     * @return  VSAlertHandler
+     */
+    public static function setWarning($messages = null, $title = '') {
+        return VSAlertHandler::getInstance()->add(self::WARNING, $messages, $title);
+    }
+
+    /**
+     * Set success messages.
+     * @param   mixed   $messages  - String of message or array contain list of messages.
+     * @param   string  $title          - Title of alert group.
+     * @return  VSAlertHandler
+     */
+    public static function setSuccess($messages = null, $title = '')
+    {
+        return VSAlertHandler::getInstance()->add(self::SUCCESS, $messages, $title);
     }
 
     /**
      * Set errors messages.
-     * @param  mixed $errorMsgs - String of message or array contain list of messages.
+     * @param   mixed   $messages  - String of message or array contain list of messages.
+     * @param   string  $title          - Title of alert group.
+     * @return  VSAlertHandler
      */
-    public static function setErrors($errorMessages = null)
+    public static function setError($messages = null, $title = '')
     {
-        if (empty($errorMessages)) {
-            return;
-        }
-
-        $storedMessages = self::getErrors();
-
-        if (is_array($errorMessages)) {
-            array_map('addslashes', $errorMessages);
-            $storedMessages += $errorMessages;
-        } else {
-            // Not an array
-            $storedMessages[] = (string) addslashes($errorMessages);
-        }
-
-        VSSessionFlash::set('errors', $storedMessages);
+        return VSAlertHandler::getInstance()->add(self::ERROR, $messages, $title);
     }
 }

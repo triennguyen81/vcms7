@@ -66,7 +66,7 @@
                      $msg = $this->lang->t('crontask_edit_success', "Chỉnh sửa tác vụ thành công!");
                  }
 
-                 $this->setMessage($msg);
+                 VSAlert::setSuccess($msg);
                  VSRedirect::to('crontask');
              } catch (VSException $e) {
                  $errors[] = $e->message();

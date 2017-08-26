@@ -52,7 +52,7 @@ class VSPromotionBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to("promotion");
         }
     }
@@ -88,7 +88,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 'promotions'      => $promotions,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('promotion');
         }
     }
@@ -136,7 +136,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotions = $this->model->getAll($filters);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Reset filters
             $filters = array();
             $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
@@ -178,7 +178,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 'listFiles'  => $this->modelFile->getDataByListIds('promotion', $id)
             ), $id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -270,7 +270,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 }
 
                 $msg = sprintf($this->lang->t('promotion_save_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $promotionId);
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -350,7 +350,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $promotion   = $this->model->getItem($id);
             VSFile::exportUserPromotion($promotion->couponCode()->users(),$promotion->couponCode()->getCode());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
 

@@ -1,16 +1,23 @@
-{% if ERRORS %}
+{% if ALERT.hasError %}
 <div class="alert alert-danger alert-dismissible">
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-	<h4><i class="icon fa fa-warning"></i> {% lang error_header = "Có lỗi xảy ra" %}</h4>
-	{% for error in ERRORS %}
-	<p>{{ error | raw }}</p>
+	{% set groupError = ALERT.getError %}
+	<h4><i class="icon fa fa-warning"></i>
+		{% if groupError.title is empty %}{% lang error_header = "Có lỗi xảy ra" %}
+		{% else %}{{ groupError.title }}{% endif %}
+	</h4>
+	{% for error in groupError.messages %}
+	<p>{{ error|raw }}</p>
 	{% endfor %}
 </div>
 {% endif %}
-{% if MESSAGE %}
+{% if ALERT.hasSuccess %}
 <div class="alert alert-success alert-dismissible">
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-	{% if MESSAGETITLE %}<h4><i class="icon fa fa-check"></i> {{ MESSAGETITLE }}!</h4>{% endif %}
-	<p>{{ STRING.htmlDecode(MESSAGE)|raw }}</p>
+	{% set groupSuccess = ALERT.getSuccess %}
+	{% if groupSuccess.title is not empty %}<h4><i class="icon fa fa-check"></i> {{ MESSAGETITLE }}!</h4>{% endif %}
+	{% for message in groupError.messages %}
+	<p>{{ message|raw }}</p>
+	{% endfor %}
 </div>
 {% endif %}

@@ -81,7 +81,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $msg = $this->lang->t('admin_profile_edit_success', 'Thông tin của bạn đã được cập nhật!');
                 VSSession::set('admin_language_id', $data['languages_id']);
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('admin');
             } catch (VSException $e) {
                 $errors = $e->message();
@@ -213,7 +213,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $this->model->updateField($admin->getId(), 'force_change_password', 0);
 
                 $msg = $this->lang->t('admin_change_password_success', 'Thay đổi mật khẩu thành công!');
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('/');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -400,7 +400,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $msg = sprintf($this->lang->t('admin_forgotpass_email_send_success',
                     'Chúng tôi đã gửi mail đến địa chỉ %s. Vui lòng kiểm tra email để tiến hành các bước tiếp theo cho việc phục hồi mật khẩu của bạn.')
                     , $data['email']);
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
 
                 VSRedirect::to('admin/login');
             } catch (VSException $e) {
@@ -437,7 +437,7 @@ class VSAdminBackendController extends VSControllerBackend
                 'captcha' => $captcha->imageURL(),
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('admin/forgotpassword');
         }
     }
@@ -466,7 +466,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $this->model->changePassword($data);
 
                 $msg = $this->lang->t('admin_change_password_success', 'Mật khẩu khôi phục thành công!');
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('admin/login');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -628,7 +628,7 @@ class VSAdminBackendController extends VSControllerBackend
                     $msg = $this->lang->t('admin_add_success', 'Thêm Admin mới thành công!');
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('admin/list');
             } catch (VSException $e) {
                 $errors = $e->message();
@@ -667,7 +667,7 @@ class VSAdminBackendController extends VSControllerBackend
                 'languages' => $languages,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('admin');
         }
     }
@@ -682,9 +682,9 @@ class VSAdminBackendController extends VSControllerBackend
             $this->model->deleteAdmin($id);
             $msg = sprintf($this->lang->t('admin_delete_success', 'Admin %s (#%d) đã được xoá thành công!'),
                 $adminEmail, $item->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('admin');

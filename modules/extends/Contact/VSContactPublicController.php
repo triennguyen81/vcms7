@@ -93,7 +93,7 @@ class VSContactPublicController extends VSControllerPublic
                     VSJson::response($result);
                 }
 
-                $this->setMessage($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                VSAlert::setSuccess($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $errors[] = $e->message();

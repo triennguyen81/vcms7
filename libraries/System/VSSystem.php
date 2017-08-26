@@ -11,6 +11,11 @@
 
 require_once __DIR__.DS."VSVersion".PHP_EXT;
 class VSSystem {
+    // Put some system process in this method
+    public static function shutdown() {
+        VSAlert::save();
+    }
+
     /**
      * Check if a variable is empty.
      * @param  mixed  $var

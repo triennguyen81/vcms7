@@ -96,7 +96,7 @@ class VSElearningPublicController extends VSControllerPublic
 
                 $answerId = $this->modelAnswer->add($postData);
                 $msg=$this->lang->t('elearning_answer-add_success','Thêm trả lời thành công');
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
 
                 $exerciseId=$postData['exercise'] ? intval($postData['exercise']) : intval($postData['object_id']);
                 $answer=$this->modelAnswer->getItem($answerId);
@@ -286,7 +286,7 @@ class VSElearningPublicController extends VSControllerPublic
             }
 
         } catch(Exception $e){
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('elearning');
         }
        

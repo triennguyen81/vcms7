@@ -98,10 +98,10 @@ class VSFridgeBackendController extends VSControllerBackend
 
             if($fridges_detail_id && is_numeric($fridges_detail_id)){
                     $msg = $this->lang->t('fridge_add_success', "Nhập hàng thành công!");
-                    $this->setMessage($msg);    
+                    VSAlert::setSuccess($msg);    
                 }else{
                     $msg = $this->lang->t('purchase_add_error', "Nhập hàng không thành công!");
-                    $this->setMessage($msg);    
+                    VSAlert::setSuccess($msg);    
                 }
 
             if($data['fridges_type'] ==2){
@@ -112,7 +112,7 @@ class VSFridgeBackendController extends VSControllerBackend
              
         }
         catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('purchase/order');
         }
     }

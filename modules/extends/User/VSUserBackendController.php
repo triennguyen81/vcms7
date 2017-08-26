@@ -87,7 +87,7 @@ class VSUserBackendController extends VSControllerBackend
         try {
             $users = $this->model->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('User/list.select', array(
@@ -155,7 +155,7 @@ class VSUserBackendController extends VSControllerBackend
                 'groups'    => $this->modelGroup->getAll(),
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($this->request->vs(0) . "/group");
         }
     }
@@ -169,7 +169,7 @@ class VSUserBackendController extends VSControllerBackend
             try {
                 $group = $this->modelGroup->getItem($id);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 VSRedirect::to(VSRequest::vs(0) . "/group");
             }
         }
@@ -187,10 +187,10 @@ class VSUserBackendController extends VSControllerBackend
             try {
                 if ($group) {
                     $groupId = $this->modelGroup->edit($group->getId(), $postData);
-                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_edit_group_success', 'Sửa nhóm thành viên thành công.'));
+                    VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_edit_group_success', 'Sửa nhóm thành viên thành công.'));
                 } else {
                     $this->modelGroup->add($postData);
-                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_group_success', 'Thêm nhóm thành viên thành công.'));
+                    VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_add_group_success', 'Thêm nhóm thành viên thành công.'));
                 }
 
                 VSRedirect::to(VSRequest::vs(0) . "/group");
@@ -257,7 +257,7 @@ class VSUserBackendController extends VSControllerBackend
                 'wards' => $wards
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to("user");
         }
     }
@@ -349,20 +349,20 @@ class VSUserBackendController extends VSControllerBackend
 
                 $userId = $this->model->edit($user->getId(), $postData);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('User/form', array(
                     'data' => $this->model->parseEntity(VSRequest::post()),
                 ));
                 return;
             }
 
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_edit_success', 'Sửa tài khoản thành viên thành công.'));
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_edit_success', 'Sửa tài khoản thành viên thành công.'));
         } else {
             try {
                 $postData['user_groups'] = $this->request->post('user_groups');
                 $userId = $this->model->add($postData);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('User/form', array(
                     'data' => $this->model->parseEntity(VSRequest::post()),
                 ));
@@ -375,7 +375,7 @@ class VSUserBackendController extends VSControllerBackend
                 $modelCoin->addAccount($user);
             }
 
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
         }
 
         VSRedirect::to(VSRequest::vs(0));

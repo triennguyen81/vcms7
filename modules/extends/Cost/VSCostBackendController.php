@@ -94,10 +94,10 @@ class VSCostBackendController extends VSControllerBackend
             //add cost to label
             $this->modelLabel->addObjects($idLabel,'Cost',$idCost);
             $msg = $this->lang->t('Cost_add_success', "Thêm chi phí mới thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('cost' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('cost/form', array(
                 'data'       => $data,
                 'listStore'       => $listStore,
@@ -144,7 +144,7 @@ class VSCostBackendController extends VSControllerBackend
         ), false);
         if ($postDatalabel === false) {
             $this->setErrors($this->validate->getErrors($this));
-            //$this->setMessage($msg);
+            //VSAlert::setSuccess($msg);
             VSRedirect::to('cost/edit/'. $idLabel);      
         }
         try{
@@ -175,11 +175,11 @@ class VSCostBackendController extends VSControllerBackend
             $this->modelLabel->addObjects($idLabel,'Cost',$idCost);
             }   
             $msg = $this->lang->t('Cost_edit_success', "Sửa chi phí mới thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('cost' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             $this->view->renderWithFile('cost/form');
         }catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('cost/form', array(
                 'label'       => $label,
                 'listStore'       => $listStore,
@@ -200,7 +200,7 @@ class VSCostBackendController extends VSControllerBackend
         try {
             $item = $this->modelLabel->getItem($id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($this->request->vs(0));
         }
         return $item;

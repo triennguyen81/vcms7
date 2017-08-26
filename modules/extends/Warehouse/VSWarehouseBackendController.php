@@ -41,13 +41,13 @@ class VSWarehouseBackendController extends VSControllerBackend
             $warehouse = $this->model->getItem($data['warehouse_id']);
             $this->modelTracking->updateQuantity($warehouse, $data);
             // Set success message
-            $this->setMessage(sprintf(
+            VSAlert::setSuccess(sprintf(
                 $this->lang->t('warehouse_quantity_success','Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
         }
@@ -73,7 +73,7 @@ class VSWarehouseBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
@@ -99,13 +99,13 @@ class VSWarehouseBackendController extends VSControllerBackend
             $warehouse = $this->model->getItem($data['warehouse_id']);
             $this->modelTracking->deposit($warehouse, $data);
             // Set success message
-            $this->setMessage(sprintf(
+            VSAlert::setSuccess(sprintf(
                 $this->lang->t('warehouse_deposit_success','Kho hàng %s (#%d) đã được nhập hàng thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
         }
@@ -130,7 +130,7 @@ class VSWarehouseBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
@@ -188,7 +188,7 @@ class VSWarehouseBackendController extends VSControllerBackend
                     );
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('pos');
             }
             catch(VSException $e) {

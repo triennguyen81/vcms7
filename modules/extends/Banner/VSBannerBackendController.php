@@ -101,10 +101,10 @@ class VSBannerBackendController extends VSControllerBackend
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $bannerId);
             }
 
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('Banner');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Banner/form', array(
                 'data'             => $this->model->parseEntity($data),
             ));
@@ -123,7 +123,7 @@ class VSBannerBackendController extends VSControllerBackend
                 'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
             ), $id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('Banner');
         }
     }
@@ -141,11 +141,11 @@ class VSBannerBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
 
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
         } catch (VSException $e) {
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
 
         }
 

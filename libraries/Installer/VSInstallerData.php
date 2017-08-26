@@ -1122,7 +1122,7 @@ class VSInstallerData
         $intersectColumns = array_intersect($indexColumns, $this->__columns[$table]);
         if (VSArray::count($intersectColumns) != VSArray::count($indexColumns)) {
             $indexColumn         = current(array_diff($indexColumns, $intersectColumns));
-            $this->__errorMsgs[] = $this->__buildMessage('install_column_index_not_exist', 'Cột (column) %s thuộc bảng (table) %s không tồn tại để thiết lập chỉ mục (index)', $indexColumn,$table);
+            $this->__errorMsgs[] = $this->__buildMessage('install_column_index_not_exist', 'Cột %s thuộc bảng %s không tồn tại để thiết lập chỉ mục (index)', $indexColumn,$table);
             return false;
         }
 
@@ -1143,7 +1143,7 @@ class VSInstallerData
                     }
                 }
                 if ($validFullText == false) {
-                    $this->__errorMsgs[] = $this->__buildMessage('install_column_index_invalid_fulltext', 'Cột (column) %s không thể được lập chỉ mục (index) với định dạng FULLTEXT', $indexColumn);
+                    $this->__errorMsgs[] = $this->__buildMessage('install_column_index_invalid_fulltext', 'Cột %s không thể được lập chỉ mục với định dạng FULLTEXT', $indexColumn);
                     return false;
                 }
                 $sqlIndex .= 'FULLTEXT';

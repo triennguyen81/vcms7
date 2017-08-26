@@ -52,11 +52,11 @@ class VSArticleBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('article_migrate_success','Chuyển %d bài viết sang module [%s - %s] thành công'),
                 $quantity, $moduleClass,$moduleName);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to($moduleClass);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -157,7 +157,7 @@ class VSArticleBackendController extends VSControllerBackend
             $articles   = $this->model->getAll($filters);
             // $categories = $this->modelCategory->getModuleCategories('Article');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
@@ -267,10 +267,10 @@ class VSArticleBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('article_add_success', 'Thêm Bài viết mới thành công!');
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0)  . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
                 'list'       => $list,
@@ -323,7 +323,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('article');
         }
     }
@@ -351,7 +351,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -406,10 +406,10 @@ class VSArticleBackendController extends VSControllerBackend
             $msg = sprintf(
                 $this->lang->t('article_edit_success', 'Bài viết %s (#%d) được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                 $title, $id, $publicURL);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
                 'list'       => $list,

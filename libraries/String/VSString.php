@@ -195,6 +195,16 @@ class VSString implements VSInterfaceLibrary
 
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
+
+        $varQuantity = substr_count($format,'%s');
+        if($varQuantity > 1) {
+            for($i = 1; $i < $varQuantity; $i++) {
+                $values = VSArray::merge($values, $values);
+            }
+
+            sort($values);
+        }
+
         $string = vsprintf($string, $values);
 
         return $string;

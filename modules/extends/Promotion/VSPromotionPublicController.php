@@ -42,16 +42,16 @@ class VSPromotionPublicController extends VSControllerPublic
         try {
             $couponCode = $this->model->applyCouponCode($code);
 
-            $this->setMessage(sprintf($this->lang->t('promotion_use_private_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
+            VSAlert::setSuccess(sprintf($this->lang->t('promotion_use_private_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode()));
             VSRedirect::to($this->request->referrer());
         }
         catch(VSUnauthenticatedUserException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSSession::set('login_return', $this->request->referrer());
             VSRedirect::to('user/login');
         }
         catch(VSInvalidCouponCodeException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($this->request->referrer());
         }
     }

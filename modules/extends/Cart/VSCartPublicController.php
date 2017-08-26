@@ -54,7 +54,7 @@ class VSCartPublicController extends VSControllerPublic
         );
         //check empty cart
         if (empty($cart->items())) {
-             $this->setMessage($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
+             VSAlert::setSuccess($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
                     VSRedirect::to($this->request->vs(2));
 
         }
@@ -127,7 +127,7 @@ class VSCartPublicController extends VSControllerPublic
                 $attributeModel->loadForObjects($allProducts);
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         // Calculate cart total
         $cart->calculateTotal();
@@ -193,7 +193,7 @@ class VSCartPublicController extends VSControllerPublic
 
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
-                $this->setMessage($successMsg);
+                VSAlert::setSuccess($successMsg);
                 // If return parameter is not passed
                 if (empty($data['return'])) {
                     VSRedirect::to($this->request->vs(0));
@@ -265,7 +265,7 @@ class VSCartPublicController extends VSControllerPublic
         // One click clear all cart
         $this->model->clear();
         // Set alert message
-        $this->setMessage($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
+        VSAlert::setSuccess($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
         // Redirect to parrent page
         VSRedirect::to($this->request->vs(0));
 
@@ -308,7 +308,7 @@ class VSCartPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $this->model->update($data['product_amount']);
-        $this->setMessage($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
+        VSAlert::setSuccess($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
 
         VSRedirect::to($this->request->vs(0));
     }

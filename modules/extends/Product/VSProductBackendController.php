@@ -179,7 +179,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $list = array();
         }
 
@@ -255,9 +255,9 @@ class VSProductBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('product_import_success', "Sản phẩm đã được cập nhật dữ liệu thành công");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('product');
@@ -341,7 +341,7 @@ class VSProductBackendController extends VSControllerBackend
             $products   = $this->model->getAll($dataFilter);
             $categories = $this->modelCategory->getModuleCategories('Product');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Product/list.select', array(
@@ -544,7 +544,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(
@@ -573,7 +573,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Product/Bundle/bundle', array(
@@ -599,7 +599,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $list = array();
         }
 
@@ -657,7 +657,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeValues', $attributeValues);
                 $this->view->addGlobal('types', $modelAttribute->getTypes());
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
     }
@@ -1044,7 +1044,7 @@ class VSProductBackendController extends VSControllerBackend
         if (empty($errors)) {
             try {
                 $productId = $this->model->add($data);
-                $this->setMessage($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
+                VSAlert::setSuccess($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
 
                 $data['id'] = $productId;
                 $result['product'] = $data;
@@ -1118,12 +1118,12 @@ class VSProductBackendController extends VSControllerBackend
 
                 if ($product) {
                     $this->model->edit($productId, $data);
-                    $this->setMessage($this->lang->t('product_edit_success', "Sửa sản phẩm thành công!"));
+                    VSAlert::setSuccess($this->lang->t('product_edit_success', "Sửa sản phẩm thành công!"));
                 } else {
                     $productId = $this->model->add($data);
                     $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->modelFile->addData($fileDocIds, 'product_doc', $productId);
-                    $this->setMessage($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
+                    VSAlert::setSuccess($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
                 }
 
                 if(false === $product) $product = $this->model->getItem($productId);

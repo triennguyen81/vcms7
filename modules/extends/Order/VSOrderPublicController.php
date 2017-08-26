@@ -131,7 +131,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Clean all checking out cart
             $this->model->cleanCheckingOut();
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(
@@ -176,7 +176,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $vars['coinUsing']      = $modelCoinUsing->getByOrderId($order->getId());
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make($vars);
@@ -779,7 +779,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'shippingFee' => $shippingFee,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('order');
         }
     }
@@ -851,9 +851,9 @@ class VSOrderPublicController extends VSControllerPublic
             
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             } else {
-                $this->setMessage($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             }
 
             $message = $this->view->render('Order/email', array(
@@ -884,7 +884,7 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->send();
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         $this->view->render('order/return', array(
             'order' => $order,
@@ -967,7 +967,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway = $this->__getGateway($gatewayName);
             $gateway->process($this);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to("order/payment");
         }
     }

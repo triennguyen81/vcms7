@@ -87,7 +87,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
                 'adminmenu' => $menu,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('adminmenu');
         }
     }
@@ -117,7 +117,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
                         $menu->getTitle(), $menu->getId());
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('adminmenu');
             } catch (VSException $e) {
                 $errors[] = $e->message();
