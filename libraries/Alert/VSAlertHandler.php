@@ -16,7 +16,7 @@ class VSAlertHandler {
     public function groups($sort = false) {
         $groups = $this->_groups;
         if($sort) ksort($groups);
-        
+
         return $groups;
     }
 
@@ -102,11 +102,12 @@ class VSAlertHandler {
      * @param  string   $title      - Group title.
      * @return VSAlertHandler
      */
-    public function add($groupId = 0, $messages = null, $title = '') {
+    public function add($groupId = 0, $messages = null, $title = null) {
         $group = $this->get($groupId);
-        $group->setTitle($title);
         $group->addMessages($messages);
-
+        // Prevent title overwrite null or empty setting
+        if(null !== $title) $group->setTitle($title);
+        
         return $this;
     }
 

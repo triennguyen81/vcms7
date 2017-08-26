@@ -76,7 +76,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setInfo($messages = null, $title = '') {
+    public static function setInfo($messages = null, $title = null) {
         return VSAlertHandler::getInstance()->add(self::INFO, $messages, $title);
     }
 
@@ -86,7 +86,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setWarning($messages = null, $title = '') {
+    public static function setWarning($messages = null, $title = null) {
         return VSAlertHandler::getInstance()->add(self::WARNING, $messages, $title);
     }
 
@@ -96,7 +96,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setSuccess($messages = null, $title = '')
+    public static function setSuccess($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::SUCCESS, $messages, $title);
     }
@@ -107,7 +107,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setError($messages = null, $title = '')
+    public static function setError($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::ERROR, $messages, $title);
     }

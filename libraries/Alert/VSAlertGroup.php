@@ -43,7 +43,7 @@ class VSAlertGroup {
         );
     }
 
-    public function setTitle($title = '') {
+    public function setTitle($title = null) {
         $this->_title = $title;
     }
 
