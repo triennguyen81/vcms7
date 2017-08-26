@@ -20,16 +20,34 @@ class VSPosSaleStatistic {
 
     protected $_sales = null;
 
+    protected $_totalSaleTargetByDateRange = array();
+
+    public function totalSaleTargetByDateRange(VSDateTimeRange $dateRange) {
+        $stringDateRange = $dateRange->toString('Y-m-d',null,'-');
+        if(isset($this->_totalSaleTargetByDateRange[$stringDateRange])) {
+            return $this->_totalSaleTargetByDateRange[$stringDateRange];
+        }
+
+        $total = 0;
+        foreach($this->_targets as $target) {
+            $total += $target->totalSalesTargetByDateRange($dateRange);
+        }
+
+        $this->_totalSaleTargetByDateRange = $total;
+
+        return $total;
+    }
+
     public function saleTargetOnDay(VSDateTime $date) {
-        $dateString = $date->format('Y-m-d');
-        if(isset($this->_saleTargetByDays[$dateString])) return $this->_saleTargetByDays[$dateString];
+        $stringDate = $date->format('Y-m-d');
+        if(isset($this->_saleTargetByDays[$stringDate])) return $this->_saleTargetByDays[$stringDate];
 
         $saleTarget = 0;
         foreach($this->_targets as $target) {
             $saleTarget += $target->daySale($date);
         }
 
-        $this->_saleTargetByDays[$dateString] = $saleTarget;
+        $this->_saleTargetByDays[$stringDate] = $saleTarget;
 
         return $saleTarget;
     }

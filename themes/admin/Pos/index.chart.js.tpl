@@ -12,7 +12,7 @@ var salesChart       = new Chart(salesChartCanvas, {
         datasets: [
             {
               type: 'line',
-              label               : 'Lợi nhuận',
+              label               : '{% lang pos_sale_profit = 'Lợi nhuận' %}',
               backgroundColor     : 'transparent',
               borderColor         : 'rgba(221, 75, 57, 0.9)',
               pointColor          : 'rgb(210, 214, 222)',
@@ -22,7 +22,7 @@ var salesChart       = new Chart(salesChartCanvas, {
               data                : [{% for date in arrayDateRange %}{{ (sales.saleOnDay(date)-posStatistic.totalCostOnDay(date)) }}{% if not loop.last %},{% endif %}{% endfor %}]
             },
             {
-              label               : 'Chỉ tiêu doanh số',
+              label               : '{% lang pos_sale_target = 'Chỉ tiêu doanh số' %}',
               backgroundColor     : 'rgba(0,166,90,0.9)',
               borderColor         : 'rgba(0,166,90,0.8)',
               pointColor          : '#3b8bba',
@@ -32,7 +32,7 @@ var salesChart       = new Chart(salesChartCanvas, {
               data                : [{% for date in arrayDateRange %}{{ ( saleStatistic.saleTargetOnDay(date)) }}{% if not loop.last %},{% endif %}{% endfor %}]
           },
           {
-            label               : 'Doanh số',
+            label               : '{% lang pos_sale = 'Doanh số' %}',
             backgroundColor     : 'rgba(0, 192, 239, 0.9)',
             borderColor         : 'rgba(0, 192, 239, 0.8)',
             pointColor          : 'rgb(210, 214, 222)',
@@ -42,7 +42,7 @@ var salesChart       = new Chart(salesChartCanvas, {
             data                : [{% for date in arrayDateRange %}{{ sales.saleOnDay(date) }}{% if not loop.last %},{% endif %}{% endfor %}]
           },
           {
-            label               : 'Chi phí',
+            label               : '{% lang pos_sale_cost = 'Chi phí' %}',
             backgroundColor           : 'rgba(243,156,18,0.9)',
             borderColor         : 'rgba(243,156,18,0.8)',
             pointColor          : '#3b8bba',

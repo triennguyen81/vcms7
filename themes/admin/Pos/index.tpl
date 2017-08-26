@@ -17,7 +17,7 @@
         <div class="col-lg-3">
             <div class="input-group">
                 <div class="input-group-addon">
-                    Cửa hàng:
+                    {% lang pos_title = 'Cửa hàng' %}:
                 </div>
                 <select id='pos-view-pos' class="form-control vs-select">
                     <option value="">Tất cả</option>
@@ -48,7 +48,6 @@
             <h3 class="box-title">{% lang pos_report_title = 'Thống kê' %}</h3>
             <div class="box-tools pull-right">
                 <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
-                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
             </div>
         </div>
         <!-- /.box-header -->
@@ -73,11 +72,10 @@
     </div><!-- .box -->
     <div class="box box-info">
         <div class="box-header">
-            <i class="fa fa-bar-chart-o text-light-blue"></i>
+            <i class="fa fa-archive text-light-blue"></i>
             <h3 class="box-title">{% lang pos_warehouse = 'Kho hàng' %}</h3>
             <div class="box-tools pull-right">
                 <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
-                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
             </div>
         </div>
         <!-- /.box-header -->
@@ -88,9 +86,9 @@
                         <tr>
                             <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
                             <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
-                            <th>Nhập kho</th>
-                            <th style="width: 200px">Kiểm kê tồn kho</th>
-                            <th>Đơn vị</th>
+                            <th>{% lang warehouse_deposit = 'Nhập kho' %}</th>
+                            <th style="width: 200px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
+                            <th>{% lang warehouse_product_unit = 'Đơn vị'%}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,23 +110,24 @@
 <div class="col-lg-4">
     <div class="box box-info">
         <div class="box-header">
-            <i class="fa fa-bar-chart-o text-light-blue"></i>
-            <h3 class="box-title">Chỉ tiêu sản phẩm</h3>
+            <i class="fa fa-tasks text-light-blue"></i>
+            <h3 class="box-title">{% lang pos_quantity_target = 'Chỉ tiêu sản phẩm' %}</h3>
             <div class="box-tools pull-right">
                 <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
-                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body">
             {% set barColor = ['aqua','red','green','yellow','primary','success','warning','danger'] %}
             {% for target in saleStatistic.targets %}
+                {% set saleQuantity = saleStatistic.sales.saleByTarget(target.getId).quantity %}
+                {% set saleTargetQuantity = target.totalQuantityTargetByDateRange(dateRange) %}
             <div class="progress-group">
             <span class="progress-text">{{ target.getProductTitle }}</span>
-            <span class="progress-number"><b>{{ saleStatistic.sales.saleByTarget(target.getId).quantity|number_format }}</b>/{{ target.totalQuantityTargetByDateRange(dateRange) }}</span>
+            <span class="progress-number"><b{% if saleQuantity > saleTargetQuantity %} class="text-green"{% elseif saleQuantity < saleTargetQuantity %} class="text-red"{% endif %}>{{ saleQuantity|number_format }}</b>/{{ saleTargetQuantity|number_format }}</span>
 
             <div class="progress sm">
-              <div class="progress-bar progress-bar-{{ barColor[loop.index0 ] }}" style="width: {{ saleStatistic.sales.saleByTarget(target.getId).quantity/target.totalQuantityTargetByDateRange(dateRange)*100 }}%"></div>
+              <div class="progress-bar progress-bar-{{ barColor[loop.index0 ] }}" style="width: {{ saleTargetQuantity == 0?0:(saleQuantity/saleTargetQuantity)*100 }}%"></div>
             </div>
             </div>
             <!-- /.progress-group -->

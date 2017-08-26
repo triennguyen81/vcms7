@@ -48,6 +48,10 @@ class VSPosStatistic {
         return $balance;
     }
 
+    public function addAccountings($accountings = array()) {
+        $this->_accountings += $accountings;
+    }
+
     public function addAccounting(VSAccountingEntity $accounting) {
         $this->_accountings[$accounting->getId()] = $accounting;
     }

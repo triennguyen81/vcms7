@@ -55,7 +55,7 @@
         <table class="table table-responsive table-hover table-striped">
             <thead>
                 <tr>
-                    <th style="width: 30px;">{% lang pos_no = "STT" %}</th>
+                    <th style="width: 30px;">{% lang global_header_number = "STT" %}</th>
                     <th>{% lang pos_roles_user = 'Người dùng' %}</th>
                     <th style="width: 150px;">{% lang pos_roles_role = 'Vai trò' %}</th>
                     <th style="width: 50px;">&nbsp;</th>
@@ -80,7 +80,7 @@
                             {% endfor %}
                         </select>
                     </td>
-                    <td><button data-id="{{ pos.getId }}" title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                    <td><button data-id="{{ pos.getId }}" title="{% lang noedit pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
                 </tr>
                 {% endfor %}
                 <tr>
@@ -98,7 +98,7 @@
                             {% endfor %}
                         </select>
                     </td>
-                    <td><button title="{% lang pos_btn_add_role_title = 'Thêm người dùng để phân vai trò' %}" type="button" class="btn-role-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+                    <td><button title="{% lang noedit pos_btn_add_role_title = 'Thêm người dùng để phân vai trò' %}" type="button" class="btn-role-add btn btn-info"><i class="fa fa-plus"></i></button></td>
                 </tr>
             </tbody>
             <tfoot>

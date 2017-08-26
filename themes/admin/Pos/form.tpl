@@ -1,5 +1,8 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang pos_setup_header = 'Thiết lập cửa hàng' %}{% endblock %}
+{% block header %}
+    {% if pos.getId %}{% lang pos_edit_header = 'Chỉnh sửa cửa hàng' %}
+    {% else %}{% lang pos_setup_header = 'Thiết lập cửa hàng' %}{% endif %}
+{% endblock %}
 {% block body %}<!-- Default box -->
 <form id="frm-pos" name="frm" role="form" action="{{ MODULE_URL }}save/{{ pos.getId }}" method="post">
     <div class="col-lg-12" style="max-width: 1240px;">

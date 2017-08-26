@@ -52,7 +52,7 @@ class VSVirtualInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('name')->setVarchar(64)->addComment('Tên module')
                 ->addColumn('intro')->setVarchar(128)->addComment('Mô tả')
                 ->addColumn('class')->setVarchar(32)->addComment('Tên lớp module')
-                ->addColumn('parent_class')->setVarchar(32)->addComment('Tên class cha')
+                ->addColumn('parent_class')->setVarchar(32)->notNull()->addComment('Tên class cha')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('class')->unique()
                 ->addForeignKey('parent_class', 'class', 'modules')->fkDelete('CASCADE')->fkUpdate('CASCADE')

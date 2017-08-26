@@ -32,7 +32,7 @@ class VSFrontpageInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module vận hành trang chủ VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.1");
-        $this->_setCMSVersion("7.4.1");
+        $this->_setCMSVersion("7.5");
         parent::__construct();
     }
 

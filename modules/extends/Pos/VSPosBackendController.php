@@ -212,28 +212,37 @@ class VSPosBackendController extends VSControllerERP
             $poss = $this->model->getAll(array(
                 'status' => true
             ));
+
+            $pos = null;
+            // Create POS statistic
+            $posStatistic = new VSPosStatistic();
+            // Load neccessary models
+            $modelAccounting = VSModel::getInstance()->load('Accounting');
+            $modelTransaction = VSModel::getInstance()->load($modelAccounting,'Transaction/');
+
             if(!empty($posId)) {
                 $pos = $this->model->getItem($posId);
-                // Get Target
+                // Get POS Targets
                 $targets = $this->modelTarget->getByPos($pos, true);
-                $target = VSArray::first($targets);
                 $this->modelTarget->loadTargetDays($targets, $dateRange);
                 $this->modelTargetPrice->loadByTargets($targets, $dateRange);
-                // Get sale record
-                $saleStatistic = $this->modelSale->getStatisticByDateRange($dateRange, $pos);
-                $saleStatistic->addTargets($targets);
-                $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $targets, $dateRange);
                 // Get POS' Accounting account
                 $posDefaultAccounting = $this->model->getDefaultAccounting($pos->getId());
-                $posStatistic = new VSPosStatistic();
                 $posStatistic->addAccounting($posDefaultAccounting);
-                // Get accounting's transactions of POS
-                $modelAccounting = VSModel::getInstance()->load('Accounting');
-                $modelTransaction = VSModel::getInstance()->load($modelAccounting,'Transaction/');
-                $transactions = $modelTransaction->getOperatingCostByDateRange($dateRange, $posDefaultAccounting);
-                $posStatistic->addTransactions($transactions);
+            } else {
+                $targets = $this->modelTarget->getAllGroupByProducts(array(
+                    'load_product' => true
+                ));
+                $accountings = $modelAccounting->getAll();
+                $posStatistic->addAccountings($accountings);
             }
-
+            // Get sale record
+            $saleStatistic = $this->modelSale->getStatisticByDateRange($dateRange, $pos);
+            $saleStatistic->addTargets($targets);
+            $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
+            // Get accounting's transactions of POS
+            $transactions = $modelTransaction->getOperatingCostByDateRange($dateRange);
+            $posStatistic->addTransactions($transactions);
             // Get warehouse statistic
             // Get warehouse of POS
             $warehouse = null;

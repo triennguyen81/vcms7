@@ -27,19 +27,28 @@ class VSAccountingTransactionModel extends VSModelERP {
      public $modelReceipt = null;
 
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
-         $sql = 'SELECT SUM(t.'.$this->_fieldPrefix.'withdraw) AS total_withdraw, t.* FROM '.$this->_tableName.' t
-            LEFT JOIN '.$this->_tableCategory.' tc
-            	ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id
-            LEFT JOIN '.$this->_tableAccountingCategory.' ac
-            	ON ac.'.$this->_prefixAccountingCategory.'category_id = t.'.$this->_fieldPrefix.'category_id
-            WHERE t.'.$this->_fieldPrefix.'withdraw IS NOT NULL
+         $joins = array();
+         $joins[] = 'LEFT JOIN '.$this->_tableCategory.' tc
+             ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id';
+
+         $conditions = array();
+         $conditions[] = 't.'.$this->_fieldPrefix.'withdraw IS NOT NULL
             AND tc.'.$this->_prefixCategory.'is_operating=1
-            AND ac.'.$this->_prefixAccountingCategory.'accounting_id = '.$accounting->getId().'
             AND (t.'.$this->_fieldPrefix.'date
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
-                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')
-            GROUP BY '.$this->_fieldPrefix.'date
-            ORDER BY '.$this->_fieldPrefix.'date';
+                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
+
+         if(null !== $accounting) {
+             $joins[] = 'LEFT JOIN '.$this->_tableAccountingCategory.' ac
+             	ON ac.'.$this->_prefixAccountingCategory.'category_id = t.'.$this->_fieldPrefix.'category_id';
+             $conditions[] = 'ac.'.$this->_prefixAccountingCategory.'accounting_id = '.$accounting->getId();
+         }
+
+         $sql = 'SELECT SUM(t.'.$this->_fieldPrefix.'withdraw) AS total_withdraw, t.* FROM '.$this->_tableName.' t
+            '.VSString::implode(' ', $joins).'
+            WHERE '.VSString::implode(' AND ', $conditions).'
+            GROUP BY t.'.$this->_fieldPrefix.'date
+            ORDER BY t.'.$this->_fieldPrefix.'date';
          $data = $this->query($sql);
 
          $transactions = array();

@@ -54,6 +54,12 @@ class VSPosSaleModel extends VSModelERP {
          return $saleDetails;
      }
 
+     /**
+      * Get sale statistics (total & quantity) by date range.
+      * @param  VSDateTimeRange $dateRange  - Optional. If not specified, date range initialize by last 7 days.
+      * @param  VSPosEntity     $pos        - Optional. Filter stats by POS.
+      * @return VSPosStatistic
+      */
      public function getStatisticByDateRange(VSDateTimeRange $dateRange = null, VSPosEntity $pos = null) {
          if(null === $dateRange) {
              $startDate = VSDateTime::create()->subtractDay(7);
@@ -99,14 +105,25 @@ class VSPosSaleModel extends VSModelERP {
          return $statistic;
      }
 
-     public function getStatisticByPosTargets(VSPosEntity $pos, $targets = array(), VSDateTimeRange $dateRange = null) {
+     /**
+      * Get statistic by POS targets (group by targets)
+      * @param  VSPosEntity     $pos        - Optional. Filter stats by POS.
+      * @param  VSDateTimeRange $dateRange  - Optional. If not specified filter by current date.
+      * @return VSPosSaleStatistic
+      */
+     public function getStatisticByPosTargets(VSPosEntity $pos = null, VSDateTimeRange $dateRange = null) {
+         $subConditions = array();
          $conditions = array();
-         $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+         if(null !== $pos) {
+             $subConditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+             $conditions[] = 't.'.$this->_prefixTarget.'pos_id = '.$pos->getId();
+         }
+
          if(null === $dateRange) {
-             $conditions[] = 'ps.'.$this->_fieldPrefix.'date = CURDATE()';
+             $subConditions[] = 'ps.'.$this->_fieldPrefix.'date = CURDATE()';
          }
          else {
-             $conditions[] = 'ps.'.$this->_fieldPrefix.'date
+             $subConditions[] = 'ps.'.$this->_fieldPrefix.'date
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
                 AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
          }
@@ -126,16 +143,14 @@ class VSPosSaleModel extends VSModelERP {
                         ON o.'.$this->_prefixOrder.'id = op.'.$this->_prefixOrderProduct.'order_id
             		RIGHT JOIN '.$this->_tableName.' ps
                         ON ps.'.$this->_fieldPrefix.'order_id = o.'.$this->_prefixOrder.'id
-            		WHERE ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId().'
-                    AND (ps.'.$this->_fieldPrefix.'date
-                        BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
-                        AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')
+            		WHERE '.VSString::implode(' AND ', $subConditions).'
             		GROUP BY o.'.$this->_prefixOrder.'id, op.'.$this->_prefixOrderProduct.'product_id
             		ORDER BY ps.'.$this->_fieldPrefix.'date
             	) pl
             	GROUP BY pl.'.$this->_prefixOrderProduct.'product_id) p
-            ON p.product_id = t.'.$this->_prefixTarget.'product_id
-            WHERE t.'.$this->_prefixTarget.'pos_id = '.$pos->getId();
+            ON p.product_id = t.'.$this->_prefixTarget.'product_id';
+
+         if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ',$conditions);
          $data = $this->query($sql);
 
          $statistic = VSPosSaleStatistic::getInstance();

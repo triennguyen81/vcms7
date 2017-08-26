@@ -15,9 +15,85 @@ class VSPosTargetModel extends VSModelBackend {
      protected $_primaryKey     = 'pos_targets_id';
      protected $_fieldPrefix    = 'pos_targets_';
 
+     protected $_tableTargetWeekdays = TABLE_PREFIX.'pos_target_weekdays';
+     protected $_prefixTargetWeekdays = 'pos_target_weekdays_';
+
      public $modelTargetWeekdays = null;
      public $modelTargetDay = null;
      public $modelProduct = null;
+
+     public function getAllGroupByProducts($filters = array()) {
+         $sql = 'SELECT t.*, SUM(tw.'.$this->_prefixTargetWeekdays.'monday) AS '.$this->_prefixTargetWeekdays.'monday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'tuesday) AS '.$this->_prefixTargetWeekdays.'tuesday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'wednesday) AS '.$this->_prefixTargetWeekdays.'wednesday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'thursday) AS '.$this->_prefixTargetWeekdays.'thursday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'friday) AS '.$this->_prefixTargetWeekdays.'friday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'saturday) AS '.$this->_prefixTargetWeekdays.'saturday,
+                 SUM(tw.'.$this->_prefixTargetWeekdays.'sunday) AS '.$this->_prefixTargetWeekdays.'sunday
+             FROM '.$this->_tableTargetWeekdays.' tw
+             LEFT JOIN '.$this->_tableName.' t
+                ON t.'.$this->_fieldPrefix.'id = tw.'.$this->_prefixTargetWeekdays.'target_id
+            GROUP BY t.'.$this->_fieldPrefix.'product_id
+            ORDER BY t.'.$this->_fieldPrefix.'product_title';
+         $data = $this->query($sql);
+
+         $targets = array();
+         $productIds = array();
+         foreach($data as $row) {
+             $target = $this->parseEntity($row);
+             $weekdaysTarget = $this->modelTargetWeekdays->parseEntity($row);
+             $target->setWeekdaysTarget($weekdaysTarget);
+
+             $targets[$target->getId()] = $target;
+             $productIds[] = $target->getProductId();
+         }
+
+         if(!empty($filters['load_product']) && $filters['load_product'] === true) {
+             $products = $this->modelProduct->getByIds($productIds);
+             foreach($targets as $target) {
+                 $target->setProduct($products[$target->getProductId()]);
+             }
+         }
+         
+         return $targets;
+     }
+
+     public function getAll($filters = array()) {
+         $conditions = array();
+
+         if(isset($filters['status'])) {
+             $status = 0;
+             if(true === $filters['status']) $status = 1;
+
+             $conditions['status'] = $status;
+         }
+
+         $sql = '';
+         if(!empty($filters['group_by'])) {
+            $sql .= 'GROUP BY '.VSString::implode(',', $filters['group_by'], $this->_fieldPrefix.'%s');
+         }
+
+         $data = $this->get(array(),$conditions, $sql);
+
+         $targets = array();
+         $productIds = array();
+         foreach($data as $row) {
+             $target = $this->parseEntity($row);
+             $targets[$target->getId()] = $target;
+             $productIds[] = $target->getProductId();
+         }
+
+         if(!empty($filters['load_product']) && $filters['load_product'] === true) {
+             $products = $this->modelProduct->getByIds($productIds);
+             foreach($targets as $target) {
+                 $target->setProduct($products[$target->getProductId()]);
+             }
+         }
+
+         $this->modelTargetWeekdays->loadByTargets($targets);
+
+         return $targets;
+     }
 
      public function getItem($targetId = 0, $reload = false) {
          $target = parent::getItem($targetId, $reload);

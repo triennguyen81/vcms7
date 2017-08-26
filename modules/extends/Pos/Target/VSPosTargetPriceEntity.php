@@ -19,7 +19,9 @@ class VSPosTargetPriceEntity extends VSEntity {
     public function init($data = array(), $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
-        $this->_time = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getCreatedAt());
+        if(!empty($this->getCreatedAt())) {
+            $this->_time = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getCreatedAt());
+        }
 
         return $this;
     }

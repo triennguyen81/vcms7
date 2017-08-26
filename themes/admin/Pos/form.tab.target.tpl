@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-lg-12">
-        <p class="help-block">{% lang pos_target_help = 'Thiết lập chỉ tiêu bằng cách nhập vào tên sản phẩm và điền vào số lượng muốn thiết lập theo ngày tương ứng.' %}</p>
+        <p class="help-block">{% lang SUM(tw.'.$this->_prefixTargetWeekdays.'$1) AS '.$this->_prefixTargetWeekdays.'$1 = 'Thiết lập chỉ tiêu bằng cách nhập vào tên sản phẩm và điền vào số lượng muốn thiết lập theo ngày tương ứng.' %}</p>
         <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
             <thead>
                 <tr>
@@ -30,7 +30,7 @@
                     <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='friday' value="{{ target.weekdaysTarget.getFriday }}" type="number" class="target-autosave form-control" min="0" /></td>
                     <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='saturday' value="{{ target.weekdaysTarget.getSaturday }}" type="number" class="target-autosave form-control" min="0" /></td>
                     <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='sunday' value="{{ target.weekdaysTarget.getSunday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><button data-id="{{ target.weekdaysTarget.getId }}" title="{% lang pos_btn_delte_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                    <td><button data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
                 </tr>
                 {% endfor %}
                 <tr>
