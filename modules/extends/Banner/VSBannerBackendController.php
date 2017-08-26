@@ -77,7 +77,7 @@ class VSBannerBackendController extends VSControllerBackend
         $listFileIds = $this->request->post('hd_file_banner_ids');
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Banner/form', array(
                 'data'             => $this->model->parseEntity($this->request->post()),
             ));

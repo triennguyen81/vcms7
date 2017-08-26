@@ -200,7 +200,7 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('User/group', array(
                 'groupdata' => $this->modelGroup->parseEntity(VSRequest::post()),
                 'groups'    => $this->modelGroup->getAll(),
@@ -332,7 +332,7 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         if (!empty($listErrors)) {
-            $this->setErrors($listErrors);
+            VSAlert::setError($listErrors);
             $this->view->render('User/form', array(
                 'data' => $this->model->parseEntity(VSRequest::post()),
             ));
@@ -383,7 +383,7 @@ class VSUserBackendController extends VSControllerBackend
 
     public function export() {
         if(VSSetting::s('user_allow_excel_export', 0) == 0) {
-            $this->setErrors($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
+            VSAlert::setError($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
             VSRedirect::to('user');
         }
 
@@ -399,7 +399,7 @@ class VSUserBackendController extends VSControllerBackend
             VSFile::getInstance()->exportUsers($columns,$data);
         }
 
-        $this->setErrors($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
+        VSAlert::setError($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
         VSRedirect::to('user');
     }
 

@@ -111,7 +111,7 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
-            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa thuộc tính #%d'), $id));
+            VSAlert::setError(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa thuộc tính #%d'), $id));
 
             VSRedirect::to('attribute');
         }
@@ -132,7 +132,7 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
-            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa nhóm thuộc tính #%d'), $id));
+            VSAlert::setError(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa nhóm thuộc tính #%d'), $id));
 
             VSRedirect::to('attribute/group');
         }
@@ -255,7 +255,7 @@ class VSAttributeBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             if ($attribute) {
                 $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
@@ -453,7 +453,7 @@ class VSAttributeBackendController extends VSControllerBackend
             $modelModule  = VSModel::getInstance()->load('Module');
             $modelVirtual = VSModel::getInstance()->load('Virtual');
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             $childGroupTitles = $this->request->post('child_title');
             $childGroupKeys   = $this->request->post('child_key');

@@ -240,7 +240,7 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
                 'categories' => $categories,
@@ -371,7 +371,7 @@ class VSArticleBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
                 'list'       => $list,

@@ -322,7 +322,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {
-                $this->setErrors($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
+                VSAlert::setError($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
                 VSRedirect::to('language');
                 return;
             }
@@ -382,7 +382,7 @@ class VSLanguageBackendController extends VSControllerBackend
             'native' => 'required',
         ));
         if ($languageData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('language/index', array(
                 'languagedata' => $this->request->post(),
                 'languages'    => $languages,
@@ -449,7 +449,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $languages = $this->model->getAll();
 
         if ($languageData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'languagedata' => $this->model->parseEntity($this->request->post()),
                 'languages'    => $languages,

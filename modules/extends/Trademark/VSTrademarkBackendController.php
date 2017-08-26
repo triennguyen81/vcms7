@@ -60,7 +60,7 @@ class VSTrademarkBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Trademark/index', array(
                 'data' => $this->model->parseEntity($this->request->post()),
             ));
@@ -141,7 +141,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         if ($data === false) {
 
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             $this->view->renderWithFile('Trademark/index', array(
 

@@ -124,7 +124,7 @@ class VSVirtualBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('virtual/index', array(
                 'data'    => $this->model->parseEntity($this->request->post()),
                 'list'    => $list,
@@ -187,7 +187,7 @@ class VSVirtualBackendController extends VSControllerBackend
         $list         = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'    => $this->model->parseEntity($this->request->post()),
                 'modules' => $aliasModules,

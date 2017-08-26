@@ -279,7 +279,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         // Redisplay form with error message
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             // Promotion field
             // Current promotion
             $currentPromotion = $promotion;

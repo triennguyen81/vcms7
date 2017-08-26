@@ -178,7 +178,7 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 
@@ -271,7 +271,7 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 
@@ -295,7 +295,7 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 

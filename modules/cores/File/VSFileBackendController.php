@@ -78,7 +78,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $types = $this->modelType->getAll();
 
             $this->view->render('File/types', array(
@@ -116,7 +116,7 @@ class VSFileBackendController extends VSControllerBackend
 
         // If file type not exists
         if (!$dataFile['types_id']) {
-            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $object->extension()));
+            VSAlert::setError(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $object->extension()));
             return;
         }
 
@@ -383,7 +383,7 @@ class VSFileBackendController extends VSControllerBackend
 
                     // If file type not exists
                     if (!$dataFiles['types_id']) {
-                        $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
+                        VSAlert::setError(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
                         continue;
                     }
 
@@ -446,7 +446,7 @@ class VSFileBackendController extends VSControllerBackend
         if ($notError) {
             VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
         } else {
-            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_upload_fail', 'Tải file lên thất bại'));
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_upload_fail', 'Tải file lên thất bại'));
         }
     }
 
@@ -458,7 +458,7 @@ class VSFileBackendController extends VSControllerBackend
         $listFiles = array();
 
         if (empty($kw)) {
-            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
         } else {
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_search_title', 'Tìm file'));
             $this->view->addNav($kw);
@@ -495,7 +495,7 @@ class VSFileBackendController extends VSControllerBackend
         $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(2)));
 
         if (!$indexFolder->getId()) {
-            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+            VSAlert::setError('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
             VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
         }
 
@@ -509,7 +509,7 @@ class VSFileBackendController extends VSControllerBackend
         $folder = $this->modelCategory->getItem($folderId);
 
         if (!$folder->getId()) {
-            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
             VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
         }
 
@@ -519,7 +519,7 @@ class VSFileBackendController extends VSControllerBackend
             if ($callFromMultiDelete) {
                 VSDebug::logError(sprintf('File cần xóa '%s' không tồn tại', $file->getFileName()));
             } else {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
             }
 
             return;
@@ -559,7 +559,7 @@ class VSFileBackendController extends VSControllerBackend
             if ($callFromMultiDelete) {
                 VSDebug::logError($msgDeleteFail);
             } else {
-                $this->setErrors($msgDeleteFail);
+                VSAlert::setError($msgDeleteFail);
             }
         }
     }
@@ -587,7 +587,7 @@ class VSFileBackendController extends VSControllerBackend
 
                 VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
+                VSAlert::setError($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
             }
         }
 
@@ -600,7 +600,7 @@ class VSFileBackendController extends VSControllerBackend
 
                 VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
+                VSAlert::setError($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
             }
         }
 
@@ -696,7 +696,7 @@ class VSFileBackendController extends VSControllerBackend
         $folder = $this->modelCategory->getItem(intval(VSRequest::vs(2)));
 
         if (!$indexFolder->getId()) {
-            $this->setErrors('Không tìm thấy thư mục đã chọn', VSRequest::vs(0) . '_folder_not_found');
+            VSAlert::setError('Không tìm thấy thư mục đã chọn', VSRequest::vs(0) . '_folder_not_found');
             VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
         }
 
@@ -716,7 +716,7 @@ class VSFileBackendController extends VSControllerBackend
                 VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_delete_folder_success', 'Xóa thư mục thành công'));
             }
         } else {
-            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_folder_error', 'Chỉ cho phép xóa thư mục rỗng'));
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_delete_folder_error', 'Chỉ cho phép xóa thư mục rỗng'));
         }
 
         VSRedirect::to($urlBack . '/folder/' . $folder->getParentId() . $this->__paramUrl);

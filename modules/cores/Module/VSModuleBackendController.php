@@ -118,7 +118,7 @@ class VSModuleBackendController extends VSControllerBackend
         $moduleData = array_merge($moduleData, $this->request->post());
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('module/index', array(
                 'moduledata' => $moduleData,
                 'modules'    => $modules,
@@ -177,7 +177,7 @@ class VSModuleBackendController extends VSControllerBackend
         $modules = $this->model->getAll();
 
         if ($moduleData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'moduledata' => $this->request->post(),
                 'modules'    => $modules,

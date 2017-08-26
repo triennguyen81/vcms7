@@ -142,7 +142,7 @@ class VSSettingBackendController extends VSControllerBackend
         ), false);
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             VSRedirect::to(VSRequest::getVSBack());
         }
@@ -152,14 +152,14 @@ class VSSettingBackendController extends VSControllerBackend
             $settingEditing = $this->model->findById($id);
 
             if ($settingEditing['settings_key'] != $postData['settings_key'] && $this->model->checkKeyExist($postData['settings_key'])) {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_error_key_exist', 'Khóa đã tồn tại'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_error_key_exist', 'Khóa đã tồn tại'));
 
                 VSRedirect::to($url);
             }
 
             // Save edit form
             if ($this->model->updateDataById($id, $postData) === false) {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_edit_error', 'Có lỗi xảy ra trong quá trình chỉnh sửa cấu hình'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_edit_error', 'Có lỗi xảy ra trong quá trình chỉnh sửa cấu hình'));
 
                 VSRedirect::to($url);
             }
@@ -172,7 +172,7 @@ class VSSettingBackendController extends VSControllerBackend
 
             if ($this->model->checkKeyExist($postData['settings_key'])) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_error_key_exist', 'Khóa đã tồn tại');
-                $this->setErrors($errorMsg);
+                VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
                     'setting'   => $postData,
                     'treeGroup' => $treeGroup,
@@ -184,7 +184,7 @@ class VSSettingBackendController extends VSControllerBackend
             // Save create form
             if (!$this->model->insertData($postData)) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_insert_error', 'Có lỗi xảy ra trong quá trình thêm cấu hình');
-                $this->setErrors($errorMsg);
+                VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
                     'setting'   => $postData,
                     'treeGroup' => $treeGroup,
@@ -214,7 +214,7 @@ class VSSettingBackendController extends VSControllerBackend
         $listGroupLv1 = $this->groupModel->getByParentId(0);
 
         if ($groupData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             VSRedirect::to($url);
         }
@@ -223,14 +223,14 @@ class VSSettingBackendController extends VSControllerBackend
             $groupEditing = $this->groupModel->findById($id);
 
             if ($groupEditing['setting_groups_key'] != $groupData['setting_groups_key'] && $this->groupModel->checkKeyExist($groupData['setting_groups_key'])) {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', 'Khóa đã tồn tại'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', 'Khóa đã tồn tại'));
 
                 VSRedirect::to($url);
             }
 
             // Save edit form
             if ($this->groupModel->updateDataById($id, $groupData) === false) {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_groups_edit_error', 'Có lỗi xảy ra trong quá trình sửa nhóm cấu hình'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_edit_error', 'Có lỗi xảy ra trong quá trình sửa nhóm cấu hình'));
 
                 VSRedirect::to($url);
             }
@@ -239,7 +239,7 @@ class VSSettingBackendController extends VSControllerBackend
         } else {
             if ($this->groupModel->checkKeyExist($groupData['setting_groups_key'])) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', 'Khóa đã tồn tại');
-                $this->setErrors($errorMsg);
+                VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
                     'group'        => $groupData,
                     'listGroupLv1' => $listGroupLv1,
@@ -251,7 +251,7 @@ class VSSettingBackendController extends VSControllerBackend
             // Save create form
             if (!$this->groupModel->insertData($groupData)) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', 'Có lỗi xảy ra trong quá trình thêm nhóm cấu hình');
-                $this->setErrors($errorMsg);
+                VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
                     'group'        => $groupData,
                     'listGroupLv1' => $listGroupLv1,
@@ -279,24 +279,24 @@ class VSSettingBackendController extends VSControllerBackend
                 $postData['list_setting_ids'] = array_map('intval', $postData['list_setting_ids']);
 
                 if (!$this->model->changeGroup($groupId, $postData['list_setting_ids'])) {
-                    $this->setErrors($this->lang->t(VSRequest::vs(0) . '_change_group_error', 'Không chuyển nhóm được hết tất cả các cấu hình đã chọn.'));
+                    VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_change_group_error', 'Không chuyển nhóm được hết tất cả các cấu hình đã chọn.'));
                 } else {
                     $successMsg = $this->lang->t(VSRequest::vs(0) . '_change_group_success', 'Chuyển nhóm cấu hình thành công');
                 }
             } else {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_change_group_no_check', 'Không có cấu hình nào được chọn để chuyển nhóm.'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_change_group_no_check', 'Không có cấu hình nào được chọn để chuyển nhóm.'));
             }
         } elseif (isset($postData['action_delete_multi_setting'])) {
             if (isset($postData['list_setting_ids']) && !empty($postData['list_setting_ids'])) {
                 $postData['list_setting_ids'] = array_map('intval', $postData['list_setting_ids']);
 
                 if (!$this->model->multiDelete($postData['list_setting_ids'])) {
-                    $this->setErrors($this->lang->t(VSRequest::vs(0) . '_multi_delete_error', 'Không xóa được tất cả các cấu hình đã chọn.'));
+                    VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_multi_delete_error', 'Không xóa được tất cả các cấu hình đã chọn.'));
                 } else {
                     $successMsg = $this->lang->t(VSRequest::vs(0) . '_multi_delete_success', 'Xóa nhiều cấu hình thành công');
                 }
             } else {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_multi_delete_no_check', 'Không có cấu hình nào được chọn để xóa.'));
+                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_multi_delete_no_check', 'Không có cấu hình nào được chọn để xóa.'));
             }
         }
 
@@ -389,7 +389,7 @@ class VSSettingBackendController extends VSControllerBackend
         if ($this->groupModel->deleteById($id)) {
             VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_groups_delete_success', 'Xóa nhóm cấu hình thành công'));
         } else {
-            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_groups_delete_error', 'Xóa nhóm cấu hình thất bại'));
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_delete_error', 'Xóa nhóm cấu hình thất bại'));
         }
 
         VSRedirect::to(VSRequest::getVSBack());

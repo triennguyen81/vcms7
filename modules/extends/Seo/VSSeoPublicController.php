@@ -48,7 +48,7 @@ class VSSeoPublicController extends VSControllerPublic {
 
     private function __sitemapError() {
         VSResponse::headerCode(415);
-        $this->setErrors($this->lang->t('seo_sitemap_type_unsupported',"Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu"));
+        VSAlert::setError($this->lang->t('seo_sitemap_type_unsupported',"Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu"));
         $this->view->render('Seo/sitemap.error');
         exit();
     }

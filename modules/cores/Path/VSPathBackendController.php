@@ -194,7 +194,7 @@ class VSPathBackendController extends VSControllerBackend
 
         if ($destination == 'new') {
             if (empty($newInput)) {
-                $this->setErrors($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
+                VSAlert::setError($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
                 $this->view->render('Path/alias', array(
                     'list'       => $list,
                     'real'       => $real,
@@ -257,7 +257,7 @@ class VSPathBackendController extends VSControllerBackend
 
         if ($destination == 'new') {
             if (empty($newInput)) {
-                $this->setErrors($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
+                VSAlert::setError($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
                 $this->view->render('Path/real', array(
                     'list'       => $list,
                     'real'       => $real,
@@ -398,7 +398,7 @@ class VSPathBackendController extends VSControllerBackend
         $list   = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'        => $this->model->parseEntity($this->request->post()),
                 'list'        => $list,

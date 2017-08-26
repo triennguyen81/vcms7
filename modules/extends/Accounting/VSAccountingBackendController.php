@@ -115,7 +115,7 @@ class VSAccountingBackendController extends VSControllerBackend
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             $categories = $this->modelCategory->getAll();
             $category = $this->modelCategory->parseEntity($data);
@@ -279,7 +279,7 @@ class VSAccountingBackendController extends VSControllerBackend
     //
     //     if(!empty($errors)) {
     //         $groups = $this->__getGroups();
-    //         $this->setErrors($errors);
+    //         VSAlert::setError($errors);
     //         $this->view->render('pos/form', array(
     //             'pos'      => $this->model->parseEntity($data),
     //             'groups'     => $groups

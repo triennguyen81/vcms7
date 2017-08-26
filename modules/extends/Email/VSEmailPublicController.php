@@ -43,7 +43,7 @@ class VSEmailPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSSessionFlash::set('email_subscribe_error_message', $errors);
         }
 

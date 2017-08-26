@@ -322,7 +322,7 @@ class VSLocationBackendController extends VSControllerBackend {
 
         if(!empty($errors)) {
             $areas = $this->modelArea->getChildren();
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('Location/index', array(
                 'area'   => $this->model->parseEntity($data),
                 'areas'   => $areas

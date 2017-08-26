@@ -112,7 +112,7 @@ class VSEmailBackendController extends VSControllerBackend
         );
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             $this->view->render('email/add_edit', array(
                 // 'listCategory'  => $listCategory,

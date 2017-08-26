@@ -125,7 +125,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             $menus = $this->model->getAll();
             $menu  = $this->model->parseEntity($this->request->post());

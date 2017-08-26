@@ -166,7 +166,7 @@ class VSForumBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Forum/group.form', array(
                 'data'     => $this->model->parseEntity($data),
             ));
@@ -264,7 +264,7 @@ class VSForumBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Forum/form', array(
                 'topic'     => $this->model->parseEntity($data),
                 'categories' => $categories,

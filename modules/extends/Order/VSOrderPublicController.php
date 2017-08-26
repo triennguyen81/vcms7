@@ -113,7 +113,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && false === $user) {
-            $this->setErrors(array($this->lang->t('order_require_email_message', "Bạn phải nhập vào địa chỉ email")));
+            VSAlert::setError(array($this->lang->t('order_require_email_message', "Bạn phải nhập vào địa chỉ email")));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }
@@ -248,7 +248,7 @@ class VSOrderPublicController extends VSControllerPublic
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
 
@@ -336,7 +336,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 if (!copy($productImgPath, $orderImgPath)) {
                     VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
-                    $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                    VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                     VSRedirect::to(VSRequest::vs(0));
                 }
             }
@@ -395,7 +395,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $user = $this->modelUser->getLoggedIn();
         if ($user === false) {
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
         }
@@ -734,7 +734,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             VSEvent::trigger('order/receiver/postinfo');
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('Order/info', $vars);
             return;
         }

@@ -89,7 +89,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('admin/index', array(
                 'admin'   => $this->model->parseEntity($this->request->post()),
             ));
@@ -221,7 +221,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to('admin/forcechangepassword');
         }
     }
@@ -321,7 +321,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to('admin/login');
         }
     }
@@ -409,7 +409,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to('admin/forgotpassword');
         }
     }
@@ -474,7 +474,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to('admin/resetpassword/' . $data['token'] . '/' . $data['email']);
         }
     }
@@ -640,7 +640,7 @@ class VSAdminBackendController extends VSControllerBackend
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('admin/list', array(
                 'admin'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $admins,

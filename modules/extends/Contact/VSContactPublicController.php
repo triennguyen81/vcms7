@@ -111,7 +111,7 @@ class VSContactPublicController extends VSControllerPublic
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $captcha = VSCaptcha::create();
             $this->view->render('Contact/index', array(
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),

@@ -102,7 +102,7 @@ class VSPermissionBackendController extends VSControllerBackend
             'title' => 'required',
         ));
         if ($roleData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/role', array(
                 'roledata' => $this->roleModel->parseEntity($this->request->post()),
                 'roles'    => $roles,
@@ -186,7 +186,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $groups = $this->groupModel->getAll(true);
 
         if ($roleData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'roledata' => $this->roleModel->parseEntity($this->request->post()),
                 'roles'    => $roles,
@@ -228,7 +228,7 @@ class VSPermissionBackendController extends VSControllerBackend
         ));
 
         if ($permissionData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/assignGroup', array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
             ));
@@ -302,7 +302,7 @@ class VSPermissionBackendController extends VSControllerBackend
                 'permissions' => $permissions,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e);
+            VSAlert::setError($e);
             VSRedirect::to('permission/group');
         }
     }
@@ -337,7 +337,7 @@ class VSPermissionBackendController extends VSControllerBackend
             'title' => 'required',
         ));
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/group', array(
                 'group' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
@@ -393,7 +393,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $groups = $this->groupModel->getAll();
 
         if ($group === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'group' => $this->groupModel->parseEntity($this->request->post()),
                 'groups'    => $groups,
@@ -475,7 +475,7 @@ class VSPermissionBackendController extends VSControllerBackend
             'path'  => 'required',
         ));
         if ($permissionData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/index', array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
                 'permissions'    => $permissions,
@@ -532,7 +532,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $permissions = $this->model->getAll();
 
         if ($permissionData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
                 'permissions'    => $permissions,

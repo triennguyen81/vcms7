@@ -330,7 +330,7 @@ class VSPosBackendController extends VSControllerERP
 
         if(!empty($errors)) {
             $groups = $this->__getGroups();
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('pos/form', array(
                 'pos'      => $this->model->parseEntity($data),
                 'groups'   => $groups

@@ -96,7 +96,7 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Tag/index', array(
                 'data'   => $item,
@@ -147,7 +147,7 @@ class VSTagBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Tag/index', array(
                 'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,

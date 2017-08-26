@@ -73,7 +73,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }
@@ -181,7 +181,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }

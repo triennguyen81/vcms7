@@ -95,7 +95,7 @@ class VSLabelBackendController extends VSControllerBackend
             VSRedirect::to($moduleName . '/index');
         }
 
-        $this->setErrors($listErrors);
+        VSAlert::setError($listErrors);
         $this->view->render($moduleName . '/index', array(
             'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,
@@ -187,7 +187,7 @@ class VSLabelBackendController extends VSControllerBackend
             VSRedirect::to($moduleName . '/index');
         }
 
-        $this->setErrors($listErrors);
+        VSAlert::setError($listErrors);
         $this->view->render('Label/index', array(
             'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,

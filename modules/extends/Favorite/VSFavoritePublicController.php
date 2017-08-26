@@ -47,7 +47,7 @@ class VSFavoritePublicController extends VSControllerPublic {
     {
         $modelUser = VSModel::getInstance()->load("User");
         if (!($user = $modelUser->getLoggedIn())) {
-            $this->setErrors($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
+            VSAlert::setError($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
             VSSession::set('login_return', VSRequest::referrer());
             VSRedirect::to('user/login');
         }

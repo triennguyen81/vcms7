@@ -1145,7 +1145,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,

@@ -41,7 +41,7 @@ class VSRestBackendController extends VSControllerBackend
         $paging  = $this->model->getPagingElements();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Rest/index',array(
                 'data' => $this->model->getEntity($this->request->post()),
                 'list'    => $list,
@@ -116,7 +116,7 @@ class VSRestBackendController extends VSControllerBackend
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $rests = $this->model->getAll();
             $this->view->render('Rest/index',array(
                 'rest' => $this->model->parseEntity($data),

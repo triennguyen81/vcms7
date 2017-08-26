@@ -329,7 +329,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $clients = $this->model->getAll();
             $this->view->render('Seoservice/index',array(
                 'client' => $this->model->parseEntity($data),

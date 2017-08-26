@@ -258,7 +258,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         ), false);
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             return $this->view->renderWithFile('Purchase/propose', array(
                 'list_store'  => $listStore
             ));

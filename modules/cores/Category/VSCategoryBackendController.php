@@ -179,7 +179,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $msg = sprintf(
                 $this->lang->t('category_module_not_install', 'Module %s chưa được cài đặt để quản lý danh mục'),
                 ucfirst($moduleName));
-            $this->setErrors($msg);
+            VSAlert::setError($msg);
             VSRedirect::to('admin');
         }
     }
@@ -276,7 +276,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->__addInitAttribute();
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Category/index', array(
                 'data'   => $item,
@@ -407,7 +407,7 @@ class VSCategoryBackendController extends VSControllerBackend
         if ($data === false) {
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,

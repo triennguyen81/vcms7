@@ -74,7 +74,7 @@
          }
 
          if (!empty($errors)) {
-             $this->setErrors($errors);
+             VSAlert::setError($errors);
              VSRedirect::to(VSRequest::referrer());
          }
      }

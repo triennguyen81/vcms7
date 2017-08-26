@@ -225,7 +225,7 @@ class VSCartPublicController extends VSControllerPublic
             }
         }
 
-        $this->setErrors($errorMsg);
+        VSAlert::setError($errorMsg);
         // If return parameter is not passed
         if (empty($data['return'])) {
             VSRedirect::to($this->request->vs(0));
@@ -292,12 +292,12 @@ class VSCartPublicController extends VSControllerPublic
             }
 
             if(!empty($errors)) {
-                $this->setErrors($errors);
+                VSAlert::setError($errors);
                 $this->model->save();
             }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
-            $this->setErrors($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));
+            VSAlert::setError($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));
             VSRedirect::to($this->request->vs(0));
         }
 
