@@ -146,7 +146,7 @@
         </div>
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
-            <select id="quantity-type" name="quantity[type]" class="vsselect" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
+            <select id="quantity-type" name="quantity[type]" class="form-control" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
                 <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
                 <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
             </select>
@@ -171,7 +171,7 @@
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>
-            {% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+            {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined %}
             <div class="row" id="products">
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>

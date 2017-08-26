@@ -1,14 +1,18 @@
 {% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
 <script type="text/javascript">
 $('#coupon-code-limit').change(function() {
-    var $url = "{{ MODULE_URL }}changecouponcodelimit";
-    $.post($url, { couponCodeId: $(this).data('coupon-code-id'), limit: $(this).val() })
-    .done(function(data){
-        if(data.status == false) notie.alert(3, data.message, 3);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus, 3 );
-    });
+    var ccid = $(this).data('coupon-code-id');
+
+    if (ccid > 0) {
+        var $url = "{{ MODULE_URL }}changecouponcodelimit";
+        $.post($url, { couponCodeId: ccid, limit: $(this).val() })
+        .done(function(data){
+            if(data.status == false) notie.alert(3, data.message, 3);
+        })
+        .fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3 );
+        });
+    }
 });
 </script>
 {% else %}
@@ -40,16 +44,44 @@ $(document).ready(function() {
         },
         'order': []
     });
+
+    $('.select_collaborator').select2({
+        ajax: {
+            url: '{{ MODULE_URL }}findFreeCollaborator',
+            dataType: 'json',
+            method: 'post',
+            data: function (params) {
+                return {
+                    // name: params.term, // search term
+                    promotionId: {{ promotion.getId }},
+                    ccid: $(this).data('id')
+                };
+            },
+            cache: true,
+            processResults: function (data, params) {
+                return {
+                    results: data.items
+                };
+            }
+        },
+        // minimumInputLength: 3
+        minimumResultsForSearch: Infinity
+    });
 });
 
 $('#couponCodeTable select[name="collaborators"]').change(function() {
+    var ccid = $(this).data('id');
+    var coid = $(this).val();
     $.post('{{ MODULE_URL }}changeCouponCodeCollaborator', {
-        ccid: $(this).data('id'),
-        coid: $(this).val()
+        ccid: ccid,
+        coid: coid
     })
     .done(function(data){
         if(data.status == false) notie.alert(3, data.message, 3);
-        else notie.alert(1, data.message, 3);
+        else {
+            $('#collaborator_' + ccid).text(data.name);
+            notie.alert(1, data.message, 3);
+        }
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus, 3 );

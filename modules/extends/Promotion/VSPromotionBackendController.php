@@ -69,8 +69,10 @@ class VSPromotionBackendController extends VSControllerBackend
         try {
             $this->modelCouponCode->editLimit($couponCodeId, $limit);
         } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
             $result['status']  = false;
-            $result['message'] = $e->message();
+            $result['message'] = $this->lang->t('global_error_parameters', 'Lỗi tham số');
         }
 
         VSJson::response($result);
@@ -78,16 +80,50 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function postChangeCouponCodeCollaborator()
     {
-        $couponCodeId   = $this->request->post('ccid');
-        $collaboratorId = $this->request->post('coid');
-        $result         = array('status' => true);
+        $couponCodeId      = $this->request->post('ccid');
+        $collaboratorId    = $this->request->post('coid');
+        $result            = array('status' => true);
+        $modelCollaborator = VSModel::getInstance()->load('Collaborator');
 
         try {
             $this->modelCouponCode->addObjects($couponCodeId, 'Collaborator', array($collaboratorId));
+            $result['name']    = empty($collaboratorId) ? '' : $modelCollaborator->getItem($collaboratorId)->getName();
             $result['message'] = $this->lang->t('promotion_coupon_code_change_collaborator_success', 'Gán mã khuyến mãi cho CTV thành công');
         } catch (VSException $e) {
             $result['status']  = false;
             $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postFindFreeCollaborator()
+    {
+        $promotionId       = intval($this->request->post('promotionId'));
+        $ccId              = intval($this->request->post('ccid'));
+        $modelCollaborator = VSModel::getInstance()->load('Collaborator');
+
+        $result = array(
+            'items' => array(
+                array(
+                    'id'   => 0,
+                    'text' => '-- ' . $this->lang->t('promotion_coupon_code_not_collaborator', 'Không chọn') . ' --',
+                ),
+            ),
+        );
+
+        $listCC          = $this->modelCouponCode->getByPromotionId($promotionId, true);
+        $collaboratorIds = $this->modelCouponCode->getObjectIds(VSArray::keys($listCC), 'Collaborator');
+        $allCollaborator = $modelCollaborator->getAll();
+        $collaborators   = $modelCollaborator->getByIds($collaboratorIds);
+
+        foreach ($allCollaborator as $id => $co) {
+            if (!array_key_exists($id, $collaborators)) {
+                $result['items'][] = array(
+                    'id'   => $id,
+                    'text' => $co->getName(),
+                );
+            }
         }
 
         VSJson::response($result);

@@ -139,6 +139,7 @@ class VSCartPublicController extends VSControllerPublic
     {
         $productId = intval($data['product_id']);
         $quantity  = empty($data['quantity']) ? 1 : $data['quantity'];
+        $isAjax    = $data['is_ajax'];
 
         // Check if current request is from ajax
         if ($isAjax) {
@@ -237,9 +238,9 @@ class VSCartPublicController extends VSControllerPublic
     public function add()
     {
         $this->__addItem(array(
-            'product_id'      => $this->request->vs(2),
-            'configurable_id' => $this->request->post('configurable_id'),
-            'quantity'        => $this->request->vs(3),
+            'product_id'      => $this->request->get('product_id'),
+            'configurable_id' => $this->request->get('configurable_id'),
+            'quantity'        => $this->request->get('quantity'),
             'is_ajax'         => empty($this->request->get('ajax')) ? false : true,
             'return'          => $this->request->get('return'),
         ));

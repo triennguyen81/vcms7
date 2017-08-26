@@ -157,9 +157,10 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     /**
      * Get coupon code by promotion id.
      * @param  integer $promotionId
+     * @param  boolean if false then return just one copondoe, otherwise return all
      * @return VSPromotionCouponCodeEntity
      */
-    public function getByPromotionId($promotionId = 0)
+    public function getByPromotionId($promotionId = 0, $returnAll = false)
     {
         if (!is_numeric($promotionId)) {
             return false;
@@ -173,9 +174,18 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             return false;
         }
 
-        $couponCode = $this->parseEntity(current($data));
+        if ($returnAll) {
+            $list = array();
+            foreach ($data as $row) {
+                $item = $this->parseEntity($row);
 
-        return $couponCode;
+                $this->_items[$item->getId()] = $list[$item->getId()] = $item;
+            }
+
+            return $list;
+        } else {
+            return $this->parseEntity(current($data));
+        }
     }
 
     /**
@@ -304,13 +314,21 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
         $moduleName = VSModule::parseModuleName($object);
 
-        $data = $this->get(array(),
-            array(
-                $this->_objectPrefix . 'code_id'     => $codeId,
-                $this->_objectPrefix . 'object_type' => $moduleName,
-            ),
-            '', $this->_tableObject
-        );
+        if (is_array($codeId)) {
+            $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
+            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
+            'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
+            $data = $this->query($sql);
+        } else {
+            $data = $this->get(array(),
+                array(
+                    $this->_objectPrefix . 'code_id'     => $codeId,
+                    $this->_objectPrefix . 'object_type' => $moduleName,
+                ),
+                '', $this->_tableObject
+            );
+        }
+
         $list = array();
 
         foreach ($data as $v) {

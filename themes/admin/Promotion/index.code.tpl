@@ -47,17 +47,18 @@
                     <td>
                         <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa" %}"
                             data-name="limit" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
-                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : 0 }}</a>
+                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : LANG.t('promotion_multi_code_no_limit', 'Không giới hạn') }}</a>
                     </td>
 
                     {% if collaborators is not empty %}
                     <td>
-                        <select name="collaborators" class="vsselect" data-id="{{ row.getId }}">
+                        <select name="collaborators" class="select_collaborator" data-id="{{ row.getId }}">
                             <option value="">{% lang promotion_coupon_code_select_collaborator = '-- Chọn Cộng Tác Viên --' %}</option>
-                        {% for key, co in collaborators %}
+                        {# for key, co in collaborators %}
                             <option value="{{ co.getId }}"{{ row.getObjects['Collaborator'][0] == co.getId ? ' selected=""' }}>{{ co.getName }}</option>
-                        {% endfor %}
+                        {% endfor #}
                         </select>
+                        <span id="collaborator_{{ row.getId }}" class="label label-primary">{{ collaborators[row.getObjects['Collaborator'][0]].getName }}</span>
                     </td>
                     {% endif %}
                     <td>{{ row.getOrdersTotal|number_format }} đ</td>
