@@ -23,11 +23,11 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản lý log");
-        $this->_setDescription("Chức năng quản lý thông tin truy cập");
+        $this->_setTitle('Quản lý log');
+        $this->_setDescription('Chức năng quản lý thông tin truy cập');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -37,7 +37,7 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('visitors')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('real_uri')->setText()->notNull()->addComment('Đường dẫn thực của truy cập')
             ->addColumn('vs_uri')->setVarchar(255)->notNull()->addComment('Đường dẫn VS')

@@ -17,7 +17,7 @@ trait VSCategoryModelTrait {
     public function getModuleCategories($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
-            throw new VSException("Argument must be specified to get categories");
+            throw new VSException('Argument must be specified to get categories');
         }
 
         $moduleName = VSModule::parseName($arg);
@@ -51,7 +51,7 @@ trait VSCategoryModelTrait {
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
-    public function getModuleRootCategory($moduleName = "")
+    public function getModuleRootCategory($moduleName = '')
     {
         $moduleName = ucfirst($moduleName);
 
@@ -74,7 +74,7 @@ trait VSCategoryModelTrait {
 
         // Root category doesn't existed?
         $moduleModel = VSModel::getInstance()->load('Module');
-        $moduleTitle = "Root";
+        $moduleTitle = 'Root';
         if ($module = $moduleModel->getByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
         } else {

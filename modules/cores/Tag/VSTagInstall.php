@@ -28,11 +28,11 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Thẻ nội dung");
-        $this->_setDescription("Chức năng gắn thẻ để phân loại nội dung linh hoạt.");
+        $this->_setTitle('Thẻ nội dung');
+        $this->_setDescription('Chức năng gắn thẻ để phân loại nội dung linh hoạt.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -46,7 +46,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Tag schema.
          */
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('tags')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(64)->notNull()->addComment('Tên thẻ')
                 ->addColumn('slug')->setVarchar(64)->notNull()->addComment('Slug')

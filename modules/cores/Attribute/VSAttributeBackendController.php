@@ -29,8 +29,8 @@ class VSAttributeBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::getInstance()->load($this);
-        $this->modelItem  = VSModel::getInstance()->load($this->model, "AttributeItem");
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "AttributeGroup");
+        $this->modelItem  = VSModel::getInstance()->load($this->model, 'AttributeItem');
+        $this->modelGroup = VSModel::getInstance()->load($this->model, 'AttributeGroup');
         $this->modelFile  = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -235,10 +235,10 @@ class VSAttributeBackendController extends VSControllerBackend
             try {
                 if ($attribute) {
                     $this->model->edit($attribute->getId(), $data);
-                    $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
+                    $this->setMessage($this->lang->t('attribute_edit_success', 'Sửa thuộc tính thành công!'));
                 } else {
                     $attributeId = $this->model->add($data);
-                    $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
+                    $this->setMessage($this->lang->t('attribute_add_success', 'Thêm thuộc tính mới thành công!'));
                 }
 
                 if (!$attribute && $attributeId && $listFileIds = VSRequest::post('hd_file_attribute_ids')) {
@@ -436,10 +436,10 @@ class VSAttributeBackendController extends VSControllerBackend
             try {
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
-                    $this->setMessage($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
+                    $this->setMessage($this->lang->t('attribute_group_edit_success', 'Sửa nhóm thuộc tính thành công!'));
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
-                    $this->setMessage($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
+                    $this->setMessage($this->lang->t('attribute_group_add_success', 'Thêm nhóm thuộc tính mới thành công!'));
                 }
 
                 VSRedirect::to('attribute/group');
@@ -485,7 +485,7 @@ class VSAttributeBackendController extends VSControllerBackend
         try {
             $item = $this->modelGroup->getItem($id);
             $this->modelGroup->remove($id);
-            $msg = sprintf($this->lang->t('attribute_group_delete_success', "Nhóm thuộc tính %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $msg = sprintf($this->lang->t('attribute_group_delete_success', 'Nhóm thuộc tính %s (#%d) đã được xoá thành công!'), $item->getTitle(), $id);
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -518,7 +518,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
-        $result = array('status' => true,'message'=>"");
+        $result = array('status' => true,'message'=>'');
         try {
             $newValue = $this->modelItem->updateField($id, $name, $value);
             $result['value']  = $newValue;

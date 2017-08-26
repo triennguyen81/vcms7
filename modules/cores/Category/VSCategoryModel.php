@@ -9,7 +9,7 @@
  * @since VCMS 7.0, Category 1.0
  */
 
-require_once "Trait/VSModel.php";
+require_once 'Trait/VSModel.php';
 
 class VSCategoryModel extends VSCategory
 {
@@ -21,7 +21,7 @@ class VSCategoryModel extends VSCategory
     protected $_fieldPrefix = 'categories_';
     protected $_keyField    = 'categories_key';
     protected $_tableCategoryObject     = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryObjectPrefix    = "categories_objects_";
+    protected $_categoryObjectPrefix    = 'categories_objects_';
 
     protected $_menuTree;
     protected $_rootModules      = array();
@@ -35,9 +35,9 @@ class VSCategoryModel extends VSCategory
      * @return boolean
      */
     public function isEmpty(VSCategoryEntity $category) {
-        $modelObject = VSModel::getInstance()->load($this, "Object");
+        $modelObject = VSModel::getInstance()->load($this, 'Object');
 
-        $result = $modelObject->count($this->_categoryObjectPrefix."categories_id=".$category->getId());
+        $result = $modelObject->count($this->_categoryObjectPrefix.'categories_id='.$category->getId());
 
         return $result > 0;
     }
@@ -56,10 +56,10 @@ class VSCategoryModel extends VSCategory
         // Identify module name
         $moduleName = VSModule::parseName($object);
         // Build the query
-        $sqlString = "SELECT c.* FROM " . $this->_tableCategoryObject . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_categoryObjectPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_categoryObjectPrefix . "object_type=? AND co." . $this->_categoryObjectPrefix . "item_id=? " .
-        "ORDER BY c." . $this->_fieldPrefix . "left";
+        $sqlString = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_categoryObjectPrefix . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_categoryObjectPrefix . 'object_type=? AND co.' . $this->_categoryObjectPrefix . 'item_id=? ' .
+        'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
         $data = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -151,7 +151,7 @@ class VSCategoryModel extends VSCategory
         // Check if admin choose itself as parent category
         if ($oldItem->getId() == $item->getParentId()) {
             throw new VSException(
-                "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
+                'Không thể chọn danh mục đang chỉnh sửa là danh mục cha',
                 'category_update_self_parent'
             );
         }
@@ -164,14 +164,14 @@ class VSCategoryModel extends VSCategory
             $result = $this->moveNodeAtIndex($oldItem, $parentNode);
             if ($result === false) {
                 $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'category_update_move_error');
+                throw new VSException('Có lỗi xảy ra trong quá trình chuyển vị trí danh mục', 'category_update_move_error');
             }
         }
 
         $result = $this->updateNode($id, $item->getMappingData());
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục', 'category_update_error');
         }
 
         $this->__saveAttribute($id,$data);
@@ -208,7 +208,7 @@ class VSCategoryModel extends VSCategory
     public function move($nodeId = 0, $parentId = 0, $index = 0)
     {
         if (empty($nodeId) || empty($parentId)) {
-            throw new VSException(__METHOD__ . " - Node id and parent id cannot be empty");
+            throw new VSException(__METHOD__ . ' - Node id and parent id cannot be empty');
         }
 
         $node = $this->getNode($nodeId);

@@ -29,7 +29,7 @@ class VSLanguageBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $title = $this->lang->t('language_nav', "Quản lý ngôn ngữ");
+        $title = $this->lang->t('language_nav', 'Quản lý ngôn ngữ');
         $this->view->addNav($title, 'language');
     }
 
@@ -84,7 +84,7 @@ class VSLanguageBackendController extends VSControllerBackend
                 $this->__importItem($publicItems, 'public', $language, $languageType, $importType);
             }
 
-            $msg = sprintf($this->lang->t('language_import_success', "Ngôn ngữ %s đã được cập nhật dữ liệu thành công"), $language->getName());
+            $msg = sprintf($this->lang->t('language_import_success', 'Ngôn ngữ %s đã được cập nhật dữ liệu thành công'), $language->getName());
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -98,8 +98,8 @@ class VSLanguageBackendController extends VSControllerBackend
         try {
             // Initialize xml document
             $xml = VSXML::create();
-            $xml->addDocumment("Language data");
-            $xml->addImportAction("language/import", "Import Language");
+            $xml->addDocumment('Language data');
+            $xml->addImportAction('language/import', 'Import Language');
             $xml->addModule($this);
 
             // Getting language
@@ -109,11 +109,11 @@ class VSLanguageBackendController extends VSControllerBackend
             // Add language data
             $languageNode = $xml->addVSEntity($language);
 
-            $public      = $languageNode->addChild("public");
-            $publicItems = $public->addChild("items");
+            $public      = $languageNode->addChild('public');
+            $publicItems = $public->addChild('items');
 
-            $admin      = $languageNode->addChild("admin");
-            $adminItems = $admin->addChild("items");
+            $admin      = $languageNode->addChild('admin');
+            $adminItems = $admin->addChild('items');
 
             // Getting items
             $items = $this->model->getLanguageItems($languageId);
@@ -126,7 +126,7 @@ class VSLanguageBackendController extends VSControllerBackend
             }
             // Just for testing xml document structure & data
             // $xml->output();
-            $filename = "language." . $language->getCode() . date(".Y-m-d.His", time());
+            $filename = 'language.' . $language->getCode() . date('.Y-m-d.His', time());
             $xml->download($filename);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -186,7 +186,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function search()
     {
-        $this->view->addNav($this->lang->t('language_nav_search', "Tìm kiếm"));
+        $this->view->addNav($this->lang->t('language_nav_search', 'Tìm kiếm'));
 
         $keyword    = $this->request->get('keyword');
         $langType   = $this->request->get('type');
@@ -196,7 +196,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $this->view->addNav($this->lang->t('language_nav_search', "Tìm kiếm"));
+        $this->view->addNav($this->lang->t('language_nav_search', 'Tìm kiếm'));
 
         $keyword    = $this->request->post('lang_search_value');
         $langType   = $this->request->post('lang_search_type');
@@ -281,7 +281,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {
-                $msg = sprintf($this->lang->t('language_no_default', "Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"), $defaultLangCode);
+                $msg = sprintf($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
                 $this->view->render('language/error', array('error' => $msg));
                 return;
             }
@@ -322,7 +322,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {
-                $this->setErrors($this->lang->t('language_no_default', "Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"), $defaultLangCode);
+                $this->setErrors($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
                 VSRedirect::to('language');
                 return;
             }
@@ -358,13 +358,13 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function viewPublic()
     {
-        $this->view->addNav($this->lang->t('language_nav_viewpublic', "Ngôn ngữ public"));
+        $this->view->addNav($this->lang->t('language_nav_viewpublic', 'Ngôn ngữ public'));
         $this->__viewLanguage('public');
     }
 
     public function viewAdmin()
     {
-        $this->view->addNav($this->lang->t('language_nav_viewadmin', "Ngôn ngữ admin"));
+        $this->view->addNav($this->lang->t('language_nav_viewadmin', 'Ngôn ngữ admin'));
         $this->__viewLanguage();
     }
 
@@ -396,7 +396,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $languageItem = $this->model->getItem($languageId);
             $this->model->edit($languageItem->getId(), $languageData);
 
-            $msg = sprintf($this->lang->t('language_edit_success', "Ngôn ngữ %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('language_edit_success', 'Ngôn ngữ %s (#%d) được cập nhật thành công'),
                 $languageItem->getName(), $languageItem->getId());
             $this->setMessage($msg);
             VSRedirect::to('language');
@@ -412,7 +412,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $title = $this->lang->t('language_nav_edit', "Chỉnh sửa ngôn ngữ");
+        $title = $this->lang->t('language_nav_edit', 'Chỉnh sửa ngôn ngữ');
         $this->view->addNav($title);
 
         $languageId = $this->request->vs(2);
@@ -469,7 +469,7 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        $msg = sprintf($this->lang->t('language_add_success', "Thêm ngôn ngữ %s thành công"),
+        $msg = sprintf($this->lang->t('language_add_success', 'Thêm ngôn ngữ %s thành công'),
             $language->getName());
         $this->setMessage($msg);
         VSRedirect::to('language');

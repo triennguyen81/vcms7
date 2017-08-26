@@ -883,17 +883,20 @@ class VSInstallerData
         $sortedTables = array();
         foreach($tableRelationships as $table => $dependencies) {
             foreach($dependencies as $dependency) {
+                // If dependency is not in list of table, mean it's belong to another module
+                // No need to listed it in sorted tables
+                if(!isset($tables[$dependency])) continue;
+                // Otherwise, if it isn't in listed, add to list of sorted tables at the beggining
                 if(!isset($sortedTables[$dependency])) {
                     array_unshift($sortedTables, $dependency);
                     continue;
                 }
-
-                $sortedTables[$dependency] = $dependency;
             }
 
             $sortedTables[$table] = $table;
         }
-
+        // Merge array to make sure table have not been listed will be filled
+        $sortedTables = VSArray::merge($sortedTables, $tables);
         $sortedTables = VSArray::unique($sortedTables);
 
         return $sortedTables;

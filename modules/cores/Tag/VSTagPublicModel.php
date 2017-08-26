@@ -20,7 +20,7 @@ class VSTagPublicModel extends VSTag
      * @return array - List of VSTagEntity
      */
     public function getAll($filters = array()) {
-        $sql = "SELECT * FROM ".$this->_tableName;
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
         // Assign sort
         $sort = array();
@@ -37,9 +37,9 @@ class VSTagPublicModel extends VSTag
 
         // Ordering
         if (empty($sort)) {
-            $sql .= " ORDER BY " . $this->_fieldPrefix . "name";
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'name';
         } else {
-            $sql .= " ORDER BY " . $this->__buildSortQuery($sort);
+            $sql .= ' ORDER BY ' . $this->__buildSortQuery($sort);
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
@@ -54,7 +54,7 @@ class VSTagPublicModel extends VSTag
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
      * @return boolean
      */
-    private function __isSlugExisted($slug = "")
+    private function __isSlugExisted($slug = '')
     {
         if (empty($slug)) {
             return false;
@@ -62,7 +62,7 @@ class VSTagPublicModel extends VSTag
 
         $result = $this->count(
             $this->_fieldPrefix . 'slug=' . $this->doQuote($slug) .
-            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+            (empty($ignoreId) ? '' : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
         );
 
         if ($result > 0) {
@@ -72,7 +72,7 @@ class VSTagPublicModel extends VSTag
         return false;
     }
 
-    public function getBySlug($slug = "")
+    public function getBySlug($slug = '')
     {
         if (isset($this->_items[$slug])) {
             return $this->_items[$slug];
@@ -80,13 +80,13 @@ class VSTagPublicModel extends VSTag
 
         if (!$this->__isSlugExisted($slug)) {
             throw new VSException(
-                "Không tồn tại nội dung cho tag: %s",
-                'tag_slug_not_exist', str_replace("-", " ", $slug)
+                'Không tồn tại nội dung cho tag: %s',
+                'tag_slug_not_exist', str_replace('-', ' ', $slug)
             );
         }
 
         $data = $this->get(array(), array(
-            $this->_fieldPrefix . "slug" => $slug,
+            $this->_fieldPrefix . 'slug' => $slug,
         ));
 
         $item = $this->parseEntity(current($data));
@@ -96,7 +96,7 @@ class VSTagPublicModel extends VSTag
         return $item;
     }
 
-    public function getContents($moduleName = "", $slug = "", $pageSize = 0)
+    public function getContents($moduleName = '', $slug = '', $pageSize = 0)
     {
         $tag = $this->getBySlug($slug);
 
@@ -104,10 +104,10 @@ class VSTagPublicModel extends VSTag
         $tblName    = $objModel->getTableName();
         $primaryKey = $objModel->getPrimaryKey();
 
-        $sql = "SELECT `c`.* FROM `" . $this->_tableObject . "` `to` " .
-        "LEFT JOIN `" . $tblName . "` `c` ON `c`.`" . $primaryKey . "`=`to`.`" . $this->_objectPrefix . "item_id` " .
-        "WHERE `to`.`" . $this->_objectPrefix . "tags_id`=" . $tag->getId() . " " .
-        "AND `to`.`" . $this->_objectPrefix . "object_type`=" . $this->doQuote($moduleName);
+        $sql = 'SELECT `c`.* FROM `' . $this->_tableObject . '` `to` ' .
+        'LEFT JOIN `' . $tblName . '` `c` ON `c`.`' . $primaryKey . '`=`to`.`' . $this->_objectPrefix . 'item_id` ' .
+        'WHERE `to`.`' . $this->_objectPrefix . 'tags_id`=' . $tag->getId() . ' ' .
+        'AND `to`.`' . $this->_objectPrefix . 'object_type`=' . $this->doQuote($moduleName);
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize);
         $contents = array();

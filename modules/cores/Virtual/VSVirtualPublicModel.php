@@ -30,7 +30,7 @@ class VSVirtualPublicModel extends VSVirtual
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getByClass($className = "") {
+    public function getByClass($className = '') {
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'class' => $className,
             $this->_fieldPrefix.'status' => 1

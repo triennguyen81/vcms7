@@ -45,10 +45,10 @@ class VSCategoryBackendController extends VSControllerBackend
 
             $this->model->move($categoryId, $parentId, 0);
 
-            $msg = sprintf($this->lang->t('category_migrate_to_module_success', "Danh mục [%s] đã được chuyển sang module [%s] thành công!"),
+            $msg = sprintf($this->lang->t('category_migrate_to_module_success', 'Danh mục [%s] đã được chuyển sang module [%s] thành công!'),
                 $category->getTitle(), $moduleCategory->getTitle());
             $this->setMessage($msg);
-            VSRedirect::to("category/index/".$moduleCategory->getKey());
+            VSRedirect::to('category/index/'.$moduleCategory->getKey());
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
@@ -88,7 +88,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $modelCategoryObject = VSModel::getInstance()->load($this->model, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
             $modelCategoryObject->removeFromItem($type, $id, $categoryId);
         } catch (VSException $e) {
             $result['status'] = false;
@@ -107,7 +107,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $modelCategoryObject = VSModel::getInstance()->load($this->model, "Object");
+            $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
             $modelCategoryObject->addToItem($type, $id, array($categoryId));
         } catch (VSException $e) {
             $result['status'] = false;
@@ -151,7 +151,7 @@ class VSCategoryBackendController extends VSControllerBackend
         try {
             $processedCount = $this->model->reset();
             $msg = sprintf(
-                $this->lang->t('category_reset_success', "%d danh mục được thiết lập lại thành công!"),
+                $this->lang->t('category_reset_success', '%d danh mục được thiết lập lại thành công!'),
                 $processedCount
                 );
             $this->setMessage($msg);
@@ -169,7 +169,7 @@ class VSCategoryBackendController extends VSControllerBackend
         ));
     }
 
-    private function __validateModule($moduleName = "")
+    private function __validateModule($moduleName = '')
     {
         // Check if module is installed
         $moduleModel  = VSModel::getInstance()->load('Module');
@@ -177,7 +177,7 @@ class VSCategoryBackendController extends VSControllerBackend
         if ($moduleModel->checkInstall($moduleName) === false
             && $virtualModel->hasModule($moduleName) === false) {
             $msg = sprintf(
-                $this->lang->t('category_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
+                $this->lang->t('category_module_not_install', 'Module %s chưa được cài đặt để quản lý danh mục'),
                 ucfirst($moduleName));
             $this->setErrors($msg);
             VSRedirect::to('admin');
@@ -298,7 +298,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 $fileModel->addData($listIconIds, 'category_icon', $category->getId());
             }
 
-            $msg = $this->lang->t('add_success', "Thêm Danh mục mới thành công!");
+            $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
             $this->setMessage($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
@@ -431,7 +431,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $fileModel->addData($listFileIds, 'category', $id);
             $fileModel->addData($listIconIds, 'category_icon', $id);
 
-            $msg = sprintf($this->lang->t('edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('edit_success', 'Danh mục %s (#%d) được cập nhật thành công!'), $title, $id);
             $this->setMessage($msg);
 
             VSRedirect::to('category/index/' . $moduleName);
@@ -458,7 +458,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $item  = $this->model->getItem($id);
-            $title = $this->lang->t('global_object', "Đối tượng");
+            $title = $this->lang->t('global_object', 'Đối tượng');
             if (method_exists($item, 'getTitle')) {
                 $title = $item->getTitle();
             }
@@ -467,7 +467,7 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $this->model->remove($id);
-            $msg = sprintf($this->lang->t('delete_success', "Danh mục %s (#%d) được cập nhật thành công!"),
+            $msg = sprintf($this->lang->t('delete_success', 'Danh mục %s (#%d) được cập nhật thành công!'),
                 $title, $item->getId());
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -526,13 +526,13 @@ class VSCategoryBackendController extends VSControllerBackend
             $module = $this->request->post('module');
 
             if (empty($value)) {
-                throw new VSException("Tiêu đề danh mục không được rỗng", 'category_edit_title_empty');
+                throw new VSException('Tiêu đề danh mục không được rỗng', 'category_edit_title_empty');
             }
 
             $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
 
-            $result['message'] = $this->lang->t('category_title_save', "Tiêu đề danh mục đã được lưu");
+            $result['message'] = $this->lang->t('category_title_save', 'Tiêu đề danh mục đã được lưu');
             $result['html'] = $this->view->render('Category/category', array(
                 'item' => $item,
                 'module' => $module

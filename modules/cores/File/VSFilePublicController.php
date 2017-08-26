@@ -41,7 +41,7 @@ class VSFilePublicController extends VSControllerBackend
         $isError   = true;
 
         if(!is_array($inputFiles) && empty($inputFiles)) {
-            throw new VSException("Bạn chưa chọn file để upload", 'file_upload_empty');
+            throw new VSException('Bạn chưa chọn file để upload', 'file_upload_empty');
         }
 
         foreach ($inputFiles['error'] as $k => $error) {
@@ -61,7 +61,7 @@ class VSFilePublicController extends VSControllerBackend
 
                 // If file type not exists
                 if (!$dataFiles['types_id']) {
-                    throw new VSException("Loại file %s không tồn tại", 'file_type_not_exist', $fileExt);
+                    throw new VSException('Loại file %s không tồn tại', 'file_type_not_exist', $fileExt);
                 }
 
                 // if file folders not exists then create it
@@ -120,7 +120,7 @@ class VSFilePublicController extends VSControllerBackend
         } // end foreach
 
         if (true === $isError) {
-            throw new VSException("Tải file thất bại",'file_upload_fail');
+            throw new VSException('Tải file thất bại','file_upload_fail');
         }
     }
 
@@ -135,18 +135,18 @@ class VSFilePublicController extends VSControllerBackend
 
         try {
             if(empty($uploadFolderId)) {
-                throw new VSException("Không xác định được thư mục để upload file", 'file_upload_unidentify_folder');
+                throw new VSException('Không xác định được thư mục để upload file', 'file_upload_unidentify_folder');
             }
 
             try {
                 $indexFolder = $this->modelCategory->getItem($uploadFolderId);
             }
             catch(VSException $e) {
-                throw new VSException("Không tìm thấy thư mục chứa file tải lên.", 'file_upload_folder_not_found');
+                throw new VSException('Không tìm thấy thư mục chứa file tải lên.', 'file_upload_folder_not_found');
             }
             $this->__processUpload($indexFolder->getId());
 
-            $result['message'] = $this->lang->t("Tải file thành công", 'file_upload_success');
+            $result['message'] = $this->lang->t('Tải file thành công', 'file_upload_success');
             if ($isAjax) {
                 VSJson::response($result);
             }

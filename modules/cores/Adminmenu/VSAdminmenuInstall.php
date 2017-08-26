@@ -28,11 +28,11 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Admin menu");
-        $this->_setDescription("Module quản lý menu backend dành cho quản trị viên VCMS.");
+        $this->_setTitle('Admin menu');
+        $this->_setDescription('Module quản lý menu backend dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         $this->_setParentClass('Language');
         // $this->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -47,7 +47,7 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('admin_menus')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id cha')
             ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn menu admin')
@@ -62,16 +62,16 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions
-        // ->addVersion("1.1")
+        // ->addVersion('1.1')
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
         //     ->dropColumn('col_2','test3_groups')
         //     ->dropColumn('col_3','test3_groups')
-        // ->addVersion("1.2")
+        // ->addVersion('1.2')
         //      ->dropColumn('col_4','test3_groups')
         //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->addVersion("2.1")
+        // ->addVersion('2.1')
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->addVersion("3.2")
+        // ->addVersion('3.2')
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 

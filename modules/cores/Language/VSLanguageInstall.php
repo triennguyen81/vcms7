@@ -29,11 +29,11 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Ngôn ngữ hệ thống");
-        $this->_setDescription("Chức năng quản lý ngôn ngữ frontend và backend, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ.");
+        $this->_setTitle('Ngôn ngữ hệ thống');
+        $this->_setDescription('Chức năng quản lý ngôn ngữ frontend và backend, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -44,7 +44,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('languages')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
             ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
             ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
@@ -109,7 +109,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
 
         foreach ($languages as $data) {
             if (!$language->add($data)) {
-                throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
+                throw new Exception('Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ');
             }
         }
 

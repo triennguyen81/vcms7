@@ -11,8 +11,8 @@
 
 trait VSAttributeTrait
 {
-    protected $_tableGroup = TABLE_PREFIX."attribute_groups";
-    protected $_groupPrefix = "attribute_groups_";
+    protected $_tableGroup = TABLE_PREFIX.'attribute_groups';
+    protected $_groupPrefix = 'attribute_groups_';
 
     protected $_tableAttributeGroup       = TABLE_PREFIX . 'attributes_groups';
     protected $_attributeGroupPrefix = 'attributes_groups_';

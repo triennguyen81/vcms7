@@ -34,12 +34,12 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
             $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . '_nav', ucfirst($this->request->vs(0))), $link);
         }
     }
 
@@ -77,8 +77,8 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
 
         $this->view->render('Article/home', array(
-            "articles"    => $articles,
-            "articleImgs"    => $articleImgs,
+            'articles'    => $articles,
+            'articleImgs'    => $articleImgs,
             'categories'  => $categories
         ));
 
@@ -146,13 +146,13 @@ class VSArticlePublicController extends VSControllerPublic
             $articleIds      = array($article->getId());
 
             if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
-                && VSModule::checkInstall("Product")) {
-                $modelProduct = VSModel::getInstance()->load("Product");
+                && VSModule::checkInstall('Product')) {
+                $modelProduct = VSModel::getInstance()->load('Product');
                 $modelProduct->loadRelatedProducts(array($article->getId() => $article));
             }
 
             if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
-                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttribute = VSModel::getInstance()->load('Attribute');
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
             }
 
@@ -177,7 +177,7 @@ class VSArticlePublicController extends VSControllerPublic
                     'category_ids' => $article->parentIds(),
                     'modules' => array($this->request->vs(0)),
                     'other' => array(
-                        'id' => "<".$article->getId()
+                        'id' => '<'.$article->getId()
                     )
                 );
 

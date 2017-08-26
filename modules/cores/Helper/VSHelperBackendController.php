@@ -23,7 +23,7 @@ class VSHelperBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('helper_nav', "Hướng dẫn sử dụng"), 'helper');
+        $this->view->addNav($this->lang->t('helper_nav', 'Hướng dẫn sử dụng'), 'helper');
     }
 
     public function postEdit()
@@ -58,7 +58,7 @@ class VSHelperBackendController extends VSControllerBackend
         try {
             $helper = $this->model->getItem($helperId);
             $this->model->edit($helperId, $helperData);
-            $msg = sprintf($this->lang->t('helper_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('helper_edit_success', 'Nội dung hướng dẫn %s (#%d) được cập nhật thành công'),
                 $helper->getTitle(), $helperId);
             $this->setMessage($msg);
             VSRedirect::to('helper');
@@ -74,7 +74,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('helper_nav_edit', "Chỉnh sửa"));
+        $this->view->addNav($this->lang->t('helper_nav_edit', 'Chỉnh sửa'));
         $helperId = $this->request->vs(2);
 
         try {
@@ -93,7 +93,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('helper_nav_index', "Danh sách"));
+        $this->view->addNav($this->lang->t('helper_nav_index', 'Danh sách'));
 
         $helpers = $this->model->getAll();
 
@@ -127,7 +127,7 @@ class VSHelperBackendController extends VSControllerBackend
             $helperData['status']       = 'on';
 
             $this->model->add($helperData);
-            $msg = $this->lang->t('helper_add_success', "Thêm hướng dẫn mới thành công");
+            $msg = $this->lang->t('helper_add_success', 'Thêm hướng dẫn mới thành công');
             $this->setMessage($msg);
             $helperURL = $this->request->post('helper_url');
             if (empty($helperURL)) {

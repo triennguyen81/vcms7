@@ -23,11 +23,11 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Hướng dẫn sử dụng");
-        $this->_setDescription("Module giúp quản lý và tạo nội dung hướng dẫn sử dụng.");
+        $this->_setTitle('Hướng dẫn sử dụng');
+        $this->_setDescription('Module giúp quản lý và tạo nội dung hướng dẫn sử dụng.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Language');
         parent::__construct();
@@ -42,7 +42,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('helpers')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->defaultValue(0)->addComment('Id ngôn ngữ')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề hướng dẫn')
@@ -128,7 +128,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
 
         foreach ($helpers as $data) {
             if (!$helperModel->add($data)) {
-                throw new VSException("Có lỗi xảy ra trong quá trình tạo các hướng dẫn sử dụng cms mặc định");
+                throw new VSException('Có lỗi xảy ra trong quá trình tạo các hướng dẫn sử dụng cms mặc định');
             }
         }
 

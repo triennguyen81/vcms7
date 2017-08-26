@@ -63,23 +63,23 @@ class VSAdminmenuEntity extends VSEntity {
     }
 
     public function addChild($child) {
-        if(get_class($child)!="VSAdminmenuEntity") {
-            throw new VSException(__METHOD__." - child must be VSAdminmenuEntity object");
+        if(get_class($child)!='VSAdminmenuEntity') {
+            throw new VSException(__METHOD__.' - child must be VSAdminmenuEntity object');
         }
         $this->__children[$child->getId()] = $child;
     }
 
-    public function setTitle($title = "") {
+    public function setTitle($title = '') {
         if(empty($title)) {
             throw new VSException(
-                "Tiêu đề menu không được rỗng",
+                'Tiêu đề menu không được rỗng',
                 'adminmenu_null_title'
             );
         }
 
         if(!$this->getId()) {
             throw new VSException(
-                "Menu id cần được xác định để thiết lập tiêu đề",
+                'Menu id cần được xác định để thiết lập tiêu đề',
                 'adminmenu_set_title_no_id'
             );
         }
@@ -94,7 +94,7 @@ class VSAdminmenuEntity extends VSEntity {
      * Just make sure path is lower case string.
      * @param  string $path
      */
-    public function setPath($path = "") {
+    public function setPath($path = '') {
         parent::setPath(VSString::toLower($path));
     }
 

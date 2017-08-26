@@ -52,10 +52,10 @@ class VSAttributePublicModel extends VSModelPublic
         $moduleName = VSModule::parseName($object);
         if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
 
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
-            "WHERE ".$this->_primaryKey." IN (".
-                "SELECT DISTINCT(".$this->_objectPrefix."attribute_id) FROM ".$this->_tableObject.
-                " WHERE ".$this->_objectPrefix."object_type=?)";
+        $sql = 'SELECT a.* FROM '.$this->_tableName.' a '.
+            'WHERE '.$this->_primaryKey.' IN ('.
+                'SELECT DISTINCT('.$this->_objectPrefix.'attribute_id) FROM '.$this->_tableObject.
+                ' WHERE '.$this->_objectPrefix.'object_type=?)';
         $data = $this->query($sql,array($moduleName));
 
         $attributes = $this->parseEntities($data);
@@ -83,9 +83,9 @@ class VSAttributePublicModel extends VSModelPublic
         // If attributes of object type not loaded. Load it.
         $attributes = $this->getByObjectType($moduleName);
 
-        $sql = "SELECT * FROM ".$this->_tableObject." ".
-            "WHERE ".$this->_objectPrefix."object_type=? ".
-            "AND ".$this->_objectPrefix."object_id IN (".implode(",", $objectIds).")";
+        $sql = 'SELECT * FROM '.$this->_tableObject.' '.
+            'WHERE '.$this->_objectPrefix.'object_type=? '.
+            'AND '.$this->_objectPrefix.'object_id IN ('.implode(',', $objectIds).')';
 
         $data = $this->query($sql,array($moduleName));
 
@@ -120,14 +120,14 @@ class VSAttributePublicModel extends VSModelPublic
     //  */
     // public function getObjectIdsByItemId($itemId = 0, $groupId = 0, $limit = 12) {
     //     if(empty($groupId)) {
-    //         throw new VSException(__METHOD__." - Group id is empty");
+    //         throw new VSException(__METHOD__.' - Group id is empty');
     //     }
     //
     //     $groupId = intval($groupId);
-    //     $sql = "SELECT ao.".$this->_groupObjectPrefix."object_id as id FROM ".$this->_tableGroupObject." go ".
-    //         "LEFT JOIN ".$this->_tableObject." ao ON ao.".$this->_objectPrefix."object_id=go.".$this->_groupObjectPrefix."object_id ".
-    //         "WHERE go.".$this->_groupObjectPrefix."group_id=".intval($groupId)." ".
-    //         "AND ao.".$this->_objectPrefix."value=".$this->doQuote($value);
+    //     $sql = 'SELECT ao.'.$this->_groupObjectPrefix.'object_id as id FROM '.$this->_tableGroupObject.' go '.
+    //         'LEFT JOIN '.$this->_tableObject.' ao ON ao.'.$this->_objectPrefix.'object_id=go.'.$this->_groupObjectPrefix.'object_id '.
+    //         'WHERE go.'.$this->_groupObjectPrefix.'group_id='.intval($groupId).' '.
+    //         'AND ao.'.$this->_objectPrefix.'value='.$this->doQuote($value);
     //
     //     $data = $this->getPagingByCustomSQL($sql, $limit);
     //
@@ -146,7 +146,7 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  string  $value       - Value to filter.
      * @return array               - List of object id.
      */
-    public function getObjectIdsById($attributeId = 0, $object = null, $value = "",$limit = 12) {
+    public function getObjectIdsById($attributeId = 0, $object = null, $value = '',$limit = 12) {
         if(empty($attributeId) || empty($object)) return array();
 
         $limit = intval($limit);
@@ -161,7 +161,7 @@ class VSAttributePublicModel extends VSModelPublic
         $data = $this->getPaging(array(
             'columns' => array($this->_objectPrefix.'object_id'),
             'where' => $conditions,
-            'order' => $this->_objectPrefix."object_id DESC",
+            'order' => $this->_objectPrefix.'object_id DESC',
             'table' => $this->_tableObject,
             'pagesize' => $limit
         ));
@@ -179,27 +179,27 @@ class VSAttributePublicModel extends VSModelPublic
     //  * @param  mixed $object - Instance of object or string of object type.
     //  * @return array         - List of ids.
     //  */
-    // public function getObjectIdsByItemValue($object = '', $attributeId = "", $itemValue = "", $limit = 12)
+    // public function getObjectIdsByItemValue($object = '', $attributeId = '', $itemValue = '', $limit = 12)
     // {
     //     if (empty($object) || empty($attributeId) || empty($itemValue)) {
-    //         throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
+    //         throw new VSException(__METHOD__ . ' - Object, attribute id or item value is empty');
     //     }
     //
     //     $moduleName = VSModule::parseName($object);
     //     $attributeId = intval($attributeId);
     //
-    //     $sql = "SELECT ao.".$this->_objectPrefix."object_id as id FROM " . $this->_tableObject ." ao ";
-    //     $condition = "";
+    //     $sql = 'SELECT ao.'.$this->_objectPrefix.'object_id as id FROM ' . $this->_tableObject .' ao ';
+    //     $condition = '';
     //     if($groupIds = $this->__filters['attribute_groups']) {
-    //         $sql .= "LEFT JOIN ".$this->_tableGroupObject." gr ".
-    //             "ON gr.".$this->_groupObjectPrefix."object_id=ao.".$this->_objectPrefix."object_id ";
-    //         $condition = " AND ".$this->_groupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).")";
+    //         $sql .= 'LEFT JOIN '.$this->_tableGroupObject.' gr '.
+    //             'ON gr.'.$this->_groupObjectPrefix.'object_id=ao.'.$this->_objectPrefix.'object_id ';
+    //         $condition = ' AND '.$this->_groupObjectPrefix.'group_id IN ('.VSString::implode(',',$groupIds).')';
     //         unset($this->__filters['attribute_groups']);
     //     }
     //
-    //     $sql .= "WHERE ao." . $this->_objectPrefix . "attribute_id=".$attributeId." ".
-    //         "AND ao." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName)." ".
-    //         "AND ao.".$this->_objectPrefix."value=".$this->doQuote($itemValue).$subCondition;
+    //     $sql .= 'WHERE ao.' . $this->_objectPrefix . 'attribute_id='.$attributeId.' '.
+    //         'AND ao.' . $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName).' '.
+    //         'AND ao.'.$this->_objectPrefix.'value='.$this->doQuote($itemValue).$subCondition;
     //
     //     $data = $this->getPagingByCustomSQL($sql,$limit);
     //
@@ -229,7 +229,7 @@ class VSAttributePublicModel extends VSModelPublic
     //     }
     //
     //     $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-    //     'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
+    //     'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
     //     'WHERE ' . $this->_groupDataFieldPrefix . 'group_id = ' . intval($groupId) . ' ' .
     //     'AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
     //
@@ -256,16 +256,16 @@ class VSAttributePublicModel extends VSModelPublic
     // {
     //     if (empty($object) || empty($id) || empty($values)) {
     //         throw new VSException(
-    //             "Không xác định được loại đối tượng và id thuộc tính để truy xuất id đối tượng",
+    //             'Không xác định được loại đối tượng và id thuộc tính để truy xuất id đối tượng',
     //             'attribute_objectids_object_id_empty'
     //         );
     //     }
     //
     //     $moduleName = VSModule::parseName($object);
-    //     $sql = "SELECT ".$this->_objectPrefix."object_id AS id FROM ".$this->_tableObject.
-    //         " WHERE ".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
-    //         " AND ".$this->_objectPrefix."attribute_id=".intval($id).
-    //         " AND ".$this->_objectPrefix."value IN (".VSString::implode(",",$values,"'%s'").")";
+    //     $sql = 'SELECT '.$this->_objectPrefix.'object_id AS id FROM '.$this->_tableObject.
+    //         ' WHERE '.$this->_objectPrefix.'object_type='.$this->doQuote($moduleName).
+    //         ' AND '.$this->_objectPrefix.'attribute_id='.intval($id).
+    //         ' AND '.$this->_objectPrefix.'value IN ('.VSString::implode(',',$values,''%s'').')';
     //
     //     if(empty($limit)) $limit = intval(VSSetting::s('attribute_object_limit',12));
     //     $data = $this->getPagingByCustomSQL($sql,$limit);
@@ -326,9 +326,9 @@ class VSAttributePublicModel extends VSModelPublic
             return array();
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "key IN (" . VSString::implode(",", $keys, "'%s'") . ")" .
-        " AND " . $this->_fieldPrefix . "status=1";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'key IN (' . VSString::implode(',', $keys, ''%s'') . ')' .
+        ' AND ' . $this->_fieldPrefix . 'status=1';
         $result = $this->query($sql);
 
         $attributes = array();
@@ -349,18 +349,18 @@ class VSAttributePublicModel extends VSModelPublic
      * @return array - List of VSAttributeEntity.
      */
     public function getByFilter($groupId = 0) {
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
+        $sql = 'SELECT a.* FROM '.$this->_tableName.' a ';
 
         $condition = array();
         if(!empty($groupId)) {
-            $sql .= "LEFT JOIN ".$this->_tableAttributeGroup." ag ".
-                "ON ag.".$this->_attributeGroupPrefix."attribute_id=a.".$this->_primaryKey." ";
-            $condition[] = "ag.".$this->_attributeGroupPrefix."group_id=".intval($groupId);
+            $sql .= 'LEFT JOIN '.$this->_tableAttributeGroup.' ag '.
+                'ON ag.'.$this->_attributeGroupPrefix.'attribute_id=a.'.$this->_primaryKey.' ';
+            $condition[] = 'ag.'.$this->_attributeGroupPrefix.'group_id='.intval($groupId);
         }
 
-        $condition[] = "a.".$this->_fieldPrefix."apply_filter=1 AND a.".$this->_fieldPrefix."status=1";
+        $condition[] = 'a.'.$this->_fieldPrefix.'apply_filter=1 AND a.'.$this->_fieldPrefix.'status=1';
 
-        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+        $sql .= 'WHERE '.VSString::implode(' AND ',$condition);
         $data = $this->query($sql);
 
         $attributes = array();

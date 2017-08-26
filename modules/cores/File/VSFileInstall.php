@@ -30,11 +30,11 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("File");
-        $this->_setDescription("Chức năng quản lý file & folder trong VCMS");
+        $this->_setTitle('File');
+        $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Category'));
         parent::__construct();
     }
@@ -48,7 +48,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             /**
              * Table handle file type
              */
@@ -90,7 +90,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
                 ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
                 ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->addVersion("1.1")
+        ->addVersion('1.1')
             ->addTable('file_types')
                 ->dropColumn('order')
                 ->addColumn('upload_type')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Kiểu cho phép upload: None,Admin,Both')

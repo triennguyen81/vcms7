@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."Type".DS."VSFileTypeUpload".PHP_EXT;
+require_once __DIR__.DS.'Type'.DS.'VSFileTypeUpload'.PHP_EXT;
 
 class VSFileBackendController extends VSControllerBackend
 {
@@ -104,7 +104,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __importFile($folderId = 0, VSFileObject $object) {
         $dataFile    = array(
-            'name'          => VSString::removeLast($object->name(),"."),
+            'name'          => VSString::removeLast($object->name(),'.'),
             'extension'     => $object->extension(),
             'types_id'      => $this->modelType->getIdByExt($object->extension()),
             'size'          => filesize($object->path()),
@@ -146,7 +146,7 @@ class VSFileBackendController extends VSControllerBackend
     public function __importDirectory($folderId = 0, VSDirectoryObject $object) {
         $parentCategory = $this->modelCategory->getItem($folderId);
         if (empty($object->name()))
-            throw new VSException(__METHOD__." - Directory name is empty");
+            throw new VSException(__METHOD__.' - Directory name is empty');
 
         $data = array(
             'title'     => $object->name(),
@@ -176,7 +176,7 @@ class VSFileBackendController extends VSControllerBackend
     }
 
     public function postImport() {
-        $result = array('status' => true, 'message' => "");
+        $result = array('status' => true, 'message' => '');
         $path = $this->request->post('directory');
         $folderId = VSSession::get('file_folder_id');
         $createSameStructure = empty($this->request->post('create_sub_directory'))?false:true;
@@ -185,7 +185,7 @@ class VSFileBackendController extends VSControllerBackend
             $objects = VSDir::all($path, true);
             $this->__importProcess($folderId, $objects);
 
-            $this->setMessage($this->lang->t('file_import_success', "Đồng bộ thư mục thành công"));
+            $this->setMessage($this->lang->t('file_import_success', 'Đồng bộ thư mục thành công'));
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -196,7 +196,7 @@ class VSFileBackendController extends VSControllerBackend
     }
 
     public function import() {
-        $uploadPath = VSString::rightTrim(VS_UPLOAD_PATH,"/");
+        $uploadPath = VSString::rightTrim(VS_UPLOAD_PATH,'/');
         $directories = VSDir::allDir($uploadPath);
         foreach($directories as $key => $directory) {
             if($directory->name() == 'files') unset($directories[$key]);
@@ -287,7 +287,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to(VSRequest::vs(0) . "/" . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::vs(0) . '/' . VSRequest::vs(1));
     }
 
     public function index() {
@@ -330,7 +330,7 @@ class VSFileBackendController extends VSControllerBackend
 
         foreach ($listFolderPath as $k => $path) {
             if ($path->getId() == $rootFolder->getId()) {
-                $title = $this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc");
+                $title = $this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc');
                 $url   = $isRoot ? '' : VSRequest::vs(0) . $this->__paramUrl;
             } else {
                 $title = $path->getTitle();
@@ -348,7 +348,7 @@ class VSFileBackendController extends VSControllerBackend
                 $listFiles = $this->model->getAll($indexFolder->getId());
                 break;
             default:
-                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s("file_{$fileType}_extension_allow", '')));
+                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_{$fileType}_extension_allow', '')));
         }
         $this->view->make(array(
             'items'         => $listFiles,
@@ -517,7 +517,7 @@ class VSFileBackendController extends VSControllerBackend
 
         if (!$file->getId()) {
             if ($callFromMultiDelete) {
-                VSDebug::logError(sprintf('File cần xóa "%s" không tồn tại', $file->getFileName()));
+                VSDebug::logError(sprintf('File cần xóa '%s' không tồn tại', $file->getFileName()));
             } else {
                 $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
             }
@@ -533,7 +533,7 @@ class VSFileBackendController extends VSControllerBackend
 
             if (is_file($imgPath) && file_exists($imgPath)) {
                 if (!unlink($imgPath)) {
-                    VSDebug::logError(sprintf('Xóa file "%s" không thành công', $fileName));
+                    VSDebug::logError(sprintf('Xóa file '%s' không thành công', $fileName));
                 }
 
                 $listThumbFiles = array_slice(scandir($thumbPath), 2);
@@ -546,15 +546,15 @@ class VSFileBackendController extends VSControllerBackend
                     $pattern = '/^' . $file->getName() . '-[0-9]+x[0-9]+[-0-9]*[-a-zA-Z0-9]*\.' . $file->getExtension() . '$/';
                     if (preg_match($pattern, $v)) {
                         if (!unlink($thumbPath . $v)) {
-                            VSDebug::logError(sprintf('Xóa file image thumb "%s" không thành công', $v));
+                            VSDebug::logError(sprintf('Xóa file image thumb '%s' không thành công', $v));
                         }
                     }
                 }
             }
 
-            $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file "%s" thành công'), $fileName));
+            $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file '%s' thành công'), $fileName));
         } else {
-            $msgDeleteFail = sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_fail', 'Xóa file "%s" không thành công.'), $file->getFileName());
+            $msgDeleteFail = sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_fail', 'Xóa file '%s' không thành công.'), $file->getFileName());
 
             if ($callFromMultiDelete) {
                 VSDebug::logError($msgDeleteFail);
@@ -585,9 +585,9 @@ class VSFileBackendController extends VSControllerBackend
                     $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
                 }
 
-                $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+                $this->setMessage($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_change_order_empty', "Không có đối tượng nào được chọn để cập nhật thứ tự."));
+                $this->setErrors($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
             }
         }
 
@@ -598,9 +598,9 @@ class VSFileBackendController extends VSControllerBackend
                     $this->__deleteFile($v, $folderId);
                 }
 
-                $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+                $this->setMessage($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_delete_empty', "Không có đối tượng nào được chọn để xóa."));
+                $this->setErrors($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
             }
         }
 
@@ -736,7 +736,7 @@ class VSFileBackendController extends VSControllerBackend
         $fileType           = $this->request->get('fileType');
         $showFileResponsive = $this->request->get('showFileResponsive');
         $listFids           = $this->model->getFileIdByData($objectType, $itemId);
-        $settingFileLimit   = VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1);
+        $settingFileLimit   = VSSetting::s('{$settingGroup}_file_{$fileType}_limit', 1);
         $result             = array(
             'error_msg'   => '',
             'success_msg' => '',
@@ -778,7 +778,7 @@ class VSFileBackendController extends VSControllerBackend
                         $this->model->addData($listFileIds, $objectType, $itemId);
                     }
                 } catch (VSException $e) {
-                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng '%s#%d' không thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
                 }
 
                 if (empty($result['error_msg'])) {

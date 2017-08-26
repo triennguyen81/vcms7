@@ -33,7 +33,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->model      = VSModel::getInstance()->load($this);
         $this->groupModel = VSModel::getInstance()->load($this->model, 'Group');
         $this->roleModel  = VSModel::getInstance()->load($this->model, 'Role');
-        $this->view->addNav($this->lang->t('permission_nav', "Phân quyền"), 'permission');
+        $this->view->addNav($this->lang->t('permission_nav', 'Phân quyền'), 'permission');
     }
 
     public function add()
@@ -42,7 +42,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $URL  = $this->request->get('url');
             $path = $this->request->get('path');
             if (empty($URL)) {
-                throw new VSException("Không xác định được URL để thiết lập phân quyền", 'permission_add_empty_url');
+                throw new VSException('Không xác định được URL để thiết lập phân quyền', 'permission_add_empty_url');
             }
 
             $permissionData = array(
@@ -52,11 +52,11 @@ class VSPermissionBackendController extends VSControllerBackend
             );
 
             if ($this->model->checkExist($path)) {
-                throw new VSException("Đường dẫn này đã được thiết lập phân quyền", 'permission_add_exist');
+                throw new VSException('Đường dẫn này đã được thiết lập phân quyền', 'permission_add_exist');
             }
 
             $this->model->add($permissionData);
-            $msg = $this->lang->t('permission_add_success', "Phân quyền mới được thiết lập thành công");
+            $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -66,7 +66,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function denied()
     {
-        $this->view->addNav($this->lang->t('permission_nav_denied', "Không có quyền truy cập"));
+        $this->view->addNav($this->lang->t('permission_nav_denied', 'Không có quyền truy cập'));
         $this->view->make();
     }
 
@@ -78,7 +78,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $role      = $this->roleModel->getRole($roleId);
             $roleTitle = $role->getTitle();
             $this->roleModel->removeRole($roleId);
-            $msg = sprintf($this->lang->t('permission_role_delete_success', "Nhóm quyền %s (#%d) đã được xoá thành công"),
+            $msg = sprintf($this->lang->t('permission_role_delete_success', 'Nhóm quyền %s (#%d) đã được xoá thành công'),
                 $roleTitle, $roleId);
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -118,7 +118,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $role                  = $this->roleModel->getRole($roleId);
             $this->roleModel->editRole($role->getId(), $roleData);
 
-            $msg = sprintf($this->lang->t('permission_role_edit_success', "Nhóm %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('permission_role_edit_success', 'Nhóm %s (#%d) được cập nhật thành công'),
                 $role->getTitle(), $role->getId());
             $this->setMessage($msg);
             VSRedirect::to('permission/role');
@@ -135,7 +135,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function editRole()
     {
-        $this->view->addNav($this->lang->t('permission_nav_role', "Chỉnh sửa nhóm quyền"));
+        $this->view->addNav($this->lang->t('permission_nav_role', 'Chỉnh sửa nhóm quyền'));
         $roleId = $this->request->vs(2);
 
         try {
@@ -198,7 +198,7 @@ class VSPermissionBackendController extends VSControllerBackend
         try {
             $roleData['group_ids'] = $this->request->post('group_ids');
             $this->roleModel->addRole($roleData);
-            $msg = $this->lang->t('permission_role_add_success', "Nhóm quyền đã được tạo thành công");
+            $msg = $this->lang->t('permission_role_add_success', 'Nhóm quyền đã được tạo thành công');
             $this->setMessage($msg);
             VSRedirect::to('permission/role');
         } catch (VSException $e) {
@@ -213,7 +213,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function role()
     {
-        $this->view->addNav($this->lang->t('permission_nav_role', "Nhóm quyền"));
+        $this->view->addNav($this->lang->t('permission_nav_role', 'Nhóm quyền'));
         $roles  = $this->roleModel->getAll(false, true);
         $groups = $this->groupModel->getAll(true);
         $this->view->make(array('roles' => $roles, 'groups' => $groups));
@@ -240,7 +240,7 @@ class VSPermissionBackendController extends VSControllerBackend
         try {
             $permissionId = $this->model->add($permissionData);
             $this->groupModel->addPermission($groupId, $permissionId);
-            $msg = $this->lang->t('permission_group_assign_add_success', "Quyền đã được thêm cho nhóm");
+            $msg = $this->lang->t('permission_group_assign_add_success', 'Quyền đã được thêm cho nhóm');
             $this->setMessage($msg);
             VSRedirect::to('permission/assigngroup/' . $groupId);
         } catch (VSException $e) {
@@ -289,7 +289,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function assignGroup()
     {
-        $this->view->addNav($this->lang->t('permission_nav_assigngroup', "Phân quyền vào nhóm"));
+        $this->view->addNav($this->lang->t('permission_nav_assigngroup', 'Phân quyền vào nhóm'));
         $groupId = $this->request->vs(2);
 
         try {
@@ -315,7 +315,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $group      = $this->groupModel->getItem($groupId);
             $groupTitle = $group->getTitle();
             $this->groupModel->remove($groupId);
-            $msg = sprintf($this->lang->t('permission_group_delete_success', "Nhóm %s (#%d) đã được xoá thành công"),
+            $msg = sprintf($this->lang->t('permission_group_delete_success', 'Nhóm %s (#%d) đã được xoá thành công'),
                 $groupTitle, $groupId);
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -351,7 +351,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $group = $this->groupModel->getItem($groupId);
             $this->groupModel->edit($group->getId(), $data);
 
-            $msg = sprintf($this->lang->t('permission_group_edit_success', "Nhóm %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('permission_group_edit_success', 'Nhóm %s (#%d) được cập nhật thành công'),
                 $group->getTitle(), $group->getId());
             $this->setMessage($msg);
             VSRedirect::to('permission/group');
@@ -367,7 +367,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function editGroup()
     {
-        $this->view->addNav($this->lang->t('permission_nav_group_edit', "Chỉnh sửa nhóm"));
+        $this->view->addNav($this->lang->t('permission_nav_group_edit', 'Chỉnh sửa nhóm'));
         $groupId = $this->request->vs(2);
 
         try {
@@ -403,7 +403,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
         try {
             $this->groupModel->add($group);
-            $msg = $this->lang->t('permission_group_add_success', "Nhóm người dùng đã được tạo thành công");
+            $msg = $this->lang->t('permission_group_add_success', 'Nhóm người dùng đã được tạo thành công');
             $this->setMessage($msg);
             VSRedirect::to('permission/group');
         } catch (VSException $e) {
@@ -439,7 +439,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function group()
     {
-        $this->view->addNav($this->lang->t('permission_nav_group', "Danh sách nhóm"));
+        $this->view->addNav($this->lang->t('permission_nav_group', 'Danh sách nhóm'));
         $groups = $this->groupModel->getAll();
         $this->view->make(array('groups' => $groups));
     }
@@ -452,7 +452,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $permission      = $this->model->getItem($permissionId);
             $permissionTitle = $permission->getTitle();
             $this->model->remove($permissionId);
-            $msg = sprintf($this->lang->t('permission_delete_success', "Quyền %s (#%d) đã được xoá thành công"),
+            $msg = sprintf($this->lang->t('permission_delete_success', 'Quyền %s (#%d) đã được xoá thành công'),
                 $permissionTitle, $permissionId);
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -489,7 +489,7 @@ class VSPermissionBackendController extends VSControllerBackend
             $permissionItem = $this->model->getItem($permissionId);
             $this->model->edit($permissionItem->getId(), $permissionData);
 
-            $msg = sprintf($this->lang->t('permission_edit_success', "Quyền %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('permission_edit_success', 'Quyền %s (#%d) được cập nhật thành công'),
                 $permissionItem->getTitle(), $permissionItem->getId());
             $this->setMessage($msg);
             VSRedirect::to('permission');
@@ -505,7 +505,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('permission_nav_index', "Chỉnh sửa quyền"));
+        $this->view->addNav($this->lang->t('permission_nav_index', 'Chỉnh sửa quyền'));
         $permissionId = $this->request->vs(2);
 
         try {
@@ -542,7 +542,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
         try {
             $this->model->add($permissionData);
-            $msg = $this->lang->t('permission_add_success', "Phân quyền mới được thiết lập thành công");
+            $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
             $this->setMessage($msg);
             VSRedirect::to('permission');
         } catch (VSException $e) {
@@ -556,7 +556,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('permission_nav_index', "Danh sách quyền"));
+        $this->view->addNav($this->lang->t('permission_nav_index', 'Danh sách quyền'));
         $permissions = $this->model->getAll();
 
         $this->view->make(array('permissions' => $permissions));

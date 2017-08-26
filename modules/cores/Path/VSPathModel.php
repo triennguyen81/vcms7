@@ -15,15 +15,15 @@ class VSPathModel extends VSPath
     private $__slugFormat = '';
     private $__moduleName = '';
 
-    public function search($keyword = "", $fields = array()) {
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."languages_id=".$this->_language->getId();
+    public function search($keyword = '', $fields = array()) {
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_fieldPrefix.'languages_id='.$this->_language->getId();
         $condition = array();
         foreach($fields as $field) {
-            $condition[] = $this->_fieldPrefix.$field." LIKE '%".$keyword."%'";
+            $condition[] = $this->_fieldPrefix.$field.' LIKE '%'.$keyword.'%'';
         }
 
-        $sql .= " AND ".VSString::implode(" OR ",$condition);
+        $sql .= ' AND '.VSString::implode(' OR ',$condition);
         $limit = VSSetting::s('path_admin_pagezie',15);
         if(empty($limit)) $limit = 15;
 
@@ -37,7 +37,7 @@ class VSPathModel extends VSPath
         $this->__validate = true;
     }
 
-    public function removeByReal($real = "")
+    public function removeByReal($real = '')
     {
         return $this->massDelete(array(
             $this->_fieldPrefix . 'real' => $real,
@@ -76,7 +76,7 @@ class VSPathModel extends VSPath
         if ((!$oldItem instanceof VSEntity)
             || (!$newItem instanceof VSEntity)) {
             $this->back();
-            throw new VSException(__METHOD__." - Old & new item must be instance of VSEntity");
+            throw new VSException(__METHOD__.' - Old & new item must be instance of VSEntity');
         }
 
         // Get old slug, old item slug to compare and update later
@@ -110,7 +110,7 @@ class VSPathModel extends VSPath
 
             if ($result === false) {
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng",
+                    'Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng',
                     'path_edit_error'
                 );
             }
@@ -131,7 +131,7 @@ class VSPathModel extends VSPath
                 );
                 if ($result == false) {
                     throw new VSException(
-                        "Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng",
+                        'Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng',
                         'path edit_error'
                     );
                 }
@@ -161,25 +161,25 @@ class VSPathModel extends VSPath
     {
         $categoryId = $entity->lastParentId();
 
-        $categoryModel = VSModel::getInstance()->load("Category");
+        $categoryModel = VSModel::getInstance()->load('Category');
         $path          = $categoryModel->getPath($categoryId);
         if (empty($path)) {
             return '';
         }
 
-        $slug = "";
+        $slug = '';
         $moduleName = $this->__moduleName;
         if(empty($moduleName)) $moduleName = VSRequest::vs(0);
         if (VSSetting::s( $moduleName. '_seo_slug_has_multi_category', 0)) {
             foreach ($path as $category) {
-                $slug .= $category->getSlug() . "/";
+                $slug .= $category->getSlug() . '/';
             }
         } else {
             $lastCate = end($path);
             $slug     = $lastCate->getSlug();
         }
 
-        return trim($slug, "/");
+        return trim($slug, '/');
     }
 
     /**
@@ -188,7 +188,7 @@ class VSPathModel extends VSPath
      * @param  string  $var        - Variable to check.
      * @return boolean
      */
-    private function __hasVar($slugFormat = "", $var = "")
+    private function __hasVar($slugFormat = '', $var = '')
     {
         if (empty($slugFormat) || empty($var)) {
             return true;
@@ -208,12 +208,12 @@ class VSPathModel extends VSPath
      */
     private function __buildItemSlug($entity)
     {
-        $slugFormat  = $this->__slugFormat;//VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
-        $categoryVar = "%category%";
-        $dateVar     = "%date%";
-        $detailVar   = "%detail%";
-        $itemVar     = "%itemname%";
-        $moduleVar   = "%modulename%";
+        $slugFormat  = $this->__slugFormat;//VSSetting::s(VSRequest::vs(0) . '_slug_format', '%detail%/%itemname%');
+        $categoryVar = '%category%';
+        $dateVar     = '%date%';
+        $detailVar   = '%detail%';
+        $itemVar     = '%itemname%';
+        $moduleVar   = '%modulename%';
 
         // Checking this to save category query
         $replaceFormat = array();
@@ -225,7 +225,7 @@ class VSPathModel extends VSPath
         if ($this->__hasVar($slugFormat, $dateVar)) {
             // Setting date, month, day, year
             $currentTime             = strtotime($entity->getCreatedAt());
-            $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
+            $replaceFormat[$dateVar] = date('Y/m/d', $currentTime);
         }
 
         $moduleName = $this->__moduleName;
@@ -250,7 +250,7 @@ class VSPathModel extends VSPath
         if ($this->__hasVar($slugFormat, $detailVar)) {
             // Module name
             if (empty($moduleName)) {
-                $moduleName = "";
+                $moduleName = '';
                 if (VSVirtual::getInstance()->isInVirtualApp()) {
                     $moduleName = VSVirtual::getInstance()->getModuleName();
                 } else {
@@ -259,7 +259,7 @@ class VSPathModel extends VSPath
 
             }
 
-            $detailSlug                = strtolower($moduleName) . "/" . $this->_actionName;
+            $detailSlug                = strtolower($moduleName) . '/' . $this->_actionName;
             $replaceFormat[$detailVar] = $detailSlug;
         }
         if ($this->__hasVar($slugFormat, $itemVar)) {
@@ -268,7 +268,7 @@ class VSPathModel extends VSPath
         }
 
         $slug = strtr($slugFormat, $replaceFormat);
-        $slug = str_replace("//", "/", $slug);
+        $slug = str_replace('//', '/', $slug);
 
         return $slug;
     }
@@ -280,10 +280,10 @@ class VSPathModel extends VSPath
      */
     private function __buildCategorySlug($entity)
     {
-        $slugFormat = VSSetting::s('seo_'.VSRequest::vs(2) . '_category_slug_format', "%parent%/%category%");
+        $slugFormat = VSSetting::s('seo_'.VSRequest::vs(2) . '_category_slug_format', '%parent%/%category%');
 
-        $moduleVar = "%modulename%";
-        $parentVar = "%parent%";
+        $moduleVar = '%modulename%';
+        $parentVar = '%parent%';
 
         $replaceFormat['%category%'] = $entity->getSlug();
 
@@ -304,20 +304,20 @@ class VSPathModel extends VSPath
 
             $path = $categoryModel->getPath($entity->getParentId());
 
-            $parentSlug = "";
+            $parentSlug = '';
             foreach ($path as $category) {
                 if ($category->getId() == $entity->getId()) {
                     continue;
                 }
 
-                $parentSlug .= $category->getSlug() . "/";
+                $parentSlug .= $category->getSlug() . '/';
             }
 
-            $replaceFormat[$parentVar] = trim($parentSlug, "/");
+            $replaceFormat[$parentVar] = trim($parentSlug, '/');
         }
 
         $slug = strtr($slugFormat, $replaceFormat);
-        $slug = str_replace("//", "/", $slug);
+        $slug = str_replace('//', '/', $slug);
 
         return $slug;
     }
@@ -325,7 +325,7 @@ class VSPathModel extends VSPath
     public function buildSlug($entity)
     {
         if (!$entity instanceof VSEntity) {
-            throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
+            throw new VSException(__METHOD__ . ' - Argument must be an instance of VSEntity to build slug');
         }
 
         if ($entity instanceof VSCategoryEntity) {
@@ -396,7 +396,7 @@ class VSPathModel extends VSPath
     {
         if (empty($itemId) || empty($field) || empty($value)) {
             throw new VSException(
-                "Không xác địnhd được giá trị update",
+                'Không xác địnhd được giá trị update',
                 'path_edit_error'
             );
         }
@@ -404,7 +404,7 @@ class VSPathModel extends VSPath
         $this->__doInputSlug($value);
         if ($this->__realExist($value, $itemId) || $this->__aliasExist($value, $itemId)) {
             throw new VSException(
-                "Đường dẫn bạn nhập vào trùng lặp với đường dẫn khác. Vui lòng tìm kiếm và chỉnh sửa!",
+                'Đường dẫn bạn nhập vào trùng lặp với đường dẫn khác. Vui lòng tìm kiếm và chỉnh sửa!',
                 'path_edit_exist'
             );
         }
@@ -424,15 +424,15 @@ class VSPathModel extends VSPath
      * @param  string $slug - Path to slugify.
      * @return string       - Slugified path.
      */
-    private function __doInputSlug(&$slug = "")
+    private function __doInputSlug(&$slug = '')
     {
-        $slug  = trim($slug, "/");
-        $parts = explode("/", $slug);
+        $slug  = trim($slug, '/');
+        $parts = explode('/', $slug);
         foreach ($parts as $k => $v) {
             $parts[$k] = VSString::slugify($v);
         }
 
-        $slug = implode("/", $parts);
+        $slug = implode('/', $parts);
 
         return $slug;
     }
@@ -454,15 +454,15 @@ class VSPathModel extends VSPath
      * @param  integer $ignoreId - Id to ignore checking.
      * @return boolean
      */
-    private function __realExist($path = "", $ignoreId = 0)
+    private function __realExist($path = '', $ignoreId = 0)
     {
-        $extraSql = "";
+        $extraSql = '';
         if (!empty($ignoreId)) {
-            $extraSql = " AND " . $this->_primaryKey . " <> " . intval($ignoreId);
+            $extraSql = ' AND ' . $this->_primaryKey . ' <> ' . intval($ignoreId);
         }
 
         $result = $this->count(
-            $this->_fieldPrefix . "real=" . $this->doQuote($path) . $extraSql
+            $this->_fieldPrefix . 'real=' . $this->doQuote($path) . $extraSql
         );
         if ($result > 0) {
             return true;
@@ -477,16 +477,16 @@ class VSPathModel extends VSPath
      * @param  integer $ignoreId - Id to ignore checking.
      * @return boolean
      */
-    private function __aliasExist($path = "", $ignoreId = 0)
+    private function __aliasExist($path = '', $ignoreId = 0)
     {
-        $extraSql = "";
+        $extraSql = '';
         if (!empty($ignoreId)) {
-            $extraSql = " AND " . $this->_primaryKey . " <> " . intval($ignoreId);
+            $extraSql = ' AND ' . $this->_primaryKey . ' <> ' . intval($ignoreId);
         }
 
         $result = $this->count(
-            $this->_fieldPrefix . "alias=" . $this->doQuote($path) . $extraSql .
-            " AND " . $this->_fieldPrefix . "languages_id=" . $this->_language->getId()
+            $this->_fieldPrefix . 'alias=' . $this->doQuote($path) . $extraSql .
+            ' AND ' . $this->_fieldPrefix . 'languages_id=' . $this->_language->getId()
         );
         if ($result > 0) {
             return true;
@@ -500,7 +500,7 @@ class VSPathModel extends VSPath
      * @param  string $real - Specified real path to get.
      * @return array       - Array of VSPathEntity.
      */
-    public function getAllByReal($real = "")
+    public function getAllByReal($real = '')
     {
         $result = $this->get(array(), array(
             $this->_fieldPrefix . 'real'         => $real,
@@ -524,11 +524,11 @@ class VSPathModel extends VSPath
      * @param  string $alias - Alias or destination path.
      * @return boolean
      */
-    public function validate($real = "", $alias = "")
+    public function validate($real = '', $alias = '')
     {
         if (empty($real) || empty($alias)) {
             throw new VSException(
-                "Đường dẫn nguồn và đích không được để trống",
+                'Đường dẫn nguồn và đích không được để trống',
                 'path_real_alias_empty'
             );
         }
@@ -540,7 +540,7 @@ class VSPathModel extends VSPath
         $alias = $this->__doInputSlug($alias);
         if ($real == $alias) {
             throw new VSException(
-                "Đường dẫn nguồn và đích trùng nhau",
+                'Đường dẫn nguồn và đích trùng nhau',
                 'path_add_real_alias_equal'
             );
         }
@@ -631,7 +631,7 @@ class VSPathModel extends VSPath
         return $data;
     }
 
-    private function __disableObject($realPath = "")
+    private function __disableObject($realPath = '')
     {
         if (empty($realPath)) {
             return;
@@ -674,15 +674,15 @@ class VSPathModel extends VSPath
      * @param  string $real  - Real path to add.
      * @param  string $alias - Alias path to add.
      */
-    public function addByAlias($real = "", $alias = "")
+    public function addByAlias($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
         }
 
         if (empty($real) || empty($alias)) {
             throw new VSException(
-                "Đường dẫn nguồn và đích không được để trống",
+                'Đường dẫn nguồn và đích không được để trống',
                 'path_real_alias_empty'
             );
         }
@@ -715,10 +715,10 @@ class VSPathModel extends VSPath
             }
         }
 
-        $sql = "UPDATE " . $this->_tableName . " SET" .
-        " `" . $this->_fieldPrefix . "real`=?" .
-        ", `" . $this->_fieldPrefix . "redirect`=?" .
-        " WHERE `" . $this->_fieldPrefix . "real`=?";
+        $sql = 'UPDATE ' . $this->_tableName . ' SET' .
+        ' `' . $this->_fieldPrefix . 'real`=?' .
+        ', `' . $this->_fieldPrefix . 'redirect`=?' .
+        ' WHERE `' . $this->_fieldPrefix . 'real`=?';
         $result = $this->query($sql, array($updateTo, self::REDIRECT, $updateReal));
         // This fucking code doesn't work
         // $result = $this->update(
@@ -732,7 +732,7 @@ class VSPathModel extends VSPath
         if ($result === false) {
             $this->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng",
+                'Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng',
                 'path_update_redirect_error'
             );
         }
@@ -744,7 +744,7 @@ class VSPathModel extends VSPath
             );
             // Swith real & alias if input real is same as real of destination
             if ($path->getReal() == $real) {
-                $alias        = VSSession::get("path_input_real");
+                $alias        = VSSession::get('path_input_real');
                 $redirectType = self::REDIRECT;
             } else {
                 $alias = $path->getReal();
@@ -774,15 +774,15 @@ class VSPathModel extends VSPath
      * @param  string $real  - Real path to add.
      * @param  string $alias - Alias path to add.
      */
-    public function addByReal($real = "", $alias = "")
+    public function addByReal($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
         }
 
         if (empty($real) || empty($alias)) {
             throw new VSException(
-                "Đường dẫn nguồn và đích không được để trống",
+                'Đường dẫn nguồn và đích không được để trống',
                 'path_real_alias_empty'
             );
         }
@@ -796,7 +796,7 @@ class VSPathModel extends VSPath
         if ($result === false) {
             $this->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng",
+                'Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng',
                 'path_update_redirect_error'
             );
         }
@@ -812,7 +812,7 @@ class VSPathModel extends VSPath
             if ($result === false) {
                 $this->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình cập nhật đường dẫn đích",
+                    'Có lỗi xảy ra trong quá trình cập nhật đường dẫn đích',
                     'path_update_nonredirect_error'
                 );
             }
@@ -846,19 +846,19 @@ class VSPathModel extends VSPath
     public function add($data = array())
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
         }
 
         if (empty($data)) {
             throw new VSException(
-                "Dữ liệu đường dẫn bị trống",
+                'Dữ liệu đường dẫn bị trống',
                 'path_add_data_empty'
             );
         }
 
         if(empty($this->_language->getId())) {
             throw new VSException(
-                "Không xác định được ngôn ngữ để thiết lập đường dẫn",
+                'Không xác định được ngôn ngữ để thiết lập đường dẫn',
                 'path_add_language_empty'
             );
         }
@@ -912,13 +912,13 @@ class VSPathModel extends VSPath
         return $items;
     }
 
-    public function setModuleName($moduleName = "") {
+    public function setModuleName($moduleName = '') {
         if(empty($moduleName)) return false;
 
         $this->__moduleName = $moduleName;
     }
 
-    public function setSlugFormat($format = "") {
+    public function setSlugFormat($format = '') {
         if(empty($format)) return false;
 
         $this->__slugFormat = $format;
@@ -940,6 +940,6 @@ class VSPathModel extends VSPath
     public function __construct()
     {
         parent::__construct();
-        $this->__slugFormat = VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
+        $this->__slugFormat = VSSetting::s(VSRequest::vs(0) . '_slug_format', '%detail%/%itemname%');
     }
 }

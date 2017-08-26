@@ -23,11 +23,11 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Menu");
-        $this->_setDescription("Module quản lý menu frontend dành cho quản trị viên VCMS.");
+        $this->_setTitle('Menu');
+        $this->_setDescription('Module quản lý menu frontend dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         $this->_setDependencies('Setting');
         parent::__construct();
     }
@@ -39,7 +39,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('menus')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của menu')
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')

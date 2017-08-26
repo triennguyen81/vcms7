@@ -30,7 +30,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model                      = VSModel::getInstance()->load($this);
-        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory              = VSModel::getInstance()->load('VSCategoryModel');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
@@ -42,7 +42,7 @@ class VSArticleBackendController extends VSControllerBackend
         $articleIds = $this->request->get('chkId');
 
         try {
-            $moduleName = $this->lang->t('article_module_name',"Bài viết");
+            $moduleName = $this->lang->t('article_module_name','Bài viết');
             $module = VSVirtual::getInstance()->getByClass($moduleClass);
             if(false !== $module) {
                 $moduleName = $module->getName();
@@ -50,7 +50,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $quantity = $this->model->migrate($moduleClass,$articleIds);
 
-            $msg = sprintf($this->lang->t('article_migrate_success',"Chuyển %d bài viết sang module [%s - %s] thành công"),
+            $msg = sprintf($this->lang->t('article_migrate_success','Chuyển %d bài viết sang module [%s - %s] thành công'),
                 $quantity, $moduleClass,$moduleName);
             $this->setMessage($msg);
             VSRedirect::to($moduleClass);
@@ -66,13 +66,13 @@ class VSArticleBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $virtualModel = VSModel::getInstance()->load("Virtual");
-            $modules = $virtualModel->getByParentClass("Article");
+            $virtualModel = VSModel::getInstance()->load('Virtual');
+            $modules = $virtualModel->getByParentClass('Article');
 
             $data = array();
             $moduleName = VSString::toLower(VSRequest::vs(0));
             if($moduleName != 'article') {
-                $data['article'] = $this->lang->t('article_module_name',"Bài viết");
+                $data['article'] = $this->lang->t('article_module_name','Bài viết');
             }
 
             foreach($modules as $id => $module) {
@@ -107,7 +107,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('article_delete_related_success', "Xoá bài viết liên quan thành công!");
+            $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
         } catch (VSException $e) {
             $response['status']  = false;
             $response['message'] = $e->message();
@@ -163,7 +163,7 @@ class VSArticleBackendController extends VSControllerBackend
         $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
 
         // Get virtual modules to filter
-        $modelVirtual = VSModel::getInstance()->load("Virtual");
+        $modelVirtual = VSModel::getInstance()->load('Virtual');
         $modules = $modelVirtual->getByParentClass('Article');
 
         $this->view->render('Article/list.select', array(
@@ -266,7 +266,7 @@ class VSArticleBackendController extends VSControllerBackend
                 }
             }
 
-            $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
+            $msg = $this->lang->t('article_add_success', 'Thêm Bài viết mới thành công!');
             $this->setMessage($msg);
             VSRedirect::to(VSRequest::vs(0)  . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
@@ -343,10 +343,10 @@ class VSArticleBackendController extends VSControllerBackend
                 'listArticleDocs' => VSFile::getInstance()->getDataByListIds('article_docs', $id)
             );
 
-            if(VSSetting::s(VSRequest::vs(0)."_has_related_product",0)
-            && VSModule::checkInstall("Product")) {
+            if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
+            && VSModule::checkInstall('Product')) {
                 // Get product images
-                $arrData['productImgs'] = VSFile::getInstance()->getRepresentative("Product", VSArray::keys($data->products()));
+                $arrData['productImgs'] = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($data->products()));
             }
 
             $this->view->renderWithFile('Article/form', $arrData, $id);
@@ -402,9 +402,9 @@ class VSArticleBackendController extends VSControllerBackend
                 }
             }
 
-            $publicURL = $this->request->vs(0)."/detail/".$id;
+            $publicURL = $this->request->vs(0).'/detail/'.$id;
             $msg = sprintf(
-                $this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công! <a href=\"%s\" target=\"_blank\">Xem nội dung ngoài website</a>."),
+                $this->lang->t('article_edit_success', 'Bài viết %s (#%d) được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                 $title, $id, $publicURL);
             $this->setMessage($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));

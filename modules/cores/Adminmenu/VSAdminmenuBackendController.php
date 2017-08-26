@@ -29,7 +29,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", "Quản lý menu admin"), 'adminmenu');
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', 'Quản lý menu admin'), 'adminmenu');
     }
 
     public function postEditTitle()
@@ -63,7 +63,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         try {
             $this->model->move($id, $parentId, $order);
-            echo "true";
+            echo 'true';
         } catch (VSException $e) {
             echo $e->message();
         }
@@ -74,7 +74,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
      */
     public function edit()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_edit', "Chỉnh sửa menu"));
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_edit', 'Chỉnh sửa menu'));
 
         $menuId = $this->request->vs(2);
 
@@ -110,10 +110,10 @@ class VSAdminmenuBackendController extends VSControllerBackend
             try {
                 if ($menu === false) {
                     $this->model->add($data);
-                    $msg = $this->lang->t('adminmenu_add_success', "Thêm menu mới thành công");
+                    $msg = $this->lang->t('adminmenu_add_success', 'Thêm menu mới thành công');
                 } else {
                     $this->model->edit($menu->getId(), $data);
-                    $msg = sprintf($this->lang->t('adminmenu_edit_success', "Menu %s (#%d) được cập nhật thành công"),
+                    $msg = sprintf($this->lang->t('adminmenu_edit_success', 'Menu %s (#%d) được cập nhật thành công'),
                         $menu->getTitle(), $menu->getId());
                 }
 

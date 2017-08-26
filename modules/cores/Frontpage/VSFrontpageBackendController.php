@@ -36,7 +36,7 @@ class VSFrontpageBackendController extends VSControllerBackend
     {
         if (VSSetting::s('global_admin_dashboard',1)) {
                 // Get free ram
-            $freeRam =  exec("free -m",$freeRam);
+            $freeRam =  exec('free -m',$freeRam);
             if (VSModule::checkInstall('Article')) {
                 // Get recent Article in admin
                 $article  = VSModel::getInstance()->load('Article');
@@ -45,7 +45,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             }
             if (VSModule::checkInstall('Product')) {
                 // Get recent Product in admin
-                $this->modelProduct = VSModel::getInstance()->load("Product");
+                $this->modelProduct = VSModel::getInstance()->load('Product');
                 $recentProduct = $this->modelProduct->getAll();
                 $this->view->addGlobal('recentProduct', $recentProduct);
             }

@@ -35,7 +35,7 @@ class VSModuleModel extends VSModule
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
             throw new VSException(
-                "Hệ thống không thể xác định được id của module để gỡ bỏ",
+                'Hệ thống không thể xác định được id của module để gỡ bỏ',
                 'module_uninstall_no_id'
             );
         }
@@ -48,7 +48,7 @@ class VSModuleModel extends VSModule
 
         if (!file_exists($installerPath)) {
             throw new VSException(
-                "Hệ thống không tìm thấy installer để gỡ bỏ cài đặt",
+                'Hệ thống không tìm thấy installer để gỡ bỏ cài đặt',
                 'module_uninstall_no_installer'
             );
         }
@@ -63,8 +63,8 @@ class VSModuleModel extends VSModule
             // Rollback
             $installer->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình gỡ bỏ module: %s",
-                'module_uninstall_error', implode(".", $installer->getErrors())
+                'Có lỗi xảy ra trong quá trình gỡ bỏ module: %s',
+                'module_uninstall_error', implode('.', $installer->getErrors())
             );
         }
 
@@ -92,7 +92,7 @@ class VSModuleModel extends VSModule
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
             throw new VSException(
-                "Hệ thống không thể xác định được id của module",
+                'Hệ thống không thể xác định được id của module',
                 'module_upgrade_no_id'
             );
         }
@@ -106,7 +106,7 @@ class VSModuleModel extends VSModule
 
         if (!file_exists($installerPath)) {
             throw new VSException(
-                "Hệ thống không tìm thấy installer",
+                'Hệ thống không tìm thấy installer',
                 'module_upgrade_no_installer'
             );
         }
@@ -114,17 +114,17 @@ class VSModuleModel extends VSModule
         $installer = VSInstaller::getInstance()->load($installerClass);
         $result    = $this->__validateInstaller($installer);
 
-        $upgradePath = $modulePath."Upgrade".DS;
+        $upgradePath = $modulePath.'Upgrade'.DS;
         if(file_exists($upgradePath)) {
             $files = VSDir::all($upgradePath);
             foreach($files as $key => $file) {
-                if(VSString::getLast($file->name(), ".") == 'lock') {
+                if(VSString::getLast($file->name(), '.') == 'lock') {
                     unset($files[$key]);
                     continue;
                 }
 
                 $name = VSString::removeLast($file->name());
-                if(file_exists($upgradePath.$name.".lock")) {
+                if(file_exists($upgradePath.$name.'.lock')) {
                     unset($files[$key]);
                 }
             }
@@ -138,8 +138,8 @@ class VSModuleModel extends VSModule
         $version = VSVersion::create($module->getVersion());
         if (!$installer->validateUpgrade($version)) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s",
-                'module_upgrade_invalid', "<br />" . implode("<br />", $installer->getErrors())
+                'Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s',
+                'module_upgrade_invalid', '<br />' . implode('<br />', $installer->getErrors())
             );
         }
 
@@ -150,8 +150,8 @@ class VSModuleModel extends VSModule
             // Rollback
             $installer->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật module: %s",
-                'module_upgrade_error', implode(".", $installer->getErrors())
+                'Có lỗi xảy ra trong quá trình cập nhật module: %s',
+                'module_upgrade_error', implode('.', $installer->getErrors())
             );
         }
 
@@ -174,13 +174,13 @@ class VSModuleModel extends VSModule
         );
 
         $menuModel->setNoCommit();
-        $menuResult = $menuModel->count("admin_menus_path='" . $menuPath . "'");
+        $menuResult = $menuModel->count('admin_menus_path='.$this->doQuote($menuPath));
         if ($menuResult < 1) {
             $menuId = $menuModel->add($menuData);
             if (!$menuId) {
                 $installer->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình thêm menu",
+                    'Có lỗi xảy ra trong quá trình thêm menu',
                     'module_upgrade_insert_menu_fail'
                 );
             }
@@ -203,12 +203,12 @@ class VSModuleModel extends VSModule
                 'status'    => 1,
             );
 
-            $menuResult = $menuModel->count("admin_menus_path='" . $menuData['path'] . "'");
+            $menuResult = $menuModel->count('admin_menus_path='.$this->doQuote($menuData['path']));
             if ($menuResult < 1) {
                 if (!$menuModel->add($menuData)) {
                     $installer->back();
                     throw new VSException(
-                        "Có lỗi xảy ra trong quá trình thêm menu item",
+                        'Có lỗi xảy ra trong quá trình thêm menu item',
                         'module_upgrade_insert_submenu_fail'
                     );
                 }
@@ -220,12 +220,12 @@ class VSModuleModel extends VSModule
             'modules_version' => $installer->getVersion(),
         );
 
-        $updateModuleResult = $this->update($moduleData, array($this->_fieldPrefix . "class" => $installer->getClass()));
+        $updateModuleResult = $this->update($moduleData, array($this->_fieldPrefix . 'class' => $installer->getClass()));
 
         if ($updateModuleResult === false) {
             $installer->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module",
+                'Có lỗi xảy ra trong quá trình cập nhật dữ liệu module',
                 'module_upgrade_update_err'
             );
         }
@@ -238,7 +238,7 @@ class VSModuleModel extends VSModule
     {
         if (!$installer instanceof VSInstallerInterface) {
             throw new VSException(
-                "Installer phải là class thừa kế VSIntallerInterface",
+                'Installer phải là class thừa kế VSIntallerInterface',
                 'module_installer_interface'
             );
         }
@@ -246,7 +246,7 @@ class VSModuleModel extends VSModule
         // Check if this module is compatible to VCMS version
         if ($installer->isCompatible() === false) {
             throw new VSException(
-                "Module %s không tương thích với version của VCMS",
+                'Module %s không tương thích với version của VCMS',
                 'module_installer_not_compatible', $installer->getTitle()
             );
         }
@@ -264,9 +264,9 @@ class VSModuleModel extends VSModule
 
         if (count($uninstalledDeps) > 0) {
             throw new VSException(
-                "Module %s cần được cài đặt trước khi install %s",
+                'Module %s cần được cài đặt trước khi install %s',
                 'module_dependencies_not_installed',
-                implode(", ", $uninstalledDeps), $installer->getTitle()
+                implode(', ', $uninstalledDeps), $installer->getTitle()
             );
         }
 
@@ -305,7 +305,7 @@ class VSModuleModel extends VSModule
         if (!$menuId) {
             $installer->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình thêm menu",
+                'Có lỗi xảy ra trong quá trình thêm menu',
                 'module_install_insert_menu_fail'
             );
         }
@@ -323,18 +323,18 @@ class VSModuleModel extends VSModule
             if (!$menuModel->add($menuData)) {
                 $installer->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình thêm menu item",
+                    'Có lỗi xảy ra trong quá trình thêm menu item',
                     'module_install_insert_submenu_fail'
                 );
             }
         }
     }
 
-    public function install($moduleClass = "")
+    public function install($moduleClass = '')
     {
         if (empty($moduleClass)) {
             throw new VSException(
-                "Không thể xác định module class để tiến hành cài đặt",
+                'Không thể xác định module class để tiến hành cài đặt',
                 'module_install_no_class'
             );
         }
@@ -346,7 +346,7 @@ class VSModuleModel extends VSModule
 
         if (!file_exists($installerPath)) {
             throw new VSException(
-                "Không tìm thấy installer cho module %s",
+                'Không tìm thấy installer cho module %s',
                 'module_install_no_installer', $moduleClass
             );
         }
@@ -359,8 +359,8 @@ class VSModuleModel extends VSModule
         // Validate for installation
         if (!$installer->validateInstall()) {
             throw new VSException(
-                "Data schema cho installer không hợp lệ: %s",
-                'module_install_schema_invalid', "<br /> " . implode("<br /> ", $installer->getErrors())
+                'Data schema cho installer không hợp lệ: %s',
+                'module_install_schema_invalid', '<br /> ' . implode('<br /> ', $installer->getErrors())
             );
         }
 
@@ -371,8 +371,8 @@ class VSModuleModel extends VSModule
             // Rollback
             $installer->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cài đặt: %s",
-                'module_install_error', "<br /> " . implode("<br /> ", $installer->getErrors())
+                'Có lỗi xảy ra trong quá trình cài đặt: %s',
+                'module_install_error', '<br /> ' . implode('<br /> ', $installer->getErrors())
             );
         }
 
@@ -417,7 +417,7 @@ class VSModuleModel extends VSModule
 
             if (!$moduleId) {
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình insert module",
+                    'Có lỗi xảy ra trong quá trình insert module',
                     'module_insert_error'
                 );
             }
@@ -482,7 +482,7 @@ class VSModuleModel extends VSModule
         $result = $this->update($moduleUpdateData, array($this->_primaryKey => $moduleItem->getId()));
         if ($result === false) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module",
+                'Có lỗi xảy ra trong quá trình cập nhật dữ liệu module',
                 'module_update_error'
             );
         }
@@ -496,7 +496,7 @@ class VSModuleModel extends VSModule
     public function createModule($data = array())
     {
         // Initalize module version
-        $data['modules_version'] = "1.0.0";
+        $data['modules_version'] = '1.0.0';
         $this->_entity->init($data);
 
         try {
@@ -507,7 +507,7 @@ class VSModuleModel extends VSModule
 
             if (!$moduleId) {
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình insert module",
+                    'Có lỗi xảy ra trong quá trình insert module',
                     'module_insert_error'
                 );
             }
@@ -541,7 +541,7 @@ class VSModuleModel extends VSModule
         if (empty($parentMenu)) {
             // Creating it
             $parentMenuData = array(
-                'title'     => $this->__lang->t('adminmenu_vcmsother', "Chức năng khác"),
+                'title'     => $this->__lang->t('adminmenu_vcmsother', 'Chức năng khác'),
                 'parent_id' => 0,
                 'path'      => 'vcmsothers',
                 'icon'      => 'fa-chevron-circle-down',
@@ -551,7 +551,7 @@ class VSModuleModel extends VSModule
 
             if (!$parentMenuId = $menuModel->add($parentMenuData)) {
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module",
+                    'Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module',
                     'module_insert_vcmsother_error'
                 );
             }
@@ -571,7 +571,7 @@ class VSModuleModel extends VSModule
 
         if (!$menuModel->add($menuData)) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình tạo menu cho module",
+                'Có lỗi xảy ra trong quá trình tạo menu cho module',
                 'module_insert_menu_error'
             );
         }
@@ -589,7 +589,7 @@ class VSModuleModel extends VSModule
 
         if (empty($moduleName)) {
             throw new VSException(
-                "Không tìm thấy module class để tạo template",
+                'Không tìm thấy module class để tạo template',
                 'module_create_template_no_class'
             );
         }
@@ -610,29 +610,29 @@ class VSModuleModel extends VSModule
     {
         $dir_handle = opendir($src);
         while ($file = readdir($dir_handle)) {
-            if ($file == "." || $file == ".." || $file == "readme.txt") {
+            if ($file == '.' || $file == '..' || $file == 'readme.txt') {
                 continue;
             }
 
             $srcFile  = $file;
             $destFile = $file;
-            if (strpos($file, "MN") !== false) {
-                $destFile = str_replace("MN", $moduleName, $destFile);
+            if (strpos($file, 'MN') !== false) {
+                $destFile = str_replace('MN', $moduleName, $destFile);
             }
 
-            if (is_dir($src . "/" . $srcFile)) {
-                if (!is_dir($dest . "/" . $destFile)) {
-                    mkdir($dest . "/" . $destFile);
+            if (is_dir($src . '/' . $srcFile)) {
+                if (!is_dir($dest . '/' . $destFile)) {
+                    mkdir($dest . '/' . $destFile);
                 }
 
-                self::__copy($moduleName, $moduleTitle, $src . "/" . $srcFile, $dest . "/" . $destFile);
+                self::__copy($moduleName, $moduleTitle, $src . '/' . $srcFile, $dest . '/' . $destFile);
             } else {
-                $fileContent = file_get_contents($src . "/" . $srcFile);
+                $fileContent = file_get_contents($src . '/' . $srcFile);
                 $fileContent = str_replace('mnk', strtolower($moduleName), $fileContent);
                 $fileContent = str_replace('Mnt', ucwords($moduleTitle), $fileContent);
                 $fileContent = str_replace('MN', $moduleName, $fileContent);
 
-                file_put_contents($dest . "/" . $destFile, $fileContent);
+                file_put_contents($dest . '/' . $destFile, $fileContent);
             }
         }
         closedir($dir_handle);
@@ -645,13 +645,13 @@ class VSModuleModel extends VSModule
      * @param $moduleId (int) - Id of module want to update.
      * @return null or true.
      */
-    public function updateStatus($field = "", $status = false, $moduleId = 0)
+    public function updateStatus($field = '', $status = false, $moduleId = 0)
     {
         $moduleId = intval($moduleId);
         $result   = $this->update(array($this->_fieldPrefix . $field => $status), array($this->_primaryKey => $moduleId));
         if ($result === false) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật trạng thái module",
+                'Có lỗi xảy ra trong quá trình cập nhật trạng thái module',
                 'module_update_status_error'
             );
         }
@@ -667,7 +667,7 @@ class VSModuleModel extends VSModule
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'is_public' => 1,
             $this->_fieldPrefix.'status' => 1
-        ),"ORDER BY ".$this->_fieldPrefix."class");
+        ),'ORDER BY '.$this->_fieldPrefix.'class');
 
         $modules = array();
         foreach ($data as $k => $v) {
@@ -687,7 +687,7 @@ class VSModuleModel extends VSModule
      */
     public function getAll($checkUpdate = true)
     {
-        $data = $this->get(array(), array(), "ORDER BY modules_class");
+        $data = $this->get(array(), array(), 'ORDER BY modules_class');
 
         $modules = array();
         foreach ($data as $row) {

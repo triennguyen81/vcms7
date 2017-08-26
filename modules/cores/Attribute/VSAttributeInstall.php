@@ -29,11 +29,11 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Thuộc tính đối tượng");
-        $this->_setDescription("Module quản lý Thuộc tính dành cho quản trị viên VCMS");
+        $this->_setTitle('Thuộc tính đối tượng');
+        $this->_setDescription('Module quản lý Thuộc tính dành cho quản trị viên VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -46,7 +46,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
         /**
          * Table store attribute data.
          */
@@ -111,7 +111,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->addVersion("1.1")
+        // ->addVersion('1.1')
         //     ->addTable('attributes_objects_text')
         //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
         //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')

@@ -47,11 +47,11 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         if(empty($objects)) return;
 
         $moduleName = VSModule::parseName(current($objects));
-        $sql = "SELECT g.*, gro.".$this->_objectPrefix."object_id AS id FROM ".$this->_tableName." g".
-            " LEFT JOIN ".$this->_tableObject." gro".
-            " ON gro.".$this->_objectPrefix."group_id=g.".$this->_primaryKey.
-            " WHERE gro.".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
-            " AND gro.".$this->_objectPrefix."object_id IN (".VSString::implode(", ", VSArray::keys($objects)).")";
+        $sql = 'SELECT g.*, gro.'.$this->_objectPrefix.'object_id AS id FROM '.$this->_tableName.' g'.
+            ' LEFT JOIN '.$this->_tableObject.' gro'.
+            ' ON gro.'.$this->_objectPrefix.'group_id=g.'.$this->_primaryKey.
+            ' WHERE gro.'.$this->_objectPrefix.'object_type='.$this->doQuote($moduleName).
+            ' AND gro.'.$this->_objectPrefix.'object_id IN ('.VSString::implode(', ', VSArray::keys($objects)).')';
         $data = $this->query($sql);
         foreach($data as $row) {
             $group = clone $this->_entity->init($row);
@@ -98,12 +98,12 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     public function getByKeys($keys = array())
     {
         if (empty($keys) || !is_array($keys)) {
-            throw new VSException(__METHOD__ . " - Keys are empty or not an array");
+            throw new VSException(__METHOD__ . ' - Keys are empty or not an array');
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "key IN (" . VSString::implode(",", $keys, "'%s'") . ")" .
-        " AND " . $this->_fieldPrefix . "status=1";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'key IN (' . VSString::implode(',', $keys, ''%s'') . ')' .
+        ' AND ' . $this->_fieldPrefix . 'status=1';
         $result = $this->query($sql);
 
         $groups = array();

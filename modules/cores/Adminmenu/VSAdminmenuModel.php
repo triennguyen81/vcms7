@@ -10,9 +10,9 @@
 
 class VSAdminmenuModel extends VSModelBackend
 {
-    protected $_tableName   = TABLE_PREFIX . "admin_menus";
-    protected $_primaryKey  = "admin_menus_id";
-    protected $_fieldPrefix = "admin_menus_";
+    protected $_tableName   = TABLE_PREFIX . 'admin_menus';
+    protected $_primaryKey  = 'admin_menus_id';
+    protected $_fieldPrefix = 'admin_menus_';
 
     /**
      * GetInstance
@@ -36,7 +36,7 @@ class VSAdminmenuModel extends VSModelBackend
     public function move($id = 0, $parentId = 0, $order = 0)
     {
         if (empty($id)) {
-            throw new VSException(__METHOD__ . " - Menu id cannot be empty");
+            throw new VSException(__METHOD__ . ' - Menu id cannot be empty');
         }
         $order = intval($order);
         $item  = $this->getItem($id);
@@ -45,7 +45,7 @@ class VSAdminmenuModel extends VSModelBackend
         $data = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $item->getParentId(),
             $this->_fieldPrefix . 'status'    => 1,
-        ), "ORDER BY " . $this->_fieldPrefix . "order LIMIT " . intval($order) . ",1");
+        ), 'ORDER BY ' . $this->_fieldPrefix . 'order LIMIT ' . intval($order) . ',1');
 
         if (empty($data) || $order == 0) {
             $maxId = $this->max($this->_fieldPrefix . 'id');
@@ -66,7 +66,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         if ($result == false) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật vị trí menu",
+                'Có lỗi xảy ra trong quá trình cập nhật vị trí menu',
                 'adminmenu_move_error'
             );
         }
@@ -98,7 +98,7 @@ class VSAdminmenuModel extends VSModelBackend
         // Check if user choose itself as parent
         if ($menu->getParentId() == $menuId) {
             throw new VSException(
-                "Menu id và parent id không thể trùng nhau",
+                'Menu id và parent id không thể trùng nhau',
                 'adminmenu_parent_error'
             );
         }
@@ -106,7 +106,7 @@ class VSAdminmenuModel extends VSModelBackend
         // Check if this menu has children
         if ($this->__countChildren($menuId) > 0 && $menu->getParentId() != 0) {
             throw new VSException(
-                "Hệ thống menu hai cấp, chỉ menu không có con mới có thể làm con của menu khác",
+                'Hệ thống menu hai cấp, chỉ menu không có con mới có thể làm con của menu khác',
                 'adminmenu_child_error'
             );
         }
@@ -121,13 +121,13 @@ class VSAdminmenuModel extends VSModelBackend
     {
         $parentId = intval($parentId);
         // First getting all children
-        $childrenData = $this->get(array(), array($this->_fieldPrefix . "parent_id" => $parentId));
+        $childrenData = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => $parentId));
         foreach ($childrenData as $data) {
             $menu = $this->_entity->init($data);
             $menu->removeTitle();
         }
 
-        $this->massDelete(array($this->_fieldPrefix . "parent_id" => $parentId));
+        $this->massDelete(array($this->_fieldPrefix . 'parent_id' => $parentId));
     }
 
     public function remove($menuId = 0)
@@ -143,7 +143,7 @@ class VSAdminmenuModel extends VSModelBackend
             // Set back the menu title
             $menuItem->setTitle($menuTitle);
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá dữ liệu menu",
+                'Có lỗi xảy ra trong quá trình xoá dữ liệu menu',
                 'adminmenu_delete_error'
             );
         }
@@ -156,7 +156,7 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
-    public function getMenuByPath($path = "")
+    public function getMenuByPath($path = '')
     {
         $menuData = $this->get(array(), array($this->_fieldPrefix . 'path' => $path));
 
@@ -178,7 +178,7 @@ class VSAdminmenuModel extends VSModelBackend
     public function add($data = array())
     {
         if(empty($data['title']) && empty($data['path'])) {
-            throw new VSException(__METHOD__." - Title and path are empty");
+            throw new VSException(__METHOD__.' - Title and path are empty');
         }
 
         // Start transaction
@@ -206,7 +206,7 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         $data = $this->get(array(), $condition,
-            "ORDER BY ".$this->_fieldPrefix."parent_id," . $this->_fieldPrefix . "order DESC");
+            'ORDER BY '.$this->_fieldPrefix.'parent_id,' . $this->_fieldPrefix . 'order DESC');
 
         $menus = array();
         foreach ($data as $k => $v) {
