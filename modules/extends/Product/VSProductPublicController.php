@@ -118,7 +118,9 @@ class VSProductPublicController extends VSControllerPublic
             'paging'     => true,
         );
 
-        $products       = $this->model->getAll($filters);
+        $products    = $this->model->getAll($filters);
+        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+
         $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . " " . $this->request->get('page') : '';
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Sản phẩm'));
@@ -126,7 +128,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'products' => $products,
+            'products'    => $products,
+            'productImgs' => $productImgs,
         ));
     }
 

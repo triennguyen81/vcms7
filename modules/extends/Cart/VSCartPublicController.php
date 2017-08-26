@@ -238,9 +238,9 @@ class VSCartPublicController extends VSControllerPublic
     public function add()
     {
         $this->__addItem(array(
-            'product_id'      => $this->request->get('product_id'),
+            'product_id'      => $this->request->vs(2),
             'configurable_id' => $this->request->get('configurable_id'),
-            'quantity'        => $this->request->get('quantity'),
+            'quantity'        => $this->request->vs(3),
             'is_ajax'         => empty($this->request->get('ajax')) ? false : true,
             'return'          => $this->request->get('return'),
         ));

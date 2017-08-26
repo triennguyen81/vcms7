@@ -21,7 +21,7 @@ class VSRequest implements VSInterfaceLibrary
     private static $__instance = null;
     private static $__vs       = null;
     private static $__vsString = "";
-    private static $__post = null;
+    private static $__post     = null;
 
     /**
      * The key that indicates an 'overridden' request method.
@@ -74,7 +74,8 @@ class VSRequest implements VSInterfaceLibrary
         'rss'  => array('application/rss+xml'),
     );
 
-    public static function isCrawler(array $headers = null, $userAgent = null) {
+    public static function isCrawler(array $headers = null, $userAgent = null)
+    {
         $crawlerDetect = new CrawlerDetect($headers, $userAgent);
         return $crawlerDetect->isCrawler($userAgent);
     }
@@ -121,9 +122,10 @@ class VSRequest implements VSInterfaceLibrary
      * @param  integer $index [description]
      * @return [type]         [description]
      */
-    public static function from($index = 0) {
+    public static function from($index = 0)
+    {
         $path = array();
-        while(!empty(self::$__vs[$index])) {
+        while (!empty(self::$__vs[$index])) {
             $path[] = self::$__vs[$index];
             $index++;
         }
@@ -224,7 +226,6 @@ class VSRequest implements VSInterfaceLibrary
             $tmp               = explode('=', $v);
             $arrQuery[$tmp[0]] = isset($tmp[1]) ? $tmp[1] : '';
         }
-        ddd($arrQuery);
     }
 
     /**
@@ -368,9 +369,13 @@ class VSRequest implements VSInterfaceLibrary
         return static::lookup($_GET, $key, $default);
     }
 
-    public static function setPost($key, $value = "") {
+    public static function setPost($key, $value = "")
+    {
         // Just make sure this function won't by pass self::post first setting value
-        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
+        if (self::$__post === null) {
+            self::$__post = static::lookup($_POST, null, null);
+        }
+
         self::$__post[$key] = $value;
     }
 
@@ -383,10 +388,17 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function post($key = null, $default = null)
     {
-        if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);
-        if($key === null) return self::$__post;
+        if (self::$__post === null) {
+            self::$__post = static::lookup($_POST, null, null);
+        }
 
-        if(!isset(self::$__post[$key])) return null;
+        if ($key === null) {
+            return self::$__post;
+        }
+
+        if (!isset(self::$__post[$key])) {
+            return null;
+        }
 
         return self::$__post[$key];
     }
@@ -1142,11 +1154,11 @@ class VSRequest implements VSInterfaceLibrary
     public static function rest($api = "", $data = array())
     {
         // Build rest url
-        if(VS_REST_URL === false) {
-            throw new VSException(__METHOD__." - Rest URL is empty");
+        if (VS_REST_URL === false) {
+            throw new VSException(__METHOD__ . " - Rest URL is empty");
         }
 
-        $url             = VS_REST_URL . $api . '/';
+        $url = VS_REST_URL . $api . '/';
 
         $data['website'] = BASE_URL;
 
@@ -1157,19 +1169,18 @@ class VSRequest implements VSInterfaceLibrary
     {
         try {
             $response = Requests::post($url, $headers, $data, $options);
-        }
-        catch(Exception $e) {
+        } catch (Exception $e) {
             throw new VSException($e->getMessage());
         }
 
         return $response;
     }
 
-    public static function doGet($url, $headers = array(), $options = array()) {
+    public static function doGet($url, $headers = array(), $options = array())
+    {
         try {
-            $response = Requests::get($url,$headers,$options);
-        }
-        catch(Exception $e) {
+            $response = Requests::get($url, $headers, $options);
+        } catch (Exception $e) {
             throw new VSException($e->getMessage());
         }
 

@@ -21,7 +21,7 @@ class VSProductEntity extends VSEntity
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes    = array();
+    private $__attributes = array();
     /**
      * Attributes of configurable product.
      * @var array - List of VSAttributeEntity.
@@ -37,14 +37,14 @@ class VSProductEntity extends VSEntity
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
      */
-    private $__attributeGroup = null;
-    private $__bundleOptions = array();
-    private $__options       = array();
+    private $__attributeGroup  = null;
+    private $__bundleOptions   = array();
+    private $__options         = array();
     private $__relatedProducts = array();
-    private $__lowestPrice = 1000000000000;
-    private $__highestPrice = 0;
+    private $__lowestPrice     = 1000000000000;
+    private $__highestPrice    = 0;
 
-    private $__sellPrice = null;
+    private $__sellPrice          = null;
     private $__hasDiscountedPrice = null;
 
     /**
@@ -52,77 +52,93 @@ class VSProductEntity extends VSEntity
      * @var VSArticleViewEntity
      */
     private $__tracking = null;
-    
-    public function tracking() {
+
+    public function tracking()
+    {
         return $this->__tracking;
     }
 
-    public function setTracking(VSEntity $tracking) {
+    public function setTracking(VSEntity $tracking)
+    {
         $this->__tracking = $tracking;
     }
 
-    public function isConfigurable() {
+    public function isConfigurable()
+    {
         return $this->getType() == VSProductType::CONFIGURABLE;
     }
 
-    public function addArticle(VSArticleEntity $article) {
+    public function addArticle(VSArticleEntity $article)
+    {
         $this->__articles[$article->getId()] = $article;
     }
 
-    public function articles() {
+    public function articles()
+    {
         return $this->__articles;
     }
 
-    public function addArticles($articles = array()) {
+    public function addArticles($articles = array())
+    {
         $this->__articles = $articles;
     }
 
-    public function tierPrices() {
+    public function tierPrices()
+    {
         return $this->__tierPrices;
     }
 
-    public function addTierPrices($prices = array()) {
+    public function addTierPrices($prices = array())
+    {
         $this->__tierPrices = $prices;
     }
 
-    public function userGroupPrice() {
+    public function userGroupPrice()
+    {
         return current($this->__userGroupPrices);
     }
 
-    public function addUserGroupPrice(VSEntity $price) {
+    public function addUserGroupPrice(VSEntity $price)
+    {
         $this->__userGroupPrices[$price->getId()] = $price;
     }
 
-    public function addUserGroupPrices($prices = array()) {
+    public function addUserGroupPrices($prices = array())
+    {
         $this->__userGroupPrices = $prices;
     }
 
-    public function attributeGroup() {
+    public function attributeGroup()
+    {
         return $this->__attributeGroup;
     }
 
-    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+    public function setAttributeGroup(VSAttributeGroupEntity $group)
+    {
         $this->__attributeGroup = $group;
     }
 
-    public function hasDiscountedPrice($quantity = 1) {
-        if(true === $this->__hasDiscountedPrice) return $this->__hasDiscountedPrice;
+    public function hasDiscountedPrice($quantity = 1)
+    {
+        if (true === $this->__hasDiscountedPrice) {
+            return $this->__hasDiscountedPrice;
+        }
 
         $this->__hasDiscountedPrice = true;
-        if($this->hasSpecialPriceNow()) {
+        if ($this->hasSpecialPriceNow()) {
             return true;
         }
 
-        if(!empty($this->userGroupPrice())) {
+        if (!empty($this->userGroupPrice())) {
             $userGroupPrice = $this->userGroupPrice();
-            if($userGroupPrice->getPrice() > 0) {
+            if ($userGroupPrice->getPrice() > 0) {
                 return true;
             }
         }
 
-        if($this->__tierPrices && $quantity){
-            foreach($this->__tierPrices as $price) {
-                if($quantity >= $price->getQuantity()) {
+        if ($this->__tierPrices && $quantity) {
+            foreach ($this->__tierPrices as $price) {
+                if ($quantity >= $price->getQuantity()) {
                     return true;
                 }
             }
@@ -135,25 +151,28 @@ class VSProductEntity extends VSEntity
      * Product sell price. Auto identify sell price from original or special price.
      * @return string - Price string as decimal type from database.
      */
-    public function sellPrice($quantity = 1) {
-        if(null !== $this->__sellPrice) return $this->__sellPrice;
+    public function sellPrice($quantity = 1)
+    {
+        if (null !== $this->__sellPrice) {
+            return $this->__sellPrice;
+        }
 
-        if($this->hasSpecialPriceNow()) {
+        if ($this->hasSpecialPriceNow()) {
             $this->__sellPrice = $this->getSpecialPrice();
             return $this->__sellPrice;
         }
 
-        if(!empty($this->userGroupPrice())) {
+        if (!empty($this->userGroupPrice())) {
             $userGroupPrice = $this->userGroupPrice();
-            if($userGroupPrice->getPrice() > 0) {
+            if ($userGroupPrice->getPrice() > 0) {
                 $this->__sellPrice = $userGroupPrice->getPrice();
                 return $this->__sellPrice;
             }
         }
 
-        if($this->__tierPrices && $quantity){
-            foreach($this->__tierPrices as $price) {
-                if($quantity >= $price->getQuantity()) {
+        if ($this->__tierPrices && $quantity) {
+            foreach ($this->__tierPrices as $price) {
+                if ($quantity >= $price->getQuantity()) {
                     $tierPrice = $price->getPrice();
                 }
             }
@@ -166,31 +185,38 @@ class VSProductEntity extends VSEntity
         return $this->__sellPrice;
     }
 
-    public function highestPrice() {
+    public function highestPrice()
+    {
         return $this->__highestPrice;
     }
 
-    public function lowestPrice() {
+    public function lowestPrice()
+    {
         return $this->__lowestPrice;
     }
 
-    public function setLowestPrice($price = 0) {
+    public function setLowestPrice($price = 0)
+    {
         $this->__lowestPrice = $price;
     }
 
-    public function setHighestPrice($price = 0) {
+    public function setHighestPrice($price = 0)
+    {
         $this->__highestPrice = $price;
     }
 
-    public function getRelatedProducts() {
+    public function getRelatedProducts()
+    {
         return $this->__relatedProducts;
     }
 
-    public function addRelatedProduct(VSProductEntity $product) {
+    public function addRelatedProduct(VSProductEntity $product)
+    {
         $this->__relatedProducts[$product->getId()] = $product;
     }
 
-    public function addRelatedProducts($products = array()) {
+    public function addRelatedProducts($products = array())
+    {
         // Don't add if options is not array
         if (!is_array($products) || empty($products)) {
             return;
@@ -199,7 +225,8 @@ class VSProductEntity extends VSEntity
         $this->__relatedProducts += $products;
     }
 
-    public function attributes() {
+    public function attributes()
+    {
         return $this->__attributes;
     }
 
@@ -222,24 +249,28 @@ class VSProductEntity extends VSEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function configurableProducts() {
+    public function configurableProducts()
+    {
         return $this->__configurableProducts;
     }
-    public function addConfigurableProducts($products = array()) {
+    public function addConfigurableProducts($products = array())
+    {
         $this->__configurableProducts = $products;
     }
     /**
      * Retrieve configurable attributes of an configurable product.
      * @return array - List of VSAttributeEntity.
      */
-    public function configurableAttributes() {
+    public function configurableAttributes()
+    {
         return $this->__configurableAttributes;
     }
     /**
      * Add configurable attributes of an configurable product.
      * @param  array $attributes
      */
-    public function addConfigurableAttributes($attributes = array()) {
+    public function addConfigurableAttributes($attributes = array())
+    {
         $this->__configurableAttributes = $attributes;
     }
 
@@ -297,7 +328,8 @@ class VSProductEntity extends VSEntity
         return $this->__bundleOptions;
     }
 
-    public function addBundleOption(VSProductBundleOptionEntity $option) {
+    public function addBundleOption(VSProductBundleOptionEntity $option)
+    {
         $this->__bundleOptions[$option->getId()] = $option;
     }
 
@@ -336,8 +368,13 @@ class VSProductEntity extends VSEntity
     {
     }
 
-    public function discountPercent() {
-        return (1-$this->getSpecialPrice()/$this->getPrice())*100;
+    public function discountPercent()
+    {
+        if ($this->getPrice() == 0) {
+            return 0;
+        }
+
+        return (1 - $this->getSpecialPrice() / $this->getPrice()) * 100;
     }
     /**
      * Check if product has special price now.
@@ -377,16 +414,23 @@ class VSProductEntity extends VSEntity
     {
         try {
             $currentTime = VSDateTime::create();
-            $dtFrom = VSDateTime::createFromFormat("Y-m-d",$this->getNewFrom());
-            $dtTo = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
+            $dtFrom      = VSDateTime::createFromFormat("Y-m-d", $this->getNewFrom());
+            $dtTo        = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
             // New from is earlier than now
-            if($dtFrom->isLater($currentTime)) return false;
-            if($dtTo->isEmpty()) {
-                if($dtFrom->isEmpty()) return false;
+            if ($dtFrom->isLater($currentTime)) {
+                return false;
             }
-            elseif($dtTo->isEarlier($currentTime)) return false;
-        }
-        catch(Exception $e) { return false; }
+
+            if ($dtTo->isEmpty()) {
+                if ($dtFrom->isEmpty()) {
+                    return false;
+                }
+
+            } elseif ($dtTo->isEarlier($currentTime)) {
+                return false;
+            }
+
+        } catch (Exception $e) {return false;}
 
         return true;
     }
@@ -404,10 +448,12 @@ class VSProductEntity extends VSEntity
     public function newTo()
     {
         try {
-            $dtTo = VSDateTime::createFromFormat("Y-m-d",$this->getNewTo());
-            if($dtTo->isEmpty()) return '';
-        }
-        catch(Exception $e) {
+            $dtTo = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
+            if ($dtTo->isEmpty()) {
+                return '';
+            }
+
+        } catch (Exception $e) {
             return '';
         }
 
@@ -417,10 +463,12 @@ class VSProductEntity extends VSEntity
     public function newFrom()
     {
         try {
-            $dtFrom = VSDateTime::createFromFormat("Y-m-d",$this->getNewFrom());
-            if($dtFrom->isEmpty()) return '';
-        }
-        catch(Exception $e) {
+            $dtFrom = VSDateTime::createFromFormat("Y-m-d", $this->getNewFrom());
+            if ($dtFrom->isEmpty()) {
+                return '';
+            }
+
+        } catch (Exception $e) {
             return '';
         }
 

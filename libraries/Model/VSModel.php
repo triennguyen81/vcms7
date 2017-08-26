@@ -116,7 +116,8 @@ class VSModel
      * Set the paging elements.
      * @param  array $pagingElements
      */
-    public function setPagingElements($pagingElements = array()) {
+    public function setPagingElements($pagingElements = array())
+    {
         $this->_pagingElements = $pagingElements;
     }
 
@@ -138,11 +139,16 @@ class VSModel
     {
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
-            if(empty($key) || !$this->_entity->hasField($key)) continue;
+            if (empty($key) || !$this->_entity->hasField($key)) {
+                continue;
+            }
+
             $arrayOrder[] = $this->_fieldPrefix . $key . " " . $order;
         }
 
-        if(empty($arrayOrder)) return '';
+        if (empty($arrayOrder)) {
+            return '';
+        }
 
         $sql = VSString::implode(", ", $arrayOrder);
         return $sql;
@@ -291,7 +297,7 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
+        if (isset($data[$this->_fieldPrefix . 'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
         } else {
             // Reset entity
@@ -385,8 +391,11 @@ class VSModel
         // $altSql = VSString::removeLast($altSql, " GROUP BY");
 
         $result = $this->query($altSql);
-        if(count($result) > 1) $this->_totalRows = count($result);
-        else $this->_totalRows = current($result)['numrows'];
+        if (count($result) > 1) {
+            $this->_totalRows = count($result);
+        } else {
+            $this->_totalRows = current($result)['numrows'];
+        }
 
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
@@ -397,7 +406,9 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        if ($paging === true) {
+            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        }
 
         return $this->query($sql);
     }
@@ -449,7 +460,7 @@ class VSModel
         }
 
         // Virtual data filter
-        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+        if ($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
@@ -457,10 +468,12 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-           if($count>1)
+            if ($count > 1) {
                 $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
-            else
+            } else {
                 $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            }
+
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
@@ -759,8 +772,11 @@ class VSModel
             $startRow = 0;
         }
 
-        if(!isset($extra['paging'])) $extra['paging'] = true;
-        if(true === $extra['paging']) {
+        if (!isset($extra['paging'])) {
+            $extra['paging'] = true;
+        }
+
+        if (true === $extra['paging']) {
             // Setting start row and limit record set
             $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
             // Build paging
