@@ -78,6 +78,25 @@ class VSModel
     protected $_noCommit = false;
 
     /**
+     * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
+     * Initialize in constructor will make error because of overload by recursion.
+     * This why we declare private property here without double low hyphen and use get magic method to initialize it.
+     * @var VSLanguage
+     */
+    private $lang = null;
+    /**
+     * Get magic method.
+     * @param  string $name - Name of inaccessible property.
+     * @return mixed
+     */
+    public function __get($name = '') {
+        if($name === 'lang') {
+            if(null === $this->lang) $this->lang = VSLanguage::loadLanguage();
+            return $this->lang;
+        }
+    }
+
+    /**
      * Get primary key property
      * @return string
      */

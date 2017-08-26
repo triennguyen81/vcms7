@@ -21,3 +21,13 @@
 	{% endfor %}
 </div>
 {% endif %}
+{% if ALERT.hasInfo %}
+<div class="alert alert-info alert-dismissible">
+	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+	{% set groupInfo = ALERT.getInfo %}
+	{% if groupInfo.title is not empty %}<h4><i class="icon fa fa-info"></i> {{ MESSAGETITLE }}!</h4>{% endif %}
+	{% for message in groupInfo.messages %}
+	<p>{{ message|raw }}</p>
+	{% endfor %}
+</div>
+{% endif %}

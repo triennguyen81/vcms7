@@ -263,12 +263,16 @@ class VSModuleModel extends VSModule
         }
 
         if (count($uninstalledDeps) > 0) {
+            VSAlert::setInfo(sprintf(
+                $this->lang->t(
+                    'module_dependencies_not_install_hint',
+                    'Bạn có thể tiến hành cài đặt bằng cách bấm vào tên module tương ứng tại đây: %s'
+                ), VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
+            ));
             throw new VSException(
-                'Module %s cần được cài đặt trước khi install %s.
-                Bấm vào đường link tương ứng sau đây để tiến hành cài đặt: %s',
+                'Module %s cần được cài đặt trước khi install %s.',
                 'module_dependencies_not_installed',
-                VSString::implode(', ', $uninstalledDeps), $installer->getTitle(),
-                VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
+                VSString::implode(', ', $uninstalledDeps), $installer->getTitle()
             );
         }
 
