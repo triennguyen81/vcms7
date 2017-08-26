@@ -18,7 +18,9 @@ VSDateTimeZone::setDefault($timeZone);
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'Frontpage';
+$defaultModule = ucfirst(VSSetting::s('admin_default_module','Frontpage'));
+// ddd($defaultModule);
+$controllerName = $controllerName ? $controllerName : $defaultModule;
 $actionName     = $actionName ? $actionName : 'index';
 
 // Check admin login
@@ -58,7 +60,7 @@ if ($adminLoginStatus === true) {
     // Check if module is installed
     $moduleName = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)
-        && $controllerName != 'Frontpage'
+        && $controllerName != $defaultModule
         && $controllerName != 'Module') {
         // If requested module is not installed
         // Check if module is virtual

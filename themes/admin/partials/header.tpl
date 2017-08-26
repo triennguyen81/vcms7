@@ -25,7 +25,8 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>
+                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>{% endif %}
+                {% if SETTING.s('admin_topmenu_view_public_languages', 1) %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
@@ -34,7 +35,8 @@
                     {% endfor %}
                     </ul>
                 </li>
-                {% if ADMIN.hasPermission('admin/changemode') %}
+                {% endif %}
+                {% if ADMIN.isSuperRoot and ADMIN.hasPermission('admin/changemode') %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
@@ -46,7 +48,7 @@
                 </li>
                 {% endif %}
                 <!-- Quick permission setup -->
-                {% if ADMIN.hasPermission('permission/add') %}
+                {% if ADMIN.isSuperRoot and ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
                     <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
@@ -66,7 +68,7 @@
                     <ul class="dropdown-menu">
                         <!-- Menu Footer-->
                         <li class="user-footer">
-                            {% if not ADMIN.isRoot %}
+                            {% if not ADMIN.isSuperRoot %}
                             <div class="pull-left">
                                 <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                             </div>

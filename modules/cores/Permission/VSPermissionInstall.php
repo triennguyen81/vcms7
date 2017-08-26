@@ -100,8 +100,14 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1')
             ->addTable('groups')
                 ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
+                ->addColumn('view_in_other')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện khác')
+                ->addIndex(array('view_in_admin_form','view_in_other'))
+                ->addIndex('view_in_other')
             ->addTable('roles')
                 ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
+                ->addColumn('view_in_other')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện khác')
+                ->addIndex(array('view_in_admin_form','view_in_other'))
+                ->addIndex('view_in_other')
             ->addTable('groups_permissions')
                 ->renameColumn('groups_id','group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
                 ->renameColumn('permissions_id','permission_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
@@ -134,6 +140,16 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     {
         $permission  = VSPermission::getInstance();
         $permissions = array(
+            array(
+                'title' => 'Chọn chế độ quản trị',
+                'description' => 'Cho phép chọn chế độ quản trị ở Top Right Menu',
+                'path'  => 'admin/changemode'
+            ),
+            array(
+                'title' => 'Thêm quyền',
+                'description' => 'Thêm phân quyền mới cho quản trị viên',
+                'path'  => 'permission/add'
+            ),
             array(
                 'title' => 'Thêm ngôn ngữ mới',
                 'path'  => 'language/add',

@@ -44,7 +44,7 @@ class VSControllerERP extends VSControllerBackend {
         $stringEndDate = $endDate->format('Y-m-d');
         $this->saveEndDate($stringEndDate);
 
-        return $endDate;
+        return $stringEndDate;
     }
 
     public function saveEndDate($date = '') {

@@ -18,7 +18,7 @@ class VSPosModel extends VSModelERP
     protected $_fieldPrefix = 'poss_';
 
     protected $_tableRole = TABLE_PREFIX.'pos_roles';
-    protected $_rolePrefix = 'pos_roles_';
+    protected $_prefixRole = 'pos_roles_';
 
     protected $_tableAdmin = TABLE_PREFIX.'admin';
     protected $_adminPrefix = 'admin_';
@@ -50,18 +50,77 @@ class VSPosModel extends VSModelERP
 
     public function getAll($filters = array())
     {
-        $elements = array();
-        $where    = array();
-        if (isset($filters['status']) && $filters['status'] === true) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        $sql = 'SELECT * FROM '.$this->_tableName;
+
+        $conditions = array();
+        if (isset($filters['status'])) {
+            $status = 0;
+            if($filters['status'] === true) $status = 1;
+
+            $conditions[] = $this->_fieldPrefix.'status = '.$status;
         }
 
-        $elements['where'] = $where;
+        if(!empty($conditions)) {
+            $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        }
 
-        $data     = $this->getPaging($elements);
-        $this->_poss  = $this->parseEntities($data);
+        $data     = $this->getPagingByCustomSQL($sql);
+        $poss = $this->parseEntities($data);
 
-        return $this->_poss;
+        return $poss;
+    }
+
+    /**
+     * Check if a user has role in POS yet.
+     * @param  integer $posId   - POS id.
+     * @param  integer $userId  - User id.
+     * @param  integer $groupId - Group id.
+     * @return boolean
+     */
+    public function hasRole($posId, $userId, $groupId) {
+        $result = $this->count(
+            $this->_prefixRole.'pos_id = '.$posId.
+            ' AND '.$this->_prefixRole.'user_id = '.$userId.
+            ' AND '.$this->_prefixRole.'group_id'
+            , $this->_tableRole);
+
+        return $result > 0;
+    }
+
+    /**
+     * Change role for a user in pos.
+     * @param  integer $posId   - POS id.
+     * @param  integer $userId  - User id.
+     * @param  integer $groupId - Group id.
+     * @return boolean
+     */
+    public function changeGroup($posId, $userId, $groupId) {
+        if($this->hasRole($posId, $userId, $groupId)) {
+            $result = $this->update(array(
+                $this->_prefixRole.'group_id' => $groupId,
+            ), array(
+                $this->_prefixRole.'pos_id' => $posId,
+                $this->_prefixRole.'user_id' => $userId
+            ),'', $this->_tableRole);
+
+            if(false === $result) {
+                throw new VSException('Có lỗi xảy ra trong quá trình cập nhật vai trò', 'pos_update_role_error');
+            }
+
+            return true;
+        }
+
+        $result = $this->insert(array(
+            $this->_prefixRole.'pos_id' => $posId,
+            $this->_prefixRole.'user_id' => $userId,
+            $this->_prefixRole.'group_id' => $groupId
+        ), $this->_tableRole);
+
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật vai trò', 'pos_update_role_error');
+        }
+
+        return true;
     }
 
     public function __addRoles($posId = 0, $data = array())
@@ -79,9 +138,9 @@ class VSPosModel extends VSModelERP
             }
 
             $this->insert(array(
-                $this->_rolePrefix.'pos_id' => $posId,
-                $this->_rolePrefix.'user_id' => $userId,
-                $this->_rolePrefix.'group_id' => $data['group_id'][$key]
+                $this->_prefixRole.'pos_id' => $posId,
+                $this->_prefixRole.'user_id' => $userId,
+                $this->_prefixRole.'group_id' => $data['group_id'][$key]
             ), $this->_tableRole);
         }
     }
@@ -441,8 +500,8 @@ class VSPosModel extends VSModelERP
     public function removeRole($posId, $userId)
     {
         $result = $this->massDelete(array(
-            $this->_rolePrefix.'pos_id' => $posId,
-            $this->_rolePrefix.'user_id' => $userId
+            $this->_prefixRole.'pos_id' => $posId,
+            $this->_prefixRole.'user_id' => $userId
         ), $this->_tableRole);
 
         if (false === $result) {
@@ -450,25 +509,12 @@ class VSPosModel extends VSModelERP
         }
     }
 
-    public function changeGroup($posId, $userId, $groupId)
-    {
-        $sql = 'UPDATE '.$this->_tableRole.'
-            SET '.$this->_rolePrefix.'group_id = ?
-            WHERE '.$this->_rolePrefix.'pos_id = ?
-            AND '.$this->_rolePrefix.'user_id = ?';
-
-        $result = $this->query($sql, array($groupId, $posId, $userId));
-        if (false === $result) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật vai trò', 'pos_change_group_error');
-        }
-    }
-
     public function changeUser($posId, $userId, $newUserId)
     {
         $sql = 'UPDATE '.$this->_tableRole.'
-            SET '.$this->_rolePrefix.'user_id = ?
-            WHERE '.$this->_rolePrefix.'pos_id = ?
-            AND '.$this->_rolePrefix.'user_id = ?';
+            SET '.$this->_prefixRole.'user_id = ?
+            WHERE '.$this->_prefixRole.'pos_id = ?
+            AND '.$this->_prefixRole.'user_id = ?';
 
         $result = $this->query($sql, array($newUserId, $posId, $userId));
         if (false === $result) {
@@ -496,14 +542,27 @@ class VSPosModel extends VSModelERP
         $this->end();
     }
 
+    public function loadRoleByPoss($poss = array()) {
+        $sql = 'SELECT * FROM '.$this->_tableRole.'
+            WHERE '.$this->_prefixRole.'pos_id IN ('.VSString::implode(',',VSArray::keys($poss)).')';
+        $data = $this->query($sql);
+
+        foreach ($data as $row) {
+            $poss[$row[$this->_prefixRole.'pos_id']]->addRole(
+                $row[$this->_prefixRole.'group_id'],
+                $row[$this->_prefixRole.'user_id']
+            );
+        }
+    }
+
     public function loadRoles(VSPosEntity $pos)
     {
         $sql = 'SELECT * FROM '.$this->_tableRole.' r
             LEFT JOIN '.$this->_tableAdmin.' a
-            ON a.'.$this->_adminPrefix.'id=r.'.$this->_rolePrefix.'user_id
+            ON a.'.$this->_adminPrefix.'id=r.'.$this->_prefixRole.'user_id
             LEFT JOIN '.$this->_tableGroup.' g
-            ON g.'.$this->_groupPrefix.'id=r.'.$this->_rolePrefix.'group_id
-            WHERE '.$this->_rolePrefix.'pos_id='.$pos->getId();
+            ON g.'.$this->_groupPrefix.'id=r.'.$this->_prefixRole.'group_id
+            WHERE '.$this->_prefixRole.'pos_id='.$pos->getId();
         $data = $this->query($sql);
 
         $modelAdmin = VSModel::getInstance()->load('Admin');

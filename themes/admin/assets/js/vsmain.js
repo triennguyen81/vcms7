@@ -205,5 +205,18 @@ $vsAdmin = {
             this.dropdown._resizeDropdown();
             this.dropdown._positionDropdown();
         });
+    },
+    activateMenu: function(){
+        $('#sidebar-menu .active').parents('li').each(function() {
+            $(this).addClass('active');
+        });
+
+        // Activate module menu
+        var $url = $vsString.removeLast($moduleURL,'/');
+        $('#sidebar-menu a').each(function(){
+            if($(this).attr('href') == $url) {
+                $(this).parent('li').addClass('active');
+            }
+        });
     }
 }

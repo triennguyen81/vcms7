@@ -24,6 +24,7 @@
                             <th>{% lang admin_email = "Email" %}</th>
                             <th>{% lang admin_phone = "Điện thoại" %}</th>
                             <th>{% lang admin_last_login = "Lần đăng nhập cuối" %}</th>
+                            {% event 'admin/list/header' %}
                             {% hasperm 'admin/edit' %}
                             <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
                             <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
@@ -37,12 +38,13 @@
                     {% for row in admins %}
                         <tr>
                             <td>{{ row.id }}</td>
-                            <!-- <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> -->
+                            {# <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> #}
                             <td>{{ row.getLastName }}</td>
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>
                             <td>{{ row.getPhone }}</td>
                             <td>{{ row.getLastLogin }}</td>
+                            {% event 'admin/list/row' row %}
                             {% hasperm 'admin/edit' %}
                             <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                             <td>
@@ -54,7 +56,7 @@
                             {% hasperm 'admin/delete' %}
                                 <td>
                                     {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
-                                        <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                        <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-title="{{ row.getFirstName }} {{ row.getLastName }}" data-toggle="modal" data-target="#modal-confirm" href="#">
                                             <i class="text-red fa fa-2x fa-close">&nbsp;</i>
                                         </a>
                                     {% endif %}

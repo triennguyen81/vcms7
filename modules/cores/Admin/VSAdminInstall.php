@@ -94,6 +94,5 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
     }
 
     public function initData() {
-
     }
 }

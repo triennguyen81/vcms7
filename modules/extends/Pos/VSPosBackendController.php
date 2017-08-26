@@ -37,6 +37,44 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
+    /**
+     * Action call when select role.
+     */
+    public function postRole() {
+        VSJson::process(function() {
+            $userId = $this->request->post('user_id');
+            $posId = $this->request->post('pos_id');
+            $groupId = $this->request->post('group_id');
+
+            $this->model->changeGroup($posId, $userId, $groupId);
+        });
+    }
+
+    /**
+     * Assign admin role to list of POS.
+     */
+    public function role() {
+        $userId = $this->request->vs(2);
+
+        try {
+            $modelAdmin = VSModel::getInstance()->load('Admin');
+            $user = $modelAdmin->getItem($userId);
+            $poss = $this->model->getAll(array('status' => true));
+            $this->model->loadRoleByPoss($poss);
+            $groups = $this->__getGroups();
+
+            $this->view->render('Pos/Role/form', array(
+                'user' => $user,
+                'poss' => $poss,
+                'groups' => $groups
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('admin/list');
+        }
+    }
+
     private function __addSale() {
         $data = $this->request->post();
         try {
@@ -170,8 +208,10 @@ class VSPosBackendController extends VSControllerERP
             $startDate = $this->getStartDate();
             $endDate = $this->getEndDate();
             $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
-
-            $poss = $this->model->getAll();
+            // Get active POS
+            $poss = $this->model->getAll(array(
+                'status' => true
+            ));
             if(!empty($posId)) {
                 $pos = $this->model->getItem($posId);
                 // Get Target
@@ -232,7 +272,9 @@ class VSPosBackendController extends VSControllerERP
 
         $modelPermission = VSModel::getInstance()->load('Permission');
         $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
-        $groups          = $modelGroup->getAll();
+        $groups          = $modelGroup->getAll(array(
+            'view_in_other' => 1
+        ));
 
         return $groups;
     }
@@ -343,20 +385,16 @@ class VSPosBackendController extends VSControllerERP
         VSJson::response($result);
     }
 
+    /**
+     * Remove a user role in a POS.
+     */
     public function postRemoveRole() {
-        $posId = $this->request->post('pos_id');
-        $userId = $this->request->post('user_id');
-        $result = array('status' => true, 'message' => '');
+        VSJson::process(function(){
+            $posId = $this->request->post('pos_id');
+            $userId = $this->request->post('user_id');
 
-        try {
             $this->model->removeRole($posId, $userId);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+        });
     }
 
     public function postChangeGroup() {
@@ -402,11 +440,11 @@ class VSPosBackendController extends VSControllerERP
             $warehouse = $this->model->hasWarehouse($pos->getId());
             if(false !== $warehouse) {
                 $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
+                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
                 // Load trackings of warehouse
                 $trackings = $modelWarehouseTracking->loadByWarehouse($warehouse);
                 // Load warehouse tracking items
-                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse,'TrackingItem');
+                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingItem');
                 // Load last deposit tracking by list of product trackings
                 $modelTrackingItem->loadLastDeposit($trackings);
                 // Load last quantity tracking by list of product trackings

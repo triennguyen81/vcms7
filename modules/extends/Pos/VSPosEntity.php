@@ -12,12 +12,25 @@
 class VSPosEntity extends VSEntity {
 	private $__users = array();
 	private $__targets = array();
+	private $__roles = array();
+
 	/**
 	 * Internal warehouse of this store.
 	 * @var VSWarehouseEntity
 	 */
 	private $__warehouse = null;
 	private $__saleTransactionCategory = null;
+
+	public function addRole($groupId, $userId) {
+		$this->__roles[$groupId][] = $userId;
+	}
+	
+	public function userHasRole(VSAdminEntity $user, VSPermissionGroupEntity $group) {
+		if(!isset($this->__roles[$group->getId()])) return false;
+		if(!in_array($user->getId(), $this->__roles[$group->getId()])) return false;
+
+		return true;
+	}
 
 	public function saleTransactionCategory() {
 		return $this->__saleTransactionCategory;

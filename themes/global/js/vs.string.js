@@ -20,6 +20,11 @@ $vsString = {
 
         return $array.join($separator);
     },
+    removeLast: function($string, $separator = ' ') {
+        var $array = $string.toString().split($separator);
+        $array.splice($array.length-1);
+        return $array.join($separator);
+    },
     /**
      * Remove first elements of a string specified separator.
      * @param  {String} $string             - String need to remove its first element.

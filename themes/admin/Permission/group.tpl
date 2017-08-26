@@ -21,17 +21,36 @@
                 <label>{% lang permission_group_desc = "Mô tả" %}</label>
                 <textarea name="description" class="form-control" row="5">{{ group.getDescription }}</textarea>
             </div>
-            <div class="form-group">
-                <label>{% lang permission_group_view_in_admin = "Thêm/sửa người dùng" %}</label>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="view_in_admin_form" value="1"{{ group.getViewInAdminForm or group.getViewInAdminForm is not defined ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_visible = "Hiển thị" %}
-                    </label>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>{% lang permission_group_view_in_admin = "Thêm/sửa người dùng" %}</label>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="view_in_admin_form" value="1"{{ group.getViewInAdminForm or group.getViewInAdminForm is not defined ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_visible = "Hiển thị" %}
+                            </label>
+                        </div>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="view_in_admin_form" value="0"{{ group.getViewInAdminForm is defined and group.getViewInAdminForm == 0 ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_invisible = "Ẩn" %}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="view_in_admin_form" value="0"{{ group.getViewInAdminForm is defined and group.getViewInAdminForm == 0 ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_invisible = "Ẩn" %}
-                    </label>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>{% lang permission_group_view_in_other = "Nơi khác" %}</label>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="view_in_other" value="1"{{ group.getViewInOther or group.getViewInOther is not defined ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_visible = "Hiển thị" %}
+                            </label>
+                        </div>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="view_in_other" value="0"{{ group.getViewInOther is defined and group.getViewInOther == 0 ? 'checked="checked"' }} class="minimal" /> {% lang permission_group_invisible = "Ẩn" %}
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="form-group">

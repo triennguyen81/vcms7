@@ -29,6 +29,7 @@
 <!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.string.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
 <!-- Global js -->
 
@@ -43,9 +44,8 @@ $vsAdmin.toggleStatus({
     disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
 });
 // Activate menu
-$('#sidebar-menu .active').parents('li').each(function() {
-    $(this).addClass('active');
-});
+$vsAdmin.activateMenu();
+
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);
     var $objChkItems = $(formId + ' ' + chkItemClass);

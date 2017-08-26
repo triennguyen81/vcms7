@@ -78,7 +78,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
              */
             ->addTable('pos_target_prices')->setPrimaryKey()->setBigInt(20)->unsigned()
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
-                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id '
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Giá tại thời điểm thay đổi')
                 ->addCreatedAt()
                 ->addIndex(array('target_id','created_at'))
