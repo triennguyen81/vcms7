@@ -269,6 +269,7 @@ class VSModuleModel extends VSModule
                     'Bạn có thể tiến hành cài đặt bằng cách bấm vào tên module tương ứng tại đây: %s'
                 ), VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
             ));
+            
             throw new VSException(
                 'Module %s cần được cài đặt trước khi install %s.',
                 'module_dependencies_not_installed',

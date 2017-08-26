@@ -11,11 +11,21 @@
 
 class VSAlertGroup {
     protected $_id = null;
+    protected $_label = null;
+    protected $_icon = null;
     protected $_title = null;
     protected $_messages = array();
 
     public function id() {
         return $this->_id;
+    }
+
+    public function label() {
+        return $this->_label;
+    }
+
+    public function icon() {
+        return $this->_icon;
     }
 
     public function messages() {
@@ -48,5 +58,13 @@ class VSAlertGroup {
 
     public function __construct($groupId = 0) {
         $this->_id = $groupId;
+        $this->_label = VSAlert::LABEL[$groupId];
+        $this->_icon = VSAlert::ICON[$groupId];
+
+        $language = VSLanguage::loadLanguage();
+        $this->_title = $language->t(
+            'alert_default_title_'.VSAlert::LABEL[$groupId],
+            VSAlert::TITLE[$groupId]
+        );
     }
 }

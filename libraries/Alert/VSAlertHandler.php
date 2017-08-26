@@ -13,6 +13,13 @@ class VSAlertHandler {
     private static $__instance = null;
     protected $_groups = array();
 
+    public function groups($sort = false) {
+        $groups = $this->_groups;
+        if($sort) ksort($groups);
+        
+        return $groups;
+    }
+
     public function hasInfo() {
         return isset($this->_groups[VSAlert::INFO]);
     }

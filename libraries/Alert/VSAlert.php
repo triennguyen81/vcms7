@@ -16,6 +16,27 @@ class VSAlert
     const SUCCESS = 3;
     const INFO = 4;
 
+    const LABEL = array(
+        self::ERROR => 'error',
+        self::WARNING => 'warning',
+        self::SUCCESS => 'success',
+        self::INFO => 'info',
+    );
+
+    const ICON = array(
+        self::ERROR => 'ban',
+        self::WARNING => 'warning',
+        self::SUCCESS => 'check',
+        self::INFO => 'info',
+    );
+
+    const TITLE = array(
+        self::ERROR => 'Có lỗi xảy ra',
+        self::WARNING => 'Lưu ý',
+        self::SUCCESS => '',
+        self::INFO => '',
+    );
+
     const SESSION_NAME = 'alert';
 
     /**
@@ -25,6 +46,8 @@ class VSAlert
     public static function load() {
         $data = VSSessionFlash::get(self::SESSION_NAME);
         $alert = VSAlertHandler::getInstance();
+        if(empty($data)) return $alert;
+
         foreach($data as $groupId => $dataGroup) {
             $alert->add($groupId, $dataGroup['messages'], $dataGroup['title']);
         }
@@ -45,38 +68,6 @@ class VSAlert
         }
 
         return $alert;
-    }
-
-    /**
-     * Get info alert group.
-     * @return VSAlertGroup
-     */
-    public static function getInfo() {
-        return VSAlertHandler::getInstance()->getInfo();
-    }
-
-    /**
-     * Get warning alert group.
-     * @return VSAlertGroup
-     */
-    public static function getWarning() {
-        return VSAlertHandler::getInstance()->getWarning();
-    }
-
-    /**
-     * Get success alert group.
-     * @return VSAlertGroup
-     */
-    public static function getSuccess() {
-        return VSAlertHandler::getInstance()->getSuccess();
-    }
-
-    /**
-     * Get error alert group.
-     * @return VSAlertGroup
-     */
-    public static function getError() {
-        return VSAlertHandler::getInstance()->getError();
     }
 
     /**
