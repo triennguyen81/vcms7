@@ -268,7 +268,7 @@ class VSPosBackendController extends VSControllerERP
         ));
     }
 
-    public function all() {
+    public function list() {
         $poss = $this->model->getAll();
         $this->view->make(array(
             'poss' => $poss
