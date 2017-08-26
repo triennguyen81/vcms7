@@ -42,6 +42,8 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
          $this->addMenu('Cửa hàng', 'pos')->setIcon('university');
+            ->addMenu('Báo cáo tổng quan', 'pos')->setIcon('area-chart')
+            ->addMenu('Danh sách cửa hàng', 'pos/all')->setIcon('list')
         // Adding settings
         // Table schema
         $this->_installerData->addVersion("1.0")

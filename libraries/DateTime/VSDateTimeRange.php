@@ -68,7 +68,7 @@ class VSDateTimeRange {
     }
 
     public static function createFromFormat($format, $stringStartDate = '', $stringEndDate = '') {
-        $now = VSDatetime::create();
+        $now = VSDateTime::create();
 
         if(!empty($stringStartDate)) $startDate = VSDateTime::createFromFormat($format, $stringStartDate);
         else $startDate = $now;
