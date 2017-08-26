@@ -58,15 +58,15 @@ $("#promotion-type").change(function(){
             $('#product-list .select').toggle(false);
 
             if($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
-                $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(true);
-                $('#coupon-code-limit-container,#multi-code').toggle(false);
+                $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
+                $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(false);
             } else {
                 if ($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
-                    $('#members,#multi-code').toggle(false);
-                    $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
+                    $('#members,#multi-code,#multi-code-hb').toggle(false);
+                    $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
                 } else {
-                    $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(false);
-                    $('#coupon-code-limit-container,#multi-code').toggle(true);
+                    $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(false);
+                    $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(true);
                 }
             }
         break;
@@ -75,15 +75,15 @@ $("#promotion-type").change(function(){
 
 $("#promotion-coupon-code-type").change(function(){
     if($(this).val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
-        $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(true);
-        $('#coupon-code-limit-container,#multi-code').toggle(false);
+        $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
+        $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(false);
     } else {
         if ($(this).val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
-            $('#members,#multi-code').toggle(false);
-            $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn').toggle(true);
+            $('#members,#multi-code,#multi-code-hb').toggle(false);
+            $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
         } else {
-            $('#members,#products,#promotion-coupon-code,#generate-btn').toggle(false);
-            $('#coupon-code-limit-container,#multi-code').toggle(true);
+            $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(false);
+            $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(true);
         }
     }
 });

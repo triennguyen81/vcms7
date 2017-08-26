@@ -93,11 +93,19 @@ class VSEcountStock
         $sessionId     = $this->getSessionId();
         $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
 
+        $modelPromotion     = VSModel::getInstance()->load('Promotion');
+        $modelCouponCodeLog = VSModel::getInstance()->load($modelPromotion, "CouponCodeLog");
+        $modelCollaborator  = VSModel::getInstance()->load('Collaborator');
+
+        $couponCode = $modelCouponCodeLog->getCodeByOrder($order->getId());
+        $promotion  = $modelPromotion->getItem($couponCode->getPromotionId());
+
         $orderDate = VSDateTime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
+
         // Build items parameters
         $saleDetails = array();
         foreach ($items as $item) {
-            if(!$item->hasItems()) {
+            if (!$item->hasItems()) {
                 $saleDetail = array(
                     'PROD_CD'      => trim($item->getSku()),
                     'PROD_DES'     => trim($item->getTitle()),
@@ -112,7 +120,7 @@ class VSEcountStock
                 continue;
             }
 
-            foreach($item->items() as $subItem) {
+            foreach ($item->items() as $subItem) {
                 $saleDetail = array(
                     'PROD_CD'      => trim($subItem->getSku()),
                     'PROD_DES'     => trim($subItem->getTitle()),
@@ -127,6 +135,15 @@ class VSEcountStock
             }
         }
 
+        $empCD = '10003';
+
+        if ($couponCode) {
+            $collaborator = $modelCollaborator->getItem($couponCode->getObjects()['Collaborator'][0]);
+            if ($collaborator) {
+                $empCD = $collaborator->getApiId();
+            }
+        }
+
         $data = array(
             'SESSION_ID' => $sessionId,
             'SaleList'   => array(
@@ -134,8 +151,8 @@ class VSEcountStock
                     'SaleMaster'  => array(
                         'NO'      => $order->getId(),
                         'IO_DATE' => $orderDate,
-                        'CUST'     => "00000",
-                        'EMP_CD'  => "10003",
+                        'CUST'    => "00000",
+                        'EMP_CD'  => $empCD,
                         'WH_CD'   => "RT2",
                         'P_DES2'  => $order->getName(),
                         'P_DES3'  => $order->getPhone(),
@@ -147,13 +164,29 @@ class VSEcountStock
             ),
         );
 
-        if(!empty($order->getUserId())) {
+        if (!empty($order->getUserId())) {
             $modelUser = VSModel::getInstance()->load("User");
             try {
-                $user = $modelUser->getItem($order->getUserId());
+                $user                                        = $modelUser->getItem($order->getUserId());
                 $data['SaleList'][0]['SaleMaster']['P_DES6'] = $user->getBirthday();
+            } catch (VSException $e) {}
+        }
+
+        if ($couponCode) {
+            $data['SaleList'][0]['SaleMaster']['P_DES6'] .= '\r\n ' .
+            'Mã khuyến mãi giảm giá: ' . $couponCode->getCode() . '\r\n ';
+
+            if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
+                $valueStr       = 'Số tiền giảm: ';
+                $beforeDiscount = $order->getTotal() + $promotion->getValue();
+            } else {
+                $valueStr       = '% giảm trên tổng đơn hàng: ';
+                $beforeDiscount = $order->getTotal() / (1 - $promotion->getValue() / 100);
             }
-            catch(VSException $e) {}
+
+            $data['SaleList'][0]['SaleMaster']['P_DES6'] .= $valueStr . $promotion->getValue() . '\r\n ' .
+            'Giá trị đơn hàng trước giảm: ' . $beforeDiscount . '\r\n ' .
+            'Giá trị đơn hàng sau giảm: ' . $order->getTotal();
         }
 
         $responseData = $this->__postData($ecountSaleURL, $data);

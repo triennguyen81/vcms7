@@ -92,9 +92,11 @@
                                 {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
                                 {% if row.getType == constant("VSPromotionType::COUPON_CODE") %}
                                     {% if row.typeEntity.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %}
-                                    <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
+                                        <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
                                     {% endif %}
-                                    <br /><b>{{ row.typeEntity.getCode }}</b>
+                                    {% if row.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+                                        <br /><b>{{ row.typeEntity.getCode }}</b>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                         {% endif %}

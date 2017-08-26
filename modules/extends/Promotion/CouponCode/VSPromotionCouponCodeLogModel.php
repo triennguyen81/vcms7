@@ -55,4 +55,23 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
 
         return true;
     }
+
+    public function getCodeByOrder($orderId = 0)
+    {
+        if (empty($orderId)) {
+            return array();
+        }
+
+        $data = $this->get(
+            array($this->_fieldPrefix . 'code_id'),
+            array($this->_fieldPrefix . 'order_id' => $order->getId()),
+            'LIMIT 0,1'
+        );
+
+        if (isset($data[0][$this->_fieldPrefix . 'code_id']) && !empty($data[0][$this->_fieldPrefix . 'code_id'])) {
+            return VSModel::getInstance()->load($this, 'CouponCode')->getItem($data[0][$this->_fieldPrefix . 'code_id']);
+        }
+
+        return array();
+    }
 }

@@ -255,6 +255,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         // Only check if product's empty for coupon code type
         if ($data['type'] == VSPromotionType::COUPON_CODE
+            && $data['coupon_code']['type'] != VSPromotionCouponCodeType::MULTI_CODE
             && false === $promotion) {
             $isValidCouponCode = $this->validate->isValid($data['coupon_code'], array(
                 'code' => 'alpha_numeric',
@@ -434,6 +435,23 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $limitModel->updateLimit($id, $value);
+
+            VSJson::response(array('status' => true, 'value' => $value));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'message' => $e->message(),
+                'status'  => false,
+            ));
+        }
+    }
+
+    public function postUpdateCouponMultiCode()
+    {
+        $id    = $this->request->post('pk');
+        $value = $this->request->post('value');
+
+        try {
+            $this->modelCouponCode->updateField($id, 'code', $value);
 
             VSJson::response(array('status' => true, 'value' => $value));
         } catch (VSException $e) {

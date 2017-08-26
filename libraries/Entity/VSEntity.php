@@ -91,7 +91,8 @@ class VSEntity
      * Check if entity has parents.
      * @return boolean
      */
-    public function hasParents() {
+    public function hasParents()
+    {
         return count($this->_parentIds) > 0;
     }
 
@@ -99,7 +100,8 @@ class VSEntity
      * Get list of parent id.
      * @return array
      */
-    public function parentIds() {
+    public function parentIds()
+    {
         return $this->_parentIds;
     }
 
@@ -107,7 +109,8 @@ class VSEntity
      * Retrieve all parents of entity.
      * @return array
      */
-    public function parents() {
+    public function parents()
+    {
         return $this->_parents;
     }
 
@@ -121,7 +124,7 @@ class VSEntity
             return;
         }
 
-        $this->_parents[$parent->getId()] = $parent;
+        $this->_parents[$parent->getId()]   = $parent;
         $this->_parentIds[$parent->getId()] = $parent->getId();
     }
 
@@ -135,7 +138,7 @@ class VSEntity
             return false;
         }
 
-        $this->_parents   += $parents;
+        $this->_parents += $parents;
         $this->_parentIds += array_keys($parents);
         return true;
     }
@@ -144,7 +147,8 @@ class VSEntity
      * Get first parent.
      * @return VSEntity
      */
-    public function firstParent() {
+    public function firstParent()
+    {
         return reset($this->_parents);
     }
 
@@ -152,7 +156,8 @@ class VSEntity
      * Get last parent.
      * @return VSEntity
      */
-    public function lastParent() {
+    public function lastParent()
+    {
         return VSArray::last($this->_parents);
     }
 
@@ -331,7 +336,7 @@ class VSEntity
         $property = substr($method, 3);
         // Identify the declared property in child class
         $propertyName = '_' . lcfirst($property);
-        $methodType = substr($method, 0, 3);
+        $methodType   = substr($method, 0, 3);
         /**
          * Method to get value of entity's property.
          */
@@ -363,12 +368,12 @@ class VSEntity
             }
 
             if (isset($this->__properties[$property])
-            && $this->__properties[$property] == 'number') {
+                && $this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
                 return;
             }
 
-            if(!is_object($args[0])) {
+            if (!is_object($args[0])) {
                 $this->__vars[$property] = strval($args[0]);
                 return;
             }

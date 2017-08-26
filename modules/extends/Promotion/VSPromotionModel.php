@@ -104,11 +104,12 @@ class VSPromotionModel extends VSModelBackend
 
         $promotion = $this->getItem($promotionId, true);
         if ($promotion->getType() == VSPromotionType::COUPON_CODE) {
-            if ($promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+            $couponCodeType = $promotion->typeEntity()->getType();
+            if ($couponCodeType == VSPromotionCouponCodeType::MULTI_CODE || empty($couponCodeType)) {
                 $data['coupon_code']['promotion_id'] = $promotionId;
                 $data['coupon_code']['type']         = VSPromotionCouponCodeType::MULTI_CODE;
 
-                for ($i = 0; $i < $data['coupon_code'][amount]; $i++) {
+                for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
                     $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
 
                     $this->__modelCouponCode->add($data['coupon_code']);
@@ -155,7 +156,17 @@ class VSPromotionModel extends VSModelBackend
         switch ($data['type']) {
             case VSPromotionType::COUPON_CODE:
                 $data['coupon_code']['promotion_id'] = $promotionId;
-                $this->__modelCouponCode->add($data['coupon_code']);
+
+                if ($data['coupon_code']['type'] != VSPromotionCouponCodeType::MULTI_CODE) {
+                    $this->__modelCouponCode->add($data['coupon_code']);
+                } else {
+                    for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
+                        $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
+
+                        $this->__modelCouponCode->add($data['coupon_code']);
+                    }
+                }
+
                 break;
             case VSPromotionType::QUANTITY:
                 $data['quantity']['promotion_id'] = $promotionId;

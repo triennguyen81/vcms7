@@ -41,13 +41,13 @@
                         {#<a href="#" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editCouponCode/{{ row.getId }}" data-title="{% lang noedit promotion_coupon_code_edit_title = "Sửa mã khuyến mãi" %}" title="{% lang noedit promotion_coupon_code_edit_code = "Bấm vào đây để chỉnh sửa mã khuyến mãi này" %}">#}
                         <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
                             data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
-                            data-value="{{ row.getCode }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getCode }}</a>
+                            data-value="{{ row.getCode }}" data-url="{{ MODULE_URL }}updateCouponMultiCode" href="javascript:void(0);">{{ row.getCode }}</a>
                     </td>
                     <td>{{ row.getCreatedAt | date('d/m/Y H:i:s') }}</td>
                     <td>
                         <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa" %}"
                             data-name="limit" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
-                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit }}</a>
+                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : 0 }}</a>
                     </td>
 
                     {% if collaborators is not empty %}

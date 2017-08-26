@@ -37,10 +37,13 @@ class VSJson
      * @param  string or integer $key - Key to fetch data.
      * @return mixed
      */
-    public static function getInput($key = null) {
-        $data = self::decode(file_get_contents('php://input'),true);
+    public static function getInput($key = null)
+    {
+        $data = self::decode(file_get_contents('php://input'), true);
 
-        if(null !== $key) return $data[$key];
+        if (null !== $key) {
+            return $data[$key];
+        }
 
         return $data;
     }
@@ -82,7 +85,10 @@ class VSJson
 
         $result = json_decode($json, $type, $depth, $options);
         if ($result === null) {
-            if(DEBUG) ddd($json);
+            if (DEBUG) {
+                ddd($json);
+            }
+
             $error = self::__getError()[json_last_error()];
             throw new VSException(__METHOD__ . " - Json decode error: " . $error);
         }
@@ -112,7 +118,7 @@ class VSJson
         }
 
         // First checking if path is full path
-        $isFullPath = strpos($path, "/");
+        $isFullPath = strpos($path, DS);
 
         if ($isFullPath === false) {
             $path = self::__getInternalPath($path);
