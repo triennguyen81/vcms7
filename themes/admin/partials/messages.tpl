@@ -6,8 +6,8 @@
 		{% if groupError.title is empty %}{% lang error_header = "Có lỗi xảy ra" %}
 		{% else %}{{ groupError.title }}{% endif %}
 	</h4>
-	{% for error in groupError.messages %}
-	<p>{{ error|raw }}</p>
+	{% for message in groupError.messages %}
+	<p>{{ message|raw }}</p>
 	{% endfor %}
 </div>
 {% endif %}
