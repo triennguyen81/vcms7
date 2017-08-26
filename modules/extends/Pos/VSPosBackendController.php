@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Pos 1.0
+ * @since VCMS 7.5, Pos 1.0
  */
 
 require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
@@ -268,7 +268,7 @@ class VSPosBackendController extends VSControllerERP
         ));
     }
 
-    public function list() {
+    public function all() {
         $poss = $this->model->getAll();
         $this->view->make(array(
             'poss' => $poss

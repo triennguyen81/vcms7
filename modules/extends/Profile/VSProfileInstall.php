@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Profile 1.0
+ * @since VCMS 7.5, Profile 1.0
  */
 class VSProfileInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -32,7 +32,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý hồ sơ cá nhân");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         $this->_setParentClass('Admin');
         parent::__construct();
     }

@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Attribute 1.0
+ * @since VCMS 7.5, Attribute 1.0
  */
 
 class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
@@ -33,7 +33,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý thu chi, quỹ trong VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         $this->_setDependencies(array('Currency'));
         parent::__construct();
     }

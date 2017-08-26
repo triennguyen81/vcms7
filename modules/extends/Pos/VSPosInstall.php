@@ -6,7 +6,7 @@
  * @author spider (tung.lct@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Pos 1.0
+ * @since VCMS 7.5, Pos 1.0
  */
 
 class VSPosInstall extends VSInstaller implements VSInstallerInterface
@@ -33,7 +33,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý chi nhánh cửa hàng, các điểm bán hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         $this->_setDependencies(array('Product','Admin','Permission','Order'));
         parent::__construct();
     }

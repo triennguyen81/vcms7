@@ -486,7 +486,7 @@ class VSAdminBackendController extends VSControllerBackend
         {
             VSRedirect::to('admin/list');
         }
-        
+
         $languages = $this->__getLanguages();
         $this->view->make(array(
             'admin' => $this->admin,
@@ -497,7 +497,7 @@ class VSAdminBackendController extends VSControllerBackend
     /**
      * List of admins.
      */
-    public function list()
+    public function all()
     {
         $admins = $this->model->getAll();
 

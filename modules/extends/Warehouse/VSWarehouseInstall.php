@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, Warehouse 1.0
+ * @since VCMS 7.5, Warehouse 1.0
  */
 
 class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
@@ -33,7 +33,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý sản phẩm xuất, nhập, tồn trong kho hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.2"); // Compatible version of CMS
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         $this->_setDependencies(array('Admin','Product'));
         parent::__construct();
     }
