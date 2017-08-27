@@ -70,6 +70,8 @@ class VSPosTargetPriceModel extends VSModelERP {
       * @return array          - Price list.
       */
      public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
+         if(empty($targets)) return array();
+         
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
             AND ('.$this->_fieldPrefix.'created_at

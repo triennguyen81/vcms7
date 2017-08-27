@@ -26,7 +26,14 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
          return $weekdaysTarget;
      }
 
+     /**
+      * Load weekdays target to list of targets.
+      * @param  array  $targets
+      * @return array - List of VSEntity (weekdays target object).
+      */
      public function loadByTargets($targets = array()) {
+         if(empty($targets)) return array();
+
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')';
          $data = $this->query($sql);

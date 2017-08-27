@@ -56,7 +56,7 @@ class VSDateTimeRange {
     public function getTotalDays() {
         $diff = $this->_startDate->diff($this->_endDate);
 
-        return $diff->days;
+        return $diff->days+1;
     }
 
     public function getEndDate() {

@@ -68,7 +68,7 @@ if ($adminLoginStatus === true) {
             $controllerName = "Virtual";
             $actionName     = $moduleName;
         } else {
-            VSController::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+            VSAlert::setError(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             if ($loggedAdmin->hasPermission('module/install')) {
                 VSRedirect::to('module/install');
             } else {

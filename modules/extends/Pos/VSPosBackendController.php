@@ -308,9 +308,11 @@ class VSPosBackendController extends VSControllerERP
 
         if(empty($errors)) {
             try {
+                // Begining transaction
+                $this->model->start();
                 if(false === $pos) {
                     $posId = $this->model->add($data);
-                    $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
+                    $msg = $this->lang->t('pos_add_success', 'Thêm cửa hàng mới thành công!');
                 }
                 else {
                     $this->model->edit($pos->getId(), $data);
@@ -319,6 +321,8 @@ class VSPosBackendController extends VSControllerERP
                         $pos->getTitle(), $pos->getId()
                     );
                 }
+                // Commit transaction
+                $this->model->end();
 
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('pos');
@@ -330,7 +334,7 @@ class VSPosBackendController extends VSControllerERP
 
         if(!empty($errors)) {
             $groups = $this->__getGroups();
-            VSAlert::setError($errors);
+            VSAlert::setError($errors);ddd($data);
             $this->view->render('pos/form', array(
                 'pos'      => $this->model->parseEntity($data),
                 'groups'   => $groups

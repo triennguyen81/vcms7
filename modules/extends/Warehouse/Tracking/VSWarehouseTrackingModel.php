@@ -34,8 +34,9 @@ class VSWarehouseTrackingModel extends VSModelERP {
             $subConditions[] = 'tt.'.$this->_prefixTrackingTime.'warehouse_id = '.$warehouse->getId();
         }
 
-        $sql = 'SELECT t.*, tti.* FROM '.$this->_tableName.' t
-            LEFT JOIN (
+        $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.quantity) AS quantity
+            FROM '.$this->_tableName.' t
+            RIGHT JOIN (
             	SELECT
             		SUM('.$this->_prefixTrackingItem.'deposit) AS deposit,
             		SUM('.$this->_prefixTrackingItem.'quantity) AS quantity,
@@ -45,7 +46,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
             		ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_prefixTrackingTime.'id
             	WHERE '.VSString::implode(' AND ', $subConditions).'
             	GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
-            ) tti ON tti.tracking_id=t.'.$this->_primaryKey;
+            ) tti ON tti.tracking_id=t.'.$this->_primaryKey.'
+            GROUP BY t.'.$this->_fieldPrefix.'product_id';
         $data = $this->query($sql);
 
         $statistic = VSWarehouseStatistic::getInstance();

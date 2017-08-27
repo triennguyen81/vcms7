@@ -110,7 +110,7 @@ class VSModel
      */
     public function setNoCommit()
     {
-        $this->_noCommit = true;
+        throw new VSException(__METHOD__.' - This method is deprecated from VCMS 7.5');
     }
 
     /**
@@ -342,11 +342,19 @@ class VSModel
      */
     public function getTableName()
     {
+        $trace     = debug_backtrace();
+        $className = $trace[1]['class'];
+        if(false === strpos($className, ENTITY)
+        && false === strpos($className, MODEL)) {
+            throw new VSException(__METHOD__.' - Only allowed to call from Model and Entity');
+        }
+
         return $this->_tableName;
     }
 
     /**
-     * Start transaction
+     * Start transaction.
+     * This become public method since VCMS 7.5.
      */
     public function start()
     {
@@ -354,7 +362,8 @@ class VSModel
     }
 
     /**
-     * Commit the transaction
+     * Commit the transaction.
+     * This become public method since VCMS 7.5.
      */
     public function end()
     {
@@ -362,7 +371,8 @@ class VSModel
     }
 
     /**
-     * Start PDO Rollback
+     * Start PDO Rollback.
+     * This become public method since VCMS 7.5.
      */
     public function back()
     {

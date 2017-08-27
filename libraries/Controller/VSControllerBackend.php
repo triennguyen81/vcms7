@@ -433,6 +433,14 @@ class VSControllerBackend extends VSController
     {
         // Display error 404 page content if method controller of method does not exist
         if (!method_exists($this, $method)) {
+            if(DEBUG && DEBUG_TRACE) {
+                try {
+                    throw new VSException('Error detail');
+                } catch(VSException $e) {
+                    VSAlert::setError($e->message());
+                }
+            }
+
             $this->view->render('Error/404');
         }
     }

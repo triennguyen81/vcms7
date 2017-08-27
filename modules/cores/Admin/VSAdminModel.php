@@ -308,8 +308,8 @@ class VSAdminModel extends VSAdmin
             return $adminId;
         }
 
-        $this->__addGroups($adminId, $data['group_ids']);
-        $this->__addRoles($adminId, $data['role_ids']);
+        if(!empty($data['group_ids'])) $this->__addGroups($adminId, $data['group_ids']);
+        if(!empty($data['role_ids'])) $this->__addRoles($adminId, $data['role_ids']);
 
         $this->end();
 

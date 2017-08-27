@@ -36,7 +36,7 @@ class VSPosTargetEntity extends VSEntity {
 		$this->_product = $product;
 	}
 
-	public function totalSalesTargetByDateRange(VSDateTimeRange $dateRange) {
+	public function totalSaleByDateRange(VSDateTimeRange $dateRange) {
 		$stringDateRange = $dateRange->toString('Y-m-d','-');
 		if(isset($this->_totalSaleTarget[$stringDateRange])) return $this->_totalSaleTarget[$stringDateRange];
 

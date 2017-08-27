@@ -88,9 +88,7 @@ class VSModelBackend extends VSModel
             }
         }
 
-        $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
-
         if ($itemId===false) {
             $this->back();
             throw new VSException(
@@ -117,11 +115,6 @@ class VSModelBackend extends VSModel
         }
 
         $this->__saveAttribute($itemId, $data);
-
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
-        }
 
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')
@@ -196,7 +189,6 @@ class VSModelBackend extends VSModel
         unset($this->_items[$itemId]);
         $item    = $this->parseEntity($data, $this->_fieldPrefix);
 
-        $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
             $this->back();
@@ -207,11 +199,6 @@ class VSModelBackend extends VSModel
         $this->__saveAttribute($itemId,$data);
 
         if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
-
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
-        }
 
         if ($this->_entity->hasField('slug')
         && VSSetting::s('path_auto_add', 1)) {

@@ -187,7 +187,7 @@ class VSView
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
         if (strpos($className, CONTROLLER) === false) {
-            die('The View should access from the Controller');
+            throw new VSException('The View should access from the Controller');
         }
         $functionName = $trace[1]['function'];
         $removes      = array('get', 'post');

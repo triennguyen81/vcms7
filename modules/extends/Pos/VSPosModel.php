@@ -276,8 +276,8 @@ class VSPosModel extends VSModelERP
         }
 
         // Loading neccessary model
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking');
-        $modelWarehouseTrackingItem = VSModel::getInstance()->load($modelWarehouse,'TrackingItem');
+        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
+        $modelWarehouseTrackingItem = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingItem');
         $modelProduct = VSModel::getInstance()->load('Product');
 
         $count = 0;
@@ -337,7 +337,7 @@ class VSPosModel extends VSModelERP
         $date = $this->parseInputDate($data['date']);
 
         // Add tracking time
-        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'TrackingTime');
+        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingTime');
         $trackingTimeId = $modelWarehouseTrackingTime->add(array(
             'warehouse_id' => $warehouseId,
             'user_id' => $this->_getCreatorId(),
@@ -370,7 +370,7 @@ class VSPosModel extends VSModelERP
 
         try {
             $modelAccounting = VSModel::getInstance()->load('Accounting');
-            $modelTransactionCategory = VSModel::getInstance()->load('TransactionCategory');
+            $modelTransactionCategory = VSModel::getInstance()->load('Transaction/TransactionCategory');
             $transactionCategory = $modelTransactionCategory->getItem($data[$this->_transactionCategoryPrefix.'category_id']);
         }
         catch(VSException $e) {
@@ -405,7 +405,7 @@ class VSPosModel extends VSModelERP
         $accounting = $modelAccounting->getItem($accountingId);
 
         // Check if there is transaction category for POS sale yet
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'TransactionCategory');
+        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
         // Check if there is transaction category for POS sale yet
         $transactionCategory = $modelTransactionCategory->getByKey('pos_sale');
         // If not create it
@@ -420,7 +420,7 @@ class VSPosModel extends VSModelERP
 
         // Add it for later search
         $modelTransactionCategory->addToAccounting(
-            $transactionCategoryId, $accounting->getId(), true
+            $transactionCategory->getId(), $accounting->getId(), true
         );
 
         return $accounting;
@@ -475,8 +475,6 @@ class VSPosModel extends VSModelERP
      */
     public function add($data = array())
     {
-        $this->start();
-        parent::setNoCommit();
         // First add pos data
         $data['creator_id'] = $this->_getCreatorId();
         $posId = parent::add($data);

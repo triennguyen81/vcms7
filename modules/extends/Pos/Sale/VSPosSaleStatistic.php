@@ -30,7 +30,7 @@ class VSPosSaleStatistic {
 
         $total = 0;
         foreach($this->_targets as $target) {
-            $total += $target->totalSalesTargetByDateRange($dateRange);
+            $total += $target->totalSaleByDateRange($dateRange);
         }
 
         $this->_totalSaleTargetByDateRange = $total;
