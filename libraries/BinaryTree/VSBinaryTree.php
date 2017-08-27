@@ -13,7 +13,7 @@ class VSBinaryTree extends VSModelBackend
     protected $_primaryKey      = '';
     protected $_fieldPrefix     = '';
     protected $_keyField        = '';
-    protected $_currentLang     = 'vi';
+    protected $_currentLang     = null;
     protected $_descendants     = array();
     protected $_mandatoryFields = array('parent_id', 'left', 'right');
     protected $_useLanguageRoot = true;
@@ -25,23 +25,25 @@ class VSBinaryTree extends VSModelBackend
 
         foreach ($this->_mandatoryFields as $field) {
             if (!$this->_entity->hasField($field)) {
-                throw new VSException('Entity object must implemented from table that has fields: parent_id, left, right');
+                throw new VSException(__METHOD__.' - Entity object must implemented from table that has fields: parent_id, left, right');
             }
         }
 
         if (empty($this->_keyField)) {
-            throw new VSException('Key field must be specified to use ' . __CLASS__);
+            throw new VSException(__METHOD__.' - Key field must be specified to use ' . __CLASS__);
         }
 
-        if(defined('VS_ADMIN'))
-            $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        else
-            $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        if(true === $this->_useLanguageRoot) {
+            if(defined('VS_ADMIN'))
+                $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+            else
+                $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        }
     }
 
     /**
-     * Get root item in Binary Tree, considered as language node.
-     * @return int - id of root
+     * Get root item in Binary Tree, considered as language node if $this->_useLanguageRoot is true.
+     * @return VSBinaryTreeEntity or its inherited entity.
      */
     public function getRoot()
     {
@@ -58,7 +60,9 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Getting root from database
-        $dataRoot = $this->get(array(), array($this->_keyField => '@' . $this->_currentLang));
+        $dataRoot = $this->get(array(), array(
+            $this->_fieldPrefix.$this->_keyField => '@' . $this->_currentLang
+        ));
 
         // There is no root? Auto creating it
         if (empty($dataRoot)) {
@@ -75,7 +79,7 @@ class VSBinaryTree extends VSModelBackend
     /**
      * Get an binary tree item by id.
      * @param $itemId (int or NULL) - Id of item want to get, if id is NULL, get root
-     * @return VSBinaryTreeItem object
+     * @return VSBinaryTreeEntity or its extended class.
      */
     public function getNode($nodeId = null)
     {
@@ -398,10 +402,10 @@ class VSBinaryTree extends VSModelBackend
         // If super root menu is not existed, just creating it
         if (empty($dataSuperRoot)) {
             $dataSuperRoot = array(
-                $this->_fieldPrefix . 'parent_id' => 0,
-                $this->_fieldPrefix . 'left'      => 1,
-                $this->_fieldPrefix . 'right'     => 2,
-                $this->_keyField                  => '@root',
+                $this->_fieldPrefix . 'parent_id'       => 0,
+                $this->_fieldPrefix . 'left'            => 1,
+                $this->_fieldPrefix . 'right'           => 2,
+                $this->_fieldPrefix.$this->_keyField    => '@root',
             );
             $superRootId   = $this->insert($dataSuperRoot);
             $dataSuperRoot = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
@@ -472,7 +476,7 @@ class VSBinaryTree extends VSModelBackend
             $superRoot   = $this->__getSuperRoot();
             $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 2
             // No root existed in database? Set root key field value
-            if (empty($data)) {
+            if (empty($data) && null !== $this->_currentLang) {
                 $data[$this->_keyField] = '@' . $this->_currentLang;
             }
             $parentId = $superRoot->getId();
@@ -482,7 +486,7 @@ class VSBinaryTree extends VSModelBackend
             // If parent already in tree, just get it
             $parentNode = $this->getNode($parentId);
             if (!$parentNode) {
-                throw new VSException(__METHOD__ . ' - parent node with specified id does not exist');
+                throw new VSException(__METHOD__ . ' - Parent node with specified id does not exist');
             }
             $parentRight = $parentNode->getRight();
         }
@@ -495,10 +499,12 @@ class VSBinaryTree extends VSModelBackend
         );
         // Make sure $data doesn't have protect fields to damage the tree structure
         $data         = $this->__protectFields($data);
-        $dataTreeItem = array_merge($dataTreeItem, $data);
-        $itemId       = $this->add($dataTreeItem);
-        if (!$itemId) {
-            throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
+        $dataTreeItem = VSArray::merge($dataTreeItem, $data);
+        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
+
+        $itemId       = $this->insert($this->_entity->getMappingData());
+        if (false === $itemId) {
+            throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }
 
         // Build item with full data to tree

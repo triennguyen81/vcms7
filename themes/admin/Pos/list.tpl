@@ -18,9 +18,9 @@
                         <th style="width: 50px">ID</th>
                         <th>{% lang pos_name = 'Tên cửa hàng' %}</th>
                         <th>{% lang pos_action = "Tác vụ" %}</th>
-                        <th style="width: 200px">{% lang pos_phone = 'Điện thoại' %}</th>
-                        <th style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
-                        <th>{% lang pos_created_at = "Ngày tạo" %}</th>
+                        <th class="hidden-xs" style="width: 200px">{% lang pos_phone = 'Điện thoại' %}</th>
+                        <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
+                        <th class="hidden-xs">{% lang pos_created_at = "Ngày tạo" %}</th>
                         <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
                         <th style="width: 50px">{% lang pos_edit = 'Sửa' %}</th>
                         <th style="width: 50px">{% lang pos_delete = 'Xoá' %}</th>
@@ -37,9 +37,9 @@
                             <a href="{{ MODULE_URL }}sale/add/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_input_sale = 'Ghi nhận bán hàng' %}"><i class="fa fa-usd"></i></a>
                             <a href="{{ MODULE_URL }}sale/view/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_view_sale = 'Xem hoạt động bán hàng' %}"><i class="fa fa-list"></i></a>
                         </td>
-                        <td>{{ row.getPhone }}</td>
-                        <td>{{ row.getAddress }}</td>
-                        <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>
+                        <td class="hidden-xs">{{ row.getPhone }}</td>
+                        <td class="hidden-xs">{{ row.getAddress }}</td>
+                        <td class="hidden-xs">{{ row.getCreatedAt|date('d/m/Y') }}</td>
 
                         <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>

@@ -14,7 +14,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      protected $_tableName      = TABLE_PREFIX . 'accounting_transaction_categories';
      protected $_primaryKey     = 'accounting_transaction_categories_id';
      protected $_fieldPrefix    = 'accounting_transaction_categories_';
-     protected $_keyField    = 'accounting_transaction_categories_key';
+     protected $_keyField       = 'key';
      protected $_useLanguageRoot = false;
 
      protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';

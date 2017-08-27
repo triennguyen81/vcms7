@@ -14,7 +14,7 @@ class VSLabelPublicModel extends VSBinaryTree
     protected $_tableName        = TABLE_PREFIX . 'labels';
     protected $_primaryKey       = 'labels_id';
     protected $_fieldPrefix      = 'labels_';
-    protected $_keyField         = 'labels_key';
+    protected $_keyField         = 'key';
     protected $_loTable          = TABLE_PREFIX . 'labels_objects';
     protected $_loPrefix         = "labels_objects_";
     protected $_multipleCategory = true;
@@ -84,7 +84,7 @@ class VSLabelPublicModel extends VSBinaryTree
         $rootId = $this->getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
-            $this->_keyField                  => $key,
+            $this->_fieldPrefix.'key'                  => $key,
         ));
 
         if (!empty($data)) {

@@ -110,7 +110,7 @@ class VSPosBackendController extends VSControllerERP
                 );
             }
 
-            $result['html'] = $this->view->render('Pos/sale.view.items', array(
+            $result['html'] = $this->view->render('Pos/Sale/sale.view.items', array(
                 'target' => $target,
                 'saleDetails' => $saleDetails
             ),false);
@@ -150,7 +150,7 @@ class VSPosBackendController extends VSControllerERP
             VSRedirect::to('pos');
         }
 
-        $this->view->render('pos/sale.form', array(
+        $this->view->render('Pos/Sale/sale.form', array(
             'pos' => $pos
         ));
     }
@@ -179,7 +179,7 @@ class VSPosBackendController extends VSControllerERP
             if(empty($data['pos_id'])) VSRedirect::to('pos/list');
         }
 
-        $this->view->render('pos/sale.view', array(
+        $this->view->render('Pos/Sale/sale.view', array(
             'poss' => $poss,
             'pos' => $pos,
             'saleStatistic' => $saleStatistic,

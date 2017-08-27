@@ -62,8 +62,8 @@ trait VSCategoryModelTrait {
         $key    = strtolower($moduleName);
         $root = $this->getRoot();
         $data   = $this->get(array(), array(
-            $this->_fieldPrefix . 'parent_id' => $root->getId(),
-            $this->_keyField                  => $key,
+            $this->_fieldPrefix .'parent_id' => $root->getId(),
+            $this->_fieldPrefix.'key'        => $key
         ));
 
         if (!empty($data)) {
@@ -89,9 +89,9 @@ trait VSCategoryModelTrait {
         }
 
         $data = array(
-            $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleTitle,
-            $this->_fieldPrefix.'status' => 1
+            'key'   => $key,
+            'title' => $moduleTitle,
+            'status' => 1
         );
         $itemId                          = $this->appendChild($root->getId(), $data);
         $node                            = $this->getNode($itemId);

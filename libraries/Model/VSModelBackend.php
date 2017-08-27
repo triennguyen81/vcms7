@@ -67,8 +67,10 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Add
+     * Add data to table.
      * @param array $data
+     * @return integer - Id of data added to table.
+     * @throws VSException
      */
     public function add($data = array())
     {

@@ -119,7 +119,7 @@ class VSControllerBackend extends VSController
                 $this->view->addGlobal('attributeValues', $attributeValues);
                 $this->view->addGlobal('types', $attributeModel->getTypes());
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
     }
@@ -224,7 +224,7 @@ class VSControllerBackend extends VSController
             if(!empty($params)) $this->view->addGlobal('paramString', VSURL::serialize($params));
         }
 
-        if(VSString::has($this->request->vs(1),"post")) {
+        if(VSString::has($this->request->vs(1),'post')) {
             $item = $this->_checkRequestId();
             if($item === false) {
                 $this->__addInitAttribute();
@@ -252,7 +252,7 @@ class VSControllerBackend extends VSController
 
         try {
             $item  = $model->getItem($itemId);
-            $title = $this->lang->t('global_object', "Đối tượng");
+            $title = $this->lang->t('global_object', 'Đối tượng');
             if (method_exists($item, 'getTitle')) {
                 $title = $item->getTitle();
             }
@@ -261,11 +261,11 @@ class VSControllerBackend extends VSController
             }
 
             $model->remove($itemId);
-            $msg = sprintf($this->lang->t($moduleName . '_delete_success', "%s (#%d) đã được xoá thành công"),
+            $msg = sprintf($this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
                 $title, $item->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -285,9 +285,9 @@ class VSControllerBackend extends VSController
                     $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
                 }
 
-                $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+                VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_change_order_empty', "Không có đối tượng nào được chọn để cập nhật thứ tự."));
+                VSAlert::setError($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
             }
         }
 
@@ -297,9 +297,9 @@ class VSControllerBackend extends VSController
                     $model->remove($v);
                 }
 
-                $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+                VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_delete_empty', "Không có đối tượng nào được chọn để xóa."));
+                VSAlert::setError($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
             }
         }
 
@@ -325,7 +325,7 @@ class VSControllerBackend extends VSController
 
         $result = array(
             'status' => true,
-            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+            'message' => $this->lang->t('global_disable_success','Chuyển sang trạng thái vô hiệu hóa thành công')
         );
 
         if(empty($model)) $model = $this->model;
@@ -334,7 +334,7 @@ class VSControllerBackend extends VSController
             $model->updateField($itemId, 'status', $status);
 
             if($status == 1) {
-                $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
+                $result['message'] = $this->lang->t('global_enable_success','Chuyển sang trạng thái kích hoạt thành công');
             }
         } catch (VSException $e) {
             $result['status'] = false;
@@ -360,7 +360,7 @@ class VSControllerBackend extends VSController
         try {
             $item = $model->getItem($id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($this->request->vs(0));
         }
 
@@ -377,7 +377,7 @@ class VSControllerBackend extends VSController
         // Get all items for index listing
         $items = $this->model->getAll();
 
-        $this->view->render($moduleName . "/index", array(
+        $this->view->render($moduleName . '/index', array(
             'items' => $items
         ));
     }

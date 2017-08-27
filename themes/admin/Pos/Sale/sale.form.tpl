@@ -7,15 +7,15 @@
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang pos_name = 'Cửa hàng' %}: <b>{{ pos.getTitle }}</b></h3>
             <p class="help-block">
-                <u>{% lang pos_phone = 'Điện thoại' %}</u>: {{ pos.getPhone }}
-                - <u>{% lang pos_address = 'Địa chỉ' %}</u>: {{ pos.getAddress }}
-                - <u>{% lang pos_email = 'Email' %}</u>: {{ pos.getEmail }}
+                {% if pos.getPhone is not empty %}<u>{% lang pos_phone = 'Điện thoại' %}</u>: {{ pos.getPhone }}{% endif %}
+                {% if pos.getAddress is not empty %}- <u>{% lang pos_address = 'Địa chỉ' %}</u>: {{ pos.getAddress }}{% endif %}
+                {% if pos.getEmail is not empty %}- <u>{% lang pos_email = 'Email' %}</u>: {{ pos.getEmail }}{% endif %}
             </p>
         </div>
         <!-- /.box-header -->
@@ -34,7 +34,7 @@
                 </div>
                 <div class="row">
                     <div class="col-lg-12">
-                        <table class="table table-responsive table-hover table-striped" style="max-width: 800px;">
+                        <table class="table table-bordered table-responsive table-hover table-striped" style="max-width: 800px;">
                             <thead>
                                 <tr>
                                     <th style="width: 30px;">{% lang pos_no = "STT" %}
@@ -56,13 +56,13 @@
                                         </select>
                                     </td>
                                     <td><input name="quantities[]" type="number" class="pos-sale-product-quantity form-control" min="0" /></td>
-                                    <td>
-                                        <span class="pos-sale-product-price"></span>
+                                    <td align="right">
+                                        <span class="pos-sale-product-price">$ 0.00</span>
                                         <input type="hidden" class="pos-sale-hidden-product-price" />
                                     </td>
-                                    <td><span class="pos-sale-product-unit"></span></td>
+                                    <td align="center"><span class="pos-sale-product-unit">N/A</span></td>
                                     <td align="right">
-                                        <span class="pos-sale-product-total"></span>
+                                        <span class="pos-sale-product-total">$ 0.00</span>
                                         <input type="hidden" class="pos-sale-hidden-product-total" />
                                     </td>
                                     <td><button type="button" class="btn-pos-sale-product-add btn btn-info" title="{% lang pos_sale_btn_add_product_title = 'Thêm sản phẩm bán' %}"><i class="fa fa-plus"></i></button></td>
@@ -70,8 +70,8 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan=5 align="right">Tổng cộng:</td>
-                                    <td align="right" id="pos-sale-total"></td>
+                                    <td colspan=5 align="right">{% lang pos_sale_total = 'Tổng cộng' %}:</td>
+                                    <td align="right" id="pos-sale-total">$ 0.00</td>
                                     <td>&nbsp;</td>
                                 </tr>
                             </tfoot>
@@ -86,7 +86,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
             </div>
         </div>
@@ -96,5 +96,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Pos/sale.form.js.tpl' %}
+{% include 'Pos/Sale/sale.form.js.tpl' %}
 {% endblock custom_js %}
