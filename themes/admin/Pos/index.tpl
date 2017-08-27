@@ -2,10 +2,21 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <style type="text/css">
-#pos-header-options { position: absolute; left: 200px; top: 10px; }
+#pos-header-options { z-index: 999; position: absolute; left: 200px; top: 10px; }
+@media (max-width: 991px) {
+    #pos-header-options { top: 44px; left: 15px; }
+    .content-header>.breadcrumb { display: none; }
+    .content { margin-top: 20px; }
+}
+@media (max-width: 720px) {
+    #pos-header-options .form-group { max-width: 300px; }
+}
+@media (max-width: 420px) {
+    .content { margin-top: 65px; }
+}
 #sales-chart-legend { text-align: center; }
 #sales-chart-legend ul { display: inline-block; padding-top: 20px; list-style: none; }
-#sales-chart-legend ul li { padding-right: 10px; display: inline-block; }
+#sales-chart-legend ul li { width: 140px; text-align: left; float: left; margin-bottom: 10px; padding-right: 10px; }
 #sales-chart-legend ul li span { display: inline-block; width: 40px; margin-right: 5px; }
 #sales-chart-legend ul li:first-child span { vertical-align: middle; height: 3px; }
 </style>
@@ -14,7 +25,7 @@
 {% block header_extends %}
 <div id="pos-header-options">
     <div class="row">
-        <div class="col-lg-3">
+        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
             <div class="input-group">
                 <div class="input-group-addon">
                     {% lang pos_title = 'Cửa hàng' %}:
@@ -27,7 +38,7 @@
                 </select>
             </div>
         </div>
-        <div class="col-lg-3">
+        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
             <div class="input-group">
                 <div class="input-group-addon">
                      <i class="fa fa-calendar"></i>
@@ -40,7 +51,11 @@
 {% endblock %}
 {% block body %}
 <div style="padding-top: 0px;">&nbsp;</div>
-{% include 'Pos/index.header.tpl' %}
+<div class="row">
+    <div class="col-md-12">
+        {% include 'Pos/index.header.tpl' %}
+    </div>
+</div>
 <div class="col-lg-8">
     <div class="box box-info">
         <div class="box-header">
@@ -52,16 +67,20 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <div class="col-md-12">
-                <p class="text-center">
-                    <strong class="help-block inline">{% lang pos_sale_in_daterange = "Hoạt động bán hàng trong thời gian" %}:</strong> <strong><i>{{ dateRange.toString('dS M, Y',30) }}</i></strong>
-                </p>
-                <div class="chart">
-                    <!-- Sales Chart Canvas -->
-                    <canvas id="salesChart" style="height: 180px; width: 973px;" width="973" height="180"></canvas>
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="text-center">
+                        <strong class="help-block inline">{% lang pos_sale_in_daterange = "Hoạt động bán hàng trong thời gian" %}:</strong> <strong><i>{{ dateRange.toString('dS M, Y',30) }}</i></strong>
+                    </p>
+                    <div class="chart" style="height: 200px;">
+                        <!-- Sales Chart Canvas -->
+                        <canvas id="salesChart" style="height: 180px; width: 973px;" width="973" height="180"></canvas>
+                    </div>
+                    <!-- /.chart-responsive -->
+                </div>
+                <div class="col-md-12">
                     <div id="sales-chart-legend"></div>
                 </div>
-                <!-- /.chart-responsive -->
             </div>
         </div><!-- .box-body -->
         {% if dateRange.getTotalDays > 30 %}

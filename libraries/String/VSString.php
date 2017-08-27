@@ -211,33 +211,6 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * GetLibraryPath
-     * @param  string $libName
-     * @return string
-     */
-    public static function getLibraryPath($libName = "")
-    {
-        return VS_LIBS_PATH . $libName . DS;
-    }
-
-    /**
-     * GetLibraryName
-     * @param  string $className
-     * @return string
-     */
-    public static function getLibraryName($className = '')
-    {
-        $libraryName = str_replace(array(
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
-            MODEL, BACKEND, FRONTEND,
-            VS, ENTITY, 'Item', 'Group',
-        ), '', $className);
-
-        return $libraryName;
-    }
-
-    /**
      * [filterDataKey Use for setting and language key]
      * @param  string $key data key need filter
      * @return string return data key safe
@@ -888,27 +861,5 @@ class VSString implements VSInterfaceLibrary
         }
 
         return ($pass);
-    }
-
-    public static function ipAddress()
-    {
-        $ipaddress = '';
-        if (getenv('HTTP_CLIENT_IP')) {
-            $ipaddress = getenv('HTTP_CLIENT_IP');
-        } else if (getenv('HTTP_X_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED_FOR');
-        } else if (getenv('HTTP_X_FORWARDED')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED');
-        } else if (getenv('HTTP_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_FORWARDED_FOR');
-        } else if (getenv('HTTP_FORWARDED')) {
-            $ipaddress = getenv('HTTP_FORWARDED');
-        } else if (getenv('REMOTE_ADDR')) {
-            $ipaddress = getenv('REMOTE_ADDR');
-        } else {
-            $ipaddress = 'UNKNOWN';
-        }
-
-        return $ipaddress;
     }
 }

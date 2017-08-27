@@ -54,6 +54,7 @@ var salesChart       = new Chart(salesChartCanvas, {
         ]
     },
     options: {
+        maintainAspectRatio: false,
         scales: {
             yAxes: [
                 {
