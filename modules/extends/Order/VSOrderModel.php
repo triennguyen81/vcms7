@@ -428,9 +428,6 @@ class VSOrderModel extends VSModelBackend
     public function add($data = array())
     {
         // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
-
         $data['total'] = number_format($data['total'],6,'.','');
         $shippingFee = empty($data['shipping_fee'])?0:$data['shipping_fee'];
         $data['shipping_fee'] = number_format($shippingFee,6,'.','');
@@ -442,8 +439,6 @@ class VSOrderModel extends VSModelBackend
         parent::edit($orderId, array('code' => $code));
 
         $this->__addObjects($orderId, $data['items']);
-
-        $this->end();
 
         return $orderId;
     }

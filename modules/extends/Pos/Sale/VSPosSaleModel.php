@@ -76,7 +76,7 @@ class VSPosSaleModel extends VSModelERP {
          }
 
          $sql = 'SELECT SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
-            SUM(op.'.$this->_prefixOrderProduct.'price) as total,
+            SUM(op.'.$this->_prefixOrderProduct.'total) as total,
             ps.'.$this->_fieldPrefix.'date FROM '.$this->_tableName.' ps
             LEFT JOIN '.$this->_tableOrder.' o
                 ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id

@@ -78,8 +78,13 @@ class VSPosBackendController extends VSControllerERP
     private function __addSale() {
         $data = $this->request->post();
         try {
+            $this->model->start();
+
             $pos = $this->model->getItem($data['pos_id']);
             $order = $this->modelSale->addToPos($pos, $data);
+
+            $this->model->end();
+
             VSAlert::setSuccess($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
         }
         catch(VSException $e) {
@@ -171,7 +176,8 @@ class VSPosBackendController extends VSControllerERP
             $this->modelTarget->loadTargetDays($targets, $dateRange);
             $this->modelTargetPrice->loadByTargets($targets, $dateRange);
             // Get sale record
-            $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $targets, $dateRange);
+            $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
+            $saleStatistic->addTargets($targets);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());

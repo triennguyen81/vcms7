@@ -4,3 +4,6 @@
 .datepicker.dropdown-menu {
 	z-index: 10002 !important;
 }
+
+.text-white { color: #fff; }
+.bg-aqua a.text-white:hover { color: #eeeeee; }

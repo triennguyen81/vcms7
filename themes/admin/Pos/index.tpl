@@ -100,14 +100,14 @@
         <!-- /.box-header -->
         <div class="box-body">
             <div class="col-md-12">
-                <table class="table dataTable table-responsive table-hover table-striped">
+                <table class="table table-bordered table-responsive table-hover table-striped">
                     <thead>
                         <tr>
                             <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
                             <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
-                            <th>{% lang warehouse_deposit = 'Nhập kho' %}</th>
-                            <th style="width: 200px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
-                            <th>{% lang warehouse_product_unit = 'Đơn vị'%}</th>
+                            <th style="width: 120px">{% lang warehouse_deposit = 'Nhập kho' %}</th>
+                            <th style="width: 120px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
+                            <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -115,9 +115,9 @@
                         <tr>
                             <td>{{ loop.index }}</td>
                             <td>{{ trackingRecord.tracking.getProductTitle }}</td>
-                            <td>{{ trackingRecord.deposit }}</td>
-                            <td>{{ trackingRecord.quantity }}</td>
-                            <td>{{ trackingRecord.tracking.unit.getTitle }}</td>
+                            <td align="right">{{ trackingRecord.deposit|number_format }}</td>
+                            <td align="right">{{ trackingRecord.quantity|number_format }}</td>
+                            <td align="center">{{ trackingRecord.tracking.unit.getTitle }}</td>
                         </tr>
                     {% endfor %}
                     </tbody>

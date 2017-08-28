@@ -90,7 +90,7 @@ class VSPosTargetEntity extends VSEntity {
 		return $this->_currentPrice->getPrice();
 	}
 
-	public function totalQuantityTargetByDateRange(VSDateTimeRange $dateRange) {
+	public function totalQuantityByDateRange(VSDateTimeRange $dateRange) {
 		$stringDateRange = $dateRange->toString('Y-m-d','-');
 		if(isset($this->_totalQuantityTarget[$stringDateRange])) return $this->_totalQuantityTarget[$stringDateRange];
 

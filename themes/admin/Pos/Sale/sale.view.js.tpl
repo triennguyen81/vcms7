@@ -17,6 +17,10 @@ $('#pos-sale-view-pos').change(function(){
     window.location.href = '{{ MODULE_URL }}sale/view/'+$(this).val();
 });
 
+$('.target-sale-detail').click(function() {
+    $('.btn-sale-detail').trigger('click');
+});
+
 $('.btn-sale-detail').click(function(){
     var $input = $(this);
 

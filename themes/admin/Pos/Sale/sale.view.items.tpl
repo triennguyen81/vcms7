@@ -6,7 +6,7 @@
     <td align="right">{{ target.dayQuantity(detail.date) }}</td>
     <td align="right">{{ detail.total|number_format(2) }}</td>
     <td align="right">{{ target.daySale(detail.date)|number_format(2) }}</td>
-    <td><i class="fa fa-wechat"></i></td>
+    <td><i class="fa fa-wechat text-green"></i></td>
 </tr>
 {% endfor %}
 {# Hiển thị thêm chi tiết cho khi bấm vào từng ngày #}

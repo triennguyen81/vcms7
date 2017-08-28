@@ -9,33 +9,31 @@
         <div class="box-header">
             <i class="fa fa-list text-light-blue"></i>
             <h3 class="box-title">{% lang pos_sale_view_title = 'Hoạt động bán hàng' %}</h3>
-            <div class="col-lg-9 pull-right">
-                <div class="row">
-                    <div class="col-lg-4">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                Cửa hàng:
-                            </div>
-                            <select id='pos-sale-view-pos' class="form-control vs-select">
-                                {% for row in poss %}
-                                <option value="{{ row.getId }}"{{ row.getId==pos.getId?' selected':'' }}>{{ row.getTitle }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-lg-5">
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                 <i class="fa fa-calendar"></i>
-                            </div>
-                           <input id="pos-sale-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body">
+            <div class="row">
+                <div class="col-md-4 col-sm-6 col-xs-5 form-group" style="min-width: 300px">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            {% lang pos_title = 'Cửa hàng' %}:
+                        </div>
+                        <select id='pos-sale-view-pos' class="form-control vs-select">
+                            {% for row in poss %}
+                            <option value="{{ row.getId }}"{{ row.getId==pos.getId?' selected':'' }}>{{ row.getTitle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6 col-xs-5 form-group" style="min-width: 300px">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                             <i class="fa fa-calendar"></i>
+                        </div>
+                       <input id="pos-sale-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
+                    </div>
+                </div>
+            </div>
             <table class="table table-bordered table-responsive table-hover table-striped">
                 <thead>
                     <tr>
@@ -56,11 +54,11 @@
                 {% for target in saleStatistic.targets %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td><a href="#" data-id="{{ target.getId }}" data-expand=false class="btn-sale-detail">{{ target.getProductTitle }}</a></td>
-                        <td align="right">{{ saleStatistic.sale(target.getId).quantity }}</td>
-                        <td align="right">{{ target.totalQuantityTargetByDateRange(dateRange)|number_format }}</td>
-                        <td align="right">{{ saleStatistic.sale(target.getId).total|number_format(2) }}</td>
-                        <td align="right">{{ target.totalSalesTargetByDateRange(dateRange)|number_format(2) }}</td>
+                        <td><a href="#" class="target-sale-detail">{{ target.getProductTitle }}</a></td>
+                        <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).quantity }}</td>
+                        <td align="right">{{ target.totalQuantityByDateRange(dateRange)|number_format }}</td>
+                        <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).total|number_format(2) }}</td>
+                        <td align="right">{{ target.totalSaleByDateRange(dateRange)|number_format(2) }}</td>
                         <td><button data-id="{{ target.getId }}" data-expand=false type="button" class="btn-sale-detail btn btn-info"><i class="fa fa-list"></i></button></td>
                     </tr>
                 {% endfor %}
@@ -71,5 +69,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Pos/sale.view.js.tpl' %}
+{% include 'Pos/Sale/sale.view.js.tpl' %}
 {% endblock custom_js %}
