@@ -15,6 +15,17 @@ class VSCurrencyModel extends VSModelBackend
     protected $_primaryKey = 'currencies_id';
     protected $_fieldPrefix = 'currencies_';
 
+    public function setDefault($currencyId = 0) {
+        if(empty($currencyId)) {
+            throw new VSException(__METHOD__.' - Currency id is empty to set default');
+        }
+
+        // First set the current default to not default
+        $currentDefault = $this->getDefault();
+        $this->updateField($currentDefault->getId(), 'is_default', 0);
+        // Then update the specified currency by its id to default
+        $this->updateField($currencyId, 'is_default', 1);
+    }
     /**
      * Get default currency.
      * @return VSCurrencyEntity
@@ -34,16 +45,10 @@ class VSCurrencyModel extends VSModelBackend
     }
 
     public function getAll() {
-        $list = $this->get(array(),array(),"LIMIT 0,10");
-        $data = array();
+        $data = $this->getPaging();
 
-        foreach($list as $k => $v) {
-            $item = clone $this->_entity->init($v);
+        $currencies = $this->parseEntities($data);
 
-            $this->_items[$v[$this->_primaryKey]] = $item;
-            $data[$v[$this->_primaryKey]] = $item;
-        }
-
-        return $data;
+        return $currencies;
     }
 }

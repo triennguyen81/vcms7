@@ -77,13 +77,15 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
             'title'         => 'Vietnam Dong',
             'symbol'        => 'đ',
             'iso_code' => 'VND',
-            'is_default' => 1
+            'is_default' => 1,
+            'status' => 1,
         ));
         $currencyModel->add(array(
             'title'         => 'US Dollar',
             'symbol'        => '$',
             'iso_code' => 'USD',
-            'is_default' => 0
+            'is_default' => 0,
+            'status' => 1,
         ));
     }
 }
