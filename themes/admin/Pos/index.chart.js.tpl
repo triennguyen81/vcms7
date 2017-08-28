@@ -60,8 +60,13 @@ var salesChart       = new Chart(salesChartCanvas, {
                 {
                     ticks: {
                         callback: function($label, $index, $labels) {
-                            $number = $.number($label/1000);
-                            return $number+'k';
+                            var $number = $label;
+                            var $suffix = '';
+                            if($number > 1000) {
+                                $number = $.number($number/1000);
+                                $suffix = 'k';
+                            }
+                            return $number+$suffix;
                         }
                     },
                     scaleLabel: {

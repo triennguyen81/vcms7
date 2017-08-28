@@ -399,7 +399,8 @@ class VSPosModel extends VSModelERP
             'owner_id' => $this->_getCreatorId(),
             'object_type' => 'Pos',
             'object_id' => $pos->getId(),
-            'is_default' => 1
+            'is_default' => 1,
+            'status' => 1
         ));
 
         $accounting = $modelAccounting->getItem($accountingId);
