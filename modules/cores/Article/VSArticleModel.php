@@ -141,16 +141,16 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
-        if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall("Product")
-            && !empty($data['product_ids'])) {
-            $modelProduct = VSModel::getInstance()->load("Product");
-            $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
+        /*if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall("Product")
+        && !empty($data['product_ids'])) {
+        $modelProduct = VSModel::getInstance()->load("Product");
+        $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
-            && !empty($data['article_ids'])) {
-            $this->addToObject('Article', $itemId, $data['article_ids']);
-        }
+        && !empty($data['article_ids'])) {
+        $this->addToObject('Article', $itemId, $data['article_ids']);
+        }*/
 
         return true;
     }
@@ -459,9 +459,11 @@ class VSArticleModel extends VSModelBackend
         // Get modules category
         // Identify request module
         $requestModule = VSRequest::vs(0);
-        if(!empty($filters['module'])) $requestModule = $filters['module'];
+        if (!empty($filters['module'])) {
+            $requestModule = $filters['module'];
+        }
 
-        $categories    = array();
+        $categories = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
@@ -487,15 +489,17 @@ class VSArticleModel extends VSModelBackend
         if ($isSearch === false) {
             // Default sorting
             $orderSetting = 'published_at';
-            if(!empty(VSRequest::vs(0))) $orderSetting = VSSetting::s(VSRequest::vs(0).'_order_by', 'published_at');
+            if (!empty(VSRequest::vs(0))) {
+                $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            }
 
-            $order = "ORDER BY a." . $this->_fieldPrefix . $orderSetting." DESC";
+            $order = "ORDER BY a." . $this->_fieldPrefix . $orderSetting . " DESC";
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = "ORDER BY ".$this->_buildSortQuery($filters['sort']);
+                $order = "ORDER BY " . $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -598,13 +602,14 @@ class VSArticleModel extends VSModelBackend
         return $article;
     }
 
-    public function countByStatus($status = null) {
+    public function countByStatus($status = null)
+    {
         $condition = "";
-        if(null !== $status) {
-            $condition = $this->_fieldPrefix.'status='.intval($status);
+        if (null !== $status) {
+            $condition = $this->_fieldPrefix . 'status=' . intval($status);
         }
 
         return $this->count($condition);
-        
+
     }
 }
