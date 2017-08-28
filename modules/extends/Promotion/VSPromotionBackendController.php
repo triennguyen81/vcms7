@@ -46,13 +46,22 @@ class VSPromotionBackendController extends VSControllerBackend
         $promotionId = $this->request->vs(2);
 
         try {
-            $promotion      = $this->model->getItem($promotionId);
-            $modelStatistic = VSModel::getInstance()->load($this->model, "Statistic");
-            $statistic      = $modelStatistic->loadStatistic($promotion);
+            $promotion        = $this->model->getItem($promotionId);
+            $modelStatistic   = VSModel::getInstance()->load($this->model, "Statistic");
+            $modelCCLogs      = VSModel::getInstance()->load($this->modelCouponCode, 'CouponCodeLog');
+            $statistic        = $modelStatistic->loadStatistic($promotion);
+            $orderCouponCodes = $modelCCLogs->getCodeByOrder(VSArray::keys($statistic->orders()));
+
+            $collaborators = array();
+            if (VSModule::checkInstall('Collaborator')) {
+                $collaborators = VSModel::getInstance()->load('Collaborator')->getAll();
+            }
 
             $this->view->make(array(
-                'promotion' => $promotion,
-                'statistic' => $statistic,
+                'promotion'        => $promotion,
+                'statistic'        => $statistic,
+                'orderCouponCodes' => $orderCouponCodes,
+                'collaborators'    => $collaborators,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

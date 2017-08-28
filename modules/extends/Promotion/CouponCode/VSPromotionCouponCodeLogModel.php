@@ -14,6 +14,9 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'promotion_coupon_code_logs';
     protected $_primaryKey     = 'promotion_coupon_code_logs_id';
     protected $_fieldPrefix    = 'promotion_coupon_code_logs_';
+
+    protected $_tableCouponCodeObject  = TABLE_PREFIX . 'promotion_coupon_codes_objects';
+    protected $_couponCodeObjectPrefix = 'promotion_coupon_codes_objects_';
     //protected $_multipleCategory = true;
 
     /**
@@ -62,9 +65,45 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             return array();
         }
 
+        if (is_array($orderId)) {
+            $sql = 'SELECT ' . $this->_fieldPrefix . 'code_id,' . $this->_fieldPrefix . 'order_id ' .
+            'FROM ' . $this->_tableName . ' ' .
+            'WHERE ' . $this->_fieldPrefix . 'order_id IN (' . implode(',', $orderId) . ')';
+            $data  = $this->query($sql);
+            $codes = $codeIds = array();
+
+            foreach ($data as $v) {
+                $codeIds[]                                   = $v[$this->_fieldPrefix . 'code_id'];
+                $codes[$v[$this->_fieldPrefix . 'order_id']] = VSModel::getInstance()->load($this, 'CouponCode')->getItem($v[$this->_fieldPrefix . 'code_id']);
+            }
+
+            if (!empty($codes)) {
+                // Get objects linked to coupon code
+                $sql = 'SELECT * FROM ' . $this->_tableCouponCodeObject . ' ' .
+                'WHERE ' . $this->_couponCodeObjectPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+
+                $dataObject = $this->query($sql);
+                $listObject = array();
+
+                foreach ($dataObject as $v) {
+                    $listObject[$v[$this->_couponCodeObjectPrefix . 'code_id']][$v[$this->_couponCodeObjectPrefix . 'object_type']][] = $v[$this->_couponCodeObjectPrefix . 'object_id'];
+                }
+
+                // Assign all to array Coupon code entity
+                foreach ($codes as $value) {
+                    // assign objects to array Coupon code entity
+                    if (isset($listObject[$value->getId()]) && is_array($listObject[$value->getId()])) {
+                        $value->setObjects($listObject[$value->getId()]);
+                    }
+                }
+            }
+
+            return $codes;
+        }
+
         $data = $this->get(
             array($this->_fieldPrefix . 'code_id'),
-            array($this->_fieldPrefix . 'order_id' => $order->getId()),
+            array($this->_fieldPrefix . 'order_id' => $orderId),
             'LIMIT 0,1'
         );
 

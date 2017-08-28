@@ -5,7 +5,7 @@
                 <h3 class="box-title">{% lang collaborator_filter = "Lọc Cộng Tác Viên" %}</h3>
                 <div class="box-tools pull-right">
                     <button type="button" class="btn btn-default" data-widget="collapse">Lọc</button>
-                    <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>
+                    {#<button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>#}
                 </div>
             </div>
             <div class="box-body">

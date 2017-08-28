@@ -33,8 +33,8 @@
                         <dl class="dl-horizontal">
                             <dt>{% lang promotion_type = "Loại chương trình" %}:</dt><dd>{{ LANG.t('promotion_type_'~promotion.getType) }}
                                 {% if promotion.getType == constant("VSPromotionType::COUPON_CODE") %}
-                                (<i>{{ LANG.t('promotion_coupon_code_type_'~promotion.typeEntity.getType) }}</i>:
-                                <b>{{ promotion.typeEntity.getCode }}</b>){% endif %}
+                                    (<i>{{ LANG.t('promotion_coupon_code_type_'~promotion.typeEntity.getType) }}</i><b>{{ promotion.typeEntity.getType != constant('VSPromotionCouponCodeType::MULTI_CODE') ? ':' ~ promotion.typeEntity.getCode }}</b>)
+                                {% endif %}
                             </dd>
                             <dt>{% lang promotion_start_day = "Thời gian bắt đầu" %}:</dt><dd>{{ promotion.start.format('d/m/Y H:i') }}</dd>
                             <dt>{% lang promotion_end_day = "Thời gian bắt đầu" %}:</dt><dd>{{ promotion.end.format('d/m/Y H:i') }}</dd>
@@ -64,7 +64,12 @@
                             <tr>
                                 <th>ID</th>
                                 <th>{% lang order_code = "Mã đơn hàng" %}</th>
-                                <th style="width: 350px;">{% lang order_user = "Người đặt" %}</th>
+                                {% if orderCouponCodes is not empty %}
+                                    <th>{% lang order_coupon_code = 'Mã khuyến mãi' %}</th>
+                                    <th>{% lang order_coupon_code_remain = 'Số lần sử dụng còn lại' %}</th>
+                                    <th>{% lang order_collaborator = 'Cộng Tác Viên' %}</th>
+                                {% endif %}
+                                <th style="width: 250px;">{% lang order_user = "Người đặt" %}</th>
                                 <th>{% lang order_address = "Địa chỉ" %}</th>
                                 <th style="width: 100px;">{% lang order_total = "Tổng cộng" %}</th>
                                 <th>{% lang order_date = "Ngày đặt hàng" %}</th>

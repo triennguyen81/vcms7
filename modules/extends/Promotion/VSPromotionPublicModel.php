@@ -150,6 +150,11 @@ class VSPromotionPublicModel extends VSModelPublic
                     'promotion_coupon_code_used', $couponCode->getCode()
                 );
             }
+        } else {
+            $collaboratorIds = $this->__modelCouponCode->getObjectIds($couponCode->getId(), 'Collaborator');
+            if (empty($collaboratorIds)) {
+                throw new VSInvalidCouponCodeException("Mã khuyến mãi %s chưa được kích hoạt sử dụng", 'promotion_multi_code_not_linked_collaborator', $couponCode->getCode());
+            }
         }
 
         // Getting cart to validate if cart total meet the minimum value
