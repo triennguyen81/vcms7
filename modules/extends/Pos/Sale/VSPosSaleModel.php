@@ -173,11 +173,12 @@ class VSPosSaleModel extends VSModelERP {
       * @return VSOrderEntity
       */
      public function addToPos(VSPosEntity $pos, $data = array()) {
+         // Load product model
+         $modelProduct = VSModel::getInstance()->load('Product');
          // First build order items
          $count = 0;
          $orderTotal = 0;
          $dataProducts = array();
-         $modelProduct = VSModel::getInstance()->load('Product');
          foreach($data['product_ids'] as $key => $productId) {
              $quantity = $data['quantities'][$key];
              if(empty($productId) || empty($quantity)) continue;
@@ -187,7 +188,7 @@ class VSPosSaleModel extends VSModelERP {
              }
              catch(VSException $e) {
                  // Notify errors
-                 VSAlert::setErrors($e->message());
+                 VSAlert::setError($e->message());
                  continue;
              }
 
@@ -247,16 +248,15 @@ class VSPosSaleModel extends VSModelERP {
          if(VSModule::checkInstall('Accounting')) {
              $modelPos = VSModel::getInstance()->load('Pos');
              // In case default account of this POS not existed yet
-             $accounting = $modelPos->getDefaultAccounting($pos->getId());
+             $accounting = $modelPos->getDefaultAccounting($pos);
              $modelAccounting = VSModel::getInstance()->load('Accounting');
              // Add transaction
              // Get date from order
              $stringTime = $order->getCreatedAt();
              $date = VSDateTime::createFromFormat('Y-m-d H:i:s', $stringTime);
-             $language = VSLanguageBackend::getInstance();
-             $stringDate = $date->format($language->t('datetime_format_input_date','d/m/Y'));
+             $stringDate = $date->format($this->lang->t('datetime_format_input_date','d/m/Y'));
 
-             $description = sprintf($language->t(
+             $description = sprintf($this->lang->t(
                  'accounting_add_transaction_by_order_description',
                  'Bán hàng theo đơn hàng số %s'), $order->getCode()
              );
