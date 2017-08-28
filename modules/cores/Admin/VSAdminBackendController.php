@@ -501,7 +501,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $admins = $this->model->getAll();
 
-        $this->view->make(array(
+        $this->view->render('admin/list', array(
             'admins'      => $admins
         ));
     }

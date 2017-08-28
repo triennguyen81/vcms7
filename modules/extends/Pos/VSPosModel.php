@@ -222,11 +222,11 @@ class VSPosModel extends VSModelERP
     }
 
     /**
-     * Add products to warehouse.
+     * Update warehouse, add products and synchronize POS information.
      * @param  integer $posId - Id of pos.
      * @param  array   $data  - Data to add to warehouse.
      */
-    private function __addWarehouse($posId = 0, $data = array())
+    private function __updateWarehouse($posId = 0, $data = array())
     {
         // Checking pos id
         if (empty($posId)) {
@@ -263,15 +263,7 @@ class VSPosModel extends VSModelERP
             $warehouse = $modelWarehouse->getItem($warehouseId);
         } else {
             // Synchronize internal warehouse info with POS if warehouse is existed
-            $modelWarehouse->edit($warehouse->getId(), array(
-                'title' => $pos->getTitle(),
-                'description' => $pos->getDescription(),
-                'phone' => $pos->getPhone(),
-                'email' => $pos->getEmail(),
-                'address' => $pos->getAddress(),
-                'status' => 1 // Status must be enable
-            ));
-
+            $modelWarehouse->edit($warehouse->getId(), $pos->toArray(true));
             $warehouseId = $warehouse->getId();
         }
 
@@ -387,10 +379,9 @@ class VSPosModel extends VSModelERP
      */
     public function addDefaultAccounting($posId = 0) {
         $pos = parent::getItem($posId);
-        $language = VSLanguageBackend::getInstance();
-
+        // Load accounting model
         $modelAccounting = VSModel::getInstance()->load('Accounting');
-        $description = $language->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
+        $description = $this->lang->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
         $description .= ' '.$pos->getTitle();
 
         $accountingId = $modelAccounting->add(array(
@@ -427,16 +418,26 @@ class VSPosModel extends VSModelERP
         return $accounting;
     }
 
-    public function getDefaultAccounting($posId = 0) {
+    /**
+     * Update accounting account's information when add/edit POS.
+     * @param  integer $posId
+     * @return VSAccountingEntity
+     */
+    private function __updateAccounting($posId = 0) {
         $pos = parent::getItem($posId);
-        $language = VSLanguageBackend::getInstance();
-
+        // Load accounting model
         $modelAccounting = VSModel::getInstance()->load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos',$posId, true);
         // If default accounting does not exist, create it
         if(false === $accounting) {
             $accounting = $this->addDefaultAccounting($posId);
+        }
+        else {
+            $dataAccounting = $pos->toArray(true);
+            $dataAccounting['description'] = $this->lang->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
+            $dataAccounting['description'] .= ' '.$pos->getTitle();
+            $modelAccounting->edit($accounting->getId(), $dataAccounting);
         }
 
         // Check if there is transaction category for POS sale yet
@@ -485,7 +486,7 @@ class VSPosModel extends VSModelERP
         // Add product targets to pos
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
-        $this->__addWarehouse($posId, $data['warehouse']);
+        $this->__updateWarehouse($posId, $data['warehouse']);
         // Add default accounting account if accounting module is installled
         if(VSModule::checkInstall('Accounting')) {
             $this->addDefaultAccounting($posId);
@@ -523,8 +524,6 @@ class VSPosModel extends VSModelERP
 
     public function edit($posId = 0, $data = array())
     {
-        $this->start();
-        parent::setNoCommit();
         parent::edit($posId, $data);
 
         // Add roles to pos
@@ -532,13 +531,11 @@ class VSPosModel extends VSModelERP
         // Add product targets to pos
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
-        $this->__addWarehouse($posId, $data['warehouse']);
+        $this->__updateWarehouse($posId, $data['warehouse']);
         // Add default accounting account if accounting module is installled
         if(VSModule::checkInstall('Accounting')) {
-            $this->getDefaultAccounting($posId);
+            $this->__updateAccounting($posId);
         }
-
-        $this->end();
     }
 
     public function loadRoleByPoss($poss = array()) {

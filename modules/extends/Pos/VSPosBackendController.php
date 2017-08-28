@@ -331,7 +331,7 @@ class VSPosBackendController extends VSControllerERP
                 $this->model->end();
 
                 VSAlert::setSuccess($msg);
-                VSRedirect::to('pos');
+                VSRedirect::to('pos/all');
             }
             catch(VSException $e) {
                 $errors[] = $e->message();
@@ -340,9 +340,9 @@ class VSPosBackendController extends VSControllerERP
 
         if(!empty($errors)) {
             $groups = $this->__getGroups();
-            VSAlert::setError($errors);ddd($data);
+            VSAlert::setError($errors);
             $this->view->render('pos/form', array(
-                'pos'      => $this->model->parseEntity($data),
+                'pos'      => $this->model->parseInput($data, $pos),
                 'groups'   => $groups
             ));
         }

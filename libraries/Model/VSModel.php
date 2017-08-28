@@ -304,6 +304,22 @@ class VSModel
     }
 
     /**
+     * Same as self::parseEntity but no need field prefix.
+     * This method usually use for parse post data from VSController.
+     * The purpose to create this function to hide the field prefix outside of Model and Entity.
+     * @param  array  $data
+     * @return VSEntity
+     * @see self::parseEntity for more information.
+     */
+    public function parseInput($data = array(), VSEntity $item = null) {
+        if(null !== $item) $data = VSArray::merge($item->toArray(), $data);
+
+        $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);
+
+        return $parsedItem;
+    }
+
+    /**
      * Convert raw data to entity.
      * @param  array  $data
      * @return VSEntity

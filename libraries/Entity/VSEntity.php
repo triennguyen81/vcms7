@@ -397,8 +397,11 @@ class VSEntity
         return $this;
     }
 
-    public function toArray() {
+    public function toArray($ignoreId = false) {
         $data = array();
+
+        if(false === $ignoreId) $data['id'] = $this->_id;
+
         foreach($this->__vars as $field => $value) {
             $data[lcfirst($field)] = $value;
         }
