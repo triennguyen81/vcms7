@@ -108,7 +108,23 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
         );
 
         if (isset($data[0][$this->_fieldPrefix . 'code_id']) && !empty($data[0][$this->_fieldPrefix . 'code_id'])) {
-            return VSModel::getInstance()->load($this, 'CouponCode')->getItem($data[0][$this->_fieldPrefix . 'code_id']);
+            $modelCouponCode = VSModel::getInstance()->load($this, 'CouponCode');
+            $code            = $modelCouponCode->getItem($data[0][$this->_fieldPrefix . 'code_id']);
+
+            $dataObject = $this->get(array(), array(
+                $this->_couponCodeObjectPrefix . 'code_id' => $code->getId(),
+            ), 'LIMIT 0,1', $this->_tableCouponCodeObject);
+            $listObject = array();
+
+            foreach ($dataObject as $v) {
+                $listObject[$v[$this->_couponCodeObjectPrefix . 'code_id']][$v[$this->_couponCodeObjectPrefix . 'object_type']][] = $v[$this->_couponCodeObjectPrefix . 'object_id'];
+            }
+            // assign objects to array Coupon code entity
+            if (isset($listObject[$code->getId()]) && is_array($listObject[$code->getId()])) {
+                $code->setObjects($listObject[$code->getId()]);
+            }
+
+            return $code;
         }
 
         return array();

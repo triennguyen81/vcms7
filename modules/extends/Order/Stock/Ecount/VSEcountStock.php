@@ -94,7 +94,7 @@ class VSEcountStock
         $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
 
         $modelPromotion     = VSModel::getInstance()->load('Promotion');
-        $modelCouponCodeLog = VSModel::getInstance()->load($modelPromotion, "CouponCodeLog");
+        $modelCouponCodeLog = VSModel::getInstance()->load($modelPromotion, 'CouponCode/CouponCodeLog');
         $modelCollaborator  = VSModel::getInstance()->load('Collaborator');
 
         $couponCode = $modelCouponCodeLog->getCodeByOrder($order->getId());

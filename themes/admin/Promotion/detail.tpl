@@ -59,14 +59,21 @@
                     </div>
                 </div>
                 <div class="row">
-                    <table class="table table-hover table-striped">
+                    <div class="col-md-3 col-md-offset-4">
+                        <select id="filter-order-status" class="form-control">
+                            <option value="-1">{% lang promotion_order_filter = '-- Lọc theo trạng thái đơn hàng --' %}</option>
+                            <option value="2">{% lang promotion_order_filter_finished = 'Đã thanh toán' %}</option>
+                            <option value="3">{% lang promotion_order_filter_finish_yet = 'Chưa thanh toán' %}</option>
+                        </select>
+                    </div>
+                    <table id="orders-list" class="table table-hover table-striped">
                         <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>{% lang order_code = "Mã đơn hàng" %}</th>
                                 {% if orderCouponCodes is not empty %}
                                     <th>{% lang order_coupon_code = 'Mã khuyến mãi' %}</th>
-                                    <th>{% lang order_coupon_code_remain = 'Số lần sử dụng còn lại' %}</th>
+                                    {#<th>{% lang order_coupon_code_remain = 'Số lần sử dụng còn lại' %}</th>#}
                                     <th>{% lang order_collaborator = 'Cộng Tác Viên' %}</th>
                                 {% endif %}
                                 <th style="width: 250px;">{% lang order_user = "Người đặt" %}</th>
@@ -86,10 +93,10 @@
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
-            {% include 'partials/paging.tpl' %}
+            {# include 'partials/paging.tpl' #}
         </div>
     </div><!-- .box -->
-    </div>
+</div><!-- .col-md-12 -->
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
@@ -117,6 +124,32 @@ $('#order-data').on('change','.order-status',function(){
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+
+$('#filter-order-status').on('change', function() {
+    var filter = $(this).val();
+
+    $('#orders-list').find('.order-status').each(function(){
+        var status = $(this).val();
+
+        if (filter == 1) { // show all
+            $('#orders-list tr').toggle(true);
+        } else {
+            if (filter == 2) { // show order finished
+                if (status == {{ constant('VSOrderStatus::FINISHED') }}) {
+                    $(this).parents('tr').toggle(true);
+                } else {
+                    $(this).parents('tr').toggle(false);
+                }
+            } else { // show order finish yet
+                if (status == {{ constant('VSOrderStatus::FINISHED') }}) {
+                    $(this).parents('tr').toggle(false);
+                } else {
+                    $(this).parents('tr').toggle(true);
+                }
+            }
+        }
     });
 });
 </script>
