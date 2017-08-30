@@ -104,6 +104,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('target_id')->setInt(11)->unsigned()->addComment('Id chỉ tiêu')
                 ->addColumn('date')->setDate()->notNull()->addComment('Ngày lưu chỉ tiêu')
                 ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số lượng chỉ tiêu')
+                ->addForeignKey('target_id','id','pos_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             /**
              * Table store 1-1 relationship between warehouse and pos.
              * This mean the internal warehouse of a store.

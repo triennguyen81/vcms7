@@ -42,7 +42,7 @@
                             <td align="right">{{ row.getNumber }}</td>
                             <td>{% if row.category.getTitle is not empty %}
                                     {% if row.getDeposit is not empty %}<small class='label bg-green'>
-                                    {% else %}<small class='label bg-blue'>
+                                    {% else %}<small class='label bg-yellow'>
                                     {% endif %}{{ row.category.getTitle }}</small>
                                 {% endif %}
                             </td>

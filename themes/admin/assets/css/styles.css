@@ -5,5 +5,6 @@
 	z-index: 10002 !important;
 }
 
-.text-white { color: #fff; }
-.bg-aqua a.text-white:hover { color: #eeeeee; }
+.info-box-icon a { color: #fff; }
+.info-box-icon a:hover { color: #eeeeee; }
+.info-box-number a { color: #333; }

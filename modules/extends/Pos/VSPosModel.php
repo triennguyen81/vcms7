@@ -545,6 +545,8 @@ class VSPosModel extends VSModelERP
         if(false === $accounting) {
             $accounting = $this->__addDefaultAccounting($pos->getId());
         }
+
+        $pos->setAccounting($accounting);
         // Check if there is transaction category for POS sale yet
         // Check if POS have default transaction category yet
         $transactionCategory = $this->getSaleTransactionCategory($pos->getId());

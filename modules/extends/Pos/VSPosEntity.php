@@ -15,11 +15,26 @@ class VSPosEntity extends VSEntity {
 	private $__roles = array();
 
 	/**
+	 * The main accounting account of this store that hold the sale transactions
+	 * @var VSAccountingEntity
+	 */
+	private $__accounting = null;
+	/**
 	 * Internal warehouse of this store.
 	 * @var VSWarehouseEntity
 	 */
 	private $__warehouse = null;
 	private $__saleTransactionCategory = null;
+
+	public function accounting() {
+		return $this->__accounting;
+	}
+
+	public function setAccounting(VSAccountingEntity $accounting) {
+		$this->__accounting = $accounting;
+
+		return $this;
+	}
 
 	public function hasUser(VSAdminEntity $user) {
 		return isset($this->__users[$user->getId()]);

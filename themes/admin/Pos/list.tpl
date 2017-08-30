@@ -18,7 +18,7 @@
                         <th style="width: 50px">ID</th>
                         <th>{% lang pos_name = 'Tên cửa hàng' %}</th>
                         <th>{% lang pos_action = "Tác vụ" %}</th>
-                        <th class="hidden-xs" style="width: 200px">{% lang pos_phone = 'Điện thoại' %}</th>
+                        <th class="hidden-xs" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
                         <th class="hidden-xs">{% lang pos_created_at = "Ngày tạo" %}</th>
                         {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
