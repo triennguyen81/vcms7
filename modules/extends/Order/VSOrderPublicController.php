@@ -950,8 +950,10 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
+
         $this->view->render('order/return', array(
-            'order' => $order,
+            'order'        => $order,
+            'userLoggedIn' => $user,
         ));
     }
 

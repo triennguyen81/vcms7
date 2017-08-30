@@ -111,8 +111,8 @@ class VSPromotionPublicModel extends VSModelPublic
         $couponCode = $promotion->typeEntity();
         $this->__modelCouponCode->loadLimit($couponCode);
 
-        // Check limit if coupon code is public,multi code
-        if ($couponCode->getType() != VSPromotionCouponCodeType::PRIVATE_CODE
+        // Check limit if coupon code is public
+        if ($couponCode->getType() == VSPromotionCouponCodeType::PUBLIC_CODE
             && !empty($couponCode->getLimit())
             && $couponCode->getLimit() == $couponCode->getUsedQuantity()) {
             throw new VSInvalidCouponCodeException(
@@ -154,6 +154,14 @@ class VSPromotionPublicModel extends VSModelPublic
             $collaboratorIds = $this->__modelCouponCode->getObjectIds($couponCode->getId(), 'Collaborator');
             if (empty($collaboratorIds)) {
                 throw new VSInvalidCouponCodeException("Mã khuyến mãi %s chưa được kích hoạt sử dụng", 'promotion_multi_code_not_linked_collaborator', $couponCode->getCode());
+            }
+
+            // Check limit if coupon code is multi code
+            if (!empty($couponCode->getLimit()) && $couponCode->getLimit() == $modelCouponCodeLog->countCodeUsedByUser($couponCode->getId(), $user->getId())) {
+                throw new VSInvalidCouponCodeException(
+                    "Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép",
+                    'promotion_coupon_code_over_limit'
+                );
             }
         }
 

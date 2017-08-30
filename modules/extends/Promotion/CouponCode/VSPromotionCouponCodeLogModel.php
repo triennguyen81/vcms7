@@ -129,4 +129,22 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
 
         return array();
     }
+
+    public function countCodeUsedByUser($codeId = 0, $userId = 0)
+    {
+        if (empty($codeId) || empty($userId)) {
+            return 0;
+        }
+
+        $sql = 'SELECT count(' . $this->_fieldPrefix . 'code_id) as c FROM ' . $this->_tableName . ' ' .
+        'WHERE ' . $this->_fieldPrefix . 'code_id=' . intval($codeId) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'user_id=' . intval($userId);
+        $data = $this->query($sql);
+
+        if (isset($data[0]['c'])) {
+            return $data[0]['c'];
+        }
+
+        return 0;
+    }
 }
