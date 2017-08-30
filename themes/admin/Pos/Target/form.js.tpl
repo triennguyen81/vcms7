@@ -124,7 +124,40 @@ $('body').on('click','.btn-target-add',function(){
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button data-type="'+$type+'" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.target-'+$type+'-no');
+});
+
+$('body').on('click','.btn-target-delete', function(){
+    var $row = $(this).parents('tr');
+    var $type = $(this).data('type');
+    var $btnDelete = $(this);
+
+    $productSearchData.ignoreIds = $vsString.remove($(this).data('product-id'), $productSearchData.ignoreIds, ',');
+    // For editing
+    if(!$vsSystem.isEmpty($(this).data('id'))) {
+        var $url = '{{ MODULE_URL }}removetarget';
+
+        $vsAdmin.post($url, {
+            data: {
+                target_id: $(this).data('id')
+            },
+            success: function($response) {
+                $row.remove();
+                $vsAdmin.resetNumber('.target-'+$type+'-no');
+                if($vsSystem.isDefined($('#'+$btnDelete.data('target')))) {
+                    $('#'+$btnDelete.data('target')).data('id',false);
+                    $('#'+$btnDelete.data('target')).trigger('click');
+                }
+            },
+            fail: function($response) {
+                $('#ajax-error').show('slow');
+                $('#ajax-error-msg').text($response.message);
+            }
+        });
+    } else {
+        $row.remove();
+        $vsAdmin.resetNumber('.target-'+$type+'-no');
+    }
 });
 </script>

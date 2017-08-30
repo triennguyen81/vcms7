@@ -23,7 +23,7 @@
             <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='friday' value="{{ target.weekdaysTarget.getFriday }}" type="number" class="target-autosave form-control" min="0" /></td>
             <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='saturday' value="{{ target.weekdaysTarget.getSaturday }}" type="number" class="target-autosave form-control" min="0" /></td>
             <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='sunday' value="{{ target.weekdaysTarget.getSunday }}" type="number" class="target-autosave form-control" min="0" /></td>
-            <td><button data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+            <td><button data-type="weekday" id="target-weekday-{{ target.getId }}" data-target="target-day-{{ target.getId }}" data-product-id="{{ target.getProductId }}" data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
         </tr>
         {% endfor %}
         <tr>

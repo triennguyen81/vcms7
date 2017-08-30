@@ -31,7 +31,7 @@
 			{% else %}{{ target.dayQuantity(date) }}{% endif %}
 			</td>
 			{% endfor %}
-            <td><button data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+            <td><button data-type="day" id="target-day-{{ target.getId }}" data-target="target-weekday-{{ target.getId }}" data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
         </tr>
         {% endfor %}
         <tr>

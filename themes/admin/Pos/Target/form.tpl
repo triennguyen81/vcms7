@@ -64,6 +64,7 @@ input[type=number] {
                         </div>
                     </div>
                 </div>
+                {% include 'partials/ajax.messagebox.tpl' %}
                 <div class="nav-tabs-custom">
                     <ul class="nav nav-tabs">
                         <li class="active">
