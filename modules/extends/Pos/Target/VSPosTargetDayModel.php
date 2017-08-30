@@ -16,6 +16,36 @@ class VSPosTargetDayModel extends VSModelBackend {
      protected $_fieldPrefix    = 'pos_target_days_';
      //protected $_multipleCategory = true;
 
+     public function has($targetId = 0, $date = '') {
+         $data = $this->first(array(), array(
+             $this->_fieldPrefix.'target_id' => $targetId,
+             $this->_fieldPrefix.'date' => $date
+         ));
+
+         if(empty($data)) return false;
+
+         return $this->parseEntity($data);
+     }
+
+     public function add($data = array()) {
+         if(empty($data['target_id'])) {
+             throw new VSException(
+                 'Không xác định được sản phẩm chỉ tiêu để cập nhật',
+                 'add_target_day_target_id_empty'
+             );
+         }
+
+         if(empty($data['quantity'])) return;
+
+         $targetDay = $this->has($data['target_id'], $data['date']);
+         if(false === $targetDay) {
+             $data['creator_id'] = $this->_getCreatorId();
+             return parent::add($data);
+         }
+
+         return parent::edit($targetDay->getId(), $data);
+     }
+
      public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
          if(empty($targets) || null === $dateRange) return array();
 

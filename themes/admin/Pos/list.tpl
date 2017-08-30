@@ -36,6 +36,9 @@
                         <td class="btn-group">
                             <a href="{{ MODULE_URL }}sale/add/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_input_sale = 'Ghi nhận bán hàng' %}"><i class="fa fa-usd"></i></a>
                             <a href="{{ MODULE_URL }}sale/view/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_view_sale = 'Xem hoạt động bán hàng' %}"><i class="fa fa-list"></i></a>
+                            {% hasperm 'pos/target/edit' %}
+                            <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_sale_target_day_title = 'Thiết lập chỉ tiêu theo ngày' %}"><i class="fa fa-calendar"></i></a>
+                            {% endperm %}
                         </td>
                         <td class="hidden-xs">{{ row.getPhone }}</td>
                         <td class="hidden-xs">{{ row.getAddress }}</td>

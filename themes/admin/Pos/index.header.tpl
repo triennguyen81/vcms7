@@ -1,12 +1,12 @@
 <div class="col-md-3 col-sm-6 col-xs-12">
     <div class="info-box">
         <span class="info-box-icon bg-aqua">
-            {% if pos.getId %}<a class="text-white" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}"><i class="fa fa-usd"></i></a>
+            {% if pos.getId %}<a title='{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' class="text-white" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}"><i class="fa fa-usd"></i></a>
             {% else %}<i class="fa fa-usd"></i></a>{% endif %}
         </span>
         <div class="info-box-content">
             <span class="info-box-text">
-                {% if pos.getId %}<a href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">{% lang pos_sale = 'Doanh số' %}</a>
+                {% if pos.getId %}<a title='{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">{% lang pos_sale = 'Doanh số' %}</a>
                 {% else %}{% lang pos_sale = 'Doanh số' %}</span>{% endif %}
             </span>
             <span class="info-box-number">

@@ -194,7 +194,7 @@ class VSAccountingModel extends VSModelERP {
      public function getAll($filters = array())
      {
          $conditions = array();
-         if(!empty($filters['object'])) {
+         if(!empty($filters['object']) && !empty($filters['object']['ids'])) {
              $object = $filters['object'];
              $conditions[] = $this->_fieldPrefix.'object_type = '.$this->doQuote($object['type']).'
                 AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', $object['ids']).')';

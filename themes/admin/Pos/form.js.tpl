@@ -50,7 +50,7 @@ $('.target-type').on('ifChecked', function(e) {
     $('#'+$(this).val()).show();
 });
 
-var taretCreateProduct = function(data) {
+var targetCreateProduct = function(data) {
     var $product = data.product;
     $lastSelect = $('.select-product').last();
     if($lastSelect.val() == '') {

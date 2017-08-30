@@ -35,7 +35,66 @@ class VSPosBackendController extends VSControllerERP
         $this->modelTarget = VSModel::getInstance()->load($this->model,'Target/');
         $this->modelTargetPrice = VSModel::getInstance()->load($this->model,'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'Target/TargetWeekdays');
+        $this->modelTargetDay = VSModel::getInstance()->load($this->model,'Target/TargetDay');
         $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
+    }
+
+    public function postSaveTarget() {
+        $posId = $this->request->vs(2);
+        $data = $this->request->post();
+
+        try {
+            $this->model->start();
+
+            $pos = $this->model->getItem($posId);
+            $this->modelTarget->addToPos($pos, $data);
+
+            $this->model->end();
+
+            VSAlert::setSuccess($this->lang->t('pos_target_add_success', 'Cập nhật chỉ tiêu mới thành công!'));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/target/'.$posId);
+    }
+
+    public function postTargetDay() {
+        VSJson::process(function(){
+            $data = $this->request->post();
+            // Just make sure target record existed
+            $target = $this->modelTarget->getItem($data['target_id']);
+            $this->modelTargetDay = VSModel::getInstance()->load($this->modelTarget, 'TargetDay');
+
+            $this->model->start();
+            $this->modelTargetDay->add($data);
+            $this->model->end();
+        });
+    }
+
+    public function target() {
+        $posId = $this->request->vs(2);
+
+        try {
+            $dateRange = $this->getDateRange();
+            $today = VSDateTime::create()->setTime(0,0);
+
+            $poss = $this->model->getAll();
+            $pos = $this->model->getItem($posId, true);
+            $this->modelTargetDay->loadByTargets($pos->targets(), $dateRange);
+            
+            $this->view->render('Pos/Target/form', array(
+                'pos' => $pos,
+                'poss' => $poss,
+                'dateRange' => $dateRange,
+                'today' => $today
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('pos/all');
+        }
     }
 
     /**

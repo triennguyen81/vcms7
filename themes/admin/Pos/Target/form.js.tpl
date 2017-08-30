@@ -1,0 +1,130 @@
+<script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
+<script type="text/javascript">
+$('#pos-target-pos').change(function(){
+    window.location.href = '{{ MODULE_URL }}target/'+$(this).val();
+});
+
+// For date range
+$('#pos-view-date').daterangepicker({
+    startDate: new Date('{{ dateRange.getStartDate.format('Y-m-d') }}'),
+    endDate: new Date('{{ dateRange.getEndDate.format('Y-m-d') }}'),
+    ranges: {
+       '{% lang datetime_today = 'Hôm nay' %}': [moment(), moment()],
+       '{% lang datetime_yesterday = 'Hôm qua' %}': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+       '{% lang datetime_last_7days = '7 ngày qua' %}': [moment().subtract(6, 'days'), moment()],
+       '{% lang datetime_last_30days = '30 ngày qua' %}': [moment().subtract(29, 'days'), moment()],
+       '{% lang datetime_this_month = 'Tháng này' %}': [moment().startOf('month'), moment().endOf('month')],
+       '{% lang datetime_last_month = 'Tháng trước' %}': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+   },
+   alwaysShowCalendars: true,
+   opens: 'left'
+});
+
+$('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
+    var $startDate = $picker.startDate.format('YYYY-MM-DD');
+    var $endDate = $picker.endDate.format('YYYY-MM-DD');
+    window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
+});
+
+var $productSearchData = {
+    container: $('.select-product'),
+    url: '{{ BASE_URL }}product/suggest',
+    ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
+}
+
+$(document).ready(function(){
+    $vsAdmin.selectSearch($productSearchData);
+});
+
+var targetDayCreateProduct = function(data) {
+    var $product = data.product;
+    $lastSelect = $('.select-product-day').last();
+    if($lastSelect.val() == '') {
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+    else {
+        $('.btn-target-add').trigger('click');
+        $lastSelect = $('.select-product-day').last();
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+
+    $('#modal-product').modal('hide');
+    $('#frm-product').trigger('reset');
+};
+
+var targetWeekDayCreateProduct = function(data) {
+    var $product = data.product;
+    $lastSelect = $('.select-product-weekday').last();
+    if($lastSelect.val() == '') {
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+    else {
+        $('.btn-target-add').trigger('click');
+        $lastSelect = $('.select-product-weekday').last();
+        $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
+        $lastSelect.val($product.id).trigger('change');
+    }
+
+    $('#modal-product').modal('hide');
+    $('#frm-product').trigger('reset');
+};
+
+$('.target-day-autosave').change(function(){
+    var $url = '{{ MODULE_URL }}targetday';
+    $vsAdmin.post($url, {
+        data: {
+            target_id: $(this).data('id'),
+            date: $(this).data('date'),
+            quantity: $(this).val()
+        },
+        success: function($response) {
+            var $row = $data.object.parents('tr');
+            $row.remove();
+            $vsAdmin.resetNumber('.warehouse-tracking-no');
+        },
+        fail: function($response) {
+            var $message = $('<span class="text-red"/>');
+            $message.text($response.message);
+            $input.parent('td:nth-child(2)').append($message);
+        }
+    });
+});
+
+$('body').on('click','.btn-target-add',function(){
+    var $differ = $.Deferred();
+    var $selector = $(this);
+    var $selectProduct = null;
+    var $type = $(this).data('type');
+
+    $differ.done(function(){
+        var $row = $selector.parents('tr');
+        var $newRow = $row.clone();
+        // Make select function for select user
+        $newRow.find('.select-product').each(function(){
+            var $select = $(this).clone();
+            $select.removeClass('select2-hidden-accessible');
+            $select.attr('aria-hidden',false);
+            $(this).parent().html($select);
+            $selectProduct = $select;
+            $selectProduct.attr('data-product-id','');
+        });
+        $selector.parents('tbody').append($newRow);
+    }).done(function(){
+        $vsAdmin.selectSearch({
+            container: $selectProduct,
+            url: '{{ BASE_URL }}product/suggest',
+            ignoreIds: $productSearchData.ignoreIds
+        });
+    });
+
+    $differ.resolve();
+
+    // Change plus button to delete button
+    $(this).replaceWith($('<button title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $vsAdmin.resetNumber('.target-'+$type+'-no');
+});
+</script>

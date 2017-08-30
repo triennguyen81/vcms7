@@ -20,7 +20,88 @@ class VSPosTargetModel extends VSModelBackend {
 
      public $modelTargetWeekdays = null;
      public $modelTargetDay = null;
+     public $modelTargetPrice = null;
      public $modelProduct = null;
+
+     public function addToPos(VSPosEntity $pos, $data = array()) {
+         $targetDayProductIds = VSArray::shift($data['target_days']);
+         $creatorId = $this->_getCreatorId();
+
+         $targetIds = array();
+         foreach ($targetDayProductIds as $key => $productId) {
+             if (empty($productId)) {
+                 continue;
+             }
+
+             $product = $this->modelProduct->getItem($productId);
+             $dataTarget = array(
+                 'creator_id' => $creatorId,
+                 'pos_id' => $pos->getId(),
+                 'product_id' => $product->getId(),
+                 'product_title' => $product->getTitle(),
+                 'product_sku' => $product->getSku()
+             );
+
+             $targetId = $this->add($dataTarget);
+             $targetIds[$product->getId()] = $targetId;
+
+             $this->modelTargetPrice->add(array(
+                 'target_id' => $targetId,
+                 'price' => $product->getPrice()
+             ));
+
+             foreach($data['target_days'] as $date => $quantities) {
+                 if(empty($quantities[$key])) continue;
+
+                 $dataTargetDay = array(
+                     'creator_id' => $creatorId,
+                     'target_id' => $targetId,
+                     'date' => $date,
+                     'quantity' => $quantities[$key]
+                 );
+
+                 $this->modelTargetDay->add($dataTargetDay);
+             }
+         }
+
+         $targetWeekdayProductIds = VSArray::shift($data['target_weekdays']);
+         $dataWeekdays = $data['target_weekdays'];
+         foreach($targetWeekdayProductIds as $key => $productId) {
+             if (empty($productId)) {
+                 continue;
+             }
+
+             if(!isset($targetIds[$productId])) {
+                 $product = $this->modelProduct->getItem($productId);
+                 $dataTarget = array(
+                     'creator_id' => $creatorId,
+                     'pos_id' => $pos->getId(),
+                     'product_id' => $product->getId(),
+                     'product_title' => $product->getTitle(),
+                     'product_sku' => $product->getSku()
+                 );
+                 $targetId = $this->add($dataTarget);
+
+                 $this->modelTargetPrice->add(array(
+                     'target_id' => $targetId,
+                     'price' => $product->getPrice()
+                 ));
+             } else $targetId = $targetIds[$productId];
+
+             $dataTargetWeekDays = array(
+                 'target_id' => $targetId,
+                 'monday' => $dataWeekdays[1][$key],
+                 'tuesday' => $dataWeekdays[2][$key],
+                 'wednesday' => $dataWeekdays[3][$key],
+                 'thursday' => $dataWeekdays[4][$key],
+                 'friday' => $dataWeekdays[5][$key],
+                 'saturday' => $dataWeekdays[6][$key],
+                 'sunday' => $dataWeekdays[7][$key]
+             );
+
+             $this->modelTargetWeekdays->add($dataTargetWeekDays);
+         }
+     }
 
      public function getAllGroupByProducts($filters = array()) {
          $sql = 'SELECT t.*, SUM(tw.'.$this->_prefixTargetWeekdays.'monday) AS '.$this->_prefixTargetWeekdays.'monday,
@@ -54,7 +135,7 @@ class VSPosTargetModel extends VSModelBackend {
                  $target->setProduct($products[$target->getProductId()]);
              }
          }
-         
+
          return $targets;
      }
 
@@ -139,7 +220,7 @@ class VSPosTargetModel extends VSModelBackend {
          }
 
          $this->modelTargetWeekdays->loadByTargets($targets);
-
+         
          return $targets;
      }
 
@@ -165,6 +246,7 @@ class VSPosTargetModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
          $this->modelTargetWeekdays = VSModel::getInstance()->load($this,'TargetWeekdays');
          $this->modelTargetDay = VSModel::getInstance()->load($this,'TargetDay');
+         $this->modelTargetPrice = VSModel::getInstance()->load($this,'TargetPrice');
          $this->modelProduct = VSModel::getInstance()->load('Product');
      }
 }

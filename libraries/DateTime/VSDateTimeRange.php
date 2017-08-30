@@ -18,7 +18,7 @@ class VSDateTimeRange {
      * @param  integer $max - Maximum elements of array.
      * @return array        - List of VSDateTime.
      */
-    public function toArray($max = null) {
+    public function toArray($max = null, $outRange = true) {
         $date = clone $this->_startDate;
         if(null === $max) $endDate = $this->_endDate;
         else {
@@ -26,10 +26,16 @@ class VSDateTimeRange {
             $endDate->addDay(intval($max));
         }
 
+        $numberOfDate = 1;
         $arrayDates = array();
         while(!$date->isLater($endDate)) {
             $arrayDates[] = clone $date;
             $date->addDay(1);
+
+            $numberOfDate++;
+            if(false === $outRange && $numberOfDate > $this->getTotalDays()) {
+                break;
+            }
         }
 
         return $arrayDates;
