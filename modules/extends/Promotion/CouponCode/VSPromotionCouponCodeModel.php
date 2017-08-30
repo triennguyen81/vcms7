@@ -84,7 +84,8 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         $limitData = current($data);
-        $item->setLimit($limitData['limit']);
+        $item->setLimit($limitData[$this->_limitPrefix . 'limit']);
+        $item->setUsedQuantity($limitData[$this->_limitPrefix . 'used_quantity']);
 
         return $item;
     }
@@ -359,7 +360,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         if (!empty($codes)) {
-            $codeIds = array_keys($codes);
+            $codeIds = VSArray::keys($codes);
 
             // Get objects linked to coupon code
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
@@ -382,7 +383,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             $listLogs = array();
 
             foreach ($dataLogs as $v) {
-                $listLogs[$v[$this->_objectPrefix . 'code_id']][] = $v[$this->_objectPrefix . 'order_id'];
+                $listLogs[$v[$this->_logsPrefix . 'code_id']][] = $v[$this->_logsPrefix . 'order_id'];
             }
 
             // Assign all to array Coupon code entity

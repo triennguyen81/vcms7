@@ -8,30 +8,34 @@
  * @version 1.0
  */
 
-class VSCod extends VSPaymentGateway implements VSGatewayInterface {
-    public function finalize(VSOrderPublicController $controller) {
+class VSCod extends VSPaymentGateway implements VSGatewayInterface
+{
+    public function finalize(VSOrderPublicController $controller)
+    {
         $orderCode = $controller->request->vs(3);
-        $order = $this->checkOrder($controller, $orderCode);
-        
+        $order     = $this->checkOrder($controller, $orderCode);
+
         $data = array(
             'payment_type' => VSPaymentType::COD,
-            'status' => VSOrderStatus::PENDING_COD
+            'status'       => VSOrderStatus::PENDING_COD,
         );
 
-        $controller->model->edit($order->getId(),$data);
+        $controller->model->edit($order->getId(), $data);
         $order->setPaymentType(VSPaymentType::COD);
         $order->setStatus(VSOrderStatus::PENDING_COD);
 
         return $order;
     }
 
-    public function process(VSOrderPublicController $controller) {
+    public function process(VSOrderPublicController $controller)
+    {
         // Get order id from url
         $orderId = intval($controller->request->vs(2));
         // Get last checking out
         $order = $controller->model->getLastCheckingOut($orderId);
-        VSRedirect::to("order/paymentreturn/cod/".$order->getCode());
+        VSRedirect::to("order/paymentreturn/COD/" . $order->getCode());
     }
-    public function ipnProcess(VSOrderPublicController $controller){
+    public function ipnProcess(VSOrderPublicController $controller)
+    {
     }
 }

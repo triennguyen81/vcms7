@@ -21,6 +21,29 @@ $('#coupon-code-limit').change(function() {
 {#<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.min.js" type="text/javascript"></script>#}
 <script type="text/javascript">
 $(document).ready(function() {
+    $('.select_collaborator').select2({
+        ajax: {
+            url: '{{ MODULE_URL }}findFreeCollaborator',
+            dataType: 'json',
+            method: 'post',
+            data: function (params) {
+                return {
+                    // name: params.term, // search term
+                    promotionId: {{ promotion.getId }},
+                    ccid: $(this).data('id')
+                };
+            },
+            cache: true,
+            processResults: function (data, params) {
+                return {
+                    results: data.items
+                };
+            }
+        },
+        // minimumInputLength: 3
+        minimumResultsForSearch: Infinity
+    });
+
     $('#couponCodeTable').DataTable( {
         // "lengthMenu": [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
         'language': {
@@ -43,29 +66,6 @@ $(document).ready(function() {
             },
         },
         'order': []
-    });
-
-    $('.select_collaborator').select2({
-        ajax: {
-            url: '{{ MODULE_URL }}findFreeCollaborator',
-            dataType: 'json',
-            method: 'post',
-            data: function (params) {
-                return {
-                    // name: params.term, // search term
-                    promotionId: {{ promotion.getId }},
-                    ccid: $(this).data('id')
-                };
-            },
-            cache: true,
-            processResults: function (data, params) {
-                return {
-                    results: data.items
-                };
-            }
-        },
-        // minimumInputLength: 3
-        minimumResultsForSearch: Infinity
     });
 });
 

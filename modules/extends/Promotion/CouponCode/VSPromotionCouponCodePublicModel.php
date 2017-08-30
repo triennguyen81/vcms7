@@ -17,6 +17,9 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_tablePromotion  = TABLE_PREFIX . 'promotions';
     protected $_promotionPrefix = "promotions_";
 
+    protected $_tableObject  = TABLE_PREFIX . 'promotion_coupon_codes_objects';
+    protected $_objectPrefix = 'promotion_coupon_codes_objects_';
+
     protected $_tableLog  = TABLE_PREFIX . "promotion_coupon_code_logs";
     protected $_logPrefix = "promotion_coupon_code_logs_";
 
@@ -206,5 +209,41 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $couponCode->setUsedQuantity($limitData[$this->_limitPrefix . 'used_quantity']);
 
         return $couponCode;
+    }
+
+    public function getObjectIds($codeId = 0, $object = '')
+    {
+        if (empty($object)) {
+            return array();
+        }
+
+        if (empty($codeId)) {
+            return array();
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+
+        if (is_array($codeId)) {
+            $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
+            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
+            'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
+            $data = $this->query($sql);
+        } else {
+            $data = $this->get(array(),
+                array(
+                    $this->_objectPrefix . 'code_id'     => $codeId,
+                    $this->_objectPrefix . 'object_type' => $moduleName,
+                ),
+                '', $this->_tableObject
+            );
+        }
+
+        $list = array();
+
+        foreach ($data as $v) {
+            $list[] = $v[$this->_objectPrefix . 'object_id'];
+        }
+
+        return $list;
     }
 }

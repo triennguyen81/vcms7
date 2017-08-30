@@ -39,13 +39,13 @@
                     </td>
                     <td>
                         {#<a href="#" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editCouponCode/{{ row.getId }}" data-title="{% lang noedit promotion_coupon_code_edit_title = "Sửa mã khuyến mãi" %}" title="{% lang noedit promotion_coupon_code_edit_code = "Bấm vào đây để chỉnh sửa mã khuyến mãi này" %}">#}
-                        <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
+                        <a title="{% lang noedit promotion_quick_edit_coupon_code = "Bấm vào đây để chỉnh sửa mã" %}"
                             data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getCode }}" data-url="{{ MODULE_URL }}updateCouponMultiCode" href="javascript:void(0);">{{ row.getCode }}</a>
                     </td>
                     <td>{{ row.getCreatedAt | date('d/m/Y H:i:s') }}</td>
                     <td>
-                        <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa" %}"
+                        <a title="{% lang noedit promotion_quick_edit_coupon_code_limit = "Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa" %}"
                             data-name="limit" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : LANG.t('promotion_multi_code_no_limit', 'Không giới hạn') }}</a>
                     </td>

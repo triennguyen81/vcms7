@@ -85,6 +85,12 @@ class VSPromotionHandler
             || !$promotion->hasProduct($product)
             || $promotion->getType() != VSPromotionType::COUPON_CODE
             || $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+            if ($promotion) {
+                if ($promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                    $this->savePromotionId($promotion->getId());
+                }
+            }
+
             return 0;
         }
 
@@ -125,9 +131,9 @@ class VSPromotionHandler
     public function totalDiscount()
     {
         // If total discount is already calculated, just return it
-        if (null !== $this->__totalDiscount) {
-            return $this->__totalDiscount;
-        }
+        /*if (null !== $this->__totalDiscount) {
+        return $this->__totalDiscount;
+        }*/
 
         $totalDiscount = 0;
         foreach ($this->__discountedByQuantity as $discount) {
@@ -342,6 +348,7 @@ class VSPromotionHandler
 
                     if ($verifyTotal >= $typeEntity->getQuantity() && $discountProduct->getId() == $item->id()) {
                         $discountQuantity = VSNumber::roundDown($verifyTotal / $typeEntity->getQuantity());
+                        $discountQuantity = $discountQuantity > $quantity ? $quantity : $discountQuantity;
                     }
                 } else {
                     $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
