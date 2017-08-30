@@ -121,6 +121,19 @@ $(document).ready(function() {
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 });
+{# for unit suggestion #}
+{% if SETTING.s(REQUEST.vs(0) ~ '_unit', 0) %}
+var $unitSearchData = {
+    container: $('.product-unit'),
+    url: '{{ BASE_URL }}product/suggest/unit',
+    tags: true,
+    tokenSeparators: [';',',']
+}
+
+$(document).ready(function(){
+    $vsAdmin.selectSearch($unitSearchData);
+});
+{% endif %}
 </script>
 {% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}
     {% include 'Location/parent.input.js.tpl' %}
