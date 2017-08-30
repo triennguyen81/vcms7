@@ -13,7 +13,7 @@ var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
-    tokenSeparators: [';']
+    tokenSeparators: [';',',']
 }
 
 $(document).ready(function(){

@@ -25,32 +25,7 @@
                         <option value="{{ user.getId }}">{{ user.getFirstName }} {{ user.getLastName }}</option>
                     </select>
                 </div>
-                {% include 'partials/ajax.messagebox.tpl' %}
-                <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
-                    <thead>
-                        <tr>
-                            <th style="width: 30px" rowspan="2">{% lang global_number = "STT" %}
-                            <th>{% lang pos_title = 'Tên cửa hàng' %}</th>
-                            <th style="width: 200px">{% lang pos_role = 'Vai trò' %}</th>
-                            <th style="width: 80px">{% lang pos_reset = 'Huỷ vai trò' %}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for pos in poss %}
-                        <tr>
-                            <td>{{ loop.index }}</td>
-                            <td>{{ pos.getTitle }}</td>
-                            <td><select data-id="{{ pos.getId }}" style="width: 100%;" class="pos-role-autosave vs-select form-control">
-                                <option value="">{% lang pos_roles_choose_role = 'Chọn vai trò' %}</option>
-                                {% for group in groups %}
-                                <option value="{{ group.getId }}"{{ pos.userHasRole(user,group)?' selected':'' }}>{{ group.getTitle }}</option>
-                                {% endfor %}
-                            </select></td>
-                            <td><button data-id="{{ pos.getId }}" type="button" class="btn-reset-role btn btn-default"><i class="fa fa-reply"></i></button></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                {% include 'Pos/Role/form.poss.tpl' %}
             </div>
             <div class="box-footer">
                 <div class="pull-right btn-group">

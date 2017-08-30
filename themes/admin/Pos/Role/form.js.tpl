@@ -1,4 +1,5 @@
 <script type="text/javascript">
+{% if not isSingleUser %}
 $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('#pos-role-select-user'),
@@ -10,9 +11,11 @@ $(document).ready(function(){
 $('#pos-role-select-user').change(function(){
     window.location.href = '{{ MODULE_URL }}role/'+$(this).val();
 });
+{% endif %}
 
+{% if user.getId %}
 $('.pos-role-autosave').change(function(){
-    var $url = '{{ MODULE_URL }}role';
+    var $url = '{{ BASE_URL }}pos/role';
 
     $vsAdmin.post($url, {
         data: {
@@ -29,11 +32,12 @@ $('.pos-role-autosave').change(function(){
         }
     });
 });
+{% endif %}
 
 $('.btn-reset-role').click(function(){
-    var $url = '{{ MODULE_URL }}removerole';
+    var $url = '{{ BASE_URL }}pos/removerole';
     var $btn = $(this);
-
+    {% if user.getId %}
     $vsAdmin.post($url, {
         data: {
             pos_id: $(this).data('id'),
@@ -48,5 +52,8 @@ $('.btn-reset-role').click(function(){
             $('#ajax-error-msg').text($response.message);
         }
     });
+    {% else %}
+    $btn.parents('tr').find('select').val('').trigger('change');
+    {% endif %}
 });
 </script>

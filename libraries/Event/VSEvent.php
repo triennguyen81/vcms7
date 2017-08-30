@@ -47,6 +47,7 @@ class VSEvent {
 
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
+            // Shift first arguments to remove trigger key
             VSArray::shift($arguments);
             call_user_func_array($callback, $arguments);
         }

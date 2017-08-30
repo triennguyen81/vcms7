@@ -46,7 +46,7 @@
                                     <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
                                     {% endfor %}
                                 </select>
-                                <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng cách gõ dấu ;.' %}</p>
+                                <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng phím ENTER sau khi nhập tên đơn vị.' %}</p>
                             </div>
                         </div><!-- .row -->
                         <input class="returnSlug inputSlug" type="hidden" name="slug" />

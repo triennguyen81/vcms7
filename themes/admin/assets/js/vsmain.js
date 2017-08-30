@@ -129,9 +129,9 @@ $vsAdmin = {
         // Set default format if format callback is not set
         if(!$vsSystem.isDefined($data.formatCallback)) {
             $data.formatCallback = function(data) {
-                var markup = "<div class='select2-result-product clearfix'>" +
-                "<div class='select2-result-product__meta'>" +
-                "<div class='select2-result-product__title'>" + data.text + "</div></div></div>";
+                var markup = "<div class='select2-result clearfix'>" +
+                "<div class='select2-result__meta'>" +
+                "<div class='select2-result__title'>" + data.text + "</div></div></div>";
 
                 return markup;
             };
@@ -192,7 +192,8 @@ $vsAdmin = {
                         }
                     };
                 },
-                cache: true
+                cache: true,
+
             },
             escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
             minimumInputLength: 3,
@@ -205,6 +206,16 @@ $vsAdmin = {
             this.dropdown._resizeDropdown();
             this.dropdown._positionDropdown();
         });
+
+        if($data.tags) {
+            $('body').on('keyup', '.select2-search__field', function(e) {
+                if(e.keyCode === 13) {
+                    $data.container.append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
+                    $data.container.trigger('change');
+                    $data.container.select2('close');
+                }
+            });
+        }
     },
     activateMenu: function(){
         $('#sidebar-menu .active').parents('li').each(function() {

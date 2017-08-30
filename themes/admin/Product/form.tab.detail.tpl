@@ -86,6 +86,7 @@
                         <p class="help-block">{% lang product_user_group_price_hint = "Giá ưu đãi dành cho thành viên" %}.</p>
                     </div>
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_visibility', '1') %}
                 <div class="form-group col-md-6">
                     <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
                     <select id="product-visibility" name="visibility" class="form-control">
@@ -95,6 +96,9 @@
                     </select>
                     <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
                 </div>
+                {% else %}
+                <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::CATALOG_SEARCH') }}" />
+                {% endif %}
                 <div class="form-group col-md-6">
                     <label>{% lang product_status = "Trạng thái" %}</label>
                     <div class="radio">

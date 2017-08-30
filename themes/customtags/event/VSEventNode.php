@@ -48,8 +48,7 @@ class VSEventNode extends \Twig_Node
 
    public static function display() {
        $params = func_get_args();
-       $triggerKey = array_shift($params);
-       VSEvent::trigger($triggerKey, $params);
+       call_user_func_array('VSEvent::trigger', $params);
    }
 
 }

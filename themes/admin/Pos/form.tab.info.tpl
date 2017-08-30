@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-lg-6 col-md-6">
                 <div class="form-group">
-                    <label>{% lang pos_name = 'Tên cửa hàng' %} <small class="label bg-red">{% lang global_required= 'Bắt buộc' %}</small></label>
+                    <label>{% lang pos_name = 'Tên cửa hàng' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input class="form-control" type="text" name="title" value="{{ pos.getTitle }}">
                 </div>
             </div>
@@ -15,7 +15,7 @@
             </div>
             <div class="col-lg-12 col-md-12">
                 <div class="form-group">
-                    <label>{% lang pos_address = 'Địa chỉ' %}</label>
+                    <label>{% lang pos_address = 'Địa chỉ' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input class="form-control" type="text" name="address" value="{{ pos.getAddress }}">
                 </div>
             </div>

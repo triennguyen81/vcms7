@@ -57,7 +57,7 @@ class VSPosModel extends VSModelERP
 
     public function getIdsByUser(VSAdminEntity $user) {
         if(isset($this->_userPosIds[$user->getId()])) return $this->_userPosIds[$user->getId()];
-        
+
         $data = $this->get(array(),array(
             $this->_prefixRole.'user_id' => $user->getId()
         ),'', $this->_tableRole);

@@ -330,6 +330,7 @@ class VSPosBackendController extends VSControllerERP
 
         $postData = $this->validate->run($data, array(
             'title' => 'required',
+            'address' => 'required'
         ), false);
 
         $errors = $this->validate->getErrors($this);

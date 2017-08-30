@@ -626,12 +626,16 @@ class VSAdminBackendController extends VSControllerBackend
                     $this->model->edit($admin->getId(), $data);
                     $msg = sprintf($this->lang->t('admin_edit_success', 'Admin %s (#%d) được cập nhật thành công'),
                         $admin->getEmail(), $admin->getId());
+                    // Set admin language
                     $loggedInAdmin = VSAdmin::getInstance()->getAuthenticated();
                     if ($admin->getId() == $loggedInAdmin->getId()) {
-                        VSSession::set('admin_language_id', $data['languages_id']);
+                        VSSession::set('admin_language_id', $data['language_id']);
                     }
                 } else {
-                    $this->model->add($data);
+                    $adminId = $this->model->add($data);
+
+                    VSEvent::trigger('admin/create', $adminId, $this->request->post());
+
                     $msg = $this->lang->t('admin_add_success', 'Thêm Admin mới thành công!');
                 }
 
@@ -650,7 +654,7 @@ class VSAdminBackendController extends VSControllerBackend
             $roles  = $this->__getRoles();
 
             VSAlert::setError($errors);
-            $this->view->render('admin/list', array(
+            $this->view->render('admin/form', array(
                 'admin'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $admins,
                 'groups' => $groups,

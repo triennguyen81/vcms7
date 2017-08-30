@@ -29,7 +29,8 @@ class VSPosEntity extends VSEntity {
 		$this->__roles[$groupId][] = $userId;
 	}
 
-	public function userHasRole(VSAdminEntity $user, VSPermissionGroupEntity $group) {
+	public function userHasRole(VSAdminEntity $user = null, VSPermissionGroupEntity $group) {
+		if(null === $user) return false;
 		if(!isset($this->__roles[$group->getId()])) return false;
 		if(!in_array($user->getId(), $this->__roles[$group->getId()])) return false;
 
