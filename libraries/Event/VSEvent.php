@@ -45,12 +45,15 @@ class VSEvent {
     public static function trigger($name) {
         if(!isset(self::$__events[$name])) return;
 
+        $results = array();
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
             // Shift first arguments to remove trigger key
             VSArray::shift($arguments);
-            call_user_func_array($callback, $arguments);
+            $results[$name] = call_user_func_array($callback, $arguments);
         }
+
+        return $results;
     }
 
     /**

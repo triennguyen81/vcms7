@@ -136,7 +136,14 @@ class VSWarehouseBackendController extends VSControllerBackend
     }
 
     public function index() {
-        $warehouses = $this->model->getAll();
+
+        $dataEvent = VSEvent::trigger('admin/warehouse/list');
+        $filters = array();
+        foreach($dataEvent as $data) {
+            $filters = VSArray::merge($data, $filters);
+        }
+
+        $warehouses = $this->model->getAll($filters);
         $this->view->make(array(
             'warehouses' => $warehouses
         ));

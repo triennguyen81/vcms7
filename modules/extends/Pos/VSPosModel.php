@@ -33,7 +33,7 @@ class VSPosModel extends VSModelERP
     protected $_prefixGroupPermission = 'groups_permissions_';
 
     protected $_tablePosWarehouse = TABLE_PREFIX.'pos_warehouses';
-    protected $_posWarehousePrefix = 'pos_warehouses_';
+    protected $_prefixPosWarehouse = 'pos_warehouses_';
 
     protected $_tableTransactionCategory = TABLE_PREFIX.'pos_transaction_category';
     protected $_prefixTransactionCategory = 'pos_transaction_category_';
@@ -53,6 +53,21 @@ class VSPosModel extends VSModelERP
         $this->modelTargetPrice = VSModel::getInstance()->load($this,'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'Target/TargetWeekdays');
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
+    }
+
+    public function getWarehouseIdsByUser(VSAdminEntity $user) {
+        $sql = 'SELECT '.$this->_prefixPosWarehouse.'warehouse_id AS id FROM '.$this->_tablePosWarehouse.' pw
+            LEFT JOIN '.$this->_tableRole.' r
+                ON r.'.$this->_prefixRole.'pos_id = '.$this->_prefixPosWarehouse.'pos_id
+            WHERE r.'.$this->_prefixRole.'user_id = '.$user->getId();
+        $data = $this->query($sql);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return $ids;
     }
 
     public function getIdsByUser(VSAdminEntity $user) {
@@ -254,8 +269,8 @@ class VSPosModel extends VSModelERP
     public function hasWarehouse($posId = 0)
     {
         $data = $this->get(array(), array(
-            $this->_posWarehousePrefix.'pos_id' => intval($posId),
-            $this->_posWarehousePrefix.'is_internal' => 1
+            $this->_prefixPosWarehouse.'pos_id' => intval($posId),
+            $this->_prefixPosWarehouse.'is_internal' => 1
         ), '', $this->_tablePosWarehouse);
 
         if (empty($data)) {
@@ -263,14 +278,14 @@ class VSPosModel extends VSModelERP
         }
 
         $row = VSArray::first($data);
-        $warehouseId = $row[$this->_posWarehousePrefix.'warehouse_id'];
+        $warehouseId = $row[$this->_prefixPosWarehouse.'warehouse_id'];
         $modelWarehouse = VSModel::getInstance()->load('Warehouse');
         // Check if warehouse is alreay exist
         $warehouse = $modelWarehouse->hasId($warehouseId);
         if (false === $warehouse) {
             // Warehouse does not existd, delete the relationship
             $this->massDelete(array(
-                $this->_posWarehousePrefix.'warehouse_id' => $warehouseId
+                $this->_prefixPosWarehouse.'warehouse_id' => $warehouseId
             ), $this->_tablePosWarehouse);
 
             return false;
@@ -313,9 +328,9 @@ class VSPosModel extends VSModelERP
 
             // Mapping created warehouse as POS' internal warehouse
             $this->insert(array(
-                $this->_posWarehousePrefix.'pos_id' => $posId,
-                $this->_posWarehousePrefix.'warehouse_id' => $warehouseId,
-                $this->_posWarehousePrefix.'is_internal' => 1
+                $this->_prefixPosWarehouse.'pos_id' => $posId,
+                $this->_prefixPosWarehouse.'warehouse_id' => $warehouseId,
+                $this->_prefixPosWarehouse.'is_internal' => 1
             ), $this->_tablePosWarehouse);
 
             $warehouse = $modelWarehouse->getItem($warehouseId);

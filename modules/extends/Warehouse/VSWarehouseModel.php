@@ -40,15 +40,25 @@ class VSWarehouseModel extends VSModelBackend {
 
     public function getAll($filters = array())
     {
-        $elements = array();
-        $where    = array();
+        $conditions = array();
         if (isset($filters['status']) && $filters['status'] === true) {
-            $where[$this->_fieldPrefix . 'status'] = 1;
+            $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
 
-        $elements['where'] = $where;
 
-        $data     = $this->getPaging($elements);
+        if(!empty($filters['ids'])) {
+            $conditions[] = $this->_primaryKey.' IN ('.VSString::implode(',', $filters['ids']).')';
+        }
+
+        $sql = 'SELECT * FROM '.$this->_tableName;
+        if(!empty($conditions)) {
+            $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        }
+
+        $sql .= ' ORDER BY '.$this->_fieldPrefix.'title';
+
+        $data     = $this->query($sql);
+
         $warehouses = array();
         $creatorIds = array();
         foreach($data as $row) {

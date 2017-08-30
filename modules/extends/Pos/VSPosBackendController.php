@@ -211,6 +211,10 @@ class VSPosBackendController extends VSControllerERP
         $posId = $this->request->vs(2);
 
         try {
+            if(!$this->admin->hasPermission('pos/statistic')) {
+                VSRedirect::to('pos/all');
+            }
+            
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get active POS
