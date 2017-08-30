@@ -34,7 +34,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
         $this->modelAdmin = VSModel::getInstance()->load("Admin");
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
     public function index() {

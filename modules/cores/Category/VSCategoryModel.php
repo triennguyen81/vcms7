@@ -182,20 +182,20 @@ class VSCategoryModel extends VSCategory
         return true;
     }
 
-    public function remove($id = 0)
-    {
-        $this->start();
-        try {
-            $this->deleteNode($id);
-            unset($this->_items[$id]);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
-
-        $this->end();
-        return true;
-    }
+    // public function remove($id = 0)
+    // {
+    //     $this->start();
+    //     try {
+    //         $this->deleteNode($id);
+    //         unset($this->_items[$id]);
+    //     } catch (VSException $e) {
+    //         $this->back();
+    //         throw $e;
+    //     }
+    //
+    //     $this->end();
+    //     return true;
+    // }
 
     /**
      * Move a node as nth child of another node.

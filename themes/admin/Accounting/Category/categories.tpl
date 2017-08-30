@@ -24,7 +24,7 @@
         {% endif %}
         <li class="category-item" id="{{ item.getId }}"><div>
             <div id="category-content-{{ item.getId }}" data-id="{{ item.getId }}" class="category-content">
-                {% include 'Category/category.tpl' %}
+                {% include 'Accounting/Category/category.tpl' %}
             </div>
             <div class="clearfix"></div>
         </div>

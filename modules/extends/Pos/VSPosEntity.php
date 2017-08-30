@@ -21,10 +21,14 @@ class VSPosEntity extends VSEntity {
 	private $__warehouse = null;
 	private $__saleTransactionCategory = null;
 
+	public function hasUser(VSAdminEntity $user) {
+		return isset($this->__users[$user->getId()]);
+	}
+
 	public function addRole($groupId, $userId) {
 		$this->__roles[$groupId][] = $userId;
 	}
-	
+
 	public function userHasRole(VSAdminEntity $user, VSPermissionGroupEntity $group) {
 		if(!isset($this->__roles[$group->getId()])) return false;
 		if(!in_array($user->getId(), $this->__roles[$group->getId()])) return false;

@@ -51,9 +51,9 @@
                 {% if ADMIN.isSuperRoot and ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
-                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
+                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&path={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
                     {% else %}
-                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&path={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
                     {% endif %}
                 </li>
                 {% endif %}

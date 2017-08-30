@@ -10,6 +10,7 @@
  */
 
 require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
+require_once __DIR__.DS.'Exception'.DS.'VSPosAuthenticationException'.PHP_EXT;
 
 class VSPosBackendController extends VSControllerERP
 {
@@ -90,7 +91,7 @@ class VSPosBackendController extends VSControllerERP
         catch(VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
+            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
         }
 
         VSRedirect::to('pos/sale/add/'.$data['pos_id']);
@@ -182,7 +183,7 @@ class VSPosBackendController extends VSControllerERP
         catch(VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
+            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
         }
 
         $this->view->render('Pos/Sale/sale.view', array(
@@ -211,9 +212,7 @@ class VSPosBackendController extends VSControllerERP
 
         try {
             // Get saved date range
-            $startDate = $this->getStartDate();
-            $endDate = $this->getEndDate();
-            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+            $dateRange = $this->getDateRange();
             // Get active POS
             $poss = $this->model->getAll(array(
                 'status' => true
@@ -228,12 +227,19 @@ class VSPosBackendController extends VSControllerERP
 
             if(!empty($posId)) {
                 $pos = $this->model->getItem($posId);
+                if(!$pos->hasUser($this->admin)) {
+                    throw new VSPosAuthenticationException(
+                        'Bạn không thuộc cửa hàng mà bạn muốn xem thông tin',
+                        'pos_has_not_user'
+                    );
+                }
+
                 // Get POS Targets
                 $targets = $this->modelTarget->getByPos($pos, true);
                 $this->modelTarget->loadTargetDays($targets, $dateRange);
                 $this->modelTargetPrice->loadByTargets($targets, $dateRange);
                 // Get POS' Accounting account
-                $posDefaultAccounting = $this->model->getDefaultAccounting($pos->getId());
+                $posDefaultAccounting = $this->model->getDefaultAccounting($pos);
                 $posStatistic->addAccounting($posDefaultAccounting);
             } else {
                 $targets = $this->modelTarget->getAllGroupByProducts(array(
@@ -258,10 +264,15 @@ class VSPosBackendController extends VSControllerERP
             // Load tracking products by warehouse
             $warehouseStatistic = $modelTracking->getStatisticByDateRange($dateRange, $warehouse);
         }
+        catch(VSPosAuthenticationException $e) {
+            VSAlert::setError($e->message());
+            // Redirect to main page if ware house id is empty
+            VSRedirect::to('pos');
+        }
         catch(VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/list');
+            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
         }
 
         $this->view->make(array(
@@ -479,14 +490,14 @@ class VSPosBackendController extends VSControllerERP
         ));
     }
 
-    public function removepos(){
-        $posId = intval($this->request->vs(2));
-        $pos = $this->model->getItem($posId);
-        $status =1;
-        if($pos->getStatus()){
-            $status =0;
-        }
-        $this->model->setStatus($posId, $status);
-        VSRedirect::to(VSRequest::vs(0));
+    public function delete(){
+    //     $posId = intval($this->request->vs(2));
+    //     $pos = $this->model->getItem($posId);
+    //     $status =1;
+    //     if($pos->getStatus()){
+    //         $status =0;
+    //     }
+    //     $this->model->setStatus($posId, $status);
+    //     VSRedirect::to(VSRequest::vs(0));
     }
 }

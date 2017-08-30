@@ -110,7 +110,8 @@ class VSModel
      */
     public function setNoCommit()
     {
-        throw new VSException(__METHOD__.' - This method is deprecated from VCMS 7.5');
+        VSAlert::setInfo('Please remove its in your method and better use transaction in Controller.');
+        VSException::deprecated(__METHOD__.' - This method is deprecated from VCMS 7.5.');
     }
 
     /**

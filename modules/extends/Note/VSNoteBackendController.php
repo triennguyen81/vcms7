@@ -30,7 +30,7 @@ class VSNoteBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelList = VSModel::getInstance()->load($this->model,"List");
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
 
         $this->view->addNav($this->lang->t('project_nav',"Ghi chú"),'note');
     }

@@ -16,6 +16,18 @@ class VSControllerERP extends VSControllerBackend {
     }
 
     /**
+     * Get saved date range in session. Using for report.
+     * @return VSDateTimeRange
+     */
+    public function getDateRange() {
+        $startDate = $this->getStartDate();
+        $endDate = $this->getEndDate();
+        $dateRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $startDate, $endDate);
+
+        return $dateRange;
+    }
+
+    /**
      * Get saved start date in session. Using for report.
      * If there is no saved start date, return 7 days ago.
      * @return string - Iso Date string.
@@ -25,7 +37,7 @@ class VSControllerERP extends VSControllerBackend {
         if(!empty($stringStartDate)) return $stringStartDate;
 
         $startDate = VSDateTime::create()->subtractDay(7);
-        $stringStartDate = $startDate->format('Y-m-d');
+        $stringStartDate = $startDate->format(VSDateTime::DB_DATE);
         $this->saveStartDate($stringStartDate);
 
         return $stringStartDate;
@@ -41,7 +53,7 @@ class VSControllerERP extends VSControllerBackend {
         if(!empty($stringEndDate)) return $stringEndDate;
 
         $endDate = VSDateTime::create();
-        $stringEndDate = $endDate->format('Y-m-d');
+        $stringEndDate = $endDate->format(VSDateTime::DB_DATE);
         $this->saveEndDate($stringEndDate);
 
         return $stringEndDate;

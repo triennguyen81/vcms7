@@ -224,7 +224,7 @@ class VSArticleModel extends VSModelBackend
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
-        $posterId          = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
+        $posterId          = VSAdmin::getInstance()->getAuthenticated()->getId();
         $data['author_id'] = intval($posterId);
         // Proccess publishing time
         if (empty($data['publish'])) {

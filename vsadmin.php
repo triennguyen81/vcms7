@@ -35,7 +35,7 @@ if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {
 }
 
 if ($adminLoginStatus === true) {
-    $loggedAdmin = $admin->getAuthenticatedAdmin();
+    $loggedAdmin = $admin->getAuthenticated();
     // If admin object is null, also redirect to login page
     if (empty($loggedAdmin)) {
         VSSession::set('current_url', VSRequest::vs());

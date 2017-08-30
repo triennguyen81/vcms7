@@ -5,7 +5,7 @@
 	<h4><i class="icon fa fa-{{ alertGroup.icon }}"></i>{{ alertGroup.title }}</h4>
 	{% endif %}
 	{% for message in alertGroup.messages %}
-	<p>{{ message|raw }}</p>
+	<p>{% if alertGroup.title is empty %}<i class="icon fa fa-{{ alertGroup.icon }}"></i> {% endif %}{{ message|raw }}</p>
 	{% endfor %}
 </div>
 {% endfor %}

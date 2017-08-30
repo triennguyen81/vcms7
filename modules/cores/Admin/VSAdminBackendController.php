@@ -30,7 +30,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
     public function suggest() {
@@ -205,12 +205,16 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                $admin = VSAdmin::getInstance()->getAuthenticated();
 
                 $data['email'] = $admin->getEmail();
+                // Begining transaction
+                $this->model->start();
 
                 $this->model->changePassword($data);
                 $this->model->updateField($admin->getId(), 'force_change_password', 0);
+
+                $this->model->end();
 
                 $msg = $this->lang->t('admin_change_password_success', 'Thay đổi mật khẩu thành công!');
                 VSAlert::setSuccess($msg);
@@ -231,7 +235,7 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function forceChangePassword()
     {
-        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $admin = VSAdmin::getInstance()->getAuthenticated();
         // Just allow who forced change password using this function
         if ($admin->getForceChangePassword() == 0) {
             VSRedirect::to('/');
@@ -248,7 +252,7 @@ class VSAdminBackendController extends VSControllerBackend
         $mode = $this->request->get('mode');
         $url  = $this->request->get('url');
 
-        VSAdmin::getInstance()->getAuthenticatedAdmin()->setMode($mode);
+        VSAdmin::getInstance()->getAuthenticated()->setMode($mode);
 
         VSRedirect::to($url);
     }
@@ -260,7 +264,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         // Get current url
         // If admin is already logged in and authenticated
-        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $admin = VSAdmin::getInstance()->getAuthenticated();
         if($admin instanceof VSAdminEntity) {
             VSRedirect::to('');
         }
@@ -482,9 +486,9 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function index() {
         // Redirect if this is REST account
-        if($this->admin->hasPermission('admin/list'))
+        if($this->admin->hasPermission('admin/all'))
         {
-            VSRedirect::to('admin/list');
+            VSRedirect::to('admin/all');
         }
 
         $languages = $this->__getLanguages();
@@ -615,11 +619,14 @@ class VSAdminBackendController extends VSControllerBackend
                 $data['group_ids'] = $this->request->post('group_ids');
                 $data['role_ids']  = $this->request->post('role_ids');
 
+                // Begining transaction
+                $this->model->start();
+
                 if ($admin instanceof VSAdminEntity) {
                     $this->model->edit($admin->getId(), $data);
                     $msg = sprintf($this->lang->t('admin_edit_success', 'Admin %s (#%d) được cập nhật thành công'),
                         $admin->getEmail(), $admin->getId());
-                    $loggedInAdmin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                    $loggedInAdmin = VSAdmin::getInstance()->getAuthenticated();
                     if ($admin->getId() == $loggedInAdmin->getId()) {
                         VSSession::set('admin_language_id', $data['languages_id']);
                     }
@@ -628,8 +635,10 @@ class VSAdminBackendController extends VSControllerBackend
                     $msg = $this->lang->t('admin_add_success', 'Thêm Admin mới thành công!');
                 }
 
+                $this->model->end();
+
                 VSAlert::setSuccess($msg);
-                VSRedirect::to('admin/list');
+                VSRedirect::to('admin/all');
             } catch (VSException $e) {
                 $errors = $e->message();
             }

@@ -60,7 +60,7 @@ class VSModelBackend extends VSModel
      */
     protected function _getCreatorId() {
         if(null === $this->admin) {
-            $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+            $this->admin = VSAdmin::getInstance()->getAuthenticated();
         }
 
         return $this->admin->getId()>0?$this->admin->getId():1;

@@ -7,7 +7,7 @@
             <i class="fa fa-bars text-light-blue text-light-red"></i>
             <h3 class="box-title">{% lang pos_list = 'Danh sách Cửa hàng' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
+                {% hasperm 'pos/create' %}<a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>{% endperm %}
             </div>
         </div>
         <!-- /.box-header -->
@@ -21,9 +21,9 @@
                         <th class="hidden-xs" style="width: 200px">{% lang pos_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
                         <th class="hidden-xs">{% lang pos_created_at = "Ngày tạo" %}</th>
-                        <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
-                        <th style="width: 50px">{% lang pos_edit = 'Sửa' %}</th>
-                        <th style="width: 50px">{% lang pos_delete = 'Xoá' %}</th>
+                        {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
+                        {% hasperm 'pos/edit' %}<th style="width: 50px"><hasperm>{% lang pos_edit = 'Sửa' %}</hasperm></th>{% endperm %}
+                        {% hasperm 'pos/delete' %}<th style="width: 50px"><hasperm>{% lang pos_delete = 'Xoá' %}</hasperm></th>{% endperm %}
                     </tr>
                 </thead>
                 <tbody>
@@ -41,12 +41,12 @@
                         <td class="hidden-xs">{{ row.getAddress }}</td>
                         <td class="hidden-xs">{{ row.getCreatedAt|date('d/m/Y') }}</td>
 
-                        <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
-                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                        {% hasperm 'pos/edit' %}<td><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>{% endperm %}
+                        {% hasperm 'pos/edit' %}<td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>{% endperm %}
+                        {% hasperm 'pos/delete' %}<td><hasperm><a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
                                 <i class="text-red fa fa-2x fa-close">&nbsp;</i>
                             </a>
-                        </td>
+                        </hasperm></td>{% endperm %}
                     </tr>
                 {% endfor %}
                 </tbody>

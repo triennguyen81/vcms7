@@ -39,29 +39,29 @@ class VSPermissionBackendController extends VSControllerBackend
     public function add()
     {
         try {
-            $URL  = $this->request->get('url');
-            $path = $this->request->get('path');
-            if (empty($URL)) {
+            $path  = $this->request->get('path');
+
+            if (empty($path)) {
                 throw new VSException('Không xác định được URL để thiết lập phân quyền', 'permission_add_empty_url');
             }
 
-            $permissionData = array(
-                'title'  => $URL,
-                'path'   => $path ? $path : $URL,
-                'status' => 'on',
+            $dataPermission = array(
+                'title'  => $path,
+                'path'   => $path,
+                'status' => 1,
             );
 
             if ($this->model->checkExist($path)) {
                 throw new VSException('Đường dẫn này đã được thiết lập phân quyền', 'permission_add_exist');
             }
 
-            $this->model->add($permissionData);
+            $this->model->add($dataPermission);
             $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
-        VSRedirect::to($URL);
+        VSRedirect::to($path);
     }
 
     public function denied()
@@ -222,12 +222,12 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postAssignGroup()
     {
         $groupId        = $this->request->post('group_id');
-        $permissionData = $this->validate->run($this->request->post(), array(
+        $dataPermission = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'path'  => 'required',
         ));
 
-        if ($permissionData === false) {
+        if ($dataPermission === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/assignGroup', array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
@@ -235,10 +235,10 @@ class VSPermissionBackendController extends VSControllerBackend
             return;
         }
 
-        $permissionData['status'] = 'on';
+        $dataPermission['status'] = 'on';
 
         try {
-            $permissionId = $this->model->add($permissionData);
+            $permissionId = $this->model->add($dataPermission);
             $this->groupModel->addPermission($groupId, $permissionId);
             $msg = $this->lang->t('permission_group_assign_add_success', 'Quyền đã được thêm cho nhóm');
             VSAlert::setSuccess($msg);
@@ -246,7 +246,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->render('permission/assigngroup', array(
-                'permissiondata' => $this->model->parseEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($dataPermission),
             ));
         }
     }
@@ -470,11 +470,11 @@ class VSPermissionBackendController extends VSControllerBackend
         }
 
         $permissions    = $this->model->getAll();
-        $permissionData = $this->validate->run($this->request->post(), array(
+        $dataPermission = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'path'  => 'required',
         ));
-        if ($permissionData === false) {
+        if ($dataPermission === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('permission/index', array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
@@ -487,7 +487,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $permissionId = $this->request->post('id');
         try {
             $permissionItem = $this->model->getItem($permissionId);
-            $this->model->edit($permissionItem->getId(), $permissionData);
+            $this->model->edit($permissionItem->getId(), $dataPermission);
 
             $msg = sprintf($this->lang->t('permission_edit_success', 'Quyền %s (#%d) được cập nhật thành công'),
                 $permissionItem->getTitle(), $permissionItem->getId());
@@ -496,7 +496,7 @@ class VSPermissionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->render('permission/index', array(
-                'permissiondata' => $this->model->parseEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($dataPermission),
                 'permissions'    => $permissions,
                 'edit'           => true,
             ));
@@ -524,14 +524,14 @@ class VSPermissionBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $permissionData = $this->validate->run($this->request->post(), array(
+        $dataPermission = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'path'  => 'required',
         ));
 
         $permissions = $this->model->getAll();
 
-        if ($permissionData === false) {
+        if ($dataPermission === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'permissiondata' => $this->model->parseEntity($this->request->post()),
@@ -541,14 +541,14 @@ class VSPermissionBackendController extends VSControllerBackend
         }
 
         try {
-            $this->model->add($permissionData);
+            $this->model->add($dataPermission);
             $msg = $this->lang->t('permission_add_success', 'Phân quyền mới được thiết lập thành công');
             VSAlert::setSuccess($msg);
             VSRedirect::to('permission');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->make(array(
-                'permissiondata' => $this->model->parseEntity($permissionData),
+                'permissiondata' => $this->model->parseEntity($dataPermission),
                 'permissions'    => $permissions,
             ));
         }

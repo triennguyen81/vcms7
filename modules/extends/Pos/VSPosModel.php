@@ -21,10 +21,16 @@ class VSPosModel extends VSModelERP
     protected $_prefixRole = 'pos_roles_';
 
     protected $_tableAdmin = TABLE_PREFIX.'admin';
-    protected $_adminPrefix = 'admin_';
+    protected $_prefixAdmin = 'admin_';
 
     protected $_tableGroup = TABLE_PREFIX.'groups';
-    protected $_groupPrefix = 'groups_';
+    protected $_prefixGroup = 'groups_';
+
+    protected $_tablePermission = TABLE_PREFIX.'permissions';
+    protected $_prefixPermission = 'permissions_';
+
+    protected $_tableGroupPermission = TABLE_PREFIX.'groups_permissions';
+    protected $_prefixGroupPermission = 'groups_permissions_';
 
     protected $_tablePosWarehouse = TABLE_PREFIX.'pos_warehouses';
     protected $_posWarehousePrefix = 'pos_warehouses_';
@@ -44,20 +50,66 @@ class VSPosModel extends VSModelERP
         $this->modelTarget = VSModel::getInstance()->load($this, 'Target/');
         $this->modelTargetPrice = VSModel::getInstance()->load($this,'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'Target/TargetWeekdays');
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    public function getIdsByUser(VSAdminEntity $admin) {
+        $data = $this->get(array(),array(
+            $this->_prefixRole.'user_id' => $admin->getId()
+        ),'', $this->_tableRole);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row[$this->_prefixRole.'pos_id'];
+        }
+
+        return $ids;
+    }
+    /**
+     * Load permissions for users in POS.
+     * @param  VSAdminEntity $admin
+     */
+    public function loadAdminPermissions(VSAdminEntity $admin) {
+        // First get all group that this user belong to
+        $sql = 'SELECT p.'.$this->_prefixPermission.'id, '.$this->_prefixPermission.'path FROM '.$this->_tableRole.' r
+            LEFT JOIN '.$this->_tableGroup.' g
+                ON g.'.$this->_prefixGroup.'id = r.'.$this->_prefixRole.'group_id
+            LEFT JOIN '.$this->_tableGroupPermission.' gp
+                ON gp.'.$this->_prefixGroupPermission.'group_id = g.'.$this->_prefixGroup.'id
+            RIGHT JOIN '.$this->_tablePermission.' p
+                ON p.'.$this->_prefixPermission.'id = gp.'.$this->_prefixGroupPermission.'permission_id
+            WHERE r.'.$this->_prefixRole.'user_id = '.$admin->getId().'
+            GROUP BY '.$this->_prefixPermission.'id';
+        $data = $this->query($sql);
+
+        $modelPermission = VSModel::getInstance()->load('Permission');
+        foreach($data as $row) {
+            $permission = $modelPermission->parseEntity($row);
+            $admin->setPermission($permission->getPath(), true);
+        }
+    }
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT * FROM '.$this->_tableName;
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p ';
 
+        $joins = array();
         $conditions = array();
         if (isset($filters['status'])) {
             $status = 0;
             if($filters['status'] === true) $status = 1;
 
             $conditions[] = $this->_fieldPrefix.'status = '.$status;
+        }
+
+        if(!$this->admin->hasPermission('pos/owner')) {
+            $joins[] = 'LEFT JOIN '.$this->_tableRole.' r
+                ON r.'.$this->_prefixRole.'pos_id = '.$this->_primaryKey;
+            $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
+        }
+
+        if(!empty($joins)) {
+            $sql .= VSString::implode(' ', $joins);
         }
 
         if(!empty($conditions)) {
@@ -609,9 +661,9 @@ class VSPosModel extends VSModelERP
     {
         $sql = 'SELECT * FROM '.$this->_tableRole.' r
             LEFT JOIN '.$this->_tableAdmin.' a
-            ON a.'.$this->_adminPrefix.'id=r.'.$this->_prefixRole.'user_id
+            ON a.'.$this->_prefixAdmin.'id=r.'.$this->_prefixRole.'user_id
             LEFT JOIN '.$this->_tableGroup.' g
-            ON g.'.$this->_groupPrefix.'id=r.'.$this->_prefixRole.'group_id
+            ON g.'.$this->_prefixGroup.'id=r.'.$this->_prefixRole.'group_id
             WHERE '.$this->_prefixRole.'pos_id='.$pos->getId();
         $data = $this->query($sql);
 

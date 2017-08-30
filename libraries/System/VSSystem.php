@@ -12,6 +12,19 @@
 require_once __DIR__.DS."VSVersion".PHP_EXT;
 class VSSystem {
     /**
+     * Initialize for system.
+     */
+    public static function init() {
+        // Initialize session
+        VSSession::start();
+        VSEvent::init();
+        // Enable VSDebug (tracy)
+        VSDebug::enable();
+        VSAlert::load();
+        // Register some process called when application shutdown
+        register_shutdown_function('VSSystem::shutdown');
+    }
+    /**
      * Just moved from VSString. Didn't decided what to use it for yet.
      */
     public static function ipAddress()

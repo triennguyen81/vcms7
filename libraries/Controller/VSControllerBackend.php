@@ -35,7 +35,7 @@ class VSControllerBackend extends VSController
     {
         parent::__construct();
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
         $this->lang  = VSLanguageBackend::getInstance();
 
         $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
@@ -194,11 +194,6 @@ class VSControllerBackend extends VSController
 
     public function init()
     {
-        // For event handler
-        if(VSModule::checkInstall('Pos')) {
-            VSEvent::load('Pos');
-        }
-
         $action = $this->request->vs(1);
         switch($action) {
             case 'create':

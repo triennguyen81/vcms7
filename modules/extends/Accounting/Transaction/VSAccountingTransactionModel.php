@@ -25,6 +25,7 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_prefixAccountingCategory = 'accountings_transaction_categories_';
 
      public $modelReceipt = null;
+     public $admin = null;
 
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
          $joins = array();
@@ -33,7 +34,7 @@ class VSAccountingTransactionModel extends VSModelERP {
 
          $conditions = array();
          $conditions[] = 't.'.$this->_fieldPrefix.'withdraw IS NOT NULL
-            AND tc.'.$this->_prefixCategory.'is_operating=1
+            AND tc.'.$this->_prefixCategory.'is_operating = 1
             AND (t.'.$this->_fieldPrefix.'date
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
                 AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
@@ -44,6 +45,8 @@ class VSAccountingTransactionModel extends VSModelERP {
              $conditions[] = 'ac.'.$this->_prefixAccountingCategory.'accounting_id = '.$accounting->getId();
          }
 
+         VSEvent::trigger('admin/accounting/operatingcost', $joins, $conditions);
+         
          $sql = 'SELECT SUM(t.'.$this->_fieldPrefix.'withdraw) AS total_withdraw, t.* FROM '.$this->_tableName.' t
             '.VSString::implode(' ', $joins).'
             WHERE '.VSString::implode(' AND ', $conditions).'
@@ -67,23 +70,19 @@ class VSAccountingTransactionModel extends VSModelERP {
       * @param  VSAccountingEntity $accounting
       * @return array - List of transactions in account.
       */
-     public function getByAccounting(VSAccountingEntity $accounting, $filters = array()) {
+     public function getByAccounting(VSAccountingEntity $accounting, VSDateTimeRange $dateRange = null, $filters = array()) {
          $conditions = array();
          $conditions[] = 't.'.$this->_fieldPrefix.'accounting_id='.$accounting->getId();
          // For date range filter
-         if(empty($filters['from']) && empty($filters['to'])) {
+         if(null === $dateRange) {
              $conditions[] = '(t.'.$this->_fieldPrefix.'date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE())';
          }
          else {
-             if(!empty($filters['from'])) {
-                 $dateFrom = $this->parseInputDate($filters['from']);
-                 $conditions[] = 't.'.$this->_fieldPrefix.'date >= '.$this->doQuote($dateFrom->format('Y-m-d'));
-             }
-             if(!empty($filters['to'])) {
-                 $dateTo = $this->parseInputDate($filters['to']);
-                 $conditions[] = 't.'.$this->_fieldPrefix.'date <= '.$this->doQuote($dateFrom->format('Y-m-d'));
-             }
+             $conditions[] = '(t.'.$this->_fieldPrefix.'date
+                BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+                AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
          }
+
          // For transaction type filter
          if(!empty($filters['transaction_type'])) {
              if($filters['transaction_type'] == VSAccountingTransactionType::DEPOSIT) {
@@ -209,6 +208,8 @@ class VSAccountingTransactionModel extends VSModelERP {
          $this->_entity = VSEntity::getInstance()->load($this);
          $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
          $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
+
+         $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }
 
      public function getAll($active = false)

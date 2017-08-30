@@ -9,6 +9,6 @@
  * @since VCMS 7.5, Accounting 1.0
  */
 
-class VSAccountingTransactionCategoryEntity extends VSEntity {
+class VSAccountingTransactionCategoryEntity extends VSBinaryTreeEntity {
     
 }

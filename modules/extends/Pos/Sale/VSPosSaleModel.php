@@ -27,6 +27,7 @@ class VSPosSaleModel extends VSModelERP {
      protected $_prefixTarget = 'pos_targets_';
 
      public $modelOrder = null;
+     public $admin = null;
 
      public function getByTarget(VSPosTargetEntity $target, VSDateTimeRange $dateRange = null) {
          $sql = 'SELECT ps.'.$this->_fieldPrefix.'date AS \'date\',
@@ -73,6 +74,11 @@ class VSPosSaleModel extends VSModelERP {
 
          if(null !== $pos) {
              $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+         }
+         elseif(!$this->admin->hasPermission('pos/owner')) {
+             $modelPos = VSModel::getInstance()->load('Pos');
+             $posIds = $modelPos->getIdsByUser($this->admin);
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
          }
 
          $sql = 'SELECT SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,
@@ -303,6 +309,7 @@ class VSPosSaleModel extends VSModelERP {
          $this->_entity = VSEntity::getInstance()->load($this);
 
          $this->modelOrder = VSModel::getInstance()->load('Order');
+         $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }
 
      public function getAll($active = false)

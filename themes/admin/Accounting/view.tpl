@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+{% endblock %}
 {% block header %}{% lang accounting_view_header = 'Thống kê giao dịch' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 1200px;">

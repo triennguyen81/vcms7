@@ -15,6 +15,9 @@ use Carbon\Carbon;
 
 class VSDateTime extends DateTime
 {
+    const DB_DATE = 'Y-m-d';
+    const DB_DATETIME = 'Y-m-d H:i:s';
+
     private static $__instance = null;
     private static $__lang = null;
     private static $__dto = null;
@@ -75,11 +78,7 @@ class VSDateTime extends DateTime
     public static function lang() {
         if(self::$__lang !== null) return self::$__lang;
 
-        if(defined('VS_ADMIN'))
-            self::$__lang = VSLanguageBackend::getInstance();
-        else {
-            self::$__lang = VSLanguageBackend::getInstance();
-        }
+        self::$__lang = VSLanguage::loadLanguage();
 
         return self::$__lang;
     }
@@ -200,7 +199,7 @@ class VSDateTime extends DateTime
 
     public static function parseOutputDate($dateString = "") {
         try {
-            $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
+            $dt = self::createFromFormat(self::DB_DATETIME,$dateString);
             $timestamp = $dt->getTimeStamp();
             if(empty($timestamp) || $timestamp < 0) return '';
         }
@@ -222,7 +221,7 @@ class VSDateTime extends DateTime
     }
 
     public function toDateTimeString() {
-        return $this->format('Y-m-d H:i:s');
+        return $this->format(self::DB_DATETIME);
     }
 
     /**
@@ -275,7 +274,7 @@ class VSDateTime extends DateTime
      */
     public function toDateString()
     {
-        return $this->format('Y-m-d');
+        return $this->format(self::DB_DATE);
     }
 
     public function isEmpty() {

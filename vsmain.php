@@ -64,10 +64,4 @@ if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
     exit;
 }
 
-// Initialize session
-VSSession::start();
-// Enable VSDebug (tracy)
-VSDebug::enable();
-VSAlert::load();
-// Register some process called when application shutdown
-register_shutdown_function('VSSystem::shutdown');
+VSSystem::init();

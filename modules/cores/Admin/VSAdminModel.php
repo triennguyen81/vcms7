@@ -296,9 +296,6 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Admin với email mà bạn nhập đã tồn tại!', 'admin_exist_error');
         }
 
-        // Starting transaction
-        $this->start();
-        parent::setNoCommit();
         // Encrypt password
         $data['password'] = VSPassword::hash($data['password']);
         $adminId = parent::add($data);
@@ -310,8 +307,6 @@ class VSAdminModel extends VSAdmin
 
         if(!empty($data['group_ids'])) $this->__addGroups($adminId, $data['group_ids']);
         if(!empty($data['role_ids'])) $this->__addRoles($adminId, $data['role_ids']);
-
-        $this->end();
 
         return $adminId;
     }
@@ -366,7 +361,9 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' . $this->_tableAdminGroup . ' (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'groups_id) VALUES ';
+        $sql    = 'INSERT INTO ' . $this->_tableAdminGroup . '
+            (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'group_id) VALUES ';
+
         $values = array();
         foreach ($groupIds as $v) {
             $sql .= '(?,?),';
@@ -452,12 +449,9 @@ class VSAdminModel extends VSAdmin
         }
 
         // Starting transaction
-        $this->start();
-        parent::setNoCommit();
         parent::edit($id,$data);
 
         if (!VSModule::checkInstall('Permission')) {
-            $this->end();
             return true;
         }
 
@@ -466,7 +460,6 @@ class VSAdminModel extends VSAdmin
         $this->__cleanRoles($id);
         $this->__addRoles($id, $data['role_ids']);
 
-        $this->end();
         return true;
     }
 
@@ -481,16 +474,12 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Không tìm thấy tài khoản với email được cung cấp', 'admin_account_not_exist');
         }
 
-        $this->start();
-        parent::setNoCommit();
         parent::edit($admin->getId(), array(
             'password' => VSPassword::hash($data['password']),
         ));
 
         $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
         $modelPasswordReset->removePasswordReset($data['email']);
-
-        $this->end();
 
         return true;
     }

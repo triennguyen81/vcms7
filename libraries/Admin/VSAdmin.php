@@ -35,7 +35,7 @@ class VSAdmin extends VSModelBackend
      * Authenticated admin
      * @var VSAdminEntity or null
      */
-    private $_authenticatedAdmin = null;
+    private $_authenticated = null;
     /**
      * Login model.
      * @var VSAdminLogin
@@ -52,14 +52,14 @@ class VSAdmin extends VSModelBackend
             return;
         }
 
-        $admin   = $this->_authenticatedAdmin;
+        $admin   = $this->_authenticated;
         $adminId = $admin->getId();
         // Type when permission just loaded
         $defaultType = false;
         // Type when permission is assigned
         $setType = true;
         // First getting all defined permissions
-        $permissions = VSPermission::getInstance()->getAll(true);
+        $permissions = VSAdminPermission::getInstance()->getAll(true);
         foreach ($permissions as $permission) {
             $admin->setPermission($permission->getPath(), $defaultType);
         }
@@ -96,11 +96,13 @@ class VSAdmin extends VSModelBackend
         foreach ($datePermissionRole as $data) {
             $admin->setPermission($data['path'], $setType);
         }
+
+        VSEvent::trigger('admin/permission/load', $admin);
     }
 
     /**
      * Load current authenticated login admin data.
-     * Loaded admin will be stored in $this->_authenticatedAdmin.
+     * Loaded admin will be stored in $this->_authenticated.
      */
     private function __loadAdmin()
     {
@@ -113,11 +115,11 @@ class VSAdmin extends VSModelBackend
                 'admin_first_name' => VSSession::get('admin_first_name'),
                 'admin_last_name' => VSSession::get('admin_last_name')
             );
-            $this->_authenticatedAdmin = $this->parseEntity($adminData);
+            $this->_authenticated = $this->parseEntity($adminData);
             return;
         }
 
-        $this->_authenticatedAdmin = $this->getItem($adminId);
+        $this->_authenticated = $this->getItem($adminId);
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
     }
@@ -140,9 +142,13 @@ class VSAdmin extends VSModelBackend
         return true;
     }
 
-    public function getAuthenticatedAdmin()
+    public function getAuthenticatedAdmin() {
+        VSException::deprecated(__METHOD__, 'VSAdmin::getAuthenticated()');
+    }
+
+    public function getAuthenticated()
     {
-        return $this->_authenticatedAdmin;
+        return $this->_authenticated;
     }
 
     /**

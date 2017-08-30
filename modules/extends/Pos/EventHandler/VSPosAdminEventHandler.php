@@ -15,18 +15,27 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public function init() {
+        VSEvent::listen('admin/permission/load','VSPosAdminEventHandler::loadAdminPermissions');
         VSEvent::listen('admin/list/header','VSPosAdminEventHandler::displayHeader');
         VSEvent::listen('admin/list/row','VSPosAdminEventHandler::displayRow');
     }
 
+    public static function loadAdminPermissions(VSAdminEntity $admin) {
+        $modelPos = VSModel::getInstance()->load('Pos');
+        $modelPos->loadAdminPermissions($admin);
+    }
+
     /**
-     * A trigger called when admin list page display.
+     * A process called when admin list page display.
      */
     public static function displayHeader() {
         $language = VSLanguageBackend::getInstance();
         echo '<th>'.$language->t('pos_admin_list_header', 'Phân quyền').'</th>';
     }
 
+    /**
+     * A process called when admin list page display row.
+     */
     public static function displayRow($params = array()) {
         $admin = VSArray::first($params);
         echo '<td><a href="'.VSURL::base().'pos/role/'.$admin->getId().'" class="btn btn-default"><i class="fa fa-key"></i></a>';

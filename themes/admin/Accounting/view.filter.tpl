@@ -9,22 +9,13 @@
         </select>
     </div>
     <div id="accounting-date-range">
-        <div class="col-lg-2 form-group">
-            <label>{% lang accounting_view_transaction_from = 'Từ ngày' %}</label>
+        <div class="col-lg-4 form-group">
+            <label>{% lang accounting_date_range = 'Thời gian giao dịch' %}</label>
             <div class="input-group">
                 <div class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
+                     <i class="fa fa-calendar"></i>
                 </div>
-               <input name="from" value="{{ dateFrom }}" class="date-picker form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
-            </div>
-        </div>
-        <div class="col-lg-2 form-group">
-            <label>{% lang accounting_view_transaction_to = 'Đến ngày' %}</label>
-            <div class="input-group">
-                <div class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                </div>
-               <input name="to" value="{{ dateTo }}" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" class="date-picker form-control" name="date" />
+               <input id="accounting-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
             </div>
         </div>
     </div>

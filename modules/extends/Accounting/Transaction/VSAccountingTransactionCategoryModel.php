@@ -20,6 +20,35 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
      protected $_accountingCategoryPrefix = 'accountings_transaction_categories_';
 
+     protected $_tableTransaction = TABLE_PREFIX.'accounting_transactions';
+     protected $_prefixTransaction = 'accounting_transactions_';
+
+     /**
+      * Perform deleteing transaction category.
+      * This method will move all transactions in deleted category to new specified destination.
+      * @param  VSAccountingTransactionCategoryEntity $category    - Category want to delete.
+      * @param  VSAccountingTransactionCategoryEntity $destination - Destination category want to move all deleted transaction to.
+      * @return boolean
+      * @throws VSException
+      */
+     public function doDelete(VSAccountingTransactionCategoryEntity $category, VSAccountingTransactionCategoryEntity $destination) {
+         // First moving all transaction in category want to delete to new one
+         $sql = 'UPDATE '.$this->_tableTransaction.'
+            SET '.$this->_prefixTransaction.'category_id = ?
+            WHERE '.$this->_prefixTransaction.'category_id = ?';
+
+         $resultMoving = $this->query($sql, array($destination->getId(), $category->getId()));
+         if(false === $resultMoving) {
+             throw new VSException(
+                 'Có lỗi xảy ra trong quá trình chuyển giao dịch qua hạng mục mới',
+                 'accounting_category_delete_moving_error'
+             );
+         }
+
+         // Now just delete the requested category
+         return $this->remove($category->getId());
+     }
+
      public function getByAccounting(VSAccountingEntity $accounting, $transactionType = null) {
          if(!VSArray::hasKey($transactionType, VSAccountingTransactionType::TYPE)) {
              throw new VSException(__METHOD__.' - Transaction type is illegal to get categories');

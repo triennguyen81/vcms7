@@ -29,7 +29,7 @@
         <div class="form-group">
             <label>{% lang permission_status = "Trạng thái" %}</label>
                 <div class="checkbox">
-                  <input class="minimal" type="checkbox" name="status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
+                  <input value="1" class="minimal" type="checkbox" name="status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
               </div>
         </div>
     </div>

@@ -19,6 +19,17 @@ class VSEvent {
     private static $__loadedEvents = array();
 
     /**
+     * Initialize system event listener.
+     */
+    public static function init() {
+        // For event handler, just temporary hard code and place here,
+        // later will manage from database
+        if(VSModule::checkInstall('Pos')) {
+            VSEvent::load('Pos');
+        }
+    }
+
+    /**
      * Listen an event and store callback method.
      * @param  string $name     - Name of event to listen.
      * @param  string $callback - Callback method for event triggering later.

@@ -183,6 +183,18 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
+     * Format string.
+     * @param  string $format. @see http://php.net/manual/en/function.sprintf.php
+     * @return string - Formated string.
+     */
+    public static function format($format = '') {
+        $args = func_get_args();
+        VSArray::shift($args);
+
+        return vsprintf($format, $args);
+    }
+
+    /**
      * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.
      * @param $values (array) - array of values.

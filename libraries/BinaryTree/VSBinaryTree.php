@@ -953,6 +953,16 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
+     * Overwrite VSModelBackend::remove to make sure this function won't be inherit
+     * and its call make tree structure break.
+     * @param  integer $itemId
+     * @return boolean
+     */
+    final public function remove($itemId = 0) {
+        return $this->deleteNode($itemId);
+    }
+    
+    /**
      * Delete a node, node want to delete must be a leaf.
      * @param $nodeId (int) - id of node
      * @return boolean - TRUE if successful, FALSE if there is an error.

@@ -56,4 +56,12 @@ class VSException extends Exception {
 
         return $msg;
     }
+
+    public static function deprecated($method, $alternate = null, $version = '7.5') {
+        $message = $method.' - This function is deprecated from VCMS '.$version;
+        if(null === $alternate) $message .= 'No need to use this anymore';
+        else $message .= '. Please use '.$alternate.' instead';
+
+        throw new self($message);
+    }
 }
