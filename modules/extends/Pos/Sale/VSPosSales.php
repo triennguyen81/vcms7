@@ -11,12 +11,31 @@
 class VSPosSales {
     private static $__instance = null;
 
+    /**
+     * List of sales by targets.
+     * @var array
+     */
     protected $_saleByTargets = array();
-
-    protected $_saleByDays = array();
-    protected $_totalByDays = array();
-
+    /**
+     * List of sale by dates
+     * @var array
+     */
+    protected $_saleByDates = array();
+    /**
+     * Total of sale by dates
+     * @var array
+     */
+    protected $_totalByDates = array();
+    /**
+     * Total of sale, final total for this holder.
+     * @var float
+     */
     protected $_total = null;
+    /**
+     * Total quantity, final quantity total for this holder.
+     * @var integer
+     */
+    protected $_totalQuantity = null;
 
     /**
      * Get sale on a day.
@@ -25,35 +44,61 @@ class VSPosSales {
      */
     public function saleOnDay(VSDateTime $date) {
         $dateString = $date->format('Y-m-d');
-        if(isset($this->_totalByDays[$dateString])) return $this->_totalByDays[$dateString];
+        if(isset($this->_totalByDates[$dateString])) return $this->_totalByDates[$dateString];
 
-        foreach($this->_saleByDays as $sale) {
+        foreach($this->_saleByDates as $sale) {
             // Save total by days for later access
             $dateString = $sale->date()->format('Y-m-d');
-            $this->_totalByDays[$dateString] = $sale->total();
+            $this->_totalByDates[$dateString] = $sale->total();
 
-            if($dateString == $date->format('Y-m-d')) return $this->_totalByDays[$dateString];
+            if($dateString == $date->format('Y-m-d')) return $this->_totalByDates[$dateString];
         }
 
         return 0;
     }
 
-    public function total() {
-        if(null !== $this->_total) return $this->_total;
+    public function totalQuantity() {
+        if(null !== $this->_totalQuantity) return $this->_totalQuantity;
 
-        $sales = $this->_saleByDays;
+        $sales = $this->_saleByDates;
         if(empty($sales)) $sales = $this->_saleByTargets;
 
         $total = 0;
+        $totalQuantity = 0;
         foreach($sales as $sale) {
             $total += $sale->total();
+            $totalQuantity += $sale->quantity();
             if(null === $sale->date()) continue;
             // Save total by days for later access
             $dateString = $sale->date()->format('Y-m-d');
-            $this->_totalByDays[$dateString] = $sale->total();
+            $this->_totalByDates[$dateString] = $sale->total();
         }
 
         $this->_total = $total;
+        $this->_totalQuantity = $totalQuantity;
+
+        return $totalQuantity;
+    }
+
+    public function total() {
+        if(null !== $this->_total) return $this->_total;
+
+        $sales = $this->_saleByDates;
+        if(empty($sales)) $sales = $this->_saleByTargets;
+
+        $total = 0;
+        $totalQuantity = 0;
+        foreach($sales as $sale) {
+            $total += $sale->total();
+            $totalQuantity += $sale->quantity();
+            if(null === $sale->date()) continue;
+            // Save total by days for later access
+            $dateString = $sale->date()->format('Y-m-d');
+            $this->_totalByDates[$dateString] = $sale->total();
+        }
+
+        $this->_total = $total;
+        $this->_totalQuantity = $totalQuantity;
 
         return $total;
     }
@@ -65,7 +110,7 @@ class VSPosSales {
     }
 
     public function addSaleByDay(VSPosSale $sale) {
-        $this->_saleByDays[$sale->date()->format('Y-m-d')] = $sale;
+        $this->_saleByDates[$sale->date()->format('Y-m-d')] = $sale;
     }
 
     public function addSaleByTarget(VSPosSale $sale) {

@@ -11,7 +11,7 @@
 
 class VSPosEntity extends VSEntity {
 	private $__users = array();
-	private $__targets = array();
+	private $_targets = array();
 	private $__roles = array();
 
 	/**
@@ -25,6 +25,23 @@ class VSPosEntity extends VSEntity {
 	 */
 	private $__warehouse = null;
 	private $__saleTransactionCategory = null;
+	protected $_totalQuantityTargetByDateRange = array();
+
+	public function totalQuantityTargetByDateRange(VSDateTimeRange $dateRange) {
+		$stringDateRange = $dateRange->toString('Y-m-d',null,'-');
+        if(isset($this->_totalQuantityTargetByDateRange[$stringDateRange])) {
+            return $this->_totalQuantityTargetByDateRange[$stringDateRange];
+        }
+
+		$totalQuantity = 0;
+        foreach($this->_targets as $target) {
+            $totalQuantity += $target->totalQuantityByDateRange($dateRange);
+        }
+
+        $this->_totalQuantityTargetByDateRange[$stringDateRange] = $totalQuantity;
+
+        return $totalQuantity;
+	}
 
 	public function accounting() {
 		return $this->__accounting;
@@ -69,11 +86,11 @@ class VSPosEntity extends VSEntity {
 	}
 
 	public function targets() {
-		return $this->__targets;
+		return $this->_targets;
 	}
 
 	public function addTargets($targets = array()) {
-		$this->__targets += $targets;
+		$this->_targets += $targets;
 	}
 
 	public function users() {

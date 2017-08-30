@@ -22,6 +22,11 @@ class VSPosSaleStatistic {
 
     protected $_totalSaleTargetByDateRange = array();
 
+    /**
+     * Get total of sale target by date range.
+     * @param  VSDateTimeRange $dateRange
+     * @return float
+     */
     public function totalSaleTargetByDateRange(VSDateTimeRange $dateRange) {
         $stringDateRange = $dateRange->toString('Y-m-d',null,'-');
         if(isset($this->_totalSaleTargetByDateRange[$stringDateRange])) {
@@ -33,7 +38,7 @@ class VSPosSaleStatistic {
             $total += $target->totalSaleByDateRange($dateRange);
         }
 
-        $this->_totalSaleTargetByDateRange = $total;
+        $this->_totalSaleTargetByDateRange[$stringDateRange] = $total;
 
         return $total;
     }

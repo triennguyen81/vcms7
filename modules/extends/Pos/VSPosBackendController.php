@@ -83,7 +83,7 @@ class VSPosBackendController extends VSControllerERP
             $poss = $this->model->getAll();
             $pos = $this->model->getItem($posId, true);
             $this->modelTargetDay->loadByTargets($pos->targets(), $dateRange);
-            
+
             $this->view->render('Pos/Target/form', array(
                 'pos' => $pos,
                 'poss' => $poss,
@@ -227,9 +227,7 @@ class VSPosBackendController extends VSControllerERP
             $poss = $this->model->getAll();
             $pos = $this->model->getItem($posId);
             // Get saved date range
-            $startDate = $this->getStartDate();
-            $endDate = $this->getEndDate();
-            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+            $dateRange = $this->getDateRange();
             // Get Target
             $targets = $this->modelTarget->getByPos($pos, true);
             $target = VSArray::first($targets);

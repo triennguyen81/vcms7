@@ -18,7 +18,7 @@ $('#pos-sale-view-pos').change(function(){
 });
 
 $('.target-sale-detail').click(function() {
-    $('.btn-sale-detail').trigger('click');
+    $('#'+$(this).data('target')).trigger('click');
 });
 
 $('.btn-sale-detail').click(function(){
@@ -34,7 +34,6 @@ $('.btn-sale-detail').click(function(){
             },
             success: function($response) {
                 $input.parents('tr').after($response.html);
-                $input.data('expand',true);
                 $('.pos-sale-item-row').hide();
                 $('.pos-sale-item-row-'+$input.data('id')).show('slow');
             },
@@ -44,6 +43,8 @@ $('.btn-sale-detail').click(function(){
                 $input.parents('tr').children('td:nth-child(2)').append($message);
             }
         });
+
+        $input.data('expand',true);
     }
     else {
         $('.pos-sale-item-row').hide();
