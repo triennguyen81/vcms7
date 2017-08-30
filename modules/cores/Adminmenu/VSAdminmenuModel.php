@@ -209,8 +209,8 @@ class VSAdminmenuModel extends VSModelBackend
             'ORDER BY '.$this->_fieldPrefix.'parent_id,' . $this->_fieldPrefix . 'order DESC');
 
         $menus = array();
-        foreach ($data as $k => $v) {
-            $menuItem = clone $this->_entity->init($v);
+        foreach ($data as $row) {
+            $menuItem = $this->parseEntity($row);
             if ($requestPath !== null && $requestPath == $menuItem->getPath()) {
                 $menuItem->setActive();
             }

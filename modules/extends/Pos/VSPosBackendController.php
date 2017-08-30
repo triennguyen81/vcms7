@@ -214,7 +214,7 @@ class VSPosBackendController extends VSControllerERP
             if(!$this->admin->hasPermission('pos/statistic')) {
                 VSRedirect::to('pos/all');
             }
-            
+
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get active POS
@@ -232,7 +232,8 @@ class VSPosBackendController extends VSControllerERP
             $posAccounting = null;
             if(!empty($posId)) {
                 $pos = $this->model->getItem($posId);
-                if(!$pos->hasUser($this->admin)) {
+                if(!$this->admin->hasPermission('pos/owner')
+                && !$pos->hasUser($this->admin)) {
                     throw new VSPosAuthenticationException(
                         'Bạn không thuộc cửa hàng mà bạn muốn xem thông tin',
                         'pos_has_not_user'

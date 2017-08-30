@@ -298,7 +298,13 @@ class VSAccountingBackendController extends VSControllerERP
     }
 
     public function index() {
-        $accountings = $this->model->getAll();
+        $dataEvent = VSEvent::trigger('admin/accounting/list');
+        $filters = array();
+        foreach($dataEvent as $data) {
+            $filters = VSArray::merge($data, $filters);
+        }
+
+        $accountings = $this->model->getAll($filters);
         $this->view->make(array(
             'accountings' => $accountings
         ));

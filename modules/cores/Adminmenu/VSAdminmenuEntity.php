@@ -48,10 +48,19 @@ class VSAdminmenuEntity extends VSEntity {
         return $this->__lang->removeItem('adminmenu_item_'.$this->getId());
     }
 
+    public function numberOfChildren() {
+        return count($this->__children);
+    }
+
+    public function firstChild() {
+        if(empty($this->__children)) return null;
+        
+        return VSArray::first($this->__children);
+    }
+
     /**
      * Check if menu has children.
      * @return boolean [description]
-     * @author BabyWolf (Tony Nguyen)
      */
     public function hasChild() {
         if(empty($this->__children)) return false;

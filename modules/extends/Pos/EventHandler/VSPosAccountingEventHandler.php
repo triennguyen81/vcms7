@@ -19,12 +19,21 @@ class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandl
     }
 
     public function init() {
-        VSEvent::listen('admin/accounting/operatingcost','VSPosAccountingEventHandler::extendOperatingCostSQL');
+        VSEvent::listen('admin/accounting/list','VSPosAccountingEventHandler::getAccountingFilters');
     }
 
-    public static function extendOperatingCostSQL(&$joins, &$conditions) {
-        if($this->admin->hasPermission('owner')) return;
+    public static function getAccountingFilters() {
+        $user = VSAdmin::getInstance()->getAuthenticated();
+        $modelPos = VSModel::getInstance()->load('Pos');
+        $ids = $modelPos->getIdsByUser($user);
 
-        ddd('stop');
+        $filters = array(
+            'object' => array(
+                'type' => 'Pos',
+                'ids' => $ids
+            )
+        );
+
+        return $filters;
     }
 }
