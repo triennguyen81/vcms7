@@ -15,6 +15,9 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_primaryKey     = 'accounting_transactions_id';
      protected $_fieldPrefix    = 'accounting_transactions_';
 
+     protected $_tableAccounting = TABLE_PREFIX.'accountings';
+     protected $_prefixAccounting = 'accountings_';
+
      protected $_tableReceipt = TABLE_PREFIX.'accounting_transaction_receipts';
      protected $_receiptPrefix = 'accounting_transaction_receipts_';
 
@@ -29,24 +32,38 @@ class VSAccountingTransactionModel extends VSModelERP {
 
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
          $joins = array();
+         $conditions = array();
+         
+         if(null !== $accounting) {
+             $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
+             	ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
+             $conditions[] = 'a.'.$this->_prefixAccounting.'id = '.$accounting->getId();
+         }
+         elseif(VSModule::checkInstall('Pos')
+         && !$this->admin->hasPermission('pos/owner')) {
+             $modelPos = VSModel::getInstance()->load('Pos');
+             $posIds = $modelPos->getIdsByUser($this->admin);
+
+             if(empty($posIds)) return array();
+
+             $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
+                ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
+
+             $conditions[] = 'a.'.$this->_prefixAccounting.'object_type = '.$this->doQuote('Pos').'
+                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', $posIds).')';
+         }
+
          $joins[] = 'LEFT JOIN '.$this->_tableCategory.' tc
              ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id';
 
-         $conditions = array();
          $conditions[] = 't.'.$this->_fieldPrefix.'withdraw IS NOT NULL
             AND tc.'.$this->_prefixCategory.'is_operating = 1
             AND (t.'.$this->_fieldPrefix.'date
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
                 AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
 
-         if(null !== $accounting) {
-             $joins[] = 'LEFT JOIN '.$this->_tableAccountingCategory.' ac
-             	ON ac.'.$this->_prefixAccountingCategory.'category_id = t.'.$this->_fieldPrefix.'category_id';
-             $conditions[] = 'ac.'.$this->_prefixAccountingCategory.'accounting_id = '.$accounting->getId();
-         }
 
-         VSEvent::trigger('admin/accounting/operatingcost', $joins, $conditions);
-         
+
          $sql = 'SELECT SUM(t.'.$this->_fieldPrefix.'withdraw) AS total_withdraw, t.* FROM '.$this->_tableName.' t
             '.VSString::implode(' ', $joins).'
             WHERE '.VSString::implode(' AND ', $conditions).'

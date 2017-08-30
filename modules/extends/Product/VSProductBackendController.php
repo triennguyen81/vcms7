@@ -1043,7 +1043,10 @@ class VSProductBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 $productId = $this->model->add($data);
+                $this->model->end();
+                
                 VSAlert::setSuccess($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
 
                 $data['id'] = $productId;

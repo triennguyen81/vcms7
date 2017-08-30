@@ -525,9 +525,6 @@ class VSProductModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Product type switching
@@ -594,8 +591,6 @@ class VSProductModel extends VSModelBackend
             $product = $this->getItem($productId);
             $modelLocation->addObject($product, $data['location']);
         }
-
-        $this->end();
 
         return $productId;
     }

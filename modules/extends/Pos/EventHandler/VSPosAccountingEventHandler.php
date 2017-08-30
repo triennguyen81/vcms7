@@ -10,8 +10,12 @@
  */
 
 class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandlerInterface {
+    public $admin = null;
+
     public function __construct() {
         parent::__construct();
+
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
     public function init() {
@@ -19,23 +23,8 @@ class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandl
     }
 
     public static function extendOperatingCostSQL(&$joins, &$conditions) {
-        $modelPos = VSModel::getInstance()->load('Pos');
-        $modelPos->loadAdminPermissions($admin);
-    }
+        if($this->admin->hasPermission('owner')) return;
 
-    /**
-     * A process called when admin list page display.
-     */
-    public static function displayHeader() {
-        $language = VSLanguageBackend::getInstance();
-        echo '<th>'.$language->t('pos_admin_list_header', 'Phân quyền').'</th>';
-    }
-
-    /**
-     * A process called when admin list page display row.
-     */
-    public static function displayRow($params = array()) {
-        $admin = VSArray::first($params);
-        echo '<td><a href="'.VSURL::base().'pos/role/'.$admin->getId().'" class="btn btn-default"><i class="fa fa-key"></i></a>';
+        ddd('stop');
     }
 }

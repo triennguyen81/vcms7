@@ -42,6 +42,8 @@ class VSPosModel extends VSModelERP
     public $modelTargetPrice = null;
     public $modelTargetWeekdays = null;
 
+    protected $_userPosIds = array();
+
     public function __construct()
     {
         parent::__construct();
@@ -53,15 +55,19 @@ class VSPosModel extends VSModelERP
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
-    public function getIdsByUser(VSAdminEntity $admin) {
+    public function getIdsByUser(VSAdminEntity $user) {
+        if(isset($this->_userPosIds[$user->getId()])) return $this->_userPosIds[$user->getId()];
+        
         $data = $this->get(array(),array(
-            $this->_prefixRole.'user_id' => $admin->getId()
+            $this->_prefixRole.'user_id' => $user->getId()
         ),'', $this->_tableRole);
 
         $ids = array();
         foreach($data as $row) {
             $ids[] = $row[$this->_prefixRole.'pos_id'];
         }
+
+        $this->_userPosIds[$user->getId()] = $ids;
 
         return $ids;
     }

@@ -191,10 +191,23 @@ class VSAccountingModel extends VSModelERP {
          $this->modelCurrency = VSModel::getInstance()->load('Currency');
      }
 
-     public function getAll($active = false)
+     public function getAll($filters = array())
      {
-         $elements = array();
-         $data     = $this->getPaging($elements);
+         $conditions = array();
+         if(!empty($filters['object'])) {
+             $object = $filters['object'];
+             $conditions[] = $this->_fieldPrefix.'object_type = '.$this->doQuote($object['type']).'
+                AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', $object['ids']).')';
+         }
+
+         $sql = 'SELECT * FROM '.$this->_tableName;
+
+         if(!empty($conditions)) {
+             $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+         }
+
+         $sql .= ' ORDER BY '.$this->_fieldPrefix.'title';
+         $data = $this->query($sql);
 
          $adminIds = array();
          $currencyIds = array();
