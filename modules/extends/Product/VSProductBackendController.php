@@ -96,6 +96,12 @@ class VSProductBackendController extends VSControllerBackend
             $result[] = $a;
         }
 
+        if(empty($result)) {
+            if($this->model->countByKeyword($keyword) > 0) {
+                $result[] = array('hasSelected' => true);
+            }
+        }
+
         return $result;
     }
 
@@ -1046,7 +1052,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->model->start();
                 $productId = $this->model->add($data);
                 $this->model->end();
-                
+
                 VSAlert::setSuccess($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
 
                 $data['id'] = $productId;

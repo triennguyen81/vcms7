@@ -15,6 +15,15 @@ var $productSearchData = {
     url: '{{ BASE_URL }}product/suggest',
     ignoreIds: function() {
         return $productIgnoreIds;
+    },
+    displaySelectedMessage: true,
+    language: {
+        errorLoading: function() {
+            return 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.'
+        },
+        selectedMessage: function() {
+            return '{% lang product_suggestion_seleted = "Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập." %}'; 
+        }
     }
 }
 
@@ -51,6 +60,10 @@ $("#frm-pos").validate({
 $('.target-type').on('ifChecked', function(e) {
     $('.target-type-container').hide();
     $('#'+$(this).val()).show();
+});
+
+$('body').on('click','.create-product-link', function(){
+    $('.select-product').select2('close');
 });
 
 var targetCreateProduct = function(data) {
@@ -113,18 +126,18 @@ $('body').on('change','.product-autosave', function() {
 
 $('body').on('change','.select-product', function() {
     // When ignore ids is empty
-    if($vsSystem.isEmpty($productIgnoreIds)) {console.log('empty');
+    if($vsSystem.isEmpty($productIgnoreIds)) {
         $productIgnoreIds = $(this).val();
     }
     else {
-         if($vsSystem.isEmpty($(this).data('product-id'))) {console.log('here');
+         if($vsSystem.isEmpty($(this).data('product-id'))) {
              $productIgnoreIds += ',' + $(this).val();
          }
          else {
              $productIgnoreIds = $vsString.replace($(this).data('product-id'), $(this).val(), $productIgnoreIds, ',');
          }
     }
-console.log($productIgnoreIds);
+
     $(this).attr('data-product-id', $(this).val());
 });
 
@@ -182,13 +195,8 @@ $('body').on('click','.btn-target-add',function(){
         $newRow.find('input').val('');
         $selector.parents('tbody').append($newRow);
     }).done(function(){
-        $vsAdmin.selectSearch({
-            container: $selectProduct,
-            url: '{{ BASE_URL }}product/suggest',
-            ignoreIds: function() {
-                return $productIgnoreIds;
-            }
-        });
+        $productSearchData.container = $selectProduct;
+        $vsAdmin.selectSearch($productSearchData);
     });
 
     $differ.resolve();

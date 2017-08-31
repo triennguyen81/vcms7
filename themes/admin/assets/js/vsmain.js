@@ -126,9 +126,42 @@ $vsAdmin = {
             console.log('$data.url is not defined');
             return;
         }
+        // // Default error loading message
+        // if(!$vsSystem.isDefined($data.errorLoading)) {
+        //     $data.errorLoading = function() {
+        //         return 'The results could not be loaded.';
+        //     };
+        // }
+
+        if($data.displaySelectedMessage == true) {
+            var $selectedMessage = function() {
+                return 'The item you have entered has been selected. Please check on the list.'
+            };
+
+            if(!$vsSystem.isDefined($data.language)) {
+                $data.language = {
+                    selectedMessage: function() {
+                        return 'The item you have entered has been selected. Please check on the list.'
+                    }
+                }
+            } else if(!$vsSystem.isDefined($data.language.selectedMessage)) {
+                $data.language.selectedMessage = function() {
+                    return 'The item you have entered has been selected. Please check on the list.'
+                };
+            }
+        }
+
         // Set default format if format callback is not set
         if(!$vsSystem.isDefined($data.formatCallback)) {
             $data.formatCallback = function(data) {
+                if($data.displaySelectedMessage == true && data.hasSelected == true) {
+                    var $select2Instance = $data.container.data('select2');
+                    $select2Instance.trigger('results:message', {
+                        message: 'selectedMessage'
+                    });
+                    return;
+                }
+
                 var markup = "<div class='select2-result clearfix'>" +
                 "<div class='select2-result__meta'>" +
                 "<div class='select2-result__title'>" + data.text + "</div></div></div>";
@@ -147,6 +180,7 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         $data.container.select2({
+            language: $data.language,
             placeholder: $data.placeholder,
             tags: $data.tags,
             tokenSeparators: $data.tokenSeparators,

@@ -25,6 +25,11 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function countByKeyword($keyword = '') {
+        return $this->count($this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')');
+    }
+
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
         $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
         OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')';
