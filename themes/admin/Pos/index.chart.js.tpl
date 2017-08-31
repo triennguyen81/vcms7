@@ -66,6 +66,10 @@ var salesChart       = new Chart(salesChartCanvas, {
                                 $number = $.number($number/1000);
                                 $suffix = 'k';
                             }
+                            else if($number < 1 || $number > -1) {
+                                $number = '    ' + Math.round($number*100)/100;
+                            }
+
                             return $number+$suffix;
                         }
                     },

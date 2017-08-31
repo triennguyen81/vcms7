@@ -64,7 +64,7 @@
         </div>
         <div class="form-group">
             <label>{% lang admin_address = 'Địa chỉ' %}</label>
-            <textarea class="form-control"></textarea>
+            <textarea name="address" class="form-control">{{ admin.getAddress }}</textarea>
         </div>
     </div>
     <div class="col-lg-4 col-md-5 col-sm-12 col-xs-12">

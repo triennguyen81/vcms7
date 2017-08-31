@@ -13,8 +13,8 @@
         <tr>
             <td>{{ loop.index }}</td>
             <td>{{ pos.getTitle }}</td>
-            <td><select{{ (user.getId?' data-id="'~pos.getId~'"':' name="pos_roles['~pos.getId~']"')|raw }} style="width: 100%;" class="{{ user.getId?'pos-role-autosave ' }}vs-select form-control">
-                <option value="">{% lang pos_roles_choose_role = 'Chọn vai trò' %}</option>
+            <td><select data-placeholder="{% lang pos_roles_choose_role = 'Chọn vai trò' %}" {{ (user.getId?' data-id="'~pos.getId~'"':' name="pos_roles['~pos.getId~']"')|raw }} style="width: 100%;" class="{{ user.getId?'pos-role-autosave ' }}vs-select form-control">
+                <option></option>
                 {% for group in groups %}
                 <option value="{{ group.getId }}"{{ pos.userHasRole(user,group)?' selected':'' }}>{{ group.getTitle }}</option>
                 {% endfor %}

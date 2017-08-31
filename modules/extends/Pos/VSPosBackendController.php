@@ -157,16 +157,15 @@ class VSPosBackendController extends VSControllerERP
     }
 
     private function __viewTargetSaleDetail() {
-        $targetId = $this->request->post('target_id');
-        $result = array('status' => true, 'message' => '');
+        VSJson::process(function(){
+            $targetId = $this->request->post('target_id');
 
-        try {
             $target = $this->modelTarget->getItem($targetId);
             // Get saved date range
             $startDate = $this->getStartDate();
             $endDate = $this->getEndDate();
             $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
-            $saleDetails = $this->modelSale->getByTarget($target,$dateRange);
+            $saleDetails = $this->modelSale->getByTarget($target, $dateRange);
 
             if(empty($saleDetails)) {
                 throw new VSException(
@@ -179,13 +178,9 @@ class VSPosBackendController extends VSControllerERP
                 'target' => $target,
                 'saleDetails' => $saleDetails
             ),false);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
 
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     public function postSale() {

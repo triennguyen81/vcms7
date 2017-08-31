@@ -597,10 +597,6 @@ class VSProductModel extends VSModelBackend
 
     public function edit($productId = 0, $data = array())
     {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
-
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
 
         VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
@@ -650,8 +646,6 @@ class VSProductModel extends VSModelBackend
             $modelLocation = VSModel::getInstance()->load("Location");
             $modelLocation->addObject($product, $data['location']);
         }
-
-        $this->end();
 
         return true;
     }

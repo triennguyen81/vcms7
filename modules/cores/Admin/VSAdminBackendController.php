@@ -556,35 +556,29 @@ class VSAdminBackendController extends VSControllerBackend
      * For quick create admin account through ajax.
      */
     public function postQuickSave() {
-        $data  = $this->request->post();
-        $result = array('status' => true, 'message' => '');
+        VSJson::process(function(){
+            $data  = $this->request->post();
 
-        $valid = array(
-            'email'      => 'required|valid_email',
-            'first_name' => 'required',
-            'password' => 'required|min_len,6',
-            'confirm_password' => 'equalsfield,password'
-        );
+            $valid = array(
+                'email'      => 'required|valid_email',
+                'first_name' => 'required',
+                'password' => 'required|min_len,6',
+                'confirm_password' => 'equalsfield,password'
+            );
 
-        $data = $this->validate->run($this->request->post(), $valid);
-        $errors = $this->validate->getErrors($this);
+            $data = $this->validate->run($this->request->post(), $valid);
+            $errors = $this->validate->getErrors($this);
 
-        if (empty($errors)) {
-            try {
-                $data['id'] = $this->model->add($data);
-                $result['admin'] = $data;
-                $result['message'] = $this->lang->t('admin_add_success', 'Thêm Admin mới thành công!');
-            } catch (VSException $e) {
-                $errors[] = $e->message();
+            if (!empty($errors)) {
+                throw new VSException(VSString::implode('<br />', $errors));
             }
-        }
 
-        if (!empty($errors)) {
-            $result['status'] = false;
-            $result['message'] = VSString::implode('<br />', $errors);
-        }
+            $data['id'] = $this->model->add($data);
+            $result['admin'] = $data;
+            $result['message'] = $this->lang->t('admin_add_success', 'Thêm admin mới thành công!');
 
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     /**

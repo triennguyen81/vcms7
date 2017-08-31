@@ -8,7 +8,7 @@
       <div class="modal-body">
           <div class="alert alert-warning alert-dismissible">
                 <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                <h4><i class="icon fa fa-warning"></i> {% lang global_delete_confirm_message = "Bạn có chắc muốn xoá đối tượng này" %}?</h4>
+                <h4><i class="icon fa fa-warning"></i> <span id="confirm-title">{% lang global_delete_confirm_message = "Bạn có chắc muốn xoá đối tượng này" %}</span>?</h4>
                 <p id="help-message"></p>
           </div>
       </div>
@@ -23,6 +23,7 @@
 $('#modal-confirm').on('show.bs.modal', function (e) {
     var $modal = $(this);
     var $button = $(e.relatedTarget); // Button that triggered the modal
+    var $confirmTitle = $button.data('confirm-title');
     var $title = $button.data('title');
     var $url = $button.data('url');
     var $callback = $button.data('callback');
@@ -32,6 +33,7 @@ $('#modal-confirm').on('show.bs.modal', function (e) {
     $(this).find('#h4-name').text($title);
     $(this).find('#help-message').html($message);
 
+    if($vsSystem.isDefined($confirmTitle)) $('#confirm-title').text($confirmTitle);
     if ($vsSystem.isDefined($callback)) {
         $('#btn-confirm').click(function(e){
             e.preventDefault();

@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
+{% block header %}{% lang pos_list_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12">
     <div class="box box-info">
@@ -15,15 +15,21 @@
             <table class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th style="width: 50px">ID</th>
-                        <th>{% lang pos_name = 'Tên cửa hàng' %}</th>
+                        <th style="width: 50px">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a>
+                        </th>
+                        <th>
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_name = 'Tên cửa hàng' %}</a>
+                        </th>
                         <th>{% lang pos_action = "Tác vụ" %}</th>
                         <th class="hidden-xs" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
-                        <th class="hidden-xs">{% lang pos_created_at = "Ngày tạo" %}</th>
+                        <th class="hidden-xs">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = "Ngày tạo" %}</a>
+                        </th>
                         {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
-                        {% hasperm 'pos/edit' %}<th style="width: 50px"><hasperm>{% lang pos_edit = 'Sửa' %}</hasperm></th>{% endperm %}
-                        {% hasperm 'pos/delete' %}<th style="width: 50px"><hasperm>{% lang pos_delete = 'Xoá' %}</hasperm></th>{% endperm %}
+                        {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang pos_edit = 'Sửa' %}</hasperm></th>{% endperm %}
+                        {% if ADMIN.hasPermission('pos/delete') or ADMIN.hasPermission('pos/trash') %}<th style="width: 100px">{% lang pos_delete = 'Xoá' %}</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -46,10 +52,12 @@
 
                         {% hasperm 'pos/edit' %}<td><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>{% endperm %}
                         {% hasperm 'pos/edit' %}<td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>{% endperm %}
-                        {% hasperm 'pos/delete' %}<td><hasperm><a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
-                                <i class="text-red fa fa-2x fa-close">&nbsp;</i>
-                            </a>
-                        </hasperm></td>{% endperm %}
+                        {% if ADMIN.hasPermission('pos/delete') or ADMIN.hasPermission('pos/trash') %}<td class="btn-group">
+                            {% hasperm 'pos/trash' %}<a class="btn btn-default" data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                <i class="fa fa-trash">&nbsp;</i></a>{% endperm %}
+                            {% hasperm 'pos/delete' %}<a class="btn btn-danger" data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                <i class="fa fa-close">&nbsp;</i></a>{% endperm %}
+                        </td>{% endif %}
                     </tr>
                 {% endfor %}
                 </tbody>

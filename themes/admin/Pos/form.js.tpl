@@ -9,10 +9,13 @@ var $userSearchData = {
     ignoreIds: '{{ (pos.users|keys)|join(',') }}'
 }
 
+var $productIgnoreIds = '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}';
 var $productSearchData = {
     container: $('.select-product'),
     url: '{{ BASE_URL }}product/suggest',
-    ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
+    ignoreIds: function() {
+        return $productIgnoreIds;
+    }
 }
 
 $(document).ready(function(){
@@ -110,18 +113,18 @@ $('body').on('change','.product-autosave', function() {
 
 $('body').on('change','.select-product', function() {
     // When ignore ids is empty
-    if($vsSystem.isEmpty($productSearchData.ignoreIds)) {
-        $productSearchData.ignoreIds = $(this).val();
+    if($vsSystem.isEmpty($productIgnoreIds)) {console.log('empty');
+        $productIgnoreIds = $(this).val();
     }
     else {
-         if($vsSystem.isEmpty($(this).data('product-id'))) {
-             $productSearchData.ignoreIds += ',' + $(this).val();
+         if($vsSystem.isEmpty($(this).data('product-id'))) {console.log('here');
+             $productIgnoreIds += ',' + $(this).val();
          }
          else {
-             $productSearchData.ignoreIds = $vsString.replace($(this).data('product-id'), $(this).val(), $productSearchData.ignoreIds, ',');
+             $productIgnoreIds = $vsString.replace($(this).data('product-id'), $(this).val(), $productIgnoreIds, ',');
          }
     }
-
+console.log($productIgnoreIds);
     $(this).attr('data-product-id', $(this).val());
 });
 
@@ -130,7 +133,7 @@ $('body').on('click','.btn-target-delete', function(){
     var $btnDetele = $(this);
 
     $row.find('.select-product').each(function() {
-        $productSearchData.ignoreIds = $vsString.remove($btnDetele.data('id'), $productSearchData.ignoreIds, ',');
+        $productIgnoreIds = $vsString.remove($btnDetele.data('id'), $productIgnoreIds, ',');
         // For editing
         if($vsSystem.isDefined($btnDetele.data('id'))) {
             var $url = '{{ MODULE_URL }}removetarget';
@@ -176,12 +179,15 @@ $('body').on('click','.btn-target-add',function(){
             $selectProduct = $select;
             $selectProduct.attr('data-product-id','');
         });
+        $newRow.find('input').val('');
         $selector.parents('tbody').append($newRow);
     }).done(function(){
         $vsAdmin.selectSearch({
             container: $selectProduct,
             url: '{{ BASE_URL }}product/suggest',
-            ignoreIds: $productSearchData.ignoreIds
+            ignoreIds: function() {
+                return $productIgnoreIds;
+            }
         });
     });
 

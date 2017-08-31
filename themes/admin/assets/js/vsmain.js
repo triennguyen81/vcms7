@@ -143,10 +143,11 @@ $vsAdmin = {
             };
         }
 
+        if(!$vsSystem.isDefined($data.tags)) $data.placeholder = '';
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
-
         $data.container.select2({
+            placeholder: $data.placeholder,
             tags: $data.tags,
             tokenSeparators: $data.tokenSeparators,
     		createTag: function (params) {
@@ -166,7 +167,11 @@ $vsAdmin = {
                 url: function() {
                     var $url = $data.url;
                     if($vsSystem.isDefined($data.ignoreIds)) {
-                        $url += '&ignore_ids='+$data.ignoreIds;
+                        var $ignoreIds = '';
+                        if(typeof $data.ignoreIds == 'function') {
+                            $ignoreIds = $data.ignoreIds();
+                        } else $ignoreIds = $data.ignoreIds;
+                        $url += '&ignore_ids='+$ignoreIds;
                     }
 
                     return $url;

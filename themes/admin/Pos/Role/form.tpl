@@ -11,8 +11,8 @@
                 </h3>
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
-                        <a href="{{ BASE_URL }}admin/list" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
-                        <a href="{{ BASE_URL }}admin/list" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</a>
+                        <a href="{{ BASE_URL }}admin/all" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
+                        <a href="{{ BASE_URL }}admin/all" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</a>
                     </div>
                 </div>
             </div>
@@ -29,8 +29,8 @@
             </div>
             <div class="box-footer">
                 <div class="pull-right btn-group">
-                    <a href="{{ BASE_URL }}admin/list" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
-                    <a href="{{ BASE_URL }}admin/list" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</a>
+                    <a href="{{ BASE_URL }}admin/all" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
+                    <a href="{{ BASE_URL }}admin/all" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</a>
                 </div>
             </div>
         </div><!-- /.box -->

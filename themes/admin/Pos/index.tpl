@@ -152,6 +152,13 @@
             <!-- /.progress-group -->
             {% endfor %}
         </div>
+        {% if pos.getId %}
+        <div class="box-footer">
+            <div class="pull-right">
+                <a title='{% lang pos_view_target = 'Xem chi tiết chỉ tiêu thiết lập của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}target/{{ pos.getId }}">{% lang pos_view_target_detail = 'Xem chỉ tiêu cửa hàng' %}</a>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

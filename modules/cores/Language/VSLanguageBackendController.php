@@ -318,7 +318,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $language = $this->model->getItem($languageId);
 
             // Getting default language
-            $defaultLangCode = $this->setting->s('global_admin_lang', 'vi');
+            $defaultLangCode = VSSetting::s('global_language_default_admin', 'vi');
             $defaultLanguage = $this->model->getByCode($defaultLangCode);
 
             if (empty($defaultLanguage)) {

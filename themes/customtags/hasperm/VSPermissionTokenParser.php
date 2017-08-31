@@ -1,7 +1,12 @@
 <?php
 /**
  * Class VSPermissionTokenParser
+ * @category Module
+ * @package CustomTag
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.0, CustomTag 1.0, Permission 1.0
  */
 
 class VSPermissionTokenParser extends Twig_TokenParser
