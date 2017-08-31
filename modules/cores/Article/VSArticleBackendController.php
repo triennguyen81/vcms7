@@ -354,6 +354,11 @@ class VSArticleBackendController extends VSControllerBackend
                 $arrData['productImgs'] = VSFile::getInstance()->getRepresentative("Product", VSArray::keys($data->products()));
             }
 
+            if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
+                // get related article images
+                $arrData['articleImgs'] = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($data->articles()));
+            }
+
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
