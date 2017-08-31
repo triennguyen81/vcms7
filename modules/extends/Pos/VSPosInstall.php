@@ -51,7 +51,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('poss')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('title')->fulltext()
+                ->addIndex(array('title','description','address'))->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
                 ->addIndex('email')->fulltext()

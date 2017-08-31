@@ -366,13 +366,23 @@ class VSPosBackendController extends VSControllerERP
     public function all() {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
 
-        $filters = array(
-            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
-        );
+        $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
+
+        $dateRange = null;
+        if(isset($filters['date_range'])) {
+            $stringDates = VSString::explode($filters['date_range'], ' - ');
+            $dateRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $stringDates[0], $stringDates[1]);
+            $filters['date_range'] = $dateRange;
+        }
+
+        if(isset($filters['sort'])) {
+            $filters['sort'] = array($filters['sort'] => $this->request->get('order'));
+        }
 
         $poss = $this->model->getAll($filters);
         $this->view->render('pos/list', array(
-            'poss' => $poss
+            'poss' => $poss,
+            'dateRange' => $dateRange
         ));
     }
 

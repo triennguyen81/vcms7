@@ -117,6 +117,23 @@ class VSPosModel extends VSModelERP
         $isSearch = false;
         $joins = array();
         $conditions = array();
+
+        if(!empty(trim($filters['store']))) {
+            $conditions[] = 'MATCH('.$this->_fieldPrefix.'title, '.$this->_fieldPrefix.'description, '.$this->_fieldPrefix.'address)
+                AGAINST('.$this->doQuote($filters['store']).' IN NATURAL LANGUAGE MODE)';
+        }
+
+        if(!empty(trim($filters['phone']))) {
+            $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$filters['phone'].'%');
+        }
+
+        if(isset($filters['date_range']) && $filters['date_range'] instanceof VSDateTimeRange) {
+            $dateRange = $filters['date_range'];
+            $conditions[] = $this->_fieldPrefix.'created_at
+                BETWEEN '.$this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATETIME)).'
+                AND '.$this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME));
+        }
+
         if (isset($filters['status'])) {
             $status = 0;
             if($filters['status'] === true) $status = 1;
@@ -157,7 +174,7 @@ class VSPosModel extends VSModelERP
 
         $sql .= ' '.$order;
 
-        $data     = $this->getPagingByCustomSQL($sql);
+        $data     = $this->getPagingByCustomSQL($sql, null, true);
         $poss = $this->parseEntities($data);
 
         return $poss;

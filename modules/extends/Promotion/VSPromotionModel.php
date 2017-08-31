@@ -312,7 +312,7 @@ class VSPromotionModel extends VSModelBackend
 
         $sql .= $joinCouponCode." WHERE ".VSString::implode(" AND ",$conditions)." ".$order;
         // ddd($sql);
-        $data = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
+        $data = $this->getPagingByCustomSQL($sql, $pageSize,  $paging);
         $promotions = $this->parseEntities($data);
 
         return $promotions;

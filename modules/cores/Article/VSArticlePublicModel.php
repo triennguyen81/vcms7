@@ -78,7 +78,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
-        $data  = $this->getPagingByCustomSQL($sql, $limit);
+        $data  = $this->getPagingByCustomSQL($sql, $limit, true);
 
         $articles = $this->parseEntities($data);
 
@@ -341,7 +341,7 @@ class VSArticlePublicModel extends VSModelPublic
         $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $virtual, ''%s'') . ')';
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
-        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);

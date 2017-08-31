@@ -986,7 +986,7 @@ class VSProductModel extends VSModelBackend
             $pageSize = $filters['limit'];
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
+        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
         $products = $this->parseEntities($data);
 
         // Get categories

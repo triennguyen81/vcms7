@@ -82,7 +82,7 @@ class VSCategoryPublicModel extends VSCategory
         }
 // ddd($sql);
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
-        $data  = $this->getPagingByCustomSQL($sql, $limit);
+        $data  = $this->getPagingByCustomSQL($sql, $limit, true);
 
         $categories = $this->parseEntities($data);
 

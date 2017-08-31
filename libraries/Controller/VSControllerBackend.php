@@ -477,4 +477,15 @@ class VSControllerBackend extends VSController
             $this->view->render('Error/404');
         }
     }
+
+    /**
+     * Perform post search action.
+     */
+    public function postSearch() {
+        $action = $this->request->vs(2);
+        if(empty($action)) $action = 'search';
+
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/'.$action.'&' . $paramsString);
+    }
 }

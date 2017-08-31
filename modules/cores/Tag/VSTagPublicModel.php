@@ -42,7 +42,7 @@ class VSTagPublicModel extends VSTag
             $sql .= ' ORDER BY ' . $this->__buildSortQuery($sort);
         }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit);
+        $data = $this->getPagingByCustomSQL($sql, $limit, true);
         $tags = $this->parseEntities($data);
 
         return $tags;
@@ -109,7 +109,7 @@ class VSTagPublicModel extends VSTag
         'WHERE `to`.`' . $this->_objectPrefix . 'tags_id`=' . $tag->getId() . ' ' .
         'AND `to`.`' . $this->_objectPrefix . 'object_type`=' . $this->doQuote($moduleName);
 
-        $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
         $contents = array();
         foreach ($data as $k => $v) {
             $item                     = $objModel->parseEntity($v);

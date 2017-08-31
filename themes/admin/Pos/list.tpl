@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+{% endblock %}
 {% block header %}{% lang pos_list_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12">
@@ -6,12 +9,13 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue text-light-red"></i>
             <h3 class="box-title">{% lang pos_list = 'Danh sách Cửa hàng' %}</h3>
-            <div class="pull-right">
+            <div class="pull-right box-tools">
                 {% hasperm 'pos/create' %}<a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>{% endperm %}
             </div>
         </div>
         <!-- /.box-header -->
-        <div class="box-body">
+        <div class="box-body no-padding">
+            {% include 'Pos/list.filter.tpl' %}
             {% include 'partials/paging.tpl' %}
             <table class="table dataTable table-responsive table-hover table-striped">
                 <thead>
@@ -72,4 +76,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'Pos/list.js.tpl' %}
 {% endblock custom_js %}

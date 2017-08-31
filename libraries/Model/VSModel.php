@@ -89,9 +89,12 @@ class VSModel
      * @param  string $name - Name of inaccessible property.
      * @return mixed
      */
-    public function __get($name = '') {
-        if($name === 'lang') {
-            if(null === $this->lang) $this->lang = VSLanguage::loadLanguage();
+    public function __get($name = '')
+    {
+        if ($name === 'lang') {
+            if (null === $this->lang) {
+                $this->lang = VSLanguage::loadLanguage();
+            }
             return $this->lang;
         }
     }
@@ -136,7 +139,8 @@ class VSModel
      * Set the paging elements.
      * @param  array $pagingElements
      */
-    public function setPagingElements($pagingElements = array()) {
+    public function setPagingElements($pagingElements = array())
+    {
         $this->_pagingElements = $pagingElements;
     }
 
@@ -158,11 +162,15 @@ class VSModel
     {
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
-            if(empty($key) || !$this->_entity->hasField($key)) continue;
+            if (empty($key) || !$this->_entity->hasField($key)) {
+                continue;
+            }
             $arrayOrder[] = $this->_fieldPrefix . $key . ' ' . $order;
         }
 
-        if(empty($arrayOrder)) return '';
+        if (empty($arrayOrder)) {
+            return '';
+        }
 
         $sql = VSString::implode(', ', $arrayOrder);
         return $sql;
@@ -233,7 +241,7 @@ class VSModel
         if (empty($pageSize)) {
             $data = $this->query($sql);
         } else {
-            $data = $this->getPagingByCustomSQL($sql, $pageSize);
+            $data = $this->getPagingByCustomSQL($sql, $pageSize, true);
         }
 
         $items = $this->parseEntities($data);
@@ -312,8 +320,11 @@ class VSModel
      * @return VSEntity
      * @see self::parseEntity for more information.
      */
-    public function parseInput($data = array(), $item = null) {
-        if($item instanceof VSEntity) $data = VSArray::merge($item->toArray(), $data);
+    public function parseInput($data = array(), $item = null)
+    {
+        if ($item instanceof VSEntity) {
+            $data = VSArray::merge($item->toArray(), $data);
+        }
 
         $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);
 
@@ -361,7 +372,7 @@ class VSModel
     {
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
-        if(false === strpos($className, ENTITY)
+        if (false === strpos($className, ENTITY)
         && false === strpos($className, MODEL)) {
             throw new VSException(__METHOD__.' - Only allowed to call from Model and Entity');
         }
@@ -408,9 +419,10 @@ class VSModel
 
     /**
      * Get dataset by cumstom SQL with specified page.
-     * @param  string $sql      - SQL statement to get data.
-     * @param  integer $pageSize - Number of records in each page.
-     * @return array           - List of records data.
+     * @param  string $sql          - SQL statement to get data.
+     * @param  boolean $paging      - Make query pagination.
+     * @param  integer $pageSize    - Number of records in each page.
+     * @return array                - List of records data.
      */
     protected function getPagingByCustomSQL($sql = '', $pageSize = null, $paging = false)
     {
@@ -431,8 +443,11 @@ class VSModel
         // $altSql = VSString::removeLast($altSql, ' GROUP BY');
 
         $result = $this->query($altSql);
-        if(count($result) > 1) $this->_totalRows = count($result);
-        else $this->_totalRows = current($result)['numrows'];
+        if (count($result) > 1) {
+            $this->_totalRows = count($result);
+        } else {
+            $this->_totalRows = current($result)['numrows'];
+        }
 
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
@@ -443,7 +458,9 @@ class VSModel
         }
 
         $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
-        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        if ($paging===true) {
+            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        }
 
         return $this->query($sql);
     }
@@ -495,7 +512,7 @@ class VSModel
         }
 
         // Virtual data filter
-        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+        if ($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
@@ -503,10 +520,11 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-           if($count>1)
-                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
-            else
-                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           if ($count>1) {
+               $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           } else {
+               $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           }
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
@@ -751,7 +769,7 @@ class VSModel
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
+        $whereSql  = '(MATCH(' . $columnString . ') AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
         $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
@@ -783,7 +801,6 @@ class VSModel
                 } else {
                     $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` = ' . $value;
                 }
-
             }
         }
 
@@ -805,8 +822,10 @@ class VSModel
             $startRow = 0;
         }
 
-        if(!isset($extra['paging'])) $extra['paging'] = true;
-        if(true === $extra['paging']) {
+        if (!isset($extra['paging'])) {
+            $extra['paging'] = true;
+        }
+        if (true === $extra['paging']) {
             // Setting start row and limit record set
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging

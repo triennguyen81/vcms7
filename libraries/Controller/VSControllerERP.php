@@ -16,15 +16,15 @@ class VSControllerERP extends VSControllerBackend {
     }
 
     /**
-     * Get saved date range in session. Using for report.
+     * Get saved date time range in session. Using for report.
      * @return VSDateTimeRange
      */
     public function getDateRange() {
         $startDate = $this->getStartDate();
         $endDate = $this->getEndDate();
-        $dateRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $startDate, $endDate);
+        $dateTimeRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $startDate, $endDate);
 
-        return $dateRange;
+        return $dateTimeRange;
     }
 
     /**

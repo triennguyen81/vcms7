@@ -27,7 +27,7 @@ class VSPathModel extends VSPath
         $limit = VSSetting::s('path_admin_pagezie',15);
         if(empty($limit)) $limit = 15;
 
-        $data = $this->getPagingByCustomSQL($sql,$limit,true);
+        $data = $this->getPagingByCustomSQL($sql, $limit, true);
 
         return $this->parseEntities($data);
     }
