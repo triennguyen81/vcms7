@@ -11,7 +11,7 @@
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
-require_once __DIR__.DS."VSCustomTag".PHP_EXT;
+require_once __DIR__ . DS . "VSCustomTag" . PHP_EXT;
 
 class VSView
 {
@@ -39,12 +39,13 @@ class VSView
     {
         try {
             $requestModule = VSRequest::vs(0);
-            if(VSVirtual::getInstance()->isInVirtualApp())
-                $module        = VSVirtual::getInstance()->getByClass($requestModule);
-            else
+            if (VSVirtual::getInstance()->isInVirtualApp()) {
+                $module = VSVirtual::getInstance()->getByClass($requestModule);
+            } else {
                 $module = VSModule::getInstance()->getByClass($requestModule);
+            }
 
-            $moduleName    = $module->getName();
+            $moduleName = $module->getName();
         } catch (VSException $e) {
 
         }
@@ -86,7 +87,7 @@ class VSView
             return;
         }
 
-        self::$__canonical = strpos($url, '?') === false ? $url."?".$urlPaging:$url."&".$urlPaging;
+        self::$__canonical = strpos($url, '?') === false ? $url . "?" . $urlPaging : $url . "&" . $urlPaging;
     }
 
     /**
@@ -207,7 +208,7 @@ class VSView
      */
     public function render($viewFile, $viewData = array(), $output = true)
     {
-        $path = VSString::removeLast($viewFile,"/");
+        $path     = VSString::removeLast($viewFile, "/");
         $fileName = VSString::getLast($viewFile);
 
         return $this->__doOutput($path, $fileName, $viewData, $output);
@@ -273,14 +274,14 @@ class VSView
             self::$__titleTag = self::$__title;
         }
 
-        if(defined('VS_VCMS')) {
-            if(intval(VSRequest::get('page')) > 1) {
-                self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
-                self::$__metaDescription .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+        if (defined('VS_VCMS')) {
+            if (intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= " - " . VSLanguagePublic::getInstance()->t('global_page', "Trang") . " " . VSRequest::get('page');
+                self::$__metaDescription .= " - " . VSLanguagePublic::getInstance()->t('global_page', "Trang") . " " . VSRequest::get('page');
             }
 
-            if(VSSetting::s('seo_title_include_sitename',1)) {
-                self::$__titleTag .= " | ".VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            if (VSSetting::s('seo_title_include_sitename', 1)) {
+                self::$__titleTag .= " | " . VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
 
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
@@ -291,10 +292,13 @@ class VSView
         self::addGlobal('TITLETAG', self::$__titleTag);
 
         // Inject final process
-        if(!defined('VS_INSTALL')) {
+        if (!defined('VS_INSTALL')) {
             $controllerName = VSController::parse($moduleName);
-            $controller = VSLoad::getInstance()->get($controllerName);
-            if($controller instanceof VSController) $controller->finalize();
+            $controller     = VSLoad::getInstance()->get($controllerName);
+            if ($controller instanceof VSController) {
+                $controller->finalize();
+            }
+
         }
 
         if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {

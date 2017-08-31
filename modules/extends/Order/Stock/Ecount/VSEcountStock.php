@@ -167,14 +167,16 @@ class VSEcountStock
         if (!empty($order->getUserId())) {
             $modelUser = VSModel::getInstance()->load("User");
             try {
-                $user                                        = $modelUser->getItem($order->getUserId());
-                $data['SaleList'][0]['SaleMaster']['P_DES6'] = 'Sinh nhật khách hàng: ' . date('d/m/Y', strtotime($user->getBirthday()));
+                $user = $modelUser->getItem($order->getUserId());
+
+                if (!empty($user->getBirthday())) {
+                    $data['SaleList'][0]['SaleMaster']['P_DES6'] = 'Sinh nhật khách hàng: ' . date('d/m/Y', strtotime($user->getBirthday())) . '<br>';
+                }
             } catch (VSException $e) {}
         }
 
         if ($couponCode) {
-            $data['SaleList'][0]['SaleMaster']['P_DES6'] .= '<br>' .
-            'Mã khuyến mãi giảm giá: ' . $couponCode->getCode() . '<br>';
+            $data['SaleList'][0]['SaleMaster']['P_DES6'] .= 'Mã khuyến mãi giảm giá: ' . $couponCode->getCode() . '<br>';
 
             if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
                 $valueStr       = 'Số tiền giảm: ';
@@ -187,6 +189,7 @@ class VSEcountStock
             $data['SaleList'][0]['SaleMaster']['P_DES6'] .= $valueStr . $promotion->getValue() . '<br>' .
             'Giá trị đơn hàng trước giảm: ' . number_format($beforeDiscount, 2, ',', '.') . ' đ<br>' .
             'Giá trị đơn hàng sau giảm: ' . number_format($order->getTotal(), 2, ',', '.') . ' đ<br>';
+
             if ($collaborator) {
                 $data['SaleList'][0]['SaleMaster']['P_DES6'] .= 'ID CTV: ' . $collaborator->getApiId() . '<br>' .
                 'Tên CTV: ' . $collaborator->getName() . '<br>' .
