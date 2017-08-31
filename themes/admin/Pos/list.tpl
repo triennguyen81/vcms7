@@ -12,6 +12,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
+            {% include 'partials/paging.tpl' %}
             <table class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
@@ -21,7 +22,7 @@
                         <th>
                             <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_name = 'Tên cửa hàng' %}</a>
                         </th>
-                        <th>{% lang pos_action = "Tác vụ" %}</th>
+                        <th style="min-width: 135px">{% lang pos_action = "Tác vụ" %}</th>
                         <th class="hidden-xs" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
                         <th class="hidden-xs">
@@ -63,6 +64,9 @@
                 </tbody>
             </table>
         </div><!-- .box-body -->
+        <div class="box-footer">
+            {% include 'partials/paging.tpl' %}
+        </div>
     </div><!-- .box -->
 </div>
 {% endblock %}

@@ -114,6 +114,7 @@ class VSPosModel extends VSModelERP
     {
         $sql = 'SELECT p.* FROM '.$this->_tableName.' p ';
 
+        $isSearch = false;
         $joins = array();
         $conditions = array();
         if (isset($filters['status'])) {
@@ -129,6 +130,23 @@ class VSPosModel extends VSModelERP
             $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
         }
 
+        /**
+         * For sorting
+         */
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $orderSetting = 'title';
+            $order = 'ORDER BY p.' . $this->_fieldPrefix . $orderSetting;
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+            }
+
+            if (!empty($filters['sort'])) {
+                $order = 'ORDER BY '.$this->_buildSortQuery($filters['sort']);
+            }
+        }
+
         if(!empty($joins)) {
             $sql .= VSString::implode(' ', $joins);
         }
@@ -136,6 +154,8 @@ class VSPosModel extends VSModelERP
         if(!empty($conditions)) {
             $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         }
+
+        $sql .= ' '.$order;
 
         $data     = $this->getPagingByCustomSQL($sql);
         $poss = $this->parseEntities($data);

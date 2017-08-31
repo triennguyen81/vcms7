@@ -2,13 +2,21 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 {% endblock %}
-{% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
+{% block header %}{% lang pos_sale_view_header = 'Hoạt động bán hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 1000px">
     <div class="box box-info">
         <div class="box-header">
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
+            </div>
             <i class="fa fa-list text-light-blue"></i>
-            <h3 class="box-title">{% lang pos_sale_view_title = 'Hoạt động bán hàng' %}</h3>
+            <h3 class="box-title">{% lang pos_title = 'Cửa hàng' %}: {{ pos.getTitle }}</h3>
+            <p class="help-block">
+                {% if pos.getPhone is not empty %}<u>{% lang pos_phone = 'Điện thoại' %}</u>: {{ pos.getPhone }}{% endif %}
+                {% if pos.getAddress is not empty %}- <u>{% lang pos_address = 'Địa chỉ' %}</u>: {{ pos.getAddress }}{% endif %}
+                {% if pos.getEmail is not empty %}- <u>{% lang pos_email = 'Email' %}</u>: {{ pos.getEmail }}{% endif %}
+            </p>
         </div>
         <!-- /.box-header -->
         <div class="box-body">

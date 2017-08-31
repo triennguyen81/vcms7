@@ -31,6 +31,9 @@ class VSPosBackendController extends VSControllerERP
     public function __construct()
     {
         parent::__construct();
+
+        $this->view->addNav($this->lang->t('pos_nav', 'Cửa hàng'), 'pos');
+
         $this->model = VSModel::getInstance()->load($this);
         $this->modelTarget = VSModel::getInstance()->load($this->model,'Target/');
         $this->modelTargetPrice = VSModel::getInstance()->load($this->model,'Target/TargetPrice');
@@ -202,6 +205,8 @@ class VSPosBackendController extends VSControllerERP
     private function __addSaleForm() {
         $posId = $this->request->vs(3);
 
+        $this->view->addNav($this->lang->t('pos_sale_form_nav', 'Ghi nhận bán hàng'), 'pos/sale/add/'.$posId);
+
         try {
             $pos = $this->model->getItem($posId);
         }
@@ -217,6 +222,7 @@ class VSPosBackendController extends VSControllerERP
 
     private function __viewSale() {
         $posId = $this->request->vs(3);
+        $this->view->addNav($this->lang->t('pos_sale_view_nav', 'Hoạt động bán hàng'), 'pos/sale/view/'.$posId);
 
         try {
             $poss = $this->model->getAll();
@@ -247,6 +253,8 @@ class VSPosBackendController extends VSControllerERP
     }
 
     public function sale() {
+        $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
+
         $action = $this->request->vs(2);
 
         switch($action) {
@@ -260,6 +268,8 @@ class VSPosBackendController extends VSControllerERP
     }
 
     public function index() {
+        $this->view->addNav($this->lang->t('pos_index_nav', 'Báo cáo tổng quan'), 'pos');
+
         $posId = $this->request->vs(2);
 
         try {
@@ -354,7 +364,13 @@ class VSPosBackendController extends VSControllerERP
     }
 
     public function all() {
-        $poss = $this->model->getAll();
+        $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
+
+        $filters = array(
+            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
+        );
+
+        $poss = $this->model->getAll($filters);
         $this->view->render('pos/list', array(
             'poss' => $poss
         ));
@@ -398,12 +414,16 @@ class VSPosBackendController extends VSControllerERP
                 $this->model->start();
                 if(false === $pos) {
                     $posId = $this->model->add($data);
-                    $msg = $this->lang->t('pos_add_success', 'Thêm cửa hàng mới thành công!');
+                    $pos = $this->model->getItem($posId);
+                    $msg = VSString::format(
+                        $this->lang->t('pos_add_success', 'Cửa hàng %s (#%d) được thiết lập thành công!'),
+                        $pos->getTitle(), $pos->getId()
+                    );
                 }
                 else {
                     $this->model->edit($pos->getId(), $data);
-                    $msg = sprintf(
-                        $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
+                    $msg = VSString::format(
+                        $this->lang->t('pos_edit_success', "Cửa hàng %s (#%d) được cập nhật thành công!"),
                         $pos->getTitle(), $pos->getId()
                     );
                 }

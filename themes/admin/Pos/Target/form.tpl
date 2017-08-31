@@ -2,6 +2,7 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <style type="text/css">
+#pos-target-days { overflow-x: scroll; }
 td input.form-control { padding: 6px 5px; text-align: right; }
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button {
