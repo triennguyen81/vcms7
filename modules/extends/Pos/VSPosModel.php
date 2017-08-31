@@ -703,7 +703,7 @@ class VSPosModel extends VSModelERP
 
     public function loadTargets(VSPosEntity $pos)
     {
-        $targets = $this->modelTarget->getByPos($pos);
+        $targets = $this->modelTarget->loadByPos($pos);
         $pos->addTargets($targets);
 
         return $targets;

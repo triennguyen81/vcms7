@@ -36,8 +36,8 @@
                 <tr>
                     <td class="target-no">{{ targetRowCount+1 }}</td>
                     <td>
-                        <select name="targets[product_ids][]" style="width: 100%;" class="select-product">
-                            <option value="" selected>{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
+                        <select data-placeholder="{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="targets[product_ids][]" style="width: 100%;" class="select-product">
+                            <option></option>
                         </select>
                     </td>
                     {% for d in weekdays %}

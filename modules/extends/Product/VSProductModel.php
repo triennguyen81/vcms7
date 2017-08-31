@@ -604,6 +604,10 @@ class VSProductModel extends VSModelBackend
     {
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
 
+        if(!empty($data['unit'])) {
+            $data['unit_id'] = $this->getUnitId($data['unit']);
+        }
+        
         VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
         $product = parent::edit($productId, $data);
 
@@ -880,6 +884,13 @@ class VSProductModel extends VSModelBackend
         if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
             $modelLocation = VSModel::getInstance()->load("Location");
             $modelLocation->getByObject($item);
+        }
+
+        // Unit
+        if(VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
+            $modelUnit = VSModel::getInstance()->load($this,'Unit');
+            $unit = $modelUnit->getItem($item->getUnitId());
+            $item->setUnit($unit);
         }
 
         return $item;

@@ -25,11 +25,7 @@
             <td class="target-days-no">{{ loop.index }}</td>
             <td>{{ target.getProductTitle }}</td>
 			{% for date in dates %}
-            <td>
-			{% if date.isLater(today) %}
-				<input data-id="{{ target.getId }}" data-date='{{ date.format('Y-m-d') }}' value="{{ target.dayQuantity(date) }}" type="number" class="target-day-autosave form-control" min="0" />
-			{% else %}{{ target.dayQuantity(date) }}{% endif %}
-			</td>
+            <td><input data-id="{{ target.getId }}" data-date='{{ date.format('Y-m-d') }}' value="{{ target.dayQuantity(date) }}" type="number" class="target-day-autosave form-control" min="0" /></td>
 			{% endfor %}
             <td><button data-type="day" id="target-day-{{ target.getId }}" data-target="target-weekday-{{ target.getId }}" data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
         </tr>

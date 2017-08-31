@@ -224,7 +224,7 @@ class VSPosBackendController extends VSControllerERP
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get Target
-            $targets = $this->modelTarget->getByPos($pos, true);
+            $targets = $this->modelTarget->loadByPos($pos, true);
             $target = VSArray::first($targets);
             $this->modelTarget->loadTargetDays($targets, $dateRange);
             $this->modelTargetPrice->loadByTargets($targets, $dateRange);
@@ -293,7 +293,7 @@ class VSPosBackendController extends VSControllerERP
                 }
 
                 // Get POS Targets
-                $targets = $this->modelTarget->getByPos($pos, true);
+                $targets = $this->modelTarget->loadByPos($pos, true);
                 $this->modelTarget->loadTargetDays($targets, $dateRange);
                 $this->modelTargetPrice->loadByTargets($targets, $dateRange);
                 // Get POS' Accounting account

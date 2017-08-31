@@ -52,9 +52,7 @@
         <div class="form-group col-md-3">
             <label for="product-unit">{% lang product_unit = 'Đơn vị tính' %}</label>
             <select name="unit" id="product-unit" style="width: 100%" class="product-unit">
-                {% for unit in productUnits %}
-                <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
-                {% endfor %}
+                <option value="{{ product.unit.getId }}">{{ product.unit.getTitle }}</option>
             </select>
             <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng phím ENTER sau khi nhập tên đơn vị.' %}</p>
         </div>

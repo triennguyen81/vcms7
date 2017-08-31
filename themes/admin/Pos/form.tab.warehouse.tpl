@@ -84,14 +84,14 @@
                         <input type="hidden" name="warehouse[tracking_ids][]" />
                     </td>
                     <td>
-                        <select name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-tracking">
-                            <option value="" selected>{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
+                        <select data-placeholder="{% lang pos_warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-tracking">
+                            <option></option>
                         </select>
                     </td>
                     <td><input name="warehouse[deposits][]" type="number" class="warehouse-deposit form-control" /></td>
                     <td><input name="warehouse[quantities][]" type="number" class="warehouse-quantity form-control" /></td>
-                    <td><select name="warehouse[units][]" style="width: 100%" class="warehouse-tracking-unit">
-                        <option value="">{% lang product_unit_select = 'Nhập đơn vị' %}</option>
+                    <td><select data-placeholder="{% lang product_unit_select = 'Nhập đơn vị' %}" name="warehouse[units][]" style="width: 100%" class="warehouse-tracking-unit">
+                        <option value=""></option>
                     </select></td>
                     <td><button title="{% lang noedit pos_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}" type="button" class="btn-warehouse-tracking-add btn btn-info"><i class="fa fa-plus"></i></button></td>
                     {% if pos.getId %}<td colspan="4"></td>{% endif %}

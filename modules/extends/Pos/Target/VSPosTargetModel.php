@@ -199,7 +199,7 @@ class VSPosTargetModel extends VSModelBackend {
       * @param  VSPosEntity $pos
       * @return VSPosTargetEntity
       */
-     public function getByPos(VSPosEntity $pos, $loadProduct = false) {
+     public function loadByPos(VSPosEntity $pos, $loadProduct = false) {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'pos_id' => $pos->getId()
          ));
@@ -220,7 +220,7 @@ class VSPosTargetModel extends VSModelBackend {
          }
 
          $this->modelTargetWeekdays->loadByTargets($targets);
-         
+
          return $targets;
      }
 
