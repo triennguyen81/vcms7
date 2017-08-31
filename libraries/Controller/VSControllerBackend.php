@@ -73,32 +73,44 @@ class VSControllerBackend extends VSController
         }
     }
 
-    private function __attributeInit() {
-        if(!VSModule::checkInstall('Attribute')) return false;
-        if(!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) return false;
+    private function __attributeInit()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
+            return false;
+        }
+
+        if (!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
+            return false;
+        }
 
         return true;
     }
 
-    private function __addInitAttribute() {
-        if($this->__attributeInit() === false) return;
+    private function __addInitAttribute()
+    {
+        if ($this->__attributeInit() === false) {
+            return;
+        }
 
         $attributeModel      = VSModel::getInstance()->load('Attribute');
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
 
         // In case the add form submited
-        $data = $this->request->post();
-        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+        $data            = $this->request->post();
+        $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
 
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
-        foreach($attributeGroups as $groupId => $attributeGroup) {
-            if(in_array($groupId, $attributeCategoryGroupIds)) unset($attributeGroups[$groupId]);
-        }
+        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (in_array($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
 
+        }
+        // ddd($attributeGroups);
         $this->view->addGlobal('attributeSets', $attributeGroups);
-        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
-            $attributeGroup = current($attributeGroups);
+        if (empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
         }
 
@@ -107,11 +119,11 @@ class VSControllerBackend extends VSController
             try {
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
                 $attributeValues = array();
-                foreach($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                foreach ($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -126,8 +138,13 @@ class VSControllerBackend extends VSController
 
     private function __editInitAttribute($item = null)
     {
-        if($this->__attributeInit() === false) return;
-        if($this->request->vs(0) === 'category') return;
+        if ($this->__attributeInit() === false) {
+            return;
+        }
+
+        if ($this->request->vs(0) === 'category') {
+            return;
+        }
 
         $attributeModel      = VSModel::getInstance()->load('Attribute');
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
@@ -147,16 +164,19 @@ class VSControllerBackend extends VSController
 
         // Group hasn't been selected on adding action
         // In case the add form submited
-        $data = $this->request->post();
-        $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
+        $data                      = $this->request->post();
+        $groupSelectedId           = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
-        foreach($attributeGroups as $groupId => $attributeGroup) {
-            if(in_array($groupId, $attributeCategoryGroupIds)) unset($attributeGroups[$groupId]);
+        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (in_array($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
+
         }
         $this->view->addGlobal('attributeSets', $attributeGroups);
-        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
-            $attributeGroup = current($attributeGroups);
+        if (empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
         }
 
@@ -165,12 +185,15 @@ class VSControllerBackend extends VSController
             try {
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
                 $attributeValues = array();
-                foreach($attributes as $attribute) {
-                    if(!isset($data['attribute_'.$attribute->getId()])) continue;
-                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                foreach ($attributes as $attribute) {
+                    if (!isset($data['attribute_' . $attribute->getId()])) {
+                        continue;
+                    }
+
+                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -183,11 +206,13 @@ class VSControllerBackend extends VSController
         }
     }
 
-    private function __addProcess() {
+    private function __addProcess()
+    {
         $this->__addInitAttribute();
     }
 
-    private function __editProcess() {
+    private function __editProcess()
+    {
         $item = $this->_checkRequestId();
         $this->__editInitAttribute($item);
     }
@@ -195,7 +220,7 @@ class VSControllerBackend extends VSController
     public function init()
     {
         $action = $this->request->vs(1);
-        switch($action) {
+        switch ($action) {
             case 'create':
             case 'new':
             case 'add':
@@ -210,21 +235,24 @@ class VSControllerBackend extends VSController
     /**
      * The final process of any controller.
      */
-    public function finalize() {
+    public function finalize()
+    {
         // Auto get paging variable
-        if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
-            $this->view->addGlobal('paging',$paging);
+        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
+            $this->view->addGlobal('paging', $paging);
 
-            $params = VSArray::removeKeys($this->request->get(),array('vs','page'));
-            if(!empty($params)) $this->view->addGlobal('paramString', VSURL::serialize($params));
+            $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+            if (!empty($params)) {
+                $this->view->addGlobal('paramString', VSURL::serialize($params));
+            }
+
         }
 
-        if(VSString::has($this->request->vs(1),'post')) {
+        if (VSString::has($this->request->vs(1), 'post')) {
             $item = $this->_checkRequestId();
-            if($item === false) {
+            if ($item === false) {
                 $this->__addInitAttribute();
-            }
-            else {
+            } else {
                 $this->__editInitAttribute($item);
             }
         }
@@ -242,8 +270,11 @@ class VSControllerBackend extends VSController
 
         // Getting function arguments
         $args = func_get_args();
-        if(empty($args)) $model = $this->model;
-        else $model = current($args);
+        if (empty($args)) {
+            $model = $this->model;
+        } else {
+            $model = current($args);
+        }
 
         try {
             $item  = $model->getItem($itemId);
@@ -313,26 +344,30 @@ class VSControllerBackend extends VSController
 
     protected function _setStatus($status = 0, $model = null)
     {
-        $itemId = $this->request->get('item_id');
+        $itemId       = $this->request->get('item_id');
         $extendMethod = $this->request->vs(2);
 
-        if(!empty($extendMethod)) $model = VSModel::getInstance()->load($this->model, $extendMethod);
+        if (!empty($extendMethod)) {
+            $model = VSModel::getInstance()->load($this->model, $extendMethod);
+        }
 
         $result = array(
-            'status' => true,
-            'message' => $this->lang->t('global_disable_success','Chuyển sang trạng thái vô hiệu hóa thành công')
+            'status'  => true,
+            'message' => $this->lang->t('global_disable_success', 'Chuyển sang trạng thái vô hiệu hóa thành công'),
         );
 
-        if(empty($model)) $model = $this->model;
+        if (empty($model)) {
+            $model = $this->model;
+        }
 
         try {
             $model->updateField($itemId, 'status', $status);
 
-            if($status == 1) {
-                $result['message'] = $this->lang->t('global_enable_success','Chuyển sang trạng thái kích hoạt thành công');
+            if ($status == 1) {
+                $result['message'] = $this->lang->t('global_enable_success', 'Chuyển sang trạng thái kích hoạt thành công');
             }
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -343,14 +378,17 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null) {
+    protected function _checkRequestId($model = null)
+    {
         $id = intval($this->request->vs(2));
 
         if (empty($id)) {
             return false;
         }
 
-        if(null === $model) $model = $this->model;
+        if (null === $model) {
+            $model = $this->model;
+        }
 
         try {
             $item = $model->getItem($id);
@@ -368,12 +406,12 @@ class VSControllerBackend extends VSController
     public function index()
     {
         // Get the module name
-        $moduleName  = VSModule::parseName($this);
+        $moduleName = VSModule::parseName($this);
         // Get all items for index listing
         $items = $this->model->getAll();
 
         $this->view->render($moduleName . '/index', array(
-            'items' => $items
+            'items' => $items,
         ));
     }
 
@@ -392,8 +430,8 @@ class VSControllerBackend extends VSController
             VSJson::response(array('status' => true, 'value' => $newValue));
         } catch (VSException $e) {
             VSJson::response(array(
-                'message'   => $e->message(),
-                'status'    => false,
+                'message' => $e->message(),
+                'status'  => false,
             ));
         }
     }
@@ -428,10 +466,10 @@ class VSControllerBackend extends VSController
     {
         // Display error 404 page content if method controller of method does not exist
         if (!method_exists($this, $method)) {
-            if(DEBUG && DEBUG_TRACE) {
+            if (DEBUG && DEBUG_TRACE) {
                 try {
                     throw new VSException('Error detail');
-                } catch(VSException $e) {
+                } catch (VSException $e) {
                     VSAlert::setError($e->message());
                 }
             }
