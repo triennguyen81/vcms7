@@ -8,7 +8,7 @@
         <div class="box-header">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang warehouse_name = 'Kho hàng' %}: <b>{{ warehouse.getTitle }}</b></h3>
@@ -89,7 +89,7 @@
         <div class="box-footer">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi muốn xoá những hạng mục trên. Những hạng mục bị xoá cũng sẽ bị xoá khỏi bảng báo cáo ghi nhận nhập hàng.</p>
         </div>

@@ -8,7 +8,7 @@
         <div class="box-header">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang pos_name = 'Cửa hàng' %}: <b>{{ pos.getTitle }}</b></h3>
@@ -87,7 +87,7 @@
         <div class="box-footer">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>
     </div><!-- .box -->

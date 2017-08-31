@@ -36,7 +36,7 @@ input[type=number] {
                         {% if not pos.getId %}
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
                         {% else %}
-                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_edit = 'Chỉnh sửa' %}</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
                         {% endif %}
                     </div>
                 </div>
@@ -90,7 +90,7 @@ input[type=number] {
                     {% if not pos.getId %}
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
                     {% else %}
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_edit = 'Chỉnh sửa' %}</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
                     {% endif %}
                 </div>
             </div>

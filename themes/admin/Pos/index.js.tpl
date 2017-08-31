@@ -3,6 +3,7 @@
 <script src="{{ VENDOR_THEME_URL }}Chart.js/Chart.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
+$vsAdmin.activateMenu('pos');
 // For date range
 $('#pos-view-date').daterangepicker({
     maxDate: new Date,
@@ -25,7 +26,7 @@ $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
     window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 $('#pos-view-pos').change(function(){
-    window.location.href = '{{ MODULE_URL }}index/'+$(this).val();
+    window.location.href = '{{ BASE_URL }}pos/index/'+$(this).val();
 });
 </script>
 {% include 'Pos/index.chart.js.tpl'%}

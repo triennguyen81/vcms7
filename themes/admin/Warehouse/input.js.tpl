@@ -93,6 +93,7 @@ $('body').on('click','.btn-warehouse-tracking-add',function(){
              $(this).parent().html($select);
              $selectUnit = $select;
          });
+         $newRow.find('input').val('');
          $selector.parents('tbody').append($newRow);
      }).done(function(){
          $vsAdmin.selectSearch({

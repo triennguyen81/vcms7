@@ -34,7 +34,8 @@
 <!-- Global js -->
 
 <script type="text/javascript">
-var admin_id = "{{ SESSION.get('admin_id') }}";
+var admin_id = '{{ SESSION.get('admin_id') }}';
+var $baseURL = '{{ BASE_URL }}';
 var $moduleURL = '{{ MODULE_URL }}';
 var $languageCode = '{{ LANG.getLanguage.getCode }}';
 
@@ -44,7 +45,7 @@ $vsAdmin.toggleStatus({
     disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
 });
 // Activate menu
-$vsAdmin.activateMenu();
+$vsAdmin.autoActivateMenu();
 
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);

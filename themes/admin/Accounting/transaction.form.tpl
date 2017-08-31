@@ -8,7 +8,7 @@
         <div class="box-header">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang accounting_name = 'Tài khoản' %}: <b>{{ accounting.getTitle }}</b></h3>
@@ -55,11 +55,12 @@
                         <select name="category" class="accounting-transaction-category form-control">
                             <option value="">{% lang accounting_transaction_category_input = 'Nhập chi tiết' %}</option>
                         </select>
-                        <p class="help-block">{% lang accounting_transaction_category_help = 'Dành để thống kê thu chi theo hạng mục. Ví dụ: Thu tiền nước, Đóng tiền nhà.' %}</p>
+                        <p class="help-block">{% lang accounting_transaction_category_help = 'Điền các hạng mục lớn để phân loại các khoản thu hoặc chi phí. Ví dụ: Chi phí điện, chi phí lương... Lưu ý: cần quy định các hạng mục thống nhất để thống kê trong báo cáo chính xác.' %}</p>
                     </div>
                     <div class="col-lg-12 form-group">
                         <label>{% lang accounting_transaction_description = 'Nội dung giao dịch' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <textarea rows=4 name="description" class="form-control"></textarea>
+                        <p class="help-block">{% lang accounting_transaction_description_help = 'Điền các nội dung diễn giải chi tiết cho giao dịch.' %}</p>
                     </div>
                 </div>
             </div>
@@ -70,10 +71,10 @@
                         <select name="person_id" style="width: 200px;" class="accounting-person">
                         </select>
                         <span class="input-group-btn inline">
-                            <button data-toggle="modal" data-target="#modal-profile" data-callback="accountingCreateProfile"  type="button" class="btn btn-info">{% lang accounting_person_btn_quick_create = 'Thêm hồ sơ đối tác' %}</button>
+                            <button data-toggle="modal" data-target="#modal-profile" data-callback="accountingCreateProfile"  type="button" class="btn btn-info">{% lang accounting_person_btn_quick_create = 'Thêm thông tin đối tác' %}</button>
                         </span>
                     </div>
-                    <p class="help-block">{% lang accounting_person_btn_quick_create_help = 'Bấm thêm hồ sơ đối tác nếu không tìm thấy trong danh sách.' %}</p>
+                    <p class="help-block">{% lang accounting_person_btn_quick_create_help = 'Bấm thêm thông tin đối tác nếu không tìm thấy trong danh sách.' %}</p>
                 </div>
                 <div class="form-group">
                     <label>{% lang accounting_receipt_code = 'Mã chứng từ' %}</label>
@@ -85,7 +86,7 @@
         <div class="box-footer">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_update = "Cập nhật" %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>
     </div><!-- .box -->

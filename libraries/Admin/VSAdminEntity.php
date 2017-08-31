@@ -147,20 +147,12 @@ class VSAdminEntity extends VSEntity
     }
 
     /**
-     * Check if admin is VCMS super root.
-     * @return boolean
-     */
-    public function isSuperRoot() {
-        return $this->getId() < 0;
-    }
-
-    /**
      * Check if admin is VCMS root.
      * @return boolean
      */
     public function isRoot()
     {
-        return $this->getId() < 0 || $this->getId()==1;
+        return $this->getId() < 0;
     }
 
     /**

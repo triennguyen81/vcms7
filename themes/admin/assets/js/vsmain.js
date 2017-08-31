@@ -256,7 +256,16 @@ $vsAdmin = {
             });
         }
     },
-    activateMenu: function(){
+    /**
+     * Activate a menu with specified path.
+     * @param  {string} $path E.g 'admin/all'.
+     */
+    activateMenu: function($path) {
+        $('#sidebar-menu').find('a').filter(function(){
+            return $(this).attr('href') == $baseURL+$path;
+        }).parents('li').addClass('active');
+    },
+    autoActivateMenu: function(){
         $('#sidebar-menu .active').parents('li').each(function() {
             $(this).addClass('active');
         });
