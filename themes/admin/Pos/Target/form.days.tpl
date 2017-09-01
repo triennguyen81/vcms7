@@ -1,17 +1,18 @@
 {% set totalDays = dateRange.getTotalDays %}
-{% if totalDays > 30 %}
+{% set settingTotalDays = SETTING.s('pos_target_days_total_view',31) %}
+{% if totalDays > settingTotalDays %}
 <div class="alert alert-warning alert-dismissible">
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
 	<h4><i class="icon fa fa-warning"></i> {% lang global_warning = 'Lưu ý' %}</h4>
-	<p>{% lang pos_target_overdays_warning = 'Hệ thống chỉ hiển thị tối đa 30 ngày để thiết lập chỉ tiêu theo ngày.' %}</p>
+	<p>{% lang pos_target_overdays_warning = 'Hệ thống chỉ hiển thị tối đa %d ngày để thiết lập chỉ tiêu theo ngày.' settingTotalDays %}</p>
 </div>
 {% endif %}
-<table class="table table-responsive table-hover table-striped" style="max-width: {{ (totalDays > 30?30:totalDays)*70+380 }}px">
+<table class="table table-responsive table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
     <thead>
         <tr>
             <th style="width: 30px;">{% lang global_number = "STT" %}
             <th style="width: 150px">{% lang pos_target_product = 'Sản phẩm' %}</th>
-			{% set dates = dateRange.toArray(30, false) %}
+			{% set dates = dateRange.toArray(settingTotalDays, false) %}
             {% for date in dates %}
             <th style="width: 70px;">{{ date.format('m/d') }}</th>
             {% endfor %}

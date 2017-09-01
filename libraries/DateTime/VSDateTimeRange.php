@@ -23,19 +23,20 @@ class VSDateTimeRange {
         if(null === $max) $endDate = $this->_endDate;
         else {
             $endDate = clone $date;
-            $endDate->addDay(intval($max));
+            $endDate->addDay(intval($max-1));
         }
 
         $numberOfDate = 1;
         $arrayDates = array();
         while(!$date->isLater($endDate)) {
+            if(false === $outRange && $numberOfDate > $this->getTotalDays()) {
+                break;
+            }
+
             $arrayDates[] = clone $date;
             $date->addDay(1);
 
             $numberOfDate++;
-            if(false === $outRange && $numberOfDate > $this->getTotalDays()) {
-                break;
-            }
         }
 
         return $arrayDates;

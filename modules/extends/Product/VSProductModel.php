@@ -607,7 +607,7 @@ class VSProductModel extends VSModelBackend
         if(!empty($data['unit'])) {
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
-        
+
         VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
         $product = parent::edit($productId, $data);
 
@@ -986,7 +986,7 @@ class VSProductModel extends VSModelBackend
             $pageSize = $filters['limit'];
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
+        $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $products = $this->parseEntities($data);
 
         // Get categories
