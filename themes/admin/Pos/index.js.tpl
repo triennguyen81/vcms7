@@ -4,6 +4,11 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
 $vsAdmin.activateMenu('pos');
+$vsAdmin.selectSearch({
+    container: $('#pos-view-pos'),
+    url: '{{ BASE_URL }}pos/suggest',
+    minimumInputLength: 0
+});
 // For date range
 $('#pos-view-date').daterangepicker({
     maxDate: new Date,

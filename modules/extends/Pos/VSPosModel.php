@@ -55,6 +55,18 @@ class VSPosModel extends VSModelERP
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+
+        if(!empty($ignoreIds))
+            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     public function getWarehouseIdsByUser(VSAdminEntity $user) {
         $sql = 'SELECT '.$this->_prefixPosWarehouse.'warehouse_id AS id FROM '.$this->_tablePosWarehouse.' pw
             LEFT JOIN '.$this->_tableRole.' r
@@ -118,13 +130,31 @@ class VSPosModel extends VSModelERP
         $joins = array();
         $conditions = array();
 
-        if(!empty(trim($filters['store']))) {
-            $conditions[] = 'MATCH('.$this->_fieldPrefix.'title, '.$this->_fieldPrefix.'description, '.$this->_fieldPrefix.'address)
-                AGAINST('.$this->doQuote($filters['store']).' IN NATURAL LANGUAGE MODE)';
+        if(!empty($filters['store'])) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['store']);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < 3) {
+                VSAlert::setWarning(
+                    $this->lang->t('pos_search_pos_length_warning',
+                    'Từ khoá tìm kiếm cho cửa hàng phải có ít nhất 3 ký tự (không tính khoảng trắng và các ký tự đặc biệt). Hệ thống đã tự loại bỏ tiêu chí này cho kết quả hiển thị.')
+                );
+            }
+            else {
+                $conditions[] = 'MATCH('.$this->_fieldPrefix.'title, '.$this->_fieldPrefix.'description, '.$this->_fieldPrefix.'address)
+                    AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
+            }
         }
 
-        if(!empty(trim($filters['phone']))) {
-            $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$filters['phone'].'%');
+        if(!empty($filters['phone'])) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['phone']);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < 3) {
+                VSAlert::setWarning(
+                    $this->lang->t('pos_search_phone_length_warning',
+                    'Điện thoại nhập vào phải có ít nhất 3 ký tự (không tính khoảng trắng và các ký tự đặc biệt). Hệ thống đã tự loại bỏ tiêu chí này cho kết quả hiển thị.')
+                );
+            }
+            else $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$cleanKeyword.'%');
         }
 
         if(isset($filters['date_range']) && $filters['date_range'] instanceof VSDateTimeRange) {
@@ -174,7 +204,10 @@ class VSPosModel extends VSModelERP
 
         $sql .= ' '.$order;
 
-        $data     = $this->getPagingByCustomSQL($sql, null, true);
+        $limit = 15;
+        if(isset($filters['limit'])) $limit = $filters['limit'];
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
         $poss = $this->parseEntities($data);
 
         return $poss;

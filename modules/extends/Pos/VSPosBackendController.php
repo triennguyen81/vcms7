@@ -42,6 +42,29 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
+    public function suggest() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+
+        $this->model->suggest($keyword, $ignoreIds);
+        $this->model->getAll(array(
+            'status' => true,
+            'limit' => 30
+        ));
+
+        $poss = $this->model->getItems();
+
+        $result = array();
+        foreach($poss as $pos) {
+            $a['id'] = $pos->getId();
+            $a['text'] = $pos->getTitle();
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postSaveTarget() {
         $posId = $this->request->vs(2);
         $data = $this->request->post();
@@ -279,11 +302,6 @@ class VSPosBackendController extends VSControllerERP
 
             // Get saved date range
             $dateRange = $this->getDateRange();
-            // Get active POS
-            $poss = $this->model->getAll(array(
-                'status' => true
-            ));
-
             $pos = null;
             // Create POS statistic
             $posStatistic = new VSPosStatistic();

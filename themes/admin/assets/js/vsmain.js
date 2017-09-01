@@ -179,6 +179,8 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tags)) $data.placeholder = '';
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
+        if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
+        
         $data.container.select2({
             language: $data.language,
             placeholder: $data.placeholder,
@@ -235,7 +237,7 @@ $vsAdmin = {
 
             },
             escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
-            minimumInputLength: 3,
+            minimumInputLength: $data.minimumInputLength,
             templateResult: $data.formatCallback, // omitted for brevity, see the source of this page
             templateSelection: $data.formatSelectionCallback // omitted for brevity, see the source of this page
         });

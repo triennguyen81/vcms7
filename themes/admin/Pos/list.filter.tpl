@@ -26,7 +26,7 @@
         <label>&nbsp;</label>
         <div class="btn-group" style="display: block">
             <button type="submit" class="btn btn-info"><i class="fa fa-filter"></i> Xem</button>
-            <a href="{{ MODULE_URL }}view/{{ accounting.getId }}" class="btn btn-default"><i class="fa fa-close"></i> Bỏ lọc</a>
+            <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-close"></i> Bỏ lọc</a>
         </div>
     </div>
 </form>
