@@ -27,6 +27,10 @@ class VSPosEntity extends VSEntity {
 	private $__saleTransactionCategory = null;
 	protected $_totalQuantityTargetByDateRange = array();
 
+	public function isDeleted() {
+		return $this->getIsDeleted() == 1;
+	}
+	
 	public function totalQuantityTargetByDateRange(VSDateTimeRange $dateRange) {
 		$stringDateRange = $dateRange->toString('Y-m-d',null,'-');
         if(isset($this->_totalQuantityTargetByDateRange[$stringDateRange])) {

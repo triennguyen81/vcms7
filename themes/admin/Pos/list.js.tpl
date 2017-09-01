@@ -14,4 +14,6 @@ $('#pos-list-create-date').on('hide.daterangepicker', function($e, $picker){
     var $endDate = $picker.endDate.format('YYYY-MM-DD');
     $('#pos-list-date-range').val($startDate + ' - ' + $endDate);
 });
+
+$vsAdmin.tabs($('#pos-list'));
 </script>

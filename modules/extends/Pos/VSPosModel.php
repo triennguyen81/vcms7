@@ -122,6 +122,22 @@ class VSPosModel extends VSModelERP
         }
     }
 
+    public function countByPosType($type = '') {
+        $condition = '';
+        if($type == 'enable') {
+            $condition = $this->_fieldPrefix.'status = 1 AND '.$this->_fieldPrefix.'is_deleted = 0';
+        }
+        if($type == 'disable') {
+            $condition = $this->_fieldPrefix.'status = 0 AND '.$this->_fieldPrefix.'is_deleted = 0';
+        }
+
+        if($type == 'trash') {
+            $condition = $this->_fieldPrefix.'is_deleted = 1';
+        }
+
+        return $this->count($condition);
+    }
+
     public function getAll($filters = array())
     {
         $sql = 'SELECT p.* FROM '.$this->_tableName.' p ';
@@ -140,9 +156,11 @@ class VSPosModel extends VSModelERP
                 );
             }
             else {
-                $conditions[] = 'MATCH('.$this->_fieldPrefix.'title, '.$this->_fieldPrefix.'description, '.$this->_fieldPrefix.'address)
+                $conditions[] = 'MATCH(p.'.$this->_fieldPrefix.'title, p.'.$this->_fieldPrefix.'description, p.'.$this->_fieldPrefix.'address)
                     AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
             }
+
+            unset($filters['store']);
         }
 
         if(!empty($filters['phone'])) {
@@ -154,27 +172,47 @@ class VSPosModel extends VSModelERP
                     'Điện thoại nhập vào phải có ít nhất 3 ký tự (không tính khoảng trắng và các ký tự đặc biệt). Hệ thống đã tự loại bỏ tiêu chí này cho kết quả hiển thị.')
                 );
             }
-            else $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$cleanKeyword.'%');
+            else $conditions[] = 'p.'.$this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$cleanKeyword.'%');
+
+            unset($filters['phone']);
         }
 
         if(isset($filters['date_range']) && $filters['date_range'] instanceof VSDateTimeRange) {
             $dateRange = $filters['date_range'];
-            $conditions[] = $this->_fieldPrefix.'created_at
+            $conditions[] = 'p.'.$this->_fieldPrefix.'created_at
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATETIME)).'
                 AND '.$this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME));
+            unset($filters['date_range']);
         }
 
-        if (isset($filters['status'])) {
-            $status = 0;
-            if($filters['status'] === true) $status = 1;
+        // Make status condition default is enabled filter.
+        if (!isset($filters['status'])) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'status = 1';
+        } elseif($filters['status'] !== 'all') {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
+            unset($filters['status']);
+        }
 
-            $conditions[] = $this->_fieldPrefix.'status = '.$status;
+        // Make deleted condition default is not deleted filter.
+        if (!isset($filters['is_deleted'])) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_deleted = 0';
+        } elseif($filters['is_deleted'] !== 'all') {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_deleted = '.intval($filters['is_deleted']);
+            unset($filters['is_deleted']);
         }
 
         if(!$this->admin->hasPermission('pos/owner')) {
             $joins[] = 'LEFT JOIN '.$this->_tableRole.' r
                 ON r.'.$this->_prefixRole.'pos_id = '.$this->_primaryKey;
             $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
+        }
+
+        /**
+         * Simple filters
+         */
+        foreach ($filters as $key => $value) {
+            if(!$this->_entity->hasField($value)) continue;
+            $conditions[] = 'p.'.$this->_fieldPrefix.$key.' = '.$value;
         }
 
         /**

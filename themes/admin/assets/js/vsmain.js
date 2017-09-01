@@ -40,6 +40,32 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    tabs: function($selector) {
+        console.log('function called');
+        $selector.on('show.bs.tab','.nav-tabs a[data-toggle="tab"]', function (e) {
+            var $url = $(this).attr("href"); // the remote url for content
+            var $target = $($(this).data("target")); // the target pane
+            var $tab = $(this); // this tab
+
+            // ajax load from data-url
+            if($tab.data('loaded') == true) return;
+
+            $vsAdmin.post($url,{
+                success: function($response) {
+                    $target.append($response.html);
+                    $tab.data('loaded',true);
+                },
+                fail: function($response) {
+                    var $errorBox = $('<div class="alert alert-danger alert-dismissible" style="display: none">'
+                        +'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>'
+                        +'<h4><i class="icon fa fa-warning"></i> '+$language.errorHeader+'</h4>'
+                        +'<p>'+$response.message+'</p></div>');
+                    $target.html($errorBox);
+                    $errorBox.show('slow');
+                }
+            });
+        });
+    },
     /**
      * Ajax calling with post method.
      * @return {boolean}
@@ -180,7 +206,7 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
-        
+
         $data.container.select2({
             language: $data.language,
             placeholder: $data.placeholder,

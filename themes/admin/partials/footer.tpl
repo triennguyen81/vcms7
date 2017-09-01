@@ -38,6 +38,10 @@ var admin_id = '{{ SESSION.get('admin_id') }}';
 var $baseURL = '{{ BASE_URL }}';
 var $moduleURL = '{{ MODULE_URL }}';
 var $languageCode = '{{ LANG.getLanguage.getCode }}';
+// Define some global language
+var $language = {
+    errorHeader: '{% lang error_header = 'Có lỗi xảy ra' %}'
+};
 
 $vsAdmin.toggleStatus({
     selector: '.vs-status',

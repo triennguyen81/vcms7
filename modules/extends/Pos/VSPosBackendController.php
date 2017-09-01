@@ -42,6 +42,38 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
+    /**
+     * Move pos to trash.
+     */
+    public function trash() {
+        $pos = $this->_checkRequestId();
+
+        try {
+            if(false === $pos) {
+                throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
+            }
+
+            if($pos->isDeleted()) {
+                throw new VSException('Cửa hàng mà bạn muốn xoá đã được xoá trước đây', 'pos_trash_is_deleted');
+            }
+
+            $this->model->updateField($pos->getId(), 'is_deleted', 1);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_trash_success', 'Cửa hàng <b>%s (#%d)</b> đã được chuyển vào <a href="%s"><b>thùng rác</b></a>.'),
+                $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'
+            ));
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s">trong thùng rác</a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
+                $pos->getTitle(), VSURL::base().'pos/all/trash', $pos->getTitle(), VSURL::base().'pos/recover/'.$pos->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/all');
+    }
+
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');
@@ -381,6 +413,37 @@ class VSPosBackendController extends VSControllerERP
         ));
     }
 
+    public function postTab() {
+        VSJson::process(function(){
+            $type = $this->request->vs(2);
+
+            $filters = array(
+                'status' => 'all',
+                'is_deleted' => 'all'
+            );
+
+            if($type !== 'all') {
+                if($type == 'disable') {
+                    $filters['status'] = 0;
+                    $filters['is_deleted'] = 0;
+                }
+                if($type == 'trash') $filters['is_deleted'] = 1;
+                if(empty($type)) {
+                    $filters['status'] = 1;
+                    $filters['is_deleted'] = 0;
+                }
+            }
+
+            $poss = $this->model->getAll($filters);
+
+            $result['html'] = $this->view->render('pos/list.poss', array(
+                'poss' => $poss
+            ), false);
+
+            return $result;
+        });
+    }
+
     public function all() {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
 
@@ -397,10 +460,35 @@ class VSPosBackendController extends VSControllerERP
             $filters['sort'] = array($filters['sort'] => $this->request->get('order'));
         }
 
+        $type = $this->request->vs(2);
+
+        $filters['status'] = 'all';
+        $filters['is_deleted'] = 'all';
+        if($type !== 'all') {
+            if($type == 'disable') {
+                $filters['status'] = 0;
+                $filters['is_deleted'] = 0;
+            }
+            if($type == 'trash') $filters['is_deleted'] = 1;
+            if(empty($type)) {
+                $filters['status'] = 1;
+                $filters['is_deleted'] = 0;
+            }
+        }
+
         $poss = $this->model->getAll($filters);
+
+        $totalPoss = array(
+            'enable' => $this->model->countByPosType('enable'),
+            'disable' => $this->model->countByPosType('disable'),
+            'trash' => $this->model->countByPosType('trash'),
+            'all' => $this->model->countByPosType()
+        );
+
         $this->view->render('pos/list', array(
             'poss' => $poss,
-            'dateRange' => $dateRange
+            'dateRange' => $dateRange,
+            'totalPoss' => $totalPoss
         ));
     }
 
