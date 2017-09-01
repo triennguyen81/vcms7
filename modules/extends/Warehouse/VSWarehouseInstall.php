@@ -49,7 +49,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->addVersion("1.0")
             ->addTable('warehouses')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
-                ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
                 ->addIndex('title')->fullText()
                 ->addIndex('phone')->fullText()
                 ->addIndex('email')->fullText()

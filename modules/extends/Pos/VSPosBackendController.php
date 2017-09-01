@@ -53,7 +53,10 @@ class VSPosBackendController extends VSControllerERP
                 throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
             }
 
+            $this->model->start();
             $this->model->remove($pos->getId());
+            $this->model->end();
+
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_delete_success', 'Cửa hàng <b>%s (#%d)</b> đã bị xoá hoàn toàn khỏi hệ thống.'),
                 $pos->getTitle(), $pos->getId()
@@ -81,7 +84,10 @@ class VSPosBackendController extends VSControllerERP
                 throw new VSException('Cửa hàng mà bạn muốn phục hồi hiện không nằm trong thùng rác', 'pos_trash_is_not_deleted');
             }
 
-            $this->model->updateField($pos->getId(), 'is_deleted', 0);
+            $this->model->start();
+            $this->model->recover($pos);
+            $this->model->end();
+
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_recover_success', 'Cửa hàng <b>%s (#%d)</b> đã được phục hồi thành công từ <a href="%s"><b>thùng rác</b></a>.'),
                 $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'
@@ -109,7 +115,10 @@ class VSPosBackendController extends VSControllerERP
                 throw new VSException('Cửa hàng mà bạn muốn xoá đã được xoá trước đây', 'pos_trash_is_deleted');
             }
 
-            $this->model->updateField($pos->getId(), 'is_deleted', 1);
+            $this->model->start();
+            $this->model->trash($pos);
+            $this->model->end();
+
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_trash_success', 'Cửa hàng <b>%s (#%d)</b> đã được chuyển vào <a href="%s"><b>thùng rác</b></a>.'),
                 $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'

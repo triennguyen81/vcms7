@@ -1863,17 +1863,15 @@ class VSInstallerData
      * Shortcut to add abstract multi - multi schema relationship.
      */
     public function addAbstractRelationship() {
-        $this->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
+        return $this->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
             ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng');
-        return $this;
     }
 
     /**
      * Shortcut to add location fields include: Title, description, phone, email, address.
      */
     public function addLocation() {
-        $this->addTitle()->addDescription()->addPhone()->addEmail()->addAddress();
-        return $this;
+        return $this->addTitle()->addDescription()->addPhone()->addEmail()->addAddress();
     }
 
     /**
@@ -1883,8 +1881,7 @@ class VSInstallerData
      */
     public function addDescription($comment = '', $length = 255) {
         if(empty($comment)) $comment = 'Mô tả';
-        $this->addColumn('description')->setVarchar($length)->addComment($comment);
-        return $this;
+        return $this->addColumn('description')->setVarchar($length)->addComment($comment);
     }
 
     /**
@@ -1894,8 +1891,7 @@ class VSInstallerData
      */
     public function addTitle($comment = '', $length = 64) {
         if(empty($comment)) $comment = 'Tiêu đề';
-        $this->addColumn('title')->setVarchar($length)->addComment($comment);
-        return $this;
+        return $this->addColumn('title')->setVarchar($length)->addComment($comment);
     }
 
     /**
@@ -1905,8 +1901,7 @@ class VSInstallerData
      */
     public function addName($comment = '', $length = 64) {
         if(empty($comment)) $comment = 'Tên';
-        $this->addColumn('name')->setVarchar($length)->addComment($comment);
-        return $this;
+        return $this->addColumn('name')->setVarchar($length)->addComment($comment);
     }
 
     /**
@@ -1914,16 +1909,14 @@ class VSInstallerData
      */
     public function addAddress($comment = '') {
         if(empty($comment)) $comment = 'Địa chỉ';
-        $this->addColumn('address')->setVarchar(128)->addComment($comment);
-        return $this;
+        return $this->addColumn('address')->setVarchar(128)->addComment($comment);
     }
 
     /**
      * Shortcut to add phone.
      */
     public function addPhone() {
-        $this->addColumn('phone')->setVarchar(20)->addComment('Điện thoại');
-        return $this;
+        return $this->addColumn('phone')->setVarchar(20)->addComment('Điện thoại');
     }
 
     /**
@@ -1932,8 +1925,7 @@ class VSInstallerData
      */
     public function addEmail($comment = '') {
         if(empty($comment)) $comment = 'Email';
-        $this->addColumn('email')->setVarchar(128)->addComment($comment);
-        return $this;
+        return $this->addColumn('email')->setVarchar(128)->addComment($comment);
     }
 
     /**
@@ -1949,8 +1941,8 @@ class VSInstallerData
      */
     public function addStatus()
     {
-        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
-        return $this;
+        return $this->addColumn('status')
+            ->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
     }
 
     /**
@@ -1958,10 +1950,8 @@ class VSInstallerData
      */
     public function addCreatedAt()
     {
-        $this->addColumn('created_at')->setDateTime()->notNull()
+        return $this->addColumn('created_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo');
-
-        return $this;
     }
 
     /**
@@ -1969,10 +1959,17 @@ class VSInstallerData
      */
     public function addUpdatedAt()
     {
-        $this->addColumn('updated_at')->setDateTime()->notNull()
+        return $this->addColumn('updated_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật');
+    }
 
-        return $this;
+    /**
+     * Shortcut to add is_deleted field.
+     */
+    public function addIsDeleted() {
+        return $this->addColumn('is_deleted')
+            ->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Trạng thái xoá/thùng rác')
+            ->addIndex('is_deleted');
     }
 
     /**

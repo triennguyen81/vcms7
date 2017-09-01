@@ -53,7 +53,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('is_default')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Tài khoản mặc định hoặc tài khoản chính')
                 ->addColumn('balance')->setDecimal()->defaultValue(0)->addComment('Số dư tài khoản')
                 ->addColumn('currency_id')->setTinyInt(3)->unsigned()->addComment('Id tiền tệ chính sử dụng cho tài khoản')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
                 ->addIndex('owner_id')
                 ->addIndex('is_default')
                 ->addForeignKey('currency_id', 'id', 'currencies')->fkDelete('RESTRICT')->fkUpdate('CASCADE')

@@ -55,6 +55,72 @@ class VSPosModel extends VSModelERP
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    /**
+     * Overwrite method of parent.
+     * @param  integer $posId
+     */
+    public function remove($posId = 0) {
+        parent::remove($posId);
+        $warehouse = $this->hasWarehouse($posId);
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->remove($warehouse->getId());
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->remove($accounting->getId());
+        }
+    }
+
+    /**
+     * Recover a POS from trash.
+     * @param  VSPosEntity $pos
+     */
+    public function recover(VSPosEntity $pos) {
+        $this->updateField($pos->getId(), 'is_deleted', 0);
+        $warehouse = $this->hasWarehouse($pos->getId());
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 0);
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(),'is_deleted', 0);
+        }
+    }
+
+    /**
+     * Move a POS to trash.
+     * @param  VSPosEntity $pos
+     */
+    public function trash(VSPosEntity $pos) {
+        $this->updateField($pos->getId(), 'is_deleted', 1);
+        $warehouse = $this->hasWarehouse($pos->getId());
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 1);
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(),'is_deleted', 1);
+        }
+    }
+
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
         $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')';
 
