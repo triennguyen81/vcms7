@@ -13,7 +13,7 @@
         {% set cc = orderCouponCodes[orderId] %}
         <td>{{ cc.getCode }}</td>
         {#<td>{{ cc.getLimit ? cc.getLimit - cc.getUsedQuantity : LANG.t('promotion_multi_code_no_limit', 'Không giới hạn') }}</td>#}
-        <td>
+        <td class="collaborators" data-id="{{ collaborators is not empty ? collaborators[cc.getObjects['Collaborator'][0]].getId }}">
             {% if collaborators is not empty %}
                 {{ collaborators[cc.getObjects['Collaborator'][0]].getName }}
             {% endif %}

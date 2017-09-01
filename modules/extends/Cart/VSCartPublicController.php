@@ -31,12 +31,9 @@ class VSCartPublicController extends VSControllerPublic
         $this->model        = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
 
-        // Module breadcrumb
-        if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
-            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            ddd($link, $this->request->vs(1));
-            $this->view->addNav($this->lang->t($this->request->vs(0) . '_nav', ucfirst($this->request->vs(0))), $link);
-        }
+        // Clear breadcrumbs in cart
+        $this->view->clearNav();
+        $this->view->setTitle($this->lang->t('cart_page_title', 'Giỏ hàng'));
     }
 
     public function index()
@@ -271,7 +268,6 @@ class VSCartPublicController extends VSControllerPublic
         $this->setMessage($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
         // Redirect to parrent page
         VSRedirect::to($this->request->vs(0));
-
     }
     /**
      * Remove an item in cart
