@@ -202,20 +202,20 @@ class VSAccountingModel extends VSModelERP {
 
          // Make status condition default is enabled filter.
          if (!isset($filters['status'])) {
-             $conditions[] = 'p.'.$this->_fieldPrefix.'status = 1';
+             $conditions[] = $this->_fieldPrefix.'status = 1';
          } elseif($filters['status'] !== 'all') {
-             $conditions[] = 'p.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
+             $conditions[] = $this->_fieldPrefix.'status = '.intval($filters['status']);
              unset($filters['status']);
          }
 
          // Make deleted condition default is not deleted filter.
          if (!isset($filters['is_deleted'])) {
-             $conditions[] = 'p.'.$this->_fieldPrefix.'is_deleted = 0';
+             $conditions[] = $this->_fieldPrefix.'is_deleted = 0';
          } elseif($filters['is_deleted'] !== 'all') {
-             $conditions[] = 'p.'.$this->_fieldPrefix.'is_deleted = '.intval($filters['is_deleted']);
+             $conditions[] = $this->_fieldPrefix.'is_deleted = '.intval($filters['is_deleted']);
              unset($filters['is_deleted']);
          }
-         
+
          $sql = 'SELECT * FROM '.$this->_tableName;
 
          if(!empty($conditions)) {

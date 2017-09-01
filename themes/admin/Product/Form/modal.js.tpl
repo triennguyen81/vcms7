@@ -13,7 +13,8 @@ var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
-    tokenSeparators: [';',',']
+    tokenSeparators: [';',','],
+    cache: false
 }
 
 $(document).ready(function(){
@@ -56,6 +57,10 @@ $('#frm-product').validate({
             }
             else {
                 $vsSystem.callback($productQuickCreateCallback, data);
+                $('#modal-product').modal('hide');
+                $('#frm-product').trigger('reset');
+                $("#product-unit").val('').trigger('change');
+                $('#admin-modal-error').hide();
             }
         })
         .fail(function( jqXHR, textStatus ) {

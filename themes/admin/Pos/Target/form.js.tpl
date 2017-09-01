@@ -68,9 +68,6 @@ var targetWeekDayCreateProduct = function(data) {
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
-
-    $('#modal-product').modal('hide');
-    $('#frm-product').trigger('reset');
 };
 
 $('.target-day-autosave').change(function(){

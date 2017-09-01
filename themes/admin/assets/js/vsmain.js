@@ -206,6 +206,7 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
+        if(!$vsSystem.isDefined($data.cache)) $data.cache = true;
 
         $data.container.select2({
             language: $data.language,
@@ -259,7 +260,7 @@ $vsAdmin = {
                         }
                     };
                 },
-                cache: true,
+                cache: $data.cache,
 
             },
             escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
@@ -277,6 +278,7 @@ $vsAdmin = {
         if($data.tags) {
             $('body').on('keyup', '.select2-search__field', function(e) {
                 if(e.keyCode === 13) {
+                    $data.container.html('');
                     $data.container.append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
                     $data.container.trigger('change');
                     $data.container.select2('close');

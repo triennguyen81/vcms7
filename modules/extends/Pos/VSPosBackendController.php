@@ -466,7 +466,6 @@ class VSPosBackendController extends VSControllerERP
 
         $this->view->make(array(
             'dateRange' => $dateRange,
-            'poss' => $poss,
             'pos' => $pos,
             'posStatistic' => $posStatistic,
             'saleStatistic' => $saleStatistic,
