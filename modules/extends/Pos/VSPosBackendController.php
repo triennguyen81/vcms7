@@ -43,6 +43,58 @@ class VSPosBackendController extends VSControllerERP
     }
 
     /**
+     * Recover pos from trash.
+     */
+    public function delete() {
+        $pos = $this->_checkRequestId();
+
+        try {
+            if(false === $pos) {
+                throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
+            }
+
+            $this->model->remove($pos->getId());
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_delete_success', 'Cửa hàng <b>%s (#%d)</b> đã bị xoá hoàn toàn khỏi hệ thống.'),
+                $pos->getTitle(), $pos->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/all/trash');
+    }
+
+    /**
+     * Recover pos from trash.
+     */
+    public function recover() {
+        $pos = $this->_checkRequestId();
+
+        try {
+            if(false === $pos) {
+                throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
+            }
+
+            if(!$pos->isDeleted()) {
+                throw new VSException('Cửa hàng mà bạn muốn phục hồi hiện không nằm trong thùng rác', 'pos_trash_is_not_deleted');
+            }
+
+            $this->model->updateField($pos->getId(), 'is_deleted', 0);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_recover_success', 'Cửa hàng <b>%s (#%d)</b> đã được phục hồi thành công từ <a href="%s"><b>thùng rác</b></a>.'),
+                $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/all/'.$this->request->vs(3));
+    }
+
+    /**
      * Move pos to trash.
      */
     public function trash() {
@@ -63,7 +115,7 @@ class VSPosBackendController extends VSControllerERP
                 $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'
             ));
             VSAlert::setInfo(VSString::format(
-                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s">trong thùng rác</a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
+                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s"><b>trong thùng rác</b></a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
                 $pos->getTitle(), VSURL::base().'pos/all/trash', $pos->getTitle(), VSURL::base().'pos/recover/'.$pos->getId()
             ));
         }
@@ -71,7 +123,7 @@ class VSPosBackendController extends VSControllerERP
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('pos/all');
+        VSRedirect::to('pos/all/'.$this->request->vs(3));
     }
 
     public function suggest() {
@@ -693,16 +745,5 @@ class VSPosBackendController extends VSControllerERP
             'pos' => $pos,
             'groups' => $groups
         ));
-    }
-
-    public function delete(){
-    //     $posId = intval($this->request->vs(2));
-    //     $pos = $this->model->getItem($posId);
-    //     $status =1;
-    //     if($pos->getStatus()){
-    //         $status =0;
-    //     }
-    //     $this->model->setStatus($posId, $status);
-    //     VSRedirect::to(VSRequest::vs(0));
     }
 }

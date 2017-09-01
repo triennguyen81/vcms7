@@ -33,7 +33,7 @@ $('#modal-confirm').on('show.bs.modal', function (e) {
     $(this).find('#h4-name').text($title);
     $(this).find('#help-message').html($message);
 
-    if($vsSystem.isDefined($confirmTitle)) $('#confirm-title').text($confirmTitle);
+    if($vsSystem.isDefined($confirmTitle)) $('#confirm-title').html($confirmTitle);
     if ($vsSystem.isDefined($callback)) {
         $('#btn-confirm').click(function(e){
             e.preventDefault();
