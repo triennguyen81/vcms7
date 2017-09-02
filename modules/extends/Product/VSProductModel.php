@@ -167,9 +167,6 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Id is empty to remove product");
         }
 
-        $this->start();
-        parent::setNoCommit();
-
         // Delete configuration on delete main product
         if(VSSetting::s('product_remove_configuration_on_delete', 0)) {
             $product = $this->getItem($id);
@@ -179,8 +176,6 @@ class VSProductModel extends VSModelBackend
         parent::remove($id);
         // Delete related products
         $this->removeObject('Product', $id);
-
-        $this->end();
     }
 
     public function __construct()

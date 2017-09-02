@@ -286,9 +286,15 @@ class VSControllerBackend extends VSController
                 $title = $item->getName();
             }
 
+            $model->start();
             $model->remove($itemId);
-            $msg = sprintf($this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
-                $title, $item->getId());
+            $model->end();
+
+            $msg = VSString::format(
+                $this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
+                $title, $item->getId()
+            );
+            
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

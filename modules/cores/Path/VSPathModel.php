@@ -677,7 +677,7 @@ class VSPathModel extends VSPath
     public function addByAlias($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($real) || empty($alias)) {
@@ -777,7 +777,7 @@ class VSPathModel extends VSPath
     public function addByReal($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($real) || empty($alias)) {
@@ -846,7 +846,7 @@ class VSPathModel extends VSPath
     public function add($data = array())
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($data)) {

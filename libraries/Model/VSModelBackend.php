@@ -255,7 +255,6 @@ class VSModelBackend extends VSModel
         $item = self::getItem($itemId);
 
         // Begin transaction
-        $this->start();
         if ($this->delete($itemId) === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
@@ -271,9 +270,6 @@ class VSModelBackend extends VSModel
 
         $this->_removePath();
         $this->_removeFileData($itemId);
-
-        if($this->_noCommit === false)
-            $this->end();
 
         return $item;
     }
@@ -292,7 +288,7 @@ class VSModelBackend extends VSModel
     protected function _removePath()
     {
         $item = $this->_entity;
-        if (!$item->hasField('slug')) {
+        if (!$item->hasField('slug') && VSSetting::s('path_auto_add', 1) == 0) {
             return;
         }
 
