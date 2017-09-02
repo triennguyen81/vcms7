@@ -29,8 +29,8 @@
                                 <p class="help-block">{{ row.getDescription }}</p>
                             </td>
                             <td class="btn-group">
-                                <a href="{{ MODULE_URL }}transaction/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
-                                <a href="{{ MODULE_URL }}view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
+                                <a href="{{ MODULE_URL }}transaction/create/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
+                                <a href="{{ MODULE_URL }}transaction/view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
                             </td>
                             {# <td>{{ row.currency.getIsoCode }} ({{ row.currency.getSymbol }})
                                 <p class="help-block">{{ row.currency.getTitle }}</p>

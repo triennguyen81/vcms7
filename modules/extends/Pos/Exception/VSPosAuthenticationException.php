@@ -2,7 +2,7 @@
 /**
  * Class VSPosAuthenticationException
  * @category Library
- * @package Promotion
+ * @package Pos
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0

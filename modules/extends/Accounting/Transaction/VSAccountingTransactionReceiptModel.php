@@ -9,52 +9,53 @@
  * @since VCMS 7.5, Accounting 1.0
  */
 
-class VSAccountingTransactionReceiptModel extends VSModelERP {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'accounting_transaction_receipts';
-     protected $_primaryKey     = 'accounting_transaction_receipts_id';
-     protected $_fieldPrefix    = 'accounting_transaction_receipts_';
-     //protected $_multipleCategory = true;
+class VSAccountingTransactionReceiptModel extends VSModelERP
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'accounting_transaction_receipts';
+    protected $_primaryKey     = 'accounting_transaction_receipts_id';
+    protected $_fieldPrefix    = 'accounting_transaction_receipts_';
 
-    //  /**
-    //   * Get last transaction of an account.
-    //   * @param  VSAccountingEntity $accounting
-    //   * @return VSAccountingTransactionEntity
-    //   */
-    //  public function getLastByAccounting(VSAccountingEntity $accounting) {
-    //      $data = $this->get(array(),array(
-    //          $this->_fieldPrefix.'accounting_id' => $accounting->getId()
-    //      ));
-     //
-    //      if(empty($data)) return false;
-     //
-    //      return $this->parseEntity(VSArray::first($data));
-    //  }
+    public function loadByTransaction(VSAccountingTransactionEntity $transaction)
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'transaction_id' => $transaction->getId(),
+        ));
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+        if (empty($data)) {
+            return false;
+        }
 
-         return self::$__instance;
-     }
+        $receipt = $this->parseEntity(VSArray::first($data));
+        $transaction->setReceipt($receipt);
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
+        return $receipt;
+    }
 
-     public function getAll($active = false)
-     {
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function getAll($active = false)
+    {
         //  $elements = array();
         //  $where    = array($this->_fieldPrefix . '' => );
         //  if ($active) {
@@ -62,16 +63,16 @@ class VSAccountingTransactionReceiptModel extends VSModelERP {
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
-         //
+        //
         //  $data     = $this->getPaging($elements);
         //  $items = array();
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;
         //  }
-         //
+        //
         //  $this->_items = array_merge($items, $this->_items);
-         //
+        //
         //  return $items;
-     }
+    }
 }

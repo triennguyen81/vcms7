@@ -13,14 +13,15 @@
                 - {% lang accounting_current_balance = 'Số dư hiện tại' %}: <b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b>
                 - {% lang accounting_total_transaction = 'Tổng số giao dịch' %}: <b>{{ transactions|length }}</b>
             </p>
-            <div class="box-tools">
-                <a title="{% lang accounting_transaction_btn_create_title = 'Thêm giao dịch mới cho tài khoản này' %}" href="{{ MODULE_URL }}transaction/{{ accounting.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
+            <div class="box-tools btn-group">
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a title="{% lang accounting_transaction_btn_create_title = 'Thêm giao dịch mới cho tài khoản này' %}" href="{{ MODULE_URL }}transaction/create/{{ accounting.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <div class="col-md-12">
-                {% include 'Accounting/view.filter.tpl' %}
+                {% include 'Accounting/Transaction/view.filter.tpl' %}
                 <table class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
@@ -50,8 +51,8 @@
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getDeposit|number_format(2) }}</td>
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getWithdraw|number_format(2) }}</td>
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getBalance|number_format(2) }}</td>
-                            <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                            <td><a href="{{ MODULE_URL }}transaction/edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a data-title="{{ row.category.getTitle }} - {{ row.getDescription }}" data-url="{{ MODULE_URL }}transaction/delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang accounting_transaction_delete_confirm_title = 'Bạn có chắc muốn xoá giao dịch này' %}" data-message="{% lang accounting_transaction_delete_message = 'Giao dịch bị xoá sẽ bị loại bỏ khỏi số liệu thống kê và <b>không thể phục hồi sau khi xoá</b>.' %}">
                                     <i class="text-red fa fa-2x fa-close">&nbsp;</i>
                                 </a>
                             </td>
@@ -73,5 +74,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Accounting/view.js.tpl' %}
+{% include 'Accounting/Transaction/view.js.tpl' %}
 {% endblock custom_js %}

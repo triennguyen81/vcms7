@@ -41,7 +41,9 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Kế toán', 'accounting')->setIcon('usd');
+        $this->addMenu('Kế toán', 'accounting')->setIcon('usd')
+            ->addMenu('Danh sách tài khoản', 'accounting/index')->setIcon('list');
+            ->addMenu('Hạng mục thu/chi', 'accounting/categories')->setIcon('list');
         // Adding settings
 
         // Table schema
@@ -79,6 +81,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('category_id','id','accounting_transaction_categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('accounting_transactions')->setPrimaryKey('id')->setBigInt(20)->unsigned()
                 ->addColumn('accounting_id')->setInt(11)->unsigned()->addComment('Id tài khoản giao dịch')
+                ->addColumn('type')->setTinyInt(1)->unsigned()->addComment('Loại giao dịch: thu|chi')
                 ->addColumn('category_id')->setSmallInt(5)->unsigned()->addComment('Hạng mục giao dịch')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id giao dịch viên')
                 ->addColumn('user_first_name')->setVarchar(32)->addComment('Tên giao dịch viên')

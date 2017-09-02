@@ -1,4 +1,4 @@
-<form action="{{ MODULE_URL }}view/{{ accounting.getId }}" method="post">
+<form action="{{ MODULE_URL }}transaction/view/{{ accounting.getId }}" method="post">
 <div class="row">
     <div class="col-lg-2 form-group">
         <label>{% lang accounting_account = 'Tài khoản' %}</label>

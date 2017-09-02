@@ -27,13 +27,16 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_tableAccountingCategory = TABLE_PREFIX.'accountings_transaction_categories';
      protected $_prefixAccountingCategory = 'accountings_transaction_categories_';
 
+     public $modelCategory = null;
      public $modelReceipt = null;
+     public $modelAdmin = null;
+     public $modelProfile = null;
      public $admin = null;
 
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
          $joins = array();
          $conditions = array();
-         
+
          if(null !== $accounting) {
              $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
              	ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
@@ -143,12 +146,76 @@ class VSAccountingTransactionModel extends VSModelERP {
         return $transactions;
      }
 
+     /**
+      * Overwrite method of parent.
+      * @param  integer $transactionId
+      * @param  boolean $reload
+      * @return VSAccountingTransactionEntity
+      */
      public function getItem($transactionId = 0, $reload = false) {
-         $transaction = parent::getItem($transactionId);
-         // Get category
-         if(!empty($transaction->getCategoryId())) {
-             $transactionCategory = $this->modelCategory->getItem($transaction->getCategoryId());
-             $transaction->setCategory($transactionCategory);
+         try {
+             $transaction = parent::getItem($transactionId);
+             // Get category
+             if(!empty($transaction->getCategoryId())) {
+                 $transactionCategory = $this->modelCategory->getItem($transaction->getCategoryId());
+                 $transaction->setCategory($transactionCategory);
+             }
+
+             if(!empty($transaction->getPersonId())) {
+                 $person = $this->modelProfile->getItem($transaction->getPersonId());
+                 $transaction->setPerson($person);
+             }
+
+             $this->modelReceipt->loadByTransaction($transaction);
+         }
+         catch(VSException $e) {
+             throw new VSAccountingTransactionException($e->message());
+         }
+
+         return $transaction;
+     }
+
+     public function edit($transactionId = 0, $data = array()) {
+         if(!empty($data['person_id'])) {
+             try {
+                 $person = $this->modelProfile->getItem($data['person_id']);
+                 $data['person_first_name'] = $person->getFirstName();
+                 $data['person_last_name'] = $person->getLastName();
+             } catch(VSException $e) {}
+         }
+
+         if(!empty($data['user_id'])) {
+             try {
+                 $admin = $this->modelAdmin->getItem($data['user_id']);
+                 $data['user_first_name'] = $admin->getFirstName();
+                 $data['user_last_name'] = $admin->getLastName();
+             } catch(VSException $e) {}
+         }
+
+         $data['date'] = $this->parseInputDate($data['date'])->format(VSDateTime::DB_DATE);
+         parent::edit($transactionId, $data);
+         $transaction = $this->getItem($transactionId);
+
+         if(!empty($data['receipt'])) {
+             $receipt = $this->modelReceipt->loadByTransaction($transaction);
+
+             if(false === $receipt) {
+                 $data['receipt']['transaction_id'] = $transaction->getId();
+                 $receiptId = $this->modelReceipt->add($data['receipt']);
+             }
+             else {
+                 if(empty($data['receipt']['code'])) {
+                     $this->modelReceipt->remove($receipt->getId());
+                     $transaction->removeReceipt();
+                     VSAlert::setSuccess(VSString::format(
+                         $this->lang->t('accounting_transaction_receipt_remove_success','Chứng từ với mã %s (#%d) đã được xoá khỏi giao dịch %s (#%d)'),
+                         $receipt->getCode(), $receipt->getId(), $transaction->category()->getTitle(), $transaction->getId()
+                     ));
+                 }
+                 else {
+                     $this->modelReceipt->edit($receipt->getId(), $data['receipt']);
+                 }
+             }
          }
 
          return $transaction;
@@ -162,8 +229,7 @@ class VSAccountingTransactionModel extends VSModelERP {
      public function add($data = array()) {
          if(!empty($data['person_id'])) {
              try {
-                 $modelProfile = VSModel::getInstance()->load('Profile');
-                 $person = $modelProfile->getItem($data['person_id']);
+                 $person = $this->modelProfile->getItem($data['person_id']);
                  $data['person_first_name'] = $person->getFirstName();
                  $data['person_last_name'] = $person->getLastName();
              } catch(VSException $e) {}
@@ -171,8 +237,7 @@ class VSAccountingTransactionModel extends VSModelERP {
 
          if(!empty($data['user_id'])) {
              try {
-                 $modelAdmin = VSModel::getInstance()->load('Admin');
-                 $admin = $modelAdmin->getItem($data['user_id']);
+                 $admin = $this->modelAdmin->getItem($data['user_id']);
                  $data['user_first_name'] = $admin->getFirstName();
                  $data['user_last_name'] = $admin->getLastName();
              } catch(VSException $e) {}
@@ -204,6 +269,25 @@ class VSAccountingTransactionModel extends VSModelERP {
      }
 
      /**
+      * Overwrite method of parent.
+      * @param  integer $transactionId
+      * @return VSAccountingTransactionEntity
+      */
+     public function remove($transactionId = 0) {
+         $transaction = $this->getItem($transactionId);
+         parent::remove($transactionId);
+
+         if(null !== $transaction->receipt()) {
+             VSAlert::setSuccess(VSString::format(
+                $this->lang->t('accounting_receipt_delete_success', 'Chứng từ với mã %s (#%d) đã bị xoá khỏi hệ thống'),
+                $transaction->receipt()->getCode(), $transaction->receipt()->getId()
+             ));
+         }
+
+         return $transaction;
+     }
+
+     /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
       */
@@ -223,8 +307,10 @@ class VSAccountingTransactionModel extends VSModelERP {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
          $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
+         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
+         $this->modelAdmin = VSModel::getInstance()->load('Admin');
+         $this->modelProfile = VSModel::getInstance()->load('Profile');
 
          $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }

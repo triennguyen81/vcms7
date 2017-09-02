@@ -376,6 +376,9 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function addData($listFileIds, $objectType, $itemId)
     {
+        // Fix for new version later, now just return
+        return;
+
         $listFids = $this->getFileIdByData($objectType, $itemId);
 
         if (empty($listFids)) {

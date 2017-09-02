@@ -195,6 +195,7 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
+        $item->setId($itemId);
         // Save attribute
         $this->__saveAttribute($itemId,$data);
 
@@ -202,7 +203,6 @@ class VSModelBackend extends VSModel
 
         if ($this->_entity->hasField('slug')
         && VSSetting::s('path_auto_add', 1)) {
-            $item->setId($itemId);
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);
         }

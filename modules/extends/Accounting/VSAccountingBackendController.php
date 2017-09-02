@@ -9,6 +9,9 @@
  * @since VCMS 7.5, Accounting 1.0
  */
 
+require_once __DIR__.DS.'Exception'.DS.'VSAccountingException'.PHP_EXT;
+require_once __DIR__.DS.'Exception'.DS.'VSAccountingTransactionException'.PHP_EXT;
+
 class VSAccountingBackendController extends VSControllerERP
 {
     private static $__instance = null;
@@ -108,17 +111,17 @@ class VSAccountingBackendController extends VSControllerERP
         }
     }
 
-    public function postView() {
-        $accountingId = $this->request->vs(2);
+    private function __postViewTransactions() {
+        $accountingId = $this->request->vs(3);
         $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-        VSRedirect::to('accounting/view/'.$accountingId.'&' . $paramsString);
+        VSRedirect::to('accounting/transaction/view/'.$accountingId.'&' . $paramsString);
     }
 
     /**
      * View accounting transaction and statistic.
      */
-    public function view() {
-        $accountingId = $this->request->vs(2);
+    private function __viewTransactions() {
+        $accountingId = $this->request->vs(3);
         $filters = $this->request->get();
 
         try {
@@ -141,7 +144,7 @@ class VSAccountingBackendController extends VSControllerERP
                 $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
             }
 
-            $this->view->make(array(
+            $this->view->render('Accounting/Transaction/view', array(
                 'accountings' => $accountings,
                 'accounting' => $accounting,
                 'transactions' => $transactions,
@@ -258,42 +261,160 @@ class VSAccountingBackendController extends VSControllerERP
         VSJson::response($result);
     }
 
+    private function __saveTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'amount' => 'required',
+            'category' => 'required',
+            'description' => 'required'
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $accounting = $this->model->getItem($data['accounting_id']);
+
+                $this->model->start();
+                if(empty($transactionId)) {
+                    $transaction = $this->model->addTransaction($accounting, $data);
+                    $this->model->end();
+
+                    $message = VSString::format(
+                        $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
+                        $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
+                    );
+
+                    // Set success message
+                    VSAlert::setSuccess($message);
+                    VSRedirect::to('accounting/transaction/create/'.$data['accounting_id']);
+                }
+                else {
+                    $transaction = $this->modelTransaction->edit($transactionId, $data);
+                    $this->model->end();
+
+                    $message = VSString::format(
+                        $this->lang->t('accounting_edit_transaction_success','Giao dịch %s (#%d) được chỉnh sửa thành công'),
+                        $transaction->category()->getTitle(), $transaction->getId()
+                    );
+
+                    VSAlert::setSuccess($message);
+                    // Redirect to list of view transaction of accounting account
+                    VSRedirect::to('accounting/transaction/view/'.$transaction->getAccountingId());
+                }
+            }
+            // Accounting exception
+            catch(VSAccountingException $e) {
+                VSAlert::setError($e->message());
+                VSRedirect::to('accounting');
+            }
+            catch(VSAccountingTransactionException $e) {
+                VSAlert::setError($e->message());
+                VSRedirect::to('accounting');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+
+        }
+    }
+
     /**
      * Process to add new transaction to an accounting account.
      */
     public function postTransaction() {
-        $data = $this->request->post();
+        $action = $this->request->vs(2);
 
-        try {
-            $accounting = $this->model->getItem($data['accounting_id']);
-            $transaction = $this->model->addTransaction($accounting, $data);
-            // Set success message
-            VSAlert::setSuccess(VSString::format(
-                $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
-                $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
-            ));
+        switch($action) {
+            case 'save':
+                $this->__saveTransaction();
+                break;
+            case 'view':
+                $this->__postViewTransactions();
+                break;
         }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            // Redirect to main page if ware house id is empty
-            if(empty($data['accounting_id'])) VSRedirect::to('accounting');
-        }
-
-        VSRedirect::to('accounting/transaction/'.$data['accounting_id']);
     }
 
-    public function transaction() {
-        $accountingId = $this->request->vs(2);
+    private function __editTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        try {
+            $transaction = $this->modelTransaction->getItem($transactionId);
+            $accounting = $this->model->getItem($transaction->getAccountingId());
+            // ddd($transaction);
+            $this->view->render('accounting/Transaction/form', array(
+                'accounting' => $accounting,
+                'transaction' => $transaction
+            ));
+        }
+        catch(VSAccountingException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+        catch(VSAccountingTransactionException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    private function __createTransaction() {
+        $accountingId = $this->request->vs(3);
 
         try {
             $accounting = $this->model->getItem($accountingId);
-            $this->view->render('accounting/transaction.form', array(
+            $this->view->render('accounting/Transaction/form', array(
                 'accounting' => $accounting
             ));
         }
-        catch(VSException $e) {
+        catch(VSAccountingException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('accounting');
+        }
+    }
+
+    private function __deleteTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        try {
+            $this->model->start();
+            $transaction = $this->modelTransaction->remove($transactionId);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('accounting_transaction_delete_success', 'Giao dịch %s (#%d) đã bị xoá khỏi hệ thống'),
+                $transaction->category()->getTitle().': '.$transaction->getDescription(), $transaction->getId()
+            ));
+        }
+        catch(VSAccountingTransactionException $e) {
+            VSRedirect::to('accounting');
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('accounting/transaction/view/'.$transaction->getAccountingId());
+    }
+
+    public function transaction() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'create':
+                $this->__createTransaction();
+                break;
+            case 'edit':
+                $this->__editTransaction();
+                break;
+            case 'view':
+                $this->__viewTransactions();
+                break;
+            case 'delete':
+                $this->__deleteTransaction();
+                break;
         }
     }
 

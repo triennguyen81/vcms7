@@ -301,7 +301,7 @@ $vsAdmin = {
         });
 
         // Activate module menu
-        var $url = $vsString.removeLast($moduleURL,'/');
+        var $url = $vsString.getUntil($moduleURL,5,'/');
         $('#sidebar-menu a').each(function(){
             if($(this).attr('href') == $url) {
                 $(this).parent('li').addClass('active');

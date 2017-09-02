@@ -23,6 +23,14 @@ class VSDateTime extends DateTime
     private static $__dto = null;
 
     /**
+     * Display date.
+     * @return string - Display date with format.
+     */
+    public function displayDate() {
+        return $this->format($this->lang()->t('datetime_format_input_date','d/m/Y'));
+    }
+
+    /**
      * Add day of this instance.
      * @param  integer $day - Number of day to add.
      */
