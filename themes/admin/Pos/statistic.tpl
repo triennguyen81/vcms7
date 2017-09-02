@@ -51,7 +51,7 @@
 <div style="padding-top: 0px;">&nbsp;</div>
 <div class="row">
     <div class="col-md-12">
-        {% include 'Pos/index.header.tpl' %}
+        {% include 'Pos/statistic.header.tpl' %}
     </div>
 </div>
 <div class="col-lg-8">
@@ -161,5 +161,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Pos/index.js.tpl' %}
+{% include 'Pos/statistic.js.tpl' %}
 {% endblock custom_js %}

@@ -383,7 +383,7 @@ class VSPosBackendController extends VSControllerERP
         }
     }
 
-    public function index() {
+    public function statistic() {
         $this->view->addNav($this->lang->t('pos_index_nav', 'Báo cáo tổng quan'), 'pos');
 
         $posId = $this->request->vs(2);

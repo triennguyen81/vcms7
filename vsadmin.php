@@ -19,9 +19,10 @@ $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
 $defaultModule = ucfirst(VSSetting::s('admin_default_module','Frontpage'));
+$defaultAction = VSSetting::s('admin_default_action','index');
 // ddd($defaultModule);
 $controllerName = $controllerName ? $controllerName : $defaultModule;
-$actionName     = $actionName ? $actionName : 'index';
+$actionName     = $actionName ? $actionName : $defaultAction;
 
 // Check admin login
 $admin            = VSAdmin::getInstance();

@@ -79,7 +79,7 @@
                 <div class="form-group">
                     <label>{% lang accounting_receipt_code = 'Mã chứng từ' %}</label>
                     <input type="text" class="form-control" name="receipt[code]" />
-                    <p class="help-block">{% lang accounting_receipt_code_help = 'Giao dịch có kèm chứng từ. Nhập tại đây' %}</p>
+                    <p class="help-block">{% lang accounting_receipt_code_help = 'Nhập số hoá đơn (nếu có) để tiện cho việc tra cứu chứng từ sau này' %}</p>
                 </div>
             </div>
         </div><!-- .box-body -->

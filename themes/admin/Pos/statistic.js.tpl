@@ -3,7 +3,7 @@
 <script src="{{ VENDOR_THEME_URL }}Chart.js/Chart.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
-$vsAdmin.activateMenu('pos');
+$vsAdmin.activateMenu('pos/statistic');
 $vsAdmin.selectSearch({
     container: $('#pos-view-pos'),
     url: '{{ BASE_URL }}pos/suggest',
@@ -34,4 +34,4 @@ $('#pos-view-pos').change(function(){
     window.location.href = '{{ BASE_URL }}pos/index/'+$(this).val();
 });
 </script>
-{% include 'Pos/index.chart.js.tpl'%}
+{% include 'Pos/statistic.chart.js.tpl'%}
