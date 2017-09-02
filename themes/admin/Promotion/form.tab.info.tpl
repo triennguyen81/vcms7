@@ -154,7 +154,7 @@
     </div>
     <div class="row" id="members-products"{{ promotion.getType == constant("VSPromotionType::USE_COIN") and promotion is defined ? ' style="display:none;"' }}>
         <div class="col-md-12">
-            <div class="row" id="members"{{ promotion.getId and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE") ? ' style="display:none;"' }}>
+            <div class="row" id="members"{{ promotion.getId and (promotion.getType != constant("VSPromotionType::COUPON_CODE") or promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE")) ? ' style="display:none;"' }}>
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                 </div>

@@ -59,7 +59,17 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-3 col-md-offset-4">
+                    <div class="col-md-3 col-md-offset-3">
+                        <select id="filter-collaborator" class="form-control vsselect">
+                            <option value="">{% lang promotion_collaborator_filter = '-- Lọc theo Cộng Tác Viên' %}</option>
+                        {% for co in collaborators %}
+                            <option value="{{ co.getId }}">
+                                {{ co.getName }}
+                            </option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
                         <select id="filter-order-status" class="form-control">
                             <option value="-1">{% lang promotion_order_filter = '-- Lọc theo trạng thái đơn hàng --' %}</option>
                             <option value="2">{% lang promotion_order_filter_finished = 'Đã thanh toán' %}</option>
@@ -148,6 +158,24 @@ $('#filter-order-status').on('change', function() {
                 } else {
                     $(this).parents('tr').toggle(true);
                 }
+            }
+        }
+    });
+});
+
+$('#filter-collaborator').on('change', function() {
+    var filter = $(this).val();
+
+    $('#orders-list').find('.collaborators').each(function(){
+        var id = $(this).data('id');
+
+        if (filter == '') { // show all
+            $('#orders-list tr').toggle(true);
+        } else {
+            if (filter == id) { // show collaborator that selected
+                $(this).parents('tr').toggle(true);
+            } else { // hide collaborators that not select
+                $(this).parents('tr').toggle(false);
             }
         }
     });
