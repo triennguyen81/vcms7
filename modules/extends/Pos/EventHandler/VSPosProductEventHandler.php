@@ -15,20 +15,26 @@ class VSPosProductEventHandler extends VSEventHandler implements VSEventHandlerI
     }
 
     public function init() {
-        VSEvent::listen('admin/product/beforeEdit','VSPosProductEventHandler::addPriceChangeHistory');
+        VSEvent::listen('admin/product/beforeEdit','VSPosProductEventHandler::editProduct');
     }
 
     /**
      * A trigger called when product edit and price change.
      */
-    public static function addPriceChangeHistory($productId, $data = array()) {
-        $modelProduct = VSModel::getInstance()->load('Product');
-        $product = $modelProduct->getItem($productId);
-
-        if(floatval($product->getPrice()) === floatval($data['price'])) return;
-
+    public static function editProduct(VSProductEntity $product, $data = array()) {
+        // Get POS model
         $modelPos = VSModel::getInstance()->load('Pos');
-        $modelTargetPrice = VSModel::getInstance()->load($modelPos,'Target/TargetPrice');
-        $modelTargetPrice->addProductPriceChange($productId, $data['price']);
+        // Log price change
+        if(floatval($product->getPrice()) !== floatval($data['price'])) {
+            $modelTargetPrice = VSModel::getInstance()->load($modelPos,'Target/TargetPrice');
+            $modelTargetPrice->addProductPriceChange($product, $data['price']);
+        }
+
+        if($product->getTitle() !== $data['title'] || $product->getSku() !== $data['sku']) {
+            $modelTarget = VSModel::getInstance()->load($modelPos,'Target/');
+            if($modelTarget->hasProduct($product)) {
+                $modelTarget->updateProduct($product, $data);
+            }
+        }
     }
 }

@@ -23,6 +23,41 @@ class VSWarehouseTrackingModel extends VSModelERP {
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
 
+    /**
+     * Update product data like title and sku to target product.
+     * @param  VSProductEntity $product
+     * @param  array           $data    [description]
+     * @return boolean
+     */
+    public function updateProduct(VSProductEntity $product, $data = array()) {
+        if(empty($data)) return true;
+
+        $sql = 'UPDATE '.$this->_tableName.' SET
+            '.$this->_fieldPrefix.'product_title = ?,
+            '.$this->_fieldPrefix.'product_sku = ?
+            WHERE '.$this->_fieldPrefix.'product_id = ?';
+
+        $result = $this->query($sql, array($data['title'], $data['sku'], $product->getId()));
+
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật sản phẩm', 'warehouse_tracking_product_update_error');
+        }
+
+        true;
+    }
+
+    /**
+     * Check if there is any product is in targets by specified product id.
+     * @param  integer  $productId
+     * @return boolean
+     */
+    public function hasProduct(VSProductEntity $product)
+    {
+        return $this->count(
+            $this->_fieldPrefix . 'product_id = ' . $product->getId()
+        ) > 0;
+    }
+
     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null) {
         $subConditions = array();
 

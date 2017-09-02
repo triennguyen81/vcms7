@@ -1125,6 +1125,7 @@ class VSProductBackendController extends VSControllerBackend
                 $data['special_from'] = empty($data['special_from'])?'':VSDateTime::parseInputDate($data['special_from']);
                 $data['special_to']   = empty($data['special_to'])?'':VSDateTime::parseInputDate($data['special_to']);
 
+                $this->model->start();
                 if ($product) {
                     $this->model->edit($productId, $data);
                     VSAlert::setSuccess($this->lang->t('product_edit_success', "Sửa sản phẩm thành công!"));
@@ -1140,6 +1141,7 @@ class VSProductBackendController extends VSControllerBackend
                     $this->model->syncConfigurablePrice($product);
                 }
 
+                $this->model->end();
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }

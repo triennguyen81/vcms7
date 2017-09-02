@@ -603,8 +603,9 @@ class VSProductModel extends VSModelBackend
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
 
-        VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
-        $product = parent::edit($productId, $data);
+        $product = $this->getItem($productId);
+        VSEvent::trigger('admin/product/beforeEdit', $product, $data);
+        $product = parent::edit($product->getId(), $data);
 
 
         // Tier pricing
@@ -882,7 +883,7 @@ class VSProductModel extends VSModelBackend
         }
 
         // Unit
-        if(VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
+        if(!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
             $modelUnit = VSModel::getInstance()->load($this,'Unit');
             $unit = $modelUnit->getItem($item->getUnitId());
             $item->setUnit($unit);
