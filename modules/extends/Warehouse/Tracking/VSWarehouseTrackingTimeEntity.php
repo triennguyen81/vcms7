@@ -10,5 +10,15 @@
  */
 
 class VSWarehouseTrackingTimeEntity extends VSEntity {
-    
+    protected $_trackingItems = array();
+
+    public function trackingItems() {
+        return $this->_trackingItems;
+    }
+
+    public function addTrackingItem(VSWarehouseTrackingItemEntity $trackingItem) {
+        $this->_trackingItems[$trackingItem->getId()] = $trackingItem;
+
+        return $this;
+    }
 }

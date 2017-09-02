@@ -15,7 +15,7 @@
                         <tr>
                             <th style="width: 50px">ID</th>
                             <th>{% lang warehouse_name = 'Tên kho hàng' %}</th>
-                            <th style="width: 100px">{% lang warehouse_action = "Tác vụ" %}</th>
+                            <th style="width: 140px">{% lang warehouse_action = "Tác vụ" %}</th>
                             <th style="width: 120px">{% lang warehouse_phone = 'Điện thoại' %}</th>
                             <th style="width: 250px">{% lang warehouse_address = 'Địa chỉ' %}</th>
                             <th style="width: 100px">{% lang warehouse_creator = 'Người tạo' %}</th>
@@ -32,6 +32,7 @@
                             <td class="btn-group">
                                 <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
                                 <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Điều chỉnh hàng tồn' %}"><i class="fa fa-tasks"></i></a>
+                                <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
                             </td>
                             <td>{{ row.getPhone }}</td>
                             <td>{{ row.getAddress }}</td>

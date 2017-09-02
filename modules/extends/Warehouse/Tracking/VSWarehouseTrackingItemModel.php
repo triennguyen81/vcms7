@@ -15,16 +15,16 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
     protected $_fieldPrefix = 'warehouse_tracking_items_';
 
     protected $_tableTrackingTime = TABLE_PREFIX.'warehouse_tracking_times';
-    protected $_trackingTimePrefix = 'warehouse_tracking_times_';
+    protected $_prefixTrackingTime = 'warehouse_tracking_times_';
 
     private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
         return 'SELECT td.* FROM (
                     SELECT tt.*, ti.* FROM '.$this->_tableName.' ti
                     LEFT JOIN '.$this->_tableTrackingTime.' tt
-                    ON tt.'.$this->_trackingTimePrefix.'id=ti.'.$this->_fieldPrefix.'tracking_time_id
+                    ON tt.'.$this->_prefixTrackingTime.'id=ti.'.$this->_fieldPrefix.'tracking_time_id
                     WHERE ti.'.$this->_fieldPrefix.'tracking_id IN ('.VSString::implode(',', VSArray::keys($trackings)).')
                     AND ti.'.$this->_fieldPrefix.$type.' IS NOT NULL
-                    ORDER BY tt.'.$this->_trackingTimePrefix.'date DESC, '.$this->_trackingTimePrefix.'created_at DESC
+                    ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, '.$this->_prefixTrackingTime.'created_at DESC
                 ) td GROUP BY '.$this->_fieldPrefix.'tracking_id';
     }
 

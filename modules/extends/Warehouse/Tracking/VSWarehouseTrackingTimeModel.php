@@ -13,7 +13,33 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'warehouse_tracking_times';
      protected $_primaryKey     = 'warehouse_tracking_times_id';
      protected $_fieldPrefix    = 'warehouse_tracking_times_';
-     //protected $_multipleCategory = true;
+
+     protected $_tableTrackingItem = TABLE_PREFIX.'warehouse_tracking_items';
+     protected $_prefixTrackingItem = 'warehouse_tracking_items_';
+
+     public $modelTrackingItem = null;
+
+     public function loadByTracking(VSWarehouseTrackingEntity $tracking, $dateRange = null) {
+         $sql = 'SELECT * FROM '.$this->_tableTrackingItem.' ti
+             LEFT JOIN '.$this->_tableName.' tt
+                 ON tt.'.$this->_primaryKey.' = ti.'.$this->_prefixTrackingItem.'tracking_time_id
+             WHERE ti.'.$this->_prefixTrackingItem.'tracking_id = '.$tracking->getId().'
+             AND (tt.'.$this->_fieldPrefix.'created_at
+                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATETIME)).'
+                 AND '.$this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME)).')
+             ORDER BY tt.'.$this->_fieldPrefix.'created_at';
+         $data = $this->query($sql);
+// ddd($sql, $data);
+         $trackingTimes = array();
+         foreach($data as $row) {
+             $trackingTime = $this->parseEntity($row);
+             $trackingItem = $this->modelTrackingItem->parseEntity($row);
+             $trackingTime->addTrackingItem($trackingItem);
+             $trackingTimes[$trackingTime->getId()] = $trackingTime;
+         }
+// ddd($data, $trackingTimes);
+         return $trackingTimes;
+     }
 
      /**
       * Get instance of object for Singleton.
@@ -35,6 +61,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+         $this->modelTrackingItem = VSModel::getInstance()->load($this,'TrackingItem');
      }
 
      public function getAll($active = false)

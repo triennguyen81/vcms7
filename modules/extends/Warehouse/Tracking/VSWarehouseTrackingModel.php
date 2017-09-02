@@ -125,7 +125,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
+            'warehouse_id' => $warehouse->getId(),
             'deliver_id' => $data['deliver_id'],
             'user_id' => $this->_getCreatorId(),
             'date' => $date->format('Y-m-d'),
@@ -218,8 +218,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
-            'deliver_id' => $data['deliver_id'],
+            'warehouse_id' => $warehouse->getId(),
+            'deliver_id' => empty($data['deliver_id'])?null:$data['deliver_id'],
             'user_id' => $this->_getCreatorId(),
             'date' => $date->format('Y-m-d'),
             'note' => $data['note']
