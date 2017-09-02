@@ -27,10 +27,22 @@ $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
     window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 
+var $productIgnoreIds = '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}';
 var $productSearchData = {
     container: $('.select-product'),
     url: '{{ BASE_URL }}product/suggest',
-    ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
+    ignoreIds: function() {
+        return $productIgnoreIds;
+    },
+    displaySelectedMessage: true,
+    language: {
+        errorLoading: function() {
+            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}'
+        },
+        selectedMessage: function() {
+            return '{% lang product_suggestion_seleted = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}';
+        }
+    }
 }
 
 $(document).ready(function(){
@@ -111,11 +123,8 @@ $('body').on('click','.btn-target-add',function(){
         });
         $selector.parents('tbody').append($newRow);
     }).done(function(){
-        $vsAdmin.selectSearch({
-            container: $selectProduct,
-            url: '{{ BASE_URL }}product/suggest',
-            ignoreIds: $productSearchData.ignoreIds
-        });
+        $productSearchData.container = $selectProduct;
+        $vsAdmin.selectSearch($productSearchData);
     });
 
     $differ.resolve();
@@ -130,7 +139,7 @@ $('body').on('click','.btn-target-delete', function(){
     var $type = $(this).data('type');
     var $btnDelete = $(this);
 
-    $productSearchData.ignoreIds = $vsString.remove($(this).data('product-id'), $productSearchData.ignoreIds, ',');
+    $productIgnoreIds = $vsString.remove($(this).data('id'), $productIgnoreIds, ',');
     // For editing
     if(!$vsSystem.isEmpty($(this).data('id'))) {
         var $url = '{{ MODULE_URL }}removetarget';

@@ -19,7 +19,7 @@ var $productSearchData = {
     displaySelectedMessage: true,
     language: {
         errorLoading: function() {
-            return 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.'
+            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}'
         },
         selectedMessage: function() {
             return '{% lang product_suggestion_seleted = "Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập." %}';
@@ -140,36 +140,33 @@ $('body').on('change','.select-product', function() {
 
 $('body').on('click','.btn-target-delete', function(){
     var $row = $(this).parents('tr');
-    var $btnDetele = $(this);
 
-    $row.find('.select-product').each(function() {
-        $productIgnoreIds = $vsString.remove($btnDetele.data('id'), $productIgnoreIds, ',');
-        // For editing
-        if($vsSystem.isDefined($btnDetele.data('id'))) {
-            var $url = '{{ MODULE_URL }}removetarget';
+    $productIgnoreIds = $vsString.remove($(this).data('id'), $productIgnoreIds, ',');
+    // For editing
+    if($vsSystem.isDefined($(this).data('id'))) {
+        var $url = '{{ MODULE_URL }}removetarget';
 
-            $.post($url, { target_id: $btnDetele.data('id') })
-            .done(function(data) {
-                if(false == data.status) {
-                    var $message = $('<span class="text-red"/>');
-                    $message.text(data.message);
-                    $row.children('td:nth-child(2)').append($message);
-                }
-                else {
-                    $row.remove();
-                    $vsAdmin.resetNumber('.target-no');
-                }
-            })
-            .fail(function( jqXHR, textStatus ) {
+        $.post($url, { target_id: $(this).data('id') })
+        .done(function(data) {
+            if(false == data.status) {
                 var $message = $('<span class="text-red"/>');
-                $message.text(textStatus);
+                $message.text(data.message);
                 $row.children('td:nth-child(2)').append($message);
-            });
-        } else {
-            $row.remove();
-            $vsAdmin.resetNumber('.target-no');
-        }
-    });
+            }
+            else {
+                $row.remove();
+                $vsAdmin.resetNumber('.target-no');
+            }
+        })
+        .fail(function( jqXHR, textStatus ) {
+            var $message = $('<span class="text-red"/>');
+            $message.text(textStatus);
+            $row.children('td:nth-child(2)').append($message);
+        });
+    } else {
+        $row.remove();
+        $vsAdmin.resetNumber('.target-no');
+    }
 });
 
 $('body').on('click','.btn-target-add',function(){

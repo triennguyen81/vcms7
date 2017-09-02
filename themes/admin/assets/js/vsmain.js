@@ -227,6 +227,7 @@ $vsAdmin = {
     		    }
     		},
             ajax: {
+                async: true,
                 url: function() {
                     var $url = $data.url;
                     if($vsSystem.isDefined($data.ignoreIds)) {

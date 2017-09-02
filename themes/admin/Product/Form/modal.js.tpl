@@ -14,7 +14,11 @@ var $unitSearchData = {
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
     tokenSeparators: [';',','],
-    cache: false
+    language: {
+        errorLoading: function() {
+            return '{% lang product_unit_search_not_found = 'Đơn vị tính này chưa được thêm vào hệ thống trước đây. Bấm ENTER để thêm đơn vị mới.' %}'
+        }
+    }
 }
 
 $(document).ready(function(){
