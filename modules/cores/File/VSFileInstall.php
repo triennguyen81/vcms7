@@ -23,7 +23,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface {
 		$this->_setTitle("File");
 		$this->_setDescription("Chức năng quản lý file & folder trong VCMS");
 		$this->_setClass($this);
-		$this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+		$this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
 		$this->_setCMSVersion("7.0"); // Compatible version of CMS
 		$this->_setDependencies('Category');
 		// $this->_setParentClass('SampleClass');
@@ -73,11 +73,11 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface {
 			->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
 			->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
 			->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-			->setVersion("1.1")
+			->setVersion("1.2")
 			->addTable('file_data')
-			->addColumn('download')->setInt()->defaultValue(0)->addComment("Số lần file được tải về")
+			->addColumn('download')->setInt()->defaultValue('0')->notNull()->addComment("Số lần file được tải về")
 			->addTable('files')
-			->addColumn('download')->setInt()->defaultValue(0)->addComment("Số lần file được tải về")
+			->addColumn('download')->setInt()->defaultValue('0')->notNull()->addComment("Số lần file được tải về")
 		;
 
 		parent::_init();
