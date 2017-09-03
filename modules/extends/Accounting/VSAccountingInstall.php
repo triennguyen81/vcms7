@@ -42,7 +42,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Kế toán', 'accounting')->setIcon('usd')
-            ->addMenu('Danh sách tài khoản', 'accounting/index')->setIcon('list');
+            ->addMenu('Danh sách tài khoản', 'accounting/index')->setIcon('list')
             ->addMenu('Hạng mục thu/chi', 'accounting/categories')->setIcon('list');
         // Adding settings
 

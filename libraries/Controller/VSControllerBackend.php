@@ -294,7 +294,7 @@ class VSControllerBackend extends VSController
                 $this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
                 $title, $item->getId()
             );
-            
+
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -323,7 +323,7 @@ class VSControllerBackend extends VSController
             }
         }
 
-        if (isset($postData['action_multi_delete'])) {
+        if (!empty($postData['action_multi_delete'])) {
             if (isset($postData['chkId']) && !empty($postData['chkId'])) {
                 foreach ($postData['chkId'] as $k => $v) {
                     $model->remove($v);

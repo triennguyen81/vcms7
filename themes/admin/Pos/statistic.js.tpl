@@ -31,7 +31,7 @@ $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
     window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 $('#pos-view-pos').change(function(){
-    window.location.href = '{{ BASE_URL }}pos/index/'+$(this).val();
+    window.location.href = '{{ BASE_URL }}pos/statistic/'+$(this).val();
 });
 </script>
 {% include 'Pos/statistic.chart.js.tpl'%}
