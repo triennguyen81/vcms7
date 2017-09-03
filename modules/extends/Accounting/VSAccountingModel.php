@@ -73,7 +73,7 @@ class VSAccountingModel extends VSModelERP
         $hasCategoryId = $this->hasCategoryId($accounting, $transactionCategoryId);
         if (!$hasCategoryId) {
             // Add it for later search
-            $this->modelCategory->addToAccounting($transactionCategoryId, $accounting->getId());
+            $this->modelCategory->addToAccounting($transactionCategoryId, $accounting->getId(), true);
         }
 
         $data['category_id'] = $transactionCategoryId;

@@ -259,7 +259,7 @@ class VSPosSaleModel extends VSModelERP {
              // Add transaction
              // Get date from order
              $stringTime = $order->getCreatedAt();
-             $date = VSDateTime::createFromFormat('Y-m-d H:i:s', $stringTime);
+             $date = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $stringTime);
              $stringDate = $date->format($this->lang->t('datetime_format_input_date','d/m/Y'));
 
              $description = sprintf($this->lang->t(
@@ -271,7 +271,7 @@ class VSPosSaleModel extends VSModelERP {
                  'category' => $pos->saleTransactionCategory()->getId(),
                  'date' => $stringDate,
                  'description' => $description,
-                 'transaction_type' => VSAccountingTransactionType::DEPOSIT,
+                 'type' => VSAccountingTransactionType::DEPOSIT,
                  'amount' => $order->getTotal(),
                  'receipt' => array(
                     'code' => $order->getCode(),
