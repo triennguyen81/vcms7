@@ -28,7 +28,7 @@ $('#pos-view-date').daterangepicker({
 $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
     var $startDate = $picker.startDate.format('YYYY-MM-DD');
     var $endDate = $picker.endDate.format('YYYY-MM-DD');
-    window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
+    window.location.href = '{{ BASE_URL }}pos/savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 $('#pos-view-pos').change(function(){
     window.location.href = '{{ BASE_URL }}pos/statistic/'+$(this).val();

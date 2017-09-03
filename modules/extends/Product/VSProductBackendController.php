@@ -711,7 +711,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
         $product->setId('');
         $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
@@ -840,7 +840,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
         $vars = array(
             'categories'      => $categories,

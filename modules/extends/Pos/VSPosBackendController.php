@@ -125,7 +125,7 @@ class VSPosBackendController extends VSControllerERP
             ));
             VSAlert::setInfo(VSString::format(
                 $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s"><b>trong thùng rác</b></a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
-                $pos->getTitle(), VSURL::base().'pos/all/trash', $pos->getTitle(), VSURL::base().'pos/recover/'.$pos->getId()
+                $pos->getTitle(), VSURL::base().'pos/all/trash', VSURL::base().'pos/recover/'.$pos->getId()
             ));
         }
         catch(VSException $e) {
