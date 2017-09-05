@@ -31,7 +31,6 @@
                                         </a>
                                     </span>
                                      </div>
-                                    
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -72,14 +71,14 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="password">{% lang admin_password = 'Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
+                                    <label for="password">{% lang admin_password = 'Mật khẩu' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
                                     <input type="password" class="form-control" id="password" name="password" placeholder="">
                                     <p class="help-block">{% lang admin_password_help = "Tối thiểu 6 ký tự." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
+                                    <label for="confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
                                     <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="">
                                     <p class="help-block">{% lang admin_confirmpass_help = "Nhập mật khẩu bạn đã nhập trước đó." %}</p>
                                 </div>

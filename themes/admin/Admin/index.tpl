@@ -32,14 +32,13 @@
                 {% for row in admins %}
                 <tr>
                     <td>{{ row.id }}</td>
-                    
-                    <td><div class="iconAvatar">
-                    {% if row.getAvatar is not empty %}
-                                <img src="{{ row.getAvatar }}" class="img-responsive">
-                           {%else %}
-                                <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" class="img-responsive">
-                                     
-                    {% endif %}
+                    <td>
+                        <div class="iconAvatar">
+                        {% if row.getAvatar is not empty %}
+                            <img src="{{ row.getAvatar }}" class="img-responsive">
+                        {%else %}
+                            <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" class="img-responsive">
+                        {% endif %}
                         </div>
                     </td>
                     <td>{{ row.getLastName }}</td>
@@ -105,7 +104,7 @@ jQuery(function ($) {
                 first_name: {
                     required: true
                 },
-                {% if not edit %}
+                {% if not admin.getId %}
                 password: {
                     required: true,
                     minlength: 6

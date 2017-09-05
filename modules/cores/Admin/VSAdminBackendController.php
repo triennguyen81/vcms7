@@ -183,7 +183,7 @@ class VSAdminBackendController extends VSControllerBackend
         // Get current url
         // If admin is already logged in and authenticated
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
-        if($admin instanceof VSAdminEntity) {
+        if ($admin instanceof VSAdminEntity) {
             VSRedirect::to('');
         }
 
@@ -204,11 +204,11 @@ class VSAdminBackendController extends VSControllerBackend
         // Basic validation
         $valid = array(
             'email'    => 'required|valid_email',
-            'password' => 'required|max_len,100|min_len,6'
+            'password' => 'required|max_len,100|min_len,6',
         );
 
         // If system require captcha input
-        if(CAPTCHA) {
+        if (CAPTCHA) {
             $valid['captcha'] = 'required';
         }
 
@@ -402,18 +402,18 @@ class VSAdminBackendController extends VSControllerBackend
     }
     public function index()
     {
-        $admins = $this->model->getAll();
+        $admins    = $this->model->getAll();
         $groups    = $this->__getGroups();
         $roles     = $this->__getRoles();
         $languages = $this->__getLanguages();
 
         $this->view->make(array(
-            'admins'      => $admins,
+            'admins'    => $admins,
             'groups'    => $groups,
             'roles'     => $roles,
             'languages' => $languages,
         ));
-}
+    }
 
     private function __getLanguages()
     {
@@ -506,13 +506,13 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $admins   = $this->model->getAll();
+            $admins = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 
             $this->setErrors($errors);
             $this->view->render('admin/index', array(
-                'admin'   => $this->model->parseEntity($this->request->post()),
+                'admin'  => $this->model->parseEntity($this->request->post()),
                 'list'   => $admins,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -533,7 +533,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             $this->view->render('admin/index', array(
                 'list'      => $list,
-                'admin'      => $item,
+                'admin'     => $item,
                 'groups'    => $groups,
                 'roles'     => $roles,
                 'languages' => $languages,
