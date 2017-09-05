@@ -1,5 +1,9 @@
 {% set pagingURL = BASE_URL~REQUEST.vs %}
-{% if paramString is not empty %}{% set pagingURL = pagingURL~"&"~paramString|join('&') %}{% endif %}
+
+{% if paramString is not empty %}
+    {% set pagingURL = pagingURL~"&"~paramString|join('&') %}
+{% endif %}
+
 {% if paging.total %}
     {{ LANG.t('global_paging_no',"Trang") }} {{ paging.current }}/{{ paging.total }} {{ LANG.t('global_paging_total',"Tổng số trang") }}
     <ul class="pagination pull-right" style="margin: 2px 0px;">
@@ -9,18 +13,20 @@
         {% if paging.last %}<li class="paginate_button"><a href="{{ pagingURL }}&page={{ paging.last }}">{{ LANG.t('global_paging_last',"Trang cuối") }}</a></li>{% endif %}
     </ul>
 {% else %}
-    {% if paging %}<ul class="pagination pull-right" style="margin: 2px 0px;">
-        {% set currentpage = REQUEST.get('page') %}
-        {% for key,page in paging %}
-            {% if key=='first' %}
-                <li class="paginate_button{% if currentpage== 1%} active{% endif %}"><a title="{{ LANG.t('global_paging_first',"Trang đầu") }}" href="{{ pagingURL }}">&lt;&lt;</a></li>
-            {% elseif key=='last' %}
-                <li class="paginate_button{% if currentpage==page %} active{% endif %}"><a title="{{ LANG.t('global_paging_last',"Trang cuối") }}" href="{{ pagingURL }}&page={{ page }}">&gt;&gt;</a></li>
-            {% elseif page=='...' %}<li class="paginate_button disabled"><a href="#">...</a></li>
-            {% else %}
-                <li class="paginate_button{% if currentpage==page %} active{% endif %}"><a title="{{ LANG.t('global_paging_no',"Trang") }} {{ page }}" href="{{ pagingURL ~ (page == 1 ? '' : '&page=' ~ page) }}">{{ page }}</a></li>
-            {% endif %}
-            </li>
-        {% endfor %}
-    </ul>{% endif %}
+    {% if paging %}
+        <ul class="pagination pull-right" style="margin: 2px 0px;">
+            {% set currentpage = REQUEST.get('page') %}
+            {% for key,page in paging %}
+                {% if key=='first' %}
+                    <li class="paginate_button{% if currentpage== 1%} active{% endif %}"><a title="{{ LANG.t('global_paging_first',"Trang đầu") }}" href="{{ pagingURL }}">&lt;&lt;</a></li>
+                {% elseif key=='last' %}
+                    <li class="paginate_button{% if currentpage==page %} active{% endif %}"><a title="{{ LANG.t('global_paging_last',"Trang cuối") }}" href="{{ pagingURL }}&page={{ page }}">&gt;&gt;</a></li>
+                {% elseif page=='...' %}<li class="paginate_button disabled"><a href="#">...</a></li>
+                {% else %}
+                    <li class="paginate_button{% if currentpage==page %} active{% endif %}"><a title="{{ LANG.t('global_paging_no',"Trang") }} {{ page }}" href="{{ pagingURL ~ (page == 1 ? '' : '&page=' ~ page) }}">{{ page }}</a></li>
+                {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 {% endif %}
