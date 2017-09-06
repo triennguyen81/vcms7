@@ -75,9 +75,14 @@ $('#generate-btn').click(function() {
 });
 
 function initPromotion() {
-    if ($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} || 
+    if (($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} && 
+    $("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) || 
         $('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
         $('#product-list .select').toggle(false);
+    }
+
+    if ($("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) {
+        $('#product-list .quantity').toggle(false);
     }
 }
 </script>

@@ -13,6 +13,9 @@ trait VSPromotionModelTrait
     protected $_tableDiscountProduct  = TABLE_PREFIX . 'promotions_discount_products';
     protected $_discountProductPrefix = 'promotions_discount_products_';
 
+    protected $_tableProductQuantities  = TABLE_PREFIX . 'promotions_products_quantities';
+    protected $_productQuantitiesPrefix = 'promotions_products_quantities_';
+
     /**
      * Get promotion by id.
      * @param  integer $id
@@ -33,6 +36,10 @@ trait VSPromotionModelTrait
             $this->loadUsers($promotion);
         }
 
+        if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
+            $this->loadProductsQuantities($promotion);
+        }
+
         $this->loadProducts($promotion);
 
         return $promotion;
@@ -46,6 +53,7 @@ trait VSPromotionModelTrait
                 $typeEntity = $this->__modelCouponCode->getByPromotion($promotion);
                 break;
 
+            case VSPromotionType::PRODUCT_GROUP:
             case VSPromotionType::QUANTITY:
                 $typeEntity = $this->__modelQuantity->getByPromotion($promotion);
                 break;
@@ -64,20 +72,45 @@ trait VSPromotionModelTrait
      */
     public function loadProducts(VSPromotionEntity $promotion)
     {
-        $productPrefix = "products_";
-        $sql           = "SELECT p.* FROM " . TABLE_PREFIX . "products p " .
-        "LEFT JOIN " . $this->_tableObject . " cco " .
-        "ON p." . $productPrefix . "id=cco." . $this->_objectPrefix . "object_id " .
-        "WHERE cco." . $this->_objectPrefix . "promotion_id=? " .
-        "AND cco." . $this->_objectPrefix . "object_type=?";
+        $productPrefix = 'products_';
+        $sql           = 'SELECT p.* FROM ' . TABLE_PREFIX . 'products p ' .
+        'LEFT JOIN ' . $this->_tableObject . ' cco ' .
+        'ON p.' . $productPrefix . 'id=cco.' . $this->_objectPrefix . 'object_id ' .
+        'WHERE cco.' . $this->_objectPrefix . 'promotion_id=? ' .
+        'AND cco.' . $this->_objectPrefix . 'object_type=?';
 
         $data = $this->query($sql, array($promotion->getId(), 'Product'));
 
-        $modelProduct = VSModel::getInstance()->load("Product");
+        $modelProduct = VSModel::getInstance()->load('Product');
         foreach ($data as $row) {
             $product = $modelProduct->parseEntity($row);
             $promotion->addProduct($product);
         }
+    }
+
+    /**
+     * Load products quantities for a promotion.
+     * @param  VSPromotionEntity $promotion
+     */
+    public function loadProductsQuantities(VSPromotionEntity $promotion)
+    {
+        $list = array();
+        $data = $this->get(
+            array(
+                $this->_productQuantitiesPrefix . 'product_id',
+                $this->_productQuantitiesPrefix . 'quantity',
+            ),
+            array(
+                $this->_productQuantitiesPrefix . 'promotion_id' => $promotion->getId(),
+            ),
+            '', $this->_tableProductQuantities
+        );
+
+        foreach ($data as $v) {
+            $list[$v[$this->_productQuantitiesPrefix . 'product_id']] = $v[$this->_productQuantitiesPrefix . 'quantity'];
+        }
+
+        $promotion->addProductsQuantities($list);
     }
 
     /**
@@ -87,12 +120,12 @@ trait VSPromotionModelTrait
     public function loadUsers(VSPromotionEntity $promotion)
     {
         $userPrefix = 'users_';
-        $sql        = "SELECT u.* FROM " . TABLE_PREFIX . "users u " .
-        "LEFT JOIN " . $this->_tableObject . " cco " .
-        "ON u." . $userPrefix . "id=cco." . $this->_objectPrefix . "object_id " .
-        "WHERE cco." . $this->_objectPrefix . "promotion_id=? " .
-        "AND cco." . $this->_objectPrefix . "object_type=? " .
-            "ORDER BY u." . $userPrefix . "first_name,u." . $userPrefix . "last_name";
+        $sql        = 'SELECT u.* FROM ' . TABLE_PREFIX . 'users u ' .
+        'LEFT JOIN ' . $this->_tableObject . ' cco ' .
+        'ON u.' . $userPrefix . 'id=cco.' . $this->_objectPrefix . 'object_id ' .
+        'WHERE cco.' . $this->_objectPrefix . 'promotion_id=? ' .
+        'AND cco.' . $this->_objectPrefix . 'object_type=? ' .
+            'ORDER BY u.' . $userPrefix . 'first_name,u.' . $userPrefix . 'last_name';
 
         $data = $this->query($sql, array($promotion->getId(), 'User'));
 

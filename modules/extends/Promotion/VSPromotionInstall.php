@@ -133,6 +133,13 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('promotion_id', 'product_id'))->unique()
             ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('promotions_products_quantities')
+            ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id chương trình khuyến mãi')
+            ->addColumn('product_id')->setInt(11)->unsigned()->notNull()->addComment('ID của sản phẩm thuộc nhóm giảm giá')
+            ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
+            ->addIndex(array('promotion_id', 'product_id'))->unique()
+            ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
 

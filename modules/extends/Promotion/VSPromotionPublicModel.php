@@ -250,15 +250,15 @@ class VSPromotionPublicModel extends VSModelPublic
             return false;
         }
 
-        $sql = "SELECT po.*, promo.* FROM " . $this->_tableName . " promo " .
-        "RIGHT JOIN " . $this->_tableObject . " po " .
-        "ON " . $this->_objectPrefix . "promotion_id=" . $this->_primaryKey .
-        " WHERE promo." . $this->_fieldPrefix . "start <= " . $this->doQuote($timestamp) .
-        " AND promo." . $this->_fieldPrefix . "end >= " . $this->doQuote($timestamp) .
-        " AND promo." . $this->_fieldPrefix . "status > 0" .
-        " AND po." . $this->_objectPrefix . "object_id IN (" . VSString::implode(", ", VSArray::keys($products)) . ")" .
-        " AND po." . $this->_objectPrefix . "object_type = " . $this->doQuote('Product') .
-        " ORDER BY " . $this->_fieldPrefix . "start DESC";
+        $sql = 'SELECT po.*, promo.* FROM ' . $this->_tableName . ' promo ' .
+        'RIGHT JOIN ' . $this->_tableObject . ' po ' .
+        'ON ' . $this->_objectPrefix . 'promotion_id=' . $this->_primaryKey .
+        ' WHERE promo.' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($timestamp) .
+        ' AND promo.' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($timestamp) .
+        ' AND promo.' . $this->_fieldPrefix . 'status > 0' .
+        ' AND po.' . $this->_objectPrefix . 'object_id IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' .
+        ' AND po.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote('Product') .
+        ' ORDER BY ' . $this->_fieldPrefix . 'start DESC';
         $data = $this->query($sql);
 
         if (empty($data)) {
@@ -271,7 +271,13 @@ class VSPromotionPublicModel extends VSModelPublic
         foreach ($data as $row) {
             $promotion = $promotionHandler->getByPromotionId($row[$this->_primaryKey]);
             if (false === $promotion) {
+                // $promotion = $this->getItem($row[$this->_primaryKey]);
                 $promotion = $this->parseEntity($row);
+
+                if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
+                    $this->loadProductsQuantities($promotion);
+                }
+
                 $promotionHandler->addPromotion($promotion);
             }
 

@@ -97,6 +97,10 @@ class VSPromotionModel extends VSModelBackend
         if (!empty($data['product_id_selected'])) {
             $this->__addDiscountProduct($promotionId, $data['product_id_selected']);
         }
+        // Add product quantity for promotion
+        if (!empty($data['product_quantity'])) {
+            $this->__addProductQuantity($promotionId, $data['product_quantity']);
+        }
         // Add list of users for promotion
         if (!empty($data['user_ids'])) {
             $this->__addObjects($promotionId, 'User', $data['user_ids']);
@@ -148,6 +152,10 @@ class VSPromotionModel extends VSModelBackend
         if (!empty($data['product_id_selected'])) {
             $this->__addDiscountProduct($promotionId, $data['product_id_selected']);
         }
+        // Add product quantity for promotion
+        if (!empty($data['product_quantity'])) {
+            $this->__addProductQuantity($promotionId, $data['product_quantity']);
+        }
         // Add list of users for promotion
         if (!empty($data['user_ids'])) {
             $this->__addObjects($promotionId, 'User', $data['user_ids']);
@@ -168,6 +176,7 @@ class VSPromotionModel extends VSModelBackend
                 }
 
                 break;
+            case VSPromotionType::PRODUCT_GROUP:
             case VSPromotionType::QUANTITY:
                 $data['quantity']['promotion_id'] = $promotionId;
                 $this->__modelQuantity->add($data['quantity']);
@@ -185,18 +194,18 @@ class VSPromotionModel extends VSModelBackend
         }
 
         if (empty($promotionId)) {
-            throw new VSException(__METHOD__ . " - Promotion id is empty");
+            throw new VSException(__METHOD__ . ' - Promotion id is empty');
         }
 
         $moduleName = VSModule::parseModuleName($object);
 
         $data = array(
-            $this->_objectPrefix . "promotion_id" => $promotionId,
-            $this->_objectPrefix . "object_type"  => $moduleName,
+            $this->_objectPrefix . 'promotion_id' => $promotionId,
+            $this->_objectPrefix . 'object_type'  => $moduleName,
         );
 
         foreach ($objectIds as $id) {
-            $data[$this->_objectPrefix . "object_id"] = $id;
+            $data[$this->_objectPrefix . 'object_id'] = $id;
             $this->insert($data, $this->_tableObject);
         }
     }
@@ -265,12 +274,47 @@ class VSPromotionModel extends VSModelBackend
         );
     }
 
+    /**
+     * Add product quantity in list product that applied promotion
+     * @param  integer $promotionId promotion id
+     * @param  array   $quantityProduct quantity of products
+     * @return void
+     */
+    private function __addProductQuantity($promotionId = 0, $quantityProduct = array())
+    {
+        if (empty($promotionId) || empty($quantityProduct)) {
+            return;
+        }
+
+        $resultDelete = $this->massDelete(
+            array(
+                $this->_productQuantitiesPrefix . 'promotion_id' => $promotionId,
+            ),
+            $this->_tableProductQuantities
+        );
+
+        if ($result === false) {
+            throw new VSException(__METHOD__ . " - There was an error while updating product quantity for promotion");
+        }
+
+        $data = array(
+            $this->_productQuantitiesPrefix . 'promotion_id' => $promotionId,
+        );
+
+        foreach ($quantityProduct as $productId => $quantity) {
+            $data[$this->_productQuantitiesPrefix . 'product_id'] = $productId;
+            $data[$this->_productQuantitiesPrefix . 'quantity']   = $quantity;
+
+            $this->insert($data, $this->_tableProductQuantities);
+        }
+    }
+
     public function getAll($filters = array())
     {
         $isSearch     = false;
-        $sql          = "SELECT * FROM " . $this->_tableName . " p ";
+        $sql          = "SELECT * FROM " . $this->_tableName . ' p ';
         $conditions   = array();
-        $conditions[] = $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions[] = $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         // Check keyword length
         if (isset($filters['title'])) {

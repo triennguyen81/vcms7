@@ -144,11 +144,14 @@
             <input id="buying-quantity" value="{{ promotion.typeEntity.getQuantity }}" name="quantity[quantity]" type="number" class="form-control" style="text-align: right;"{{ promotion.getId?' disabled':'' }} />
             <p class="help-block">{% lang promotion_buying_quantity_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>
         </div>
-        <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
+        <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") and promotion.getType != constant("VSPromotionType::PRODUCT_GROUP") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
             <select id="quantity-type" name="quantity[type]" class="form-control" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
-                <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
-                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
+                {#<option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
+                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>#}
+            {% for value, text in constant("VSPromotionQuantityType::TYPE") %}
+                <option value="{{ value }}"{{ promotion.typeEntity.getType == value ? ' selected=""' }}>{{ LANG.t('promotion_quantity_type_' ~ value, text) }}</option>
+            {% endfor %}
             </select>
         </div>
     </div>
@@ -180,14 +183,17 @@
                     <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
                 </div>
                 <div class="col-md-12" id="product-list">
+                    {% set productQuantity = 0 %}
+                    {% set selectProduct = 0 %}
+                    {% set selectProductLabel = LANG.t('promotion_discount', 'Giảm giá') %}
+                    {% set productQuantityLabel = LANG.t('promotion_buying_quantity', 'Mua với số lượng') %}
                     {% if promotion.getId %}
                         {% set items = promotion.products %}
+                        {% set productQuantity = promotion.productsQuantities %}
                         {% set objectId = promotion.getId %}
                     {% else %}
                         {% set items = products %}
                     {% endif %}
-                    {% set selectProduct = 0 %}
-                        {% set selectProductLabel = LANG.t('promotion_discount', 'Giảm giá') %}
                     {% if discountProduct %}
                         {% set selectProduct = discountProduct.getId %}
                     {% endif %}

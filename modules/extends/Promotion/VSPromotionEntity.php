@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "VSPromotionTypeEntity" . PHP_EXT;
+require_once __DIR__ . DS . 'VSPromotionTypeEntity' . PHP_EXT;
 
 class VSPromotionEntity extends VSEntity
 {
@@ -17,8 +17,9 @@ class VSPromotionEntity extends VSEntity
     private $__end        = null;
     private $__objectIds  = array();
 
-    private $__products = array();
-    private $__users    = array();
+    private $__products           = array();
+    private $__productsQuantities = array();
+    private $__users              = array();
 
     public function hasUser(VSUserEntity $user)
     {
@@ -53,6 +54,18 @@ class VSPromotionEntity extends VSEntity
     public function products()
     {
         return $this->__products;
+    }
+
+    public function productsQuantities()
+    {
+        return $this->__productsQuantities;
+    }
+
+    public function addProductsQuantities($productsQuantities = array())
+    {
+        if (VSArray::valid($productsQuantities)) {
+            $this->__productsQuantities = $productsQuantities;
+        }
     }
 
     public function addProducts($products = array())

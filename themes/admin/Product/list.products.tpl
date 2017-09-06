@@ -26,5 +26,13 @@
             <input id="selected-{{ item.getId }}" type="radio" name="product_id_selected" value="{{ item.getId }}"{{ selectProduct == item.getId ? ' checked="checked"' }}>
         </div>
     {% endif %}
+    {% if productQuantity is defined %}
+        <div class="quantity form-inline col-md-4">
+            <div class="form-group">
+                <label>{{ productQuantityLabel }}</label>
+                <input value="{{ productQuantity[item.getId] ?: 1 }}" name="product_quantity[{{ item.getId }}]" type="number" class="form-control" style="text-align: right; width: 70px"/>
+            </div>
+        </div>
+    {% endif %}
 </div>
 {% endfor %}

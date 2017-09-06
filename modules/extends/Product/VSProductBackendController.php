@@ -236,8 +236,10 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         if (VSModule::checkInstall('Promotion')) {
-            $vars['selectProduct']      = 1;
-            $vars['selectProductLabel'] = $this->lang->t('promotion_discount', 'Giảm giá');
+            $vars['selectProduct']        = 1;
+            $vars['productQuantity']      = 1;
+            $vars['selectProductLabel']   = $this->lang->t('promotion_discount', 'Giảm giá');
+            $vars['productQuantityLabel'] = $this->lang->t('promotion_buying_quantity', 'Mua với số lượng');
         }
 
         $this->view->render($template, $vars);

@@ -233,7 +233,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion = $this->model->getItem($id);
-
+            // ddd($promotion);
             // Get product images if type is coupon codes
             $productImgs = array();
             $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->products()));
@@ -345,8 +345,7 @@ class VSPromotionBackendController extends VSControllerBackend
             try {
                 $data['start'] = $startTime->toDateTimeString();
                 $data['end']   = $endTime->toDateTimeString();
-
-                $title = $this->request->post('title');
+                $title         = $this->request->post('title');
 
                 if (false === $promotion) {
                     $promotionId = $this->model->add($data);
@@ -397,15 +396,15 @@ class VSPromotionBackendController extends VSControllerBackend
             $products    = array();
             $productImgs = array();
             if (!empty($productIds)) {
-                $modelProduct = VSModel::getInstance()->load("Product");
+                $modelProduct = VSModel::getInstance()->load('Product');
                 $products     = $modelProduct->getByIds($productIds);
-                $productImgs  = $this->modelFile->getRepresentative("Product", $productIds);
+                $productImgs  = $this->modelFile->getRepresentative('Product', $productIds);
             }
             // Get users
             $users   = array();
             $userIds = $this->request->post('user_ids');
             if (!empty($userIds)) {
-                $modelUser = VSModel::getInstance()->load("User");
+                $modelUser = VSModel::getInstance()->load('User');
                 $users     = $modelUser->getByIds($userIds);
             }
 
