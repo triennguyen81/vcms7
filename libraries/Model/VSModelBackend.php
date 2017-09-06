@@ -82,10 +82,14 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if($this->_entity->hasField('slug')) {
-            $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
-            if($result > 0) {
-                throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+            if(VSSetting::s('seo_check_duplicate_slug',1)) {
+                $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
+                if($result > 0) {
+                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+                }
             }
+
+            $data['slug'] .= '-'.VSString::randomText(8);
         }
 
         $itemId = $this->insert($this->_entity->getMappingData());
