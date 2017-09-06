@@ -60,7 +60,7 @@ $('#frm-product').validate({
                 $('#product-modal-error').show('slow');
             }
             else {
-                $vsSystem.callback($productQuickCreateCallback, data);
+                $vsSystem.call($productQuickCreateCallback, data);
                 $('#modal-product').modal('hide');
                 $('#frm-product').trigger('reset');
                 $("#product-unit").val('').trigger('change');

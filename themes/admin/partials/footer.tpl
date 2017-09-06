@@ -64,20 +64,6 @@ function initCheckAll(formId, chkAllId, chkItemClass) {
     });
 }
 
-function submitForm(frm, action, str) {
-    var flag = 1;
-    var upd = document.getElementById('selUpdate').value;
-    if (upd == 'del' || upd == 'delAll') {
-        if (confirm(str) == false) {
-            flag = 0;
-        }
-    }
-    if (flag == 1) {
-        frm.action = action;
-        frm.submit();
-    }
-}
-
 function doUpdate(url) {
     var chk = document.getElementsByName('chkId[]');
     for (i = 0; i < chk.length; i++) {
@@ -114,8 +100,15 @@ function unBlockPage()
 
 function initVSBox() {
     var windowHeight = $(window).height();
-    var vsbox = $('[data-popup="vsbox"]').venobox({
-        frameheight: (windowHeight - 80) + 'px'
+    var vsbox = $('.vs-box').venobox({
+        frameheight: (windowHeight - 80) + 'px',
+        cb_pre_open: function($obj) {
+            if($vsSystem.isDefined($obj.data('callback'))) {
+                return $vsSystem.call($obj.data('callback'), $obj);
+            }
+
+            return true;
+        }
     });
 }
 

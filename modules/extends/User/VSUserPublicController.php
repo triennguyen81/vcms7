@@ -718,7 +718,7 @@ class VSUserPublicController extends VSControllerPublic
         $notError   = 0;
         if (is_array($inputFiles) && !empty($inputFiles)) {
             if ($inputFiles['error'] == UPLOAD_ERR_OK) {
-                $fileNameSafe = VSFile::filterFileName($inputFiles['name']);
+                $fileNameSafe = VSFile::filterName($inputFiles['name']);
                 $fileExt      = VSFile::getExtension($fileNameSafe);
                 $dataFiles    = array(
                     'name'          => VSFile::getName($fileNameSafe),
@@ -761,7 +761,7 @@ class VSUserPublicController extends VSControllerPublic
         $notError   = 0;
         if (is_array($inputFiles) && !empty($inputFiles)) {
             if ($inputFiles['error'] == UPLOAD_ERR_OK) {
-                $fileNameSafe = VSFile::filterFileName($inputFiles['name']);
+                $fileNameSafe = VSFile::filterName($inputFiles['name']);
                 $fileExt      = VSFile::getExtension($fileNameSafe);
                 $dataFiles    = array(
                     'name'          => VSFile::getName($fileNameSafe),

@@ -114,26 +114,26 @@ class VSModuleModel extends VSModule
         $installer = VSInstaller::getInstance()->load($installerClass);
         $result    = $this->__validateInstaller($installer);
 
-        $upgradePath = $modulePath.'Upgrade'.DS;
-        if(file_exists($upgradePath)) {
-            $files = VSDir::all($upgradePath);
-            foreach($files as $key => $file) {
-                if(VSString::getLast($file->name(), '.') == 'lock') {
-                    unset($files[$key]);
-                    continue;
-                }
-
-                $name = VSString::removeLast($file->name());
-                if(file_exists($upgradePath.$name.'.lock')) {
-                    unset($files[$key]);
-                }
-            }
-
-            $firstConverterFile = VSArray::first($files);
-            require_once $firstConverterFile->path();
-            $converter = new VSUpgradeConverter();
-            $converter->run($installer);
-        }
+        // $upgradePath = $modulePath.'Upgrade'.DS;
+        // if(file_exists($upgradePath)) {
+        //     $files = VSDir::all($upgradePath);
+        //     foreach($files as $key => $file) {
+        //         if(VSString::getLast($file->name(), '.') == 'lock') {
+        //             unset($files[$key]);
+        //             continue;
+        //         }
+        //
+        //         $name = VSString::removeLast($file->name());
+        //         if(file_exists($upgradePath.$name.'.lock')) {
+        //             unset($files[$key]);
+        //         }
+        //     }
+        //
+        //     $firstConverterFile = VSArray::first($files);
+        //     require_once $firstConverterFile->path();
+        //     $converter = new VSUpgradeConverter();
+        //     $converter->run($installer);
+        // }
 
         $version = VSVersion::create($module->getVersion());
         if (!$installer->validateUpgrade($version)) {
@@ -173,7 +173,6 @@ class VSModuleModel extends VSModule
             'status'    => 1,
         );
 
-        $menuModel->setNoCommit();
         $menuResult = $menuModel->count('admin_menus_path='.$this->doQuote($menuPath));
         if ($menuResult < 1) {
             $menuId = $menuModel->add($menuData);
@@ -230,7 +229,6 @@ class VSModuleModel extends VSModule
             );
         }
 
-        $installer->end();
         return $installer;
     }
 
@@ -269,7 +267,7 @@ class VSModuleModel extends VSModule
                     'Bạn có thể tiến hành cài đặt bằng cách bấm vào tên module tương ứng tại đây: %s'
                 ), VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
             ));
-            
+
             throw new VSException(
                 'Module %s cần được cài đặt trước khi install %s.',
                 'module_dependencies_not_installed',

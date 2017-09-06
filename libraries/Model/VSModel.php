@@ -268,7 +268,7 @@ class VSModel
     {
         $itemId = intval($itemId);
 
-        if ($reload === false && isset($this->_items[$itemId])) {
+        if (false === $reload && isset($this->_items[$itemId])) {
             return $this->_items[$itemId];
         }
 

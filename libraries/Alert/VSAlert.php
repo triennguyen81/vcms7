@@ -71,6 +71,13 @@ class VSAlert
     }
 
     /**
+     * Reset all previous set messages.
+     */
+    public static function reset() {
+        return VSAlertHandler::getInstance()->reset();
+    }
+
+    /**
      * Set info messages.
      * @param   mixed   $errorMessages  - String of message or array contain list of messages.
      * @param   string  $title          - Title of alert group.

@@ -40,7 +40,7 @@ $('#modal-confirm').on('show.bs.modal', function (e) {
 
             var $buttonData = $button.data();
             $buttonData.object = $button;
-            if($vsSystem.callback($callback, $buttonData)) {
+            if($vsSystem.call($callback, $buttonData)) {
                 $modal.modal('hide');
             }
         });

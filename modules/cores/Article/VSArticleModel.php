@@ -4,6 +4,7 @@
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author Nam Nguyen (nam.nv@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
@@ -189,7 +190,6 @@ class VSArticleModel extends VSModelBackend
 
         // Adding tags
         $tagModel = VSModel::getInstance()->load('Tag');
-        $tagModel->setNoCommit();
         $tagModel->addTags($this, $itemId, $tags);
     }
 
@@ -217,10 +217,6 @@ class VSArticleModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $this->_noCommit = true;
-        parent::setNoCommit();
-
-        $this->start();
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
@@ -252,8 +248,6 @@ class VSArticleModel extends VSModelBackend
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
         }
-
-        $this->end();
 
         return $itemId;
     }

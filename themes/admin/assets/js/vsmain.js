@@ -40,6 +40,22 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    hideMessage: function() {
+        $('.ajax-message').hide('slow');
+    },
+    showInfo: function($message, $title) {
+        $('#ajax-info-msg').html($message);
+        $('#ajax-info').show('slow');
+    },
+    /**
+     * Show error box.
+     * @param  {String} $message
+     * @param  {String} $title
+     */
+    showError: function($message, $title) {
+        $('#ajax-error-msg').html($message);
+        $('#ajax-error').show('slow');
+    },
     tabs: function($selector) {
         console.log('function called');
         $selector.on('show.bs.tab','.nav-tabs a[data-toggle="tab"]', function (e) {
@@ -82,7 +98,7 @@ $vsAdmin = {
             }
         })
         .fail(function( $jqXHR, $textStatus ) {
-            var $response = { jqXHR: $jqxHR, message: $textStatus };
+            var $response = { jqXHR: $jqXHR, message: $textStatus };
             $options.fail($response);
         });
 

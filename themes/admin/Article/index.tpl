@@ -153,7 +153,7 @@
 {% include 'Path/reset.modal.tpl' %}
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}

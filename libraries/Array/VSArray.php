@@ -173,6 +173,23 @@ class VSArray
     }
 
     /**
+     * Prepend one or more elements to the beginning of an array.
+     * @param array $array - The array to prepend element to.
+     * @param mixed $value1 - Value to prepend.
+     * @param [mixed $value2[, mixed $value3]...]
+     * @return array
+     */
+    public static function unshift(&$array, $value1) {
+        $params = array_merge(
+            array(&$array, $value1),
+            array_slice(func_get_args(),2)
+        );
+
+        $result = call_user_func_array('array_unshift',$params);
+
+        return $result;
+    }
+    /**
      * Shift an element off the beginning of array.
      * Same as php array_shift but have option to preserve keys.
      * @param  array $array

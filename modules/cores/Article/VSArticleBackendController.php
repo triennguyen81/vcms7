@@ -254,18 +254,10 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
+            $this->model->start();
             $articleId = $this->model->add($data);
-
-            if ($articleId) {
-                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
-                }
-
-                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $articleId);
-                }
-            }
-
+            $this->model->end();
+            
             $msg = $this->lang->t('article_add_success', 'Thêm Bài viết mới thành công!');
             VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0)  . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));

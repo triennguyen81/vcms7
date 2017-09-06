@@ -1,6 +1,13 @@
 <?php
 /**
- * Class VSHelperModel
+ * Class VSFileType
+ * @category Module
+ * @package File
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
+ * @since VCMS 7.0, File 1.0
  */
 
 class VSFileType extends VSModelBackend
@@ -47,18 +54,24 @@ class VSFileType extends VSModelBackend
         return $data;
     }
 
-    public function getIdByExt($ext)
+    /**
+     * Get file type by specified extension.
+     * @param  string $extension
+     * @return VSFileTypeEntity
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getByExtension($extension = '')
     {
-        if (empty($ext)) {
+        if (empty($extension)) {
             return false;
         }
 
-        $type = $this->first(array('file_types_id'), array('file_types_extension' => $ext));
+        $data = $this->first(array(),
+            array($this->_fieldPrefix.'extension' => $extension)
+        );
 
-        if (isset($type['file_types_id']) && !empty($type['file_types_id'])) {
-            return $type['file_types_id'];
-        }
+        if(empty($data)) return false;
 
-        return false;
+        return $this->parseEntity($data);
     }
 }

@@ -1,0 +1,89 @@
+<?php
+/**
+ * Class VSFileSetting
+ * @category Module
+ * @package File
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMs 7.5, File 1.1
+ */
+
+class VSFileBrowserSetting {
+    private $__object = 'File';
+    private $__objectId = null;
+    private $__group = 'image';
+
+    private $limit = null;
+    private $responsive = true;
+
+    public function group() {
+        return $this->__group;
+    }
+
+    public function setGroup($group = 'image') {
+        $this->__group = strtolower($group);
+
+        return $this;
+    }
+
+    public function objectId() {
+        return $this->__objectId;
+    }
+
+    public function setObjectId($objectId = 0) {
+        $this->__objectId = intval($objectId);
+        return $this;
+    }
+
+    public function object() {
+        return $this->__object;
+    }
+
+    public function setObject($object = 'File') {
+        $this->__object = ucfirst($object);
+
+        return $this;
+    }
+
+    /**
+     * Just php magic method.
+     * @param  string $method - Name of called method.
+     * @param  array $args   - List of arguments.
+     * @return mixed
+     */
+    public function __call($method, $args)
+    {
+        return $this->__processCall($method, $args);
+    }
+
+    private function __processCall($method, $args)
+    {
+        // Identify the declared property in child class
+        $methodType = substr($method, 0, 3);
+
+        if($methodType == 'set') {
+            // Set code
+            return $this;
+        }
+
+        if(null === $this->__object || null === $this->__group) {
+            throw new VSException(__METHOD__.' - Object and Group properties of this class has not been set to use this class');
+        }
+
+        if(!isset($this->$method)) {
+            $settingPrefix = $this->__object == 'File'?'':'_file';
+            $settingKey = strtolower($this->__object.$settingPrefix.'_'.$this->__group.'_'.$method);
+            $this->$method = VSSetting::s($settingKey, $args[0]);
+        }
+
+        return $this->$method;
+    }
+
+    public function __construct($properties = array()) {
+        if(isset($properties['object'])) $this->setObject($properties['object']);
+        if(isset($properties['object_id'])) $this->setObjectId($properties['object_id']);
+        if(isset($properties['group'])) $this->setGroup($properties['group']);
+        if(isset($properties['limit'])) $this->limit = $properties['limit'];
+    }
+}

@@ -259,20 +259,6 @@ class VSRequest implements VSInterfaceLibrary
     }
 
     /**
-     * r
-     * @param string $path
-     * @return string
-     */
-    public static function r($path = '')
-    {
-        if (defined('VS_ADMIN')) {
-            return VSURL::base() . $path;
-        } else {
-            return VSURL::base() . BASE_INDEX . VS_URI . $path;
-        }
-    }
-
-    /**
      * isGET
      * @return boolean
      */
@@ -366,6 +352,10 @@ class VSRequest implements VSInterfaceLibrary
     public static function get($key = null, $default = null)
     {
         return static::lookup($_GET, $key, $default);
+    }
+
+    public function isset($key) {
+        return isset($_GET[$key]);
     }
 
     public static function setPost($key, $value = "") {

@@ -13,6 +13,10 @@ class VSAlertHandler {
     private static $__instance = null;
     protected $_groups = array();
 
+    public function reset() {
+        $this->_groups = array();
+    }
+    
     public function groups($sort = false) {
         $groups = $this->_groups;
         if($sort) ksort($groups);
@@ -107,7 +111,7 @@ class VSAlertHandler {
         $group->addMessages($messages);
         // Prevent title overwrite null or empty setting
         if(null !== $title) $group->setTitle($title);
-        
+
         return $this;
     }
 

@@ -89,8 +89,7 @@ class VSModelBackend extends VSModel
         }
 
         $itemId = $this->insert($this->_entity->getMappingData());
-        if ($itemId===false) {
-            $this->back();
+        if (false === $itemId) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
                 'global_insert_item_error', get_class($this)
@@ -100,18 +99,18 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entityHasParents && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            try {
-                $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+        if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
 
-                $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-                $this->_entity->addParentIds($categoryIds);
-                $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
+            $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
+            $this->_entity->addParentIds($categoryIds);
+            $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
+        }
+
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
         }
 
         $this->__saveAttribute($itemId, $data);
@@ -200,6 +199,11 @@ class VSModelBackend extends VSModel
         $this->__saveAttribute($itemId,$data);
 
         if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
+
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
+        }
 
         if ($this->_entity->hasField('slug')
         && VSSetting::s('path_auto_add', 1)) {
@@ -323,7 +327,7 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = array(), $tableName = '')
     {
-        if(empty($data)) {ddd($data);
+        if(empty($data)) {
             throw new VSException(__METHOD__." - Data is empty to insert");
         }
 

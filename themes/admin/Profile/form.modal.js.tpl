@@ -31,7 +31,7 @@ $('#frm-profile').validate({
                 $('#profile-modal-error').show('slow');
             }
             else {
-                $vsSystem.callback($profileQuickCreateCallback, data);
+                $vsSystem.call($profileQuickCreateCallback, data);
             }
         })
         .fail(function( jqXHR, textStatus ) {

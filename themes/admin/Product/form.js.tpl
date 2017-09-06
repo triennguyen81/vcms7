@@ -64,7 +64,7 @@ $('#frm-product').submit(function(){
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) and SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
 {% include 'partials/rte.tpl' %}
 {% endif %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>

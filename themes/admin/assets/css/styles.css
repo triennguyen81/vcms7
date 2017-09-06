@@ -1,3 +1,11 @@
+body,
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
+    font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
+}
+.mce-tinymce.mce-fullscreen{
+    z-index: 9999
+}
+
 .sticky-wrapper {
     width: 200px;
 }
@@ -8,3 +16,10 @@
 .info-box-icon a { color: #fff; }
 .info-box-icon a:hover { color: #eeeeee; }
 .info-box-number a { color: #333; }
+
+/** CSS for File **/
+.icon-folder { color: #EAD946 }
+.list-files .file-featured, .list-files .file-remove { position: absolute; top: -8px; }
+.list-files .file-featured { left: -8px; }
+.list-files .file-featured .iradio_minimal-blue { box-shadow: 2px 2px 5px #888; border-radius: 10px; background-color: #fff; }
+.list-files .file-remove { right: -8px; }
