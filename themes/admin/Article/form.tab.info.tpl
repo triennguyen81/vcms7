@@ -98,9 +98,8 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
                 {% taginput article = data.getId %}
             {% endif %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0
-            and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                {% include 'File/data.tpl' %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0 %}
+                {% fileinput REQUEST.vs(0) = data.getId type = 'image'  %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0
             and SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}

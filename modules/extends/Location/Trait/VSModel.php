@@ -24,7 +24,7 @@ trait VSLocationModelTrait {
             throw new VSException(__METHOD__." - Object is not specified to get location");
         }
 
-        $objectType = VSModule::parseModuleName($object);
+        $objectType = VSModule::parseName($object);
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'object_type' => $objectType,
             $this->_fieldPrefix.'object_id' => $object->getId()

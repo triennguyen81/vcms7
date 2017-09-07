@@ -5,7 +5,7 @@
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.3
+ * @version 1.4
  * @since VCMS 7.1, Product 1.0
  */
 
@@ -30,18 +30,123 @@ class VSProductBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
         $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postProduct() {
+        $productId = $this->request->post('product_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $product = $this->model->getItem($productId);
+            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+            $unit = $modelUnit->getItem($product->getUnitId());
+
+            $dataProduct = $product->toArray();
+            $dataProduct['unit'] = $unit->toArray();
+            $result['product'] = $dataProduct;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    /**
+     * Get unit of specified product's id.
+     */
+    public function postProductUnit() {
+        $productId = $this->request->post('product_id');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $product = $this->model->getItem($productId);
+            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+            $unit = $modelUnit->getItem($product->getUnitId());
+            $result['unit'] = array(
+                'id' => $unit->getId(),
+                'title' => $unit->getTitle()
+            );
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function unit() {
+        $this->view->render('Product/Unit/form');
+    }
+
+    private function __suggestProduct($keyword, $ignoreIds) {
+        $products = $this->model->suggest($keyword, $ignoreIds);
+
+        $result = array();
+        foreach($products as $product) {
+            $a['id'] = $product->getId();
+            $a['text'] = $product->getTitle();
+            $result[] = $a;
+        }
+
+        if(empty($result)) {
+            if($this->model->countByKeyword($keyword) > 0) {
+                $result[] = array('hasSelected' => true);
+            }
+        }
+
+        return $result;
+    }
+
+    private function __suggestUnit($keyword) {
+        $modelUnit = VSModel::getInstance()->load($this->model,'Unit');
+        $units = $modelUnit->suggest($keyword);
+
+        $result = array();
+        foreach($units as $unit) {
+            $a['id'] = $unit->getId();
+            $a['text'] = $unit->getTitle();
+            $result[] = $a;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Suggest a product for auto complete form.
+     */
+    public function suggest() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+        $type = $this->request->vs(2);
+
+        if(strlen($keyword) < 3) return VSJson::response(array());
+
+        switch($type) {
+            case 'unit':
+                    $result = $this->__suggestUnit($keyword);
+                break;
+            default:
+                    $result = $this->__suggestProduct($keyword, $ignoreIds);
+                break;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postDeleteTierPrice(){
         $id = $this->request->post('id');
         $result = array('status' => true);
         try {
-            $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+            $modelTierPrice = VSModel::getInstance()->load($this->model,'TierPrice/');
             $modelTierPrice->deleteItem($id);
         }
         catch(VSException $e) {
@@ -80,7 +185,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $list = array();
         }
 
@@ -98,7 +203,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $excel         = VSFile::loadExcel($file['tmp_name']);
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::getInstance()->load('Attribute');
 
             $fields = array();
             $fieldCount = 0;
@@ -122,7 +227,7 @@ class VSProductBackendController extends VSControllerBackend
                         if($row->getRowIndex() == 1) {
                             $fieldName = $cell->getCalculatedValue();
                             // Product fields
-                            if(VSString::has($fieldName,"products_")) {
+                            if(VSString::has($fieldName,'products_')) {
                                 $fields[$cellIndex] = $fieldName;
                                 continue;
                             }
@@ -133,11 +238,11 @@ class VSProductBackendController extends VSControllerBackend
                             continue;
                         }
                         // Produt data
-                        if($cellIndex < $fieldCount) $product[$fields[$cellIndex]] = "".$cell->getCalculatedValue();
+                        if($cellIndex < $fieldCount) $product[$fields[$cellIndex]] = ''.$cell->getCalculatedValue();
                         else {
                             if(!isset($aFields[$cellIndex])) break;
 
-                            $attr[$aFields[$cellIndex]] = "".$cell->getCalculatedValue();
+                            $attr[$aFields[$cellIndex]] = ''.$cell->getCalculatedValue();
                         }
                         $cellIndex++;
                     }
@@ -155,10 +260,10 @@ class VSProductBackendController extends VSControllerBackend
                 }
             }
 
-            $msg = $this->lang->t('product_import_success', "Sản phẩm đã được cập nhật dữ liệu thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('product_import_success', 'Sản phẩm đã được cập nhật dữ liệu thành công');
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('product');
@@ -176,7 +281,7 @@ class VSProductBackendController extends VSControllerBackend
         $result = array('status' => true, 'message' => '');
 
          try {
-             $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+             $modelTierPrice = VSModel::getInstance()->load($this->model,'TierPrice/');
              $modelTierPrice->updateField($id, $type, $value);
          }
          catch(VSException $e) {
@@ -192,7 +297,7 @@ class VSProductBackendController extends VSControllerBackend
      */
     public function configurable()
     {
-        require_once "Configurable/VSProductConfigurable.php";
+        require_once 'Configurable/VSProductConfigurable.php';
         VSProductConfigurable::getInstance($this)->process();
     }
 
@@ -242,7 +347,7 @@ class VSProductBackendController extends VSControllerBackend
             $products   = $this->model->getAll($dataFilter);
             $categories = $this->modelCategory->getModuleCategories('Product');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Product/list.select', array(
@@ -271,7 +376,7 @@ class VSProductBackendController extends VSControllerBackend
                 'product_option_items_order'      => $this->request->post('order'),
             );
             $itemId                  = $optionItemModel->addItemWithoutValue($data);
-            $responseData['message'] = $this->lang->t('product_add_option_item_success', "Thêm thuộc tính mới cho tuỳ chọn thành công!");
+            $responseData['message'] = $this->lang->t('product_add_option_item_success', 'Thêm thuộc tính mới cho tuỳ chọn thành công!');
             $responseData['itemId']  = $itemId;
         } catch (VSException $e) {
             $responseData['result']  = false;
@@ -400,7 +505,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('product_delete_related_success', "Xoá sản phẩm liên quan thành công!");
+            $response['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
         } catch (VSException $e) {
             $response['result']  = false;
             $response['message'] = $e->message();
@@ -445,7 +550,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(
@@ -474,7 +579,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Product/Bundle/bundle', array(
@@ -500,7 +605,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $list = $this->model->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $list = array();
         }
 
@@ -558,7 +663,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeValues', $attributeValues);
                 $this->view->addGlobal('types', $modelAttribute->getTypes());
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
     }
@@ -581,7 +686,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd("go here");
+            // ddd('go here');
             // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
             // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
             return;
@@ -606,7 +711,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
         $product->setId('');
         $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
@@ -680,7 +785,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd("go here");
+            // ddd('go here');
             // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
             // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
             return;
@@ -735,7 +840,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
         $vars = array(
             'categories'      => $categories,
@@ -754,8 +859,8 @@ class VSProductBackendController extends VSControllerBackend
             $firstConfigurableProduct = current($product->configurableProducts());
 
             if(false !== $firstConfigurableProduct) {
-                $modelAttribute = VSModel::getInstance()->load("Attribute");
-                $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+                $modelAttribute = VSModel::getInstance()->load('Attribute');
+                $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,'Group');
                 $attributeGroup = $modelAttributeGroup->getByObject($firstConfigurableProduct);
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
@@ -893,19 +998,76 @@ class VSProductBackendController extends VSControllerBackend
      */
     public function checkSku()
     {
-        $message = "true";
+        $message = 'true';
         if (VSSetting::s('product_check_duplicate_sku', 0)) {
             $productId  = $this->request->vs(2);
             $productSKU = $this->request->get('sku');
 
             $result = $this->model->hasSKU($productSKU, $productId);
             if ($result === true) {
-                $message = $this->lang->t('product_duplicated_sku', "Mã sản phẩm bị trùng lặp");
+                $message = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
             }
 
         }
 
         VSJson::response($message);
+    }
+
+    public function postQuickSave()
+    {
+        $result = array('status' => true, 'message' => '');
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
+
+        $this->validate->filterRules(array(
+            'title'            => 'sanitize_string',
+            'sku'              => 'sanitize_string',
+            'slug'             => 'sanitize_string',
+            'title_tag'        => 'sanitize_string',
+            'meta_keyword'     => 'sanitize_string',
+            'meta_description' => 'sanitize_string',
+            'status'           => 'sanitize_numbers',
+        ));
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+            'sku'   => 'required',
+            'slug'  => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+        // Check duplicated sku
+        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'])) {
+            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
+        }
+
+        if (empty($errors)) {
+            try {
+                $this->model->start();
+                $productId = $this->model->add($data);
+                $this->model->end();
+
+                VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
+
+                $data['id'] = $productId;
+                $result['product'] = $data;
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $result['status'] = false;
+            $result['message'] = VSString::implode('<br />', $errors);
+        }
+
+        VSJson::response($result);
     }
 
     public function postSave()
@@ -932,7 +1094,6 @@ class VSProductBackendController extends VSControllerBackend
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',
-            // 'intro'            => 'sanitize_string',
             'slug'             => 'sanitize_string',
             'title_tag'        => 'sanitize_string',
             'meta_keyword'     => 'sanitize_string',
@@ -944,13 +1105,12 @@ class VSProductBackendController extends VSControllerBackend
             'title' => 'required',
             'sku'   => 'required',
             'slug'  => 'required',
-            // 'title_tag'  => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
         if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
-            $errors['sku'] = $this->lang->t('product_duplicated_sku', "Mã sản phẩm bị trùng lặp");
+            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
         }
 
         if (empty($errors)) {
@@ -965,14 +1125,15 @@ class VSProductBackendController extends VSControllerBackend
                 $data['special_from'] = empty($data['special_from'])?'':VSDateTime::parseInputDate($data['special_from']);
                 $data['special_to']   = empty($data['special_to'])?'':VSDateTime::parseInputDate($data['special_to']);
 
+                $this->model->start();
                 if ($product) {
                     $this->model->edit($productId, $data);
-                    $this->setMessage($this->lang->t('product_edit_success', "Sửa sản phẩm thành công!"));
+                    VSAlert::setSuccess($this->lang->t('product_edit_success', 'Sửa sản phẩm thành công!'));
                 } else {
                     $productId = $this->model->add($data);
                     $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->modelFile->addData($fileDocIds, 'product_doc', $productId);
-                    $this->setMessage($this->lang->t('product_add_success', "Thêm Sản phẩm mới thành công!"));
+                    VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
                 }
 
                 if(false === $product) $product = $this->model->getItem($productId);
@@ -980,6 +1141,7 @@ class VSProductBackendController extends VSControllerBackend
                     $this->model->syncConfigurablePrice($product);
                 }
 
+                $this->model->end();
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
@@ -994,7 +1156,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,
@@ -1011,13 +1173,13 @@ class VSProductBackendController extends VSControllerBackend
 
         // Identify submit routing
         $submitType = $this->request->post('submit');
-        $path       = "";
+        $path       = '';
         if ($submitType == 'duplicate') {
-            $path = "/" . $submitType . "/" . $productId;
+            $path = '/' . $submitType . '/' . $productId;
         } elseif ($submitType == 'add') {
-            $path = "/add/" . VSProductType::KEY[$data['type']];
+            $path = '/add/' . VSProductType::KEY[$data['type']];
         } elseif ($submitType == 'review') {
-            $path = "/edit/" . $productId;
+            $path = '/edit/' . $productId;
         }
 
         VSRedirect::to(VSRequest::vs(0) . $path . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));

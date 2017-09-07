@@ -23,19 +23,19 @@ class VSModel
      * Name of table that this model connect data.
      * @var string
      */
-    protected $_tableName = "";
+    protected $_tableName = '';
 
     /**
      * Table field prefix.
      * @var string
      */
-    protected $_fieldPrefix = "";
+    protected $_fieldPrefix = '';
 
     /**
      * Primary key field of schema.
      * @var string
      */
-    protected $_primaryKey = "";
+    protected $_primaryKey = '';
 
     public $virtualFilter = true;
     protected $_variables;
@@ -78,6 +78,28 @@ class VSModel
     protected $_noCommit = false;
 
     /**
+     * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
+     * Initialize in constructor will make error because of overload by recursion.
+     * This why we declare private property here without double low hyphen and use get magic method to initialize it.
+     * @var VSLanguage
+     */
+    private $lang = null;
+    /**
+     * Get magic method.
+     * @param  string $name - Name of inaccessible property.
+     * @return mixed
+     */
+    public function __get($name = '')
+    {
+        if ($name === 'lang') {
+            if (null === $this->lang) {
+                $this->lang = VSLanguage::loadLanguage();
+            }
+            return $this->lang;
+        }
+    }
+
+    /**
      * Get primary key property
      * @return string
      */
@@ -91,7 +113,8 @@ class VSModel
      */
     public function setNoCommit()
     {
-        $this->_noCommit = true;
+        VSAlert::setInfo('Please remove its in your method and better use transaction in Controller.');
+        VSException::deprecated(__METHOD__.' - This method is deprecated from VCMS 7.5.');
     }
 
     /**
@@ -116,7 +139,8 @@ class VSModel
      * Set the paging elements.
      * @param  array $pagingElements
      */
-    public function setPagingElements($pagingElements = array()) {
+    public function setPagingElements($pagingElements = array())
+    {
         $this->_pagingElements = $pagingElements;
     }
 
@@ -138,13 +162,17 @@ class VSModel
     {
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
-            if(empty($key) || !$this->_entity->hasField($key)) continue;
-            $arrayOrder[] = $this->_fieldPrefix . $key . " " . $order;
+            if (empty($key) || !$this->_entity->hasField($key)) {
+                continue;
+            }
+            $arrayOrder[] = $this->_fieldPrefix . $key . ' ' . $order;
         }
 
-        if(empty($arrayOrder)) return '';
+        if (empty($arrayOrder)) {
+            return '';
+        }
 
-        $sql = VSString::implode(", ", $arrayOrder);
+        $sql = VSString::implode(', ', $arrayOrder);
         return $sql;
     }
 
@@ -213,7 +241,7 @@ class VSModel
         if (empty($pageSize)) {
             $data = $this->query($sql);
         } else {
-            $data = $this->getPagingByCustomSQL($sql, $pageSize);
+            $data = $this->getPagingByCustomSQL($sql, $pageSize, true);
         }
 
         $items = $this->parseEntities($data);
@@ -240,14 +268,14 @@ class VSModel
     {
         $itemId = intval($itemId);
 
-        if ($reload === false && isset($this->_items[$itemId])) {
+        if (false === $reload && isset($this->_items[$itemId])) {
             return $this->_items[$itemId];
         }
 
         $data = $this->get(array(), array($this->_primaryKey => $itemId));
         if (empty($data)) {
-            $key     = $this->_entity->getModuleName() . "_item_not_exist";
-            $message = "Không tìm thấy đối tượng " . $this->_entity->getModuleName() . " với id được cung cấp";
+            $key     = $this->_entity->getModuleName() . '_item_not_exist';
+            $message = 'Không tìm thấy đối tượng ' . $this->_entity->getModuleName() . ' với id được cung cấp';
             throw new VSException($message, $key);
         }
 
@@ -285,11 +313,30 @@ class VSModel
     }
 
     /**
+     * Same as self::parseEntity but no need field prefix.
+     * This method usually use for parse post data from VSController.
+     * The purpose to create this function to hide the field prefix outside of Model and Entity.
+     * @param  array  $data
+     * @return VSEntity
+     * @see self::parseEntity for more information.
+     */
+    public function parseInput($data = array(), $item = null)
+    {
+        if ($item instanceof VSEntity) {
+            $data = VSArray::merge($item->toArray(), $data);
+        }
+
+        $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);
+
+        return $parsedItem;
+    }
+
+    /**
      * Convert raw data to entity.
      * @param  array  $data
      * @return VSEntity
      */
-    public function parseEntity($data = array(), $fieldPrefix = "")
+    public function parseEntity($data = array(), $fieldPrefix = '')
     {
         if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
@@ -323,29 +370,39 @@ class VSModel
      */
     public function getTableName()
     {
+        $trace     = debug_backtrace();
+        $className = $trace[1]['class'];
+        if (false === strpos($className, ENTITY)
+        && false === strpos($className, MODEL)) {
+            throw new VSException(__METHOD__.' - Only allowed to call from Model and Entity');
+        }
+
         return $this->_tableName;
     }
 
     /**
-     * Start transaction
+     * Start transaction.
+     * This become public method since VCMS 7.5.
      */
-    protected function start()
+    public function start()
     {
         $this->__db->start();
     }
 
     /**
-     * Commit the transaction
+     * Commit the transaction.
+     * This become public method since VCMS 7.5.
      */
-    protected function end()
+    public function end()
     {
         $this->__db->end();
     }
 
     /**
-     * Start PDO Rollback
+     * Start PDO Rollback.
+     * This become public method since VCMS 7.5.
      */
-    protected function back()
+    public function back()
     {
         $this->__db->back();
     }
@@ -362,11 +419,12 @@ class VSModel
 
     /**
      * Get dataset by cumstom SQL with specified page.
-     * @param  string $sql      - SQL statement to get data.
-     * @param  integer $pageSize - Number of records in each page.
-     * @return array           - List of records data.
+     * @param  string $sql          - SQL statement to get data.
+     * @param  boolean $paging      - Make query pagination.
+     * @param  integer $pageSize    - Number of records in each page.
+     * @return array                - List of records data.
      */
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null, $paging = false)
+    protected function getPagingByCustomSQL($sql = '', $pageSize = null, $paging = false)
     {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
@@ -379,14 +437,17 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
-        $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
-        $altSql = VSString::removeLast($altSql, " ORDER BY");
-        // $altSql = VSString::removeLast($altSql, " GROUP BY");
+        $select = VSString::removeFirst(VSString::getFirst($sql, 'FROM '), ' ');
+        $altSql = VSString::replace($sql, $select, 'COUNT(*) as numrows ');
+        $altSql = VSString::removeLast($altSql, ' ORDER BY');
+        // $altSql = VSString::removeLast($altSql, ' GROUP BY');
 
         $result = $this->query($altSql);
-        if(count($result) > 1) $this->_totalRows = count($result);
-        else $this->_totalRows = current($result)['numrows'];
+        if (count($result) > 1) {
+            $this->_totalRows = count($result);
+        } else {
+            $this->_totalRows = current($result)['numrows'];
+        }
 
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
@@ -396,8 +457,10 @@ class VSModel
             $startRow = 0;
         }
 
-        $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        if($paging===true) $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
+        if ($paging===true) {
+            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+        }
 
         return $this->query($sql);
     }
@@ -423,9 +486,9 @@ class VSModel
 
         $columns = empty($elms['columns']) ? array() : $elms['columns'];
         $where   = empty($elms['where']) ? array() : $elms['where'];
-        $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
+        $order   = empty($elms['order']) ? '' : 'ORDER BY ' . $elms['order'];
 
-        $whereSQL  = "";
+        $whereSQL  = '';
         $customSQL = false;
         $count     = 1;
         foreach ($where as $field => $value) {
@@ -449,7 +512,7 @@ class VSModel
         }
 
         // Virtual data filter
-        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+        if ($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
@@ -457,10 +520,11 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-           if($count>1)
-                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
-            else
-                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           if ($count>1) {
+               $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           } else {
+               $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           }
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
@@ -633,7 +697,7 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where = "", $tableName = "")
+    protected function count($where = '', $tableName = '')
     {
         if (empty($tableName)) {
             $tableName = $this->_tableName;
@@ -676,7 +740,7 @@ class VSModel
     public function search($keyword, $columns = array(), $extra = array())
     {
         $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
-        $noSpace      = str_replace(" ", "", $cleanKeyword);
+        $noSpace      = str_replace(' ', '', $cleanKeyword);
         if (strlen($noSpace) < 3) {
             throw new VSException(
                 'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
@@ -700,12 +764,12 @@ class VSModel
         }
 
         if (empty($columns)) {
-            throw new VSException(__METHOD__ . " - No specified field to search");
+            throw new VSException(__METHOD__ . ' - No specified field to search');
         }
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
+        $whereSql  = '(MATCH(' . $columnString . ') AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
         $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
@@ -723,7 +787,7 @@ class VSModel
                 }
 
                 if (is_array($value)) {
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` IN (" . VSString::implode(",", $value, "'%s'") . ")";
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
                     continue;
                 }
 
@@ -731,13 +795,12 @@ class VSModel
                     $value = $this->doQuote($value);
                 }
 
-                if (strstr(trim($field, " "), " ")) {
-                    $f = explode(" ", $field);
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $f[0] . "` " . $f[1] . " " . $value;
+                if (strstr(trim($field, ' '), ' ')) {
+                    $f = explode(' ', $field);
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $f[0] . '` ' . $f[1] . ' ' . $value;
                 } else {
-                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` = " . $value;
+                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` = ' . $value;
                 }
-
             }
         }
 
@@ -759,10 +822,12 @@ class VSModel
             $startRow = 0;
         }
 
-        if(!isset($extra['paging'])) $extra['paging'] = true;
-        if(true === $extra['paging']) {
+        if (!isset($extra['paging'])) {
+            $extra['paging'] = true;
+        }
+        if (true === $extra['paging']) {
             // Setting start row and limit record set
-            $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+            $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
@@ -790,14 +855,14 @@ class VSModel
         /*if (!defined('VS_ADMIN')) {
         $select = VSString::getFirst($sql, ' ');
         if ($select !== 'SELECT') {
-        throw new VSException(__METHOD__ . " - Query restricted");
+        throw new VSException(__METHOD__ . ' - Query restricted');
         }
         }*/
 
         return $this->__db->query($sql, $arrayBindWhere);
     }
 
-    public static function parse($className = "", $forceBackend = false)
+    public static function parse($className = '', $forceBackend = false)
     {
         $moduleName = VSModule::parse($className);
         $modulePath = VSModule::getPath($className);
@@ -819,7 +884,7 @@ class VSModel
      * @param $className (string) - class name to identify model path.
      * @return string - path to model (include file).
      */
-    public static function getModelPath($className = "", $forceBackend = false)
+    public static function getModelPath($className = '', $forceBackend = false)
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
@@ -835,7 +900,7 @@ class VSModel
      * @param  string $callerClass - Caller class to parse.
      * @return string              - Name of custom class after parsed.
      */
-    private static function __parseCustom($className = "", $callerClass = "")
+    private static function __parseCustom($className = '', $callerClass = '')
     {
         $moduleName      = VSModule::parse($callerClass);
         $parsedClassName = VSModule::parse($className);
@@ -873,24 +938,24 @@ class VSModel
     {
         // Argument must be pass to this method
         if (empty($argument)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify object for loading Model");
+            throw new Exception(__METHOD__. ' - Could not identify object for loading Model');
         }
 
         // Argument must be string or object
         if (!is_string($argument) && !is_object($argument)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Argument to load module must be called object or string of model name to identify module path");
+            throw new Exception(__METHOD__. ' - Argument to load module must be called object or string of model name to identify module path');
         }
 
         // First identify model path
-        $modelPath = "";
-        $loadClass = "";
+        $modelPath = '';
+        $loadClass = '';
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $subPath     = "";
-            if ($subPath = VSString::has($className, "/", true)) {
+            $subPath     = '';
+            if ($subPath = VSString::has($className, '/', true)) {
                 $subPath .= '/';
-                $needle = "/";
+                $needle = '/';
                 if (VSString::length($subPath) != VSString::length($className)) {
                     $needle = $subPath;
                 }
@@ -925,7 +990,7 @@ class VSModel
         }
 
         if (!file_exists($modelPath)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+            throw new VSException(__METHOD__. ' - Could not locate model file: ' . $modelPath);
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);

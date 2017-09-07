@@ -60,7 +60,7 @@ class VSTrademarkBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Trademark/index', array(
                 'data' => $this->model->parseEntity($this->request->post()),
             ));
@@ -78,10 +78,10 @@ class VSTrademarkBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('trademark_add_success', "Thêm thương hiệu mới thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('trademark');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Trademark/index', array(
                 'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
@@ -120,7 +120,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         } catch (VSException $e) {
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
 
             VSRedirect::to('Trademark');
 
@@ -141,7 +141,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         if ($data === false) {
 
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             $this->view->renderWithFile('Trademark/index', array(
 
@@ -175,13 +175,13 @@ class VSTrademarkBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('trademarks_edit_success', "Thương hiệu %s (#%d) được cập nhật thành công!"), $title, $id);
 
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
             VSRedirect::to('Trademark');
 
         } catch (VSException $e) {
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
 
             $this->view->renderWithFile('trademark/index', array(
 

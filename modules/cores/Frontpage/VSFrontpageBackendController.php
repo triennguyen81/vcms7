@@ -56,9 +56,15 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
+<<<<<<< HEAD
         if (VSSetting::s('global_admin_dashboard', 1)) {
             // Get free ram
             $freeRam = exec("free -m", $freeRam);
+=======
+        if (VSSetting::s('global_admin_dashboard',1)) {
+                // Get free ram
+            $freeRam =  exec('free -m',$freeRam);
+>>>>>>> 908d14e8fe7d0e8787da1668ec4876b8b7238f5e
             if (VSModule::checkInstall('Article')) {
                 // Get recent Article in admin
                 $article       = VSModel::getInstance()->load('Article');
@@ -68,8 +74,13 @@ class VSFrontpageBackendController extends VSControllerBackend
             }
             if (VSModule::checkInstall('Product')) {
                 // Get recent Product in admin
+<<<<<<< HEAD
                 $this->modelProduct = VSModel::getInstance()->load("Product");
                 $recentProduct      = $this->modelProduct->getAll();
+=======
+                $this->modelProduct = VSModel::getInstance()->load('Product');
+                $recentProduct = $this->modelProduct->getAll();
+>>>>>>> 908d14e8fe7d0e8787da1668ec4876b8b7238f5e
                 $this->view->addGlobal('recentProduct', $recentProduct);
             }
             // Get info of Disk

@@ -239,7 +239,7 @@ class VSProductPublicModel extends VSModelPublic
             return;
         }
 
-        $moduleName = VSModule::parseModuleName(current($objects));
+        $moduleName = VSModule::parseName(current($objects));
 
         $sql = "SELECT p.*,o." . $this->__objectPrefix . "object_id AS id FROM " . $this->_tableName . " p" .
         " LEFT JOIN " . $this->__tableObject . " o" .

@@ -241,9 +241,9 @@ class VCMSInstallController
             return false;
         }
 
-        if (method_exists($installer, 'createData')) {
+        if (method_exists($installer, 'initData')) {
             try {
-                $installer->createData();
+                $installer->initData();
             } catch (Exception $e) {
                 $installer->back();
                 $errors = array(

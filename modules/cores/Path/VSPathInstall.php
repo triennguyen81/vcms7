@@ -23,11 +23,11 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Đường dẫn hệ thống");
-        $this->_setDescription("Chức năng quản lý đường dẫn, tạo alias, redirect.");
+        $this->_setTitle('Đường dẫn hệ thống');
+        $this->_setDescription('Chức năng quản lý đường dẫn, tạo alias, redirect.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Setting');
         parent::__construct();
@@ -42,7 +42,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
             ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
@@ -57,10 +57,11 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
-        VSSetting::s('seo_slug_format', "%detail%/%itemname%");
-        VSSetting::s('seo_category_slug_format', "%parent%/%category%");
+        VSSetting::s('seo_slug_format', '%detail%/%itemname%');
+        VSSetting::s('seo_category_slug_format', '%parent%/%category%');
         VSSetting::s('path_redirect_real', 1);
+        VSSetting::s('path_auto_add', 1);
     }
 }

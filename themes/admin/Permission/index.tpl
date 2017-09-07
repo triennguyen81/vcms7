@@ -29,7 +29,7 @@
         <div class="form-group">
             <label>{% lang permission_status = "Trạng thái" %}</label>
                 <div class="checkbox">
-                  <input class="minimal" type="checkbox" name="status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
+                  <input value="1" class="minimal" type="checkbox" name="status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
               </div>
         </div>
     </div>
@@ -64,7 +64,9 @@
             {% for permission in permissions %}<tr>
                 <td>{{ permission.getId }}</td>
                 <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
-                    {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
+                    {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}
+                    <p class="help-block">{{ permission.getDescription }}</p>
+                </td>
                 <td>{{ permission.getPath }}</td>
                 <td id="td-{{ permission.getId }}">{% if permission.getStatus %}<a href="javascript:setStatus({{ permission.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                     {% else %}<a href="javascript:setStatus({{ permission.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>

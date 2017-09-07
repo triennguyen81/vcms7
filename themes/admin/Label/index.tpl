@@ -83,7 +83,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}

@@ -47,7 +47,7 @@ class VSImporterInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

@@ -46,7 +46,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion('1.0')
+        $this->_installerData->addVersion('1.0')
             ->addTable('comments')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('reply_id')->setInt(11)->unsigned()->addComment('Trả lời cho id bình luận')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề bình luận')
@@ -57,7 +57,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex(array('object_type', 'item_id'))
-            ->setVersion('1.1')
+            ->addVersion('1.1')
             ->addTable('comments')
             ->addColumn('rate')->setTinyInt(2)->notNull()->addComment('Chỉ số đánh giá bình luận')
             ->addColumn('by')->setVarchar(128)->addComment('Tên người gửi đánh giá')
@@ -65,7 +65,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

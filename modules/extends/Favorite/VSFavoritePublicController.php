@@ -47,7 +47,7 @@ class VSFavoritePublicController extends VSControllerPublic {
     {
         $modelUser = VSModel::getInstance()->load("User");
         if (!($user = $modelUser->getLoggedIn())) {
-            $this->setErrors($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
+            VSAlert::setError($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
             VSSession::set('login_return', VSRequest::referrer());
             VSRedirect::to('user/login');
         }
@@ -64,7 +64,7 @@ class VSFavoritePublicController extends VSControllerPublic {
             $favoriteItems = $this->modelItem->getByUser($user, $limit, true);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Favorite/home', array(
@@ -87,10 +87,10 @@ class VSFavoritePublicController extends VSControllerPublic {
             $this->modelItem->remove($item->getId());
 
             $msg = $this->lang->t('favorite_remove_item_success',"Xoá đối tượng khỏi danh mục ưa thích thành công");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to("favorite");

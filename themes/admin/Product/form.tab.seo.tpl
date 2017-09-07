@@ -1,7 +1,8 @@
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_seo', 1) %}
 <div id="product_seo" class="tab-pane">
     <div class="row">
         <div class="form-group col-md-6">
-            <label for="products_slug">{% lang product_slug = 'SEO link' %}</label>
+            <label for="products_slug">{% lang product_slug = 'SEO link' %} <small class="label bg-red">{% lang global_required= 'Bắt buộc' %}</small></label>
             {{ product.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="slug" placeholder="" value="{{ product.getSlug }}"/>
         </div>
         <div class="form-group col-md-6">
@@ -18,3 +19,6 @@
         </div>
     </div>
 </div><!-- #product_seo -->
+{% else %}
+<input class="returnSlug inputSlug" type="hidden" name="slug" value="{{ product.getSlug }}" />
+{% endif %}

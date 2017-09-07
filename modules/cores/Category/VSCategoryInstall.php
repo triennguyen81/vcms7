@@ -29,11 +29,11 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Danh mục");
-        $this->_setDescription("Chức năng quản lý tất cả Danh mục cây nhị phân cho nhiều module khác có sử dụng danh mục.");
+        $this->_setTitle('Danh mục');
+        $this->_setDescription('Chức năng quản lý tất cả Danh mục cây nhị phân cho nhiều module khác có sử dụng danh mục.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -45,7 +45,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('categories')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Danh mục')
                 ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
@@ -70,7 +70,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

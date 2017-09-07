@@ -1,0 +1,88 @@
+<?php
+/**
+ * Class VSWarehouseTrackingTimeModel
+ * @category Module
+ * @package Warehouse
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSWarehouseTrackingTimeModel extends VSModelBackend {
+     private static $__instance = null;
+     protected $_tableName      = TABLE_PREFIX . 'warehouse_tracking_times';
+     protected $_primaryKey     = 'warehouse_tracking_times_id';
+     protected $_fieldPrefix    = 'warehouse_tracking_times_';
+
+     protected $_tableTrackingItem = TABLE_PREFIX.'warehouse_tracking_items';
+     protected $_prefixTrackingItem = 'warehouse_tracking_items_';
+
+     public $modelTrackingItem = null;
+
+     public function loadByTracking(VSWarehouseTrackingEntity $tracking, $dateRange = null) {
+         $sql = 'SELECT * FROM '.$this->_tableTrackingItem.' ti
+             LEFT JOIN '.$this->_tableName.' tt
+                 ON tt.'.$this->_primaryKey.' = ti.'.$this->_prefixTrackingItem.'tracking_time_id
+             WHERE ti.'.$this->_prefixTrackingItem.'tracking_id = '.$tracking->getId().'
+             AND (tt.'.$this->_fieldPrefix.'created_at
+                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATETIME)).'
+                 AND '.$this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME)).')
+             ORDER BY tt.'.$this->_fieldPrefix.'created_at';
+         $data = $this->query($sql);
+// ddd($sql, $data);
+         $trackingTimes = array();
+         foreach($data as $row) {
+             $trackingTime = $this->parseEntity($row);
+             $trackingItem = $this->modelTrackingItem->parseEntity($row);
+             $trackingTime->addTrackingItem($trackingItem);
+             $trackingTimes[$trackingTime->getId()] = $trackingTime;
+         }
+// ddd($data, $trackingTimes);
+         return $trackingTimes;
+     }
+
+     /**
+      * Get instance of object for Singleton.
+      * @return $__instance - Instance of object.
+      */
+     public static function getInstance()
+     {
+         if (null === self::$__instance) {
+             self::$__instance = new self();
+         }
+
+         return self::$__instance;
+     }
+
+     /**
+      * Class constructor. A model need to load an enity.
+      */
+     public function __construct()
+     {
+         parent::__construct();
+         $this->_entity = VSEntity::getInstance()->load($this);
+         $this->modelTrackingItem = VSModel::getInstance()->load($this,'TrackingItem');
+     }
+
+     public function getAll($active = false)
+     {
+        //  $elements = array();
+        //  $where    = array($this->_fieldPrefix . '' => );
+        //  if ($active) {
+        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //  }
+        //  $elements['where'] = $where;
+        //  $elements['pagesize'] = ;
+         //
+        //  $data     = $this->getPaging($elements);
+        //  $items = array();
+        //  foreach ($data as $k => $v) {
+        //      $item                     = clone $this->_entity->init($v);
+        //      $items[$item->getId()] = $item;
+        //  }
+         //
+        //  $this->_items = array_merge($items, $this->_items);
+         //
+        //  return $items;
+     }
+}

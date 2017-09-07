@@ -44,7 +44,7 @@ class VSDir
     public static function exists($dirPath)
     {
         $dirPath = VSString::rightTrim($dirPath,"/");
-        return (self::valid($dirPath) && file_exists($dirPath));
+        return (self::isValid($dirPath) && file_exists($dirPath));
     }
 
     public static function make($dirPath)
@@ -171,7 +171,7 @@ class VSDir
      * @param  string $path
      * @return boolean
      */
-    public static function valid($path = "") {
+    public static function isValid($path = "") {
         return is_dir($path);
     }
 
@@ -182,7 +182,7 @@ class VSDir
      */
     public static function allDir($path = "", $recursive = false)
     {
-        if(!self::valid($path)) {
+        if(!self::isValid($path)) {
             throw new VSException(__METHOD__." - Path you specified is not a directory");
         }
 
@@ -191,7 +191,7 @@ class VSDir
         $ffs = scandir($path);
         foreach ($ffs as $ff) {
             $dirPath = $path.DS.$ff;
-            if ($ff == '.' || $ff == '..' || !self::valid($dirPath)) continue;
+            if ($ff == '.' || $ff == '..' || !self::isValid($dirPath)) continue;
 
             $directory = new VSDirectoryObject($ff, $dirPath);
             $directories[] = $directory;
@@ -208,7 +208,7 @@ class VSDir
     public static function all($path = '', $recursive = false)
     {
         $path = VSString::rightTrim($path,"/");
-        if (!self::valid($path)) {
+        if (!self::isValid($path)) {
             throw new VSException(__METHOD__." - Path you specified is not a directory");
         }
 
@@ -219,7 +219,7 @@ class VSDir
             $dirPath = $path.DS.$ff;
             if ($ff == '.' || $ff == '..') continue;
 
-            if(self::valid($dirPath)) {
+            if(self::isValid($dirPath)) {
                 $object = new VSDirectoryObject($ff, $dirPath);
                 $isDirectory = true;
             }

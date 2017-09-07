@@ -138,7 +138,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}

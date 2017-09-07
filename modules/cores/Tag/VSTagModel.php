@@ -16,13 +16,13 @@ class VSTagModel extends VSTag
      * @param  string $keyword
      * @return array - List of VSTagEntity
      */
-    public function suggest($keyword = "") {
+    public function suggest($keyword = '') {
         $tags = $this->search($keyword,array(),array('pagesize' => VSSetting::s('tag_suggest_pagesize',30)));
 
         return $tags;
     }
 
-    private function __has($name = "")
+    private function __has($name = '')
     {
         if (empty($name)) {
             return null;
@@ -43,7 +43,7 @@ class VSTagModel extends VSTag
      * @param strin $name keyword to get keyword entity.
      * @return object instance of VSEntity.
      */
-    public function getByName($name = "")
+    public function getByName($name = '')
     {
         if (empty($name)) {
             return false;
@@ -72,23 +72,23 @@ class VSTagModel extends VSTag
     public function addTags($object, $itemId = 0, $tags = array())
     {
         if (empty($itemId)) {
-            throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
+            throw new VSException(__METHOD__ . ' - Item id cannot be empty to add categories');
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $itemId     = intval($itemId);
 
         // Beginning transaction
         $this->start();
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_tableObject . " WHERE " .
-        "`" . $this->_objectPrefix . "object_type`= ? AND `" . $this->_objectPrefix . "item_id`= ?";
+        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
+        '`' . $this->_objectPrefix . 'object_type`= ? AND `' . $this->_objectPrefix . 'item_id`= ?';
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'category_add_object_error');
         }
 
         if (!empty($tags)) {
@@ -131,16 +131,16 @@ class VSTagModel extends VSTag
 
                 $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
                 $values                                      = array_merge(array_values($data), $values);
-                $vlString[]                                  = "(?,?,?)";
+                $vlString[]                                  = '(?,?,?)';
             }
 
-            $sqlString = "INSERT INTO " . $this->_tableObject . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-            $sqlString .= " VALUES " . implode(",", $vlString);
+            $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+            $sqlString .= ' VALUES ' . implode(',', $vlString);
 
             $result = $this->query($sqlString, $values);
             if ($result === false) {
                 $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+                throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'category_add_object_error');
             }
         }
 
@@ -163,20 +163,20 @@ class VSTagModel extends VSTag
         $tagId = intval($tagId);
         if (empty($tagId) || empty($data)) {
             throw new VSException(
-                "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
+                'Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng',
                 'tag_update_null'
             );
         }
 
         // First checking if tag is duplicated
         if ($this->__isExisted($data[$this->_fieldPrefix . 'name'], $tagId)) {
-            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
+            throw new VSException('Tag này đã tồn tại', 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
         $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
         if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'], $tagId)) {
-            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
+            throw new VSException('Slug bị trùng lặp', 'tag_slug_duplicated');
         }
 
         parent::edit($tagId, $data);
@@ -188,7 +188,7 @@ class VSTagModel extends VSTag
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
      * @return boolean
      */
-    private function __isExisted($name = "", $ignoreId = 0)
+    private function __isExisted($name = '', $ignoreId = 0)
     {
         if (empty($name)) {
             return false;
@@ -196,7 +196,7 @@ class VSTagModel extends VSTag
 
         $result = $this->count(
             $this->_fieldPrefix . 'name=' . $this->doQuote($name) .
-            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+            (empty($ignoreId) ? '' : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
         );
 
         if ($result > 0) {
@@ -212,7 +212,7 @@ class VSTagModel extends VSTag
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
      * @return boolean
      */
-    private function __isSlugExisted($slug = "", $ignoreId = 0)
+    private function __isSlugExisted($slug = '', $ignoreId = 0)
     {
         if (empty($slug)) {
             return false;
@@ -220,7 +220,7 @@ class VSTagModel extends VSTag
 
         $result = $this->count(
             $this->_fieldPrefix . 'slug=' . $this->doQuote($slug) .
-            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+            (empty($ignoreId) ? '' : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
         );
 
         if ($result > 0) {
@@ -238,13 +238,13 @@ class VSTagModel extends VSTag
     {
         // First checking if tag is duplicated
         if ($this->__isExisted($data['name'])) {
-            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
+            throw new VSException('Tag này đã tồn tại', 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
         $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__isSlugExisted($data['slug'])) {
-            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
+            throw new VSException('Slug bị trùng lặp', 'tag_slug_duplicated');
         }
 
         return parent::add($data);

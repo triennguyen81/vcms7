@@ -96,7 +96,7 @@ class VSElearningPublicController extends VSControllerPublic
 
                 $answerId = $this->modelAnswer->add($postData);
                 $msg=$this->lang->t('elearning_answer-add_success','Thêm trả lời thành công');
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
 
                 $exerciseId=$postData['exercise'] ? intval($postData['exercise']) : intval($postData['object_id']);
                 $answer=$this->modelAnswer->getItem($answerId);
@@ -129,7 +129,7 @@ class VSElearningPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Elearning/exercise.detail', array(
                 // 'answer'     => $this->model->parseEntity($data),
             ));
@@ -281,12 +281,12 @@ class VSElearningPublicController extends VSControllerPublic
             } else {
                 $errors[] = $this->lang->t('error_wrong_Enroll_Code', "Mã vào lớp bạn nhập không đúng");
 
-                $this->setErrors($errors);
+                VSAlert::setError($errors);
                 $this->view->render('elearning/input.Enroll', array('classid'=>$classId));
             }
 
         } catch(Exception $e){
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('elearning');
         }
        
@@ -296,7 +296,7 @@ class VSElearningPublicController extends VSControllerPublic
         $user = $this->modelUser->getLoggedIn();
 
         if($user === false){
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'elearning/detail/' . $classId);
             VSRedirect::to('user/login');
         }

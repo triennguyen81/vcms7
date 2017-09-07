@@ -25,6 +25,24 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function countByKeyword($keyword = '') {
+        return $this->count($this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')');
+    }
+
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+
+        if(!empty($ignoreIds))
+            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     public function updateQuantity($productId = 0, $quantity = 0) {
         if(empty($productId) || empty($quantity)) return;
         // Prevent product deleting
@@ -149,9 +167,6 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Id is empty to remove product");
         }
 
-        $this->start();
-        parent::setNoCommit();
-
         // Delete configuration on delete main product
         if(VSSetting::s('product_remove_configuration_on_delete', 0)) {
             $product = $this->getItem($id);
@@ -161,8 +176,6 @@ class VSProductModel extends VSModelBackend
         parent::remove($id);
         // Delete related products
         $this->removeObject('Product', $id);
-
-        $this->end();
     }
 
     public function __construct()
@@ -431,7 +444,7 @@ class VSProductModel extends VSModelBackend
      * @param  array  $data      - List of products as configurable attributes.
      */
     private function __addConfigurableProducts($productId, $data = array()) {
-        if($data['type'] != VSProductType::CONFIGURABLE
+        if((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
         || empty($data['configurable_attributes'])
         || empty($data['configurable_product_ids'])) return;
 
@@ -483,14 +496,35 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
+     * Get unit id wheter unit value is unit id or just title.
+     * Also auto create unit if not existed in database.
+     * @param  string $unitValue
+     * @return integer - Unit id
+     */
+    public function getUnitId($unitValue = '') {
+        $modelUnit = VSModel::getInstance()->load($this,'Unit');
+        $unitValue = VSString::ucFirst($unitValue);
+
+        if(intval($unitValue) > 0) {
+            $unit = $modelUnit->getItem($unitValue);
+            $unitId = $unit->getId();
+        }
+        else {
+            // $unit value is a string
+            $unit = $modelUnit->getByTitle($unitValue);
+            if(false === $unit) $unitId = $modelUnit->add(array('title' => $unitValue));
+            else $unitId = $unit->getId();
+        }
+
+        return $unitId;
+    }
+
+    /**
      * Add a product.
      * @param  array $data - Product data.
      */
     public function add($data = array())
     {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Product type switching
@@ -509,6 +543,10 @@ class VSProductModel extends VSModelBackend
         }
 
         $data['sku'] = $this->__validateSku($data['sku']);
+        if(!empty($data['unit'])) {
+            $data['unit_id'] = $this->getUnitId($data['unit']);
+        }
+
         $productId   = parent::add($data);
 
         // Tier pricing
@@ -554,19 +592,21 @@ class VSProductModel extends VSModelBackend
             $modelLocation->addObject($product, $data['location']);
         }
 
-        $this->end();
-
         return $productId;
     }
 
     public function edit($productId = 0, $data = array())
     {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
-
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
-        $product = parent::edit($productId, $data);
+
+        if(!empty($data['unit'])) {
+            $data['unit_id'] = $this->getUnitId($data['unit']);
+        }
+
+        $product = $this->getItem($productId);
+        VSEvent::trigger('admin/product/beforeEdit', $product, $data);
+        $product = parent::edit($product->getId(), $data);
+
 
         // Tier pricing
         if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
@@ -612,8 +652,6 @@ class VSProductModel extends VSModelBackend
             $modelLocation->addObject($product, $data['location']);
         }
 
-        $this->end();
-
         return true;
     }
 
@@ -630,7 +668,7 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $sql = "DELETE FROM " . $this->__tableObject . " " .
@@ -679,7 +717,7 @@ class VSProductModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Object or item id is empty.");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Beginning transaction
@@ -727,7 +765,7 @@ class VSProductModel extends VSModelBackend
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         $sql = "SELECT p.* FROM " . $this->_tableName . " p " .
@@ -842,6 +880,13 @@ class VSProductModel extends VSModelBackend
         if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
             $modelLocation = VSModel::getInstance()->load("Location");
             $modelLocation->getByObject($item);
+        }
+
+        // Unit
+        if(!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
+            $modelUnit = VSModel::getInstance()->load($this,'Unit');
+            $unit = $modelUnit->getItem($item->getUnitId());
+            $item->setUnit($unit);
         }
 
         return $item;

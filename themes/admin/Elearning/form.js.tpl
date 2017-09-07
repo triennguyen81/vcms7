@@ -57,7 +57,7 @@ $('#product-list').on('click','.remove-product',function(){
 </script>
 {% endif %}
 
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
     {% include 'Tag/input.js.tpl' %}
 {% endif %}

@@ -5,7 +5,8 @@
  * @package DateTime
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, DateTime 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
@@ -14,22 +15,78 @@ use Carbon\Carbon;
 
 class VSDateTime extends DateTime
 {
+    const DB_DATE = 'Y-m-d';
+    const DB_DATETIME = 'Y-m-d H:i:s';
+
     private static $__instance = null;
     private static $__lang = null;
     private static $__dto = null;
 
+    /**
+     * Display date.
+     * @return string - Display date with format.
+     */
+    public function displayDate() {
+        return $this->format($this->lang()->t('datetime_format_input_date','d/m/Y'));
+    }
+
+    /**
+     * Add day of this instance.
+     * @param  integer $day - Number of day to add.
+     */
+    public function addDay($day = 0) {
+        $this->add(new DateInterval('P'.intval($day).'D'));
+
+        return $this;
+    }
+
+    /**
+     * Subtract day of this instance.
+     * @param  integer $day - Number of day to subtract
+     * @return VSDateTime
+     */
+    public function subtractDay($day = 0) {
+        $this->sub(new DateInterval('P'.intval($day).'D'));
+
+        return $this;
+    }
+
+    /**
+     * Get last day of specified month.
+     * @param  string $month - Month with format Y-m. If not specified, get last day of current month.
+     * @return VSDateTime - Last day of specified month.
+     */
+    public static function lastDayOfMonth($month = null) {
+        if(null === $month) $time = self::create();
+        else $time = self::createFromFormat('Y-m', $month);
+
+        $currentMonth = $time->format('m');
+        $currentYear = $time->format('Y');
+
+        if(12 == $currentMonth) {
+            $year = intval($currentYear)+1;
+            $nextMonth = 1;
+        }
+        else {
+            $year = $currentYear;
+            $nextMonth = intval($currentMonth)+1;
+        }
+
+        $firstDayOfNextMonth = self::create($year.'-'.$nextMonth.'-01 00:00:00');
+        $lastTime = $firstDayOfNextMonth->format('U')-1;
+        $lastDay = self::createFromFormat('U',$lastTime);
+
+        return $lastDay;
+    }
+
     public static function create($time="now", $timeZone=null) {
-        return new self($time,$timeZone);
+        return new self($time, $timeZone);
     }
 
     public static function lang() {
         if(self::$__lang !== null) return self::$__lang;
 
-        if(defined('VS_ADMIN'))
-            self::$__lang = VSLanguageBackend::getInstance();
-        else {
-            self::$__lang = VSLanguageBackend::getInstance();
-        }
+        self::$__lang = VSLanguage::loadLanguage();
 
         return self::$__lang;
     }
@@ -150,7 +207,7 @@ class VSDateTime extends DateTime
 
     public static function parseOutputDate($dateString = "") {
         try {
-            $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
+            $dt = self::createFromFormat(self::DB_DATETIME,$dateString);
             $timestamp = $dt->getTimeStamp();
             if(empty($timestamp) || $timestamp < 0) return '';
         }
@@ -172,7 +229,7 @@ class VSDateTime extends DateTime
     }
 
     public function toDateTimeString() {
-        return $this->format('Y-m-d H:i:s');
+        return $this->format(self::DB_DATETIME);
     }
 
     /**
@@ -225,7 +282,7 @@ class VSDateTime extends DateTime
      */
     public function toDateString()
     {
-        return $this->format('Y-m-d');
+        return $this->format(self::DB_DATE);
     }
 
     public function isEmpty() {

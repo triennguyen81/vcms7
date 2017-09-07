@@ -13,7 +13,7 @@
 			<tr>
 				<td></td>
 				<td colspan="6">
-					<a href="{{ url }}/folder/{{ indexFolder.getParentId }}{{ RTE_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+					<a href="{{ url }}/folder/{{ currentFolder.getParentId }}{{ RTE_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 						<i class="fa fa-long-arrow-left fa-3x"></i>
 					</a>
 				</td>

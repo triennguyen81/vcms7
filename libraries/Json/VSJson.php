@@ -32,6 +32,24 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
+    public static function process($callback) {
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $data = $callback($result);
+            if(null !== $data) {
+                if(is_array($data)) $result = VSArray::merge($result, $data);
+                else throw new VSException(__METHOD__.' - Return data is not valid');
+            }
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        self::response($result);
+    }
+
     /**
      * Get JSON input data.
      * @param  string or integer $key - Key to fetch data.
@@ -82,7 +100,6 @@ class VSJson
 
         $result = json_decode($json, $type, $depth, $options);
         if ($result === null) {
-            if(DEBUG) ddd($json);
             $error = self::__getError()[json_last_error()];
             throw new VSException(__METHOD__ . " - Json decode error: " . $error);
         }

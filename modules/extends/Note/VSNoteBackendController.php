@@ -30,7 +30,7 @@ class VSNoteBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelList = VSModel::getInstance()->load($this->model,"List");
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
 
         $this->view->addNav($this->lang->t('project_nav',"Ghi chú"),'note');
     }
@@ -40,10 +40,10 @@ class VSNoteBackendController extends VSControllerBackend
 
         try {
             $this->model->add($data);
-            $this->setMessage($this->lang->t('note_add_success', "Thêm ghi chú mới thành công!"));
+            VSAlert::setSuccess($this->lang->t('note_add_success', "Thêm ghi chú mới thành công!"));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('note');

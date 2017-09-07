@@ -259,20 +259,6 @@ class VSRequest implements VSInterfaceLibrary
     }
 
     /**
-     * r
-     * @param string $path
-     * @return string
-     */
-    public static function r($path = '')
-    {
-        if (defined('VS_ADMIN')) {
-            return VSURL::base() . $path;
-        } else {
-            return VSURL::base() . BASE_INDEX . VS_URI . $path;
-        }
-    }
-
-    /**
      * isGET
      * @return boolean
      */

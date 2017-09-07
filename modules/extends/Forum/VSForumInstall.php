@@ -49,7 +49,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.0")
+        ->addVersion("1.0")
         /**
          * Table store topic data. topic can be belong to many categories (using categories)
          */
@@ -107,7 +107,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

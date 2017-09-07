@@ -48,7 +48,7 @@ class VSArticleEntity extends VSEntity
         return $this->__attributes;
     }
 
-    public function attribute($key = "")
+    public function attribute($key = '')
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
             return null;
@@ -62,7 +62,7 @@ class VSArticleEntity extends VSEntity
         $this->__attributes[$attribute->key()] = $attribute;
     }
 
-    public function addAttributeItem($key = "", $item)
+    public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
     }
@@ -101,7 +101,7 @@ class VSArticleEntity extends VSEntity
         $module = VSRequest::vs(0);
         if(empty($module)) $module = 'article';
 
-        $newDuration = VSSetting::s($module."_new_duration",7);
+        $newDuration = VSSetting::s($module.'_new_duration',7);
         $duration = time()-$this->unixTime();
         if($duration < $newDuration*86400) {
             return true;
@@ -128,7 +128,7 @@ class VSArticleEntity extends VSEntity
 
     public function getTagsString()
     {
-        return implode(", ", $this->__tagNames);
+        return implode(', ', $this->__tagNames);
     }
 
     public function addTagNames($tagNames = array())
@@ -164,13 +164,13 @@ class VSArticleEntity extends VSEntity
     }
     public function getCreatedDate()
     {
-        $arr = explode(" ", $this->getCreatedAt());
+        $arr = explode(' ', $this->getCreatedAt());
         return !empty($arr[0]) ? $arr[0] : '';
     }
 
     public function getPublishDate()
     {
-        $arr = explode(" ", $this->getPublishedAt());
+        $arr = explode(' ', $this->getPublishedAt());
         return !empty($arr[0]) ? $arr[0] : '';
     }
 

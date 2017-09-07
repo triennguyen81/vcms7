@@ -94,7 +94,7 @@
                     <div class="row">
                         <div class="col-md-3">
                             <label>{% lang user_province = "Tỉnh/Thành" %}</label>
-                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vsselect">
+                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vs-select">
                                 {% if not data.getProvince %}
                                 <option value="">--{% lang user_province_choose = "Chọn Tỉnh/Thành"%}--</option>
                                 {% endif %}
@@ -105,7 +105,7 @@
                         </div>
                         <div class="col-md-3">
                             <label>{% lang user_district = "Quận/Huyện" %}</label>
-                            <select id="district" name="district" class="form-control vsselect"{{ data.getDistrict?'':' disabled'}}>
+                            <select id="district" name="district" class="form-control vs-select"{{ data.getDistrict?'':' disabled'}}>
                                 <option value="">--{% lang user_district_choose = "Chọn Quận/Huyện" %}--</option>
                                 {% for district in districts %}
                                 <option value="{{ district.getId }}"{% if data.getDistrict==district.getId %} selected{% endif %}>{{ district.getTitle }}</option>
@@ -114,7 +114,7 @@
                         </div>
                         <div class="col-md-3">
                             <label>{% lang user_district = "Phường/Xã" %}</label>
-                            <select id="ward" name="ward" class="form-control vsselect"{{ data.getWard?'':' disabled' }}>
+                            <select id="ward" name="ward" class="form-control vs-select"{{ data.getWard?'':' disabled' }}>
                                 <option value="">--{% lang user_ward_choose = "Chọn Phường/Xã" %}--</option>
                                 {% for ward in wards %}
                                 <option value="{{ ward.getId }}"{% if data.getWard==ward.getId %} selected{% endif %}>{{ ward.getTitle }}</option>

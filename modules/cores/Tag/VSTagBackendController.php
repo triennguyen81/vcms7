@@ -96,7 +96,7 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Tag/index', array(
                 'data'   => $item,
@@ -107,11 +107,11 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('add_success', "Thêm thẻ %s mới thành công!"), $data['name']);
-            $this->setMessage($msg);
+            $msg = sprintf($this->lang->t('add_success', 'Thêm thẻ %s mới thành công!'), $data['name']);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('tag/index', array(
                 'data' => $this->model->parseEntity($data),
                 'list' => $list,
@@ -132,7 +132,7 @@ class VSTagBackendController extends VSControllerBackend
                 'edit'   => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('tag');
         }
     }
@@ -147,7 +147,7 @@ class VSTagBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Tag/index', array(
                 'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
@@ -161,11 +161,11 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
+            $msg = sprintf($this->lang->t('edit_success', 'Thẻ %s (#%d) được cập nhật thành công!'), $title, $id);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Tag/index', array(
                 'data' => $data,
                 'list' => $list,

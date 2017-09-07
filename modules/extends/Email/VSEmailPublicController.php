@@ -34,7 +34,7 @@ class VSEmailPublicController extends VSControllerPublic
                 $this->model->add($data);
 
                 $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
-                $this->setMessage($message);
+                VSAlert::setSuccess($message);
                 VSSessionFlash::set('email_subscribe_success_message', $message);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
@@ -43,7 +43,7 @@ class VSEmailPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSSessionFlash::set('email_subscribe_error_message', $errors);
         }
 

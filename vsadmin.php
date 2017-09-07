@@ -18,8 +18,11 @@ VSDateTimeZone::setDefault($timeZone);
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'Frontpage';
-$actionName     = $actionName ? $actionName : 'index';
+$defaultModule = ucfirst(VSSetting::s('admin_default_module','Frontpage'));
+$defaultAction = VSSetting::s('admin_default_action','index');
+// ddd($defaultModule);
+$controllerName = $controllerName ? $controllerName : $defaultModule;
+$actionName     = $actionName ? $actionName : $defaultAction;
 
 // Check admin login
 $admin            = VSAdmin::getInstance();
@@ -33,7 +36,7 @@ if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {
 }
 
 if ($adminLoginStatus === true) {
-    $loggedAdmin = $admin->getAuthenticatedAdmin();
+    $loggedAdmin = $admin->getAuthenticated();
     // If admin object is null, also redirect to login page
     if (empty($loggedAdmin)) {
         VSSession::set('current_url', VSRequest::vs());
@@ -58,7 +61,7 @@ if ($adminLoginStatus === true) {
     // Check if module is installed
     $moduleName = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)
-        && $controllerName != 'Frontpage'
+        && $controllerName != $defaultModule
         && $controllerName != 'Module') {
         // If requested module is not installed
         // Check if module is virtual
@@ -66,7 +69,7 @@ if ($adminLoginStatus === true) {
             $controllerName = "Virtual";
             $actionName     = $moduleName;
         } else {
-            VSController::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+            VSAlert::setError(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             if ($loggedAdmin->hasPermission('module/install')) {
                 VSRedirect::to('module/install');
             } else {

@@ -40,7 +40,7 @@ $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
 VSAdmin::getInstance()->authenticate();
-$admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+$admin = VSAdmin::getInstance()->getAuthenticated();
 if(VSSetting::s('global_site_maintenance_mode', 0) == 1
 && null === $admin && VSFile::exists('maintenance.php')) {
     include 'maintenance.php';
