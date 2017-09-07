@@ -79,8 +79,9 @@ $('#frm-product').validate({
     // Make sku auto input
     var triggerSkuInput = false;
     $('#product-title').change(function(){
-        if(triggerSkuInput === false) {
+        if(triggerSkuInput === false || $vsSystem.isEmpty($('#product-sku').val())) {
             $('#product-sku').val($(this).val());
+            triggerSkuInput = false; // Switch to false again
         }
     });
     // If sku has been modified, remove auto input from title
