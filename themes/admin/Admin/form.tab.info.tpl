@@ -1,19 +1,22 @@
 <div class="row">
-    {#<div class="col-lg-2 col-md-3 col-sm-4 col-xs-3">
-        <div id="avatar" class="form-group">
-            {% set dataLimit = 1 %}
-            <div id="list_files_admin" class="list_files">
-                {% if listFiles|length < 1 %}
-                <div id="avatar-img"></div>
-                {% else %}{% include 'File/list.tpl' %}{% endif %}
-            </div>
-            <div style="text-align: center;" class="form-group">
-                <a class="btn btn-info" href="{{ REQUEST.r }}file/index/&call-from=form&type=image&object=admin&item={{ fileItemId }}&setting=admin&limit={{ dataLimit }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit admin_avatar_title = 'Cập nhật ảnh đại diện' %}" title="{% lang noedit admin_avatar_title = 'Cập nhật ảnh đại diện' %}">
-                    <i class="fa fa-1x fa-file"></i> {% lang admin_avatar = "Ảnh đại diện" %}
-                </a>
-            </div>
+    <div class="col-md-12" id="frm_avatar">
+        {% if admin.getAvatar is not empty %}
+        <div class="thumbnail avatar">
+            <img src="{{ admin.getAvatar }}" class="img-responsive">
         </div>
-    </div>#}
+        {% endif %}
+        <div class="form-group">
+            <label for="avatar">{% lang admin_avatar = 'Avatar' %} </label>
+            <div class="input-group">
+            <input id="avatar" type="text" name="avatar" value="{{ admin.getAvatar }}" class="form-control">
+            <span class="input-group-btn">
+                <a href="{{ REQUEST.r }}file/index/&call-from=avatar&type=image&setting=avatar&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                    <i class="fa fa-image"></i>
+                </a>
+            </span>
+             </div>
+        </div>
+    </div>
     <div class="col-lg-8 col-md-7 col-sm-12 col-xs-12">
         <div class="row">
             <div class="col-lg-6 col-xs-6">
