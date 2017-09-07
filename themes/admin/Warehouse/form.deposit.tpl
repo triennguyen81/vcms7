@@ -22,7 +22,7 @@
         <div class="box-body table-responsive no-padding">
             <div class="col-lg-12">
                 <div class="row form-group">
-                    <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
+                    <div class="col-md-3 col-sm-5 col-xs-6" style="max-width: 220px;">
                         <label>{% lang warehouse_deposit_date = 'Ngày nhập hàng' %}</label>
                         <div class="input-group">
                             <div class="input-group-addon">
@@ -31,7 +31,7 @@
                            <input type="text" placeholder="{% lang noedit warehouse_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
                         </div>
                     </div>
-                    <div class="col-md-4 col-sm-6 col-xs-6">
+                    <div class="col-lg-4 col-md-7 col-sm-8 col-xs-6" style="min-width: 400px">
                         <label>{% lang warehouse_deposit_deliver = 'Người giao hàng' %}</label>
                         <div class="input-group">
                             <select name="deliver_id" style="width: 200px;" class="warehouse-deliver">
