@@ -703,8 +703,8 @@ class VSInstallerData
                 }
 
                 $whereStrings = array();
-                foreach($fields['set'] as $field => $value) {
-                    $whereStrings = $field.'='.$value;
+                foreach($fields['where'] as $field => $value) {
+                    $whereStrings[] = $field.'='.$value;
                 }
 
                 $this->__queries[] = sprintf(
