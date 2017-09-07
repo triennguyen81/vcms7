@@ -138,7 +138,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $permission  = VSPermission::getInstance();
+        $permission  = VSAdminPermission::getInstance();
         $permissions = array(
             array(
                 'title' => 'Chọn chế độ quản trị',
