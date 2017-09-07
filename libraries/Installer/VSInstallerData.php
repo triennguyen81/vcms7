@@ -695,7 +695,7 @@ class VSInstallerData
         // Update tables
         foreach($this->__updates as $versionKey => $tables) {
             if (!in_array($versionKey, $versions)) continue;
-            $sqlUpdate          = $this->__getQuery('alter_table');
+            $sqlUpdate          = $this->__getQuery('update_table');
             foreach($tables as $table => $fields) {
                 $setStrings = array();
                 foreach($fields['set'] as $field => $value) {
@@ -713,7 +713,7 @@ class VSInstallerData
                 );
             }
         }
-        
+
         return $result;
     }
 
