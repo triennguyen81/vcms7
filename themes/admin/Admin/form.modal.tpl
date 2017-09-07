@@ -67,6 +67,7 @@
                             </div>
                         </div>
                         <input type="hidden" name="status" value="1">
+                        {% if SETTING.s('admin_form_display_send_email', 1) %}
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="checkbox">
@@ -75,6 +76,7 @@
                                 <p class="help-block">{% lang admin_send_mail_help = "Hệ thống sẽ gửi email thông báo đến địa chỉ trên sau khi tài khoản được cập nhật." %}</p>
                             </div>
                         </div>
+                        {% endif %}
                     </div>
                     <!-- /.box-body -->
                 <!-- /.box-footer-->

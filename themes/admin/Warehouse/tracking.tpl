@@ -27,9 +27,7 @@
                             {% lang warehouse_title = 'Kho hàng' %}:
                         </div>
                         <select id='warehouse-tracking-view-pos' class="form-control vs-select">
-                            {% for row in warehouses %}
-                            <option value="{{ row.getId }}"{{ row.getId==pos.getId?' selected':'' }}>{{ row.getTitle }}</option>
-                            {% endfor %}
+                            <option value="{{ warehouse.getId }}">{{ warehouse.getTitle }}</option>
                         </select>
                     </div>
                 </div>
