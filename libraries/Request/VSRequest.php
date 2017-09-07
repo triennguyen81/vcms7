@@ -354,10 +354,6 @@ class VSRequest implements VSInterfaceLibrary
         return static::lookup($_GET, $key, $default);
     }
 
-    public function isset($key) {
-        return isset($_GET[$key]);
-    }
-
     public static function setPost($key, $value = "") {
         // Just make sure this function won't by pass self::post first setting value
         if(self::$__post === null) self::$__post = static::lookup($_POST, null, null);

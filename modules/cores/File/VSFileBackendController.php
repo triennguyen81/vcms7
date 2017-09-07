@@ -708,7 +708,7 @@ class VSFileBackendController extends VSControllerBackend
             $options = array(
                 'object' => $this->request->get('object'),
                 'group' => $this->request->get('group'),
-                'responsive' => $this->request->isset('reponsive')?$this->request->get('responsive'):true
+                'responsive' => $this->request->has('reponsive')?$this->request->get('responsive'):true
             );
 
             $browserSetting = new VSFileBrowserSetting($options);
