@@ -37,7 +37,7 @@ $("#promotion-type").change(function(){
             $('.buying-quantity').toggle(true);
             $('#buying-quantity').parent().toggle(false);
             $('#product-list .quantity').toggle(true);
-            $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
+            $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(false);
 
             if ($('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
                 $('#product-list .select').toggle(false);

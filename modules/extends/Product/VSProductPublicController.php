@@ -180,6 +180,9 @@ class VSProductPublicController extends VSControllerPublic
         foreach ($categoryPath as $pathItem) {
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
         }
+        if (!VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1) && empty($categoryPath)) {
+            $this->view->clearNav();
+        }
 
         // Set meta information
         // Title tag

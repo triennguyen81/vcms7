@@ -997,22 +997,22 @@ class VSOrderPublicController extends VSControllerPublic
     private function __getGateway($gatewayName = "")
     {
         $gatewayName      = ucfirst($gatewayName);
-        $gatewayClassName = "VS" . $gatewayName;
-        $gatewayPath      = __DIR__ . DS . "Gateway" . DS . $gatewayName . DS . $gatewayClassName . PHP_EXT;
+        $gatewayClassName = 'VS' . $gatewayName;
+        $gatewayPath      = __DIR__ . DS . 'Gateway' . DS . $gatewayName . DS . $gatewayClassName . PHP_EXT;
 
         if (!VSFile::exists($gatewayPath)) {
             throw new VSException(
-                "Hệ thống không hỗ trợ phương thức thanh toán mà bạn chọn",
+                'Hệ thống không hỗ trợ phương thức thanh toán mà bạn chọn',
                 'order_gateway_not_supported'
             );
         }
 
-        require_once __DIR__ . DS . "Gateway" . DS . "VSGatewayInterface" . PHP_EXT;
-        require_once __DIR__ . DS . "Gateway" . DS . "VSPaymentGateway" . PHP_EXT;
+        require_once __DIR__ . DS . 'Gateway' . DS . 'VSGatewayInterface' . PHP_EXT;
+        require_once __DIR__ . DS . 'Gateway' . DS . 'VSPaymentGateway' . PHP_EXT;
         require_once $gatewayPath;
         $gateway = new $gatewayClassName;
         if (!$gateway instanceof VSGatewayInterface) {
-            throw new VSException("Cổng thanh toán không hợp lệ", 'order_invalid_payment_gateway');
+            throw new VSException('Cổng thanh toán không hợp lệ', 'order_invalid_payment_gateway');
         }
 
         return $gateway;

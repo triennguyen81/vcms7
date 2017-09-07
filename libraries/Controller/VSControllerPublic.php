@@ -56,7 +56,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('STRING', VSString::getInstance());
 
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
-        $this->view->addGlobal('ADMIN',$this->admin);
+        $this->view->addGlobal('ADMIN', $this->admin);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
@@ -64,7 +64,7 @@ class VSControllerPublic extends VSController
         }
         $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
-        $this->view->addNav($this->lang->t('home_page_link_title',"Trang chủ"),'');
+        $this->view->addNav($this->lang->t('home_page_link_title', "Trang chủ"), '');
     }
 
     /**
@@ -80,9 +80,9 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
-        $methodAction = "init".ucfirst($actionName).$moduleName;
-        $methodModule = "init".$moduleName;
+        $moduleName   = VSModule::parseModuleName($this);
+        $methodAction = "init" . ucfirst($actionName) . $moduleName;
+        $methodModule = "init" . $moduleName;
 
         // Load all global processing
         $publicLoader->globalLoad($this);
@@ -97,13 +97,14 @@ class VSControllerPublic extends VSController
         }
     }
 
-    public function finalize() {
+    public function finalize()
+    {
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
-        $methodAction = "final".ucfirst($actionName).$moduleName;
-        $methodModule = "final".$moduleName;
+        $moduleName   = VSModule::parseModuleName($this);
+        $methodAction = "final" . ucfirst($actionName) . $moduleName;
+        $methodModule = "final" . $moduleName;
 
         // Calling custom action hook
         if (method_exists($publicLoader, $methodAction)) {
@@ -116,13 +117,13 @@ class VSControllerPublic extends VSController
         }
 
         // Call final loading for global
-        if(method_exists($publicLoader,'finalGlobalLoad')) {
+        if (method_exists($publicLoader, 'finalGlobalLoad')) {
             $publicLoader->finalGlobalLoad($this);
         }
 
-        if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
+        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging', $paging);
-            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
+            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page'))));
         }
     }
 
@@ -139,8 +140,8 @@ class VSControllerPublic extends VSController
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
-            $this->view->render('Error/404',array(
-                'message' => $message
+            $this->view->render('Error/404', array(
+                'message' => $message,
             ));
             exit;
         }
