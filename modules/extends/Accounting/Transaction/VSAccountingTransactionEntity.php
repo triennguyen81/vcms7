@@ -15,6 +15,10 @@ class VSAccountingTransactionEntity extends VSEntity {
     private $__date = null;
     private $__person = null;
 
+    public function getNumber() {
+        return intval(parent::getNumber());
+    }
+
     public function person() {
         return $this->__person;
     }

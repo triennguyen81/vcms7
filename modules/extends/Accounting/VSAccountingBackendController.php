@@ -248,7 +248,7 @@ class VSAccountingBackendController extends VSControllerERP
         if(strlen($keyword) < 3) return VSJson::response(array());
 
         $accounting = $this->model->getItem($accountingId);
-        $categories = $this->modelCategory->suggestByAccounting($accounting, $transactionType);
+        $categories = $this->modelCategory->suggestByAccounting($accounting, $transactionType, $keyword);
         $result = array();
 
         foreach($categories as $category) {
@@ -261,6 +261,21 @@ class VSAccountingBackendController extends VSControllerERP
         VSJson::response($result);
     }
 
+    /**
+     * Get accounting account. If not redirect to index.
+     * @param  integer $accountingId
+     * @return VSAccountingEntity
+     */
+    private function __getAccounting($accountingId = 0) {
+        try {
+            return $this->model->getItem($accountingId);
+        }
+        catch(VSAccountingException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
     private function __saveTransaction() {
         $transactionId = $this->request->vs(3);
 
@@ -271,11 +286,10 @@ class VSAccountingBackendController extends VSControllerERP
         ), false);
 
         $errors = $this->validate->getErrors($this);
+        $accounting = $this->__getAccounting($data['accounting_id']);
 
         if(empty($errors)) {
             try {
-                $accounting = $this->model->getItem($data['accounting_id']);
-
                 $this->model->start();
                 if(empty($transactionId)) {
                     $transaction = $this->model->addTransaction($accounting, $data);
@@ -291,7 +305,7 @@ class VSAccountingBackendController extends VSControllerERP
                     VSRedirect::to('accounting/transaction/create/'.$data['accounting_id']);
                 }
                 else {
-                    $transaction = $this->modelTransaction->edit($transactionId, $data);
+                    $transaction = $this->model->editTransaction($accounting, $transactionId, $data);
                     $this->model->end();
 
                     $message = VSString::format(
@@ -319,7 +333,11 @@ class VSAccountingBackendController extends VSControllerERP
         }
 
         if(!empty($errors)) {
-
+            VSAlert::setError($errors);
+            $this->view->render('accounting/Transaction/form', array(
+                'accounting' => $accounting,
+                'transaction' => $this->modelTransaction->parseEntity($this->request->post(),'accounting_transactions_')
+            ));
         }
     }
 

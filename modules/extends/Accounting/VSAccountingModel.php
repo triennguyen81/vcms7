@@ -47,6 +47,57 @@ class VSAccountingModel extends VSModelERP
     }
 
     /**
+     * Get transaction category of an accounting account by value (id or name).
+     * This function also map category to accounting account.
+     * @param  VSAccountingEntity $accounting
+     * @param  mixed             $value - Id of category or name.
+     * @return VSAccountingTransactionCategoryEntity
+     */
+    public function getCategoryByValue(VSAccountingEntity $accounting, $value = '') {
+        // Check if accounting has linked with input category id
+        $transactionCategory = $this->modelCategory->getByValue($value);
+        $hasCategoryId = $this->hasCategoryId($accounting, $transactionCategory->getId());
+        if (!$hasCategoryId) {
+            // Add it for later search
+            $this->modelCategory->addToAccounting($transactionCategory->getId(), $accounting->getId(), true);
+        }
+
+        return $transactionCategory;
+    }
+
+    public function editTransaction(VSAccountingEntity $accounting, $transactionId = 0, $data = array()) {
+        // Identify category id
+        $transactionCategory = $this->getCategoryByValue($accounting, $data['category']);
+        $data['category_id'] = $transactionCategory->getId();
+        // Parsing date
+        $date         = $this->parseInputDate($data['date']);
+        $data['date'] = $date->format(VSDateTime::DB_DATE);
+
+        // Get transaction to re-calculate the balance
+        $transaction = $this->modelTransaction->getItem($transactionId);
+        // Identify deposit or withdraw
+        if ($data['type'] == VSAccountingTransactionType::DEPOSIT) {
+            $data['deposit'] = $data['amount'];
+            $balanceValue = $data['amount'] - $transaction->getDeposit();
+        } else {
+            $data['withdraw'] = $data['amount'];
+            $balanceValue = $transaction->getWidthdraw() - $data['amount'];
+        }
+
+        $this->modelTransaction->edit($transactionId, $data);
+        // Update balance for this transaction and later one
+        $this->modelTransaction->balanceTransactions($transaction, $balanceValue);
+
+        $accountBalance = $accounting->getBalance() + $balanceValue;
+        // Edit accounting balance
+        $this->edit($accounting->getId(), array(
+            'balance' => $accountBalance,
+        ));
+
+        return $this->modelTransaction->getItem($transactionId, true);
+    }
+
+    /**
      * Add a transaction to accounting's account.
      * @param  VSAccountingEntity $accounting - Account to add transaction.
      * @param  array              $data       - Transaction data.
@@ -55,28 +106,9 @@ class VSAccountingModel extends VSModelERP
     {
         $data['accounting_id'] = $accounting->getId();
         // Check if accounting has linked with input category id
-        $categoryValue = $data['category'];
-        if (!is_int($categoryValue)) {
-            // User may input a string
-            $transactionCategory = $this->modelCategory->getByTitle($categoryValue);
-            if (false === $transactionCategory) {
-                $transactionCategory = $this->modelCategory->appendChild(null, array(
-                    'title' => $categoryValue,
-                ));
-            }
+        $transactionCategory = $this->getCategoryByValue($data['category']);
 
-            $transactionCategoryId = $transactionCategory->getId();
-        } else {
-            $transactionCategoryId = $categoryValue;
-        }
-
-        $hasCategoryId = $this->hasCategoryId($accounting, $transactionCategoryId);
-        if (!$hasCategoryId) {
-            // Add it for later search
-            $this->modelCategory->addToAccounting($transactionCategoryId, $accounting->getId(), true);
-        }
-
-        $data['category_id'] = $transactionCategoryId;
+        $data['category_id'] = $transactionCategory->getId();
         $data['user_id']     = $this->_getCreatorId();
         // Parsing date
         $date         = $this->parseInputDate($data['date']);

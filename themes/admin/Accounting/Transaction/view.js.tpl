@@ -24,7 +24,7 @@ $('#accounting-view-date').on('apply.daterangepicker', function($e, $picker){
 });
 
 $('#accounting-account').change(function(){
-    window.location.href = '{{ MODULE_URL }}view/'+$(this).val();
+    window.location.href = '{{ MODULE_URL }}transaction/view/'+$(this).val();
 });
 
 $('#transaction-type').change(function() {

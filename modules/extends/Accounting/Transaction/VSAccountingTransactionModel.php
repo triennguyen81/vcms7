@@ -175,6 +175,33 @@ class VSAccountingTransactionModel extends VSModelERP {
          return $transaction;
      }
 
+     public function balanceTransactions(VSAccountingTransactionEntity $transaction, $balanceValue = 0) {
+        //  ddd($balanceValue);
+         $sql = 'UPDATE '.$this->_tableName.' SET
+            '.$this->_fieldPrefix.'balance = '.$this->_fieldPrefix.'balance + (?)
+            WHERE '.$this->_fieldPrefix.'date >= ?
+            AND '.$this->_fieldPrefix.'number >= ?
+            AND '.$this->_fieldPrefix.'accounting_id = ?';
+
+         $result = $this->query($sql, array(
+             $this->doQuote($balanceValue), $transaction->getDate(),
+             $transaction->getNumber(), $transaction->getAccountingId()
+         ));
+
+         if(false === $result) {
+             throw new VSException(
+                 'Có lỗi xảy ra trong quá trình cập nhật các giao dịch',
+                 'accounting_balance_transaction_error'
+             );
+         }
+     }
+
+     /**
+      * Edit transaction. Overwrite of VSModelBackend::edit().
+      * @param  integer $transactionId
+      * @param  array   $data
+      * @return VSAccountingTransactionEntity
+      */
      public function edit($transactionId = 0, $data = array()) {
          if(!empty($data['person_id'])) {
              try {
@@ -184,17 +211,8 @@ class VSAccountingTransactionModel extends VSModelERP {
              } catch(VSException $e) {}
          }
 
-         if(!empty($data['user_id'])) {
-             try {
-                 $admin = $this->modelAdmin->getItem($data['user_id']);
-                 $data['user_first_name'] = $admin->getFirstName();
-                 $data['user_last_name'] = $admin->getLastName();
-             } catch(VSException $e) {}
-         }
-
-         $data['date'] = $this->parseInputDate($data['date'])->format(VSDateTime::DB_DATE);
-         parent::edit($transactionId, $data);
          $transaction = $this->getItem($transactionId);
+         parent::edit($transactionId, $data);
 
          if(!empty($data['receipt'])) {
              $receipt = $this->modelReceipt->loadByTransaction($transaction);
