@@ -98,7 +98,10 @@ class VSEcountStock
         $modelCollaborator  = VSModel::getInstance()->load('Collaborator');
 
         $couponCode = $modelCouponCodeLog->getCodeByOrder($order->getId());
-        $promotion  = $modelPromotion->getItem($couponCode->getPromotionId());
+
+        if ($couponCode) {
+            $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+        }
 
         $orderDate = VSDateTime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
 
@@ -138,8 +141,11 @@ class VSEcountStock
         $empCD = '10003';
 
         if ($couponCode) {
-            $collaborator = $modelCollaborator->getItem($couponCode->getObjects()['Collaborator'][0]);
-            if ($collaborator) {
+            if (isset($couponCode->getObjects()['Collaborator'][0])) {
+                $collaborator = $modelCollaborator->getItem($couponCode->getObjects()['Collaborator'][0]);
+            }
+
+            if (isset($collaborator) && $collaborator) {
                 $empCD = $collaborator->getApiId();
             }
         }

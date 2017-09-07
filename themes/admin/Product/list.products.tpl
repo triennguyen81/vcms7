@@ -1,6 +1,6 @@
 {# Render items when select related products on pop up #}
 {% for key,item in items %}
-<div class="col-md-4 product-item">
+<div class="col-lg-4 col-md-6 col-xs-6 product-item">
     {% if not objectId %}<input type="hidden" name="product_ids[]" value="{{ item.getId }}" />{% endif %}
     <input type="hidden" name="ignore_product_ids[]" value="{{ item.getId }}" />
     <div class="product-item-border{{ selectProduct is defined and selectProduct == item.getId ? ' selected' }}">

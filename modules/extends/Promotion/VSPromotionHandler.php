@@ -323,23 +323,7 @@ class VSPromotionHandler
             if (empty($typeEntity->getQuantity()) && $promotion->getType() != VSPromotionType::PRODUCT_GROUP) {
                 $discountQuantity = $this->__quantity;
             } elseif ($typeEntity->getType() == VSPromotionQuantityType::EACH) {
-                $verifyTotal  = 0;
-                $verifyAmount = 0;
-                foreach ($cartItems as $k => $v) {
-                    // $k is product id
-                    // $v is cart item entity
-                    if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
-                        $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
-                        $verifyAmount++;
-                    }
-                }
-
-                if ($verifyAmount == count($productsQuantities)) {
-                    $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
-                }
-            } else {
-                // if discount product has exist
-                if ($discountProduct) {
+                if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
                     $verifyTotal  = 0;
                     $verifyAmount = 0;
                     foreach ($cartItems as $k => $v) {
@@ -351,10 +335,36 @@ class VSPromotionHandler
                         }
                     }
 
-                    if ($verifyAmount == count($productsQuantities) && $discountProduct->getId() == $item->id()) {
+                    if ($verifyAmount == count($productsQuantities)) {
                         $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
                     }
                 } else {
+                    // promotion type is quantity
+                    $discountQuantity = $quantity - $quantity % $typeEntity->getQuantity();
+                }
+            } else {
+                if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
+                    // if discount product has exist
+                    if ($discountProduct) {
+                        $verifyTotal  = 0;
+                        $verifyAmount = 0;
+                        foreach ($cartItems as $k => $v) {
+                            // $k is product id
+                            // $v is cart item entity
+                            if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
+                                $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                                $verifyAmount++;
+                            }
+                        }
+
+                        if ($verifyAmount == count($productsQuantities) && $discountProduct->getId() == $item->id()) {
+                            $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
+                        }
+                    } else {
+                        $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
+                    }
+                } else {
+                    // promotion type is quantity
                     $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
                 }
             }
