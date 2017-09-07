@@ -53,13 +53,13 @@ class VSLocationBackendController extends VSControllerBackend {
             }
 
             VSSession::set('location_import_provinces', $maps);
-            $this->setMessage(sprintf(
+            VSAlert::setSuccess(sprintf(
                 $this->lang->t('location_import_province_success', "Đã cập nhật %d tỉnh thành thành công!"),
                 $count
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('location');
@@ -72,7 +72,7 @@ class VSLocationBackendController extends VSControllerBackend {
         if(empty($districtMaps)) $districtMaps = array();
 
         if(empty($maps)) {
-            $this->setMessage($this->lang->t('location_import_district_success', "Cập nhật Quận/Huyện vào các Tỉnh Thành thành công"));
+            VSAlert::setSuccess($this->lang->t('location_import_district_success', "Cập nhật Quận/Huyện vào các Tỉnh Thành thành công"));
             VSRedirect::to('location');
         }
 
@@ -108,7 +108,7 @@ class VSLocationBackendController extends VSControllerBackend {
         VSSession::set('location_import_provinces', $maps);
         VSSession::set('location_import_districts', $districtMaps);
 
-        $this->setMessage(sprintf(
+        VSAlert::setSuccess(sprintf(
             $this->lang->t('location_import_district_page_success', "Cập nhật %d Quận/Huyện vào %d Tỉnh Thành. Hệ thống sẽ tiếp tục cập nhật trong vòng 3s."),
             $totalImportedAreas, $count
         ));
@@ -122,7 +122,7 @@ class VSLocationBackendController extends VSControllerBackend {
         $districtMaps = VSSession::get('location_import_districts');
 
         if(empty($districtMaps)) {
-            $this->setMessage($this->lang->t('location_import_ward_success', "Cập nhật Phường/Xã vào các Quận/Huyện thành công"));
+            VSAlert::setSuccess($this->lang->t('location_import_ward_success', "Cập nhật Phường/Xã vào các Quận/Huyện thành công"));
             VSRedirect::to('location');
         }
 
@@ -158,7 +158,7 @@ class VSLocationBackendController extends VSControllerBackend {
 
         VSSession::set('location_import_districts', $districtMaps);
 
-        $this->setMessage(sprintf(
+        VSAlert::setSuccess(sprintf(
             $this->lang->t('location_import_ward_page_success', "Cập nhật %d Phường/Xã vào %d Quận/Huyện. Hệ thống sẽ tiếp tục cập nhật trong vòng 3s."),
             $totalImportedAreas, $count
         ));
@@ -313,7 +313,7 @@ class VSLocationBackendController extends VSControllerBackend {
                     $msg = sprintf($this->lang->t('location_edit_area_success', "Chỉnh sửa khu vực %s thành công!"), $area->getTitle());
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('location');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -322,7 +322,7 @@ class VSLocationBackendController extends VSControllerBackend {
 
         if(!empty($errors)) {
             $areas = $this->modelArea->getChildren();
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('Location/index', array(
                 'area'   => $this->model->parseEntity($data),
                 'areas'   => $areas

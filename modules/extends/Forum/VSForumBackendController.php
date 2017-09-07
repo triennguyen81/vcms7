@@ -74,7 +74,7 @@ class VSForumBackendController extends VSControllerBackend
             $users     = $modelUser->getAll($filters);
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Forum/list.user', array(
@@ -91,9 +91,9 @@ class VSForumBackendController extends VSControllerBackend
             $title = $this->lang->t('global_object', "Đối tượng");
             $this->modelGroup->remove($itemId);
             $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
          } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
          VSRedirect::to(VSRequest::referrer());
     }
@@ -158,7 +158,7 @@ class VSForumBackendController extends VSControllerBackend
                     $msg         = $this->lang->t('Forum_group_add_success', "Thêm nhóm mới thành công!");
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('forum/group');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -166,7 +166,7 @@ class VSForumBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Forum/group.form', array(
                 'data'     => $this->model->parseEntity($data),
             ));
@@ -224,7 +224,7 @@ class VSForumBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Forum/form', $arrData, $topic->getId());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -255,7 +255,7 @@ class VSForumBackendController extends VSControllerBackend
                     $msg         = $this->lang->t('topics_add_success', "Thêm Chủ đề mới thành công!");
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('forum' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -264,7 +264,7 @@ class VSForumBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Forum/form', array(
                 'topic'     => $this->model->parseEntity($data),
                 'categories' => $categories,
@@ -287,7 +287,7 @@ class VSForumBackendController extends VSControllerBackend
                 );
             $this->view->renderWithFile('Forum/comment', $arrData);
         } catch(VSException $e){
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -350,7 +350,7 @@ class VSForumBackendController extends VSControllerBackend
                 'topics'      => $topics,                
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('forum');
         }
     }

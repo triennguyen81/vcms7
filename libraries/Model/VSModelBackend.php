@@ -15,6 +15,8 @@ class VSModelBackend extends VSModel
     private static $__instance = null;
     private $__db;
 
+    public $admin = null;
+
     /**
      * Get field prefix property
      * @return string - Field prefix.
@@ -53,8 +55,22 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Add
+     * Get currently logged in user id as creator id or author id.
+     * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
+     */
+    protected function _getCreatorId() {
+        if(null === $this->admin) {
+            $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        }
+
+        return $this->admin->getId()>0?$this->admin->getId():1;
+    }
+
+    /**
+     * Add data to table.
      * @param array $data
+     * @return integer - Id of data added to table.
+     * @throws VSException
      */
     public function add($data = array())
     {
@@ -66,17 +82,18 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if($this->_entity->hasField('slug')) {
-            $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
-            if($result > 0) {
-                throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+            if(VSSetting::s('seo_check_duplicate_slug',1)) {
+                $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
+                if($result > 0) {
+                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+                }
             }
+
+            $data['slug'] .= '-'.VSString::randomText(8);
         }
 
-        $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
-
-        if ($itemId===false) {
-            $this->back();
+        if (false === $itemId) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
                 'global_insert_item_error', get_class($this)
@@ -86,29 +103,25 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entityHasParents && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            try {
-                $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+        if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
 
-                $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-                $this->_entity->addParentIds($categoryIds);
-                $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
+            $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
+            $this->_entity->addParentIds($categoryIds);
+            $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
+        }
+
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
         }
 
         $this->__saveAttribute($itemId, $data);
 
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
-        }
-
         // Check if this entity has slug field, insert to path
-        if ($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')
+        && VSSetting::s('path_auto_add', 1)) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->addPath($this->_entity);
         }
@@ -179,25 +192,25 @@ class VSModelBackend extends VSModel
         unset($this->_items[$itemId]);
         $item    = $this->parseEntity($data, $this->_fieldPrefix);
 
-        $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
+        $item->setId($itemId);
         // Save attribute
         $this->__saveAttribute($itemId,$data);
 
         if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
 
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
         }
 
-        if ($this->_entity->hasField('slug')) {
-            $item->setId($itemId);
+        if ($this->_entity->hasField('slug')
+        && VSSetting::s('path_auto_add', 1)) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);
         }
@@ -250,7 +263,6 @@ class VSModelBackend extends VSModel
         $item = self::getItem($itemId);
 
         // Begin transaction
-        $this->start();
         if ($this->delete($itemId) === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
@@ -266,9 +278,6 @@ class VSModelBackend extends VSModel
 
         $this->_removePath();
         $this->_removeFileData($itemId);
-
-        if($this->_noCommit === false)
-            $this->end();
 
         return $item;
     }
@@ -287,7 +296,7 @@ class VSModelBackend extends VSModel
     protected function _removePath()
     {
         $item = $this->_entity;
-        if (!$item->hasField('slug')) {
+        if (!$item->hasField('slug') && VSSetting::s('path_auto_add', 1) == 0) {
             return;
         }
 

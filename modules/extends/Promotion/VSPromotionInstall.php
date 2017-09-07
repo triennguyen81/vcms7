@@ -44,7 +44,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Chương trình khuyến mãi', 'promotion')->setIcon('cart-arrow-down');
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('promotions')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(255)->addComment('Tên chương trình')
                 ->addColumn('intro')->setText()->addComment('Mô tả, ghi chú')
@@ -78,7 +78,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
+        ->addVersion("1.1")
             ->addTable('promotions')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             /**
@@ -107,7 +107,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
                 ->addIndex(array('promotion_id'))->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.2")
+        ->addVersion("1.2")
             ->addTable('promotion_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
                 ->addColumn('user_id')->setInt(11)->notNull()->unsigned()->addComment('Id user')
@@ -117,7 +117,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
 
     }
-    public function createData()
+    public function initData()
     {
 
     }

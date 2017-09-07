@@ -53,10 +53,10 @@ class VSImporterBackendController extends VSControllerBackend
             }
 
             $converter->run($this);
-            $this->setMessage("Converting by custom tool [".$toolName."] successfully!");
+            VSAlert::setSuccess("Converting by custom tool [".$toolName."] successfully!");
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to("importer");

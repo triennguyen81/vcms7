@@ -57,7 +57,7 @@ class VSContactBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
         $this->view->render('Contact/index', array(
@@ -101,7 +101,7 @@ class VSContactBackendController extends VSControllerBackend
         try {
             $this->mail->send();
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('contact');
         }
 

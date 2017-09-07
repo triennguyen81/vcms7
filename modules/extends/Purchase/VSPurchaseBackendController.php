@@ -71,10 +71,10 @@ class VSPurchaseBackendController extends VSControllerBackend
 
             if($purchases_detail_id && is_numeric($purchases_detail_id)){
                     $msg = $this->lang->t('purchase_add_success', "Đặt hàng thành công!");
-                    $this->setMessage($msg);    
+                    VSAlert::setSuccess($msg);    
                 }else{
                     $msg = $this->lang->t('purchase_add_error', "Đặt hàng không thành công!");
-                    $this->setMessage($msg);    
+                    VSAlert::setSuccess($msg);    
                 }
 
             if($data['purchases_type'] ==2){
@@ -93,7 +93,7 @@ class VSPurchaseBackendController extends VSControllerBackend
             }
         }
         catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('purchase/order');
         }
         
@@ -258,7 +258,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         ), false);
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             return $this->view->renderWithFile('Purchase/propose', array(
                 'list_store'  => $listStore
             ));
@@ -285,16 +285,16 @@ class VSPurchaseBackendController extends VSControllerBackend
 
             if($purchasesPropose && is_numeric($purchasesPropose)){
                     $msg = $this->lang->t('purchase_propose_add_success', "Đề xuất thêm hàng thành công!");
-                    $this->setMessage($msg);    
+                    VSAlert::setSuccess($msg);    
             }else{
                 $msg = $this->lang->t('purchase_propose_add_error', "Đề xuất thêm hàng không thành công!");
-                $this->setMessage($msg);    
+                VSAlert::setSuccess($msg);    
             }
 
             VSRedirect::to('purchase/propose');  
         }
         catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('purchase/propose');
         }
 

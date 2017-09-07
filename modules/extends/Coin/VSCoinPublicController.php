@@ -101,7 +101,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $data = $this->model->parseData($coinAccount);
             $this->model->edit($coinAccount->getId(),$data);
         } catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -109,7 +109,7 @@ class VSCoinPublicController extends VSControllerPublic {
 
     private function __checkLogin($return = "") {
         if(!($user = $this->modelUser->getLoggedIn())) {
-            $this->setErrors($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
+            VSAlert::setError($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
             VSSession::set('login_return', $return);
             VSRedirect::to('user/login');
         }

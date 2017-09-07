@@ -1,25 +1,36 @@
 <?php
 /**
  * Class VSFile
- * @since 7.0
+ * @category Library
+ * @package File
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
+ * @since VCMS 7.0, File 1.0
  */
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
+    const FOLDER_PATH_FORMAT = 'Y'.DS.'m'.DS.'d';
+    const FOLDER_URL_FORMAT = 'Y/m/d';
+
+    private static $__instance   = null;
+
     protected $_tableName        = TABLE_PREFIX . "files";
-    protected $_dataTableName    = TABLE_PREFIX . "file_data";
     protected $_primaryKey       = "files_id";
     protected $_fieldPrefix      = "files_";
-    protected $_dataFieldPrefix  = "file_data_";
-    private static $__instance   = null;
-    protected $_entityHasParents = true;
 
-    public function folderHasFile(VSCategoryEntity $folder) {
-        $result = $this->count($this->_fieldPrefix.'categories_id='.$folder->getId());
+    protected $_tableData    = TABLE_PREFIX . "file_data";
+    protected $_prefixData  = "file_data_";
 
-        return $result > 0;
+    /**
+     * Check if a path is file.
+     * @return boolean
+     */
+    public static function isValid($path) {
+        return is_file($path) && file_exists($path);
     }
-
     /**
      * Put content to a file.
      * @param  string $path    - Path to file to put content.
@@ -61,6 +72,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return true;
     }
 
+    /**
+     * Delete physical file from system.
+     * @param  string $path - Path to file.
+     * @return boolean
+     */
     public static function unlink($path) {
         return unlink($path);
     }
@@ -117,38 +133,34 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $fileData = $this->get(
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey,
+                $this->_prefixData . $this->_primaryKey,
             ),
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
-                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+                $this->_prefixData . $this->_primaryKey => $filesId,
+                $this->_prefixData . 'object_type'      => $this->__filterObjectType($objectType),
+                $this->_prefixData . 'object_id'          => intval($itemId),
             ),
-            '', $this->_dataTableName
+            '', $this->_tableData
         );
 
         if (!$fileData) {
-            throw new VSException('File [%s] chưa được kết nối với đối tượng [%s#%d]', 'file_data_representative_not_exist', $file->getFileName(), $objectType, $itemId);
+            throw new VSException('File [%s] chưa được kết nối với đối tượng [%s#%d]', 'file_data_featured_not_exist', $file->getFileName(), $objectType, $itemId);
         }
     }
     private function __getStringDataFields()
     {
         $dataFiledsSelect = array(
-            // $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey,
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'item_id',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'order',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'representative',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'title',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'description',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'alt',
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'url',
+            // $this->_tableData . '.' . $this->_prefixData . $this->_primaryKey,
+            $this->_tableData . '.' . $this->_prefixData . 'object_id',
+            $this->_tableData . '.' . $this->_prefixData . 'order',
+            $this->_tableData . '.' . $this->_prefixData . 'featured',
         );
         return implode(',', $dataFiledsSelect);
     }
 
     private function __getJoinOn()
     {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey;
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableData . '.' . $this->_prefixData . 'file_id';
     }
 
     private function __filterObjectType($objectType)
@@ -198,15 +210,15 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             return array();
         }
 
-        $selectQuery = 'SELECT ' . $this->_dataFieldPrefix . $this->_primaryKey . ' FROM ' . $this->_dataTableName
-        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
+        $selectQuery = 'SELECT ' . $this->_prefixData . $this->_primaryKey . ' FROM ' . $this->_tableData
+        . ' WHERE ' . $this->_prefixData . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_prefixData . 'object_id=' . intval($itemId);
 
         $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[] = $v[$this->_dataFieldPrefix . $this->_primaryKey];
+            $data[] = $v[$this->_prefixData . $this->_primaryKey];
         }
 
         return $data;
@@ -220,8 +232,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $dataWhere = '';
         if (!empty($itemId)) {
-            $arrWhere[] = $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-            . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
+            $arrWhere[] = $this->_prefixData . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+            . ' AND ' . $this->_prefixData . 'object_id=' . intval($itemId);
         }
 
         $listIdWhere = '';
@@ -230,15 +242,15 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
 
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
-        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
+        . ' LEFT JOIN ' . $this->_tableData . ' ON ' . $this->__getJoinOn()
         . ' WHERE ' . implode(' AND ', $arrWhere)
-        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
+        . ' ORDER BY ' . $this->_prefixData . 'order DESC';
 
         $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, "", $this->_prefixData);
         }
 
         return $data;
@@ -251,17 +263,17 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
 
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
-        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
-        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
-        . ' AND ' . $this->_dataFieldPrefix . 'representative=2'
-        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
+        . ' LEFT JOIN ' . $this->_tableData . ' ON ' . $this->__getJoinOn()
+        . ' WHERE ' . $this->_prefixData . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_prefixData . 'object_id IN (' . implode(',', $listItemIds) . ')'
+        . ' AND ' . $this->_prefixData . 'featured=2'
+        . ' ORDER BY ' . $this->_prefixData . 'order DESC';
 
         $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
+            $data[$v[$this->_prefixData . 'object_id']] = clone $this->_entity->init($v, "", $this->_prefixData);
         }
 
         return $data;
@@ -274,16 +286,16 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
 
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
-        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
-        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
-        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
-        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
+        . ' LEFT JOIN ' . $this->_tableData . ' ON ' . $this->__getJoinOn()
+        . ' WHERE ' . $this->_prefixData . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_prefixData . 'object_id IN (' . implode(',', $listItemIds) . ')'
+        . ' ORDER BY ' . $this->_prefixData . 'order DESC';
 
         $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
+            $data[$v[$this->_prefixData . 'object_id']][] = clone $this->_entity->init($v, "", $this->_prefixData);
         }
 
         return $data;
@@ -320,7 +332,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function searchByAll($keyword)
     {
-        $cleanKeyword = $this->filterFileName($keyword);
+        $cleanKeyword = $this->filterName($keyword);
         if (strlen($cleanKeyword) < 3) {
             throw new VSException(
                 "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
@@ -346,7 +358,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function searchByExt($keyword, $listExts)
     {
-        $cleanKeyword = $this->filterFileName($keyword);
+        $cleanKeyword = $this->filterName($keyword);
         if (strlen($cleanKeyword) < 3) {
             throw new VSException(
                 "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
@@ -378,17 +390,20 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
-    public function addData($listFileIds, $objectType, $itemId)
-    {
-        $listFids = $this->getFileIdByData($objectType, $itemId);
-
-        if (empty($listFids)) {
-            $this->insertDataInfo($listFileIds, $objectType, $itemId);
-        } elseif ($listFileIds != $listFids) {
-            $listFidNew = array_diff($listFileIds, $listFids);
-            $this->insertDataInfo($listFidNew, $objectType, $itemId);
-        }
-    }
+    // public function addData($listFileIds, $objectType, $itemId)
+    // {
+    //     // Fix for new version later, now just return
+    //     return;
+    //
+    //     $listFids = $this->getFileIdByData($objectType, $itemId);
+    //
+    //     if (empty($listFids)) {
+    //         $this->insertDataInfo($listFileIds, $objectType, $itemId);
+    //     } elseif ($listFileIds != $listFids) {
+    //         $listFidNew = array_diff($listFileIds, $listFids);
+    //         $this->insertDataInfo($listFidNew, $objectType, $itemId);
+    //     }
+    // }
 
     public function insertDataInfo($listFileIds, $objectType, $itemId)
     {
@@ -403,37 +418,37 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 continue;
             }
 
-            $order = $representative = 1;
+            $order = $featured = 1;
             if (VSRequest::post("file_{$objectType}_order_$fid")) {
                 $order = VSRequest::post("file_{$objectType}_order_$fid");
             }
-            if (VSRequest::post("file_{$objectType}_representative") == $fid) {
-                $representative = 2;
+            if (VSRequest::post("file_{$objectType}_featured") == $fid) {
+                $featured = 2;
             }
 
             $data = array(
-                $this->_dataFieldPrefix . $this->_primaryKey => intval($fid),
-                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-                $this->_dataFieldPrefix . 'order'            => $order,
-                $this->_dataFieldPrefix . 'representative'   => $representative,
+                $this->_prefixData . $this->_primaryKey => intval($fid),
+                $this->_prefixData . 'object_type'      => $this->__filterObjectType($objectType),
+                $this->_prefixData . 'object_id'          => intval($itemId),
+                $this->_prefixData . 'order'            => $order,
+                $this->_prefixData . 'featured'   => $featured,
             );
 
             if (VSRequest::post("file_{$objectType}_title_$fid")) {
-                $data[$this->_dataFieldPrefix . 'title'] = VSRequest::post("file_{$objectType}_title_$fid");
+                $data[$this->_prefixData . 'title'] = VSRequest::post("file_{$objectType}_title_$fid");
             }
             if (VSRequest::post("file_{$objectType}_desc_$fid")) {
-                $data[$this->_dataFieldPrefix . 'description'] = VSRequest::post("file_{$objectType}_desc_$fid");
+                $data[$this->_prefixData . 'description'] = VSRequest::post("file_{$objectType}_desc_$fid");
             }
             if (VSRequest::post("file_{$objectType}_alt_$fid")) {
-                $data[$this->_dataFieldPrefix . 'alt'] = VSRequest::post("file_{$objectType}_alt_$fid");
+                $data[$this->_prefixData . 'alt'] = VSRequest::post("file_{$objectType}_alt_$fid");
             }
             if (VSRequest::post("file_{$objectType}_url_$fid")) {
-                $data[$this->_dataFieldPrefix . 'url'] = VSRequest::post("file_{$objectType}_url_$fid");
+                $data[$this->_prefixData . 'url'] = VSRequest::post("file_{$objectType}_url_$fid");
             }
 
             try {
-                $this->insert($data, $this->_dataTableName);
+                $this->insert($data, $this->_tableData);
             } catch (VSException $e) {
                 VSDebug::logError(sprintf('Thêm file "%s" vào đối tượng "%s#%d" thất bại', $fileExist->getFileName(), $objectType, $itemId));
             }
@@ -446,25 +461,25 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $this->update(
             array(
-                $this->_dataFieldPrefix . 'representative' => 1,
+                $this->_prefixData . 'featured' => 1,
             ),
             array(
-                $this->_dataFieldPrefix . 'object_type' => $objectType,
-                $this->_dataFieldPrefix . 'item_id'     => $itemId,
+                $this->_prefixData . 'object_type' => $objectType,
+                $this->_prefixData . 'object_id'     => $itemId,
             ),
-            '', $this->_dataTableName
+            '', $this->_tableData
         );
 
         $this->update(
             array(
-                $this->_dataFieldPrefix . 'representative' => 2,
+                $this->_prefixData . 'featured' => 2,
             ),
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
-                $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_prefixData . $this->_primaryKey => $filesId,
+                $this->_prefixData . 'object_type'      => $objectType,
+                $this->_prefixData . 'object_id'          => $itemId,
             ),
-            '', $this->_dataTableName
+            '', $this->_tableData
         );
     }
 
@@ -475,17 +490,17 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $updateData = array();
 
         foreach ($data as $k => $v) {
-            $updateData[$this->_dataFieldPrefix . $k] = $v;
+            $updateData[$this->_prefixData . $k] = $v;
         }
 
         $this->update(
             $updateData,
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
-                $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_prefixData . $this->_primaryKey => $filesId,
+                $this->_prefixData . 'object_type'      => $objectType,
+                $this->_prefixData . 'object_id'          => $itemId,
             ),
-            '', $this->_dataTableName
+            '', $this->_tableData
         );
     }
 
@@ -495,11 +510,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $this->massDelete(
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
-                $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_prefixData . $this->_primaryKey => $filesId,
+                $this->_prefixData . 'object_type'      => $objectType,
+                $this->_prefixData . 'object_id'          => $itemId,
             ),
-            $this->_dataTableName
+            $this->_tableData
         );
     }
 
@@ -507,10 +522,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     {
         $this->massDelete(
             array(
-                $this->_dataFieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'     => intval($itemId),
+                $this->_prefixData . 'object_type' => $this->__filterObjectType($objectType),
+                $this->_prefixData . 'object_id'     => intval($itemId),
             ),
-            $this->_dataTableName
+            $this->_tableData
         );
     }
 
@@ -535,19 +550,19 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @param  string $fileName file name
      * @return string return file name safe
      */
-    public static function filterFileName($fileName)
+    public static function filterName($fileName)
     {
         $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
-        $ext          = "." . self::getExtension($fileNameSafe);
+        $extension          = "." . self::getExtension($fileNameSafe);
 
-        if ($fileNameSafe === "-$ext") {
-            return md5($fileName) . $ext;
+        if ($fileNameSafe === "-$extension") {
+            return md5($fileName) . $extension;
         }
 
         if (strlen($fileNameSafe) > 255) {
             $name = self::getName($fileNameSafe);
 
-            return substr($name, 0, (250 - strlen($ext))) . $ext;
+            return substr($name, 0, (250 - strlen($extension))) . $extension;
         }
 
         return $fileNameSafe;
@@ -907,14 +922,14 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
 
         $data = array(
-            $this->_dataFieldPrefix . $this->_primaryKey => intval($fileId),
-            $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-            $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-            $this->_dataFieldPrefix . 'representative'   => 2,
+            $this->_prefixData . $this->_primaryKey => intval($fileId),
+            $this->_prefixData . 'object_type'      => $this->__filterObjectType($objectType),
+            $this->_prefixData . 'object_id'          => intval($itemId),
+            $this->_prefixData . 'featured'   => 2,
         );
 
         try {
-            $this->insert($data, $this->_dataTableName);
+            $this->insert($data, $this->_tableData);
         } catch (VSException $e) {
             VSDebug::logError(sprintf('Thêm file "%s" vào đối tượng "%s#%d" thất bại', $fileExist->getFileName(), $objectType, $itemId));
         }

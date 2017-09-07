@@ -35,8 +35,8 @@ class VSAttributeItemModel extends VSModelBackend
         }
 
         $ids = VSArray::unique($ids);
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_primaryKey." IN (".VSString::implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_primaryKey.' IN ('.VSString::implode(',', $ids) . ')';
 
         $data = $this->query($sql);
 
@@ -77,8 +77,8 @@ class VSAttributeItemModel extends VSModelBackend
     public function loadForAttributes($attributes = array()) {
         if(empty($attributes)) return false;
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")";
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_fieldPrefix.'attribute_id IN('.VSString::implode(',',VSArray::keys($attributes)).')';
 
         $data = $this->query($sql);
         foreach($data as $row) {
@@ -216,7 +216,7 @@ class VSAttributeItemModel extends VSModelBackend
     public function add($attributeId = 0, $data = array())
     {
         if(empty($attributeId)) {
-            throw new VSException(__METHOD__." - Attribute id is empty. It must be specified to add items");
+            throw new VSException(__METHOD__.' - Attribute id is empty. It must be specified to add items');
         }
 
         $itemData = array(
@@ -246,7 +246,7 @@ class VSAttributeItemModel extends VSModelBackend
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Insert attribute options error");
+            throw new VSException(__METHOD__.' - Insert attribute options error');
         }
 
         return true;

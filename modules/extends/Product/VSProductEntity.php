@@ -52,7 +52,16 @@ class VSProductEntity extends VSEntity
      * @var VSArticleViewEntity
      */
     private $__tracking = null;
-    
+    private $__unit = null;
+
+    public function unit() {
+        return $this->__unit;
+    }
+
+    public function setUnit(VSEntity $unit) {
+        $this->__unit = $unit;
+    }
+
     public function tracking() {
         return $this->__tracking;
     }

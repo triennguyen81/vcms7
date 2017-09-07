@@ -16,7 +16,7 @@ class VSLanguageModel extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $this->_itemModel = VSModel::getInstance()->load($this, "VSLanguageItemModel");
+        $this->_itemModel = VSModel::getInstance()->load($this, 'VSLanguageItemModel');
     }
 
     public function getLanguageItems($languageId = 0)
@@ -44,14 +44,14 @@ class VSLanguageModel extends VSLanguage
         // Check if this one is default language
         if ($language->isDefault()) {
             throw new VSException(
-                "Bạn không thể xoá ngôn ngữ mặc định",
+                'Bạn không thể xoá ngôn ngữ mặc định',
                 'language_delete_default'
             );
         }
         // Check if this one is active language
         if ($language->isActive()) {
             throw new VSException(
-                "Bạn không thể xoá ngôn ngữ đang hoạt động",
+                'Bạn không thể xoá ngôn ngữ đang hoạt động',
                 'language_delete_active'
             );
         }
@@ -61,7 +61,7 @@ class VSLanguageModel extends VSLanguage
 
         if (!$this->delete($languageId)) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá ngôn ngữ: " . $language->getName(),
+                'Có lỗi xảy ra trong quá trình xoá ngôn ngữ: ' . $language->getName(),
                 'language_delete_error'
             );
         }
@@ -104,13 +104,13 @@ class VSLanguageModel extends VSLanguage
     public function saveItem($itemId, $itemValue, $languageId)
     {
         if (empty($itemId)) {
-            throw new VSException("Không xác định được đoạn văn bản để thực hiện thay đổi", 'language_save_itemid_empty');
+            throw new VSException('Không xác định được đoạn văn bản để thực hiện thay đổi', 'language_save_itemid_empty');
         }
         if (empty($itemValue)) {
-            throw new VSException("Văn bản yêu cầu rỗng", 'language_save_value_empty');
+            throw new VSException('Văn bản yêu cầu rỗng', 'language_save_value_empty');
         }
         if (empty($languageId)) {
-            throw new VSException("Không xác định được ngôn ngữ", 'language_save_language_empty');
+            throw new VSException('Không xác định được ngôn ngữ', 'language_save_language_empty');
         }
 
         // Getting item
@@ -137,7 +137,7 @@ class VSLanguageModel extends VSLanguage
     public function getGroups($languageId, $langType)
     {
         if (empty($languageId) || is_null($langType)) {
-            throw new VSException(__METHOD__ . " - Language id, type must be specified to get language group");
+            throw new VSException(__METHOD__ . ' - Language id, type must be specified to get language group');
         }
 
         $languageType = VSLanguageItem::TYPE[$langType]; //=='admin')?0:1;

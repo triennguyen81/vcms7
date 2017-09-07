@@ -34,7 +34,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelKeywordPrice = VSModel::getInstance()->load($this->model,"KeywordPrice");
         $this->modelAdmin = VSModel::getInstance()->load("Admin");
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
     public function index() {
@@ -126,7 +126,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
             ));
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('seoservice');
         }
     }
@@ -277,7 +277,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         }
         catch(VSException $e) {
             $clients = $this->model->getAll();
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Seoservice/quotation.form',array(
                 'clients' => $clients
             ));
@@ -320,7 +320,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
                     $this->model->edit($client->getId(),$data);
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('seoservice');
             }
             catch(VSException $e) {
@@ -329,7 +329,7 @@ class VSSeoserviceBackendController extends VSControllerBackend {
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $clients = $this->model->getAll();
             $this->view->render('Seoservice/index',array(
                 'client' => $this->model->parseEntity($data),

@@ -41,7 +41,7 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Label schema.
          */
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('labels')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Nhãn')
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Nhãn trái')
@@ -64,7 +64,7 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

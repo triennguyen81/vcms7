@@ -15,6 +15,17 @@ class VSArray
     private static $__instance = null;
 
     /**
+     * Creates an array by using one array for keys and another for its values.
+     * @param  array  $keys     - Array of keys to be used. Illegal values for key will be converted to string.
+     * @param  array  $values   - Array of values to be used.
+     * @return array - The combined array, FALSE if the number of elements for each array isn't equal.
+     * @link http://php.net/manual/en/function.array-combine.php
+     */
+    public static function combine($keys = array(), $values = array()) {
+        return array_combine($keys, $values);
+    }
+
+    /**
      * Positionize elements of array as a circle.
      * @param  array  $array
      * @param  integer $resetAtIndex - Move the element at index to position 0.
@@ -30,6 +41,7 @@ class VSArray
 
         return $repositionElements;
     }
+
     /**
      * Reverse array order.
      * @param  array  $array
@@ -44,8 +56,18 @@ class VSArray
      * @param  array $array
      * @return mixed
      */
-    public static function last($array) {
+    public static function last(&$array) {
         return end($array);
+    }
+
+    /**
+     * Check if a value existed in array.
+     * @param  mixed  $value
+     * @param  array  $array
+     * @return boolean
+     */
+    public static function has($value, $array) {
+        return in_array($value, $array);
     }
 
     /**
@@ -54,7 +76,7 @@ class VSArray
      * @param  array  $array
      * @return boolean
      */
-    public static function has($key, $array) {
+    public static function hasKey($key, $array) {
         return isset($array[$key]);
     }
 
@@ -81,8 +103,25 @@ class VSArray
      * @return mixed
      * @see http://php.net/manual/en/function.reset.php
      */
-    public static function first($array) {
+    public static function first(&$array) {
         return reset($array);
+    }
+
+    public static function previous(&$array) {
+        return prev($array);
+    }
+
+    public static function next(&$array) {
+        return next($array);
+    }
+
+    /**
+     * Get element of array at current pointer.
+     * @param  array $array
+     * @return mixed
+     */
+    public static function current(&$array) {
+        return current($array);
     }
 
     /**
@@ -134,11 +173,28 @@ class VSArray
     }
 
     /**
+     * Prepend one or more elements to the beginning of an array.
+     * @param array $array - The array to prepend element to.
+     * @param mixed $value1 - Value to prepend.
+     * @param [mixed $value2[, mixed $value3]...]
+     * @return array
+     */
+    public static function unshift(&$array, $value1) {
+        $params = array_merge(
+            array(&$array, $value1),
+            array_slice(func_get_args(),2)
+        );
+
+        $result = call_user_func_array('array_unshift',$params);
+
+        return $result;
+    }
+    /**
      * Shift an element off the beginning of array.
      * Same as php array_shift but have option to preserve keys.
      * @param  array $array
      * @return mixed       - Returns the shifted value, or NULL if array is empty or is not an array.
-     * @see http://php.net/manual/en/function.array-shift.php
+     * @link http://php.net/manual/en/function.array-shift.php
      */
     public static function shift(&$array = array(), $preserveKeys = true) {
         if(empty($array) || !self::valid($array)) return null;
@@ -161,7 +217,7 @@ class VSArray
         if(empty($keys)) return $array;
 
         foreach($keys as $key) {
-            if(self::has($key, $array)) self::remove($array, $key);
+            if(self::hasKey($key, $array)) self::remove($array, $key);
         }
 
         return $array;

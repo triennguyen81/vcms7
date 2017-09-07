@@ -30,7 +30,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
     public function getAlphaBetRange($attributeId = 0, $rangeLimit = 4, $rangeSize = 60) {
         $attributeId = intval($attributeId);
 
-        $total = $this->count($this->_fieldPrefix."attribute_id=".$attributeId);
+        $total = $this->count($this->_fieldPrefix.'attribute_id='.$attributeId);
 
         $maxRange = ceil($total/$rangeSize);
         if($maxRange > $rangeLimit) {
@@ -41,14 +41,14 @@ class VSAttributeItemPublicModel extends VSModelPublic
 
         $data = $this->get(array(),
                 array($this->_fieldPrefix.'attribute_id' => $attributeId),
-                "ORDER BY ".$this->_fieldPrefix."title"
+                'ORDER BY '.$this->_fieldPrefix.'title'
             );
 
         $count = 1;
         $rangePart = 1;
         $ranges = array();
-        $previousLetter = "";
-        $letter = "";
+        $previousLetter = '';
+        $letter = '';
         foreach($data as $row) {
             $letter = VSString::toUpper($row[$this->_fieldPrefix.'title'][0]);
 
@@ -79,15 +79,15 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  integer $limit       - Number of item.
      * @return array               - List of VSAttributeItemEntity.
      */
-    public function getByAttributeId($attributeId = 0, $order = "", $limit = 0) {
+    public function getByAttributeId($attributeId = 0, $order = '', $limit = 0) {
         if(empty($attributeId)) return array();
 
         $attributeId = intval($attributeId);
 
-        if(empty($order)) $order = "order DESC";
-        $sql = "ORDER BY ".$this->_fieldPrefix.$order;
+        if(empty($order)) $order = 'order DESC';
+        $sql = 'ORDER BY '.$this->_fieldPrefix.$order;
 
-        if(!empty($limit)) $sql .= " LIMIT 0,".$limit;
+        if(!empty($limit)) $sql .= ' LIMIT 0,'.$limit;
 
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'attribute_id' => $attributeId
@@ -112,9 +112,9 @@ class VSAttributeItemPublicModel extends VSModelPublic
     public function loadForAttributes($attributes = array()) {
         if(empty($attributes)) return;
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."attribute_id IN (".VSString::implode(",", VSArray::keys($attributes)).")".
-            " ORDER BY ".$this->_fieldPrefix."order DESC";
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_fieldPrefix.'attribute_id IN ('.VSString::implode(',', VSArray::keys($attributes)).')'.
+            ' ORDER BY '.$this->_fieldPrefix.'order DESC';
         $data = $this->query($sql);
 
         foreach($data as $row) {
@@ -137,8 +137,8 @@ class VSAttributeItemPublicModel extends VSModelPublic
         }
 
         $ids = VSArray::unique($ids);
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_primaryKey." IN (".VSString::implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_primaryKey.' IN ('.VSString::implode(',', $ids) . ')';
 
         $data = $this->query($sql);
 

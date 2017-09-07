@@ -72,7 +72,7 @@ class VSLocationModel extends VSModelBackend {
 
          if(empty($data)) return;
 
-         $objectType = VSModule::parseModuleName($object);
+         $objectType = VSModule::parseName($object);
          // Check if object's location existed? If yes, just update location
          $location = $this->getByObject($object);
          if(false !== $location) {

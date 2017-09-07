@@ -48,9 +48,9 @@ class VSVirtualPublicController
      * @param  string $moduleName - Module name to get its controller.
      * @return string - Controller name.
      */
-    private function __getController($moduleName = "")
+    private function __getController($moduleName = '')
     {
-        return VS . ucfirst($moduleName) . "PublicController";
+        return VS . ucfirst($moduleName) . 'PublicController';
     }
 
     /**

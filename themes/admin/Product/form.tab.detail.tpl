@@ -48,6 +48,15 @@
             </div>
         </div>
     {% endif %}
+    {% if SETTING.s(REQUEST.vs(0) ~ '_unit', 0) %}
+        <div class="form-group col-md-3">
+            <label for="product-unit">{% lang product_unit = 'Đơn vị tính' %}</label>
+            <select name="unit" id="product-unit" style="width: 100%" class="product-unit">
+                <option value="{{ product.unit.getId }}">{{ product.unit.getTitle }}</option>
+            </select>
+            <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng phím ENTER sau khi nhập tên đơn vị.' %}</p>
+        </div>
+    {% endif %}
     </div><!-- .row -->
     <div class="row">
         <div class="col-md-6">
@@ -86,6 +95,7 @@
                         <p class="help-block">{% lang product_user_group_price_hint = "Giá ưu đãi dành cho thành viên" %}.</p>
                     </div>
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_visibility', '1') %}
                 <div class="form-group col-md-6">
                     <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
                     <select id="product-visibility" name="visibility" class="form-control">
@@ -95,6 +105,9 @@
                     </select>
                     <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
                 </div>
+                {% else %}
+                <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::CATALOG_SEARCH') }}" />
+                {% endif %}
                 <div class="form-group col-md-6">
                     <label>{% lang product_status = "Trạng thái" %}</label>
                     <div class="radio">

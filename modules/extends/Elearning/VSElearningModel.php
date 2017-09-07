@@ -146,7 +146,7 @@ class VSElearningModel extends VSModelBackend {
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($classId);
+        $moduleName = VSModule::parseName($classId);
         $classId   = intval($classId);
 
         $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .

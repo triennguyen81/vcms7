@@ -59,7 +59,7 @@ $('.add-exercises').click(function(){
 	    // If item is not new one, make ajax delete
 	    if($(this).data('id') > 0) {
 	        var url = '{{ MODULE_URL }}deleteexerciseobjects/{{ class.getId }}{{ lesson.getId }}';
-	        
+
 	        $.get(url, { item_id: $(this).data('id'), item_type:$(this).data('type')})
 	        .done(function(data){
 	            if(data.result != true) {
@@ -78,7 +78,7 @@ $('.add-exercises').click(function(){
 	$('#user-list').on('click','.remove-user',function(){
 	    var removable = true;
 	    var userItem = $(this).parents('.user-item');
-	    
+
 	    if($(this).data('id') > 0) {
 	        var url = '{{ MODULE_URL }}deleteuser/{{ class.getId }}';
 	        $.get(url, { item_id: $(this).data('id')})
@@ -104,7 +104,7 @@ $('.add-exercises').click(function(){
 {% set langCode = Lang.getContentLanguage.getCode %}
 jQuery(function ($) {
     $(document).ready(function() {
-        $(".edit-limit").datepicker({        	 
+        $(".edit-limit").datepicker({
 			format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}",
 		}).on('changeDate', function(e) {
 	       	var id=$(this).data('id');

@@ -44,7 +44,7 @@ class VSNoteInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
         // Table schema
         // Note folders
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('note_lists')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment("Tên folder")
                 ->addColumn('order')->setSmallInt(6)->unsigned()->addComment("Thứ tự")
@@ -66,7 +66,7 @@ class VSNoteInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

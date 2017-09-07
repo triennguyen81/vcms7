@@ -44,7 +44,7 @@ class VSSlackInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
         // Table schema
         // Note folders
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('slack_accounts')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setVarchar(32)->addComment("ID User slack")
                 ->addColumn('admin_id')->setInt(11)->unsigned()->addComment("Id VCMS admin")
@@ -56,7 +56,7 @@ class VSSlackInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

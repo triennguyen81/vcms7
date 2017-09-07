@@ -30,7 +30,7 @@ class VSPermissionGroupEntity extends VSEntity {
 
     public function addPermission($permission) {
         if(!$permission instanceof VSPermissionEntity) {
-            throw new VSException(__METHOD__." - Object must be instance of VSPermissionEntity");
+            throw new VSException(__METHOD__.' - Object must be instance of VSPermissionEntity');
         }
 
         $this->__permissions[$permission->getId()] = $permission;

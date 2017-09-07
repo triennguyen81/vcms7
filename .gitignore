@@ -1,5 +1,5 @@
 .idea/*
-/install/*.lock
+*.lock
 /cache
 /cache/*
 /logs

@@ -49,10 +49,29 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    /**
+     * Split string with TitleCase (also camelCase) to words.
+     * This function will find uppercase character and splitted in to words.
+     * @param  string $string - String to split.
+     * @return array - List of splited words.
+     */
+    public static function splitTitleCase($string) {
+        return preg_split('/(?=[A-Z])/', $string);
+    }
+
+    /**
+     *  Make a string's first character uppercase but also applied for UTF-8.
+     * @param  string $string   - The input string.
+     * @return sting            - The resulting string.
+     */
+    public static function ucFirst($string = "") {
+        return mb_strtoupper(mb_substr($string, 0, 1)).mb_substr($string, 1);
+    }
+
     public static function valid($value = "") {
         return is_string($value);
     }
-    
+
     public static function rightTrim($string = "", $characterMask = " \t\n\r\0\x0B") {
         return rtrim($string, $characterMask);
     }
@@ -174,6 +193,18 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
+     * Format string.
+     * @param  string $format. @see http://php.net/manual/en/function.sprintf.php
+     * @return string - Formated string.
+     */
+    public static function format($format = '') {
+        $args = func_get_args();
+        VSArray::shift($args);
+
+        return vsprintf($format, $args);
+    }
+
+    /**
      * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.
      * @param $values (array) - array of values.
@@ -186,36 +217,19 @@ class VSString implements VSInterfaceLibrary
 
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
+
+        $varQuantity = substr_count($format,'%s');
+        if($varQuantity > 1) {
+            for($i = 1; $i < $varQuantity; $i++) {
+                $values = VSArray::merge($values, $values);
+            }
+
+            sort($values);
+        }
+
         $string = vsprintf($string, $values);
 
         return $string;
-    }
-
-    /**
-     * GetLibraryPath
-     * @param  string $libName
-     * @return string
-     */
-    public static function getLibraryPath($libName = "")
-    {
-        return VS_LIBS_PATH . $libName . DS;
-    }
-
-    /**
-     * GetLibraryName
-     * @param  string $className
-     * @return string
-     */
-    public static function getLibraryName($className = '')
-    {
-        $libraryName = str_replace(array(
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
-            MODEL, BACKEND, FRONTEND,
-            VS, ENTITY, 'Item', 'Group',
-        ), '', $className);
-
-        return $libraryName;
     }
 
     /**
@@ -869,27 +883,5 @@ class VSString implements VSInterfaceLibrary
         }
 
         return ($pass);
-    }
-
-    public static function ipAddress()
-    {
-        $ipaddress = '';
-        if (getenv('HTTP_CLIENT_IP')) {
-            $ipaddress = getenv('HTTP_CLIENT_IP');
-        } else if (getenv('HTTP_X_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED_FOR');
-        } else if (getenv('HTTP_X_FORWARDED')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED');
-        } else if (getenv('HTTP_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_FORWARDED_FOR');
-        } else if (getenv('HTTP_FORWARDED')) {
-            $ipaddress = getenv('HTTP_FORWARDED');
-        } else if (getenv('REMOTE_ADDR')) {
-            $ipaddress = getenv('REMOTE_ADDR');
-        } else {
-            $ipaddress = 'UNKNOWN';
-        }
-
-        return $ipaddress;
     }
 }

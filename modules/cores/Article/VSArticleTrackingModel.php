@@ -22,10 +22,10 @@ class VSArticleTrackingModel extends VSModelBackend {
       * @return array - Tracking data.
       */
      public function load($articles = array()) {
-         $sql = "SELECT at.".$this->_primaryKey.", at.".$this->_fieldPrefix."article_id,
-            SUM(at.".$this->_fieldPrefix."views) AS ".$this->_fieldPrefix."views FROM ".$this->_tableName." at
-            WHERE at.".$this->_fieldPrefix."article_id IN(".VSString::implode(",", VSArray::keys($articles)).")
-            GROUP BY at.".$this->_fieldPrefix."article_id";
+         $sql = 'SELECT at.'.$this->_primaryKey.', at.'.$this->_fieldPrefix.'article_id,
+            SUM(at.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views FROM '.$this->_tableName.' at
+            WHERE at.'.$this->_fieldPrefix.'article_id IN('.VSString::implode(',', VSArray::keys($articles)).')
+            GROUP BY at.'.$this->_fieldPrefix.'article_id';
          $data = $this->query($sql);
 
          $trackings = array();

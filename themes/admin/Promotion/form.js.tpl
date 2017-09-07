@@ -1,6 +1,6 @@
 {# GENERAL INCLUDING #}
 {% include 'partials/ajax.modal.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>

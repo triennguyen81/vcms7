@@ -42,7 +42,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Điểm tín dụng', 'coin')->setIcon('bitcoin');
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('coins')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('amount')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Số lượng điểm')
@@ -74,7 +74,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
 
     }
-    public function createData()
+    public function initData()
     {
         VSSetting::s('coin_value_to_coin','10000'); // 10,000 vnđ => 1 coin
         VSSetting::s('coin_min_to_earn','100000'); // Min value to start earning coin

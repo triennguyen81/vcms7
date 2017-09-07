@@ -16,7 +16,7 @@
                 </div>
                 <div class="col-md-4 form-group">
                     <label>{% lang seoservice_or_select_client = "Hoặc" %}</label>
-                    <select name="client_id" class="vsselect form-control">
+                    <select name="client_id" class="vs-select form-control">
                         <option value="0">{% lang seoservice_select_client ="Chọn khách hàng" %}</option>
                         {% for client in clients %}
                         <option value="{{ client.getId }}">{{ client.getName }}</option>

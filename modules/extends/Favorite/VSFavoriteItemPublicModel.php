@@ -16,7 +16,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
      protected $_user = null;
 
      public function getObjectIdsByUser(VSUserEntity $user, $object = NULL) {
-         $moduleName = VSModule::parseModuleName($object);
+         $moduleName = VSModule::parseName($object);
 
          $favorTable = TABLE_PREFIX."favorites";
          $favorPrefix = "favorites_";

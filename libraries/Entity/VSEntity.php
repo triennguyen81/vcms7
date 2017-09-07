@@ -389,12 +389,24 @@ class VSEntity
 
         foreach ($this->__columns as $k => $v) {
             $field = VSString::replace($k, $fieldPrefix);
-            if (isset($data[$field])) {
-                $this->{'set' . $v}($data[$field]);
-            }
+            if (!isset($data[$field])) continue;
+
+            $this->{'set' . $v}($data[$field]);
         }
 
         return $this;
+    }
+
+    public function toArray($ignoreId = false) {
+        $data = array();
+
+        if(false === $ignoreId) $data['id'] = $this->_id;
+
+        foreach($this->__vars as $field => $value) {
+            $data[lcfirst($field)] = $value;
+        }
+
+        return $data;
     }
 
     /**

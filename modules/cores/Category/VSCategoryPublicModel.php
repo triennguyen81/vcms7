@@ -9,7 +9,7 @@
  * @since VCMS 7.0, Category 1.0
  */
 
-require_once "Trait/VSModel.php";
+require_once 'Trait/VSModel.php';
 
 class VSCategoryPublicModel extends VSCategory
 {
@@ -19,9 +19,9 @@ class VSCategoryPublicModel extends VSCategory
     protected $_tableName   = TABLE_PREFIX . 'categories';
     protected $_primaryKey  = 'categories_id';
     protected $_fieldPrefix = 'categories_';
-    protected $_keyField    = 'categories_key';
+    protected $_keyField    = 'key';
     protected $_coTable     = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix    = "categories_objects_";
+    protected $_coPrefix    = 'categories_objects_';
 
     protected $_menuTree;
     protected $_rootModules      = array();
@@ -35,54 +35,54 @@ class VSCategoryPublicModel extends VSCategory
      * @param  array   $filters    - Data filters.
      * @return array                  - List of VSProductEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $filters = array())
+    public function getByAttributeValue($attributeId = 0, $attributeValue = '', $filters = array())
     {
         if (empty($attributeId) || empty($attributeValue)) {
-            throw new VSException(__METHOD__ . " - Attribute id or item value is empty");
+            throw new VSException(__METHOD__ . ' - Attribute id or item value is empty');
         }
 
         $attributeId = intval($attributeId);
 
-        $tableAttributeObject = TABLE_PREFIX."attributes_objects";
-        $attribtributeObjectPrefix = "attributes_objects_";
-        $sql = "SELECT c.* FROM " . $this->_tableName . " c " .
-            "LEFT JOIN " . $tableAttributeObject . " ao ON c." . $this->_primaryKey . "=ao." . $attribtributeObjectPrefix . "object_id ";
+        $tableAttributeObject = TABLE_PREFIX.'attributes_objects';
+        $attribtributeObjectPrefix = 'attributes_objects_';
+        $sql = 'SELECT c.* FROM ' . $this->_tableName . ' c ' .
+            'LEFT JOIN ' . $tableAttributeObject . ' ao ON c.' . $this->_primaryKey . '=ao.' . $attribtributeObjectPrefix . 'object_id ';
 
         $condition = array();
         // Main condition filter
-        $condition[] = "c.".$this->_fieldPrefix."status=1 AND ao." . $attribtributeObjectPrefix . "attribute_id=" . $attributeId .
-            " AND ao." . $attribtributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
-            " AND ao." . $attribtributeObjectPrefix . "object_type=".$this->doQuote('Category');
+        $condition[] = 'c.'.$this->_fieldPrefix.'status=1 AND ao.' . $attribtributeObjectPrefix . 'attribute_id=' . $attributeId .
+            ' AND ao.' . $attribtributeObjectPrefix . 'value=' . $this->doQuote($attributeValue) .
+            ' AND ao.' . $attribtributeObjectPrefix . 'object_type='.$this->doQuote('Category');
 
         if(!empty($filters['parent'])) {
             $parent = $filters['parent'];
             if($parent instanceof VSCategoryEntity) {
-                $condition[] = "c.".$this->_fieldPrefix."left>".$parent->getLeft().
-                    " AND c.".$this->_fieldPrefix."right<".$parent->getRight();
+                $condition[] = 'c.'.$this->_fieldPrefix.'left>'.$parent->getLeft().
+                    ' AND c.'.$this->_fieldPrefix.'right<'.$parent->getRight();
             }
         }
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
-            $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
-            "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $attribtributeObjectPrefix . "object_id ";
+            $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
+            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $attribtributeObjectPrefix . 'object_id ';
 
-            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ")";
+            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
             unset($filters['attribute_groups']);
         }
 
-        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+        $sql .= 'WHERE '.VSString::implode(' AND ',$condition);
 
 
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= " ORDER BY ".$this->_buildSortQuery($filters['sort']);
+            $sql .= ' ORDER BY '.$this->_buildSortQuery($filters['sort']);
         }
 // ddd($sql);
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
-        $data  = $this->getPagingByCustomSQL($sql, $limit);
+        $data  = $this->getPagingByCustomSQL($sql, $limit, true);
 
         $categories = $this->parseEntities($data);
 
@@ -95,11 +95,11 @@ class VSCategoryPublicModel extends VSCategory
      * @return array         - List of VSCategoryEntity.
      */
     public function getByTitle($titles = array(), $order = array()) {
-        $orderString = " ORDER BY ".$this->_fieldPrefix."left";
-        if(!empty($order)) $orderString = " ORDER BY ".VSString::implode(",",$order,$this->_fieldPrefix."%s");
+        $orderString = ' ORDER BY '.$this->_fieldPrefix.'left';
+        if(!empty($order)) $orderString = ' ORDER BY '.VSString::implode(',',$order,$this->_fieldPrefix.'%s');
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."title IN(".VSString::implode(",",$titles,"'%s'").")".
+        $sql = 'SELECT * FROM '.$this->_tableName.
+            ' WHERE '.$this->_fieldPrefix.'title IN('.VSString::implode(',',$titles,''%s'').')'.
             $orderString;
         $data = $this->query($sql);
 
@@ -118,12 +118,12 @@ class VSCategoryPublicModel extends VSCategory
             return array();
         }
         // Identify module name
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         // Build the query
-        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY c." . $this->_fieldPrefix . "left";
+        $sqlString = 'SELECT c.* FROM ' . $this->_coTable . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_coPrefix . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'item_id=? ' .
+        'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
         $data = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -138,12 +138,12 @@ class VSCategoryPublicModel extends VSCategory
             return array();
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
-        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY c." . $this->_fieldPrefix . "left";
+        $sqlString = 'SELECT c.* FROM ' . $this->_coTable . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_coPrefix . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'item_id=? ' .
+        'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -164,15 +164,15 @@ class VSCategoryPublicModel extends VSCategory
      * @param  VSCategoryEntity $parentCategory
      * @return array
      */
-    public function searchTitle($keyword = "", $parentCategory = null) {
+    public function searchTitle($keyword = '', $parentCategory = null) {
         if(!$parentCategory instanceof VSCategoryEntity) {
             $parentCategory = $this->getRoot();
         }
 
-        $sql = "SELECT * FROM ".TABLE_PREFIX."categories c
-            WHERE c.".$this->_fieldPrefix."title LIKE '%".$keyword."%'
-            AND c.".$this->_fieldPrefix."left > ".$parentCategory->getLeft()."
-            AND c.".$this->_fieldPrefix."right < ".$parentCategory->getRight();
+        $sql = 'SELECT * FROM '.TABLE_PREFIX.'categories c
+            WHERE c.'.$this->_fieldPrefix.'title LIKE '%'.$keyword.'%'
+            AND c.'.$this->_fieldPrefix.'left > '.$parentCategory->getLeft().'
+            AND c.'.$this->_fieldPrefix.'right < '.$parentCategory->getRight();
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
@@ -185,10 +185,10 @@ class VSCategoryPublicModel extends VSCategory
      */
     public function getModuleTopLevelCategories($arg = null) {
         if (empty($arg)) {
-            throw new VSException("Argument must be specified to get categories");
+            throw new VSException('Argument must be specified to get categories');
         }
 
-        $moduleName = VSModule::parseModuleName($arg);
+        $moduleName = VSModule::parseName($arg);
 
         // First getting root module category
         $rootCategory = $this->getModuleRootCategory($moduleName);

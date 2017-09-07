@@ -40,7 +40,7 @@ class VSPromotionModel extends VSModelBackend
     }
 
     public function countObject(VSPromotionEntity $promotion, $object = null) {
-        $objectName = VSModule::parseModuleName($object);
+        $objectName = VSModule::parseName($object);
 
         $count = $this->count(
             $this->_objectPrefix."promotion_id=".$promotion->getId().
@@ -150,7 +150,7 @@ class VSPromotionModel extends VSModelBackend
             throw new VSException(__METHOD__." - Promotion id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $data = array(
             $this->_objectPrefix."promotion_id" => $promotionId,
@@ -180,7 +180,7 @@ class VSPromotionModel extends VSModelBackend
 
         if(is_object($object) && empty($objectId)) $objectId = $object->getId();
 
-        $objectName = VSModule::parseModuleName($object);
+        $objectName = VSModule::parseName($object);
         $result = $this->massDelete(array(
             $this->_objectPrefix."object_type" => $objectName,
             $this->_objectPrefix."object_id" => $objectId,
@@ -312,7 +312,7 @@ class VSPromotionModel extends VSModelBackend
 
         $sql .= $joinCouponCode." WHERE ".VSString::implode(" AND ",$conditions)." ".$order;
         // ddd($sql);
-        $data = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
+        $data = $this->getPagingByCustomSQL($sql, $pageSize,  $paging);
         $promotions = $this->parseEntities($data);
 
         return $promotions;

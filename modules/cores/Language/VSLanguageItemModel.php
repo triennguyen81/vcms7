@@ -28,7 +28,7 @@ class VSLanguageItemModel extends VSLanguageItem
         if ($result === false) {
             $this->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá tất cả items của ngôn ngữ",
+                'Có lỗi xảy ra trong quá trình xoá tất cả items của ngôn ngữ',
                 'language_item_delete_language_error'
             );
         }
@@ -41,7 +41,7 @@ class VSLanguageItemModel extends VSLanguageItem
             if (!VSDir::remove($adminLangPath)) {
                 $this->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ admin",
+                    'Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ admin',
                     'lang_item_delete_admin_folder_error'
                 );
             }
@@ -51,7 +51,7 @@ class VSLanguageItemModel extends VSLanguageItem
             if (!VSDir::remove($publicLangPath)) {
                 $this->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ public",
+                    'Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ public',
                     'lang_item_delete_public_folder_error'
                 );
             }
@@ -88,7 +88,7 @@ class VSLanguageItemModel extends VSLanguageItem
     public function getItemById($langItemId = 0)
     {
         if (empty($langItemId)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Language item id must be specified to get it");
+            throw new VSException(__CLASS__ . '::' . __FUNCTION__ . ' - Language item id must be specified to get it');
         }
 
         $langItemData = $this->get(array(), array(
@@ -96,7 +96,7 @@ class VSLanguageItemModel extends VSLanguageItem
         ));
 
         if (empty($langItemData)) {
-            VSDebug::logError(__CLASS__ . "::" . __FUNCTION__ . " - There is no item with specified id");
+            VSDebug::logError(__CLASS__ . '::' . __FUNCTION__ . ' - There is no item with specified id');
             return;
         }
 
@@ -109,7 +109,7 @@ class VSLanguageItemModel extends VSLanguageItem
     public function saveItem($item, $language)
     {
         if(!$item instanceof VSEntity) {
-            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
+            throw new VSException(__METHOD__.' - Item must be instance of VSEntity');
         }
 
         $langType = $item->getType()?'public':'admin';
@@ -130,7 +130,7 @@ class VSLanguageItemModel extends VSLanguageItem
         $languageId = intval($languageId);
 
         if(empty($languageId)) {
-            throw new VSException(__METHOD__." - Language id cannot be empty");
+            throw new VSException(__METHOD__.' - Language id cannot be empty');
         }
         $data = $this->get(array(),array($this->_fieldPrefix.'languages_id' => $languageId));
 
@@ -152,17 +152,17 @@ class VSLanguageItemModel extends VSLanguageItem
     public function getGroups($languageId, $langType)
     {
         if (empty($languageId) || is_null($langType)) {
-            throw new VSException(__METHOD__ . " - Language id and language type must be specified to get language group");
+            throw new VSException(__METHOD__ . ' - Language id and language type must be specified to get language group');
         }
 
-        $groupData = $this->get(array('DISTINCT(' . $this->_fieldPrefix . "group) as groupName"), array(
-            $this->_fieldPrefix . "languages_id" => $languageId,
-            $this->_fieldPrefix . "type"         => $langType,
-        ), "ORDER BY " . $this->_fieldPrefix . "group");
+        $groupData = $this->get(array('DISTINCT(' . $this->_fieldPrefix . 'group) as groupName'), array(
+            $this->_fieldPrefix . 'languages_id' => $languageId,
+            $this->_fieldPrefix . 'type'         => $langType,
+        ), 'ORDER BY ' . $this->_fieldPrefix . 'group');
 
         if (empty($groupData)) {
             throw new VSException(
-                "Chưa có group nào được khởi tạo cho ngôn ngữ",
+                'Chưa có group nào được khởi tạo cho ngôn ngữ',
                 'language_no_group'
             );
         }

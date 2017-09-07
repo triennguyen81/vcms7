@@ -13,7 +13,7 @@ class VSMenuModel extends VSMenu
 {
     private static $__instance = null;
     protected $_menuTree;
-    protected $_customLinkObjectName = "CustomLink";
+    protected $_customLinkObjectName = 'CustomLink';
     /**
      * GetInstance
      * @return $__instance
@@ -36,7 +36,7 @@ class VSMenuModel extends VSMenu
 
     public function move($nodeId=0, $parentId=0, $index=0) {
         if(empty($nodeId) || empty($parentId)) {
-            throw new VSException("Node id and parent id cannot be empty");
+            throw new VSException('Node id and parent id cannot be empty');
         }
 
         $node = $this->getNode($nodeId);
@@ -52,18 +52,18 @@ class VSMenuModel extends VSMenu
         }
         catch(VSException $e) {
             throw new VSException(
-                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                 'menu_chosen_not_exist'
             );
         }
 
         if(empty($articleIds)) {
             throw new VSException(
-                "Không có bài viết nào được chọn để thêm vào menu",
+                'Không có bài viết nào được chọn để thêm vào menu',
                 'menu_no_article'
             );
         }
-        $articleModel = VSModel::getInstance()->load("Article");
+        $articleModel = VSModel::getInstance()->load('Article');
         foreach($articleIds as $id) {
             $article = $articleModel->getItem($id);
             $data = array(
@@ -84,13 +84,13 @@ class VSMenuModel extends VSMenu
         }
         catch(VSException $e) {
             throw new VSException(
-                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                 'menu_chosen_not_exist'
             );
         }
 
         // Loading category model
-        $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
         // Adding category to menu
         foreach($categoryIds as $id) {
             $category = $categoryModel->getItem($id);
@@ -110,7 +110,7 @@ class VSMenuModel extends VSMenu
         }
         catch(VSException $e) {
             throw new VSException(
-                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                 'menu_chosen_not_exist'
             );
         }
@@ -120,7 +120,7 @@ class VSMenuModel extends VSMenu
 
         try {
             // Insert custom link
-            $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
+            $customLinkModel = VSModel::getInstance()->load($this,'VSMenuCustomLinkModel');
             $customLinkId = $customLinkModel->add($data);
             // Setting data
             $menuData[$this->_fieldPrefix.'title'] = $data['title'];
@@ -131,7 +131,7 @@ class VSMenuModel extends VSMenu
             $id = $this->appendChild($menuId, $menuData);
 
             if (!$id) {
-                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menu_add_customlink_error');
+                throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menu_add_customlink_error');
             }
 
             $this->_entity->setId($id);
@@ -191,7 +191,7 @@ class VSMenuModel extends VSMenu
         $id = $this->appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_insert_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menus_insert_error');
         }
 
         $this->_entity->setId($id);
@@ -210,7 +210,7 @@ class VSMenuModel extends VSMenu
         {
             $result = parent::updateNode($id, $item->getMappingData());
             if ($result === false) {
-                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
+                throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu', 'menu_update_error');
             }
         } catch (VSException $e) {
             throw $e;
@@ -227,7 +227,7 @@ class VSMenuModel extends VSMenu
         $node = $this->getNode($id);
         if ($node->isRoot()) {
             throw new VSException(
-                "Bạn không được phép xoá menu root",'menu_delete_root_error'
+                'Bạn không được phép xoá menu root','menu_delete_root_error'
             );
         }
 
@@ -236,15 +236,15 @@ class VSMenuModel extends VSMenu
         $this->start();
 
         // Delete menu custom link
-        $sqlCustomLink = "SELECT * FROM ".$this->_tableName." WHERE ".
-        $this->_fieldPrefix."left >= ".$node->getLeft()." AND ".
-        $this->_fieldPrefix."right <= ".$node->getRight()." AND ".
-        $this->_fieldPrefix."object_type = '".$this->_customLinkObjectName."'";
+        $sqlCustomLink = 'SELECT * FROM '.$this->_tableName.' WHERE '.
+        $this->_fieldPrefix.'left >= '.$node->getLeft().' AND '.
+        $this->_fieldPrefix.'right <= '.$node->getRight().' AND '.
+        $this->_fieldPrefix.'object_type = ''.$this->_customLinkObjectName.''';
         $customLinkData = $this->query($sqlCustomLink);
 
         if(!empty($customLinkData)) {
             try{
-                $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
+                $customLinkModel = VSModel::getInstance()->load($this,'VSMenuCustomLinkModel');
                 foreach($customLinkData as $data) {
                     $menu = clone $this->_entity->init($data);
                     $customLinkModel->delete($menu->getItemId());
@@ -262,29 +262,29 @@ class VSMenuModel extends VSMenu
         ));
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá menu",'menu_delete_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xoá menu','menu_delete_error');
         }
 
         $updateNumber = $nodeSize*2;
 
         // Update left & right of neccessary nodes
-        $updateLeftQuery = "UPDATE " . $this->_tableName . " SET " .
-        $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-".$updateNumber." ".
-        "WHERE " . $this->_fieldPrefix . "left > ?";
-        $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
-        $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-".$updateNumber." ".
-        "WHERE " . $this->_fieldPrefix . "right > ?";
+        $updateLeftQuery = 'UPDATE ' . $this->_tableName . ' SET ' .
+        $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left-'.$updateNumber.' '.
+        'WHERE ' . $this->_fieldPrefix . 'left > ?';
+        $updateRightQuery = 'UPDATE ' . $this->_tableName . ' SET ' .
+        $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right-'.$updateNumber.' '.
+        'WHERE ' . $this->_fieldPrefix . 'right > ?';
 
         $result = $this->query($updateLeftQuery, array($node->getLeft()));
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu",'menu_update_structure_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu','menu_update_structure_error');
         }
 
         $result = $this->query($updateRightQuery, array($node->getRight()));
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu",'menu_update_structure_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu','menu_update_structure_error');
         }
 
         $this->end();
@@ -293,7 +293,7 @@ class VSMenuModel extends VSMenu
 
     public function reset($menuId = 0) {
         if(empty($menuId)) {
-            throw new VSException(__METHOD__."Could not identify module name or it's empty");
+            throw new VSException(__METHOD__.'Could not identify module name or it's empty');
         }
 
         $this->_resetTree($menuId);

@@ -13,18 +13,18 @@ class VSVirtualEntity extends VSEntity {
 	 * Class of virtual module.
 	 * @var string
 	 */
-	protected $_class = "";
+	protected $_class = '';
 	/**
 	 * Parent class of virtual module. It's the real module.
 	 * @var string
 	 */
-    protected $_parentClass = "";
+    protected $_parentClass = '';
 
-    public function setParentClass($class="") {
+    public function setParentClass($class='') {
         $this->_parentClass = ucfirst(VSString::alphaNumeric($class));
     }
 
-    public function setClass($class="") {
+    public function setClass($class='') {
         $this->_class = ucfirst(VSString::alphaNumeric($class));
     }
 

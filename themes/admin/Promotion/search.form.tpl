@@ -6,7 +6,7 @@
             placeholder="{% lang noedit promotion_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
         </div>
         <div class="col-md-2">
-            <select id="search-type" name="type" class="form-control vsselect">
+            <select id="search-type" name="type" class="form-control vs-select">
                 <option value="0">{% lang promotion_type = "Loại chương trình" %}</option>
                 {% for value,text in constant("VSPromotionType::TYPE") %}
                 {% if SETTING.s('promotion_enable_type_'~value, 1) %}
@@ -49,7 +49,7 @@
         </div>
         <div class="col-md-3">
             <label>{% lang promotion_coupon_code_type = "Loại mã" %}</label>
-            <select name="coupon_code_type" class="vsselect" style="width: 100%;">
+            <select name="coupon_code_type" class="vs-select" style="width: 100%;">
                 <option value="0">{% lang noedit global_all = "Tất cả" %}</option>
                 {% for value, text in constant("VSPromotionCouponCodeType::TYPE") %}
                 <option value="{{ value }}">{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
@@ -58,7 +58,7 @@
         </div>
         <div class="col-md-3">
             <label>{% lang promotion_value_type = "Loại giá trị" %}</label>
-            <select name="value_type" class="vsselect" style="width: 100%;">
+            <select name="value_type" class="vs-select" style="width: 100%;">
                 <option value="0">{% lang noedit global_all = "Tất cả" %}</option>
                 {% for value,text in constant("VSPromotionValueType::TYPE") %}
                 <option value="{{ value }}">{{ LANG.t('promotion_value_type_'~value,text) }}</option>

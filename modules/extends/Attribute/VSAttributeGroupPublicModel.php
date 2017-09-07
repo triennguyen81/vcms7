@@ -46,7 +46,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     public function loadForObjects($objects = array()) {
         if(empty($objects)) return;
 
-        $moduleName = VSModule::parseModuleName(current($objects));
+        $moduleName = VSModule::parseName(current($objects));
         $sql = "SELECT g.*, gro.".$this->_objectPrefix."object_id AS id FROM ".$this->_tableName." g".
             " LEFT JOIN ".$this->_tableObject." gro".
             " ON gro.".$this->_objectPrefix."group_id=g.".$this->_primaryKey.
@@ -76,7 +76,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         $elms['columns'] = array($this->_objectPrefix.'object_id');
         $elms['pagesize'] = $limit;
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $elms['where'] = array(
             $this->_objectPrefix.'group_id' => $groupId,
             $this->_objectPrefix.'object_type' => $moduleName

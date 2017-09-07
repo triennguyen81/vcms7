@@ -55,7 +55,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
         $this->view->addGlobal('ADMIN',$this->admin);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
@@ -80,7 +80,7 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
+        $moduleName = VSModule::parseName($this);
         $methodAction = "init".ucfirst($actionName).$moduleName;
         $methodModule = "init".$moduleName;
 
@@ -101,7 +101,7 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseModuleName($this);
+        $moduleName = VSModule::parseName($this);
         $methodAction = "final".ucfirst($actionName).$moduleName;
         $methodModule = "final".$moduleName;
 

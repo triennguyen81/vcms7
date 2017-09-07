@@ -50,7 +50,7 @@ class VSVirtualModel extends VSVirtual
         if($result === false) {
             $this->back();
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá nội dung module %s thất bại",
+                'Có lỗi xảy ra trong quá trình xoá nội dung module %s thất bại',
                 'virtual_delete_content_error', $module->getName()
             );
         }
@@ -65,7 +65,7 @@ class VSVirtualModel extends VSVirtual
      * @param  string $class
      * @return array of VSVirtualEntity
      */
-    public function getByParentClass($class = "") {
+    public function getByParentClass($class = '') {
         if(empty($class))  return array();
 
         $data = $this->get(array(),array(
@@ -89,7 +89,7 @@ class VSVirtualModel extends VSVirtual
         $virtual = $this->parseEntity($data, $this->_fieldPrefix);
 
         if($this->hasModule($virtual->getClass())) {
-            throw new VSException("Tên lớp module mà bạn muốn tạo đã tồn tại",'virtual_class_existed');
+            throw new VSException('Tên lớp module mà bạn muốn tạo đã tồn tại','virtual_class_existed');
         }
 
         // Getting parent model
@@ -103,22 +103,22 @@ class VSVirtualModel extends VSVirtual
             && !$parentModel instanceof VSBinaryTree) {
             // If not, adding it
             $result = $parentModel->addColumn(array(
-                'name'  => "virtual",
-                'type'  => "VARCHAR(32)",
-                'after' => "id",
-                'index' => "virtual",
+                'name'  => 'virtual',
+                'type'  => 'VARCHAR(32)',
+                'after' => 'id',
+                'index' => 'virtual',
             ));
             if ($result === false) {
                 $this->back();
                 throw new VSException(
-                    "Có lỗi xảy ra trong quá trình thêm cột virtual cho module cha %s",
+                    'Có lỗi xảy ra trong quá trình thêm cột virtual cho module cha %s',
                     'virtual_add_column_error', $virtual->getParentClass()
                 );
             }
 
             // Updating old content with parent class for virtual field
-            $sql = "UPDATE " . $parentModel->getTableName() . " SET " .
-            $parentModel->getFieldPrefix() . "virtual = ?";
+            $sql = 'UPDATE ' . $parentModel->getTableName() . ' SET ' .
+            $parentModel->getFieldPrefix() . 'virtual = ?';
             $this->query($sql, array($virtual->getParentClass()));
         }
         // Creating menu
@@ -139,7 +139,7 @@ class VSVirtualModel extends VSVirtual
                     $language = VSLanguageBackend::getInstance();
                     // Category menu
                     $menuData = array(
-                        'title'     => $language->t('global_category', "Danh mục"),
+                        'title'     => $language->t('global_category', 'Danh mục'),
                         'path'      => 'category/index/' . strtolower($virtual->getClass()),
                         'icon'      => 'fa-bars',
                         'status'    => '1',
@@ -148,7 +148,7 @@ class VSVirtualModel extends VSVirtual
                     $menuModel->add($menuData);
                     // List menu
                     $menuData = array(
-                        'title'     => $language->t('global_list', "Danh sách"),
+                        'title'     => $language->t('global_list', 'Danh sách'),
                         'path'      => strtolower($virtual->getClass()) . '/index',
                         'icon'      => 'fa-list',
                         'status'    => 'on',
@@ -170,7 +170,7 @@ class VSVirtualModel extends VSVirtual
      * @param  string $className - Class name of virtual module.
      * @return VSModuleEntity
      */
-    public function getModule($className = "")
+    public function getModule($className = '')
     {
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
 
