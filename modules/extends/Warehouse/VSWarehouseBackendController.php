@@ -89,7 +89,6 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t('warehouse_tracking_view_nav', 'Thống kê kho hàng'), 'warehouse/tracking/'.$warehouseId);
 
         try {
-            $warehouses = $this->model->getAll();
             $warehouse = $this->model->getItem($warehouseId);
             // Get saved date range
             $dateRange = $this->getDateRange();
@@ -99,7 +98,6 @@ class VSWarehouseBackendController extends VSControllerERP
 
             $this->view->render('warehouse/tracking', array(
                 'warehouse' => $warehouse,
-                'warehouses' => $warehouses,
                 'dateRange' => $dateRange,
                 'warehouseStatistic' => $warehouseStatistic
             ));
