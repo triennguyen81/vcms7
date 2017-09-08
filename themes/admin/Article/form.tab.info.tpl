@@ -102,7 +102,7 @@
                 {% fileinput REQUEST.vs(0) = data.getId type = 'image'  %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0 %}
-                {% fileinput REQUEST.vs(0)~'_docs' type = 'document' %}
+                {% fileinput REQUEST.vs(0)~'_docs' = data.getId type = 'document' %}
             {% endif %}
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>
