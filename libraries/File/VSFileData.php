@@ -16,6 +16,13 @@ class VSFileData {
     private $__data = array();
 
     /**
+     * Check if file is featured one.
+     * @return boolean
+     */
+    public function isFeatured() {
+        return $this->featured() == 1;
+    }
+    /**
      * Shortcut to get file URL.
      * @return string
      */
