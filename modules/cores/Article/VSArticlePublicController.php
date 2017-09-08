@@ -69,7 +69,7 @@ class VSArticlePublicController extends VSControllerPublic
                 ->getRecent($limit, $loadCategory, array(), true);
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
@@ -78,8 +78,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->view->render('Article/home', array(
             'articles'    => $articles,
-            'articleImgs' => $articleImgs,
-            'categories'  => $categories,
+            'categories'  => $categories
         ));
 
     }
@@ -100,16 +99,7 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         if (VSSetting::s($this->request->vs(0) . '_category_file_image', 0)) {
-            $categoryImgs = $this->modelFile->getDataByListIds('Category', $category->getId());
-            foreach ($categoryImgs as $imgId => $img) {
-                if ($img->getData('representative') == 2) {
-                    $category->setFeatureImage($img);
-                    unset($categoryImgs[$imgId]);
-                    break;
-                }
-            }
-
-            $vars['categoryImgs'] = $categoryImgs;
+            VSFileHandler::request('Category', $category->getId());
         }
 
         $filters = array(
@@ -118,13 +108,14 @@ class VSArticlePublicController extends VSControllerPublic
         );
 
         $articles            = $this->model->getByCategories(array($id), $filters);
-        $articleImgs         = VSFile::getInstance()->getRepresentative('article', VSArray::keys($articles));
         $vars['articles']    = $articles;
-        $vars['articleImgs'] = $articleImgs;
+
+        VSFileHandler::getFeatured('Article', VSArray::keys($articles));
+
 
         if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($articles)) {
-            $article              = current($articles);
-            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+            $article              = VSArray::first($articles);
+            VSFileHandler::request('Article', $article->getId());
         }
 
         $this->view->setTitle($category->getTitle());
@@ -277,12 +268,11 @@ class VSArticlePublicController extends VSControllerPublic
             VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
         }
 
-        $articleImgs = $this->modelFile->getRepresentative('article', VSArray::keys($articles));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->renderWithFile('Article/search', array(
             'articles'    => $articles,
             'keyword'     => $keyword,
-            'articleImgs' => $articleImgs,
         ));
     }
 }
