@@ -101,13 +101,8 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0 %}
                 {% fileinput REQUEST.vs(0) = data.getId type = 'image'  %}
             {% endif %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0
-            and SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}
-                {% set fileType = "document" %}
-                {% set fileObjectType = 'article_docs' %}
-                {% set fileSettingGroup = REQUEST.vs(0) ~ '_docs' %}
-                {% set listFiles = listArticleDocs %}
-                {% include 'File/data.tpl' %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0 %}
+                {% fileinput REQUEST.vs(0)~'_docs' type = 'document' %}
             {% endif %}
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>

@@ -1,8 +1,13 @@
 {# Declear javascript $adminQuickCreateCallback function name to process after creating account success #}
 <script type='text/javascript'>
-$('#frm-admin').submit(function(e){
-    e.preventDefault();
+$('#modal-admin').on('hide.bs.modal', function ($event) {
+    $('#frm-admin').trigger('reset');
 });
+
+$('#frm-admin').submit(function($event){
+    $event.preventDefault();
+});
+
 $('#frm-admin').validate({
     rules: {
         email: {
@@ -38,22 +43,16 @@ $('#frm-admin').validate({
     },
     submitHandler: function(form) {
         var $url = $('#frm-admin').attr('action');
-        $.post($url, $('#frm-admin').serialize())
-        .done(function(data) {
-            if(false == data.status) {
-                $('#admin-modal-error-message').html(data.message);
+        $vsAdmin.post($url, {
+            data: $('#frm-admin').serialize(),
+            success: function($response) {
+                $vsSystem.call('adminCreateCallback',$response);
+            },
+            fail: function($response) {
+                $('#admin-modal-error-message').html($response.message);
                 $('#admin-modal-error').show('slow');
             }
-            else {
-                if(typeof $adminQuickCreateCallback !== 'undefined') {
-                    $adminQuickCreateCallback(data);
-                }
-            }
         })
-        .fail(function( jqXHR, textStatus ) {
-            $('#admin-modal-error-message').html(data.message);
-            $('#admin-modal-error').show('slow');
-        });
     }
 });
 </script>
