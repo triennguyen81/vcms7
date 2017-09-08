@@ -9,1223 +9,1191 @@
  * @since VCMS 7.1, Product 1.0
  */
 
-class VSProductBackendController extends VSControllerBackend
-{
-    private static $__instance = null;
-
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
-    }
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
-        $this->modelFile     = VSFile::getInstance();
-
-        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
-    }
-
-    public function postProduct() {
-        $productId = $this->request->post('product_id');
-        $result = array('status' => true, 'message' => '');
-
-        try {
-            $product = $this->model->getItem($productId);
-            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
-            $unit = $modelUnit->getItem($product->getUnitId());
-
-            $dataProduct = $product->toArray();
-            $dataProduct['unit'] = $unit->toArray();
-            $result['product'] = $dataProduct;
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    /**
-     * Get unit of specified product's id.
-     */
-    public function postProductUnit() {
-        $productId = $this->request->post('product_id');
-        $result = array('status' => true, 'message' => '');
-
-        try {
-            $product = $this->model->getItem($productId);
-            $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
-            $unit = $modelUnit->getItem($product->getUnitId());
-            $result['unit'] = array(
-                'id' => $unit->getId(),
-                'title' => $unit->getTitle()
-            );
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    public function unit() {
-        $this->view->render('Product/Unit/form');
-    }
-
-    private function __suggestProduct($keyword, $ignoreIds) {
-        $products = $this->model->suggest($keyword, $ignoreIds);
-
-        $result = array();
-        foreach($products as $product) {
-            $a['id'] = $product->getId();
-            $a['text'] = $product->getTitle();
-            $result[] = $a;
-        }
-
-        if(empty($result)) {
-            if($this->model->countByKeyword($keyword) > 0) {
-                $result[] = array('hasSelected' => true);
-            }
-        }
-
-        return $result;
-    }
-
-    private function __suggestUnit($keyword) {
-        $modelUnit = VSModel::getInstance()->load($this->model,'Unit');
-        $units = $modelUnit->suggest($keyword);
-
-        $result = array();
-        foreach($units as $unit) {
-            $a['id'] = $unit->getId();
-            $a['text'] = $unit->getTitle();
-            $result[] = $a;
-        }
-
-        return $result;
-    }
-
-    /**
-     * Suggest a product for auto complete form.
-     */
-    public function suggest() {
-        $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
-        $ignoreIds = $this->request->get('ignore_ids');
-        $type = $this->request->vs(2);
-
-        if(strlen($keyword) < 3) return VSJson::response(array());
-
-        switch($type) {
-            case 'unit':
-                    $result = $this->__suggestUnit($keyword);
-                break;
-            default:
-                    $result = $this->__suggestProduct($keyword, $ignoreIds);
-                break;
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postDeleteTierPrice(){
-        $id = $this->request->post('id');
-        $result = array('status' => true);
-        try {
-            $modelTierPrice = VSModel::getInstance()->load($this->model,'TierPrice/');
-            $modelTierPrice->deleteItem($id);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postUpdateQuantity() {
-        $id = $this->request->post('id');
-        $quantity = $this->request->post('quantity');
-        $result = array('status' => true);
-
-        try {
-            $this->model->updateField($id, 'quantity', $quantity);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    public function quantity() {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $filters = $this->request->get();
-
-        try {
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
-            else $filters['sort'] = array('quantity' => 'ASC');
-
-            $filters['type'] = array(VSProductType::VIRTUAL, VSProductType::SIMPLE);
-
-            $list = $this->model->getAll($filters);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            $list = array();
-        }
-
-        $this->view->render('Product/quantity', array(
-            'list'       => $list,
-            'categories' => $categories,
-            'paging'     => $this->model->getPagingElements(),
-            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
-        ));
-    }
-
-    public function postImport() {
-        // Getting submit data
-        $file         = $this->request->files('import_file');
-
-        try {
-            $excel         = VSFile::loadExcel($file['tmp_name']);
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
-
-            $fields = array();
-            $fieldCount = 0;
-            $aFields = array();
-            $products = array();
-            $attributes = array();
-            // Worksheet loop
-            foreach($excel->getWorksheetIterator() as $worksheet) {
-                foreach($worksheet->getRowIterator() as $row) {
-                    // Product data
-                    $product = array();
-                    // Attribute data of product
-                    $attr = array();
-                    // For tracking column => value of each row
-                    $cellIndex = 0;
-
-                    $cellInterator = $row->getCellIterator();
-                    $cellInterator->setIterateOnlyExistingCells(false);
-                    foreach($cellInterator as $cell) {
-                        // First row, assign to field name
-                        if($row->getRowIndex() == 1) {
-                            $fieldName = $cell->getCalculatedValue();
-                            // Product fields
-                            if(VSString::has($fieldName,'products_')) {
-                                $fields[$cellIndex] = $fieldName;
-                                continue;
-                            }
-                            // Attribute fields
-                            $aFields[$cellIndex] = $fieldName;
-                            $attribute = $modelAttribute->getByKey($fieldName);
-                            $attributes[$fieldName] = $attribute;
-                            continue;
-                        }
-                        // Produt data
-                        if($cellIndex < $fieldCount) $product[$fields[$cellIndex]] = ''.$cell->getCalculatedValue();
-                        else {
-                            if(!isset($aFields[$cellIndex])) break;
-
-                            $attr[$aFields[$cellIndex]] = ''.$cell->getCalculatedValue();
-                        }
-                        $cellIndex++;
-                    }
-
-                    if($row->getRowIndex() == 1) {
-                        $fieldCount = count($fields);
-                    }
-
-                    // Editing product
-                    if($row->getRowIndex() > 1) {
-                        // $products[] = $product;
-                        // $attributes[] = $attribute;
-                        $this->model->importRow(VSArray::shift($product),$product,$attributes,$attr);
-                    }
-                }
-            }
-
-            $msg = $this->lang->t('product_import_success', 'Sản phẩm đã được cập nhật dữ liệu thành công');
-            VSAlert::setSuccess($msg);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        VSRedirect::to('product');
-    }
-
-    public function export() {
-        $data = $this->model->export();
-        VSFile::exportExcel($data);
-    }
-
-    public function postTierUpdate() {
-        $id = $this->request->post('id');
-        $type = $this->request->post('type');
-        $value = $this->request->post('value');
-        $result = array('status' => true, 'message' => '');
-
-         try {
-             $modelTierPrice = VSModel::getInstance()->load($this->model,'TierPrice/');
-             $modelTierPrice->updateField($id, $type, $value);
-         }
-         catch(VSException $e) {
-             $result['status'] = false;
-             $result['message'] = $e->message();
-         }
-
-         VSJson::response($result);
-    }
-
-    /**
-     * Configurable process.
-     */
-    public function configurable()
-    {
-        require_once 'Configurable/VSProductConfigurable.php';
-        VSProductConfigurable::getInstance($this)->process();
-    }
-
-    /**
-     * Just for catching post method.
-     */
-    public function postConfigurable()
-    {
-        $this->configurable();
-    }
-
-    /**
-     * Action called when select product to add to a bundle option.
-     */
-    public function postSelectList()
-    {
-        $itemIds = $this->request->post('chkId');
-        $items   = $this->model->getByIds($itemIds);
-
-        $customTemplate = $this->request->post('template');
-        if (empty($customTemplate)) {
-            $template = 'Product/list.products';
-        } else {
-            $template = $customTemplate;
-        }
-
-        $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
-
-        $this->view->render($template, array(
-            'items'       => $items,
-            'productImgs' => $productImgs,
-            'ajax'        => true,
-        ));
-    }
-
-    /**
-     * Listing products action to add to somewhere (an HTML container).
-     */
-    public function selectList()
-    {
-        $containerId = $this->request->get('containerId');
-
-        $dataFilter               = $this->request->get();
-        $dataFilter['ignore_ids'] = $this->request->get('ignore_product_ids');
-
-        try {
-            $products   = $this->model->getAll($dataFilter);
-            $categories = $this->modelCategory->getModuleCategories('Product');
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        $this->view->render('Product/list.select', array(
-            'products'    => $products,
-            'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'containerId' => $containerId,
-            'categories'  => $categories,
-            'filters'     => $dataFilter,
-        ));
-    }
-
-    public function postAddOptionItem()
-    {
-        $responseData = array(
-            'result'  => true,
-            'message' => '',
-        );
-
-        try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
-            $data            = array(
-                'product_option_items_option_id'  => intval($this->request->post('optionId')),
-                'product_option_items_price'      => VSString::cleanNumericInput($this->request->post('price')),
-                'product_option_items_price_type' => intval($this->request->post('priceType')),
-                'product_option_items_sku'        => $this->request->post('sku'),
-                'product_option_items_order'      => $this->request->post('order'),
-            );
-            $itemId                  = $optionItemModel->addItemWithoutValue($data);
-            $responseData['message'] = $this->lang->t('product_add_option_item_success', 'Thêm thuộc tính mới cho tuỳ chọn thành công!');
-            $responseData['itemId']  = $itemId;
-        } catch (VSException $e) {
-            $responseData['result']  = false;
-            $responseData['message'] = $e->message();
-        }
-
-        VSJson::response($responseData);
-    }
-
-    public function deleteOptionItem()
-    {
-        $itemId = $this->request->get('itemid');
-        $data   = array(
-            'result'  => true,
-            'message' => '',
-        );
-
-        try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
-            $optionItemModel->remove($itemId);
-            $data['message'] = $this->lang->t('product_delete_product_option_item_success', 'Xoá phần tử tuỳ chọn thành công!');
-        } catch (VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
-
-        VSJson::response($data);
-    }
-
-    public function deleteBundleOptionItem()
-    {
-        $itemId = $this->request->get('itemid');
-        $data   = array(
-            'result'  => true,
-            'message' => '',
-        );
-
-        try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-            $item            = $optionItemModel->getItem($itemId);
-            $product         = $this->model->getItem($item->getProductId());
-            $optionItemModel->remove($itemId);
-            $data['message'] = $this->lang->t('product_delete_option_item_success', 'Xoá sản phẩm thành công: ') . $product->getTitle();
-        } catch (VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
-
-        VSJson::response($data);
-    }
-
-    public function deleteOption()
-    {
-        $optionId = $this->request->get('optionid');
-        $data     = array(
-            'result'  => true,
-            'message' => '',
-        );
-
-        try {
-            $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
-            $option      = $optionModel->getItem($optionId);
-            $optionModel->remove($optionId);
-            $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
-        } catch (VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
-
-        VSJson::response($data);
-    }
-
-    public function deleteBundleOption()
-    {
-        $optionId = $this->request->get('optionid');
-        $data     = array(
-            'result'  => true,
-            'message' => '',
-        );
-
-        try {
-            $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
-            $option      = $optionModel->getItem($optionId);
-            $optionModel->remove($optionId);
-            $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
-        } catch (VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
-
-        VSJson::response($data);
-    }
-
-    /**
-     * Action called when select product to add to a bundle option.
-     */
-    public function postBundle()
-    {
-        $itemIds  = $this->request->post('chkId');
-        $items    = $this->model->getByIds($itemIds);
-        $optionId = $this->request->post('option_id');
-        $addType  = $this->request->post('add_type');
-
-        // Add items to saved option
-        if ($addType == 'edit') {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-            $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-            $items           = $optionItemModel->getByIds($itemIds);
-        }
-
-        $this->view->render('Product/Bundle/bundle.option', array(
-            'items'    => $items,
-            'optionId' => $optionId,
-            'ajax'     => true,
-            'addType'  => $addType,
-        ));
-    }
-
-    public function deleteRelated()
-    {
-        $objectId   = $this->request->vs(2);
-        $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('product_id');
-
-        $response = array('result' => true, 'message' => '');
-
-        try {
-            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
-        } catch (VSException $e) {
-            $response['result']  = false;
-            $response['message'] = $e->message();
-        }
-
-        VSJson::response($response);
-    }
-
-    public function postRelated()
-    {
-        $itemIds   = $this->request->post('chkId');
-        $items     = $this->model->getByIds($itemIds);
-        $addType   = $this->request->post('addType');
-        $productId = $this->request->post('productId');
-
-        // Add related products to saved product
-        if ($addType == 'edit') {
-            $this->model->addToObject($this, $productId, $itemIds);
-        }
-
-        $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
-
-        $this->view->render('Product/related.items', array(
-            'items'        => $items,
-            'relatedFiles' => $listFiles,
-            'ajax'         => true,
-            'addType'      => $addType,
-        ));
-    }
-
-    public function related()
-    {
-        // Adding type
-        $addType                  = $this->request->vs(2);
-        $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
-
-        $productId = 0;
-        if ($productId = intval($this->request->vs(3))) {
-            $dataFilter['ignore_ids'][] = $productId;
-        }
-
-        try {
-            $products = $this->model->getAll($dataFilter);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        $this->view->make(array(
-            'products'  => $products,
-            'paging'    => $this->model->getPagingElements(),
-            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'productId' => $productId,
-            'addType'   => $addType,
-        ));
-    }
-
-    public function bundle()
-    {
-        // Adding type
-        $addType = $this->request->vs(2);
-        // Product types filter
-        $dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
-        // Option id
-        $optionId = $this->request->vs(3);
-        if ($addType == 'new') {
-            $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
-        } else {
-            $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
-        }
-
-        try {
-            $products = $this->model->getAll($dataFilter);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        $this->view->render('Product/Bundle/bundle', array(
-            'products'  => $products,
-            'paging'    => $this->model->getPagingElements(),
-            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'optionId'  => $optionId,
-            'addType'   => $addType,
-        ));
-    }
-
-    public function index()
-    {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $filters = $this->request->get();
-
-        try {
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
-
-            if(VSSetting::s('product_admin_hide_configuration_product',0) == 1) {
-                $filters['simple'] = array('is_configuration' => 0);
-            }
-
-            $list = $this->model->getAll($filters);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            $list = array();
-        }
-
-        $this->view->render('Product/index', array(
-            'list'       => $list,
-            'categories' => $categories,
-            'paging'     => $this->model->getPagingElements(),
-            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
-        ));
-    }
-
-    private function __attributeInit()
-    {
-        if (!VSModule::checkInstall('Attribute')) {
-            return false;
-        }
-
-        if (!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    private function __addInitAttribute()
-    {
-        if ($this->__attributeInit() === false) {
-            return;
-        }
-
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
-
-        // In case the add form submited
-        $data            = $this->request->post();
-        $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
-
-        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
-        $this->view->addGlobal('attributeSets', $attributeGroups);
-
-        // In case add form submited
-        if ($groupSelectedId) {
-            try {
-                // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
-
-                $attributeValues = array();
-                foreach ($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
-                }
-
-                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
-                $this->view->addGlobal('attributes', $attributes);
-                $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $modelAttribute->getTypes());
-            } catch (VSException $e) {
-                VSAlert::setError($e->message());
-            }
-        }
-    }
-
-    private function __duplicateInitAttribute($product = null)
-    {
-        if ($this->__attributeInit() === false) {
-            return;
-        }
-
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
-
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
-        // On adding action, group have been selected
-        if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
-            $attributeGroup->setObject($product);
-            $this->view->addGlobal('attributeGroupSelected', $attributeGroup->getId());
-            $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
-            $this->view->addGlobal('types', $modelAttribute->getTypes());
-            $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd('go here');
-            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
-            return;
-        }
-    }
-
-    public function duplicate()
-    {
-        $id      = $this->request->vs(2);
-        $product = $this->model->getItem($id);
-
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-
-        $this->__duplicateInitAttribute($product);
-
-        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-            $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
-        }
-
-        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
-
-        $productIds   = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
-
-        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
-        // Reset some data
-        $product->setId('');
-        $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
-
-        $this->view->renderWithFile('Product/form', array(
-            'categories'      => $categories,
-            'product'         => $product,
-            'listFiles'       => $listFiles,
-            'relatedFiles'    => $relatedFiles,
-            'hasWeight'       => $product->hasWeight(),
-            'productType'     => $product->getType(),
-            'optionInputType' => VSProductOptionInputType::getInstance(),
-            'addType'         => 'new',
-        ));
-    }
-
-    /**
-     * Add a product form.
-     */
-    public function add()
-    {
-        // Identify product type
-        $productType = VSRequest::vs(2);
-        // Simple is default type
-        if (empty($productType)) {
-            $productType = VSProductType::KEY[VSProductType::SIMPLE];
-        }
-
-        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
-
-        $hasWeight = 0;
-        if ($productType == VSProductType::KEY[VSProductType::SIMPLE] || $productType == VSProductType::KEY[VSProductType::CONFIGURABLE]) {
-            $hasWeight = 1;
-        }
-
-        // $this->__addInitAttribute();
-
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
-            $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        }
-
-        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
-        // $this->view->addGlobal('showFileResponsive', 1);
-        $this->view->renderWithFile('Product/form', array(
-            'categories'      => $categories,
-            'categorySize' => $rootCategory->size(),
-            'productType'     => $productTypeValue,
-            'hasWeight'       => $hasWeight,
-            'optionInputType' => VSProductOptionInputType::getInstance(),
-        ));
-    }
-
-    private function __editInitAttribute($product = null)
-    {
-        if ($this->__attributeInit() === false) {
-            return;
-        }
-
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
-
-        // On adding action, group have been selected
-        if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
-            $attributeGroup->setObject($product);
-            $this->view->addGlobal('attributeGroup', $attributeGroup);
-            $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
-            $this->view->addGlobal('types', $modelAttribute->getTypes());
-            $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd('go here');
-            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
-            return;
-        }
-
-        // Group haven't been selected on adding action
-        // In case the add form submited
-        $data            = $this->request->post();
-        $groupSelectedId = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
-
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
-
-        // In case add form submited
-        if ($groupSelectedId) {
-            try {
-                // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
-
-                $attributeValues = array();
-                foreach ($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
-                }
-
-                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
-                $this->view->addGlobal('attributes', $attributes);
-                $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $modelAttribute->getTypes());
-            } catch (VSException $e) {
-                VSDebug::logError($e->message());
-            }
-        }
-    }
-
-    public function edit()
-    {
-        $product    = $this->_checkRequestId();
-
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
-            $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        }
-
-        $this->__editInitAttribute($product);
-
-        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
-        $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
-
-        $productIds   = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
-
-        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
-
-        $vars = array(
-            'categories'      => $categories,
-            'categorySize' => $rootCategory->size(),
-            'product'         => $product,
-            'listFiles'       => $listFiles,
-            'listProductDocs' => $listProductDocs,
-            'relatedFiles'    => $relatedFiles,
-            'hasWeight'       => $product->hasWeight(),
-            'productType'     => $product->getType(),
-            'optionInputType' => VSProductOptionInputType::getInstance(),
-        );
-
-        // Load configurable group id
-        if($product->getType() == VSProductType::CONFIGURABLE) {
-            $firstConfigurableProduct = current($product->configurableProducts());
-
-            if(false !== $firstConfigurableProduct) {
-                $modelAttribute = VSModel::getInstance()->load('Attribute');
-                $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,'Group');
-                $attributeGroup = $modelAttributeGroup->getByObject($firstConfigurableProduct);
-                $vars['attributeGroupId'] = $attributeGroup->getId();
-            }
-        }
-        // Load article images
-        $articleIds = VSArray::keys($product->articles());
-        if(!empty($articleIds)) {
-            $vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
-        }
-
-        $this->view->renderWithFile('Product/form', $vars, $product->getId());
-    }
-
-    public function postUpdateBundleItemOrder()
-    {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-
-        $id    = $this->request->post('id');
-        $order = $this->request->post('order');
-
-        try {
-            $optionItemModel->updateOrder($id, $order);
-            VSJson::response(array('status' => 'success'));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    public function postUpdateOptionItemValue()
-    {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-        $type  = $this->request->post('type');
-
-        try {
-            $newValue = $optionItemModel->updateValue($id, $type, $name, $value);
-            VSJson::response(array('value' => $newValue));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    public function postUpdateOptionItem()
-    {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
-
-        $id       = $this->request->post('pk');
-        $name     = $this->request->post('name');
-        $value    = $this->request->post('value');
-        $dataType = $this->request->post('type');
-
-        if ($dataType == 'numeric') {
-            $value = VSString::cleanNumericInput($value);
-        }
-
-        try {
-            $newValue = $optionItemModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    public function postUpdateBundleOptionItem()
-    {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $newValue = $optionItemModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    public function postUpdateOptionField()
-    {
-        $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $newValue = $optionModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    public function postUpdateBundleOptionField()
-    {
-        $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $newValue = $optionModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
-        }
-    }
-
-    /**
-     * Check duplicated sku action.
-     */
-    public function checkSku()
-    {
-        $message = 'true';
-        if (VSSetting::s('product_check_duplicate_sku', 0)) {
-            $productId  = $this->request->vs(2);
-            $productSKU = $this->request->get('sku');
-
-            $result = $this->model->hasSKU($productSKU, $productId);
-            if ($result === true) {
-                $message = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
-            }
-
-        }
-
-        VSJson::response($message);
-    }
-
-    public function postQuickSave()
-    {
-        $result = array('status' => true, 'message' => '');
-
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
-            $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        }
-
-        $this->validate->filterRules(array(
-            'title'            => 'sanitize_string',
-            'sku'              => 'sanitize_string',
-            'slug'             => 'sanitize_string',
-            'title_tag'        => 'sanitize_string',
-            'meta_keyword'     => 'sanitize_string',
-            'meta_description' => 'sanitize_string',
-            'status'           => 'sanitize_numbers',
-        ));
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'sku'   => 'required',
-            'slug'  => 'required',
-        ), false);
-
-        $errors = $this->validate->getErrors($this);
-        // Check duplicated sku
-        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'])) {
-            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
-        }
-
-        if (empty($errors)) {
-            try {
-                $this->model->start();
-                $productId = $this->model->add($data);
-                $this->model->end();
-
-                VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
-
-                $data['id'] = $productId;
-                $result['product'] = $data;
-            } catch (VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-
-        if (!empty($errors)) {
-            $result['status'] = false;
-            $result['message'] = VSString::implode('<br />', $errors);
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postSave()
-    {
-        $product   = $this->_checkRequestId();
-        $productId = 0;
-        if ($product instanceof VSProductEntity) {
-            $productId = $product->getId();
-        }
-
-        $fileIds    = $this->request->post('hd_file_product_ids');
-        $files      = $this->modelFile->getByListIds($fileIds);
-        $fileDocIds    = $this->request->post('hd_file_product_doc_ids');
-        $fileDocs      = $this->modelFile->getByListIds($fileDocIds);
-
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
-        if($rootCategory->size() > 100) {
-            $categories = $this->modelCategory->getChildren($rootCategory->getId());
-        }
-        else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        }
-
-        $this->validate->filterRules(array(
-            'title'            => 'sanitize_string',
-            'sku'              => 'sanitize_string',
-            'slug'             => 'sanitize_string',
-            'title_tag'        => 'sanitize_string',
-            'meta_keyword'     => 'sanitize_string',
-            'meta_description' => 'sanitize_string',
-            'status'           => 'sanitize_numbers',
-        ));
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'sku'   => 'required',
-            'slug'  => 'required',
-        ), false);
-
-        $errors = $this->validate->getErrors($this);
-        // Check duplicated sku
-        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
-            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
-        }
-
-        if (empty($errors)) {
-            try {
-                // Get back some lost data after validated
-                $data['tier_quantities'] = $this->request->post('tier_quantities');
-                $data['tier_prices'] = $this->request->post('tier_prices');
-
-                // Converting date
-                $data['new_from']     = empty($data['new_from'])?'':VSDateTime::parseInputDate($data['new_from']);
-                $data['new_to']       = empty($data['new_to'])?'':VSDateTime::parseInputDate($data['new_to']);
-                $data['special_from'] = empty($data['special_from'])?'':VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to'])?'':VSDateTime::parseInputDate($data['special_to']);
-
-                $this->model->start();
-                if ($product) {
-                    $this->model->edit($productId, $data);
-                    VSAlert::setSuccess($this->lang->t('product_edit_success', 'Sửa sản phẩm thành công!'));
-                } else {
-                    $productId = $this->model->add($data);
-                    $this->modelFile->addData($fileIds, 'product', $productId);
-                    $this->modelFile->addData($fileDocIds, 'product_doc', $productId);
-                    VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
-                }
-
-                if(false === $product) $product = $this->model->getItem($productId);
-                if($product->isConfigurable() && VSSetting::s($this->request->vs(0).'_configuration_price', 0) == 0) {
-                    $this->model->syncConfigurablePrice($product);
-                }
-
-                $this->model->end();
-            } catch (VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-
-        if (!empty($errors)) {
-            if ($product) {
-                // $this->__editInitAttribute();
-                $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
-            } else {
-                // $this->__addInitAttribute();
-                $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
-            }
-
-            VSAlert::setError($errors);
-            $this->view->renderWithFile('Product/form', array(
-                'product'    => $this->model->parseEntity($this->request->post()),
-                'categories' => $categories,
-                'categorySize' => $rootCategory->size(),
-                'listFiles'  => $files,
-                'listProductDocs' => $fileDocs
-            ));
-            return;
-        }
-
-        if (VSRequest::get('back')) {
-            VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        }
-
-        // Identify submit routing
-        $submitType = $this->request->post('submit');
-        $path       = '';
-        if ($submitType == 'duplicate') {
-            $path = '/' . $submitType . '/' . $productId;
-        } elseif ($submitType == 'add') {
-            $path = '/add/' . VSProductType::KEY[$data['type']];
-        } elseif ($submitType == 'review') {
-            $path = '/edit/' . $productId;
-        }
-
-        VSRedirect::to(VSRequest::vs(0) . $path . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-    }
-
-    public function postSearch()
-    {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-
-        VSRedirect::to(VSRequest::vs(0) . '&' . $paramsString);
-    }
-
-    /**
-     * apply for ajax call
-     * @return json array of products include id, title and image
-     */
-    public function searchByTitle()
-    {
-        $kw   = $this->request->get('kw');
-        $data = array();
-
-        try {
-            $listProducts = $this->model->searchAdvanced($kw, '', '', true);
-        } catch (VSException $e) {
-            $data['error'] = $e->message();
-        }
-
-        if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-            $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
-
-            foreach ($listProducts['list'] as $k => $v) {
-                $tmp = array(
-                    'id'    => $v->getId(),
-                    'title' => $v->getTitle(),
-                );
-
-                if (isset($listFiles[$k])) {
-                    if ($listFiles[$k]->getImageUrl()) {
-                        $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
-                    }
-                }
-
-                $data[] = $tmp;
-            }
-        }
-
-        VSJson::response($data);
-    }
+class VSProductBackendController extends VSControllerBackend {
+	private static $__instance = null;
+
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
+
+		return self::$__instance;
+	}
+
+	public function __construct() {
+		parent::__construct();
+		$this->model         = VSModel::getInstance()->load($this);
+		$this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+		$this->modelFile     = VSFile::getInstance();
+
+		$link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+		$this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
+	}
+
+	public function postProduct() {
+		$productId = $this->request->post('product_id');
+		$result    = array('status' => true, 'message' => '');
+
+		try {
+			$product   = $this->model->getItem($productId);
+			$modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+			$unit      = $modelUnit->getItem($product->getUnitId());
+
+			$dataProduct         = $product->toArray();
+			$dataProduct['unit'] = $unit->toArray();
+			$result['product']   = $dataProduct;
+		} catch (VSException $e) {
+			$result['status']  = false;
+			$result['message'] = $e->message();
+		}
+
+		VSJson::response($result);
+	}
+
+	/**
+	 * Get unit of specified product's id.
+	 */
+	public function postProductUnit() {
+		$productId = $this->request->post('product_id');
+		$result    = array('status' => true, 'message' => '');
+
+		try {
+			$product        = $this->model->getItem($productId);
+			$modelUnit      = VSModel::getInstance()->load($this->model, 'Unit');
+			$unit           = $modelUnit->getItem($product->getUnitId());
+			$result['unit'] = array(
+				'id'    => $unit->getId(),
+				'title' => $unit->getTitle(),
+			);
+		} catch (VSException $e) {
+			$result['status']  = false;
+			$result['message'] = $e->message();
+		}
+
+		VSJson::response($result);
+	}
+
+	public function unit() {
+		$this->view->render('Product/Unit/form');
+	}
+
+	private function __suggestProduct($keyword, $ignoreIds) {
+		$products = $this->model->suggest($keyword, $ignoreIds);
+
+		$result = array();
+		foreach ($products as $product) {
+			$a['id']   = $product->getId();
+			$a['text'] = $product->getTitle();
+			$result[]  = $a;
+		}
+
+		if (empty($result)) {
+			if ($this->model->countByKeyword($keyword) > 0) {
+				$result[] = array('hasSelected' => true);
+			}
+		}
+
+		return $result;
+	}
+
+	private function __suggestUnit($keyword) {
+		$modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+		$units     = $modelUnit->suggest($keyword);
+
+		$result = array();
+		foreach ($units as $unit) {
+			$a['id']   = $unit->getId();
+			$a['text'] = $unit->getTitle();
+			$result[]  = $a;
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Suggest a product for auto complete form.
+	 */
+	public function suggest() {
+		$keyword   = $this->request->get('keyword');
+		$page      = $this->request->get('page');
+		$ignoreIds = $this->request->get('ignore_ids');
+		$type      = $this->request->vs(2);
+
+		if (strlen($keyword) < 3) {
+			return VSJson::response(array());
+		}
+
+		switch ($type) {
+		case 'unit':
+			$result = $this->__suggestUnit($keyword);
+			break;
+		default:
+			$result = $this->__suggestProduct($keyword, $ignoreIds);
+			break;
+		}
+
+		VSJson::response($result);
+	}
+
+	public function postDeleteTierPrice() {
+		$id     = $this->request->post('id');
+		$result = array('status' => true);
+		try {
+			$modelTierPrice = VSModel::getInstance()->load($this->model, 'TierPrice/');
+			$modelTierPrice->deleteItem($id);
+		} catch (VSException $e) {
+			$result['status']  = false;
+			$result['message'] = $e->message();
+		}
+
+		VSJson::response($result);
+	}
+
+	public function postUpdateQuantity() {
+		$id       = $this->request->post('id');
+		$quantity = $this->request->post('quantity');
+		$result   = array('status' => true);
+
+		try {
+			$this->model->updateField($id, 'quantity', $quantity);
+		} catch (VSException $e) {
+			$result['status']  = false;
+			$result['message'] = $e->message();
+		}
+
+		VSJson::response($result);
+	}
+
+	public function quantity() {
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$filters    = $this->request->get();
+
+		try {
+			if (!empty($filters['sort'])) {
+				$filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+			} else {
+				$filters['sort'] = array('quantity' => 'ASC');
+			}
+
+			$filters['type'] = array(VSProductType::VIRTUAL, VSProductType::SIMPLE);
+
+			$list = $this->model->getAll($filters);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			$list = array();
+		}
+
+		$this->view->render('Product/quantity', array(
+			'list'       => $list,
+			'categories' => $categories,
+			'paging'     => $this->model->getPagingElements(),
+			'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
+		));
+	}
+
+	public function postImport() {
+		// Getting submit data
+		$file = $this->request->files('import_file');
+
+		try {
+			$excel          = VSFile::loadExcel($file['tmp_name']);
+			$modelAttribute = VSModel::getInstance()->load('Attribute');
+
+			$fields     = array();
+			$fieldCount = 0;
+			$aFields    = array();
+			$products   = array();
+			$attributes = array();
+			// Worksheet loop
+			foreach ($excel->getWorksheetIterator() as $worksheet) {
+				foreach ($worksheet->getRowIterator() as $row) {
+					// Product data
+					$product = array();
+					// Attribute data of product
+					$attr = array();
+					// For tracking column => value of each row
+					$cellIndex = 0;
+
+					$cellInterator = $row->getCellIterator();
+					$cellInterator->setIterateOnlyExistingCells(false);
+					foreach ($cellInterator as $cell) {
+						// First row, assign to field name
+						if ($row->getRowIndex() == 1) {
+							$fieldName = $cell->getCalculatedValue();
+							// Product fields
+							if (VSString::has($fieldName, 'products_')) {
+								$fields[$cellIndex] = $fieldName;
+								continue;
+							}
+							// Attribute fields
+							$aFields[$cellIndex]    = $fieldName;
+							$attribute              = $modelAttribute->getByKey($fieldName);
+							$attributes[$fieldName] = $attribute;
+							continue;
+						}
+						// Produt data
+						if ($cellIndex < $fieldCount) {
+							$product[$fields[$cellIndex]] = '' . $cell->getCalculatedValue();
+						} else {
+							if (!isset($aFields[$cellIndex])) {
+								break;
+							}
+
+							$attr[$aFields[$cellIndex]] = '' . $cell->getCalculatedValue();
+						}
+						$cellIndex++;
+					}
+
+					if ($row->getRowIndex() == 1) {
+						$fieldCount = count($fields);
+					}
+
+					// Editing product
+					if ($row->getRowIndex() > 1) {
+						// $products[] = $product;
+						// $attributes[] = $attribute;
+						$this->model->importRow(VSArray::shift($product), $product, $attributes, $attr);
+					}
+				}
+			}
+
+			$msg = $this->lang->t('product_import_success', 'Sản phẩm đã được cập nhật dữ liệu thành công');
+			VSAlert::setSuccess($msg);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+		}
+
+		VSRedirect::to('product');
+	}
+
+	public function export() {
+		$data = $this->model->export();
+		VSFile::exportExcel($data);
+	}
+
+	public function postTierUpdate() {
+		$id     = $this->request->post('id');
+		$type   = $this->request->post('type');
+		$value  = $this->request->post('value');
+		$result = array('status' => true, 'message' => '');
+
+		try {
+			$modelTierPrice = VSModel::getInstance()->load($this->model, 'TierPrice/');
+			$modelTierPrice->updateField($id, $type, $value);
+		} catch (VSException $e) {
+			$result['status']  = false;
+			$result['message'] = $e->message();
+		}
+
+		VSJson::response($result);
+	}
+
+	/**
+	 * Configurable process.
+	 */
+	public function configurable() {
+		require_once 'Configurable/VSProductConfigurable.php';
+		VSProductConfigurable::getInstance($this)->process();
+	}
+
+	/**
+	 * Just for catching post method.
+	 */
+	public function postConfigurable() {
+		$this->configurable();
+	}
+
+	/**
+	 * Action called when select product to add to a bundle option.
+	 */
+	public function postSelectList() {
+		$itemIds = $this->request->post('chkId');
+		$items   = $this->model->getByIds($itemIds);
+
+		$customTemplate = $this->request->post('template');
+		if (empty($customTemplate)) {
+			$template = 'Product/list.products';
+		} else {
+			$template = $customTemplate;
+		}
+
+		$productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
+
+		$this->view->render($template, array(
+			'items'       => $items,
+			'productImgs' => $productImgs,
+			'ajax'        => true,
+		));
+	}
+
+	/**
+	 * Listing products action to add to somewhere (an HTML container).
+	 */
+	public function selectList() {
+		$containerId = $this->request->get('containerId');
+
+		$dataFilter               = $this->request->get();
+		$dataFilter['ignore_ids'] = $this->request->get('ignore_product_ids');
+
+		try {
+			$products   = $this->model->getAll($dataFilter);
+			$categories = $this->modelCategory->getModuleCategories('Product');
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+		}
+
+		$this->view->render('Product/list.select', array(
+			'products'    => $products,
+			'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
+			'containerId' => $containerId,
+			'categories'  => $categories,
+			'filters'     => $dataFilter,
+		));
+	}
+
+	public function postAddOptionItem() {
+		$responseData = array(
+			'result'  => true,
+			'message' => '',
+		);
+
+		try {
+			$optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+			$data            = array(
+				'product_option_items_option_id'  => intval($this->request->post('optionId')),
+				'product_option_items_price'      => VSString::cleanNumericInput($this->request->post('price')),
+				'product_option_items_price_type' => intval($this->request->post('priceType')),
+				'product_option_items_sku'        => $this->request->post('sku'),
+				'product_option_items_order'      => $this->request->post('order'),
+			);
+			$itemId                  = $optionItemModel->addItemWithoutValue($data);
+			$responseData['message'] = $this->lang->t('product_add_option_item_success', 'Thêm thuộc tính mới cho tuỳ chọn thành công!');
+			$responseData['itemId']  = $itemId;
+		} catch (VSException $e) {
+			$responseData['result']  = false;
+			$responseData['message'] = $e->message();
+		}
+
+		VSJson::response($responseData);
+	}
+
+	public function deleteOptionItem() {
+		$itemId = $this->request->get('itemid');
+		$data   = array(
+			'result'  => true,
+			'message' => '',
+		);
+
+		try {
+			$optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+			$optionItemModel->remove($itemId);
+			$data['message'] = $this->lang->t('product_delete_product_option_item_success', 'Xoá phần tử tuỳ chọn thành công!');
+		} catch (VSException $e) {
+			$data['result']  = false;
+			$data['message'] = $e->message();
+		}
+
+		VSJson::response($data);
+	}
+
+	public function deleteBundleOptionItem() {
+		$itemId = $this->request->get('itemid');
+		$data   = array(
+			'result'  => true,
+			'message' => '',
+		);
+
+		try {
+			$optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+			$item            = $optionItemModel->getItem($itemId);
+			$product         = $this->model->getItem($item->getProductId());
+			$optionItemModel->remove($itemId);
+			$data['message'] = $this->lang->t('product_delete_option_item_success', 'Xoá sản phẩm thành công: ') . $product->getTitle();
+		} catch (VSException $e) {
+			$data['result']  = false;
+			$data['message'] = $e->message();
+		}
+
+		VSJson::response($data);
+	}
+
+	public function deleteOption() {
+		$optionId = $this->request->get('optionid');
+		$data     = array(
+			'result'  => true,
+			'message' => '',
+		);
+
+		try {
+			$optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+			$option      = $optionModel->getItem($optionId);
+			$optionModel->remove($optionId);
+			$data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
+		} catch (VSException $e) {
+			$data['result']  = false;
+			$data['message'] = $e->message();
+		}
+
+		VSJson::response($data);
+	}
+
+	public function deleteBundleOption() {
+		$optionId = $this->request->get('optionid');
+		$data     = array(
+			'result'  => true,
+			'message' => '',
+		);
+
+		try {
+			$optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
+			$option      = $optionModel->getItem($optionId);
+			$optionModel->remove($optionId);
+			$data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
+		} catch (VSException $e) {
+			$data['result']  = false;
+			$data['message'] = $e->message();
+		}
+
+		VSJson::response($data);
+	}
+
+	/**
+	 * Action called when select product to add to a bundle option.
+	 */
+	public function postBundle() {
+		$itemIds  = $this->request->post('chkId');
+		$items    = $this->model->getByIds($itemIds);
+		$optionId = $this->request->post('option_id');
+		$addType  = $this->request->post('add_type');
+
+		// Add items to saved option
+		if ($addType == 'edit') {
+			$optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+			$itemIds         = $optionItemModel->addByProducts($optionId, $items);
+			$items           = $optionItemModel->getByIds($itemIds);
+		}
+
+		$this->view->render('Product/Bundle/bundle.option', array(
+			'items'    => $items,
+			'optionId' => $optionId,
+			'ajax'     => true,
+			'addType'  => $addType,
+		));
+	}
+
+	public function deleteRelated() {
+		$objectId   = $this->request->vs(2);
+		$objectType = $this->request->get('type');
+		$relatedId  = $this->request->get('product_id');
+
+		$response = array('result' => true, 'message' => '');
+
+		try {
+			$this->model->deleteRelated($objectType, $objectId, array($relatedId));
+			$response['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
+		} catch (VSException $e) {
+			$response['result']  = false;
+			$response['message'] = $e->message();
+		}
+
+		VSJson::response($response);
+	}
+
+	public function postRelated() {
+		$itemIds   = $this->request->post('chkId');
+		$items     = $this->model->getByIds($itemIds);
+		$addType   = $this->request->post('addType');
+		$productId = $this->request->post('productId');
+
+		// Add related products to saved product
+		if ($addType == 'edit') {
+			$this->model->addToObject($this, $productId, $itemIds);
+		}
+
+		$listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
+
+		$this->view->render('Product/related.items', array(
+			'items'        => $items,
+			'relatedFiles' => $listFiles,
+			'ajax'         => true,
+			'addType'      => $addType,
+		));
+	}
+
+	public function related() {
+		// Adding type
+		$addType                  = $this->request->vs(2);
+		$dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
+
+		$productId = 0;
+		if ($productId = intval($this->request->vs(3))) {
+			$dataFilter['ignore_ids'][] = $productId;
+		}
+
+		try {
+			$products = $this->model->getAll($dataFilter);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+		}
+
+		$this->view->make(array(
+			'products'  => $products,
+			'paging'    => $this->model->getPagingElements(),
+			'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
+			'productId' => $productId,
+			'addType'   => $addType,
+		));
+	}
+
+	public function bundle() {
+		// Adding type
+		$addType = $this->request->vs(2);
+		// Product types filter
+		$dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
+		// Option id
+		$optionId = $this->request->vs(3);
+		if ($addType == 'new') {
+			$dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
+		} else {
+			$dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
+		}
+
+		try {
+			$products = $this->model->getAll($dataFilter);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+		}
+
+		$this->view->render('Product/Bundle/bundle', array(
+			'products'  => $products,
+			'paging'    => $this->model->getPagingElements(),
+			'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
+			'optionId'  => $optionId,
+			'addType'   => $addType,
+		));
+	}
+
+	public function index() {
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$filters    = $this->request->get();
+
+		try {
+			if (!empty($filters['sort'])) {
+				$filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+			}
+
+			if (VSSetting::s('product_admin_hide_configuration_product', 0) == 1) {
+				$filters['simple'] = array('is_configuration' => 0);
+			}
+
+			$list = $this->model->getAll($filters);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			$list = array();
+		}
+
+		$this->view->render('Product/index', array(
+			'list'       => $list,
+			'categories' => $categories,
+			'paging'     => $this->model->getPagingElements(),
+			'listFiles'  => VSFileHandler::requestFeatured('product', array_keys($list)),
+		));
+	}
+
+	private function __attributeInit() {
+		if (!VSModule::checkInstall('Attribute')) {
+			return false;
+		}
+
+		if (!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
+			return false;
+		}
+
+		return true;
+	}
+
+	private function __addInitAttribute() {
+		if ($this->__attributeInit() === false) {
+			return;
+		}
+
+		$modelAttribute      = VSModel::getInstance()->load('Attribute');
+		$attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+
+		// In case the add form submited
+		$data            = $this->request->post();
+		$groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
+
+		$attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+		$this->view->addGlobal('attributeSets', $attributeGroups);
+
+		// In case add form submited
+		if ($groupSelectedId) {
+			try {
+				// Just make sure the group existed in database
+				$groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+				$attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
+
+				$attributeValues = array();
+				foreach ($attributes as $attribute) {
+					$attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+				}
+
+				$this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+				$this->view->addGlobal('attributes', $attributes);
+				$this->view->addGlobal('attributeValues', $attributeValues);
+				$this->view->addGlobal('types', $modelAttribute->getTypes());
+			} catch (VSException $e) {
+				VSAlert::setError($e->message());
+			}
+		}
+	}
+
+	private function __duplicateInitAttribute($product = null) {
+		if ($this->__attributeInit() === false) {
+			return;
+		}
+
+		$modelAttribute      = VSModel::getInstance()->load('Attribute');
+		$attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+		$attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
+
+		$this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+		// On adding action, group have been selected
+		if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
+			$attributeGroup->setObject($product);
+			$this->view->addGlobal('attributeGroupSelected', $attributeGroup->getId());
+			$this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
+			$this->view->addGlobal('types', $modelAttribute->getTypes());
+			$this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
+			// ddd('go here');
+			// $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+			// $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+			return;
+		}
+	}
+
+	public function duplicate() {
+		$id      = $this->request->vs(2);
+		$product = $this->model->getItem($id);
+
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+
+		$this->__duplicateInitAttribute($product);
+
+		if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+			$this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
+		}
+
+		$listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
+
+		$productIds   = array_keys($product->getRelatedProducts());
+		$relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
+
+		$this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
+		// Reset some data
+		$product->setId('');
+		$product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
+
+		$this->view->renderWithFile('Product/form', array(
+			'categories'      => $categories,
+			'product'         => $product,
+			'listFiles'       => $listFiles,
+			'relatedFiles'    => $relatedFiles,
+			'hasWeight'       => $product->hasWeight(),
+			'productType'     => $product->getType(),
+			'optionInputType' => VSProductOptionInputType::getInstance(),
+			'addType'         => 'new',
+		));
+	}
+
+	/**
+	 * Add a product form.
+	 */
+	public function add() {
+		// Identify product type
+		$productType = VSRequest::vs(2);
+		// Simple is default type
+		if (empty($productType)) {
+			$productType = VSProductType::KEY[VSProductType::SIMPLE];
+		}
+
+		$productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
+
+		$hasWeight = 0;
+		if ($productType == VSProductType::KEY[VSProductType::SIMPLE] || $productType == VSProductType::KEY[VSProductType::CONFIGURABLE]) {
+			$hasWeight = 1;
+		}
+
+		// $this->__addInitAttribute();
+
+		$rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+		if ($rootCategory->size() > 100) {
+			$categories = $this->modelCategory->getChildren($rootCategory->getId());
+		} else {
+			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		}
+
+		$this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
+		// $this->view->addGlobal('showFileResponsive', 1);
+		$this->view->renderWithFile('Product/form', array(
+			'categories'      => $categories,
+			'categorySize'    => $rootCategory->size(),
+			'productType'     => $productTypeValue,
+			'hasWeight'       => $hasWeight,
+			'optionInputType' => VSProductOptionInputType::getInstance(),
+		));
+	}
+
+	private function __editInitAttribute($product = null) {
+		if ($this->__attributeInit() === false) {
+			return;
+		}
+
+		$modelAttribute      = VSModel::getInstance()->load('Attribute');
+		$attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+		$attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
+
+		// On adding action, group have been selected
+		if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
+			$attributeGroup->setObject($product);
+			$this->view->addGlobal('attributeGroup', $attributeGroup);
+			$this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
+			$this->view->addGlobal('types', $modelAttribute->getTypes());
+			$this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
+			// ddd('go here');
+			// $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+			// $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+			return;
+		}
+
+		// Group haven't been selected on adding action
+		// In case the add form submited
+		$data            = $this->request->post();
+		$groupSelectedId = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
+
+		$this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+
+		// In case add form submited
+		if ($groupSelectedId) {
+			try {
+				// Just make sure the group existed in database
+				$groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+				$attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
+
+				$attributeValues = array();
+				foreach ($attributes as $attribute) {
+					$attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+				}
+
+				$this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+				$this->view->addGlobal('attributes', $attributes);
+				$this->view->addGlobal('attributeValues', $attributeValues);
+				$this->view->addGlobal('types', $modelAttribute->getTypes());
+			} catch (VSException $e) {
+				VSDebug::logError($e->message());
+			}
+		}
+	}
+
+	public function edit() {
+		$product = $this->_checkRequestId();
+
+		$rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+		if ($rootCategory->size() > 100) {
+			$categories = $this->modelCategory->getChildren($rootCategory->getId());
+		} else {
+			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		}
+
+		$this->__editInitAttribute($product);
+
+		$listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
+		$listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
+
+		$productIds   = array_keys($product->getRelatedProducts());
+		$relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
+
+		$this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
+
+		$vars = array(
+			'categories'      => $categories,
+			'categorySize'    => $rootCategory->size(),
+			'product'         => $product,
+			'listFiles'       => $listFiles,
+			'listProductDocs' => $listProductDocs,
+			'relatedFiles'    => $relatedFiles,
+			'hasWeight'       => $product->hasWeight(),
+			'productType'     => $product->getType(),
+			'optionInputType' => VSProductOptionInputType::getInstance(),
+		);
+
+		// Load configurable group id
+		if ($product->getType() == VSProductType::CONFIGURABLE) {
+			$firstConfigurableProduct = current($product->configurableProducts());
+
+			if (false !== $firstConfigurableProduct) {
+				$modelAttribute           = VSModel::getInstance()->load('Attribute');
+				$modelAttributeGroup      = VSModel::getInstance()->load($modelAttribute, 'Group');
+				$attributeGroup           = $modelAttributeGroup->getByObject($firstConfigurableProduct);
+				$vars['attributeGroupId'] = $attributeGroup->getId();
+			}
+		}
+		// Load article images
+		$articleIds = VSArray::keys($product->articles());
+		if (!empty($articleIds)) {
+			$vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
+		}
+
+		$this->view->renderWithFile('Product/form', $vars, $product->getId());
+	}
+
+	public function postUpdateBundleItemOrder() {
+		$optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+
+		$id    = $this->request->post('id');
+		$order = $this->request->post('order');
+
+		try {
+			$optionItemModel->updateOrder($id, $order);
+			VSJson::response(array('status' => 'success'));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	public function postUpdateOptionItemValue() {
+		$optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+
+		$id    = $this->request->post('pk');
+		$name  = $this->request->post('name');
+		$value = $this->request->post('value');
+		$type  = $this->request->post('type');
+
+		try {
+			$newValue = $optionItemModel->updateValue($id, $type, $name, $value);
+			VSJson::response(array('value' => $newValue));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	public function postUpdateOptionItem() {
+		$optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+
+		$id       = $this->request->post('pk');
+		$name     = $this->request->post('name');
+		$value    = $this->request->post('value');
+		$dataType = $this->request->post('type');
+
+		if ($dataType == 'numeric') {
+			$value = VSString::cleanNumericInput($value);
+		}
+
+		try {
+			$newValue = $optionItemModel->updateField($id, $name, $value);
+			VSJson::response(array('value' => $newValue));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	public function postUpdateBundleOptionItem() {
+		$optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+
+		$id    = $this->request->post('pk');
+		$name  = $this->request->post('name');
+		$value = $this->request->post('value');
+
+		try {
+			$newValue = $optionItemModel->updateField($id, $name, $value);
+			VSJson::response(array('value' => $newValue));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	public function postUpdateOptionField() {
+		$optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+
+		$id    = $this->request->post('pk');
+		$name  = $this->request->post('name');
+		$value = $this->request->post('value');
+
+		try {
+			$newValue = $optionModel->updateField($id, $name, $value);
+			VSJson::response(array('value' => $newValue));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	public function postUpdateBundleOptionField() {
+		$optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
+
+		$id    = $this->request->post('pk');
+		$name  = $this->request->post('name');
+		$value = $this->request->post('value');
+
+		try {
+			$newValue = $optionModel->updateField($id, $name, $value);
+			VSJson::response(array('value' => $newValue));
+		} catch (VSException $e) {
+			VSJson::response(array(
+				'msg'    => $e->message(),
+				'status' => 'error',
+			));
+		}
+	}
+
+	/**
+	 * Check duplicated sku action.
+	 */
+	public function checkSku() {
+		$message = 'true';
+		if (VSSetting::s('product_check_duplicate_sku', 0)) {
+			$productId  = $this->request->vs(2);
+			$productSKU = $this->request->get('sku');
+
+			$result = $this->model->hasSKU($productSKU, $productId);
+			if ($result === true) {
+				$message = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
+			}
+
+		}
+
+		VSJson::response($message);
+	}
+
+	public function postQuickSave() {
+		$result = array('status' => true, 'message' => '');
+
+		$rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+		if ($rootCategory->size() > 100) {
+			$categories = $this->modelCategory->getChildren($rootCategory->getId());
+		} else {
+			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		}
+
+		$this->validate->filterRules(array(
+			'title'            => 'sanitize_string',
+			'sku'              => 'sanitize_string',
+			'slug'             => 'sanitize_string',
+			'title_tag'        => 'sanitize_string',
+			'meta_keyword'     => 'sanitize_string',
+			'meta_description' => 'sanitize_string',
+			'status'           => 'sanitize_numbers',
+		));
+
+		$data = $this->validate->run($this->request->post(), array(
+			'title' => 'required',
+			'sku'   => 'required',
+			'slug'  => 'required',
+		), false);
+
+		$errors = $this->validate->getErrors($this);
+		// Check duplicated sku
+		if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'])) {
+			$errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
+		}
+
+		if (empty($errors)) {
+			try {
+				$this->model->start();
+				$productId = $this->model->add($data);
+				$this->model->end();
+
+				VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
+
+				$data['id']        = $productId;
+				$result['product'] = $data;
+			} catch (VSException $e) {
+				$errors[] = $e->message();
+			}
+		}
+
+		if (!empty($errors)) {
+			$result['status']  = false;
+			$result['message'] = VSString::implode('<br />', $errors);
+		}
+
+		VSJson::response($result);
+	}
+
+	public function postSave() {
+		$product   = $this->_checkRequestId();
+		$productId = 0;
+		if ($product instanceof VSProductEntity) {
+			$productId = $product->getId();
+		}
+
+		$fileIds    = $this->request->post('hd_file_product_ids');
+		$files      = $this->modelFile->getByListIds($fileIds);
+		$fileDocIds = $this->request->post('hd_file_product_doc_ids');
+		$fileDocs   = $this->modelFile->getByListIds($fileDocIds);
+
+		$rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+		if ($rootCategory->size() > 100) {
+			$categories = $this->modelCategory->getChildren($rootCategory->getId());
+		} else {
+			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		}
+
+		$this->validate->filterRules(array(
+			'title'            => 'sanitize_string',
+			'sku'              => 'sanitize_string',
+			'slug'             => 'sanitize_string',
+			'title_tag'        => 'sanitize_string',
+			'meta_keyword'     => 'sanitize_string',
+			'meta_description' => 'sanitize_string',
+			'status'           => 'sanitize_numbers',
+		));
+
+		$data = $this->validate->run($this->request->post(), array(
+			'title' => 'required',
+			'sku'   => 'required',
+			'slug'  => 'required',
+		), false);
+
+		$errors = $this->validate->getErrors($this);
+		// Check duplicated sku
+		if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
+			$errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
+		}
+
+		if (empty($errors)) {
+			try {
+				// Get back some lost data after validated
+				$data['tier_quantities'] = $this->request->post('tier_quantities');
+				$data['tier_prices']     = $this->request->post('tier_prices');
+
+				// Converting date
+				$data['new_from']     = empty($data['new_from']) ? '' : VSDateTime::parseInputDate($data['new_from']);
+				$data['new_to']       = empty($data['new_to']) ? '' : VSDateTime::parseInputDate($data['new_to']);
+				$data['special_from'] = empty($data['special_from']) ? '' : VSDateTime::parseInputDate($data['special_from']);
+				$data['special_to']   = empty($data['special_to']) ? '' : VSDateTime::parseInputDate($data['special_to']);
+
+				$this->model->start();
+				if ($product) {
+					$this->model->edit($productId, $data);
+					VSAlert::setSuccess($this->lang->t('product_edit_success', 'Sửa sản phẩm thành công!'));
+				} else {
+					$productId = $this->model->add($data);
+					$this->modelFile->addData($fileIds, 'product', $productId);
+					$this->modelFile->addData($fileDocIds, 'product_doc', $productId);
+					VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
+				}
+
+				if (false === $product) {
+					$product = $this->model->getItem($productId);
+				}
+
+				if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
+					$this->model->syncConfigurablePrice($product);
+				}
+
+				$this->model->end();
+			} catch (VSException $e) {
+				$errors[] = $e->message();
+			}
+		}
+
+		if (!empty($errors)) {
+			if ($product) {
+				// $this->__editInitAttribute();
+				$this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
+			} else {
+				// $this->__addInitAttribute();
+				$this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
+			}
+
+			VSAlert::setError($errors);
+			$this->view->renderWithFile('Product/form', array(
+				'product'         => $this->model->parseEntity($this->request->post()),
+				'categories'      => $categories,
+				'categorySize'    => $rootCategory->size(),
+				'listFiles'       => $files,
+				'listProductDocs' => $fileDocs,
+			));
+			return;
+		}
+
+		if (VSRequest::get('back')) {
+			VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+		}
+
+		// Identify submit routing
+		$submitType = $this->request->post('submit');
+		$path       = '';
+		if ($submitType == 'duplicate') {
+			$path = '/' . $submitType . '/' . $productId;
+		} elseif ($submitType == 'add') {
+			$path = '/add/' . VSProductType::KEY[$data['type']];
+		} elseif ($submitType == 'review') {
+			$path = '/edit/' . $productId;
+		}
+
+		VSRedirect::to(VSRequest::vs(0) . $path . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+	}
+
+	public function postSearch() {
+		$paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+
+		VSRedirect::to(VSRequest::vs(0) . '&' . $paramsString);
+	}
+
+	/**
+	 * apply for ajax call
+	 * @return json array of products include id, title and image
+	 */
+	public function searchByTitle() {
+		$kw   = $this->request->get('kw');
+		$data = array();
+
+		try {
+			$listProducts = $this->model->searchAdvanced($kw, '', '', true);
+		} catch (VSException $e) {
+			$data['error'] = $e->message();
+		}
+
+		if (isset($listProducts['list']) && !empty($listProducts['list'])) {
+			$listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
+
+			foreach ($listProducts['list'] as $k => $v) {
+				$tmp = array(
+					'id'    => $v->getId(),
+					'title' => $v->getTitle(),
+				);
+
+				if (isset($listFiles[$k])) {
+					if ($listFiles[$k]->getImageUrl()) {
+						$tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+					}
+				}
+
+				$data[] = $tmp;
+			}
+		}
+
+		VSJson::response($data);
+	}
 }
