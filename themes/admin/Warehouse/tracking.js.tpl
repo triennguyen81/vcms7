@@ -1,6 +1,11 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script type="text/javascript">
+$vsAdmin.selectSearch({
+    container: $('#warehouse-tracking-view-warehouse'),
+    url: '{{ BASE_URL }}warehouse/suggest',
+    minimumInputLength: 0
+});
 // For date range
 $('#warehouse-tracking-view-date').daterangepicker({
     maxDate: new Date,
@@ -23,7 +28,7 @@ $('#warehouse-tracking-view-date').on('apply.daterangepicker', function($e, $pic
     window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 
-$('#warehouse-tracking-view-pos').change(function(){
+$('#warehouse-tracking-view-warehouse').change(function(){
     window.location.href = '{{ MODULE_URL }}tracking/'+$(this).val();
 });
 

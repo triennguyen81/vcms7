@@ -36,6 +36,29 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'Tracking/TrackingItem');
     }
 
+    public function suggest() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+
+        $this->model->suggest($keyword, $ignoreIds);
+        $this->model->getAll(array(
+            'status' => true,
+            'limit' => 30
+        ));
+
+        $warehouses = $this->model->getItems();
+
+        $result = array();
+        foreach($warehouses as $warehouse) {
+            $a['id'] = $warehouse->getId();
+            $a['text'] = $warehouse->getTitle();
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postTrackingDetail() {
         VSJson::process(function(){
             $trackingId = $this->request->post('tracking_id');

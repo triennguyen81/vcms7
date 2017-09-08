@@ -106,7 +106,7 @@ class VSAccountingModel extends VSModelERP
     {
         $data['accounting_id'] = $accounting->getId();
         // Check if accounting has linked with input category id
-        $transactionCategory = $this->getCategoryByValue($data['category']);
+        $transactionCategory = $this->getCategoryByValue($accounting, $data['category']);
 
         $data['category_id'] = $transactionCategory->getId();
         $data['user_id']     = $this->_getCreatorId();
