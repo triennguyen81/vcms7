@@ -8,20 +8,17 @@ $(".datepicker").datepicker({
     endDate: 'now'
 });
 
-var $categorySearchData = {
-    container: $('.accounting-transaction-category'),
-    url: '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
-    tags: true,
-    tokenSeparators: [';']
-};
-
 // Apply select2 remote search
 $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('.accounting-person'),
         url: '{{ BASE_URL }}profile/suggest'
     });
-    $vsAdmin.selectSearch($categorySearchData);
+    $vsAdmin.selectSearch({
+        container: $('.accounting-transaction-category'),
+        url: '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
+        tags: true
+    });
 });
 
 // Callback function after creating deliver profile
@@ -33,8 +30,4 @@ var accountingCreateProfile = function(data) {
     $('#modal-profile').modal('hide');
     $('#frm-profile').trigger('reset');
 }
-
-$('#transaction-type').change(function(){
-    $categorySearchData.url = '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/'+$(this).val();
-})
 </script>
