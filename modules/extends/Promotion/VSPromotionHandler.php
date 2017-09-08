@@ -190,10 +190,10 @@ class VSPromotionHandler
         $total = $orderItem->total();
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-            return ($total / $this->__valueToCoin) + $promotion->getValue();
+            return VSNumber::roundDown($total / $this->__valueToCoin) + $promotion->getValue();
         }
         // For percent value type
-        $coinEarning = $total / $this->__valueToCoin;
+        $coinEarning = VSNumber::roundDown($total / $this->__valueToCoin);
         return $coinEarning + $coinEarning * $promotion->getValue() / 100;
     }
 
@@ -210,7 +210,7 @@ class VSPromotionHandler
 
         $promotions = $this->getEarningCoinPromotions();
         if (empty($promotions)) {
-            return $order->getTotal() / $this->__valueToCoin;
+            return VSNumber::roundDown($order->getTotal() / $this->__valueToCoin);
         }
 
         $totalCoinEarning = 0;
@@ -227,7 +227,7 @@ class VSPromotionHandler
             $totalCoinEarning += $coinEarning;
         }
 
-        return VSNumber::roundDown($totalCoinEarning);
+        return $totalCoinEarning;
     }
 
     /**
@@ -324,19 +324,25 @@ class VSPromotionHandler
                 $discountQuantity = $this->__quantity;
             } elseif ($typeEntity->getType() == VSPromotionQuantityType::EACH) {
                 if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
-                    $verifyTotal  = 0;
+                    $level        = 0;
                     $verifyAmount = 0;
                     foreach ($cartItems as $k => $v) {
                         // $k is product id
                         // $v is cart item entity
                         if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
-                            $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                            $tmp   = VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                            $level = $level == 0 ? $tmp : $level;
+
+                            if ($tmp < $level) {
+                                $level = $tmp;
+                            }
+
                             $verifyAmount++;
                         }
                     }
 
                     if ($verifyAmount == count($productsQuantities)) {
-                        $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
+                        $discountQuantity = $level * $productsQuantities[$item->id()];
                     }
                 } else {
                     // promotion type is quantity

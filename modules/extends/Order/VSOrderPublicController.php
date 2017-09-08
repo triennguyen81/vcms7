@@ -570,19 +570,20 @@ class VSOrderPublicController extends VSControllerPublic
             // Coin using
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
-                $modelCoin      = VSModel::getInstance()->load("Coin");
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $modelCoin      = VSModel::getInstance()->load('Coin');
+                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, 'CoinUsing');
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 if ($coinUsing !== false) {
                     $coinUsingAmount = $coinUsing->getAmount();
                 }
             }
+
             // Calculate coin value with promotion
-            // if (VSModule::checkInstall('Promotion')) {
-            //     $modelPromotion = VSModel::getInstance()->load("Promotion");
-            //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
-            //     $promotion      = current($promotions);
-            // }
+            if (VSModule::checkInstall('Promotion')) {
+                $modelPromotion = VSModel::getInstance()->load('Promotion');
+                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
+                $promotion      = current($promotions);
+            }
 
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);

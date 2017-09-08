@@ -138,7 +138,7 @@ class VSEcountStock
             }
         }
 
-        $empCD = '10003';
+        $empCD = '';
 
         if ($couponCode) {
             if (isset($couponCode->getObjects()['Collaborator'][0])) {

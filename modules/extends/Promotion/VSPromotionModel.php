@@ -58,12 +58,13 @@ class VSPromotionModel extends VSModelBackend
      */
     public function getActiveCoinPromotionsByTime($timestamp = "")
     {
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "start <= " . $this->doQuote($timestamp) .
-        " AND " . $this->_fieldPrefix . "end >= " . $this->doQuote($timestamp) .
-        " AND (" . $this->_fieldPrefix . "type = " . VSPromotionType::USE_COIN .
-        " OR " . $this->_fieldPrefix . "type = " . VSPromotionType::EARN_COIN . ")" .
-        " ORDER BY " . $this->_fieldPrefix . "value DESC";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($timestamp) .
+        ' AND ' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($timestamp) .
+        ' AND ' . $this->_fieldPrefix . 'status=1' .
+        ' AND (' . $this->_fieldPrefix . 'type = ' . VSPromotionType::USE_COIN .
+        ' OR ' . $this->_fieldPrefix . 'type = ' . VSPromotionType::EARN_COIN . ')' .
+        ' ORDER BY ' . $this->_fieldPrefix . 'value DESC';
         $data = $this->query($sql);
 
         if (empty($data)) {
@@ -73,8 +74,8 @@ class VSPromotionModel extends VSModelBackend
         $promotions = $this->parseEntities($data);
 
         // Load products for earning coin promotion
-        $sqlProduct = "SELECT * FROM " . $this->_tableObject .
-        " WHERE " . $this->_objectPrefix . "promotion_id IN(" . VSString::implode(",", VSArray::keys($promotions)) . ")";
+        $sqlProduct = 'SELECT * FROM ' . $this->_tableObject .
+        ' WHERE ' . $this->_objectPrefix . 'promotion_id IN(' . VSString::implode(',', VSArray::keys($promotions)) . ')';
         $dataProduct = $this->query($sqlProduct);
         foreach ($dataProduct as $row) {
             $promotions[$row[$this->_objectPrefix . 'promotion_id']]->addObjectId('Product', $row[$this->_objectPrefix . 'object_id']);
