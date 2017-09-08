@@ -49,26 +49,46 @@ class VSFileHandler
         return $fileHandler;
     }
 
+    public function isEmpty($item = null, $itemId = 0) {
+        if(null == $item) return true;
+
+        if($item instanceof VSEntity) {
+            $objectType = strtolower($item->getModuleName());
+            $itemId = $item->getId();
+        } else {
+            if(empty($itemId)) return true;
+            $objectType = strtolower($item);
+        }
+
+        return empty($this->__files[$objectType][$itemId]);
+    }
     /**
      * Get file.
-     * @param  VSEntity $item
-     * @return VSFileData
+     * @param  VSEntity $item   - String object type or VSEntity.
+     * @param  integer  $itemId - Optional. If item is not VSEntity, this one must specified.
+     * @param  integer  $fileId - Get file by its id.
+     * @return mixed - Array of VSFileData or FileData if $fileId is specified.
      */
-    public function get(VSEntity $item = null, $fileId = null) {
+    public function get($item = null, $itemId = 0, $fileId = null) {
+        if($item instanceof VSEntity) {
+            $objectType = strtolower($item->getModuleName());
+            $itemId = $item->getId();
+        } else $objectType = strtolower($item);
+
         if (null === $item
-            || !isset($this->__files[$item->getModuleName()])
-            || !isset($this->__files[$item->getModuleName()][$item->getId()])) {
+            || !isset($this->__files[$objectType])
+            || !isset($this->__files[$objectType][$itemId])) {
             // Create no available file
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $item->getModuleName(),
             ));
-            $this->add($item->getId(), $fileData);
+            $this->add($itemId, $fileData);
         }
 
-        if(null === $fileId) return $this->__files[$item->getModuleName()][$item->getId()];
+        if(null === $fileId) return $this->__files[$objectType][$itemId];
 
-        return $this->__files[$item->getModuleName()][$item->getId()][$fileId];
+        return $this->__files[$objectType][$itemId][$fileId];
     }
 
     /**
@@ -79,7 +99,7 @@ class VSFileHandler
     public function add($objectId = 0, VSFileData $fileData = null) {
         if(empty($objectId) && empty($fileData)) $this;
 
-        $this->__files[$fileData->objectType()][$objectId][] = $fileData;
+        $this->__files[strtolower($fileData->objectType())][$objectId][] = $fileData;
 
         return $this;
     }
@@ -89,6 +109,7 @@ class VSFileHandler
      * @param  array  $featuredFiles
      */
     public function adds($object = '', $files = array()) {
+        $object = strtolower($object);
         if(!isset($this->__files[$object])) {
             $this->__files[$object] = array();
         }
@@ -142,6 +163,7 @@ class VSFileHandler
      * @param  array  $featuredFiles
      */
     public function addFeatureds($object = '', $featuredFiles = array()) {
+        $object = strtolower($object);
         if(!isset($this->__featuredFiles[$object])) {
             $this->__featuredFiles[$object] = array();
         }
@@ -157,30 +179,35 @@ class VSFileHandler
     {
         if(empty($objectId) && empty($fileData)) $this;
 
-        $this->__featuredFiles[$fileData->objectType()][$objectId] = $fileData;
+        $this->__featuredFiles[strtolower($fileData->objectType())][$objectId] = $fileData;
 
         return $this;
     }
 
     /**
      * Get featured file.
-     * @param  VSEntity $item - Item to get featured file.
+     * @param  mixed $item - String of object type or VSEntity.
      * @return VSFileData
      */
-    public function getFeatured(VSEntity $item = null)
+    public function getFeatured($item = null, $itemId = 0)
     {
+        if($item instanceof VSEntity) {
+            $objectType = strtolower($item->getModuleName());
+            $itemId = $item->getId();
+        } else $objectType = strtolower($item);
+
         if (null === $item
-            || !isset($this->__featuredFiles[$item->getModuleName()])
-            || !isset($this->__featuredFiles[$item->getModuleName()][$item->getId()])) {
+            || !isset($this->__featuredFiles[$objectType])
+            || !isset($this->__featuredFiles[$objectType][$itemId])) {
             // Create no available file
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $item->getModuleName(),
             ));
-            $this->addFeatured($item->getId(), $fileData);
+            $this->addFeatured($itemId, $fileData);
         }
 
-        return $this->__featuredFiles[$item->getModuleName()][$item->getId()];
+        return $this->__featuredFiles[$objectType][$itemId];
     }
 
     /**

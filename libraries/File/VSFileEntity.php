@@ -98,7 +98,7 @@ class VSFileEntity extends VSEntity
 
         $fileClass = $this->__type->class();
         $thumbURL =  $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
-ddd($thumbURL);
+
         if(empty($thumbURL)) {
             $thumbURL = VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
         }

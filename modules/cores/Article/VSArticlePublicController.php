@@ -110,7 +110,7 @@ class VSArticlePublicController extends VSControllerPublic
         $articles            = $this->model->getByCategories(array($id), $filters);
         $vars['articles']    = $articles;
 
-        VSFileHandler::getFeatured('Article', VSArray::keys($articles));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
 
         if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($articles)) {
