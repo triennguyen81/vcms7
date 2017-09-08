@@ -195,13 +195,14 @@ $vsAdmin = {
 
         // Set default format if format callback is not set
         if(!$vsSystem.isDefined($data.formatCallback)) {
-            $data.formatCallback = function(data) {
+            $data.formatCallback = function(data, container) {
                 if($data.displaySelectedMessage == true && data.hasSelected == true) {
-                    var $select2Instance = $data.container.data('select2');
-                    $select2Instance.trigger('results:message', {
-                        message: 'selectedMessage'
-                    });
-                    return;
+                    // var $select2Instance = $data.container.data('select2');console.log('selected');
+                    // $select2Instance.trigger('results:message', {
+                    //     message: 'selectedMessage'
+                    // });
+                    container.append($data.selectedMessage);
+                    return false;
                 }
 
                 var markup = "<div class='select2-result clearfix'>" +

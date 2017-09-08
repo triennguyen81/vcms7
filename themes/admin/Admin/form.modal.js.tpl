@@ -1,4 +1,4 @@
-{# Declear javascript $adminQuickCreateCallback function name to process after creating account success #}
+{# Declare javascript adminCreateCallback function name to process after creating account success #}
 <script type='text/javascript'>
 $('#modal-admin').on('hide.bs.modal', function ($event) {
     $('#frm-admin').trigger('reset');

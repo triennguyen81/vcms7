@@ -49,6 +49,12 @@ class VSAdminBackendController extends VSControllerBackend
             $result[] = $a;
         }
 
+        if (empty($result)) {
+			if ($this->model->countByKeyword($keyword) > 0) {
+				$result[] = array('hasSelected' => true);
+			}
+		}
+        
         VSJson::response($result);
     }
 

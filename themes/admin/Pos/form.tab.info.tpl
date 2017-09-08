@@ -68,31 +68,31 @@
                 <tr>
                     <td class="pos-role-no">{{ loop.index }}</td>
                     <td>
-                        <select data-group-target="#group-{{ loop.index }}" data-user-id="{{ user.getId }}" data-current-user-id="{{ user.getId }}" data-id="{{ pos.getId }}" style="width: 100%;" class="select-user user-autosave">
+                        <select data-group-target="#group-{{ loop.index }}" data-user-id="{{ user.getId }}" data-current-user-id="{{ user.getId }}" data-id="{{ pos.getId }}" style="width: 100%;" class="pos-select-user pos-user-autosave">
                             <option value="{{ user.getId }}" selected>{{ user.getFirstName }} {{ user.getLastName }}</option>
                         </select>
                     </td>
                     <td>
-                        <select id="group-{{ loop.index }}" data-id="{{ pos.getId }}" data-user-id="{{ user.getId }}" style="width: 100%;" class="group-autosave select-group vs-select form-control">
+                        <select id="group-{{ loop.index }}" data-id="{{ pos.getId }}" data-user-id="{{ user.getId }}" style="width: 100%;" class="pos-group-autosave pos-select-group vs-select form-control">
                             <option value="">{% lang pos_roles_choose_role = 'Chọn vai trò' %}</option>
                             {% for group in groups %}
                             <option value="{{ group.getId }}"{{ user.belongToGroup(group)?' selected':'' }}>{{ group.getTitle }}</option>
                             {% endfor %}
                         </select>
                     </td>
-                    <td><button data-id="{{ pos.getId }}" title="{% lang noedit pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                    <td><button data-id="{{ pos.getId }}" title="{% lang noedit pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="pos-role-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
                 </tr>
                 {% endfor %}
                 <tr>
                     <td class="pos-role-no">{{ roleRowCount+1 }}</td>
                     <td>
-                        <select name="roles[user_id][]" style="width: 100%;" class="pos-select-user">
-                            <option value="" selected>{% lang pos_roles_choose_user = 'Nhập tên người dùng' %}</option>
+                        <select data-placeholder="{% lang pos_roles_choose_user = 'Nhập tên người dùng' %}" name="roles[user_id][]" style="width: 100%;" class="pos-select-user">
+                            <option></option>
                         </select>
                     </td>
                     <td>
-                        <select name="roles[group_id][]" style="width: 100%;" class="pos-select-group vs-select form-control">
-                            <option value="">{% lang pos_roles_choose_role = 'Chọn vai trò' %}</option>
+                        <select data-placeholder="{% lang pos_roles_choose_role = 'Chọn vai trò' %}" name="roles[group_id][]" style="width: 100%;" class="pos-select-group vs-select form-control">
+                            <option></option>
                             {% for group in groups %}
                             <option value="{{ group.getId }}">{{ group.getTitle }}</option>
                             {% endfor %}

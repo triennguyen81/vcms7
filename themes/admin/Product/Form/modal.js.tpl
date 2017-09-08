@@ -1,6 +1,11 @@
 {% include 'partials/slug.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+// Reset form when modal hide
+$('#modal-product').on('hide.bs.modal', function ($event) {
+    $('#frm-product').trigger('reset');
+});
+
 var $productQuickCreateCallback = null;
 $('#modal-product').on('show.bs.modal', function (event) {
     var $button = $(event.relatedTarget); // Button that triggered the modal

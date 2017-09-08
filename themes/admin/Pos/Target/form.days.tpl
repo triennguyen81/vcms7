@@ -28,13 +28,13 @@
 			{% for date in dates %}
             <td><input data-id="{{ target.getId }}" data-date='{{ date.format('Y-m-d') }}' value="{{ target.dayQuantity(date) }}" type="number" class="target-day-autosave form-control" min="0" /></td>
 			{% endfor %}
-            <td><button data-type="day" id="target-day-{{ target.getId }}" data-target="target-weekday-{{ target.getId }}" data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+            <td><button data-type="day" id="target-day-{{ target.getId }}" data-target="target-weekday-{{ target.getId }}" data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="pos-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
         </tr>
         {% endfor %}
         <tr>
             <td class="target-days-no">{{ targetRowCount+1 }}</td>
             <td>
-                <select name="target_days[product_ids][]" style="width: 100%;" class="select-product select-product-day">
+                <select name="target_days[product_ids][]" style="width: 100%;" class="pos-select-product pos-select-product-day">
                     <option value="" selected>{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
                 </select>
             </td>
@@ -45,7 +45,7 @@
 			{% else %}0{% endif %}
 			</td>
             {% endfor %}
-            <td><button data-type="days" data-title="{% lang pos_btn_add_target_title = 'Thêm chỉ tiêu sản phẩm cho cửa hàng' %}" type="button" class="btn-target-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+            <td><button data-type="days" data-title="{% lang pos_btn_add_target_title = 'Thêm chỉ tiêu sản phẩm cho cửa hàng' %}" type="button" class="pos-target-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
         </tr>
     </tbody>
     <tfoot>
