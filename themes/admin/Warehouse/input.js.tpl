@@ -11,12 +11,32 @@ $(".datepicker").datepicker({
 var $deliverSearchData = {
     container: $('.warehouse-deliver'),
     url: '{{ BASE_URL }}profile/suggest',
+    language: {
+        errorLoading: function() {
+            return '{% lang warehouse_profile_search_not_found_message = 'Không tìm thấy thông tin người giao hàng. Bạn muốn thêm thông tin mới? <a class="create-profile-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProfile">bấm vào đây</a>.' %}';
+        }
+    }
 }
+
+$('body').on('click','.create-profile-link', function(){
+    $('.warehouse-deliver').select2('close');
+});
+
 // Select2 remote search config for product
 var $warehouseProductSearchData = {
     container: $('.warehouse-tracking'),
     url: '{{ BASE_URL }}product/suggest',
+    language: {
+        errorLoading: function() {
+            return '{% lang warehouse_product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProduct">bấm vào đây</a>.' %}';
+        }
+    }
 }
+
+$('body').on('click','.create-product-link', function(){
+    $('.warehouse-tracking').select2('close');
+});
+
 // Select2 remote search config for product unit
 var $warehouseUnitSearchData = {
     container: $('.warehouse-tracking-unit'),
@@ -59,14 +79,14 @@ var warehouseCreateProfile = function(data) {
     $('#frm-profile').trigger('reset');
 }
 // Process when click delete not tracked product
-// This button created when called .btn-warehouse-tracking-add.
+// This button created when called .warehouse-tracking-btn-add.
 $('body').on('click','.btn-warehouse-tracking-delete', function(){
      var $row = $(this).parents('tr');
      $row.remove();
      $vsAdmin.resetNumber('.warehouse-tracking-no');
 });
 // Process when click add button for new warehouse tracking product
-$('body').on('click','.btn-warehouse-tracking-add',function(){
+$('body').on('click','.warehouse-tracking-btn-add',function(){
      var $differ = $.Deferred();
      var $selector = $(this);
      var $selectProduct = null;
@@ -157,7 +177,7 @@ var warehouseCreateProduct = function(data) {
     }
     else {
         // Otherwise, add new row
-        $('.btn-warehouse-tracking-add').trigger('click');
+        $('.warehouse-tracking-btn-add').trigger('click');
         $lastSelect = $('.warehouse-tracking').last();
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
