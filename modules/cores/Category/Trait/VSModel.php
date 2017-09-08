@@ -93,11 +93,14 @@ trait VSCategoryModelTrait {
             'title' => $moduleTitle,
             'status' => 1
         );
-        $itemId                          = $this->appendChild($root->getId(), $data);
-        $node                            = $this->getNode($itemId);
-        $this->_rootModules[$moduleName] = $node;
 
-        return $node;
+        $this->start();
+        $rootCategory                          = $this->appendChild($root->getId(), $data);
+        $this->end();
+        
+        $this->_rootModules[$moduleName] = $rootCategory;
+
+        return $rootCategory;
     }
 
     /**
