@@ -3,10 +3,13 @@
 <script type="text/javascript">
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 // Initialize select search for user and product
+var $userIgnoreIds = '{{ (pos.users|keys)|join(',') }}';
 var $userSearchData = {
-    container: $('.select-user'),
+    container: $('.pos-select-user'),
     url: '{{ BASE_URL }}admin/suggest',
-    ignoreIds: '{{ (pos.users|keys)|join(',') }}'
+    ignoreIds: function() {
+        return $userIgnoreIds;
+    }
 }
 
 var $productIgnoreIds = '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}';
@@ -19,10 +22,10 @@ var $productSearchData = {
     displaySelectedMessage: true,
     language: {
         errorLoading: function() {
-            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}'
+            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}';
         },
         selectedMessage: function() {
-            return '{% lang product_suggestion_seleted = "Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập." %}';
+            return '{% lang product_suggestion_seleted = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}';
         }
     }
 }
@@ -30,19 +33,6 @@ var $productSearchData = {
 $(document).ready(function(){
     $vsAdmin.selectSearch($userSearchData);
     $vsAdmin.selectSearch($productSearchData);
-});
-// Pos form validate
-$("#frm-pos").validate({
-    rules: {
-        name: {
-            required: true
-        }
-    },
-    messages: {
-        name: {
-            required: "{% lang noedit pos_require_title = 'Bạn chưa nhập vào tên cửa hàng' %}",
-        }
-    }
 });
 /**
  * Warehouse functions.
@@ -247,55 +237,60 @@ $('body').on('change','.user-autosave', function() {
         $select.parent('td').append($message);
     });
 });
-$('body').on('change','.select-user', function() {
-    if($userSearchData.ignoreIds == '') $userSearchData.ignoreIds = $(this).val();
+
+/**
+ * Action called when user selected.
+ */
+$('body').on('change','.pos-select-user', function() {
+    if($userIgnoreIds == '') $userIgnoreIds = $(this).val();
     else {
          if(false == $vsSystem.isDefined($(this).data('user-id'))) {
-            $userSearchData.ignoreIds += ',' + $(this).val();
+            $userIgnoreIds += ',' + $(this).val();
          }
          else {
-            $userSearchData.ignoreIds = $vsString.replace($(this).data('user-id'), $(this).val(), $userSearchData.ignoreIds, ',');
+            $userIgnoreIds = $vsString.replace($(this).data('user-id'), $(this).val(), $userIgnoreIds, ',');
          }
     }
 
     $(this).data('user-id', $(this).val());
 });
 
-$('body').on('click','.btn-role-delete', function(){
+/**
+ * Action call when click delete role row button.
+ */
+$('body').on('click','.pos-role-btn-delete', function(){
     var $row = $(this).parents('tr');
     var $btnDetele = $(this);
 
-    $row.find('.select-user').each(function() {
-        $userSearchData.ignoreIds = $vsString.remove($(this).data('user-id'), $userSearchData.ignoreIds, ',');
+    $row.find('.pos-select-user').each(function() {
+        $userIgnoreIds = $vsString.remove($(this).data('user-id'), userIgnoreIds, ',');
         // For editing
         if($vsSystem.isDefined($btnDetele.data('id'))) {
             var $url = '{{ MODULE_URL }}removerole';
 
-            $.post($url, { pos_id: $(this).data('id'), user_id: $(this).val() })
-            .done(function(data) {
-                if(false == data.status) {
+            $vsAdmin.post($url, {
+                data: { pos_id: $(this).data('id'), user_id: $(this).val() },
+                success: function($response) {
+                    $row.remove();
+                    $vsAdmin.resetNumber('.pos-role-no');
+                },
+                fail: function($response) {
                     var $message = $('<span class="text-red"/>');
-                    $message.text(data.message);
+                    $message.text($response.message);
                     $row.children('td:nth-child(2)').append($message);
                 }
-                else {
-                    $row.remove();
-                    $vsAdmin.resetNumber('.role-no');
-                }
-            })
-            .fail(function( jqXHR, textStatus ) {
-                var $message = $('<span class="text-red"/>');
-                $message.text(textStatus);
-                $row.children('td:nth-child(2)').append($message);
             });
         } else {
             $row.remove();
-            $vsAdmin.resetNumber('.role-no');
+            $vsAdmin.resetNumber('.pos-role-no');
         }
     });
 });
 
-$('body').on('click','.btn-role-add',function(){
+/**
+ * Action called when click on add new row for assign role.
+ */
+$('body').on('click','.pos-role-btn-add',function(){
     var $differ = $.Deferred();
     var $selector = $(this);
     var $selectUser = null;
@@ -305,7 +300,7 @@ $('body').on('click','.btn-role-add',function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
-        $newRow.find('.select-user').each(function(){
+        $newRow.find('.pos-select-user').each(function(){
             var $select = $(this).clone();
             $select.removeClass('select2-hidden-accessible');
             $select.attr('aria-hidden',false);
@@ -314,7 +309,7 @@ $('body').on('click','.btn-role-add',function(){
             $selectUser.data('user-id', '');
         });
         // Make select function for select group
-        $newRow.find('.select-group').each(function(){
+        $newRow.find('.pos-select-group').each(function(){
             var $select = $(this).clone();
             $select.removeClass('select2-hidden-accessible');
             $select.attr('aria-hidden',false);
@@ -323,11 +318,8 @@ $('body').on('click','.btn-role-add',function(){
         });
         $selector.parents('tbody').append($newRow);
     }).done(function(){
-        $vsAdmin.selectSearch({
-            container: $selectUser,
-            url: '{{ BASE_URL }}admin/suggest',
-            ignoreIds: $userSearchData.ignoreIds
-        });
+        $userSearchData.container = $selectUser;
+        $vsAdmin.selectSearch($userSearchData);
         $selectGroup.select2();
     });
 
@@ -335,24 +327,41 @@ $('body').on('click','.btn-role-add',function(){
 
     // Change plus button to delete button
     $(this).replaceWith($('<button title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
-    $vsAdmin.resetNumber('.role-no');
+    $vsAdmin.resetNumber('.pos-role-no');
 });
 
-var $adminQuickCreateCallback = function(data) {
-    var $admin = data.admin;
-    $lastSelect = $('.select-user').last();
-    if($lastSelect.val() == '') {
-        $lastSelect.select2({ data: [{ id: $admin.id, text: $admin.first_name + ' ' + $admin.last_name }] });
-        $lastSelect.val($admin.id).trigger('change');
-    }
-    else {
-        $('.btn-role-add').trigger('click');
-        $lastSelect = $('.select-user').last();
-        $lastSelect.select2({ data: [{ id: $admin.id, text: $admin.first_name + ' ' + $admin.last_name }] });
-        $lastSelect.val($admin.id).trigger('change');
+/**
+ * Callback function after admin created.
+ * @param  {Object} data - Data of created admin.
+ */
+var adminCreateCallback = function($data) {
+    var $admin = $data.admin;
+    $lastSelect = $('.pos-select-user').last();
+    // If last select has been selected admin, create new row
+    if($lastSelect.val() != '') {
+        // Create new row
+        $('.pos-role-btn-add').trigger('click');
+        $lastSelect = $('.pos-select-user').last();
     }
 
+    $lastSelect.select2({ data: [{ id: $admin.id, text: $admin.first_name + ' ' + $admin.last_name }] });
+    $lastSelect.val($admin.id).trigger('change');
+    // Reset modal
     $('#modal-admin').modal('hide');
     $('#frm-admin').trigger('reset');
 };
+
+// Pos form validate
+$("#frm-pos").validate({
+    rules: {
+        name: {
+            required: true
+        }
+    },
+    messages: {
+        name: {
+            required: "{% lang noedit pos_require_title = 'Bạn chưa nhập vào tên cửa hàng' %}",
+        }
+    }
+});
 </script>
