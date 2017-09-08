@@ -69,17 +69,23 @@ class VSFileInputNode extends \Twig_Node
             throw new VSException(__METHOD__.' - No type defined');
         }
 
-        $typeValue = VSArray::shift($params);
+        $typeValue = VSArray::shift($values);
 
         // Check setting if allow to render this. If not, just return.
         if(empty(VSSetting::s($object.'_fileinput_show_'.$typeValue, 1))) return;
 
-        $view = VSView::getInstance();
-        $browserSetting = new VSFileBrowserSetting(array(
+        $dataBrowserSettings = array(
             'object' => $object,
             'object_id' => $objectId,
             'group' => $typeValue
-        ));
+        );
+
+        foreach($params as $key => $param) {
+            $dataBrowserSettings[$param] = $values[$key];
+        }
+
+        $view = VSView::getInstance();
+        $browserSetting = new VSFileBrowserSetting($dataBrowserSettings);
 
         $view->render('File/Input/container', array(
             'browserSetting' => $browserSetting

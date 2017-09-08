@@ -32,7 +32,9 @@ class VSFileInputTokenParser extends Twig_TokenParser
         if($stream->test(Twig_Token::OPERATOR_TYPE)) $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
         $values[] = $this->parser->getExpressionParser()->parseExpression();
 
-        $values = array_merge($values, $this->getInlineParams($token));
+        $result = $this->getInlineParams($token);
+        $params = array_merge($params,$result['params']);
+        $values = array_merge($values,$result['values']);
 
         return new VSFileInputNode(new \Twig_Node($params), new \Twig_Node($values), $token->getLine(), $this->getTag());
     }
@@ -46,13 +48,27 @@ class VSFileInputTokenParser extends Twig_TokenParser
     protected function getInlineParams(\Twig_Token $token)
     {
        $stream = $this->parser->getStream();
-       $params = array ();
+
+       $count = 0;
+       $result = array ();
        while (!$stream->test(\Twig_Token::BLOCK_END_TYPE))
        {
-          $params[] = $this->parser->getExpressionParser()->parseExpression();
+          $count++;
+          if($count%2 == 0) {
+              $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
+              continue;
+          }
+
+          if($count%3 == 0) {
+              $result['values'][] = $this->parser->getExpressionParser()->parseExpression();
+              continue;
+          }
+
+          $result['params'][] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
        }
+
        $stream->expect(\Twig_Token::BLOCK_END_TYPE);
-       return $params;
+       return $result;
     }
 
     /**

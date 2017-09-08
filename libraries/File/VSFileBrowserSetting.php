@@ -85,5 +85,6 @@ class VSFileBrowserSetting {
         if(isset($properties['object_id'])) $this->setObjectId($properties['object_id']);
         if(isset($properties['group'])) $this->setGroup($properties['group']);
         if(isset($properties['limit'])) $this->limit = $properties['limit'];
+        if(isset($properties['responsive'])) $this->responsive = $properties['responsive'];
     }
 }
