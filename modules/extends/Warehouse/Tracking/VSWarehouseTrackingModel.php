@@ -265,6 +265,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
             $this->modelTrackingItem->add($dataTrackingItem);
         }
     }
+    
     /**
      * Load all trackings of a warehouse.
      * @param  VSWarehouseEntity $warehouse

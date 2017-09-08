@@ -122,12 +122,15 @@ class VSPosModel extends VSModelERP
     }
 
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
-        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND '.$this->_fieldPrefix.'is_deleted = 0
+            AND '.$this->_fieldPrefix.'status = 1';
 
         if(!empty($ignoreIds))
-            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
