@@ -87,7 +87,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng sử dụng file')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
                 ->addColumn('alt')->setVarchar(255)->addComment('Nội dung thay thế của đối tượng sử dụng file')
-                ->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
+                ->addColumn('url')->setVarchar(255)->addComment('Url khi click vào file')
                 ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
                 ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.1')
@@ -136,10 +136,6 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
                 ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
                 ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
-                ->dropColumn('title') // No need, these field will be stored in specific object
-                ->dropColumn('description') // No need, these field will be stored in specific object
-                ->dropColumn('alt') // No need, these field will be stored in specific object
-                ->dropColumn('url') // No need, these field will be stored in specific object
                 ->update('file_data',array('featured' => 0), array('featured' => 1))
                 ->update('file_data',array('featured' => 1), array('featured' => 2))
             ->addTable('file_shares')

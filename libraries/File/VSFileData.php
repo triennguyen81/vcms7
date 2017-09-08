@@ -10,9 +10,46 @@
  */
 
 class VSFileData {
+    private static $__instance = null;
     private $__id = 0;
     private $__file = null;
     private $__data = array();
+
+    /**
+     * Check if file is featured one.
+     * @return boolean
+     */
+    public function isFeatured() {
+        return $this->featured() == 1;
+    }
+    /**
+     * Shortcut to get file URL.
+     * @return string
+     */
+    public function getURL() {
+        return $this->__file->getURL();
+    }
+
+    /**
+     * Shortcut to get file thumb URL.
+     * @return string
+     */
+    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
+        return $this->__file->getThumbURL($width, $height, $cropMethod, $backgroundColor);
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance(VSFileEntity $file, $data = array())
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self($file, $data);
+        }
+
+        return self::$__instance;
+    }
 
     public function __construct(VSFileEntity $file, $data = array()) {
         $this->setId($file->getId());
@@ -73,7 +110,7 @@ class VSFileData {
     }
 
     public function setId($id = 0) {
-        $this->__id = $id;
+        $this->__id = intval($id);
         return $this;
     }
 }

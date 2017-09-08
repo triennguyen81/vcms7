@@ -9,8 +9,6 @@
  * @since VCMS 7.5, File 1.1
  */
 
-require_once __DIR__.DS.'VSFileData'.PHP_EXT;
-
 class VSFileDataModel extends VSModelBackend {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'file_data';
