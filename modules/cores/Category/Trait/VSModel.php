@@ -65,7 +65,6 @@ trait VSCategoryModelTrait {
             $this->_fieldPrefix .'parent_id' => $root->getId(),
             $this->_fieldPrefix.'key'        => $key
         ));
-
         if (!empty($data)) {
             $node                            = $this->parseEntity(VSArray::first($data));
             $this->_rootModules[$moduleName] = $node;
@@ -97,7 +96,7 @@ trait VSCategoryModelTrait {
         $this->start();
         $rootCategory                          = $this->appendChild($root->getId(), $data);
         $this->end();
-        
+
         $this->_rootModules[$moduleName] = $rootCategory;
 
         return $rootCategory;
