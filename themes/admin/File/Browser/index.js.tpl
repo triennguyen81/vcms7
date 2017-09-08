@@ -5,7 +5,7 @@
 $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
 
-var $quantity = {{ REQUEST.get('quantity') }};
+var $quantity = {{ REQUEST.get('quantity')?REQUEST.get('quantity'):0 }};
 var $limit = {{ browserSetting.limit(1) }};
 
 $('body').on('click', '.file-unselect-top', function($event) {
@@ -41,9 +41,14 @@ $('#file-btn-select').click(function(){
     var $callback = '{{ callback }}';
     var $object = '{{ browserSetting.object|lower }}';
     var $group = '{{ browserSetting.group }}';
+    var $target = '{{ REQUEST.get('target') }}';
+    var $targetImage = '{{ REQUEST.get('target_image') }}';
 
     if($return == 'url') {
         var $data = $('.chk-file:checked').data('url');
+        if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
+        if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
+        if(!$vsSystem.isEmpty($target)) parent.$('#'+$targetImage).attr('src', $data);
     }
     else {
         var $selectedQuantity = $('.chk-file:checked').length;
@@ -71,7 +76,6 @@ $('#file-btn-select').click(function(){
         })
     }
 
-    if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
     // Close the box
     parent.$('.vbox-close').trigger('click');
 });

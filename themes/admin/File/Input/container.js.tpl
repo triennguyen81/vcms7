@@ -69,7 +69,9 @@ var fileBrowserOpen = function($obj) {
         $ignoreIds.push($(this).data('id'));
     });
 
-    $obj.attr('href',$obj.data('url')+'&quantity='+$quantity+'&ignore_ids='+$ignoreIds.join(','));
+    var $paramURL = '&quantity='+$quantity+'&ignore_ids='+$ignoreIds.join(',');
+
+    return $paramURL;
 };
 
 $('body').on('change', '.file_title', function() {

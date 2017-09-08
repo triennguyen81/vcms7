@@ -661,6 +661,11 @@ class VSFileBackendController extends VSControllerBackend
         $currentFolderId = VSSession::get('file_folder_id');
         $currentFolder   = $this->modelFolder->getNode($currentFolderId);
 
+        if(false === $currentFolder) {
+            $currentFolder = $this->modelFolder->getNode();
+            VSSession::set('file_folder_id', $currentFolder->getId());
+        }
+
         return $currentFolder;
     }
 

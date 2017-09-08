@@ -103,9 +103,20 @@ function initVSBox() {
     var vsbox = $('.vs-box').venobox({
         frameheight: (windowHeight - 80) + 'px',
         cb_pre_open: function($obj) {
+            var $paramURL = '';
             if($vsSystem.isDefined($obj.data('callback'))) {
-                return $vsSystem.call($obj.data('callback'), $obj);
+                $paramURL = $vsSystem.call($obj.data('callback'), $obj);
+                if(false == $paramURL) return false;
             }
+
+            var $url = '';
+            if(!$vsSystem.isEmpty($obj.data('url'))) $url = $obj.data('url');
+            else $url = $obj.attr('href');
+
+            if(!$vsSystem.isEmpty($obj.data('target'))) $url += '&target='+$obj.data('target');
+
+            $url += $paramURL;
+            $obj.attr('href', $url);
 
             return true;
         }
