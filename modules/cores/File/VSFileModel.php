@@ -21,6 +21,78 @@ class VSFileModel extends VSFile {
     public $modelType = null;
     public $modelData = null;
 
+    public function getFeatured($types = array(), $object = '', $objectIds = array()) {
+        if(empty($object) || empty($objectIds)) return array();
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableData.' fd
+                ON fd.'.$this->_prefixData.'file_id = f.'.$this->_primaryKey.'
+            WHERE fd.'.$this->_prefixData.'object_type = '.$this->doQuote($object).'
+            AND fd.'.$this->_prefixData.'object_id IN ('.VSString::implode(',',$objectIds).')
+            AND fd.'.$this->_prefixData.'featured = 1';
+        $data = $this->query($sql);
+
+        $listFileData = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            if(isset($types[$file->getTypeId()])) {
+                $file->setType($types[$file->getTypeId()]);
+            }
+
+            $fileData = new VSFileData($file, $row);
+            $listFileData[$fileData->objectId()] = $fileData;
+        }
+
+        return $listFileData;
+    }
+
+    public function getData($types = array(), $object = '', $objectIds = array()) {
+        if(empty($object) || empty($objectIds)) return array();
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableData.' fd
+                ON fd.'.$this->_prefixData.'file_id = f.'.$this->_primaryKey.'
+            WHERE fd.'.$this->_prefixData.'object_type = '.$this->doQuote($object).'
+            AND fd.'.$this->_prefixData.'object_id IN ('.VSString::implode(',',$objectIds).')';
+        $data = $this->query($sql);
+
+        $listFileData = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            if(isset($types[$file->getTypeId()])) {
+                $file->setType($types[$file->getTypeId()]);
+            }
+
+            $fileData = new VSFileData($file, $row);
+            $listFileData[$fileData->objectId()][$fileData->id()] = $fileData;
+        }
+
+        return $listFileData;
+    }
+    /**
+     * Load all files and its data by file handler.
+     * @param  VSFileHandler $fileHandler
+     */
+    public function loadByHander(VSFileHandler $fileHandler) {
+        // Get file types
+        $types = $this->modelType->getAll();
+
+        // First loading the featured request
+        foreach($fileHandler->getRequestedFeature() as $object => $objectIds) {
+            $featuredFiles = $this->getFeatured($types, $object, $objectIds);
+            if(empty($featuredFiles)) continue;
+
+            $fileHandler->addFeatureds($object, $featuredFiles);
+        }
+
+        foreach($fileHandler->getRequested() as $object => $objectIds) {
+            $files = $this->getData($types, $object, $objectIds);
+            if(empty($files)) continue;
+
+            $fileHandler->adds($object, $files);
+        }
+    }
+
     public function setfeatured($fileId, $objectType, $objectId) {
         // Update all to non-featured first
         $sql = 'UPDATE '.$this->_tableData.' SET '.$this->_prefixData.'featured = ?

@@ -49,6 +49,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
 
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('PATH', VSPath::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
@@ -124,6 +125,9 @@ class VSControllerPublic extends VSController
             $this->view->addGlobal('paging', $paging);
             $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
         }
+
+        // Load all requested files
+        VSFileHandler::load();
     }
 
     /**

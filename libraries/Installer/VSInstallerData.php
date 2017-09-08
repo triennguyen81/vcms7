@@ -696,21 +696,23 @@ class VSInstallerData
         foreach($this->__updates as $versionKey => $tables) {
             if (!in_array($versionKey, $versions)) continue;
             $sqlUpdate          = $this->__getQuery('update_table');
-            foreach($tables as $table => $fields) {
-                $setStrings = array();
-                foreach($fields['set'] as $field => $value) {
-                    $setStrings[] = $field.'='.$value;
-                }
+            foreach($tables as $table => $updates) {
+                foreach($updates as $fields) {
+                    $setStrings = array();
+                    foreach($fields['set'] as $field => $value) {
+                        $setStrings[] = $field.'='.$value;
+                    }
 
-                $whereStrings = array();
-                foreach($fields['where'] as $field => $value) {
-                    $whereStrings[] = $field.'='.$value;
-                }
+                    $whereStrings = array();
+                    foreach($fields['where'] as $field => $value) {
+                        $whereStrings[] = $field.'='.$value;
+                    }
 
-                $this->__queries[] = sprintf(
-                    $sqlUpdate, $table, VSString::implode(',', $setStrings),
-                    VSString::implode(' AND ',  $whereStrings)
-                );
+                    $this->__queries[] = sprintf(
+                        $sqlUpdate, $table, VSString::implode(',', $setStrings),
+                        VSString::implode(' AND ',  $whereStrings)
+                    );
+                }
             }
         }
 
@@ -2150,7 +2152,7 @@ class VSInstallerData
             $where[$tableName.'_'.$field] = $value;
         }
 
-        $this->__updates[$versionKey][$tableName] = array('set' => $sets, 'where' => $where);
+        $this->__updates[$versionKey][$tableName][] = array('set' => $sets, 'where' => $where);
         return $this;
     }
 

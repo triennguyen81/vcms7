@@ -92,12 +92,16 @@ class VSFileEntity extends VSEntity
      */
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
-        if(null === $this->__type) return VSSetting::s('file_default_thumbnail_url', '');
+        if(null === $this->__type) {
+            return VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
+        }
 
         $fileClass = $this->__type->class();
         $thumbURL =  $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
-
-        if(empty($thumbURL)) return VSSetting::s('file_default_thumbnail_url', '');
+ddd($thumbURL);
+        if(empty($thumbURL)) {
+            $thumbURL = VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
+        }
 
         return $thumbURL;
     }
@@ -122,6 +126,7 @@ class VSFileEntity extends VSEntity
     public function init($data = array(), $fieldPrefix = "", $dataFieldPrefix = "")
     {
         parent::init($data, $fieldPrefix);
+        $this->__isNoImage = false;
 
         $this->__data = array();
 
@@ -151,15 +156,6 @@ class VSFileEntity extends VSEntity
         }
 
         return null;
-    }
-
-    public function isRepresentative()
-    {
-        if ($this->getData('representative') == 2) {
-            return true;
-        }
-
-        return false;
     }
 
     public function getSizeFormatBytes($precision = 2)

@@ -75,11 +75,18 @@ class VSFileNode extends \Twig_Node
             $filters[$param] = $values[$key];
         }
 
+        $template = 'File/list';
+        if(defined('VS_ADMIN')) {
+            $template = 'File/Browser/return.list';
+        } elseif(isset($filters['template'])) {
+            $template = $filters['template'];
+        }
+
         $modelFile = VSModel::getInstance()->load('File');
         $listFileData = $modelFile->loadData($object, $objectId, $filters);
 
         $view = VSView::getInstance();
-        $view->render('File/Browser/return.list', array(
+        $view->render($template, array(
             'browserSetting' => $browserSetting,
             'listFileData' => $listFileData
         ));
