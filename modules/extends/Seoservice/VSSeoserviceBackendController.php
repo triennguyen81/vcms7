@@ -263,6 +263,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
                         if ($currentCell == 5) {
                             $rowData['position'] = $cell->getCalculatedValue();
+                            if(empty($rowData['position'])) $rowData['position'] = 300;
                         }
 
                         $currentCell++;
