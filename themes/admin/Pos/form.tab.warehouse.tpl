@@ -15,7 +15,8 @@
             <div class="col-md-8 col-sm-12 col-xs-8">
                 <label>{% lang warehouse_deposit_deliver = 'Người giao hàng' %}</label>
                 <div class="input-group">
-                    <select name="warehouse[deliver_id]" style="width: 200px;" class="warehouse-deliver">
+                    <select data-placeholder="{% lang warehouse_select_deliver = 'Nhập tên người giao hàng' %}" name="warehouse[deliver_id]" style="width: 200px;" class="warehouse-deliver">
+                        <option></option>
                     </select>
                     <span class="input-group-btn inline">
                         <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn-add-user btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
@@ -93,7 +94,7 @@
                     <td><select data-placeholder="{% lang product_unit_select = 'Nhập đơn vị' %}" name="warehouse[units][]" style="width: 100%" class="warehouse-tracking-unit">
                         <option value=""></option>
                     </select></td>
-                    <td><button title="{% lang noedit pos_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}" type="button" class="btn-warehouse-tracking-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+                    <td><button title="{% lang noedit pos_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}" type="button" class="warehouse-tracking-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
                     {% if pos.getId %}<td colspan="4"></td>{% endif %}
                 </tr>
             </tbody>

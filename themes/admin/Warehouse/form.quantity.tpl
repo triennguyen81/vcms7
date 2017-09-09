@@ -3,7 +3,7 @@
 {% block body %}
 <form id="frm-warehouse-quantity" action="{{ MODULE_URL }}quantity" method="post">
 <input type="hidden" name="warehouse_id" value="{{ warehouse.getId }}" />
-<div class="col-lg-12" style="width: 1240px">
+<div class="col-lg-12">
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
@@ -76,6 +76,25 @@
                                     <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                 </tr>
                                 {% endfor %}
+                                {# New tracking #}
+                                <tr>
+                                    <td>
+                                        <span class="warehouse-no">{{ rowCount+1 }}</span>
+                                        <input type="hidden" name="tracking_ids[]" />
+                                    </td>
+                                    <td>
+                                        <select data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
+                                            <option></option>
+                                        </select>
+                                    </td>
+                                    <td><input name="quantities[]" type="number" class="form-control" /></td>
+                                    <td>
+                                        <select data-placeholder="{% lang noedit warehouse_choose_unit = 'Nhập tên đơn vị' %}" name="units[]" style="width: 100%" class="warehouse-tracking-unit">
+                                            <option></option>
+                                        </select>
+                                    </td>
+                                    <td colspan="5"><button type="button" class="warehouse-tracking-btn-add btn btn-info" title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}"><i class="fa fa-plus"></i></button></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

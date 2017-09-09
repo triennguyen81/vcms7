@@ -26,7 +26,7 @@
                         <div class="input-group-addon">
                             {% lang warehouse_title = 'Kho hàng' %}:
                         </div>
-                        <select id='warehouse-tracking-view-pos' class="form-control vs-select">
+                        <select id='warehouse-tracking-view-warehouse' class="form-control vs-select">
                             <option value="{{ warehouse.getId }}">{{ warehouse.getTitle }}</option>
                         </select>
                     </div>

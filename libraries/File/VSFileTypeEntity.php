@@ -15,7 +15,7 @@ require_once __DIR__.DS.'Type'.DS.'VSFileTypeObject'.PHP_EXT;
 class VSFileTypeEntity extends VSEntity {
     private $__class = null;
 
-    public function class() {
+    public function getClass() {
         if(null === $this->__class) {
             $className = 'VSFileType'.(empty($this->getClass())?'Object':$this->getClass());
             $this->__class = new $className;

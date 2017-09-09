@@ -247,8 +247,7 @@ class VSAccountingBackendController extends VSControllerERP
 
         if(strlen($keyword) < 3) return VSJson::response(array());
 
-        $accounting = $this->model->getItem($accountingId);
-        $categories = $this->modelCategory->suggestByAccounting($accounting, $transactionType, $keyword);
+        $categories = $this->modelCategory->suggest($keyword);
         $result = array();
 
         foreach($categories as $category) {

@@ -504,7 +504,7 @@ class VSBinaryTree extends VSModelBackend
             $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 2
             // No root existed in database? Set root key field value
             if (empty($data) && null !== $this->_currentLang) {
-                $data[$this->_fieldPrefix.$this->_keyField] = '@' . $this->_currentLang;
+                $data[$this->_keyField] = '@' . $this->_currentLang;
             }
             $parentId = $superRoot->getId();
         } else {
@@ -527,9 +527,10 @@ class VSBinaryTree extends VSModelBackend
         // Make sure $data doesn't have protect fields to damage the tree structure
         $data         = $this->__protectFields($data);
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
-        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
 
+        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
         $itemId       = $this->insert($this->_entity->getMappingData());
+
         if (false === $itemId) {
             throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }

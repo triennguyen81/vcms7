@@ -129,17 +129,16 @@ class VSCategoryModel extends VSCategory
 
     public function add($data = array(), $addPath = true)
     {
-        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
-        // Begin transaction
-        $this->start();
-        $category = $this->appendChild($item->getParentId(), $item->getMappingData());
-        $this->__saveAttribute($category->getId(), $data);
-        if ($addPath) {
-            VSModel::getInstance()->load('Path')->addPath($category);
+        // If parent id is empty
+        if(empty($data['parent_id'])) {
+            throw new VSException(__METHOD__.' - Parent id is empty');
         }
 
-        // Commit transaction
-        $this->end();
+        // Begin transaction
+        $category = $this->appendChild($data['parent_id'], $data);
+
+        $this->__saveAttribute($category->getId(), $data);
+
         return $category;
     }
 

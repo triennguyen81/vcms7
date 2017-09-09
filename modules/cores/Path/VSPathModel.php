@@ -686,8 +686,6 @@ class VSPathModel extends VSPath
                 'path_real_alias_empty'
             );
         }
-        // Begin transaction
-        $this->start();
 
         $path = false;
         // Variable for determine type of redirect for later insert.
@@ -763,10 +761,7 @@ class VSPathModel extends VSPath
             'redirect'         => $redirectType,
         );
 
-        parent::setNoCommit();
         parent::add($data);
-
-        $this->end();
     }
 
     /**

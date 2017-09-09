@@ -17,6 +17,28 @@ class VSWarehouseModel extends VSModelBackend {
     protected $_fieldPrefix = 'warehouses_';
 
     /**
+     * Suggesting warehouse by keyword.
+     * @param  string  $keyword
+     * @param  string  $ignoreIds
+     * @param  integer $limit
+     * @return array - List of VSWarehouseEntity
+     */
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND '.$this->_fieldPrefix.'is_deleted = 0
+            AND '.$this->_fieldPrefix.'status = 1';
+
+        if(!empty($ignoreIds))
+            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
+    /**
      * Check if a warehouse existed by its id.
      * @param  integer $warehouseId
      * @return mixed - FALSE if not exist, otherwise warehouse entity.
@@ -65,7 +87,7 @@ class VSWarehouseModel extends VSModelBackend {
             $conditions[] = $this->_fieldPrefix.'is_deleted = '.intval($filters['is_deleted']);
             unset($filters['is_deleted']);
         }
-        
+
         $sql = 'SELECT * FROM '.$this->_tableName;
         if(!empty($conditions)) {
             $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);

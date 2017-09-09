@@ -1046,11 +1046,6 @@ class VSProductBackendController extends VSControllerBackend {
 			$productId = $product->getId();
 		}
 
-		$fileIds    = $this->request->post('hd_file_product_ids');
-		$files      = $this->modelFile->getByListIds($fileIds);
-		$fileDocIds = $this->request->post('hd_file_product_doc_ids');
-		$fileDocs   = $this->modelFile->getByListIds($fileDocIds);
-
 		$rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
 		if ($rootCategory->size() > 100) {
 			$categories = $this->modelCategory->getChildren($rootCategory->getId());
@@ -1098,8 +1093,6 @@ class VSProductBackendController extends VSControllerBackend {
 					VSAlert::setSuccess($this->lang->t('product_edit_success', 'Sửa sản phẩm thành công!'));
 				} else {
 					$productId = $this->model->add($data);
-					$this->modelFile->addData($fileIds, 'product', $productId);
-					$this->modelFile->addData($fileDocIds, 'product_doc', $productId);
 					VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
 				}
 
@@ -1113,6 +1106,7 @@ class VSProductBackendController extends VSControllerBackend {
 
 				$this->model->end();
 			} catch (VSException $e) {
+				$this->model->back();
 				$errors[] = $e->message();
 			}
 		}

@@ -100,6 +100,25 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      }
 
      /**
+      * Suggest transaction category.
+      * @param  string  $keyword
+      * @param  integer $limit   [description]
+      * @return array   - List of VSAccountingTransactionCategoryEntity
+      */
+     public function suggest($keyword = '', $limit = 30) {
+         if(empty(trim($keyword))) return array();
+         
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
+            LIMIT 0,'.intval($limit);
+         $data = $this->query($sql);
+
+         $categories = $this->parseEntities($data);
+
+         return $categories;
+     }
+
+     /**
       * Load transaction categories of an accounting account together with transaction type.
       * @param  VSAccountingEntity  - $accounting
       * @param  integer             - $transactionType. @see: VSAccountingTransactionType

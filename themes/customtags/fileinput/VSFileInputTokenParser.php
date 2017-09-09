@@ -33,8 +33,10 @@ class VSFileInputTokenParser extends Twig_TokenParser
         $values[] = $this->parser->getExpressionParser()->parseExpression();
 
         $result = $this->getInlineParams($token);
-        $params = array_merge($params,$result['params']);
-        $values = array_merge($values,$result['values']);
+        if(!empty($result)) {
+            $params = array_merge($params,$result['params']);
+            $values = array_merge($values,$result['values']);
+        }
 
         return new VSFileInputNode(new \Twig_Node($params), new \Twig_Node($values), $token->getLine(), $this->getTag());
     }

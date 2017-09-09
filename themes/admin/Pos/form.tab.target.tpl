@@ -17,33 +17,33 @@
                 {% set targetRowCount = pos.getId?(pos.targets|length):0 %}
                 {% for target in pos.targets %}
                 <tr>
-                    <td class="target-no">{{ loop.index }}</td>
+                    <td class="pos-target-no">{{ loop.index }}</td>
                     <td>
-                        <select data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="product-autosave select-product">
+                        <select data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="pos-product-autosave pos-select-product">
                             <option value="{{ target.getProductId }}" selected>{{ target.getProductTitle }}</option>
                         </select>
                     </td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='monday' value="{{ target.weekdaysTarget.getMonday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='tuesday' value="{{ target.weekdaysTarget.getTuesday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='wednesday' value="{{ target.weekdaysTarget.getWednesday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='thursday' value="{{ target.weekdaysTarget.getThursday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='friday' value="{{ target.weekdaysTarget.getFriday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='saturday' value="{{ target.weekdaysTarget.getSaturday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><input data-id="{{ target.weekdaysTarget.getId }}" data-day='sunday' value="{{ target.weekdaysTarget.getSunday }}" type="number" class="target-autosave form-control" min="0" /></td>
-                    <td><button data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='monday' value="{{ target.weekdaysTarget.getMonday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='tuesday' value="{{ target.weekdaysTarget.getTuesday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='wednesday' value="{{ target.weekdaysTarget.getWednesday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='thursday' value="{{ target.weekdaysTarget.getThursday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='friday' value="{{ target.weekdaysTarget.getFriday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='saturday' value="{{ target.weekdaysTarget.getSaturday }}" /></td>
+                    <td><input type="number" class="pos-target-autosave form-control" min="0" data-target-id="{{ target.getId }}" data-id="{{ target.weekdaysTarget.getId }}" data-day='sunday' value="{{ target.weekdaysTarget.getSunday }}" /></td>
+                    <td><button data-id="{{ target.getId }}" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="pos-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
                 </tr>
                 {% endfor %}
                 <tr>
-                    <td class="target-no">{{ targetRowCount+1 }}</td>
+                    <td class="pos-target-no">{{ targetRowCount+1 }}</td>
                     <td>
-                        <select data-placeholder="{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="targets[product_ids][]" style="width: 100%;" class="select-product">
+                        <select data-placeholder="{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="targets[product_ids][]" style="width: 100%;" class="pos-select-product">
                             <option></option>
                         </select>
                     </td>
                     {% for d in weekdays %}
                     <td><input type="number" name="targets[{{ d|date('N') }}][]" class="form-control" min="0" /></td>
                     {% endfor %}
-                    <td><button title="{% lang pos_btn_add_target_title = 'Thêm chỉ tiêu sản phẩm cho cửa hàng' %}" type="button" class="btn-target-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+                    <td><button title="{% lang pos_btn_add_target_title = 'Thêm chỉ tiêu sản phẩm cho cửa hàng' %}" type="button" class="pos-target-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
                 </tr>
             </tbody>
             <tfoot>

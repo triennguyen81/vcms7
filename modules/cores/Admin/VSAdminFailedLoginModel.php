@@ -92,7 +92,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
 
         $newLockUntil = date('Y-m-d H:i:s', $lockUntil + $secondToLock);
 
-        $ipAddress       = VSString::ipAddress();
+        $ipAddress       = VSSystem::ipAddress();
         $failedLoginData = array(
             $this->_fieldPrefix . 'admin_id'   => $adminId,
             $this->_fieldPrefix . 'ip_address' => $ipAddress,
