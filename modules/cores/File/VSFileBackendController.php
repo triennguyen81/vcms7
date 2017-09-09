@@ -758,65 +758,6 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->make($data);
     }
 
-    public function oldindex()
-    {
-
-        $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
-        $isRoot     = 0;
-
-        $indexFolder = $rootFolder;
-        try {
-            if (VSRequest::vs(2) == 'folder') {
-                $folderId    = intval($this->request->vs(3));
-                $indexFolder = $this->modelCategory->getItem($folderId);
-                // Save folder position for later pop up
-                VSSession::set('file_folder_id', $folderId);
-            } elseif ($folderId = VSSession::get('file_folder_id')) {
-                $indexFolder = $this->modelCategory->getItem($folderId);
-            }
-        } catch (VSException $e) {
-            $indexFolder = $rootFolder;
-        }
-
-        if ($indexFolder->getId() == $rootFolder->getId()) {
-            $isRoot = 1;
-        }
-
-        $listFolder     = $this->modelCategory->getChildren($indexFolder->getId());
-        $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
-
-        foreach ($listFolderPath as $k => $path) {
-            if ($path->getId() == $rootFolder->getId()) {
-                $title = $this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc');
-                $url   = $isRoot ? '' : VSRequest::vs(0) . $this->__paramUrl;
-            } else {
-                $title = $path->getTitle();
-                $url   = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__paramUrl;
-            }
-
-            $this->view->addNav($title, $url);
-        }
-
-        switch ($fileType = VSRequest::get('type')) {
-            case 'image':
-                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpeg,jpg,gif,png')));
-                break;
-            case '':
-                $listFiles = $this->model->getAll($indexFolder->getId());
-                break;
-            default:
-                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_{$fileType}_extension_allow', '')));
-        }
-        $this->view->make(array(
-            'items'         => $listFiles,
-            'listFolder'    => $listFolder,
-            'indexFolder'   => $indexFolder,
-            'isRoot'        => $isRoot,
-            'listFileTypes' => VSFileType::getInstance()->getAllIcon(),
-        ));
-
-    }
-
     private function __getUploadErrorMessage($fileName, $error)
     {
         $message = '';

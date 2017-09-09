@@ -312,7 +312,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $parentId (int) - id of parent node to get children.
      * @return array - ids of all children nodes
      */
-    public function getChildren($parentId = null, $getDisabled = true)
+    public function getChildren($parentId = null, $getDisabled = true, $amount = 0)
     {
         if(is_null($parentId)) $parentNode = $this->getRoot();
         else $parentNode = $this->getNode($parentId);

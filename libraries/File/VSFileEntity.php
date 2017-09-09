@@ -14,12 +14,17 @@ class VSFileEntity extends VSEntity
 {
     // private $__lang;
     private static $__instance  = null;
-    private $__imageExts        = array();
-    private $__data             = array();
     private $__createdAt = null;
     private $__type = null;
     private $__folderPath = null;
     private $__folderURL = null;
+
+    public function getTitle() {
+        $title = parent::getTitle();
+        if(empty($title)) $title = $this->getName();
+
+        return $title;
+    }
 
     public function createdAt() {
         return $this->__createdAt;
@@ -96,7 +101,7 @@ class VSFileEntity extends VSEntity
             return VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
         }
 
-        $fileClass = $this->__type->getClass();
+        $fileClass = $this->__type->object();
         $thumbURL =  $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
 
         if(empty($thumbURL)) {
@@ -123,66 +128,16 @@ class VSFileEntity extends VSEntity
         parent::__construct();
     }
 
-    public function init($data = array(), $fieldPrefix = "", $dataFieldPrefix = "")
+    public function init($data = array(), $fieldPrefix = '')
     {
         parent::init($data, $fieldPrefix);
-        $this->__isNoImage = false;
-
-        $this->__data = array();
-
-        if (!empty($dataFieldPrefix)) {
-            foreach ($data as $k => $v) {
-                $key = str_replace($dataFieldPrefix, '', $k);
-                if (!$this->hasField($key)) {
-                    $this->setData($key, $v);
-                }
-            }
-        }
-
         $this->__createdAt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getCreatedAt());
 
         return $this;
     }
 
-    public function setData($key, $value)
-    {
-        $this->__data[$key] = $value;
-    }
-
-    public function getData($key)
-    {
-        if (array_key_exists($key, $this->__data)) {
-            return $this->__data[$key];
-        }
-
-        return null;
-    }
-
     public function getSizeFormatBytes($precision = 2)
     {
         return VSFile::formatSize($this->getSize(), $precision);
-    }
-
-    public function getImageUrl($absolute = 0)
-    {
-        $ext = $this->getExtension();
-
-        if (in_array(strtolower($ext), $this->__imageExts)) {
-            $fileName   = $this->getFileName();
-            $folderPath = VSString::replace($this->getRealFolder(),"-",DS);
-            $folderUrl  = VSString::replace($this->getRealFolder(),"-","/");
-            $imgPath    = VS_UPLOAD_FILE_PATH . $folderPath . DS . $fileName;
-            $imgUrl     = VS_UPLOAD_FILE_URL . $folderUrl . "/" . $fileName;
-
-            if (is_file($imgPath) && file_exists($imgPath)) {
-                if ($absolute) {
-                    return $imgUrl;
-                }
-
-                return str_replace(BASE_URL, './', $imgUrl);
-            }
-        }
-
-        return '';
     }
 }

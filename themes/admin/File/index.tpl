@@ -67,7 +67,7 @@
 							</td>
 							<td>
 								<a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{{ folder.getTitle }}">
-									{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
+									{% lang file_folder_type = 'Thư mục' %}
 								</a>
 							</td>
 							<td><a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
@@ -83,21 +83,15 @@
 							</td>
 						</tr>
 					{% endfor %}
-	                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 					{% for file in files %}
 						<tr>
 							<td>
 								<input name="chk_file_ids[]" class="chk-file minimal" type="checkbox" value="{{ file.getId }}" />
 							</td>
-							<td class="file_image">
-
-								{% if file.getExtension in fileIcon|keys %}
-								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
-								{% else %}
-									<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
-										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
-									</a>
-								{% endif %}
+							<td>
+								<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+									<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
+								</a>
 							</td>
 							<td>
 								<p style="word-wrap: break-word; width: 300px;">{{ file.getTitle }}</p>

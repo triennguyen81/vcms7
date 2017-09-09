@@ -112,8 +112,8 @@ class VSFileFolderModel extends VSBinaryTree {
 	 * @param  integer $folderId - Id of folder want to get its children.
 	 * @return array            - List of VSFileFolderEntity
 	 */
-	public function getChildren($folderId = null) {
-		$folders = parent::getChildren($folderId);
+	public function getChildren($folderId = null, $getDisabled = true, $amount = 0) {
+		$folders = parent::getChildren($folderId, $getDisabled, $amount);
 		$this->countFiles($folders);
 
 		return $folders;
