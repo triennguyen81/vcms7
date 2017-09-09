@@ -19,6 +19,41 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
 
      public $modelTrackingItem = null;
 
+     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null) {
+         $subConditions = array();
+
+         $subConditions[] = '(tt.'.$this->_fieldPrefix.'date
+             BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+             AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
+
+         if(null !== $warehouse) {
+             $subConditions[] = 'tt.'.$this->_fieldPrefix.'warehouse_id = '.$warehouse->getId();
+         }
+
+         $sql = 'SELECT tt.*,
+         		SUM(ti.'.$this->_prefixTrackingItem.'deposit) AS deposit,
+         		SUM(ti.'.$this->_prefixTrackingItem.'quantity) AS quantity
+         	FROM '.$this->_tableName.' tt
+         	LEFT JOIN '.$this->_tableTrackingItem.' ti
+         		ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_primaryKey.'
+         	WHERE '.VSString::implode(' AND ', $subConditions).'
+         	GROUP BY tt.'.$this->_primaryKey.'
+            ORDER BY tt.'.$this->_fieldPrefix.'date';
+         $data = $this->query($sql);
+
+         $statistic = VSWarehouseStatistic::getInstance();
+
+         $trackingTimes = array();
+         foreach($data as $row) {
+             $trackingTime = $this->parseEntity($row);
+             $trackingTimes[$trackingTime->getId()] = $trackingTime;
+         }
+
+         $statistic->addTrackingTimes($trackingTimes);
+
+         return $statistic;
+     }
+
      public function loadByTracking(VSWarehouseTrackingEntity $tracking, $dateRange = null) {
          $sql = 'SELECT * FROM '.$this->_tableTrackingItem.' ti
              LEFT JOIN '.$this->_tableName.' tt

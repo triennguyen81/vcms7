@@ -10,7 +10,47 @@
  */
 
 class VSWarehouseTrackingTimeEntity extends VSEntity {
+    private $__deposit = 0;
+    private $__withdraw = 0;
+    private $__quantity = 0;
+
     protected $_trackingItems = array();
+
+    public function init($data = array(), $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+        $this->setDeposit($data['deposit']);
+        if(!empty($data['withdraw'])) $this->setWithdraw($data['withdraw']);
+        $this->setQuantity($data['quantity']);
+
+        return $this;
+    }
+
+    public function quantity() {
+        return $this->__quantity;
+    }
+
+    public function setQuantity($quantity = 0) {
+        $this->__quantity = $quantity;
+        return $this;
+    }
+
+    public function withdraw() {
+        return $this->__withdraw;
+    }
+
+    public function setWithdraw($withdraw = 0) {
+        $this->__withdraw = $withdraw;
+        return $this;
+    }
+
+    public function deposit() {
+        return $this->__deposit;
+    }
+
+    public function setDeposit($deposit = 0) {
+        $this->__deposit = $deposit;
+        return $this;
+    }
 
     public function trackingItems() {
         return $this->_trackingItems;

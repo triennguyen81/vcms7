@@ -5,7 +5,6 @@ $(".datepicker").datepicker({
     format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}",
     endDate: 'now'
 });
-
 // Select2 remote search config for product
 // For product tracking in warehouse no need ignore ids
 var $warehouseProductSearchData = {
@@ -26,8 +25,7 @@ $('body').on('click','.create-product-link', function(){
 var $warehouseUnitSearchData = {
     container: $('.warehouse-tracking-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
-    tags: true,
-    tokenSeparators: [';']
+    tags: true
 }
 // Apply select2 remote search
 $(document).ready(function(){

@@ -23,6 +23,24 @@ window.onload = function() {
 }
 // Global loading before window onload
 $('.select2, .vs-select').select2({ language: 'vi' });
+// Just for saving which select2 is openning to create tag
+var $openingSelect2 = null;
+$('body').on('select2:open','select', function (e) {
+    // select2 is opened, handle event
+    $openingSelect2 = $(this);
+});
+$('body').on('keyup', '.select2-search__field', function(e) {
+    if(e.keyCode !== 13) return;
+    // Get its option
+    var $select2Options = $openingSelect2.data('select2').options.options;
+    if($select2Options.tags === false) return;
+
+    $openingSelect2.html('')
+    .append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
+    .trigger('change').select2('close');
+
+    $openingSelect2 = null;
+});
 // Make select2 auto open when focused
 $(window).keyup(function(e){
     if(e.keyCode == 9) {
@@ -291,17 +309,6 @@ $vsAdmin = {
             this.dropdown._resizeDropdown();
             this.dropdown._positionDropdown();
         });
-
-        if($data.tags) {
-            $('body').on('keyup', '.select2-search__field', function(e) {
-                if(e.keyCode === 13) {
-                    $data.container.html('');
-                    $data.container.append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
-                    $data.container.trigger('change');
-                    $data.container.select2('close');
-                }
-            });
-        }
     },
     /**
      * Activate a menu with specified path.

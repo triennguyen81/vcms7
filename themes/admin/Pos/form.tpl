@@ -69,6 +69,7 @@
 {% include 'Admin/form.modal.tpl' %}
 {% include 'Admin/form.modal.js.tpl' %}
 {% include 'Warehouse/form.input.js.tpl' %}
+{% include 'Warehouse/form.deposit.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock %}

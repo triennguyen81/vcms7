@@ -1,10 +1,22 @@
-{% for trackingTime in trackingTimes %}
-<tr class="pos-sale-item-row-{{ tracking.getId }} pos-sale-item-row">
-    {% if loop.first %}<td rowspan="{{ trackingTimes|length }}">&nbsp;</td>{% endif %}
-    <td align="right">{{ trackingTime.getDate|date('d/m/Y') }}</td>
-    <td align="right">{{ (trackingTime.trackingItems)|first.getDeposit }}</td>
-    <td align="right">{{ (trackingTime.trackingItems)|first.getQuantity }}</td>
-    <td colspan=2>&nbsp;</td>
-</tr>
-{% endfor %}
-{# Hiển thị thêm chi tiết cho khi bấm vào từng ngày #}
+<table class="table table-bordered table-responsive table-hover table-striped">
+    <thead>
+        <tr>
+            <th style="width: 50px">{% lang warehouse_tracking_date = 'Ngày' %}</th>
+            <th>{% lang warehouse_tracking_note = 'Ghi chú' %}</th>
+            <th style="width: 120px">{% lang warehouse_deposit = 'Nhập kho' %}</th>
+            <th style="width: 120px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
+            <th style="width: 50px">{% lang warehouse_tracking_detail = 'Chi tiết' %}</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for trackingTime in warehouseStatistic.trackingTimes %}
+        <tr>
+            <td>{{ trackingTime.getDate|date('d/m/Y') }}</td>
+            <td>{{ trackingTime.getNote }}</td>
+            <td align="right">{{ trackingTime.deposit|number_format }}</td>
+            <td align="right">{{ trackingTime.quantity|number_format }}</td>
+            <td><button id="btn-tracking-time-detail-{{ trackingTime.getId }}" data-id="{{ trackingTime.getId }}" data-expand=false type="button" class="btn-tracking-time-detail btn btn-info"><i class="fa fa-list"></i></button></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

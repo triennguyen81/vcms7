@@ -86,15 +86,17 @@ class VSWarehouseBackendController extends VSControllerERP
 
     public function tracking() {
         $warehouseId = $this->request->vs(2);
+        $viewType = $this->request->get('view');
+
         $this->view->addNav($this->lang->t('warehouse_tracking_view_nav', 'Thống kê kho hàng'), 'warehouse/tracking/'.$warehouseId);
 
         try {
             $warehouse = $this->model->getItem($warehouseId);
             // Get saved date range
             $dateRange = $this->getDateRange();
-            // Get Target
             // Load tracking products by warehouse
-            $warehouseStatistic = $this->modelTracking->getStatisticByDateRange($dateRange, $warehouse);
+            if(empty($viewType)) $warehouseStatistic = $this->modelTrackingTime->getStatisticByDateRange($dateRange, $warehouse);
+            else $warehouseStatistic = $this->modelTracking->getStatisticByDateRange($dateRange, $warehouse);
 
             $this->view->render('warehouse/tracking', array(
                 'warehouse' => $warehouse,
