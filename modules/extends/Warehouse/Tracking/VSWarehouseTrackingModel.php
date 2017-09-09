@@ -86,7 +86,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
         $data = $this->query($sql);
 
         $statistic = VSWarehouseStatistic::getInstance();
-
+        $statistic->addWarehouse($warehouse);
+        
         $unitIds = array();
         $trackings = array();
         foreach($data as $row) {

@@ -81,11 +81,13 @@
                 </div>
             </div>
         </div><!-- .box-body -->
-        {% if dateRange.getTotalDays > 30 %}
         <div class="box-footer text-red">
-            <i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng 30 ngày kể từ ngày bắt đầu.</b>' %}
+            {% if dateRange.getTotalDays > 30 %}<i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng 30 ngày kể từ ngày bắt đầu.</b>' %}{% endif %}
+            {% if pos.getId %}<div class="pull-right">
+                <a title='{% lang pos_view_sale_detail_title = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
+                &gt; {% lang pos_view_sale_detail = 'Xem hoạt động bán hàng' %}</a>
+            </div>{% endif %}
         </div>
-        {% endif %}
     </div><!-- .box -->
     <div class="box box-info">
         <div class="box-header">
@@ -122,6 +124,14 @@
                 </table>
             </div>
         </div><!-- .box-body -->
+        {% set warehouse = warehouseStatistic.warehouses|first %}
+        {% if warehouse.getId %}
+        <div class="box-footer">
+            <div class="pull-right">
+                <a title='{% lang warehouse_view_tracking_detail_title = 'Xem chi tiết thông tin kho hàng' %}: {{ warehouse.getTitle }}' href="{{ BASE_URL }}warehouse/tracking/{{ warehouse.getId }}">&gt; {% lang warehouse_view_tracking_detail = 'Xem chi tiết' %}</a>
+            </div>
+        </div>
+        {% endif %}
     </div><!-- .box -->
 </div>
 <div class="col-lg-4">
@@ -153,7 +163,7 @@
         {% if pos.getId %}
         <div class="box-footer">
             <div class="pull-right">
-                <a title='{% lang pos_view_target = 'Xem chi tiết chỉ tiêu thiết lập của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}target/{{ pos.getId }}">{% lang pos_view_target_detail = 'Xem chỉ tiêu cửa hàng' %}</a>
+                <a title='{% lang pos_view_target = 'Xem chi tiết chỉ tiêu thiết lập của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}target/{{ pos.getId }}">&gt; {% lang pos_view_target_detail = 'Xem chỉ tiêu cửa hàng' %}</a>
             </div>
         </div>
         {% endif %}
