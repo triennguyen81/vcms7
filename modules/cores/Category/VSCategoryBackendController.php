@@ -61,9 +61,7 @@ class VSCategoryBackendController extends VSControllerBackend
      */
     public function modules()
     {
-        $result = array('status' => true);
-
-        try {
+        VSJson::process(function(){
             $categories = $this->model->getModuleRootCategories();
             $modules = array();
             foreach ($categories as $id => $category) {
@@ -71,12 +69,9 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $result['data'] = $modules;
-        } catch (VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+            
+            return $result;
+        });
     }
 
     public function postRemoveObject()
@@ -292,7 +287,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->model->end();
 
             VSModel::getInstance()->load('Path')->addPath($category);
-            
+
             $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
             VSAlert::setSuccess($msg);
             VSRedirect::to('category/index/' . $moduleName);

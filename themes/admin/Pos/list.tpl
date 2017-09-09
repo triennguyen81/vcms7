@@ -25,7 +25,7 @@
                         {% hasperm 'pos/list/disable' %}<li{{ REQUEST.vs(2)=='disable'?' class="active"' }}>
                             <a{{ REQUEST.vs(2)=='disable'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/disable" data-target="#pos-disable" data-toggle="tab">{% lang pos_disable = 'Ngừng hoạt động' %} ({{ totalPoss['disable'] }})</a>
                         </li>{% endperm %}
-                        {% hasperm 'pos/list/trash'%}<li{{ REQUEST.vs(2)=='trash'?' class="active"' }}>
+                        {% hasperm 'pos/list/trash' %}<li{{ REQUEST.vs(2)=='trash'?' class="active"' }}>
                             <a{{ REQUEST.vs(2)=='trash'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/trash" data-target="#pos-trash" data-toggle="tab">{% lang pos_trash = 'Đã xoá' %} ({{ totalPoss['trash'] }})</a>
                         </li>{% endperm %}
                         {% hasperm 'pos/list/all' %}<li{{ REQUEST.vs(2)=='all'?' class="active"' }}>

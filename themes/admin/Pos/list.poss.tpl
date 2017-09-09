@@ -16,7 +16,7 @@
                     <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
                     <th class="hidden-xs"><a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = "Ngày tạo" %}</a></th>
                     {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
-                    <th style="width: 100px">{% lang pos_function = 'Điều chỉnh' %}</th>
+                    {% if ADMIN.hasPermission('pos/edit') or ADMIN.hasPermission('pos/recover') or ADMIN.hasPermission('pos/trash') or ADMIN.hasPermission('pos/delete') %}<th style="width: 100px">{% lang pos_function = 'Điều chỉnh' %}</th>{% endif %}
                 </tr>
             </thead>
             <tbody>

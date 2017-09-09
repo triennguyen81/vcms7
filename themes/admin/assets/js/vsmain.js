@@ -317,15 +317,5 @@ $vsAdmin = {
         $('#sidebar-menu .active').parents('li').each(function() {
             $(this).addClass('active');
         });
-
-        // Activate module menu
-        var $url = $vsString.getUntil($moduleURL,1,'=');
-        $url += '='+$vsString.removeFirst($moduleURL,'=');
-        $url = $vsString.removeLast($url,'/');
-        $('#sidebar-menu a').each(function(){
-            if($(this).attr('href') == $url) {
-                $(this).parent('li').addClass('active');
-            }
-        });
     }
 }
