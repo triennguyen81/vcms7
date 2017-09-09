@@ -118,5 +118,6 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'Warehouse/form.input.js.tpl' %}
 {% include 'Warehouse/form.quantity.js.tpl' %}
 {% endblock custom_js %}

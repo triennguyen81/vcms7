@@ -1,5 +1,3 @@
-{% include 'Profile/form.modal.tpl' %}
-{% include 'Profile/form.modal.js.tpl' %}
 {# This file contain warehouse functions #}
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
 <script type="text/javascript">
@@ -7,22 +5,9 @@ $(".datepicker").datepicker({
     format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}",
     endDate: 'now'
 });
-// Select2 remote search config for deliver
-var $deliverSearchData = {
-    container: $('.warehouse-deliver'),
-    url: '{{ BASE_URL }}profile/suggest',
-    language: {
-        errorLoading: function() {
-            return '{% lang warehouse_profile_search_not_found_message = 'Không tìm thấy thông tin người giao hàng. Bạn muốn thêm thông tin mới? <a class="create-profile-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProfile">bấm vào đây</a>.' %}';
-        }
-    }
-}
-
-$('body').on('click','.create-profile-link', function(){
-    $('.warehouse-deliver').select2('close');
-});
 
 // Select2 remote search config for product
+// For product tracking in warehouse no need ignore ids
 var $warehouseProductSearchData = {
     container: $('.warehouse-tracking'),
     url: '{{ BASE_URL }}product/suggest',
@@ -46,7 +31,6 @@ var $warehouseUnitSearchData = {
 }
 // Apply select2 remote search
 $(document).ready(function(){
-    $vsAdmin.selectSearch($deliverSearchData);
     $vsAdmin.selectSearch($warehouseProductSearchData);
     $vsAdmin.selectSearch($warehouseUnitSearchData);
 });
