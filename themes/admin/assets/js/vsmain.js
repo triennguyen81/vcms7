@@ -57,7 +57,6 @@ $vsAdmin = {
         $('#ajax-error').show('slow');
     },
     tabs: function($selector) {
-        console.log('function called');
         $selector.on('show.bs.tab','.nav-tabs a[data-toggle="tab"]', function (e) {
             var $url = $(this).attr("href"); // the remote url for content
             var $target = $($(this).data("target")); // the target pane
