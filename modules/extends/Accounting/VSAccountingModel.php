@@ -65,6 +65,30 @@ class VSAccountingModel extends VSModelERP
         return $transactionCategory;
     }
 
+    /**
+     * Remove a transaction from an accounting account.
+     * @param  VSAccountingEntity $accounting
+     * @param  integer            $transactionId
+     * @return VSAccountingTransactionEntity - The deleted transaction.
+     */
+    public function removeTransaction(VSAccountingEntity $accounting, $transactionId = 0) {
+        $transaction = $this->modelTransaction->remove($transactionId);
+        $accountBalance = $accounting->getBalance()+$transaction->getWithdraw()-$transaction->getDeposit();
+
+        $this->edit($accounting->getId(), array(
+            'balance' => $accountBalance
+        ));
+
+        return $transaction;
+    }
+
+    /**
+     * Edit a transaction.
+     * @param  VSAccountingEntity $accounting    - The accounting account that transaction belong to.
+     * @param  integer            $transactionId - Id of transaction want to edit.
+     * @param  array              $data          - Data to edit transaction.
+     * @return VSAccountingTransactionEntity     - Edited transaction.
+     */
     public function editTransaction(VSAccountingEntity $accounting, $transactionId = 0, $data = array()) {
         // Identify category id
         $transactionCategory = $this->getCategoryByValue($accounting, $data['category']);
@@ -81,7 +105,7 @@ class VSAccountingModel extends VSModelERP
             $balanceValue = $data['amount'] - $transaction->getDeposit();
         } else {
             $data['withdraw'] = $data['amount'];
-            $balanceValue = $transaction->getWidthdraw() - $data['amount'];
+            $balanceValue = $transaction->getWithdraw() - $data['amount'];
         }
 
         $this->modelTransaction->edit($transactionId, $data);

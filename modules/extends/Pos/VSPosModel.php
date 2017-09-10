@@ -276,6 +276,12 @@ class VSPosModel extends VSModelERP
             $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
         }
 
+        // Get sort filters
+        if(isset($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
         /**
          * Simple filters
          */
@@ -290,14 +296,9 @@ class VSPosModel extends VSModelERP
         $order = '';
         if ($isSearch === false) {
             // Default sorting
-            $orderSetting = 'title';
-            $order = 'ORDER BY p.' . $this->_fieldPrefix . $orderSetting;
-            if (isset($filters['sort'])) {
-                $filters['sort'] = VSArray::removeNull($filters['sort']);
-            }
-
-            if (!empty($filters['sort'])) {
-                $order = 'ORDER BY '.$this->_buildSortQuery($filters['sort']);
+            $order = 'ORDER BY p.' . $this->_fieldPrefix . 'title';
+            if (!empty($sort)) {
+                $order = 'ORDER BY '.$this->_buildSortQuery($sort);
             }
         }
 

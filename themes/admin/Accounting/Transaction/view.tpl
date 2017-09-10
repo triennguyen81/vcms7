@@ -62,8 +62,9 @@
                     <tfoot>
                         <tr>
                             <td colspan=4>&nbsp;</td>
-                            <td align="right">{{ accounting.currency.getSymbol }} {{ accounting.totalDeposit|number_format(2) }}</td>
-                            <td align="right">{{ accounting.currency.getSymbol }} {{ accounting.totalWithdraw|number_format(2) }}</td>
+                            <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalDeposit|number_format(2) }}</b></td>
+                            <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalWithdraw|number_format(2) }}</b></td>
+                            <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></td>
                         </tr>
                     </tfoot>
                 </table>

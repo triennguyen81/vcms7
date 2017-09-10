@@ -398,7 +398,10 @@ class VSAccountingBackendController extends VSControllerERP
 
         try {
             $this->model->start();
-            $transaction = $this->modelTransaction->remove($transactionId);
+
+            $transaction = $this->modelTransaction->getItem($transactionId);
+            $accounting = $this->__getAccounting($transaction->getAccountingId());
+            $this->model->removeTransaction($accounting, $transactionId);
             $this->model->end();
 
             VSAlert::setSuccess(VSString::format(

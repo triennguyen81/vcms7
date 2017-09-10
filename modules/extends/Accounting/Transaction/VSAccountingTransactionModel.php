@@ -294,6 +294,9 @@ class VSAccountingTransactionModel extends VSModelERP {
      public function remove($transactionId = 0) {
          $transaction = $this->getItem($transactionId);
          parent::remove($transactionId);
+         // Balance all other later transaction.
+         $balanceValue = $transaction->getWithdraw()-$transaction->getDeposit();
+         $this->balanceTransactions($transaction, $balanceValue);
 
          if(null !== $transaction->receipt()) {
              VSAlert::setSuccess(VSString::format(
