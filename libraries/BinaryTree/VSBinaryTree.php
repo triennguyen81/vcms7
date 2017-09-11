@@ -346,12 +346,12 @@ class VSBinaryTree extends VSModelBackend
      * @param $parentId (int) - id of parent node
      * @return id of the leftmost child node, or FALSE if not found
      */
-    protected function _getFirstChild($parentId = 0)
+    public function getFirstChild($parentId = 0)
     {
-        $arrayId = $this->getFirstNChildren($parentId, 1);
+        $children = $this->getFirstNChildren($parentId, 1);
 
-        if (count($arrayId) > 0) {
-            return current($arrayId);
+        if (!empty($arrayId)) {
+            return VSArray::first($children);
         }
 
         return false;

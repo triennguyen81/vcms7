@@ -306,7 +306,7 @@ class VSMenuBackendController extends VSControllerBackend
             $menuId            = $this->model->add($data);
             $msg               = $this->lang->t('menu_add_success', 'Thêm menu mới thành công!');
             VSAlert::setSuccess($msg);
-            $this->__chooseMenu($menuId);
+            $this->__chooseMenuId($menuId);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -316,7 +316,7 @@ class VSMenuBackendController extends VSControllerBackend
     /**
      * Set chosen menu to cookie.
      */
-    private function __chooseMenu($menuId)
+    private function __chooseMenuId($menuId)
     {
         $mins = 24 * 60 * 30;
         VSCookie::set('chosen_menu', $menuId, $mins);
@@ -327,7 +327,7 @@ class VSMenuBackendController extends VSControllerBackend
      */
     public function choose() {
         $menuId = $this->request->vs('2');
-        $this->__chooseMenu($menuId);
+        $this->__chooseMenuId($menuId);
 
         VSRedirect::to('menu');
     }
@@ -338,7 +338,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function postChoose()
     {
         $menuId = $this->request->post('id');
-        $this->__chooseMenu($menuId);
+        $this->__chooseMenuId($menuId);
 
         VSRedirect::to('menu');
     }
@@ -347,7 +347,7 @@ class VSMenuBackendController extends VSControllerBackend
      * Get chosen menu id.
      * @return integer - The menu id.
      */
-    private function __getChosenMenuId()
+    private function __getChosenMenu()
     {
         $menuId = VSCookie::get('chosen_menu');
 
@@ -365,18 +365,18 @@ class VSMenuBackendController extends VSControllerBackend
             }
 
             if ($menuReload) {
-                $menuId = $this->model->getFirstMenuId();
-                $this->__chooseMenu($menuId);
+                $menu = $this->model->getFirstMenu();
+                if(false !== $menu) $this->__chooseMenuId($menu->getId());
             }
         } catch (VSException $e) {}
 
-        return $menuId;
+        return $menu;
     }
 
     private function __getData()
     {
         $menus            = array();
-        $chosenMenuId     = 0;
+        $chosenMenuId       = 0;
         $menuItems        = array();
         $recentArticles   = array();
         $moduleCategories = array();
@@ -386,9 +386,10 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting list of menu
             $menus = $this->model->getMenus();
             // Getting chosen menu
-            $chosenMenuId = $this->__getChosenMenuId();
-            if (!empty($chosenMenuId)) {
-                $menuItems = $this->model->getMenuItems($chosenMenuId);
+            $chosenMenu = $this->__getChosenMenu();
+            if (false !== $chosenMenu) {
+                $menuItems = $this->model->getMenuItems($chosenMenu->getId());
+                $chosenMenuId = $chosenMenu->getId();
             }
             // Getting list of articles
             $articleModel   = VSModel::getInstance()->load('VSArticleModel');
