@@ -190,11 +190,11 @@ class VSPromotionHandler
         $total = $orderItem->getTotal();
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-            return VSNumber::roundDown($total / $this->__valueToCoin) + $promotion->getValue();
+            return VSNumber::roundMiddle($total / $this->__valueToCoin + $promotion->getValue());
         }
         // For percent value type
-        $coinEarning = VSNumber::roundDown($total / $this->__valueToCoin);
-        return ($coinEarning + ($coinEarning * $promotion->getValue() / 100));
+        $coinEarning = $total / $this->__valueToCoin;
+        return VSNumber::roundMiddle($coinEarning + ($coinEarning * $promotion->getValue() / 100));
     }
 
     /**
@@ -216,7 +216,7 @@ class VSPromotionHandler
         }
 
         if (empty($promotions)) {
-            return VSNumber::roundDown($order->getTotal() / $this->__valueToCoin);
+            return VSNumber::roundMiddle($order->getTotal() / $this->__valueToCoin);
         }
 
         $totalCoinEarning = 0;
@@ -226,7 +226,7 @@ class VSPromotionHandler
                 if ($promotion->hasProductId($item->getProductId())) {
                     $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
                 } else {
-                    $coinEarning += $item->getTotal() / $this->__valueToCoin;
+                    $coinEarning += VSNumber::roundMiddle($item->getTotal() / $this->__valueToCoin);
                 }
             }
 
@@ -266,12 +266,13 @@ class VSPromotionHandler
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
             $this->savePromotionId($promotion->getId());
-            return ($total / $this->__valueToCoin) + $promotion->getValue();
+            return VSNumber::roundMiddle(($total / $this->__valueToCoin) + $promotion->getValue());
         }
         // For percent value type
         $this->savePromotionId($promotion->getId());
         $coinEarning = $total / $this->__valueToCoin;
-        return $coinEarning + $coinEarning * $promotion->getValue() / 100;
+
+        return VSNumber::roundMiddle($coinEarning + $coinEarning * $promotion->getValue() / 100);
     }
 
     /**

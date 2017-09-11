@@ -168,7 +168,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         $data = $this->get(array(), array(
-            $this->_fieldPrefix . "promotion_id" => intval($promotionId),
+            $this->_fieldPrefix . 'promotion_id' => intval($promotionId),
         ));
 
         if (empty($data)) {
@@ -184,9 +184,9 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             }
 
             return $list;
-        } else {
-            return $this->parseEntity(current($data));
         }
+
+        return $this->parseEntity(current($data));
     }
 
     /**

@@ -10,7 +10,6 @@
 
 trait VSPromotionModelTrait
 {
-
     protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
     protected $_objectPrefix = 'promotions_objects_';
 
@@ -44,19 +43,6 @@ trait VSPromotionModelTrait
         $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
         $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
     }
-
-    /**
-     * Get instance of object for Singleton.
-     * @return $__instance - Instance of object.
-     */
-    /*public static function getInstance()
-    {
-    if (null === self::$__instance) {
-    self::$__instance = new self();
-    }
-
-    return self::$__instance;
-    }*/
 
     /**
      * Get promotion by id.

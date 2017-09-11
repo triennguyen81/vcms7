@@ -20,6 +20,17 @@ class VSPromotionPublicModel extends VSModelPublic
     protected $_fieldPrefix = 'promotions_';
 
     /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity           = VSEntity::getInstance()->load($this);
+        $this->__modelCouponCode = VSModel::getInstance()->load($this, 'CouponCode/');
+        $this->__modelQuantity   = VSModel::getInstance()->load($this, 'Quantity/');
+    }
+
+    /**
      * Get a promotion by coupon code.
      * @param  VSPromotionCouponCodeEntity $couponCode
      * @return VSPromotionEntity

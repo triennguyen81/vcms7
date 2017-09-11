@@ -17,7 +17,6 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
 
     protected $_tableCouponCodeObject  = TABLE_PREFIX . 'promotion_coupon_codes_objects';
     protected $_couponCodeObjectPrefix = 'promotion_coupon_codes_objects_';
-    //protected $_multipleCategory = true;
 
     /**
      * Get instance of object for Singleton.
@@ -48,7 +47,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
     public function hasUsedByUser(VSPromotionCouponCodeEntity $couponCode, VSUserEntity $user)
     {
         $result = $this->count(
-            $this->_fieldPrefix . 'code_id=' . $couponCode->getId() . " AND " .
+            $this->_fieldPrefix . 'code_id=' . $couponCode->getId() . ' AND ' .
             $this->_fieldPrefix . 'user_id=' . $user->getId()
         );
 
