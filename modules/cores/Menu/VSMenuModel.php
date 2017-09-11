@@ -185,8 +185,11 @@ class VSMenuModel extends VSMenu
      */
     public function add($data = array())
     {
-        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
-        $id = $this->appendChild($item->getParentId(), $item->getMappingData());
+        if(empty($data['parent_id'])) {
+            throw new VSException(__METHOD__.' - Parent id is empty');
+        }
+
+        $id = $this->appendChild($data['parent_id'], $data);
 
         if (!$id) {
             throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menus_insert_error');
