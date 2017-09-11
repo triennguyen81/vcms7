@@ -54,7 +54,7 @@ class VSAdminBackendController extends VSControllerBackend
 				$result[] = array('hasSelected' => true);
 			}
 		}
-        
+
         VSJson::response($result);
     }
 

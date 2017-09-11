@@ -1,4 +1,5 @@
 <div class="row">
+    {% if SETTING.s('admin_use_avatar', 0) %}
     <div class="col-md-12" id="frm_avatar">
         {% if admin.getAvatar is not empty %}
         <div class="thumbnail avatar">
@@ -17,6 +18,7 @@
              </div>
         </div>
     </div>
+    {% endif %}
     <div class="col-lg-8 col-md-7 col-sm-12 col-xs-12">
         <div class="row">
             <div class="col-lg-6 col-xs-6">
