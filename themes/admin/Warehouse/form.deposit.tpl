@@ -103,7 +103,7 @@
                                         <select name="units[]" style="width: 100%" class="warehouse-tracking-unit">
                                         </select>
                                     </td>
-                                    <td colspan="5"><button type="button" class="btn-warehouse-tracking-add btn btn-info" title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}"><i class="fa fa-plus"></i></button></td>
+                                    <td colspan="5"><button type="button" class="warehouse-tracking-btn-add btn btn-info" title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}"><i class="fa fa-plus"></i></button></td>
                                 </tr>
                             </tbody>
                             <tfoot>
@@ -137,7 +137,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Warehouse/input.js.tpl' %}
+{% include 'Warehouse/form.input.js.tpl' %}
 {% include 'Warehouse/form.deposit.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}

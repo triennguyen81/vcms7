@@ -75,7 +75,7 @@ class VSWarehouseBackendController extends VSControllerERP
                 );
             }
 
-            $result['html'] = $this->view->render('Warehouse/tracking.times', array(
+            $result['html'] = $this->view->render('Warehouse/tracking.detail.times', array(
                 'tracking' => $tracking,
                 'trackingTimes' => $trackingTimes
             ), false);

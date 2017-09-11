@@ -11,6 +11,16 @@
 
 class VSWarehouseTrackingItemEntity extends VSEntity {
     private $__trackingTime = null;
+    private $__tracking = null;
+
+    public function tracking() {
+        return $this->__tracking;
+    }
+
+    public function setTracking(VSWarehouseTrackingEntity $tracking) {
+        $this->__tracking = $tracking;
+        return $this;
+    }
 
     public function trackingTime() {
         return $this->__trackingTime;

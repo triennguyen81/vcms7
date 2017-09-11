@@ -17,6 +17,9 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
      protected $_tableTrackingItem = TABLE_PREFIX.'warehouse_tracking_items';
      protected $_prefixTrackingItem = 'warehouse_tracking_items_';
 
+     protected $_tableTracking = TABLE_PREFIX.'warehouse_trackings';
+     protected $_prefixTracking = 'warehouse_trackings_';
+
      public $modelTrackingItem = null;
 
      public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null) {
@@ -30,22 +33,28 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
              $subConditions[] = 'tt.'.$this->_fieldPrefix.'warehouse_id = '.$warehouse->getId();
          }
 
-         $sql = 'SELECT tt.*,
-         		SUM(ti.'.$this->_prefixTrackingItem.'deposit) AS deposit,
-         		SUM(ti.'.$this->_prefixTrackingItem.'quantity) AS quantity
-         	FROM '.$this->_tableName.' tt
+         $sql = 'SELECT tt.*, ti.*,t.* FROM '.$this->_tableName.' tt
          	LEFT JOIN '.$this->_tableTrackingItem.' ti
          		ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_primaryKey.'
+            LEFT JOIN '.$this->_tableTracking.' t
+                ON t.'.$this->_prefixTracking.'id = ti.'.$this->_prefixTrackingItem.'tracking_id
          	WHERE '.VSString::implode(' AND ', $subConditions).'
-         	GROUP BY tt.'.$this->_primaryKey.'
             ORDER BY tt.'.$this->_fieldPrefix.'date';
          $data = $this->query($sql);
 
          $statistic = VSWarehouseStatistic::getInstance();
+         $modelTracking = VSModel::getInstance()->load($this,'Tracking');
 
          $trackingTimes = array();
          foreach($data as $row) {
              $trackingTime = $this->parseEntity($row);
+
+             $trackingItem = $this->modelTrackingItem->parseEntity($row);
+             $tracking = $modelTracking->parseEntity($row);
+             $trackingItem->setTracking($tracking);
+
+             $trackingTime->addTrackingItem($trackingItem);
+
              $trackingTimes[$trackingTime->getId()] = $trackingTime;
          }
 
@@ -64,7 +73,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
                  AND '.$this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME)).')
              ORDER BY tt.'.$this->_fieldPrefix.'created_at';
          $data = $this->query($sql);
-// ddd($sql, $data);
+
          $trackingTimes = array();
          foreach($data as $row) {
              $trackingTime = $this->parseEntity($row);
@@ -72,7 +81,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
              $trackingTime->addTrackingItem($trackingItem);
              $trackingTimes[$trackingTime->getId()] = $trackingTime;
          }
-// ddd($data, $trackingTimes);
+
          return $trackingTimes;
      }
 

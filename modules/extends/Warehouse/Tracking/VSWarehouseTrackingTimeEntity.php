@@ -18,9 +18,10 @@ class VSWarehouseTrackingTimeEntity extends VSEntity {
 
     public function init($data = array(), $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
-        $this->setDeposit($data['deposit']);
+
+        if(!empty($data['deposit'])) $this->setDeposit($data['deposit']);
         if(!empty($data['withdraw'])) $this->setWithdraw($data['withdraw']);
-        $this->setQuantity($data['quantity']);
+        if(!empty($data['quantity'])) $this->setQuantity($data['quantity']);
 
         return $this;
     }
