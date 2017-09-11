@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang accounting_form_header = 'Ghi nhận giao dịch' %}{% endblock %}
 {% block body %}
-<form id="frm-warehouse-deposit" action="{{ MODULE_URL }}transaction/save/{{ transaction.getId }}" method="post">
+<form id="frm-accounting-transaction" action="{{ MODULE_URL }}transaction/save/{{ transaction.getId }}" method="post">
 <input type="hidden" name="accounting_id" value="{{ accounting.getId }}" />
 <div class="col-lg-12">
     <div class="box box-info">
@@ -44,7 +44,7 @@
                     <div class="col-lg-4 col-sm-12 col-xs-4 form-group">
                         <label>{% lang accounting_transaction_amount = 'Số tiền' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <div class="input-group">
-                            <input value="{{ transaction.amount|number_format(2) }}" type="number" class="form-control" name="amount" style="text-align: right" />
+                            <input value="{{ transaction.amount|number_format(2) }}" type="text" class="vs-number form-control" name="amount" style="text-align: right" />
                             <div class="input-group-addon">{{ accounting.currency.getSymbol }}</div>
                         </div>
                     </div>

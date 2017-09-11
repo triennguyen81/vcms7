@@ -8,6 +8,14 @@ $(".datepicker").datepicker({
     endDate: 'now'
 });
 
+// autoNumeric with defaults
+$('.vs-number').autoNumeric('init');
+$('#frm-accounting-transaction').submit(function(){
+    $('.vs-number').each(function(){
+        $(this).val($(this).autoNumeric('get'));
+    });
+});
+
 // Apply select2 remote search
 $(document).ready(function(){
     $vsAdmin.selectSearch({
