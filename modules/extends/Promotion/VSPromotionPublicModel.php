@@ -8,29 +8,16 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Trait" . DS . "VSModel.php";
-require_once __DIR__ . DS . "VSPromotionHandler" . PHP_EXT;
-require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
-require_once __DIR__ . DS . "Exception" . DS . "VSInvalidCouponCodeException" . PHP_EXT;
+require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
+require_once __DIR__ . DS . 'VSPromotionHandler' . PHP_EXT;
+require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
+require_once __DIR__ . DS . 'Exception' . DS . 'VSInvalidCouponCodeException' . PHP_EXT;
 
 class VSPromotionPublicModel extends VSModelPublic
 {
-    private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'promotions';
-    protected $_primaryKey     = 'promotions_id';
-    protected $_fieldPrefix    = 'promotions_';
-
-    protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
-    protected $_objectPrefix = 'promotions_objects_';
-
-    protected $_tableCouponCode  = TABLE_PREFIX . 'promotion_coupon_codes';
-    protected $_couponCodePrefix = 'promotion_coupon_codes_';
-
-    protected $_tableLimit  = TABLE_PREFIX . 'promotion_coupon_code_limit';
-    protected $_limitPrefix = 'promotion_coupon_code_limit_';
-
-    private $__modelCouponCode = null;
-    private $__modelQuantity   = null;
+    protected $_tableName   = TABLE_PREFIX . 'promotions';
+    protected $_primaryKey  = 'promotions_id';
+    protected $_fieldPrefix = 'promotions_';
 
     /**
      * Get a promotion by coupon code.
@@ -321,30 +308,6 @@ class VSPromotionPublicModel extends VSModelPublic
     //
     //      return $promotions;
     //  }
-
-    /**
-     * Get instance of object for Singleton.
-     * @return $__instance - Instance of object.
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
-    }
-
-    /**
-     * Class constructor. A model need to load an enity.
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity           = VSEntity::getInstance()->load($this);
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
-    }
 
     use VSPromotionModelTrait;
 }

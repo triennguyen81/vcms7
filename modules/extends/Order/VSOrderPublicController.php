@@ -922,7 +922,8 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $message = $this->view->render('Order/email', array(
-                'order' => $order,
+                'order'            => $order,
+                'promotionHandler' => VSPromotionHandler::getInstance(),
             ), false);
 
             $mail = VSMail::getInstance();

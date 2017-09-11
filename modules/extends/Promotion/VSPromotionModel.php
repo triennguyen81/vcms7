@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Trait" . DS . "VSModel.php";
+require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
 require_once __DIR__ . DS . 'Type' . DS . 'VSLoader.php';
 
 class VSPromotionModel extends VSModelBackend
@@ -16,25 +16,6 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'promotions';
     protected $_primaryKey  = 'promotions_id';
     protected $_fieldPrefix = 'promotions_';
-
-    protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
-    protected $_objectPrefix = 'promotions_objects_';
-
-    protected $_tableCouponCode  = TABLE_PREFIX . 'promotion_coupon_codes';
-    protected $_couponCodePrefix = 'promotion_coupon_codes_';
-
-    protected $_promotions = array();
-
-    private $__modelCouponCode = null;
-    private $__modelQuantity   = null;
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
-    }
 
     public function countObject(VSPromotionEntity $promotion, $object = null)
     {

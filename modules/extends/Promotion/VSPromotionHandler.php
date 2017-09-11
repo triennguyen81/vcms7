@@ -187,14 +187,14 @@ class VSPromotionHandler
 
     public function calculateOrderItemCoinEarning(VSPromotionEntity $promotion, VSOrderItemEntity $orderItem)
     {
-        $total = $orderItem->total();
+        $total = $orderItem->getTotal();
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
             return VSNumber::roundDown($total / $this->__valueToCoin) + $promotion->getValue();
         }
         // For percent value type
         $coinEarning = VSNumber::roundDown($total / $this->__valueToCoin);
-        return $coinEarning + $coinEarning * $promotion->getValue() / 100;
+        return ($coinEarning + ($coinEarning * $promotion->getValue() / 100));
     }
 
     /**
@@ -220,30 +220,17 @@ class VSPromotionHandler
         }
 
         $totalCoinEarning = 0;
-
-        if ($promotionCache) {
-            foreach ($order->items() as $item) {
-                $coinEarning = 0;
-                foreach ($promotions as $promotion) {
-                    if ($promotion->hasProductId($item->getProductId())) {
-                        $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
-                    } else {
-                        $coinEarning += $item->getTotal() / $this->__valueToCoin;
-                    }
-                }
-
-                $totalCoinEarning += $coinEarning;
-            }
-        } else {
+        foreach ($order->items() as $item) {
+            $coinEarning = 0;
             foreach ($promotions as $promotion) {
-                // For fixed value type
-                if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-                    return VSNumber::roundDown($order->getTotal() / $this->__valueToCoin) + $promotion->getValue();
+                if ($promotion->hasProductId($item->getProductId())) {
+                    $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
+                } else {
+                    $coinEarning += $item->getTotal() / $this->__valueToCoin;
                 }
-                // For percent value type
-                $coinEarning = VSNumber::roundDown($order->getTotal() / $this->__valueToCoin);
-                $totalCoinEarning += $coinEarning + $coinEarning * $promotion->getValue() / 100;
             }
+
+            $totalCoinEarning += $coinEarning;
         }
 
         return $totalCoinEarning;

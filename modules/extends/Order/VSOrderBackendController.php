@@ -201,7 +201,11 @@ class VSOrderBackendController extends VSControllerBackend
         );
 
         try {
-            $order = $this->model->getItem($orderId);
+            $order        = $this->model->getItem($orderId);
+            $items        = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $modelSubItem->loadSubItems($items);
+            $order->addItems($items);
             // Some process for finished status
             if ($newStatus == VSOrderStatus::FINISHED) {
                 // Coin update
