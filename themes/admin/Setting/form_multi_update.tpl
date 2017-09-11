@@ -6,7 +6,6 @@
                 <a href="{{ MODULE_URL }}add/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-cog"></i></a>
                 <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = "Sủa" %}"><i class="fa fa-edit"></i></a>
                 <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
-                <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
             </div><!-- .box-tools -->
         </div>
         <div class="box-body">
