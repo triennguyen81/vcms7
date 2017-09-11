@@ -165,10 +165,6 @@ class VSMenuModel extends VSMenu
         return $firstChild;
     }
 
-    public function getRootId() {
-        return $this->getRoot();
-    }
-
     /**
      * Getting top level menus under language root
      * @return array - top level menus

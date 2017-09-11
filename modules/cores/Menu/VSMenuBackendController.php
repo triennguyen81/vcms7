@@ -302,7 +302,8 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             // Auto generate key & identify parent id
             $data['key']       = preg_replace('~[^a-z0-9]+~i', '', $data['title']);
-            $data['parent_id'] = $this->model->getRootId();
+            $rootMenu = $this->model->getRoot();
+            $data['parent_id'] = $rootMenu->getId();
             $menuId            = $this->model->add($data);
             $msg               = $this->lang->t('menu_add_success', 'Thêm menu mới thành công!');
             VSAlert::setSuccess($msg);
