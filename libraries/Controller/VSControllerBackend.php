@@ -367,8 +367,10 @@ class VSControllerBackend extends VSController
         }
 
         try {
+            $model->start();
             $model->updateField($itemId, 'status', $status);
-
+            $model->end();
+            
             if ($status == 1) {
                 $result['message'] = $this->lang->t('global_enable_success', 'Chuyển sang trạng thái kích hoạt thành công');
             }

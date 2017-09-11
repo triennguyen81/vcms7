@@ -36,6 +36,126 @@ class VSAccountingBackendController extends VSControllerERP
         $this->modelCategory = VSModel::getInstance()->load($this->model,'Transaction/TransactionCategory');
     }
 
+    public function editCategory() {
+        $categoryId = $this->request->vs(2);
+
+        try {
+            $category = $this->modelCategory->getItem($categoryId);
+            $categories = $this->modelCategory->getAll();
+
+            $this->view->render('Accounting/Category/main', array(
+                'category' => $category,
+                'categories' => $categories
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting/categories');
+        }
+    }
+
+    public function postSaveCategory() {
+        $category = $this->_checkRequestId($this->modelCategory);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                if(false === $category) {
+                    $parentId = empty($data['parent_id'])?null:$data['parent_id'];
+                    $this->modelCategory->appendChild($parentId,$data);
+                    $message = $this->lang->t('accounting_category_add_success','Hạng mục thu/chi được thêm vào thành công');
+                }
+                else {
+                    $this->modelCategory->edit($category->getId(), $data);
+                    $message = $this->lang->t('accounting_category_edit_success','Hạng mục thu/chi được chỉnh sửa thành công');
+                }
+
+                VSAlert::setSuccess($message);
+                VSRedirect::to('accounting/categories');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            VSAlert::setError($errors);
+
+            $categories = $this->modelCategory->getAll();
+            $category = $this->modelCategory->parseEntity($data);
+            $this->view->render('Accounting/Category/main', array(
+                'category' => $category,
+                'categories' => $categories
+            ));
+        }
+    }
+
+    public function categories() {
+        try {
+            $categories = $this->modelCategory->getAll();
+
+            $this->view->render('Accounting/Category/main', array(
+                'categories' => $categories
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    public function postCategories() {
+        $accountingId = $this->request->post('accounting_id');
+        $transactionType = $this->request->post('transaction_type');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $accounting = $this->model->getItem($accountingId);
+            $categories = $this->modelCategory->getByAccounting($accounting, $transactionType);
+            $cs = array();
+            foreach($categories as $category) {
+                $cs[] = array('id' => $category->getId(), 'title' => $category->getTitle());
+            }
+
+            $result['categories'] = $cs;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    /**
+     * Suggest category.
+     */
+    public function suggestCategories() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $accountingId = $this->request->vs(2);
+        $transactionType = $this->request->vs(3);
+
+        if(strlen($keyword) < 3) return VSJson::response(array());
+
+        $categories = $this->modelCategory->suggest($keyword);
+        $result = array();
+
+        foreach($categories as $category) {
+            $a['id'] = $category->getId();
+            $a['text'] = $category->getTitle();
+
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     /**
      * Process submit delete category.
      */
@@ -158,108 +278,6 @@ class VSAccountingBackendController extends VSControllerERP
         }
     }
 
-    public function postSaveCategory() {
-        $category = $this->_checkRequestId();
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-        ), false);
-
-        $errors = $this->validate->getErrors($this);
-
-        if(empty($errors)) {
-            try {
-                if(false === $category) {
-                    $parentId = empty($data['parent_id'])?null:$data['parent_id'];
-                    $this->modelCategory->appendChild($parentId,$data);
-                    $message = $this->lang->t('accounting_category_add_success','Hạng mục thu/chi được thêm vào thành công');
-                }
-                else {
-                    $this->modelCategory->edit($category->getId(), $data);
-                    $message = $this->lang->t('accounting_category_edit_success','Hạng mục thu/chi được chỉnh sửa thành công');
-                }
-
-                VSAlert::setSuccess($message);
-                VSRedirect::to('accounting/categories');
-            }
-            catch(VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-
-        if(!empty($errors)) {
-            VSAlert::setError($errors);
-
-            $categories = $this->modelCategory->getAll();
-            $category = $this->modelCategory->parseEntity($data);
-            $this->view->render('Accounting/Category/main', array(
-                'category' => $category,
-                'categories' => $categories
-            ));
-        }
-    }
-
-    public function categories() {
-        try {
-            $categories = $this->modelCategory->getAll();
-
-            $this->view->render('Accounting/Category/main', array(
-                'categories' => $categories
-            ));
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('accounting');
-        }
-    }
-
-    public function postCategories() {
-        $accountingId = $this->request->post('accounting_id');
-        $transactionType = $this->request->post('transaction_type');
-        $result = array('status' => true, 'message' => '');
-
-        try {
-            $accounting = $this->model->getItem($accountingId);
-            $categories = $this->modelCategory->getByAccounting($accounting, $transactionType);
-            $cs = array();
-            foreach($categories as $category) {
-                $cs[] = array('id' => $category->getId(), 'title' => $category->getTitle());
-            }
-
-            $result['categories'] = $cs;
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
-    /**
-     * Suggest category.
-     */
-    public function suggestCategories() {
-        $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
-        $accountingId = $this->request->vs(2);
-        $transactionType = $this->request->vs(3);
-
-        if(strlen($keyword) < 3) return VSJson::response(array());
-
-        $categories = $this->modelCategory->suggest($keyword);
-        $result = array();
-
-        foreach($categories as $category) {
-            $a['id'] = $category->getId();
-            $a['text'] = $category->getTitle();
-
-            $result[] = $a;
-        }
-
-        VSJson::response($result);
-    }
-
     /**
      * Get accounting account. If not redirect to index.
      * @param  integer $accountingId
@@ -278,6 +296,9 @@ class VSAccountingBackendController extends VSControllerERP
     private function __saveTransaction() {
         $transactionId = $this->request->vs(3);
 
+        $accountingId = $this->request->post('accounting_id');
+        $accounting = $this->__getAccounting($accountingId);
+
         $data = $this->validate->run($this->request->post(), array(
             'amount' => 'required',
             'category' => 'required',
@@ -285,7 +306,6 @@ class VSAccountingBackendController extends VSControllerERP
         ), false);
 
         $errors = $this->validate->getErrors($this);
-        $accounting = $this->__getAccounting($data['accounting_id']);
 
         if(empty($errors)) {
             try {
@@ -335,7 +355,7 @@ class VSAccountingBackendController extends VSControllerERP
             VSAlert::setError($errors);
             $this->view->render('accounting/Transaction/form', array(
                 'accounting' => $accounting,
-                'transaction' => $this->modelTransaction->parseEntity($this->request->post(),'accounting_transactions_')
+                'transaction' => $this->modelTransaction->parseInput($this->request->post())
             ));
         }
     }

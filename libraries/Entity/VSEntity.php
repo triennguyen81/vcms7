@@ -397,6 +397,11 @@ class VSEntity
         return $this;
     }
 
+    /**
+     * Output entity's data to array.
+     * @param  boolean $ignoreId - Flag to ignore id.
+     * @return array
+     */
     public function toArray($ignoreId = false) {
         $data = array();
 

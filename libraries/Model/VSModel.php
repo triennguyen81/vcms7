@@ -300,16 +300,7 @@ class VSModel
      */
     public function parseData($entity = null)
     {
-        if (empty($entity)) {
-            return array();
-        }
-
-        $data = array();
-        foreach ($entity->getMappingData() as $k => $v) {
-            $data[VSString::replace($k, $this->_fieldPrefix)] = $v;
-        }
-
-        return $data;
+        VSException::deprecated(__METHOD__, 'VSEntity::toArray()');
     }
 
     /**
