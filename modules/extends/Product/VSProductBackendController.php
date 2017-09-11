@@ -812,11 +812,11 @@ class VSProductBackendController extends VSControllerBackend {
 
 		$this->__editInitAttribute($product);
 
-		$listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
-		$listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
+		// $listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
+		// $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
 
 		$productIds   = array_keys($product->getRelatedProducts());
-		$relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
+		// $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
 		$this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
@@ -824,9 +824,9 @@ class VSProductBackendController extends VSControllerBackend {
 			'categories'      => $categories,
 			'categorySize'    => $rootCategory->size(),
 			'product'         => $product,
-			'listFiles'       => $listFiles,
-			'listProductDocs' => $listProductDocs,
-			'relatedFiles'    => $relatedFiles,
+			// 'listFiles'       => $listFiles,
+			// 'listProductDocs' => $listProductDocs,
+			// 'relatedFiles'    => $relatedFiles,
 			'hasWeight'       => $product->hasWeight(),
 			'productType'     => $product->getType(),
 			'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -844,10 +844,10 @@ class VSProductBackendController extends VSControllerBackend {
 			}
 		}
 		// Load article images
-		$articleIds = VSArray::keys($product->articles());
-		if (!empty($articleIds)) {
-			$vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
-		}
+		// $articleIds = VSArray::keys($product->articles());
+		// if (!empty($articleIds)) {
+		// 	$vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
+		// }
 
 		$this->view->renderWithFile('Product/form', $vars, $product->getId());
 	}
