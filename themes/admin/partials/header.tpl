@@ -111,7 +111,7 @@
                         <li>
                         <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
                           </li>
-                        {% endfor %} 
+                        {% endfor %}
                         </ul>
                       </li>
                       <li class="footer"><a href="#">View all</a></li>
@@ -127,7 +127,7 @@
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">  
+                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.getLastlogin }}</small>
@@ -138,7 +138,7 @@
                   <li class="user-footer">
                   {% if not ADMIN.isRoot %}
                     <div class="pull-left">
-                      <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                      <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                     </div>
                     {% endif %}
                     <div class="pull-right">
