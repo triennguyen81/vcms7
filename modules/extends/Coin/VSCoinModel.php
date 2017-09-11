@@ -20,8 +20,6 @@ class VSCoinModel extends VSModelBackend
 
     private $__modelLog = null;
 
-    //protected $_multipleCategory = true;
-
     public function hasAccount(VSUserEntity $user)
     {
         $result = $this->count($this->_fieldPrefix . "user_id = " . $user->getId());
@@ -102,7 +100,11 @@ class VSCoinModel extends VSModelBackend
         }
 
         // Calculate coin amount
-        $coinAmount = VSNumber::roundDown($order->getTotal() / $this->__valueToCoin);
+        if (VSModule::checkInstall('Promotion')) {
+            $coinAmount = VSPromotionHandler::getInstance()->calculateOrderCoinEarning($order, false);
+        } else {
+            $coinAmount = VSNumber::roundDown($order->getTotal() / $this->__valueToCoin);
+        }
 
         // Update coin account
         $account->addAmount($coinAmount);

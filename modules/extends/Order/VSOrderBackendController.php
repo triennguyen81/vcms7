@@ -248,61 +248,23 @@ class VSOrderBackendController extends VSControllerBackend
     }
 
     // for testing
-    /*public function testUpdateStatus()
-{
-$orderId   = intval($this->request->get('orderId'));
-$newStatus = intval($this->request->get('value'));
-$text      = $this->lang->t('order_status_' . $newStatus, VSOrderStatus::STATUS[$newStatus]);
+    public function testUpdateStatus()
+    {
+        $orderId      = intval($this->request->get('orderId'));
+        $order        = $this->model->getItem($orderId);
+        $items        = $this->modelItem->getByOrderId($order->getId());
+        $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+        $modelSubItem->loadSubItems($items);
+        $order->addItems($items);
 
-$result = array(
-'status'  => true,
-'message' => sprintf($this->lang->t('order_status_change_success', "Bạn đã chuyển đơn hàng thành công sang trạng thái [%s]"), $text),
-);
-
-try {
-$order = $this->model->getItem($orderId);
-// Some process for finished status
-if ($newStatus == VSOrderStatus::FINISHED) {
-// Coin update
-if (!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
-// Get order user
-$modelUser = VSModel::getInstance()->load('User');
-$user      = $modelUser->getItem($order->getUserId());
-// Add coin to user
-$modelCoin = VSModel::getInstance()->load('Coin');
-$modelCoin->addByOrder($order, $user);
-}
-
-// Product bought quantity update
-$modelProduct         = VSModel::getInstance()->load('Product');
-$modelProductTracking = VSModel::getInstance()->load($modelProduct, 'Tracking');
-// Get order items
-$items        = $this->modelItem->getByOrderId($order->getId());
-$modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
-$modelSubItem->loadSubItems($items);
-
-foreach ($items as $item) {
-if ($item->hasItems()) {
-$modelProductTracking->increaseBought($item->getProductId(), $item->getQuantity());
-} else {
-$modelProduct->updateQuantity($item->getProductId(), $item->getQuantity());
-continue;
-}
-
-foreach ($item->items() as $subItem) {
-$modelProduct->updateQuantity($subItem->getProductId(), $subItem->getQuantity());
-}
-}
-
-$this->model->processFinishedStatus($order, $items);
-}
-
-$this->model->setStatus($orderId, $newStatus);
-} catch (VSException $e) {
-$result['status']  = false;
-$result['message'] = $e->message();
-}
-
-VSJson::response($result);
-}*/
+        if (!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
+            // Calculate coin amount
+            if (VSModule::checkInstall('Promotion')) {
+                $coinAmount = VSPromotionHandler::getInstance()->calculateOrderCoinEarning($order, false);
+            } else {
+                $coinAmount = VSNumber::roundDown($order->getTotal() / VSSetting::s('coin_value_to_coin', '10000'));
+            }
+            ddd($coinAmount);
+        }
+    }
 }

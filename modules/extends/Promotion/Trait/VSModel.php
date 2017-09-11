@@ -10,6 +10,12 @@
 
 trait VSPromotionModelTrait
 {
+    protected $_tableProduct  = TABLE_PREFIX . 'products';
+    protected $_productPrefix = 'products_';
+
+    protected $_tableLog  = TABLE_PREFIX . 'promotion_logs';
+    protected $_logPrefix = 'promotion_logs_';
+
     protected $_tableDiscountProduct  = TABLE_PREFIX . 'promotions_discount_products';
     protected $_discountProductPrefix = 'promotions_discount_products_';
 
@@ -64,6 +70,48 @@ trait VSPromotionModelTrait
         }
 
         return $typeEntity;
+    }
+
+    /**
+     * Get earning coin promotion by logs
+     * @param  integer $orderId order id
+     * @return array of VSPromtionEntity
+     */
+    public function getEarnCoinPromotionsByLog($orderId = 0)
+    {
+        if (empty($orderId)) {
+            VSDebug::logError(__CLASS__ . ':' . __METHOD__ . ': order id is empty');
+            return array();
+        }
+
+        $sql = 'SELECT promo.*  FROM ' . $this->_tableName . ' promo' .
+        ' LEFT JOIN ' . $this->_tableLog .
+        ' ON promo.' . $this->_fieldPrefix . 'id=' . $this->_logPrefix . 'promotion_id ' .
+        ' WHERE promo.' . $this->_fieldPrefix . 'type=' . VSPromotionType::EARN_COIN .
+        ' AND ' . $this->_logPrefix . 'order_id=' . intval($orderId);
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return array();
+        }
+
+        $promotions = $this->parseEntities($data);
+        $promotion  = current($promotions);
+
+        // Load products for earning coin promotion
+        $modelProduct = VSModel::getInstance()->load('Product');
+        $sqlProduct   = 'SELECT * FROM ' . $this->_tableProduct .
+        ' RIGHT JOIN ' . $this->_tableObject .
+        ' ON ' . $this->_objectPrefix . 'object_id=' . $this->_productPrefix . 'id' .
+        ' WHERE ' . $this->_objectPrefix . 'promotion_id=' . $promotion->getId() .
+        ' AND ' . $this->_objectPrefix . 'object_type=' . $this->doQuote('Product');
+        $dataProduct = $this->query($sqlProduct);
+
+        if (!empty($dataProduct)) {
+            $promotions[$promotion->getId()]->addProducts($modelProduct->parseEntities($dataProduct));
+        }
+
+        return $promotions;
     }
 
     /**

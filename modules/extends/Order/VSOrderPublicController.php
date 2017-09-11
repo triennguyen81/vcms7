@@ -579,11 +579,11 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             // Calculate coin value with promotion
-            if (VSModule::checkInstall('Promotion')) {
-                $modelPromotion = VSModel::getInstance()->load('Promotion');
-                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
-                $promotion      = current($promotions);
-            }
+            /*if (VSModule::checkInstall('Promotion')) {
+            $modelPromotion = VSModel::getInstance()->load('Promotion');
+            $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
+            $promotion      = current($promotions);
+            }*/
 
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);
@@ -781,7 +781,7 @@ class VSOrderPublicController extends VSControllerPublic
             $items = $this->modelItem->getByOrderId($order->getId());
             $cart  = $this->__loadCart($user);
 
-            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
+            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 
@@ -797,8 +797,8 @@ class VSOrderPublicController extends VSControllerPublic
 
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
-                $modelCoin      = VSModel::getInstance()->load("Coin");
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $modelCoin      = VSModel::getInstance()->load('Coin');
+                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, 'CoinUsing');
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 if ($coinUsing !== false) {
                     $coinUsingAmount = $coinUsing->getAmount();
@@ -892,7 +892,7 @@ class VSOrderPublicController extends VSControllerPublic
             $order       = $gateway->finalize($this);
 
             $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
+            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 
@@ -953,8 +953,10 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $this->view->render('order/return', array(
-            'order'        => $order,
-            'userLoggedIn' => $user,
+            'order'            => $order,
+            'userLoggedIn'     => $user,
+            'cart'             => $cart,
+            'promotionHandler' => VSPromotionHandler::getInstance(),
         ));
     }
 
@@ -1036,7 +1038,7 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSDebug::logError($e->message());
-            VSRedirect::to("order/payment");
+            VSRedirect::to('order/payment');
         }
     }
 }
