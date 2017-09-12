@@ -5,6 +5,9 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
 $vsSystem = {
+    isFunction: function($functionName) {
+        return typeof $functionName === 'function';
+    },
     /**
      * Call a function by its name.
      * @param  {string} $functionName - Name of function to call.

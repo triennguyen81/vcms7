@@ -69,13 +69,13 @@ class VSModuleModel extends VSModule
         }
 
         // Start deleting menus
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        $modelMenu = VSModel::getInstance()->load('VSAdminmenuModel');
         $menuItems = $installer->getMenuItems();
         foreach($menuItems['path'] as $path) {
-            $menuItem = $menuModel->getMenuByPath($path);
+            $menuItem = $modelMenu->getMenuByPath($path);
             if(false === $menuItem) continue;
 
-            $menuModel->remove($menuItem->getId());
+            $modelMenu->remove($menuItem->getId());
             // If this is root menu, all of its children deleted, no need to do anything else
             if($menuItem->getParentId() ==0) break;
         }
@@ -156,63 +156,7 @@ class VSModuleModel extends VSModule
         }
 
         // Creating menu for this module
-        // Getting menu model
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
-        $menuItems = $installer->getMenuItems();
-        $menuTitle = $menuItems['title'][0];
-        $menuIcon  = 'fa-' . $menuItems['icon'][0];
-        $menuPath  = strtolower($installer->getClass());
-        $menuOrder = $menuModel->count() + 100;
-
-        $menuData = array(
-            'title'     => $menuTitle,
-            'parent_id' => 0,
-            'path'      => $menuPath,
-            'icon'      => $menuIcon,
-            'order'     => $menuOrder,
-            'status'    => 1,
-        );
-
-        $menuResult = $menuModel->count('admin_menus_path='.$this->doQuote($menuPath));
-        if ($menuResult < 1) {
-            $menuId = $menuModel->add($menuData);
-            if (!$menuId) {
-                $installer->back();
-                throw new VSException(
-                    'Có lỗi xảy ra trong quá trình thêm menu',
-                    'module_upgrade_insert_menu_fail'
-                );
-            }
-        }
-
-        $count = 0;
-        foreach ($menuItems['title'] as $key => $title) {
-            // Ignore the first one because it's the parent and already inserted
-            $count++;
-            if ($count == 1) {
-                continue;
-            }
-
-            $menuData = array(
-                'title'     => $title,
-                'parent_id' => $menuId,
-                'path'      => $menuItems['path'][$key],
-                'icon'      => 'fa-' . $menuItems['icon'][$key],
-                'order'     => ($count - 1),
-                'status'    => 1,
-            );
-
-            $menuResult = $menuModel->count('admin_menus_path='.$this->doQuote($menuData['path']));
-            if ($menuResult < 1) {
-                if (!$menuModel->add($menuData)) {
-                    $installer->back();
-                    throw new VSException(
-                        'Có lỗi xảy ra trong quá trình thêm menu item',
-                        'module_upgrade_insert_submenu_fail'
-                    );
-                }
-            }
-        }
+        $this->__addMenus();
 
         // Insert module data
         $moduleData = array(
@@ -281,21 +225,20 @@ class VSModuleModel extends VSModule
         return true;
     }
 
-    private function __addMenus($installer)
-    {
-        // Creating menu for this module
+    /**
+     * Creating menu for module.
+     */
+    private function __addMenus(VSInstaller $installer) {
         // Getting menu model
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
-
+        $modelMenu = VSModel::getInstance()->load('Adminmenu');
+        // Get menu items
         $menuItems = $installer->getMenuItems();
-        if (empty($menuItems)) {
-            return;
-        }
+        if(empty($menuItems)) return;
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
-        $menuPath  = $menuItems['path'][0];
-        $menuOrder = $menuModel->count() + 100;
+        $menuPath  = VSString::lower($installer->getClass());
+        $menuOrder = $modelMenu->count() + 100;
 
         $menuData = array(
             'title'     => $menuTitle,
@@ -306,31 +249,44 @@ class VSModuleModel extends VSModule
             'status'    => 1,
         );
 
-        $menuId = $menuModel->add($menuData);
-        if (!$menuId) {
-            $installer->back();
-            throw new VSException(
-                'Có lỗi xảy ra trong quá trình thêm menu',
-                'module_install_insert_menu_fail'
-            );
+        $menuResult = $modelMenu->count('admin_menus_path='.$this->doQuote($menuPath));
+        if ($menuResult < 1) {
+            $menuId = $modelMenu->add($menuData);
+            if (!$menuId) {
+                $installer->back();
+                throw new VSException(
+                    'Có lỗi xảy ra trong quá trình thêm menu',
+                    'module_upgrade_insert_menu_fail'
+                );
+            }
         }
 
-        foreach (array_slice($menuItems['title'], 1) as $key => $title) {
+        $count = 0;
+        foreach ($menuItems['title'] as $key => $title) {
+            // Ignore the first one because it's the parent and already inserted
+            $count++;
+            if ($count == 1) {
+                continue;
+            }
+
             $menuData = array(
                 'title'     => $title,
                 'parent_id' => $menuId,
-                'path'      => $menuItems['path'][$key + 1],
-                'icon'      => 'fa-' . $menuItems['icon'][$key + 1],
-                'order'     => ($key - 1),
+                'path'      => $menuItems['path'][$key],
+                'icon'      => 'fa-' . $menuItems['icon'][$key],
+                'order'     => ($count - 1),
                 'status'    => 1,
             );
 
-            if (!$menuModel->add($menuData)) {
-                $installer->back();
-                throw new VSException(
-                    'Có lỗi xảy ra trong quá trình thêm menu item',
-                    'module_install_insert_submenu_fail'
-                );
+            $menuResult = $modelMenu->count('admin_menus_path='.$this->doQuote($menuData['path']));
+            if ($menuResult < 1) {
+                if (!$modelMenu->add($menuData)) {
+                    $installer->back();
+                    throw new VSException(
+                        'Có lỗi xảy ra trong quá trình thêm menu item',
+                        'module_upgrade_insert_submenu_fail'
+                    );
+                }
             }
         }
     }
@@ -539,10 +495,10 @@ class VSModuleModel extends VSModule
         $menuPath  = strtolower($this->_entity->getClass());
         $menuOrder = $this->_entity->getId();
 
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        $modelMenu = VSModel::getInstance()->load('VSAdminmenuModel');
 
         // First checking if there is parent menu
-        $parentMenu = $menuModel->getMenuByPath('vcmsothers');
+        $parentMenu = $modelMenu->getMenuByPath('vcmsothers');
         if (empty($parentMenu)) {
             // Creating it
             $parentMenuData = array(
@@ -554,14 +510,14 @@ class VSModuleModel extends VSModule
                 'status'    => 1,
             );
 
-            if (!$parentMenuId = $menuModel->add($parentMenuData)) {
+            if (!$parentMenuId = $modelMenu->add($parentMenuData)) {
                 throw new VSException(
                     'Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module',
                     'module_insert_vcmsother_error'
                 );
             }
 
-            $parentMenu = $menuModel->getItem($parentMenuId);
+            $parentMenu = $modelMenu->getItem($parentMenuId);
         }
 
         // Creating menu for this module
@@ -574,7 +530,7 @@ class VSModuleModel extends VSModule
             'status'    => 1,
         );
 
-        if (!$menuModel->add($menuData)) {
+        if (!$modelMenu->add($menuData)) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình tạo menu cho module',
                 'module_insert_menu_error'

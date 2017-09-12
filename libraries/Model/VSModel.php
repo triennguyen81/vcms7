@@ -69,7 +69,7 @@ class VSModel
      * Flag to auto process multiple parents.
      * @var boolean
      */
-    protected $_entityHasParents = false;
+    protected $_useCategory = false;
 
     /**
      * Flag to prevent commitment of VSModel & its inheritance in their process.
@@ -121,9 +121,9 @@ class VSModel
      * Check if entity of this model has multiple parents
      * @return boolean.
      */
-    public function entityHasParents()
+    public function useCategory()
     {
-        return $this->_entityHasParents;
+        return $this->_useCategory;
     }
 
     /**
@@ -281,9 +281,9 @@ class VSModel
 
         $item = clone $this->_entity->init(current($data));
 
-        if ($this->_entityHasParents) {
-            $categoryModel = VSModel::getInstance()->load('Category');
-            $categories    = $categoryModel->getByItem($this, $item->getId());
+        if ($this->_useCategory) {
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $categories    = $modelCategory->getByItem($item);
 
             $item->addParents($categories);
         }
@@ -338,9 +338,9 @@ class VSModel
             $this->_items[$item->getId()] = $item;
         }
 
-        if ($this->_entityHasParents) {
-            $categoryModel = VSModel::getInstance()->load('Category');
-            $item->addParents($categoryModel->getByItem($this, $item->getId()));
+        if ($this->_useCategory) {
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $item->addParents($modelCategory->getByItem($item));
         }
 
         return $item;

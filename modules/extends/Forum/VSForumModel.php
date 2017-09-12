@@ -9,7 +9,7 @@ class VSForumModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'topics';
     protected $_primaryKey     = 'topics_id';
     protected $_fieldPrefix    = 'topics_';
-    protected $_entityHasParents = true;
+    protected $_useCategory = true;
     
     protected $_categoryObjectTable = TABLE_PREFIX.'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';

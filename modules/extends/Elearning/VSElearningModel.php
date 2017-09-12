@@ -13,7 +13,7 @@ class VSElearningModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'lessons';
      protected $_primaryKey     = 'lessons_id';
      protected $_fieldPrefix    = 'lessons_';
-     protected $_entityHasParents = true;
+     protected $_useCategory = true;
 
      protected $_categoryObjectTable = TABLE_PREFIX.'categories_objects';
      protected $_categoryObjectPrefix = 'categories_objects_';

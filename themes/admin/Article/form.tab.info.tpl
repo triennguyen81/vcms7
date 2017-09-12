@@ -4,38 +4,38 @@
             <div class="row">
                 <div class="form-group col-md-6">
                     <label for="title">{% lang article_title = 'Tiêu đề' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ data.getTitle }}">
+                    <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ article.getTitle }}">
                     <p class="help-block">{% lang article_title_help = "Tên bài viết hiển thị trên trang nội dung" %}.</p>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
-                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="title_tag_count">{{ data.getTitleTag|length }}</span></strong>/70</div>
-                    <input type="text" class="ch-count form-control" data-max-length="70" id="title_tag" name="title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
+                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="title_tag_count">{{ article.getTitleTag|length }}</span></strong>/70</div>
+                    <input type="text" class="ch-count form-control" data-max-length="70" id="title_tag" name="title_tag" placeholder="" value="{{ article.getTitleTag }}"/>
                     <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt hoặc trên Google"%}.</p>
                 </div>
             </div>
             <div class="row">
                 <div class="form-group col-md-6">
                     <label for="slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control returnSlug" id="slug" name="slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ data.getSlug }}"/>
+                    <input type="text" class="form-control returnSlug" id="slug" name="slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ article.getSlug }}"/>
                     <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="keyword">{% lang article_keyword = 'Từ khóa' %}</label>
-                    <input type="text" class="form-control" id="keyword" name="keyword" placeholder="" value="{{ data.getKeyword }}"/>
+                    <input type="text" class="form-control" id="keyword" name="keyword" placeholder="" value="{{ article.getKeyword }}"/>
                     <p class="help-block">{% lang article_keyword_help = "Từ khoá cho thẻ meta keywords, thường không được ứng dụng" %}.</p>
                 </div>
             </div>
             <div class="row">
                 <div class="form-group col-md-6">
                     <label for="intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
-                    <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
+                    <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ article.getIntro }}</textarea>
                     <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="description">{% lang article_description = 'Mô tả' %}</label>
-                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ data.getDescription|length }}</span></strong>/150</div>
-                    <textarea rows="3" class="ch-count form-control" id="description" data-max-length="150" name="description" placeholder="">{{ data.getDescription }}</textarea>
+                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ article.getDescription|length }}</span></strong>/150</div>
+                    <textarea rows="3" class="ch-count form-control" id="description" data-max-length="150" name="description" placeholder="">{{ article.getDescription }}</textarea>
                     <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                 </div>
             </div>
@@ -43,7 +43,7 @@
             <div class="row">
                 <div class="col-md-12 form-group">
                     <label for="content">{% lang article_content = 'Nội dung' %}</label>
-                    <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ data.getContent }}</textarea>
+                    <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ article.getContent }}</textarea>
                 </div>
             </div>
             {% endif %}
@@ -57,7 +57,7 @@
                             <input checked type="radio" name="publish" value="0" />
                             {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
                             {% else %}
-                            {{ data.getPublishedAt|date('d/m/Y H:i:s') }}
+                            {{ article.getPublishedAt|date('d/m/Y H:i:s') }}
                             {% endif %}
                         </label>
                     </div>
@@ -84,39 +84,40 @@
                 <div class="row">
                     <div class="form-group col-md-6">
                         <label>{% lang article_order = "Thứ tự" %}</label>
-                        <input type="number" value="{{ data.getOrder }}" name="order" class="form-control" />
+                        <input type="number" value="{{ article.getOrder }}" name="order" class="form-control" />
                     </div>
                 </div>
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                 <div class="form-group">
                     <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                    {% set catprefix = 'articles_' %}
+                    {% set categoryPrefix = 'articles_' %}
+                    {% set data = article %}
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
-                {% taginput article = data.getId %}
+                {% taginput article = article.getId %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0 %}
-                {% fileinput REQUEST.vs(0) = data.getId type = 'image'  %}
+                {% fileinput REQUEST.vs(0) = article.getId type = 'image'  %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0 %}
-                {% fileinput REQUEST.vs(0)~'_docs' = data.getId type = 'document' %}
+                {% fileinput REQUEST.vs(0)~'_docs' = article.getId type = 'document' %}
             {% endif %}
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>
                 <div class="checkbox">
-                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if data.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if article.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                     <br/>
-                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or data.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or article.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                     <br/>
                     {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
-                    <input type="radio" id="status" name="status" class="minimal" value="2" {% if data.getStatus==2 %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="2" {% if article.getStatus==2 %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
                     <br/>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0)~'_status_highlight',0) %}
-                    <input type="radio" id="status" name="status" class="minimal" value="3" {% if data.getStatus==3 %} checked {% endif %}> {% lang article_status_heighlight = 'Nổi bật' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus==3 %} checked {% endif %}> {% lang article_status_heighlight = 'Nổi bật' %}
                     {% endif %}
 
                 </div>

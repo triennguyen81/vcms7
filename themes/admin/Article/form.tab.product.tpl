@@ -7,8 +7,8 @@
                 <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang article_choose_product_btn = "Chọn sản phẩm" %}</button>
             </div>
             <div class="form-group" id="product-list">
-                {% set items = data.products %}
-                {% if data.getId %}{% set objectId = data.getId %}{% endif %}
+                {% set items = article.products %}
+                {% if article.getId %}{% set objectId = article.getId %}{% endif %}
                 {% include 'Product/list.products.tpl' %}
             </div>
         </div>

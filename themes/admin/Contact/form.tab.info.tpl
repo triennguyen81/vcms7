@@ -43,7 +43,7 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                 <div class="form-group">
                     <label>{% lang contact_categories_id = 'Phòng Ban' %} <small class="label bg-red">{% lang contact_required = 'Bắt buộc' %}</small></label>
-                    {% set catprefix = 'contacts_' %}
+                    {% set categoryPrefix = 'contacts_' %}
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}

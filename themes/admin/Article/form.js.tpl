@@ -2,7 +2,8 @@
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 
-{% set catprefix = 'articles_' %}
+{% set categoryPrefix = 'articles_' %}
+{% set data = article %}
 {% include 'Category/checklist.js.tpl' %}
 
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
@@ -40,8 +41,8 @@ $('#article-list').on('click','.remove-article',function(){
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
-    {% if data.getId %}
-    var $url = "{{ BASE_URL }}product/deleterelated/{{ data.getId }}";
+    {% if article.getId %}
+    var $url = "{{ BASE_URL }}product/deleterelated/{{ article.getId }}";
     var $productId = $(this).data('id');
     $.get($url, { product_id: $productId, type: 'Article' })
     .done(function(data){

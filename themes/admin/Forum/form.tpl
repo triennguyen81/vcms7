@@ -38,7 +38,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% set catprefix = 'topics_' %}
+{% set categoryPrefix = 'topics_' %}
 {% include 'Category/checklist.js.tpl' %}
 {% include 'Elearning/form.js.tpl' %}
 {% endblock %}

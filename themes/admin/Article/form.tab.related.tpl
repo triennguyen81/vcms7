@@ -9,8 +9,8 @@
         </div>
     </div>
     <div id="article-list" class="row connected-related">
-        {% if data.getId %}{% set objectId = data.getId %}{% endif %}
-        {% set items = data.articles %}
+        {% if article.getId %}{% set objectId = article.getId %}{% endif %}
+        {% set items = article.articles %}
         {% include 'Article/list.articles.tpl' %}
     </div>
     <div class="row">

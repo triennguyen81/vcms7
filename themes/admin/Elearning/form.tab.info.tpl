@@ -45,7 +45,7 @@
             <div class="form-group">
                 <label>{% lang lesson_category = 'Môn học' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 {% set height = 240 %}
-                {% set catprefix = 'lessons_' %}
+                {% set categoryPrefix = 'lessons_' %}
                 {% include 'Category/checklist.tpl' %}
             </div>
         </div>

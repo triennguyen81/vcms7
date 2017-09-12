@@ -17,7 +17,7 @@ class VSProductModel extends VSModelBackend
     protected $_tableName        = TABLE_PREFIX . 'products';
     protected $_primaryKey       = 'products_id';
     protected $_fieldPrefix      = 'products_';
-    protected $_entityHasParents = true;
+    protected $_useCategory = true;
 
     protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';

@@ -17,11 +17,11 @@ class VSCategoryModel extends VSCategory
 
     // Schema config
     protected $_tableName   = TABLE_PREFIX . 'categories';
-    protected $_primaryKey  = 'categories_id';
+    protected $_primaryKey  = 'category_id';
     protected $_fieldPrefix = 'categories_';
     protected $_keyField    = 'key';
     protected $_tableCategoryObject     = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryObjectPrefix    = 'categories_objects_';
+    protected $_prefixCategoryObject    = 'categories_objects_';
 
     protected $_menuTree;
     protected $_rootModules      = array();
@@ -37,7 +37,7 @@ class VSCategoryModel extends VSCategory
     public function isEmpty(VSCategoryEntity $category) {
         $modelObject = VSModel::getInstance()->load($this, 'Object');
 
-        $result = $modelObject->count($this->_categoryObjectPrefix.'categories_id='.$category->getId());
+        $result = $modelObject->count($this->_prefixCategoryObject.'category_id='.$category->getId());
 
         return $result > 0;
     }
@@ -48,20 +48,18 @@ class VSCategoryModel extends VSCategory
      * @param  integer $itemId - Object id.
      * @return array - Loaded categories.
      */
-    public function getByItem($object, $itemId = 0)
+    public function getByItem(VSEntity $object)
     {
-        if (empty($itemId)) {
-            return array();
-        }
         // Identify module name
         $moduleName = VSModule::parseName($object);
         // Build the query
-        $sqlString = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' AS co ' .
-        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_categoryObjectPrefix . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
-        'WHERE co.' . $this->_categoryObjectPrefix . 'object_type=? AND co.' . $this->_categoryObjectPrefix . 'item_id=? ' .
-        'ORDER BY c.' . $this->_fieldPrefix . 'left';
-
-        $data = $this->query($sqlString, array($moduleName, $itemId));
+        $sql = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' co
+            LEFT JOIN ' . $this->_tableName . ' c
+                ON co.' . $this->_prefixCategoryObject . 'category_id = c.' . $this->_fieldPrefix . 'id
+            WHERE co.' . $this->_prefixCategoryObject . 'object_type = '.$this->doQuote($moduleName).'
+                AND co.' . $this->_prefixCategoryObject . 'object_id = '.$object->getId().'
+            ORDER BY c.' . $this->_fieldPrefix . 'left';
+        $data = $this->query($sql);
 
         $categories = $this->parseEntities($data);
 

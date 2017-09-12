@@ -155,7 +155,7 @@
         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
             <div class="form-group col-md-6">
                 <label>{% lang product_categories_id = 'Danh mục' %}</label>
-                {% set catprefix = 'products_' %}
+                {% set categoryPrefix = 'products_' %}
                 {% set data = product %}
                 {% include 'Category/checklist.tpl' %}
             </div>

@@ -37,10 +37,10 @@ class VSCategoryBackendController extends VSControllerBackend
     public function postMigrate()
     {
         $categoryId = $this->request->post('migrate_category');
-        $parentId = $this->request->post('to_module');
+        $parentId   = $this->request->post('to_module');
 
         try {
-            $category = $this->model->getItem($categoryId);
+            $category       = $this->model->getItem($categoryId);
             $moduleCategory = $this->model->getItem($parentId);
 
             $this->model->move($categoryId, $parentId, 0);
@@ -48,7 +48,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $msg = sprintf($this->lang->t('category_migrate_to_module_success', 'Danh mục [%s] đã được chuyển sang module [%s] thành công!'),
                 $category->getTitle(), $moduleCategory->getTitle());
             VSAlert::setSuccess($msg);
-            VSRedirect::to('category/index/'.$moduleCategory->getKey());
+            VSRedirect::to('category/index/' . $moduleCategory->getKey());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -61,24 +61,24 @@ class VSCategoryBackendController extends VSControllerBackend
      */
     public function modules()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $categories = $this->model->getModuleRootCategories();
-            $modules = array();
+            $modules    = array();
             foreach ($categories as $id => $category) {
                 $modules[$id] = $category->getTitle();
             }
 
             $result['data'] = $modules;
-            
+
             return $result;
         });
     }
 
     public function postRemoveObject()
     {
-        $type = $this->request->post('type');
+        $type       = $this->request->post('type');
         $categoryId = $this->request->post('categoryId');
-        $id = $this->request->post('id');
+        $id         = $this->request->post('id');
 
         $result = array('status' => true);
 
@@ -86,7 +86,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
             $modelCategoryObject->removeFromItem($type, $id, $categoryId);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -95,45 +95,38 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postAddObject()
     {
-        $type = $this->request->post('type');
-        $categoryId = $this->request->post('categoryId');
-        $id = $this->request->post('id');
+        VSJson::process(function () {
+            $categoryId = $this->request->post('category_id');
+            $object       = $this->request->post('object');
+            $objectId         = $this->request->post('id');
 
-        $result = array('status' => true);
-
-        try {
             $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
-            $modelCategoryObject->addToItem($type, $id, array($categoryId));
-        } catch (VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+            $modelCategoryObject->addToItem(array($categoryId), $object, $objectId);
+        });
     }
 
     public function children()
     {
-        $parentId = $this->request->get('id');
-        $level = intval($this->request->get('level'))+1;
+        $parentId    = $this->request->get('id');
+        $level       = intval($this->request->get('level')) + 1;
         $categoryIds = VSArray::parseInt($this->request->get('categoryIds'));
-        $itemId = $this->request->get('itemId');
-        $catPrefix = $this->request->get('catprefix');
+        $itemId      = $this->request->get('itemId');
+        $catPrefix   = $this->request->get('catprefix');
 
         $result = array('status' => true);
 
         try {
-            $categories = $this->model->getChildren($parentId);
+            $categories     = $this->model->getChildren($parentId);
             $result['html'] = $this->view->render('Category/checklist.children', array(
-                'parentId' => $parentId,
-                'catprefix' => $catPrefix,
-                'categories' => $categories,
-                'level' => $level,
+                'parentId'    => $parentId,
+                'catprefix'   => $catPrefix,
+                'categories'  => $categories,
+                'level'       => $level,
                 'categoryIds' => $categoryIds,
-                'itemId' => $itemId
+                'itemId'      => $itemId,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -145,13 +138,15 @@ class VSCategoryBackendController extends VSControllerBackend
         $result = true;
         try {
             $processedCount = $this->model->reset();
-            $msg = sprintf(
+            $msg            = sprintf(
                 $this->lang->t('category_reset_success', '%d danh mục được thiết lập lại thành công!'),
                 $processedCount
-                );
+            );
             VSAlert::setSuccess($msg);
 
-            if(false === $processedCount) VSRedirect::to('admin');
+            if (false === $processedCount) {
+                VSRedirect::to('admin');
+            }
 
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -160,7 +155,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'processedCount' => $processedCount,
-            'result' => $result
+            'result'         => $result,
         ));
     }
 
@@ -201,18 +196,21 @@ class VSCategoryBackendController extends VSControllerBackend
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
 
         // In case the add form submited
-        $data = $this->request->post();
-        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+        $data            = $this->request->post();
+        $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
 
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(2));
-        foreach($attributeGroups as $groupId => $attributeGroup) {
-            if(!in_array($groupId, $attributeCategoryGroupIds)) unset($attributeGroups[$groupId]);
+        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(2));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (!in_array($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
+
         }
 
         $this->view->addGlobal('attributeSets', $attributeGroups);
-        if(empty($groupSelectedId) && count($attributeGroups) == 1) {
-            $attributeGroup = VSArray::first($attributeGroups);
+        if (empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup  = VSArray::first($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
         }
 
@@ -221,11 +219,11 @@ class VSCategoryBackendController extends VSControllerBackend
             try {
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
                 $attributeValues = array();
                 foreach ($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -250,9 +248,9 @@ class VSCategoryBackendController extends VSControllerBackend
 
         $categories = $this->model->getModuleCategories($moduleName);
         $this->view->renderWithFile('Category/index', array(
-            'categories'        => $categories,
-            'rootCategory'    => VSArray::first($categories),
-            'module'      => $moduleName,
+            'categories'   => $categories,
+            'rootCategory' => VSArray::first($categories),
+            'module'       => $moduleName,
         ));
     }
 
@@ -327,8 +325,8 @@ class VSCategoryBackendController extends VSControllerBackend
 
         // Group haven't been selected on adding action
         // In case the add form submited
-        $data = $this->request->post();
-        $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
+        $data            = $this->request->post();
+        $groupSelectedId = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
 
         $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(2)));
 
@@ -337,11 +335,11 @@ class VSCategoryBackendController extends VSControllerBackend
             try {
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
                 $attributeValues = array();
                 foreach ($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -470,7 +468,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function categoryItem()
     {
-        $id = $this->request->get('item_id');
+        $id     = $this->request->get('item_id');
         $module = $this->request->get('module');
 
         $result = array('status' => true, 'message' => '');
@@ -478,11 +476,11 @@ class VSCategoryBackendController extends VSControllerBackend
             $item = $this->model->getItem($id);
 
             $result['html'] = $this->view->render('Category/category', array(
-                'item' => $item,
-                'module' => $module
+                'item'   => $item,
+                'module' => $module,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -492,16 +490,16 @@ class VSCategoryBackendController extends VSControllerBackend
     public function editItem()
     {
         $categoryId = $this->request->get('category_id');
-        $result = array('status' => true, 'message' => '');
+        $result     = array('status' => true, 'message' => '');
 
         try {
-            $category = $this->model->getItem($categoryId);
+            $category       = $this->model->getItem($categoryId);
             $result['html'] = $this->view->render('Category/category.form', array(
-                'item' => $category,
-                'module' => $this->request->get('module')
+                'item'   => $category,
+                'module' => $this->request->get('module'),
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -512,8 +510,8 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         $result = array('status' => true, 'message' => '');
         try {
-            $id    = $this->request->post('item_id');
-            $value = $this->request->post('item_title');
+            $id     = $this->request->post('item_id');
+            $value  = $this->request->post('item_title');
             $module = $this->request->post('module');
 
             if (empty($value)) {
@@ -521,15 +519,15 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $this->model->updateField($id, 'title', $value);
-            $item   = $this->model->getItem($id);
+            $item = $this->model->getItem($id);
 
             $result['message'] = $this->lang->t('category_title_save', 'Tiêu đề danh mục đã được lưu');
-            $result['html'] = $this->view->render('Category/category', array(
-                'item' => $item,
-                'module' => $module
+            $result['html']    = $this->view->render('Category/category', array(
+                'item'   => $item,
+                'module' => $module,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 

@@ -23,7 +23,7 @@ class VSArticleModel extends VSModelBackend
     protected $_objectPrefix = 'articles_objects_';
 
     private $__lang;
-    protected $_entityHasParents = true;
+    protected $_useCategory = true;
 
     /**
      * Flag to do virtual filter or not.

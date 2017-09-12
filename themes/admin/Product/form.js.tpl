@@ -24,7 +24,7 @@ $('#article-list').on('click','.remove-article',function(){
 </script>
 {% endif %}
 {# Category #}
-{% set catprefix = 'products_' %}
+{% set categoryPrefix = 'products_' %}
 {% set data = product %}
 {% include 'Category/checklist.js.tpl' %}
 {# Configurable product #}

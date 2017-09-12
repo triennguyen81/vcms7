@@ -2,7 +2,7 @@
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 
-{% set catprefix = 'articles_' %}
+{% set categoryPrefix = 'articles_' %}
 {% include 'Category/checklist.js.tpl' %}
 
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}

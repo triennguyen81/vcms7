@@ -134,6 +134,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface {
                 ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
                 ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
                 ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
+				->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
                 ->update('file_data',array('featured' => 0), array('featured' => 1))
                 ->update('file_data',array('featured' => 1), array('featured' => 2))
             ->addTable('file_shares')

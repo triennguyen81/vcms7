@@ -135,7 +135,7 @@ class VSVirtualModel extends VSVirtual
                 $menuParentId = $menuModel->add($menuData);
 
                 // Identify if module has category
-                if ($parentModel->entityHasParents() || $parentEntity->hasField('categories_id')) {
+                if ($parentModel->useCategory() || $parentEntity->hasField('categories_id')) {
                     $language = VSLanguageBackend::getInstance();
                     // Category menu
                     $menuData = array(

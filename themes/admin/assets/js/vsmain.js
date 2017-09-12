@@ -107,10 +107,14 @@ $vsAdmin = {
         $.post($url, $options.data)
         .done(function($response) {
             if(false == $response.status) {
-                $options.fail($response);
+                if($vsSystem.isFunction($options.fail)) {
+                    $options.fail($response);
+                }
             }
             else {
-                $options.success($response);
+                if($vsSystem.isFunction($options.success)) {
+                    $options.success($response);
+                }
                 return true;
             }
         })

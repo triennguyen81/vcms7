@@ -16,21 +16,22 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_primaryKey     = 'categories_objects_id';
     protected $_fieldPrefix    = 'categories_objects_';
 
-    public function removeFromItem($object, $itemId = 0, $categoryId = 0) {
-        if(empty($object) || empty($itemId) || empty($categoryId)) {
-            throw new VSException(__METHOD__.' - Object, item id or category id is empty');
+    public function removeFromItem($object, $objectId = 0, $categoryId = 0)
+    {
+        if (empty($object) || empty($objectId) || empty($categoryId)) {
+            throw new VSException(__METHOD__ . ' - Object, item id or category id is empty');
         }
 
         $moduleName = VSModule::parseName($object);
 
         $result = $this->massDelete(array(
-            $this->_fieldPrefix.'object_type' => $moduleName,
-            $this->_fieldPrefix.'item_id' => $itemId,
-            $this->_fieldPrefix.'categories_id' => $categoryId
+            $this->_fieldPrefix . 'object_type'   => $moduleName,
+            $this->_fieldPrefix . 'object_id'     => $objectId,
+            $this->_fieldPrefix . 'category_id' => $categoryId,
         ));
 
-        if($result===false) {
-            throw new VSException(__METHOD__.' - Remove category from item error');
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Remove category from item error');
         }
 
         return true;
@@ -38,15 +39,21 @@ class VSCategoryObjectModel extends VSModelBackend
     /**
      * Add multiple categories to an object.
      * @param $object (mixed) - object to add categories.
-     * @param $itemId (int) - Id of item to add categories.
+     * @param $objectId (int) - Id of item to add categories.
      * @param $categoryIds (array) - array of categories' id.
      * @return boolean.
      */
-    public function addToItem($object, $itemId = 0, $categoryIds = array())
+    public function addToItem($categoryIds = array(), $object = null, $objectId = 0)
     {
-        if (empty($itemId)) {
-            throw new VSException(__METHOD__ . ' - Item id cannot be empty to add categories');
+        // If categories' ids is empty, nothing to do next
+        if (empty($categoryIds)) {
+            return;
         }
+
+        if(empty($object) || (is_string($object) && empty($objectId))) {
+            throw new VSException(__METHOD__.' - Object or object id is empty');
+        }
+        
         // Identify class name
         $moduleName = VSModule::parseName($object);
         // If module name is category, no thing to do next
@@ -54,31 +61,30 @@ class VSCategoryObjectModel extends VSModelBackend
             return;
         }
 
-        $itemId = intval($itemId);
-
-        // If categories' ids is empty, nothing to do next
-        if (empty($categoryIds)) {
-            return;
+        $objectId = intval($objectId);
+        if (!is_string($object)) {
+            $objectId = $object->getId();
         }
+
         // Start building mass insert query
         $data = array(
             $this->_fieldPrefix . 'object_type' => $moduleName,
-            $this->_fieldPrefix . 'item_id'     => $itemId,
+            $this->_fieldPrefix . 'object_id'   => $objectId,
         );
 
-        $vlString = array();
+        $stringValues = array();
         $values   = array();
         foreach ($categoryIds as $id) {
-            $data[$this->_fieldPrefix . 'categories_id'] = intval($id);
-            $values                                   = array_merge(array_values($data), $values);
-            $vlString[]                               = '(?,?,?)';
+            $data[$this->_fieldPrefix . 'category_id'] = intval($id);
+            $values                                      = VSArray::merge(array_values($data), $values);
+            $stringValues[]                                  = '(?,?,?)';
         }
 
-        $sqlString = 'INSERT INTO ' . $this->_tableName . ' (' . VSDatabase::getColumnString('', VSArray::keys($data)) . ')';
-        $sqlString .= ' VALUES ' . implode(',', $vlString);
+        $sql = 'INSERT INTO ' . $this->_tableName . ' (' . VSDatabase::getColumnString('', VSArray::keys($data)) . ')';
+        $sql .= ' VALUES ' . implode(',', $stringValues);
 
-        $result = $this->query($sqlString, $values);
-        if ($result === false) {
+        $result = $this->query($sql, $values);
+        if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'category_add_object_error');
         }
 
@@ -96,23 +102,23 @@ class VSCategoryObjectModel extends VSModelBackend
             return;
         }
 
-        $itemIds = VSArray::keys($items);
+        $objectIds = VSArray::keys($items);
         $sql     = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'item_id IN (' . implode(',', $itemIds) . ')' .
-        ' AND ' . $this->_fieldPrefix . 'object_type=' . $this->doQuote(current($items)->getModuleName()).
-        ' ORDER BY '.$this->_fieldPrefix.'categories_id';
+        ' WHERE ' . $this->_fieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')' .
+        ' AND ' . $this->_fieldPrefix . 'object_type = ' . $this->doQuote(current($items)->getModuleName()) .
+        ' ORDER BY ' . $this->_fieldPrefix . 'category_id';
 
         $data = $this->query($sql);
         foreach ($data as $row) {
-            if (isset($categories[$row[$this->_fieldPrefix . 'categories_id']])) {
-                $category = $categories[$row[$this->_fieldPrefix . 'categories_id']];
+            if (isset($categories[$row[$this->_fieldPrefix . 'category_id']])) {
+                $category = $categories[$row[$this->_fieldPrefix . 'category_id']];
             }
 
             if (empty($category)) {
                 continue;
             }
 
-            $items[$row[$this->_fieldPrefix . 'item_id']]->addParent($category);
+            $items[$row[$this->_fieldPrefix . 'object_id']]->addParent($category);
         }
     }
 

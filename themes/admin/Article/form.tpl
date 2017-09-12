@@ -11,14 +11,14 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not article.getId %}new{%else%}edit{% endif %}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
-            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% if not article.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{% lang article_create_title = 'Tạo Bài viết mới' %}
-                {% else %}{% lang article_edit_title = 'Chỉnh sửa Bài viết: ' %} <b>{{ data.getTitle }}</b>{% endif %}
+                {% if not article.getId %}{% lang article_create_title = 'Tạo Bài viết mới' %}
+                {% else %}{% lang article_edit_title = 'Chỉnh sửa Bài viết: ' %} <b>{{ article.getTitle }}</b>{% endif %}
             </h3>
 
             <div id="sticker" class="pull-right">
@@ -70,8 +70,8 @@
                 </div>
             </div>
         </div><!-- /.box-body -->
-        {% if data.getId %}<input type="hidden" id="id" name="id" value="{{ data.getId }}" />{% endif %}
-        {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
+        {% if article.getId %}<input type="hidden" id="id" name="id" value="{{ article.getId }}" />{% endif %}
+        {% if categoryarticle.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryarticle.getId }}" />{% endif %}
     </div><!-- /.box -->
     </form>
 </div>
