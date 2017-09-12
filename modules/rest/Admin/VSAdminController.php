@@ -98,10 +98,11 @@ class VSAdminController extends VSControllerPublic
             $result['status']  = true;
             $result['code']    = 200;
             $result['message'] = $result['log'] = "Login successfully";
-            $result['data']    = array(
+             $result['data']    = array(
                 'id'         => $admin->getId(),
                 'first_name' => $admin->getFirstName(),
                 'last_name'  => $admin->getLastName(),
+                'user_avatar' => $admin->getUserAvatar(),
                 'email'      => $admin->getEmail(),
             );
         } catch (VSException $e) {
@@ -152,8 +153,11 @@ class VSAdminController extends VSControllerPublic
                 'id'         => $admin->getId(),
                 'first_name' => $admin->getFirstName(),
                 'last_name'  => $admin->getLastName(),
+                'avatar'     => $admin->getAvatar(),
                 'email'      => $admin->getEmail(),
             );
+
+            // ddd($admin->getUserAvatar());
         } catch (VSException $e) {
             $result['code'] = 203; // Login fail
             $result['log']  = $e->message();

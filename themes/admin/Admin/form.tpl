@@ -72,5 +72,5 @@
 {% block custom_js %}
 {% include 'Admin/form.js.tpl' %}
 {% event 'admin/form/js' admin %}
-{# {% include 'partials/filer.tpl' %} #}
+{# {% include 'File/Input/container.js.tpl' %} #}
 {% endblock %}

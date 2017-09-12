@@ -60,25 +60,95 @@
                 <!-- Helper function -->
                 {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
                 {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
-                <!-- User Account: style can be found in dropdown.less -->
-                <li class="dropdown user user-menu">
+                 <!-- {% if totalContactNew is not empty %} -->
+                <!-- Messages: style can be found in dropdown.less-->
+                  <!-- <li class="dropdown messages-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <i class="fa fa-user"></i> <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
+                      <i class="fa fa-envelope-o"></i>
+                      <span class="label label-success">{{ totalContactNew }}</span>
                     </a>
                     <ul class="dropdown-menu">
-                        <!-- Menu Footer-->
-                        <li class="user-footer">
-                            {% if not ADMIN.isRoot %}
-                            <div class="pull-left">
-                                <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
-                            </div>
-                            {% endif %}
-                            <div class="pull-right">
-                                <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
-                            </div>
-                        </li>
+                      <li class="header">Bạn có {{totalContactNew}} tin nhắn mới</li>
+                      <li>
+
+                        <ul class="menu">
+                        {% for item in itemContact %}
+                        {% if item.getView == 1 %}
+                          <li>
+                            <a href="vsadmin.php?vs=contact/view/{{ item.getId }}">
+                              <div class="pull-left">
+                                <i class="fa fa-envelope-o" aria-hidden="true"></i>
+                              </div>
+                              <h4>
+                               {{item.getTitle}}
+                                <small><i class="fa fa-clock-o"></i> {{item.getCreatedAt}}</small>
+                              </h4>
+                              <p>{{item.getContent}}</p>
+                            </a>
+                          </li>
+                          {% endif %}
+                          {% endfor %}
+
+                        </ul>
+                      </li>
+                      <li class="footer"><a href="{{ADMIN_URL}}Contact">Xem toàn bộ tin nhắn</a></li>
                     </ul>
-                </li>
+                  </li> -->
+                <!-- {% endif %} -->
+                    <!-- Notifications: style can be found in dropdown.less -->
+                <!-- {% if ADMIN.isRoot %}     -->
+               <!--  <li class="dropdown notifications-menu">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                      <i class="fa fa-bell-o"></i>
+                      <span class="label label-warning">{{modules|length}}</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li class="header">Có {{modules|length}} Module cần cập nhật phiên bản mới</li>
+                      <li> -->
+                        <!-- inner menu: contains the actual data -->
+                        <!-- <ul class="menu">
+                        {% for item in modules %}
+                        <li>
+                        <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
+                          </li>
+                        {% endfor %}
+                        </ul>
+                      </li>
+                      <li class="footer"><a href="#">View all</a></li>
+                    </ul>
+                  </li>
+                 {% endif %}  -->
+                <!-- User Account: style can be found in dropdown.less -->
+                <li class="dropdown user user-menu">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                  <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
+                </a>
+                <ul class="dropdown-menu">
+                  <!-- User image -->
+                  <li class="user-header">
+                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
+                    <p>
+                      {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
+                      <small>{{ ADMIN.getLastlogin }}</small>
+                    </p>
+                  </li>
+                  <!-- Menu Body -->
+                  <!-- Menu Footer-->
+                  <li class="user-footer">
+                  {% if not ADMIN.isRoot %}
+                    <div class="pull-left">
+                      <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                    </div>
+                    {% endif %}
+                    <div class="pull-right">
+                      <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+              <!-- Control Sidebar Toggle Button -->
+              <li>
             </ul>
         </div>
     </nav>

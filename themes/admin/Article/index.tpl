@@ -98,7 +98,10 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        <td><a href="{{ ROOT_URL }}{{ languageBase }}{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                        <td>
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
+                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                            {% endif %}
                             <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
@@ -153,7 +156,7 @@
 {% include 'Path/reset.modal.tpl' %}
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}

@@ -4,6 +4,7 @@
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author Nam Nguyen (nam.nv@vietsol.net)
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
@@ -148,7 +149,7 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
-            && !empty($data['article_ids'])) {
+        && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
         }
 
@@ -189,7 +190,6 @@ class VSArticleModel extends VSModelBackend
 
         // Adding tags
         $tagModel = VSModel::getInstance()->load('Tag');
-        $tagModel->setNoCommit();
         $tagModel->addTags($this, $itemId, $tags);
     }
 
@@ -217,10 +217,6 @@ class VSArticleModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $this->_noCommit = true;
-        parent::setNoCommit();
-
-        $this->start();
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
@@ -252,8 +248,6 @@ class VSArticleModel extends VSModelBackend
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
         }
-
-        $this->end();
 
         return $itemId;
     }
@@ -459,9 +453,11 @@ class VSArticleModel extends VSModelBackend
         // Get modules category
         // Identify request module
         $requestModule = VSRequest::vs(0);
-        if(!empty($filters['module'])) $requestModule = $filters['module'];
+        if (!empty($filters['module'])) {
+            $requestModule = $filters['module'];
+        }
 
-        $categories    = array();
+        $categories = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
@@ -487,7 +483,9 @@ class VSArticleModel extends VSModelBackend
         if ($isSearch === false) {
             // Default sorting
             $orderSetting = 'published_at';
-            if(!empty(VSRequest::vs(0))) $orderSetting = VSSetting::s(VSRequest::vs(0).'_order_by', 'published_at');
+            if (!empty(VSRequest::vs(0))) {
+                $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            }
 
             $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting.' DESC';
             if (isset($filters['sort'])) {
@@ -573,5 +571,16 @@ class VSArticleModel extends VSModelBackend
         }
 
         return $article;
+    }
+
+    public function countByStatus($status = null)
+    {
+        $condition = "";
+        if (null !== $status) {
+            $condition = $this->_fieldPrefix . 'status=' . intval($status);
+        }
+
+        return $this->count($condition);
+
     }
 }

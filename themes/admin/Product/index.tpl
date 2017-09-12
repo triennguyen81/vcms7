@@ -68,7 +68,8 @@
                 {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
                     <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
-                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    <input id="product-multi-delete" type="hidden" name="action_multi_delete" value="0"/>
+                    <button data-callback='callbackProductMultiDelete' data-title="{% lang noedit product_selected = 'Sản phẩm đã chọn' %}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit product_multi_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm đã chọn' %}" data-message="{% lang noedit product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên và mã, lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}" class="btn btn-danger" type="button" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </span>
                 {% endperm %}
             </div>
@@ -166,7 +167,7 @@
                             {% endperm %}
                             {% hasperm 'nolock' 'product/delete' %}
                                 <td>
-                                    <a data-url="{{ MODULE_URL }}delete" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang product_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên và mã, lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}">
+                                    <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang product_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên và mã, lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}">
                                         <i class="text-red fa-2x fa fa-close">&nbsp;</i>
                                     </a>
                                 </td>
@@ -200,6 +201,11 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
+
+var callbackProductMultiDelete = function() {
+    $('#product-multi-delete').val(1);
+    $('#form_multi_update_products').submit();
+};
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 60, zIndex: 999, wrapperClassName: 'product-index-sticky'});
 });

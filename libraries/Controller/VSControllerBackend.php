@@ -286,9 +286,15 @@ class VSControllerBackend extends VSController
                 $title = $item->getName();
             }
 
+            $model->start();
             $model->remove($itemId);
-            $msg = sprintf($this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
-                $title, $item->getId());
+            $model->end();
+
+            $msg = VSString::format(
+                $this->lang->t($moduleName . '_delete_success', '%s (#%d) đã được xoá thành công'),
+                $title, $item->getId()
+            );
+
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -317,7 +323,7 @@ class VSControllerBackend extends VSController
             }
         }
 
-        if (isset($postData['action_multi_delete'])) {
+        if (!empty($postData['action_multi_delete'])) {
             if (isset($postData['chkId']) && !empty($postData['chkId'])) {
                 foreach ($postData['chkId'] as $k => $v) {
                     $model->remove($v);
@@ -361,7 +367,9 @@ class VSControllerBackend extends VSController
         }
 
         try {
+            $model->start();
             $model->updateField($itemId, 'status', $status);
+            $model->end();
 
             if ($status == 1) {
                 $result['message'] = $this->lang->t('global_enable_success', 'Chuyển sang trạng thái kích hoạt thành công');

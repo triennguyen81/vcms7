@@ -1,6 +1,11 @@
 {% include 'partials/slug.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+// Reset form when modal hide
+$('#modal-product').on('hide.bs.modal', function ($event) {
+    $('#frm-product').trigger('reset');
+});
+
 var $productQuickCreateCallback = null;
 $('#modal-product').on('show.bs.modal', function (event) {
     var $button = $(event.relatedTarget); // Button that triggered the modal
@@ -13,7 +18,12 @@ var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
-    tokenSeparators: [';',',']
+    tokenSeparators: [';',','],
+    language: {
+        errorLoading: function() {
+            return '{% lang product_unit_search_not_found = 'Đơn vị tính này chưa được thêm vào hệ thống trước đây. Bấm ENTER để thêm đơn vị mới.' %}'
+        }
+    }
 }
 
 $(document).ready(function(){
@@ -55,7 +65,11 @@ $('#frm-product').validate({
                 $('#product-modal-error').show('slow');
             }
             else {
-                $vsSystem.callback($productQuickCreateCallback, data);
+                $vsSystem.call($productQuickCreateCallback, data);
+                $('#modal-product').modal('hide');
+                $('#frm-product').trigger('reset');
+                $("#product-unit").val('').trigger('change');
+                $('#admin-modal-error').hide();
             }
         })
         .fail(function( jqXHR, textStatus ) {
@@ -70,8 +84,9 @@ $('#frm-product').validate({
     // Make sku auto input
     var triggerSkuInput = false;
     $('#product-title').change(function(){
-        if(triggerSkuInput === false) {
+        if(triggerSkuInput === false || $vsSystem.isEmpty($('#product-sku').val())) {
             $('#product-sku').val($(this).val());
+            triggerSkuInput = false; // Switch to false again
         }
     });
     // If sku has been modified, remove auto input from title

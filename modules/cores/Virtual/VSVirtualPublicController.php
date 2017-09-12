@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSVirtualPublicController
@@ -60,12 +59,12 @@ class VSVirtualPublicController
     {
         // Getting real module
         $requestModule = VSRequest::vs(0);
-        $virtualModule    = $this->model->getByClass($requestModule);
+        $virtualModule = $this->model->getByClass($requestModule);
         // Including it
         $controllerClass = $this->__getController($virtualModule->getParentClass());
 
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
-        VSController::getInstance()->load($controllerClass,$actionName);
+        VSController::getInstance()->load($controllerClass, $actionName);
     }
 }

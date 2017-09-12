@@ -8,32 +8,35 @@
  * @version 1.0
  */
 
-class VSPromotionLogModel extends VSModelBackend {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'promotion_logs';
-     protected $_primaryKey     = 'promotion_logs_id';
-     protected $_fieldPrefix    = 'promotion_logs_';
-     //protected $_multipleCategory = true;
+class VSPromotionLogModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'promotion_logs';
+    protected $_primaryKey     = 'promotion_logs_id';
+    protected $_fieldPrefix    = 'promotion_logs_';
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+    protected $_tablePromotion  = TABLE_PREFIX . 'promotions';
+    protected $_promotionPrefix = 'promotions_';
 
-         return self::$__instance;
-     }
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
 }

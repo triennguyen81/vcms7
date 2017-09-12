@@ -55,13 +55,82 @@ class VSPosModel extends VSModelERP
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    /**
+     * Overwrite method of parent.
+     * @param  integer $posId
+     */
+    public function remove($posId = 0) {
+        parent::remove($posId);
+        $warehouse = $this->hasWarehouse($posId);
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->remove($warehouse->getId());
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->remove($accounting->getId());
+        }
+    }
+
+    /**
+     * Recover a POS from trash.
+     * @param  VSPosEntity $pos
+     */
+    public function recover(VSPosEntity $pos) {
+        $this->updateField($pos->getId(), 'is_deleted', 0);
+        $warehouse = $this->hasWarehouse($pos->getId());
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 0);
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(),'is_deleted', 0);
+        }
+    }
+
+    /**
+     * Move a POS to trash.
+     * @param  VSPosEntity $pos
+     */
+    public function trash(VSPosEntity $pos) {
+        $this->updateField($pos->getId(), 'is_deleted', 1);
+        $warehouse = $this->hasWarehouse($pos->getId());
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 1);
+        }
+
+        // Load accounting model
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        // No need to create account if this POS has already have account
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        // If default accounting does not exist, create it
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(),'is_deleted', 1);
+        }
+    }
+
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
-        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND '.$this->_fieldPrefix.'is_deleted = 0
+            AND '.$this->_fieldPrefix.'status = 1';
 
         if(!empty($ignoreIds))
-            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
@@ -207,6 +276,12 @@ class VSPosModel extends VSModelERP
             $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
         }
 
+        // Get sort filters
+        if(isset($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
         /**
          * Simple filters
          */
@@ -221,14 +296,9 @@ class VSPosModel extends VSModelERP
         $order = '';
         if ($isSearch === false) {
             // Default sorting
-            $orderSetting = 'title';
-            $order = 'ORDER BY p.' . $this->_fieldPrefix . $orderSetting;
-            if (isset($filters['sort'])) {
-                $filters['sort'] = VSArray::removeNull($filters['sort']);
-            }
-
-            if (!empty($filters['sort'])) {
-                $order = 'ORDER BY '.$this->_buildSortQuery($filters['sort']);
+            $order = 'ORDER BY p.' . $this->_fieldPrefix . 'title';
+            if (!empty($sort)) {
+                $order = 'ORDER BY '.$this->_buildSortQuery($sort);
             }
         }
 

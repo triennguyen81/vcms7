@@ -9,6 +9,9 @@
  * @since VCMS 7.5, Accounting 1.0
  */
 
+require_once __DIR__.DS.'Exception'.DS.'VSAccountingException'.PHP_EXT;
+require_once __DIR__.DS.'Exception'.DS.'VSAccountingTransactionException'.PHP_EXT;
+
 class VSAccountingBackendController extends VSControllerERP
 {
     private static $__instance = null;
@@ -33,71 +36,14 @@ class VSAccountingBackendController extends VSControllerERP
         $this->modelCategory = VSModel::getInstance()->load($this->model,'Transaction/TransactionCategory');
     }
 
-    /**
-     * Process submit delete category.
-     */
-    public function postDeleteCategory() {
-        $categoryId = $this->request->post('category_id');
-        $destinationId = $this->request->post('destination');
-
-        try {
-            $this->model->start();
-            if($categoryId == $destinationId) {
-                throw new VSException(
-                    'Hạng mục mà bạn muốn xoá và hạng mục mà bạn chuyển giao dịch đến trùng nhau',
-                    'accounting_category_delete_same_category'
-                );
-            }
-
-            $category = $this->modelCategory->getItem($categoryId);
-            $destination = $this->modelCategory->getItem($destinationId);
-
-            $this->modelCategory->doDelete($category, $destination);
-            $this->model->end();
-
-            VSAlert::setSuccess(VSString::format(
-                $this->lang->t('accounting_delete_category_success', 'Xoá hạng mục #%d %s thành công'),
-                $category->getId(), $category->getTitle()
-            ));
-
-            VSAlert::setInfo(VSString::format(
-                $this->lang->t('accounting_delete_category_info', 'Các giao dịch thuộc hạng mục %s đã được chuyển đến %s'),
-                $category->getTitle(), $destination->getTitle()
-            ));
-
-            VSRedirect::to('accounting/categories');
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('accounting/deletecategory/'.$categoryId);
-        }
-    }
-
-    /**
-     * Remove category process
-     */
-    public function deleteCategory() {
+    public function editCategory() {
         $categoryId = $this->request->vs(2);
 
         try {
+            $category = $this->modelCategory->getItem($categoryId);
             $categories = $this->modelCategory->getAll();
 
-            if(!isset($categories[$categoryId])) {
-                throw new VSException(
-                    'Hạng mục mà bạn muốn xoá không tồn tại',
-                    'accounting_category_delete_not_exist'
-                );
-            }
-
-            $category = $categories[$categoryId];
-            if(!$category->isLeaf()) {
-                throw new VSException(
-                    'Không thể xoá hạng mục có chứa hạng mục con',
-                    'accounting_category_delete_not_leaf'
-                );
-            }
-
-            $this->view->render('Accounting/Category/remove', array(
+            $this->view->render('Accounting/Category/main', array(
                 'category' => $category,
                 'categories' => $categories
             ));
@@ -108,55 +54,8 @@ class VSAccountingBackendController extends VSControllerERP
         }
     }
 
-    public function postView() {
-        $accountingId = $this->request->vs(2);
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-        VSRedirect::to('accounting/view/'.$accountingId.'&' . $paramsString);
-    }
-
-    /**
-     * View accounting transaction and statistic.
-     */
-    public function view() {
-        $accountingId = $this->request->vs(2);
-        $filters = $this->request->get();
-
-        try {
-            $dateRange = $this->getDateRange();
-
-            $accountings = $this->model->getAll();
-            if(!isset($accountings[$accountingId])) {
-                throw new VSException(
-                    'Không tìm thấy tài khoản mà bạn yêu cầu: #%d',
-                    'accounting_not_found', $accountingId
-                );
-            }
-
-            $accounting = $accountings[$accountingId];
-            // Get transaction in date range
-            $transactions = $this->modelTransaction->getByAccounting($accounting, $dateRange, $filters);
-            // Categories
-            $categories = array();
-            if(!empty($filters['transaction_type'])) {
-                $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
-            }
-
-            $this->view->make(array(
-                'accountings' => $accountings,
-                'accounting' => $accounting,
-                'transactions' => $transactions,
-                'dateRange' => $dateRange,
-                'categories' => $categories
-            ));
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('accounting');
-        }
-    }
-
     public function postSaveCategory() {
-        $category = $this->_checkRequestId();
+        $category = $this->_checkRequestId($this->modelCategory);
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -244,8 +143,7 @@ class VSAccountingBackendController extends VSControllerERP
 
         if(strlen($keyword) < 3) return VSJson::response(array());
 
-        $accounting = $this->model->getItem($accountingId);
-        $categories = $this->modelCategory->suggestByAccounting($accounting, $transactionType);
+        $categories = $this->modelCategory->suggest($keyword);
         $result = array();
 
         foreach($categories as $category) {
@@ -259,41 +157,304 @@ class VSAccountingBackendController extends VSControllerERP
     }
 
     /**
-     * Process to add new transaction to an accounting account.
+     * Process submit delete category.
      */
-    public function postTransaction() {
-        $data = $this->request->post();
+    public function postDeleteCategory() {
+        $categoryId = $this->request->post('category_id');
+        $destinationId = $this->request->post('destination');
 
         try {
-            $accounting = $this->model->getItem($data['accounting_id']);
-            $transaction = $this->model->addTransaction($accounting, $data);
-            // Set success message
+            $this->model->start();
+            if($categoryId == $destinationId) {
+                throw new VSException(
+                    'Hạng mục mà bạn muốn xoá và hạng mục mà bạn chuyển giao dịch đến trùng nhau',
+                    'accounting_category_delete_same_category'
+                );
+            }
+
+            $category = $this->modelCategory->getItem($categoryId);
+            $destination = $this->modelCategory->getItem($destinationId);
+
+            $this->modelCategory->doDelete($category, $destination);
+            $this->model->end();
+
             VSAlert::setSuccess(VSString::format(
-                $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
-                $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
+                $this->lang->t('accounting_delete_category_success', 'Xoá hạng mục #%d %s thành công'),
+                $category->getId(), $category->getTitle()
+            ));
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('accounting_delete_category_info', 'Các giao dịch thuộc hạng mục %s đã được chuyển đến %s'),
+                $category->getTitle(), $destination->getTitle()
+            ));
+
+            VSRedirect::to('accounting/categories');
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting/deletecategory/'.$categoryId);
+        }
+    }
+
+    /**
+     * Remove category process
+     */
+    public function deleteCategory() {
+        $categoryId = $this->request->vs(2);
+
+        try {
+            $categories = $this->modelCategory->getAll();
+
+            if(!isset($categories[$categoryId])) {
+                throw new VSException(
+                    'Hạng mục mà bạn muốn xoá không tồn tại',
+                    'accounting_category_delete_not_exist'
+                );
+            }
+
+            $category = $categories[$categoryId];
+            if(!$category->isLeaf()) {
+                throw new VSException(
+                    'Không thể xoá hạng mục có chứa hạng mục con',
+                    'accounting_category_delete_not_leaf'
+                );
+            }
+
+            $this->view->render('Accounting/Category/remove', array(
+                'category' => $category,
+                'categories' => $categories
             ));
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
-            // Redirect to main page if ware house id is empty
-            if(empty($data['accounting_id'])) VSRedirect::to('accounting');
+            VSRedirect::to('accounting/categories');
         }
-
-        VSRedirect::to('accounting/transaction/'.$data['accounting_id']);
     }
 
-    public function transaction() {
-        $accountingId = $this->request->vs(2);
+    private function __postViewTransactions() {
+        $accountingId = $this->request->vs(3);
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to('accounting/transaction/view/'.$accountingId.'&' . $paramsString);
+    }
+
+    /**
+     * View accounting transaction and statistic.
+     */
+    private function __viewTransactions() {
+        $accountingId = $this->request->vs(3);
+        $filters = $this->request->get();
 
         try {
-            $accounting = $this->model->getItem($accountingId);
-            $this->view->render('accounting/transaction.form', array(
-                'accounting' => $accounting
+            $dateRange = $this->getDateRange();
+
+            $accountings = $this->model->getAll();
+            if(!isset($accountings[$accountingId])) {
+                throw new VSException(
+                    'Không tìm thấy tài khoản mà bạn yêu cầu: #%d',
+                    'accounting_not_found', $accountingId
+                );
+            }
+
+            $accounting = $accountings[$accountingId];
+            // Get transaction in date range
+            $transactions = $this->modelTransaction->getByAccounting($accounting, $dateRange, $filters);
+            // Categories
+            $categories = array();
+            if(!empty($filters['transaction_type'])) {
+                $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
+            }
+
+            $this->view->render('Accounting/Transaction/view', array(
+                'accountings' => $accountings,
+                'accounting' => $accounting,
+                'transactions' => $transactions,
+                'dateRange' => $dateRange,
+                'categories' => $categories
             ));
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('accounting');
+        }
+    }
+
+    /**
+     * Get accounting account. If not redirect to index.
+     * @param  integer $accountingId
+     * @return VSAccountingEntity
+     */
+    private function __getAccounting($accountingId = 0) {
+        try {
+            return $this->model->getItem($accountingId);
+        }
+        catch(VSAccountingException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    private function __saveTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        $accountingId = $this->request->post('accounting_id');
+        $accounting = $this->__getAccounting($accountingId);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'amount' => 'required',
+            'category' => 'required',
+            'description' => 'required'
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $this->model->start();
+                if(empty($transactionId)) {
+                    $transaction = $this->model->addTransaction($accounting, $data);
+                    $this->model->end();
+
+                    $message = VSString::format(
+                        $this->lang->t('accounting_add_transaction_success','Thêm giao dịch %s (#%d) vào tài khoản %s (#%d) thành công'),
+                        $transaction->category()->getTitle(), $transaction->getId(), $accounting->getTitle(), $accounting->getId()
+                    );
+
+                    // Set success message
+                    VSAlert::setSuccess($message);
+                    VSRedirect::to('accounting/transaction/create/'.$data['accounting_id']);
+                }
+                else {
+                    $transaction = $this->model->editTransaction($accounting, $transactionId, $data);
+                    $this->model->end();
+
+                    $message = VSString::format(
+                        $this->lang->t('accounting_edit_transaction_success','Giao dịch %s (#%d) được chỉnh sửa thành công'),
+                        $transaction->category()->getTitle(), $transaction->getId()
+                    );
+
+                    VSAlert::setSuccess($message);
+                    // Redirect to list of view transaction of accounting account
+                    VSRedirect::to('accounting/transaction/view/'.$transaction->getAccountingId());
+                }
+            }
+            // Accounting exception
+            catch(VSAccountingException $e) {
+                VSAlert::setError($e->message());
+                VSRedirect::to('accounting');
+            }
+            catch(VSAccountingTransactionException $e) {
+                VSAlert::setError($e->message());
+                VSRedirect::to('accounting');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            VSAlert::setError($errors);
+            $this->view->render('accounting/Transaction/form', array(
+                'accounting' => $accounting,
+                'transaction' => $this->modelTransaction->parseInput($this->request->post())
+            ));
+        }
+    }
+
+    /**
+     * Process to add new transaction to an accounting account.
+     */
+    public function postTransaction() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'save':
+                $this->__saveTransaction();
+                break;
+            case 'view':
+                $this->__postViewTransactions();
+                break;
+        }
+    }
+
+    private function __editTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        try {
+            $transaction = $this->modelTransaction->getItem($transactionId);
+            $accounting = $this->model->getItem($transaction->getAccountingId());
+            // ddd($transaction);
+            $this->view->render('accounting/Transaction/form', array(
+                'accounting' => $accounting,
+                'transaction' => $transaction
+            ));
+        }
+        catch(VSAccountingException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+        catch(VSAccountingTransactionException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    private function __createTransaction() {
+        $accountingId = $this->request->vs(3);
+
+        try {
+            $accounting = $this->model->getItem($accountingId);
+            $this->view->render('accounting/Transaction/form', array(
+                'accounting' => $accounting
+            ));
+        }
+        catch(VSAccountingException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('accounting');
+        }
+    }
+
+    private function __deleteTransaction() {
+        $transactionId = $this->request->vs(3);
+
+        try {
+            $this->model->start();
+
+            $transaction = $this->modelTransaction->getItem($transactionId);
+            $accounting = $this->__getAccounting($transaction->getAccountingId());
+            $this->model->removeTransaction($accounting, $transactionId);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('accounting_transaction_delete_success', 'Giao dịch %s (#%d) đã bị xoá khỏi hệ thống'),
+                $transaction->category()->getTitle().': '.$transaction->getDescription(), $transaction->getId()
+            ));
+        }
+        catch(VSAccountingTransactionException $e) {
+            VSRedirect::to('accounting');
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('accounting/transaction/view/'.$transaction->getAccountingId());
+    }
+
+    public function transaction() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'create':
+                $this->__createTransaction();
+                break;
+            case 'edit':
+                $this->__editTransaction();
+                break;
+            case 'view':
+                $this->__viewTransactions();
+                break;
+            case 'delete':
+                $this->__deleteTransaction();
+                break;
         }
     }
 

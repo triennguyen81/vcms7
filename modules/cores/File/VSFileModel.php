@@ -10,5 +10,353 @@
  */
 
 class VSFileModel extends VSFile {
-    
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'files';
+    protected $_primaryKey     = 'files_id';
+    protected $_fieldPrefix    = 'files_';
+
+    protected $_tableType = TABLE_PREFIX.'file_types';
+    protected $_prefixType = 'file_types_';
+
+    public $modelType = null;
+    public $modelData = null;
+
+    public function getFeatured($types = array(), $object = '', $objectIds = array()) {
+        if(empty($object) || empty($objectIds)) return array();
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableData.' fd
+                ON fd.'.$this->_prefixData.'file_id = f.'.$this->_primaryKey.'
+            WHERE fd.'.$this->_prefixData.'object_type = '.$this->doQuote($object).'
+            AND fd.'.$this->_prefixData.'object_id IN ('.VSString::implode(',',$objectIds).')
+            AND fd.'.$this->_prefixData.'featured = 1';
+        $data = $this->query($sql);
+
+        $listFileData = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            if(isset($types[$file->getTypeId()])) {
+                $file->setType($types[$file->getTypeId()]);
+            }
+
+            $fileData = new VSFileData($file, $row);
+            $listFileData[$fileData->objectId()] = $fileData;
+        }
+
+        return $listFileData;
+    }
+
+    public function getData($types = array(), $object = '', $objectIds = array()) {
+        if(empty($object) || empty($objectIds)) return array();
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableData.' fd
+                ON fd.'.$this->_prefixData.'file_id = f.'.$this->_primaryKey.'
+            WHERE fd.'.$this->_prefixData.'object_type = '.$this->doQuote($object).'
+            AND fd.'.$this->_prefixData.'object_id IN ('.VSString::implode(',',$objectIds).')';
+        $data = $this->query($sql);
+
+        $listFileData = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            if(isset($types[$file->getTypeId()])) {
+                $file->setType($types[$file->getTypeId()]);
+            }
+
+            $fileData = new VSFileData($file, $row);
+            $listFileData[$fileData->objectId()][$fileData->id()] = $fileData;
+        }
+
+        return $listFileData;
+    }
+    /**
+     * Load all files and its data by file handler.
+     * @param  VSFileHandler $fileHandler
+     */
+    public function loadByHander(VSFileHandler $fileHandler) {
+        // Get file types
+        $types = $this->modelType->getAll();
+
+        // First loading the featured request
+        foreach($fileHandler->getRequestedFeature() as $object => $objectIds) {
+            $featuredFiles = $this->getFeatured($types, $object, $objectIds);
+            if(empty($featuredFiles)) continue;
+
+            $fileHandler->addFeatureds($object, $featuredFiles);
+        }
+
+        foreach($fileHandler->getRequested() as $object => $objectIds) {
+            $files = $this->getData($types, $object, $objectIds);
+            if(empty($files)) continue;
+
+            $fileHandler->adds($object, $files);
+        }
+    }
+
+    public function setfeatured($fileId, $objectType, $objectId) {
+        // Update all to non-featured first
+        $sql = 'UPDATE '.$this->_tableData.' SET '.$this->_prefixData.'featured = ?
+            WHERE '.$this->_prefixData.'object_type = ?
+            AND '.$this->_prefixData.'object_id = ?';
+
+        $result = $this->query($sql,array(0,$objectType,$objectId));
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
+        }
+
+        // Update selected file to featured
+        $sql = 'UPDATE '.$this->_tableData.' SET '.$this->_prefixData.'featured = ?
+            WHERE '.$this->_prefixData.'object_type = ?
+            AND '.$this->_prefixData.'object_id = ?
+            AND '.$this->_prefixData.'file_id = ?';
+
+        $result = $this->query($sql, array(1,$objectType,$objectId, $fileId));
+
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
+        }
+    }
+
+    /**
+     * Delete file data.
+     * @param  integer  $fileId
+     * @param  string   $objectType
+     * @param  integer  $objectId
+     * @return boolean
+     * @throws VSException
+     */
+    public function deleteData($fileId, $objectType, $objectId) {
+        $result = $this->massDelete(array(
+            $this->_prefixData.'file_id' => $fileId,
+            $this->_prefixData.'object_type' => $objectType,
+            $this->_prefixData.'object_id' => $objectId
+        ), $this->_tableData);
+
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình xoá dữ liệu file', 'file_delete_data_erorr');
+        }
+    }
+
+    /**
+     * Load file data for item.
+     * @param  VSEntity $item
+     * @return array - List of files & their data loaded.
+     */
+    public function loadData($objectType, $objectId, $filters = array()) {
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableData.' fd
+                ON fd.'.$this->_prefixData.'file_id = f.'.$this->_primaryKey.'
+            WHERE fd.'.$this->_prefixData.'object_type = '.$this->doQuote($objectType).'
+            AND fd.'.$this->_prefixData.'object_id = '.intval($objectId).'
+            ORDER BY fd.'.$this->_prefixData.'order';
+
+        if(isset($filters['limit'])) {
+            $sql .= ' LIMIT 0,'.intval($filters['limit']);
+        }
+
+        $data = $this->query($sql);
+        $listFileData = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            $fileData = new VSFileData($file, $row);
+            $listFileData[$fileData->id()] = $fileData;
+        }
+
+        return $listFileData;
+    }
+
+    public function addData(VSEntity $item, $dataFiles = array()) {
+        if(empty($dataFiles)) return;
+
+        foreach($dataFiles['object'] as $object => $dataObject) {
+            // Load existing data to ignore adding
+            $listFileData = $this->loadData($object, $item->getId());
+            $existedIds = VSArray::keys($listFileData);
+            foreach($dataObject as $index => $data) {
+                if(in_array($data['file_id'], $existedIds)) continue;
+
+                $data['object_type'] = $object;
+                $data['object_id'] = $item->getId();
+
+                try {
+                    $file = $this->getItem($data['file_id']);
+                }
+                catch(VSException $e) {
+                    VSAlert::setError(VSString::format(
+                        $this->lang->t('file_add_data_not_found', 'Không tìm thấy file với ID <b>#%d</b> để thêm vào đối tượng <b>%s</b>'),
+                        $data['file_id'], $item->getTitle()
+                    ));
+
+                    continue;
+                }
+
+                try {
+                    $this->modelData->add($data);
+                }
+                catch(VSException $e) {
+                    VSAlert::setError(VSString::format(
+                        $this->lang->t('file_add_data_fail', 'File <b>%s</b> thêm vào đối tượng <b>%s</b> bị lỗi!'),
+                        $file->getTitle(), $item->getTitle()
+                    ));
+                }
+            }
+
+            // Set featured file
+            if(!isset($dataFiles['featured'][$object])) continue;
+
+            $this->setfeatured($dataFiles['featured'][$object], $object, $item->getId());
+        }
+    }
+
+    /**
+     * Overwrite method of VSModel::getItem().
+     * @param  integer $fileId
+     * @param  boolean $reload
+     * @return VSFileEntity
+     */
+    public function getItem($fileId = 0, $reload = false) {
+        $file = parent::getItem($fileId, $reload);
+
+        $type = $this->modelType->getItem($file->getTypeId());
+        $file->setType($type);
+
+        return $file;
+    }
+
+    /**
+     * Remove file. Overwrite method of VSModelBackend::remove().
+     * @param  integer $fileId
+     * @return VSFileEntity - Removed file.
+     * @throws VSException
+     */
+    public function remove($fileId = 0) {
+        $file = parent::remove($fileId);
+
+        $filePath = $file->getPath();
+        if(!empty($filePath)) {
+            $result = VSFile::unlink($filePath);
+            if(false === $result) {
+                throw new VSException('Xoá file <b>%s</b> thất bại', 'file_delete_fail', $fileName);
+            }
+        }
+
+        $fileName = $file->getFileName();
+        $folderPath = $file->getFolderPath();
+        $thumbPath = $folderPath.DS.IMAGE_THUMBS;
+
+        $thumbDirs = array_slice(scandir($thumbPath), 2);
+        foreach($thumbDirs as $dirName) {
+            $imgThumbPath = $thumbPath.DS.$dirName.$fileName;
+            if(!VSFile::isValid($imgThumbPath)) continue;
+
+            $result = VSFile::unlink($imgThumbPath);
+            if(false === $result) {
+                VSAlert::setError(VSString::format(
+                    $this->lang->t('file_delete_thumb_fail','Xoá file thumbnail <b>%s</b> thất bại'),
+                    $dirName.DS.$fileName
+                ));
+            }
+        }
+
+        return $file;
+    }
+
+    /**
+     * Overwrite method of VSModelBackend::add().
+     * @param  array $data
+     * @return VSFileEntity
+     */
+    public function add($data = array()) {
+        if(empty($data['name'])) {
+            throw new VSException('Tên file rỗng', 'file_add_empty_name');
+        }
+
+        if(empty($data['folder_id'])) {
+            throw new VSException('Không xác định được thư mục để upload', 'file_add_empty_folder');
+        }
+
+        $data['owner_id'] = $this->_getCreatorId();
+
+        return parent::add($data);
+    }
+
+    /**
+     * Get file in a folder.
+     * @param  VSFileFolderEntity $folder
+     * @return array - List of VSFileEntity
+     */
+    public function getByFolder(VSFileFolderEntity $folder, $filters = array()) {
+        $sql = 'SELECT * FROM '.$this->_tableName.' f
+            LEFT JOIN '.$this->_tableType.' t
+            ON t.'.$this->_prefixType.'id = f.'.$this->_fieldPrefix.'type_id';
+
+        $conditions = array();
+        $conditions[] = 'f.'.$this->_fieldPrefix.'folder_id = '.$folder->getId();
+
+        if(!empty($filters['ignore_ids'])) {
+            if(is_array($filters['ignore_ids'])) $stringIgnoreIds = VSString::implode(',', $filters['ignore_ids']);
+            else $stringIgnoreIds = trim($filters['ignore_ids'],',');
+
+            $conditions[] = 'f.'.$this->_primaryKey.' NOT IN ('.$stringIgnoreIds.')';
+        }
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        $data = $this->query($sql);
+
+        $files = array();
+        foreach($data as $row) {
+            $file = $this->parseEntity($row);
+            $type = $this->modelType->parseEntity($row);
+            $file->setType($type);
+
+            $files[$file->getId()] = $file;
+        }
+
+        return $files;
+    }
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->modelType = VSModel::getInstance()->load($this,'Type');
+        $this->modelData = VSModel::getInstance()->load($this,'Data');
+    }
+
+    public function getAll($active = false)
+    {
+       //  $elements = array();
+       //  $where    = array($this->_fieldPrefix . '' => );
+       //  if ($active) {
+       //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+       //  }
+       //  $elements['where'] = $where;
+       //  $elements['pagesize'] = ;
+        //
+       //  $data     = $this->getPaging($elements);
+       //  $items = array();
+       //  foreach ($data as $k => $v) {
+       //      $item                     = clone $this->_entity->init($v);
+       //      $items[$item->getId()] = $item;
+       //  }
+        //
+       //  $this->_items = array_merge($items, $this->_items);
+        //
+       //  return $items;
+    }
 }

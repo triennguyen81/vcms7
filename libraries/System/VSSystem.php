@@ -7,68 +7,92 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
+ * @since VCMS 7.5, System 1.0
  */
 
-require_once __DIR__.DS."VSVersion".PHP_EXT;
+require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
-    /**
-     * Initialize for system.
-     */
-    public static function init() {
-        // Initialize session
-        VSSession::start();
-        VSEvent::init();
-        // Enable VSDebug (tracy)
-        VSDebug::enable();
-        VSAlert::load();
-        // Register some process called when application shutdown
-        register_shutdown_function('VSSystem::shutdown');
-    }
-    /**
-     * Just moved from VSString. Didn't decided what to use it for yet.
-     */
-    public static function ipAddress()
-    {
-        $ipaddress = '';
-        if (getenv('HTTP_CLIENT_IP')) {
-            $ipaddress = getenv('HTTP_CLIENT_IP');
-        } else if (getenv('HTTP_X_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED_FOR');
-        } else if (getenv('HTTP_X_FORWARDED')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED');
-        } else if (getenv('HTTP_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_FORWARDED_FOR');
-        } else if (getenv('HTTP_FORWARDED')) {
-            $ipaddress = getenv('HTTP_FORWARDED');
-        } else if (getenv('REMOTE_ADDR')) {
-            $ipaddress = getenv('REMOTE_ADDR');
-        } else {
-            $ipaddress = 'UNKNOWN';
-        }
+	/**
+	 * Initialize for system.
+	 */
+	public static function init() {
+		// Initialize session
+		VSSession::start();
+		// Enable VSDebug (tracy)
+		VSDebug::enable();
+		VSAlert::load();
+		// Register some process called when application shutdown
+		register_shutdown_function('VSSystem::shutdown');
+	}
+	/**
+	 * Get server info for both Windows and Linux
+	 * @return [type] [description]
+	 * @author phu.lv@vietsol.net
+	 */
+	public static function getServerLoad() {
+		$load = array();
+		if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+			$wmi        = new COM("Winmgmts://");
+			$server     = $wmi->execquery("SELECT LoadPercentage FROM Win32_Processor");
+			$cpu_num    = 0;
+			$load_total = 0;
+			foreach ($server as $cpu) {
+				$cpu_num++;
+				$load_total += $cpu->loadpercentage;
+			}
 
-        return $ipaddress;
-    }
+			$load[] = round($load_total / $cpu_num);
 
-    // Put some system process in this method
-    public static function shutdown() {
-        VSAlert::save();
-    }
+		} else {
+			$load = sys_getloadavg();
+		}
 
-    /**
-     * Check if a variable is empty.
-     * @param  mixed  $var
-     * @return boolean
-     */
-    public static function isEmpty($var = null) {
-        return empty($var);
-    }
+		return $load[0];
+	}
+	/**
+	 * Just moved from VSString. Didn't decided what to use it for yet.
+	 */
+	public static function ipAddress() {
+		$ipaddress = '';
+		if (getenv('HTTP_CLIENT_IP')) {
+			$ipaddress = getenv('HTTP_CLIENT_IP');
+		} else if (getenv('HTTP_X_FORWARDED_FOR')) {
+			$ipaddress = getenv('HTTP_X_FORWARDED_FOR');
+		} else if (getenv('HTTP_X_FORWARDED')) {
+			$ipaddress = getenv('HTTP_X_FORWARDED');
+		} else if (getenv('HTTP_FORWARDED_FOR')) {
+			$ipaddress = getenv('HTTP_FORWARDED_FOR');
+		} else if (getenv('HTTP_FORWARDED')) {
+			$ipaddress = getenv('HTTP_FORWARDED');
+		} else if (getenv('REMOTE_ADDR')) {
+			$ipaddress = getenv('REMOTE_ADDR');
+		} else {
+			$ipaddress = 'UNKNOWN';
+		}
 
-    /**
-     * Check variable is null
-     * @param  mixed  $var
-     * @return boolean
-     */
-    public static function isNull($var = null) {
-        return is_null($var);
-    }
+		return $ipaddress;
+	}
+
+	// Put some system process in this method
+	public static function shutdown() {
+		VSAlert::save();
+	}
+
+	/**
+	 * Check if a variable is empty.
+	 * @param  mixed  $var
+	 * @return boolean
+	 */
+	public static function isEmpty($var = null) {
+		return empty($var);
+	}
+
+	/**
+	 * Check variable is null
+	 * @param  mixed  $var
+	 * @return boolean
+	 */
+	public static function isNull($var = null) {
+		return is_null($var);
+	}
 }

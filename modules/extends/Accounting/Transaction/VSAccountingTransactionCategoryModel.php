@@ -24,6 +24,24 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      protected $_prefixTransaction = 'accounting_transactions_';
 
      /**
+      * Get category specified value (id or title).
+      * If category name does not existed, create it.
+      * @param  string $value
+      * @return VSAccountingTransactionCategoryEntity
+      */
+     public function getByValue($value = '') {
+         if (is_numeric($value)) return $this->getItem($value);
+         // User may input a string
+         $category = $this->getByTitle($value);
+         if (false === $category) {
+             $category = $this->appendChild(null, array(
+                 'title' => $value,
+             ));
+         }
+
+         return $category;
+     }
+     /**
       * Perform deleteing transaction category.
       * This method will move all transactions in deleted category to new specified destination.
       * @param  VSAccountingTransactionCategoryEntity $category    - Category want to delete.
@@ -79,6 +97,25 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
          if(empty($data)) return false;
 
          return $this->parseEntity($data);
+     }
+
+     /**
+      * Suggest transaction category.
+      * @param  string  $keyword
+      * @param  integer $limit   [description]
+      * @return array   - List of VSAccountingTransactionCategoryEntity
+      */
+     public function suggest($keyword = '', $limit = 30) {
+         if(empty(trim($keyword))) return array();
+         
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
+            LIMIT 0,'.intval($limit);
+         $data = $this->query($sql);
+
+         $categories = $this->parseEntities($data);
+
+         return $categories;
      }
 
      /**

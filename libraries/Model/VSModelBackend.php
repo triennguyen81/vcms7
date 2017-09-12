@@ -82,15 +82,18 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if($this->_entity->hasField('slug')) {
-            $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
-            if($result > 0) {
-                throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+            if(VSSetting::s('seo_check_duplicate_slug',1)) {
+                $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
+                if($result > 0) {
+                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+                }
             }
+
+            $data['slug'] .= '-'.VSString::randomText(8);
         }
 
         $itemId = $this->insert($this->_entity->getMappingData());
-        if ($itemId===false) {
-            $this->back();
+        if (false === $itemId) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
                 'global_insert_item_error', get_class($this)
@@ -100,18 +103,18 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entityHasParents && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            try {
-                $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+        if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
 
-                $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-                $this->_entity->addParentIds($categoryIds);
-                $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
+            $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
+            $this->_entity->addParentIds($categoryIds);
+            $modelCategoryObject->addToItem($this, $itemId, $categoryIds);
+        }
+
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
         }
 
         $this->__saveAttribute($itemId, $data);
@@ -195,14 +198,19 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
+        $item->setId($itemId);
         // Save attribute
         $this->__saveAttribute($itemId,$data);
 
         if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
 
+        if(!empty($data['files'])) {
+            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile->addData($this->_entity, $data['files']);
+        }
+
         if ($this->_entity->hasField('slug')
         && VSSetting::s('path_auto_add', 1)) {
-            $item->setId($itemId);
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);
         }
@@ -255,7 +263,6 @@ class VSModelBackend extends VSModel
         $item = self::getItem($itemId);
 
         // Begin transaction
-        $this->start();
         if ($this->delete($itemId) === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
@@ -270,29 +277,21 @@ class VSModelBackend extends VSModel
         }
 
         $this->_removePath();
-        $this->_removeFileData($itemId);
-
-        if($this->_noCommit === false)
-            $this->end();
+        // $this->_removeFileData($item);
 
         return $item;
     }
 
-    protected function _removeFileData($itemId)
+    protected function _removeFileData($item)
     {
-        // $item = $this->_entity;
-
-        try {
-            VSFile::getInstance()->deleteMultiData(VSRequest::vs(0), $itemId);
-        } catch (VSException $e) {
-            VSDebug::logError('Delete file data of [' . $item->getTitle() . '] fail because: ' . $e->message());
-        }
+        // $modelFile = VSModel::getInstance()->load('File');
+        // $modelFile->removeData($item);
     }
 
     protected function _removePath()
     {
         $item = $this->_entity;
-        if (!$item->hasField('slug')) {
+        if (!$item->hasField('slug') && VSSetting::s('path_auto_add', 1) == 0) {
             return;
         }
 
@@ -327,7 +326,7 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = array(), $tableName = '')
     {
-        if(empty($data)) {ddd($data);
+        if(empty($data)) {
             throw new VSException(__METHOD__." - Data is empty to insert");
         }
 

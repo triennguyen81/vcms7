@@ -93,6 +93,8 @@ function refreshOrder() {
 }
 {% endif %}
 $('#order-data').on('change','.order-status',function(){
+    blockPage();
+
     var url = "{{ MODULE_URL }}updatestatus";
     var status = $(this).val();
     $.post(url,{ orderId: $(this).data('id'), value: $(this).val() })
@@ -101,9 +103,12 @@ $('#order-data').on('change','.order-status',function(){
             notie.alert(1,data.message, 3);
         }
         else notie.alert(3, data.message,3 );
+
+        unBlockPage();
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+        unBlockPage();
     });
 });
 </script>

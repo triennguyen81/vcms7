@@ -23,6 +23,24 @@ window.onload = function() {
 }
 // Global loading before window onload
 $('.select2, .vs-select').select2({ language: 'vi' });
+// Just for saving which select2 is openning to create tag
+var $openingSelect2 = null;
+$('body').on('select2:open','select', function (e) {
+    // select2 is opened, handle event
+    $openingSelect2 = $(this);
+});
+$('body').on('keyup', '.select2-search__field', function(e) {
+    if(e.keyCode !== 13) return;
+    // Get its option
+    var $select2Options = $openingSelect2.data('select2').options.options;
+    if($select2Options.tags === false) return;
+
+    $openingSelect2.html('')
+    .append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
+    .trigger('change').select2('close');
+
+    $openingSelect2 = null;
+});
 // Make select2 auto open when focused
 $(window).keyup(function(e){
     if(e.keyCode == 9) {
@@ -40,8 +58,23 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    hideMessage: function() {
+        $('.ajax-message').hide('slow');
+    },
+    showInfo: function($message, $title) {
+        $('#ajax-info-msg').html($message);
+        $('#ajax-info').show('slow');
+    },
+    /**
+     * Show error box.
+     * @param  {String} $message
+     * @param  {String} $title
+     */
+    showError: function($message, $title) {
+        $('#ajax-error-msg').html($message);
+        $('#ajax-error').show('slow');
+    },
     tabs: function($selector) {
-        console.log('function called');
         $selector.on('show.bs.tab','.nav-tabs a[data-toggle="tab"]', function (e) {
             var $url = $(this).attr("href"); // the remote url for content
             var $target = $($(this).data("target")); // the target pane
@@ -82,7 +115,7 @@ $vsAdmin = {
             }
         })
         .fail(function( $jqXHR, $textStatus ) {
-            var $response = { jqXHR: $jqxHR, message: $textStatus };
+            var $response = { jqXHR: $jqXHR, message: $textStatus };
             $options.fail($response);
         });
 
@@ -179,13 +212,14 @@ $vsAdmin = {
 
         // Set default format if format callback is not set
         if(!$vsSystem.isDefined($data.formatCallback)) {
-            $data.formatCallback = function(data) {
+            $data.formatCallback = function(data, container) {
                 if($data.displaySelectedMessage == true && data.hasSelected == true) {
-                    var $select2Instance = $data.container.data('select2');
-                    $select2Instance.trigger('results:message', {
-                        message: 'selectedMessage'
-                    });
-                    return;
+                    // var $select2Instance = $data.container.data('select2');console.log('selected');
+                    // $select2Instance.trigger('results:message', {
+                    //     message: 'selectedMessage'
+                    // });
+                    container.append($data.selectedMessage);
+                    return false;
                 }
 
                 var markup = "<div class='select2-result clearfix'>" +
@@ -206,6 +240,7 @@ $vsAdmin = {
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
+        if(!$vsSystem.isDefined($data.cache)) $data.cache = true;
 
         $data.container.select2({
             language: $data.language,
@@ -226,6 +261,7 @@ $vsAdmin = {
     		    }
     		},
             ajax: {
+                async: true,
                 url: function() {
                     var $url = $data.url;
                     if($vsSystem.isDefined($data.ignoreIds)) {
@@ -259,7 +295,7 @@ $vsAdmin = {
                         }
                     };
                 },
-                cache: true,
+                cache: $data.cache,
 
             },
             escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
@@ -273,16 +309,6 @@ $vsAdmin = {
             this.dropdown._resizeDropdown();
             this.dropdown._positionDropdown();
         });
-
-        if($data.tags) {
-            $('body').on('keyup', '.select2-search__field', function(e) {
-                if(e.keyCode === 13) {
-                    $data.container.append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
-                    $data.container.trigger('change');
-                    $data.container.select2('close');
-                }
-            });
-        }
     },
     /**
      * Activate a menu with specified path.
@@ -296,14 +322,6 @@ $vsAdmin = {
     autoActivateMenu: function(){
         $('#sidebar-menu .active').parents('li').each(function() {
             $(this).addClass('active');
-        });
-
-        // Activate module menu
-        var $url = $vsString.removeLast($moduleURL,'/');
-        $('#sidebar-menu a').each(function(){
-            if($(this).attr('href') == $url) {
-                $(this).parent('li').addClass('active');
-            }
         });
     }
 }

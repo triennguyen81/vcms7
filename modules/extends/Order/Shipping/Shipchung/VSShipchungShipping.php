@@ -30,7 +30,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
             $data['payment'] = VSSetting::s('shipping_shipchung_payment', 2);
         }
 
-        if(empty($data['payment_cod'])) {
+        if (empty($data['payment_cod'])) {
             $data['payment_cod'] = VSSetting::s('shipping_shipchung_payment_cod', 2);
         }
 
@@ -51,13 +51,13 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'BoxSize' => $data['boxSize'],
             ),
             'Config'      => array(
-                'Service'   => $data['service'], // 1: slow, 2: fast
-                'CoD'       => $data['cod'],
-                'Protected' => $data['protected'],
-                'Checking'  => $data['checking'],
-                'Fragile'   => $data['fragile'],
-                'Payment'   => $data['payment'],
-                'PaymentCod' => $data['payment_cod']
+                'Service'    => $data['service'], // 1: slow, 2: fast
+                'CoD'        => $data['cod'],
+                'Protected'  => $data['protected'],
+                'Checking'   => $data['checking'],
+                'Fragile'    => $data['fragile'],
+                'Payment'    => $data['payment'],
+                'PaymentCod' => $data['payment_cod'],
             ),
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key', "merchant_key_setting_value"),
         );
@@ -71,10 +71,10 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         $body = VSJson::decode($response->body);
 
         $shippingFee = intval($body['data']['pvc'])
-            +intval($body['data']['vas']['cod'])
-            +intval($body['data']['vas']['protected'])
-            -intval($body['data']['discount']['pvc'])
-            -intval($body['data']['discount']['pcod']);
+         + intval($body['data']['vas']['cod'])
+         + intval($body['data']['vas']['protected'])
+         - intval($body['data']['discount']['pvc'])
+         - intval($body['data']['discount']['pcod']);
         return $shippingFee;
     }
 
@@ -188,7 +188,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
             $data['payment'] = VSSetting::s('shipping_shipchung_payment', 2);
         }
 
-        if(empty($data['payment_cod'])) {
+        if (empty($data['payment_cod'])) {
             $data['payment_cod'] = VSSetting::s('shipping_shipchung_payment_cod', 2);
         }
 
@@ -208,7 +208,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'City'     => VSSetting::s('shipping_shipchung_from_city_id', 52),
                 'Province' => VSSetting::s('shipping_shipchung_from_province_id', 569),
                 'Ward'     => VSSetting::s('shipping_shipchung_from_ward_id', 4312),
-                'Stock'     => VSSetting::s('shipping_shipchung_from_stock_id', '')
+                'Stock'    => VSSetting::s('shipping_shipchung_from_stock_id', ''),
             ),
             'To'          => array(
                 'Name'     => $order->getReceiverName(),
@@ -224,23 +224,23 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
                 'Weight'      => $order->weight(), // chua tinh duoc khoi luong
                 'Code'        => $order->getCode(), //chua tao don hang -> chua co code
                 'Quantity'    => $quantity,
-                'ProductName' => $productName
+                'ProductName' => $productName,
             ),
             'Config'      => array(
-                'Service'   => $data['service'], // 1: slow, 2: fast
-                'CoD'       => $data['cod'],
-                'Protected' => $data['protected'],
-                'Checking'  => $data['checking'],
-                'Fragile'   => $data['fragile'],
-                'Payment'   => $data['payment'],
-                'PaymentCod' => $data['payment_cod']
+                'Service'    => $data['service'], // 1: slow, 2: fast
+                'CoD'        => $data['cod'],
+                'Protected'  => $data['protected'],
+                'Checking'   => $data['checking'],
+                'Fragile'    => $data['fragile'],
+                'Payment'    => $data['payment'],
+                'PaymentCod' => $data['payment_cod'],
             ),
             'Courier'     => "1", //Id chuyen phat nhanh
             'Domain'      => $_SERVER['HTTP_HOST'],
             'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key', "merchant_key_setting_value"),
         );
 
-        if(VSSetting::s('shipping_shipchung_post_collect_field',0)) {
+        if (VSSetting::s('shipping_shipchung_post_collect_field', 0)) {
             $postData['Order']['Collect'] = (($order->getPaymentType() == VSPaymentType::COD) ? $order->getTotal() : 0);
         }
 
@@ -255,9 +255,9 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         $order->setTrackingCode($body['data']['TrackingCode']);
 
         $shippingFee = intval($body['data']['ShowFee']['pvc'])
-            +intval($body['data']['ShowFee']['cod'])
-            +intval($body['data']['ShowFee']['pbh'])
-            -intval($body['data']['Discount']);
+         + intval($body['data']['ShowFee']['cod'])
+         + intval($body['data']['ShowFee']['pbh'])
+         - intval($body['data']['Discount']);
         return $shippingFee;
     }
 }

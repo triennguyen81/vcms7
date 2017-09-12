@@ -9,244 +9,294 @@
  * @since VCMS 7.5, Pos 1.0
  */
 
-class VSPosTargetModel extends VSModelBackend {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'pos_targets';
-     protected $_primaryKey     = 'pos_targets_id';
-     protected $_fieldPrefix    = 'pos_targets_';
+class VSPosTargetModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'pos_targets';
+    protected $_primaryKey     = 'pos_targets_id';
+    protected $_fieldPrefix    = 'pos_targets_';
 
-     protected $_tableTargetWeekdays = TABLE_PREFIX.'pos_target_weekdays';
-     protected $_prefixTargetWeekdays = 'pos_target_weekdays_';
+    protected $_tableTargetWeekdays  = TABLE_PREFIX . 'pos_target_weekdays';
+    protected $_prefixTargetWeekdays = 'pos_target_weekdays_';
 
-     public $modelTargetWeekdays = null;
-     public $modelTargetDay = null;
-     public $modelTargetPrice = null;
-     public $modelProduct = null;
+    public $modelTargetWeekdays = null;
+    public $modelTargetDay      = null;
+    public $modelTargetPrice    = null;
+    public $modelProduct        = null;
 
-     public function addToPos(VSPosEntity $pos, $data = array()) {
-         $targetDayProductIds = VSArray::shift($data['target_days']);
-         $creatorId = $this->_getCreatorId();
+    /**
+     * Update product data like title and sku to target product.
+     * @param  VSProductEntity $product
+     * @param  array           $data
+     * @return boolean
+     */
+    public function updateProduct(VSProductEntity $product, $data = array()) {
+        if(empty($data)) return true;
 
-         $targetIds = array();
-         foreach ($targetDayProductIds as $key => $productId) {
-             if (empty($productId)) {
-                 continue;
-             }
+        $sql = 'UPDATE '.$this->_tableName.' SET
+            '.$this->_fieldPrefix.'product_title = ?,
+            '.$this->_fieldPrefix.'product_sku = ?
+            WHERE '.$this->_fieldPrefix.'product_id = ?';
 
-             $product = $this->modelProduct->getItem($productId);
-             $dataTarget = array(
-                 'creator_id' => $creatorId,
-                 'pos_id' => $pos->getId(),
-                 'product_id' => $product->getId(),
-                 'product_title' => $product->getTitle(),
-                 'product_sku' => $product->getSku()
-             );
+        $result = $this->query($sql, array($data['title'], $data['sku'], $product->getId()));
 
-             $targetId = $this->add($dataTarget);
-             $targetIds[$product->getId()] = $targetId;
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật sản phẩm', 'pos_target_product_update_error');
+        }
 
-             $this->modelTargetPrice->add(array(
-                 'target_id' => $targetId,
-                 'price' => $product->getPrice()
-             ));
+        true;
+    }
 
-             foreach($data['target_days'] as $date => $quantities) {
-                 if(empty($quantities[$key])) continue;
+    /**
+     * Check if there is any product is in targets by specified product id.
+     * @param  integer  $productId
+     * @return boolean
+     */
+    public function hasProduct(VSProductEntity $product)
+    {
+        return $this->count(
+            $this->_fieldPrefix . 'product_id = ' . $product->getId()
+        ) > 0;
+    }
 
-                 $dataTargetDay = array(
-                     'creator_id' => $creatorId,
-                     'target_id' => $targetId,
-                     'date' => $date,
-                     'quantity' => $quantities[$key]
-                 );
+    public function addToPos(VSPosEntity $pos, $data = array())
+    {
+        $targetDayProductIds = VSArray::shift($data['target_days']);
+        $creatorId           = $this->_getCreatorId();
 
-                 $this->modelTargetDay->add($dataTargetDay);
-             }
-         }
+        $targetIds = array();
+        foreach ($targetDayProductIds as $key => $productId) {
+            if (empty($productId)) {
+                continue;
+            }
 
-         $targetWeekdayProductIds = VSArray::shift($data['target_weekdays']);
-         $dataWeekdays = $data['target_weekdays'];
-         foreach($targetWeekdayProductIds as $key => $productId) {
-             if (empty($productId)) {
-                 continue;
-             }
+            $product    = $this->modelProduct->getItem($productId);
+            $dataTarget = array(
+                'creator_id'    => $creatorId,
+                'pos_id'        => $pos->getId(),
+                'product_id'    => $product->getId(),
+                'product_title' => $product->getTitle(),
+                'product_sku'   => $product->getSku(),
+            );
 
-             if(!isset($targetIds[$productId])) {
-                 $product = $this->modelProduct->getItem($productId);
-                 $dataTarget = array(
-                     'creator_id' => $creatorId,
-                     'pos_id' => $pos->getId(),
-                     'product_id' => $product->getId(),
-                     'product_title' => $product->getTitle(),
-                     'product_sku' => $product->getSku()
-                 );
-                 $targetId = $this->add($dataTarget);
+            $targetId                     = $this->add($dataTarget);
+            $targetIds[$product->getId()] = $targetId;
 
-                 $this->modelTargetPrice->add(array(
-                     'target_id' => $targetId,
-                     'price' => $product->getPrice()
-                 ));
-             } else $targetId = $targetIds[$productId];
+            $this->modelTargetPrice->add(array(
+                'target_id' => $targetId,
+                'price'     => $product->getPrice(),
+            ));
 
-             $dataTargetWeekDays = array(
-                 'target_id' => $targetId,
-                 'monday' => $dataWeekdays[1][$key],
-                 'tuesday' => $dataWeekdays[2][$key],
-                 'wednesday' => $dataWeekdays[3][$key],
-                 'thursday' => $dataWeekdays[4][$key],
-                 'friday' => $dataWeekdays[5][$key],
-                 'saturday' => $dataWeekdays[6][$key],
-                 'sunday' => $dataWeekdays[7][$key]
-             );
+            foreach ($data['target_days'] as $date => $quantities) {
+                if (empty($quantities[$key])) {
+                    continue;
+                }
 
-             $this->modelTargetWeekdays->add($dataTargetWeekDays);
-         }
-     }
+                $dataTargetDay = array(
+                    'creator_id' => $creatorId,
+                    'target_id'  => $targetId,
+                    'date'       => $date,
+                    'quantity'   => $quantities[$key],
+                );
 
-     public function getAllGroupByProducts($filters = array()) {
-         $sql = 'SELECT t.*, SUM(tw.'.$this->_prefixTargetWeekdays.'monday) AS '.$this->_prefixTargetWeekdays.'monday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'tuesday) AS '.$this->_prefixTargetWeekdays.'tuesday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'wednesday) AS '.$this->_prefixTargetWeekdays.'wednesday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'thursday) AS '.$this->_prefixTargetWeekdays.'thursday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'friday) AS '.$this->_prefixTargetWeekdays.'friday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'saturday) AS '.$this->_prefixTargetWeekdays.'saturday,
-                 SUM(tw.'.$this->_prefixTargetWeekdays.'sunday) AS '.$this->_prefixTargetWeekdays.'sunday
-             FROM '.$this->_tableTargetWeekdays.' tw
-             LEFT JOIN '.$this->_tableName.' t
-                ON t.'.$this->_fieldPrefix.'id = tw.'.$this->_prefixTargetWeekdays.'target_id
-            GROUP BY t.'.$this->_fieldPrefix.'product_id
-            ORDER BY t.'.$this->_fieldPrefix.'product_title';
-         $data = $this->query($sql);
+                $this->modelTargetDay->add($dataTargetDay);
+            }
+        }
 
-         $targets = array();
-         $productIds = array();
-         foreach($data as $row) {
-             $target = $this->parseEntity($row);
-             $weekdaysTarget = $this->modelTargetWeekdays->parseEntity($row);
-             $target->setWeekdaysTarget($weekdaysTarget);
+        $targetWeekdayProductIds = VSArray::shift($data['target_weekdays']);
+        $dataWeekdays            = $data['target_weekdays'];
+        foreach ($targetWeekdayProductIds as $key => $productId) {
+            if (empty($productId)) {
+                continue;
+            }
 
-             $targets[$target->getId()] = $target;
-             $productIds[] = $target->getProductId();
-         }
+            if (!isset($targetIds[$productId])) {
+                $product    = $this->modelProduct->getItem($productId);
+                $dataTarget = array(
+                    'creator_id'    => $creatorId,
+                    'pos_id'        => $pos->getId(),
+                    'product_id'    => $product->getId(),
+                    'product_title' => $product->getTitle(),
+                    'product_sku'   => $product->getSku(),
+                );
+                $targetId = $this->add($dataTarget);
 
-         if(!empty($filters['load_product']) && $filters['load_product'] === true) {
-             $products = $this->modelProduct->getByIds($productIds);
-             foreach($targets as $target) {
-                 $target->setProduct($products[$target->getProductId()]);
-             }
-         }
+                $this->modelTargetPrice->add(array(
+                    'target_id' => $targetId,
+                    'price'     => $product->getPrice(),
+                ));
+            } else {
+                $targetId = $targetIds[$productId];
+            }
 
-         return $targets;
-     }
+            $dataTargetWeekDays = array(
+                'target_id' => $targetId,
+                'monday'    => $dataWeekdays[1][$key],
+                'tuesday'   => $dataWeekdays[2][$key],
+                'wednesday' => $dataWeekdays[3][$key],
+                'thursday'  => $dataWeekdays[4][$key],
+                'friday'    => $dataWeekdays[5][$key],
+                'saturday'  => $dataWeekdays[6][$key],
+                'sunday'    => $dataWeekdays[7][$key],
+            );
 
-     public function getAll($filters = array()) {
-         $conditions = array();
+            $this->modelTargetWeekdays->add($dataTargetWeekDays);
+        }
+    }
 
-         if(isset($filters['status'])) {
-             $status = 0;
-             if(true === $filters['status']) $status = 1;
+    public function getAllGroupByProducts($filters = array())
+    {
+        $sql = 'SELECT t.*, SUM(tw.' . $this->_prefixTargetWeekdays . 'monday) AS ' . $this->_prefixTargetWeekdays . 'monday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'tuesday) AS ' . $this->_prefixTargetWeekdays . 'tuesday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'wednesday) AS ' . $this->_prefixTargetWeekdays . 'wednesday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'thursday) AS ' . $this->_prefixTargetWeekdays . 'thursday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'friday) AS ' . $this->_prefixTargetWeekdays . 'friday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'saturday) AS ' . $this->_prefixTargetWeekdays . 'saturday,
+                 SUM(tw.' . $this->_prefixTargetWeekdays . 'sunday) AS ' . $this->_prefixTargetWeekdays . 'sunday
+             FROM ' . $this->_tableTargetWeekdays . ' tw
+             LEFT JOIN ' . $this->_tableName . ' t
+                ON t.' . $this->_fieldPrefix . 'id = tw.' . $this->_prefixTargetWeekdays . 'target_id
+            GROUP BY t.' . $this->_fieldPrefix . 'product_id
+            ORDER BY t.' . $this->_fieldPrefix . 'product_title';
+        $data = $this->query($sql);
 
-             $conditions['status'] = $status;
-         }
+        $targets    = array();
+        $productIds = array();
+        foreach ($data as $row) {
+            $target         = $this->parseEntity($row);
+            $weekdaysTarget = $this->modelTargetWeekdays->parseEntity($row);
+            $target->setWeekdaysTarget($weekdaysTarget);
 
-         $sql = '';
-         if(!empty($filters['group_by'])) {
-            $sql .= 'GROUP BY '.VSString::implode(',', $filters['group_by'], $this->_fieldPrefix.'%s');
-         }
+            $targets[$target->getId()] = $target;
+            $productIds[]              = $target->getProductId();
+        }
 
-         $data = $this->get(array(),$conditions, $sql);
+        if (!empty($filters['load_product']) && $filters['load_product'] === true) {
+            $products = $this->modelProduct->getByIds($productIds);
+            foreach ($targets as $target) {
+                $target->setProduct($products[$target->getProductId()]);
+            }
+        }
 
-         $targets = array();
-         $productIds = array();
-         foreach($data as $row) {
-             $target = $this->parseEntity($row);
-             $targets[$target->getId()] = $target;
-             $productIds[] = $target->getProductId();
-         }
+        return $targets;
+    }
 
-         if(!empty($filters['load_product']) && $filters['load_product'] === true) {
-             $products = $this->modelProduct->getByIds($productIds);
-             foreach($targets as $target) {
-                 $target->setProduct($products[$target->getProductId()]);
-             }
-         }
+    public function getAll($filters = array())
+    {
+        $conditions = array();
 
-         $this->modelTargetWeekdays->loadByTargets($targets);
+        if (isset($filters['status'])) {
+            $status = 0;
+            if (true === $filters['status']) {
+                $status = 1;
+            }
 
-         return $targets;
-     }
+            $conditions['status'] = $status;
+        }
 
-     public function getItem($targetId = 0, $reload = false) {
-         $target = parent::getItem($targetId, $reload);
+        $sql = '';
+        if (!empty($filters['group_by'])) {
+            $sql .= 'GROUP BY ' . VSString::implode(',', $filters['group_by'], $this->_fieldPrefix . '%s');
+        }
 
-         $product = $this->modelProduct->getItem($target->getProductId());
-         $target->setProduct($product);
-         $this->modelTargetWeekdays->getByTarget($target);
+        $data = $this->get(array(), $conditions, $sql);
 
-         return $target;
-     }
+        $targets    = array();
+        $productIds = array();
+        foreach ($data as $row) {
+            $target                    = $this->parseEntity($row);
+            $targets[$target->getId()] = $target;
+            $productIds[]              = $target->getProductId();
+        }
 
-     public function loadTargetDays($targets = array(), VSDateTimeRange $dateRange = null) {
-         if(empty($targets) || null === $dateRange) return array();
+        if (!empty($filters['load_product']) && $filters['load_product'] === true) {
+            $products = $this->modelProduct->getByIds($productIds);
+            foreach ($targets as $target) {
+                $target->setProduct($products[$target->getProductId()]);
+            }
+        }
 
-         $dayTargets = $this->modelTargetDay->loadByTargets($targets, $dateRange);
+        $this->modelTargetWeekdays->loadByTargets($targets);
 
-         return $dayTargets;
-     }
+        return $targets;
+    }
 
-     /**
-      * Get target by pos.
-      * @param  VSPosEntity $pos
-      * @return VSPosTargetEntity
-      */
-     public function loadByPos(VSPosEntity $pos, $loadProduct = false) {
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'pos_id' => $pos->getId()
-         ));
+    public function getItem($targetId = 0, $reload = false)
+    {
+        $target = parent::getItem($targetId, $reload);
 
-         $targets = array();
-         $productIds = array();
-         foreach($data as $row) {
-             $target = $this->parseEntity($row);
-             $targets[$target->getId()] = $target;
-             $productIds[] = $target->getProductId();
-         }
+        $product = $this->modelProduct->getItem($target->getProductId());
+        $target->setProduct($product);
+        $this->modelTargetWeekdays->getByTarget($target);
 
-         if(false !== $loadProduct) {
-             $products = $this->modelProduct->getByIds($productIds);
-             foreach($targets as $target) {
-                 $target->setProduct($products[$target->getProductId()]);
-             }
-         }
+        return $target;
+    }
 
-         $this->modelTargetWeekdays->loadByTargets($targets);
+    public function loadTargetDays($targets = array(), VSDateTimeRange $dateRange = null)
+    {
+        if (empty($targets) || null === $dateRange) {
+            return array();
+        }
 
-         return $targets;
-     }
+        $dayTargets = $this->modelTargetDay->loadByTargets($targets, $dateRange);
 
-      /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+        return $dayTargets;
+    }
 
-         return self::$__instance;
-     }
+    /**
+     * Get target by pos.
+     * @param  VSPosEntity $pos
+     * @return VSPosTargetEntity
+     */
+    public function loadByPos(VSPosEntity $pos, $loadProduct = false)
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'pos_id' => $pos->getId(),
+        ));
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-         $this->modelTargetWeekdays = VSModel::getInstance()->load($this,'TargetWeekdays');
-         $this->modelTargetDay = VSModel::getInstance()->load($this,'TargetDay');
-         $this->modelTargetPrice = VSModel::getInstance()->load($this,'TargetPrice');
-         $this->modelProduct = VSModel::getInstance()->load('Product');
-     }
+        $targets    = array();
+        $productIds = array();
+        foreach ($data as $row) {
+            $target                    = $this->parseEntity($row);
+            $targets[$target->getId()] = $target;
+            $productIds[]              = $target->getProductId();
+        }
+
+        if (false !== $loadProduct) {
+            $products = $this->modelProduct->getByIds($productIds);
+            foreach ($targets as $target) {
+                $target->setProduct($products[$target->getProductId()]);
+            }
+        }
+
+        $this->modelTargetWeekdays->loadByTargets($targets);
+
+        return $targets;
+    }
+
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity             = VSEntity::getInstance()->load($this);
+        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'TargetWeekdays');
+        $this->modelTargetDay      = VSModel::getInstance()->load($this, 'TargetDay');
+        $this->modelTargetPrice    = VSModel::getInstance()->load($this, 'TargetPrice');
+        $this->modelProduct        = VSModel::getInstance()->load('Product');
+    }
 }

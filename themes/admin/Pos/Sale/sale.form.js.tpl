@@ -16,7 +16,7 @@ $(document).ready(function(){
 });
 // Initialize for auto numeric
 $('#pos-sale-total').autoNumeric('init', { aSign: '$ ' });
-// This button created when called .btn-warehouse-tracking-add.
+// This button created when called .warehouse-tracking-btn-add.
 $('body').on('click','.btn-pos-sale-product-delete', function(){
      var $row = $(this).parents('tr');
      $row.remove();

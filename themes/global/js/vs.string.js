@@ -20,6 +20,26 @@ $vsString = {
 
         return $array.join($separator);
     },
+    /**
+     * Get first element of a string splited by specified separator.
+     * @param  {String}  $string         - String to get element.
+     * @param  {Integer} $index          - The index of separator to get until it.
+     * @param  {String}  [$separator=''] - Separator to split string.
+     * @return {String}
+     */
+    getUntil: function($string, $index, $separator = ' ') {
+        var $array = $string.toString().split($separator);
+        var $string = '';
+
+        for($i = 0; $i<$index; $i++) {
+            $string += $array[$i];
+            if($i!=$index-1) {
+                $string += $separator;
+            }
+        }
+
+        return $string;
+    },
     removeLast: function($string, $separator = ' ') {
         var $array = $string.toString().split($separator);
         $array.splice($array.length-1);

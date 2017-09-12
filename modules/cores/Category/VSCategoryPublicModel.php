@@ -98,8 +98,8 @@ class VSCategoryPublicModel extends VSCategory
         $orderString = ' ORDER BY '.$this->_fieldPrefix.'left';
         if(!empty($order)) $orderString = ' ORDER BY '.VSString::implode(',',$order,$this->_fieldPrefix.'%s');
 
-        $sql = 'SELECT * FROM '.$this->_tableName.
-            ' WHERE '.$this->_fieldPrefix.'title IN('.VSString::implode(',',$titles,''%s'').')'.
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'title IN('.VSString::implode(',',$titles,'\'%s\'').')'.
             $orderString;
         $data = $this->query($sql);
 
@@ -170,7 +170,7 @@ class VSCategoryPublicModel extends VSCategory
         }
 
         $sql = 'SELECT * FROM '.TABLE_PREFIX.'categories c
-            WHERE c.'.$this->_fieldPrefix.'title LIKE '%'.$keyword.'%'
+            WHERE c.'.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
             AND c.'.$this->_fieldPrefix.'left > '.$parentCategory->getLeft().'
             AND c.'.$this->_fieldPrefix.'right < '.$parentCategory->getRight();
         $data = $this->query($sql);

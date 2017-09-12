@@ -38,7 +38,7 @@ class VSControllerPublic extends VSController
         $this->lang   = VSLanguagePublic::getInstance();
 
         $publicTheme = $this->setting->s('global_public_theme', 'public');
-        require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
+        require_once VS_THEME_PATH . $publicTheme . DS . 'VSThemeLoader' . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view      = VSView::getInstance($this, $publicThemePath, VS_THEMES_CACHE_PATH . $publicTheme);
@@ -49,6 +49,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
 
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('PATH', VSPath::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
@@ -64,7 +65,7 @@ class VSControllerPublic extends VSController
         }
         $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
-        $this->view->addNav($this->lang->t('home_page_link_title',"Trang chủ"),'');
+        $this->view->addNav($this->lang->t('home_page_link_title', 'Trang chủ'), '');
     }
 
     /**
@@ -81,8 +82,8 @@ class VSControllerPublic extends VSController
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
         $moduleName = VSModule::parseName($this);
-        $methodAction = "init".ucfirst($actionName).$moduleName;
-        $methodModule = "init".$moduleName;
+        $methodAction = 'init'.ucfirst($actionName).$moduleName;
+        $methodModule = 'init'.$moduleName;
 
         // Load all global processing
         $publicLoader->globalLoad($this);
@@ -97,13 +98,14 @@ class VSControllerPublic extends VSController
         }
     }
 
-    public function finalize() {
+    public function finalize()
+    {
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
         $moduleName = VSModule::parseName($this);
-        $methodAction = "final".ucfirst($actionName).$moduleName;
-        $methodModule = "final".$moduleName;
+        $methodAction = 'final'.ucfirst($actionName).$moduleName;
+        $methodModule = 'final'.$moduleName;
 
         // Calling custom action hook
         if (method_exists($publicLoader, $methodAction)) {
@@ -116,14 +118,17 @@ class VSControllerPublic extends VSController
         }
 
         // Call final loading for global
-        if(method_exists($publicLoader,'finalGlobalLoad')) {
+        if (method_exists($publicLoader, 'finalGlobalLoad')) {
             $publicLoader->finalGlobalLoad($this);
         }
 
-        if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
+        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging', $paging);
-            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
+            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page'))));
         }
+
+        // Load all requested files
+        VSFileHandler::load();
     }
 
     /**
@@ -131,7 +136,7 @@ class VSControllerPublic extends VSController
      * show a well-designed error message or something more useful for your users).
      * You can see this in action in action in /core/Application.php -> __construct
      */
-    public function error404($message = "")
+    public function error404($message = '')
     {
         if (!$this instanceof VSVirtualPublicController) {
             // Find down the reason
@@ -139,8 +144,8 @@ class VSControllerPublic extends VSController
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
-            $this->view->render('Error/404',array(
-                'message' => $message
+            $this->view->render('Error/404', array(
+                'message' => $message,
             ));
             exit;
         }
@@ -160,7 +165,7 @@ class VSControllerPublic extends VSController
     //     $action = VSRequest::vs(1);
     //     if($action == 'category') {
     //         $categoryId = VSRequest::vs(2);
-    //         $modelCategory = VSModel::getInstance()->load("Category");
+    //         $modelCategory = VSModel::getInstance()->load('Category');
     //         try {
     //             $category = $modelCategory->getItem($categoryId);
     //         }

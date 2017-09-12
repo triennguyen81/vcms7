@@ -23,9 +23,7 @@
             </div>
         </div>
         <div class="col-md-6">
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                {% include 'File/data.tpl' %}
-            {% endif %}
+            {% fileinput 'promotion' = promotion.getId type = 'image' %}
         </div>
     </div>
 

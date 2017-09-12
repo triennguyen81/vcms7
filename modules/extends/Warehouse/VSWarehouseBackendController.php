@@ -11,7 +11,7 @@
 
 require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
 
-class VSWarehouseBackendController extends VSControllerBackend
+class VSWarehouseBackendController extends VSControllerERP
 {
     private static $__instance = null;
     /**
@@ -32,7 +32,82 @@ class VSWarehouseBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking/');
+        $this->modelTrackingTime = VSModel::getInstance()->load($this->model,'Tracking/TrackingTime');
         $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'Tracking/TrackingItem');
+    }
+
+    public function suggest() {
+        $keyword = $this->request->get('keyword');
+        $page = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+
+        $this->model->suggest($keyword, $ignoreIds);
+        $this->model->getAll(array(
+            'status' => true,
+            'limit' => 30
+        ));
+
+        $warehouses = $this->model->getItems();
+
+        $result = array();
+        foreach($warehouses as $warehouse) {
+            $a['id'] = $warehouse->getId();
+            $a['text'] = $warehouse->getTitle();
+            $result[] = $a;
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postTrackingDetail() {
+        VSJson::process(function(){
+            $trackingId = $this->request->post('tracking_id');
+
+            $tracking = $this->modelTracking->getItem($trackingId);
+            // Get saved date range
+            $dateRange = $this->getDateRange();
+            $trackingTimes = $this->modelTrackingTime->loadByTracking($tracking, $dateRange);
+
+            if(empty($trackingTimes)) {
+                throw new VSException(
+                    'Không có hoạt động bán hàng nào cho sản phẩm này đối với ngày được chọn',
+                    'pos_sale_detail_empty'
+                );
+            }
+
+            $result['html'] = $this->view->render('Warehouse/tracking.detail.times', array(
+                'tracking' => $tracking,
+                'trackingTimes' => $trackingTimes
+            ), false);
+
+            return $result;
+        });
+    }
+
+    public function tracking() {
+        $warehouseId = $this->request->vs(2);
+        $viewType = $this->request->get('view');
+
+        $this->view->addNav($this->lang->t('warehouse_tracking_view_nav', 'Thống kê kho hàng'), 'warehouse/tracking/'.$warehouseId);
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            // Get saved date range
+            $dateRange = $this->getDateRange();
+            // Load tracking products by warehouse
+            if(empty($viewType)) $warehouseStatistic = $this->modelTrackingTime->getStatisticByDateRange($dateRange, $warehouse);
+            else $warehouseStatistic = $this->modelTracking->getStatisticByDateRange($dateRange, $warehouse);
+
+            $this->view->render('warehouse/tracking', array(
+                'warehouse' => $warehouse,
+                'dateRange' => $dateRange,
+                'warehouseStatistic' => $warehouseStatistic
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse');
+        }
     }
 
     public function postQuantity() {
@@ -149,67 +224,67 @@ class VSWarehouseBackendController extends VSControllerBackend
         ));
     }
 
-    private function __getGroups()
-    {
-        $groups = array();
+    // private function __getGroups()
+    // {
+    //     $groups = array();
+    //
+    //     $modelPermission = VSModel::getInstance()->load('Permission');
+    //     $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+    //     $groups          = $modelGroup->getAll(true);
+    //
+    //     return $groups;
+    // }
 
-        $modelPermission = VSModel::getInstance()->load('Permission');
-        $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
-        $groups          = $modelGroup->getAll(true);
+    // public function create(){
+    //     $groups = $this->__getGroups();
+    //     // $lastDayOfMonth = VSDateTime::lastDayOfMonth();
+    //
+    //     $this->view->render('Pos/form', array(
+    //         'groups' => $groups,
+    //         'lastDayOfMonth' => $lastDayOfMonth
+    //     ));
+    // }
 
-        return $groups;
-    }
-
-    public function create(){
-        $groups = $this->__getGroups();
-        // $lastDayOfMonth = VSDateTime::lastDayOfMonth();
-
-        $this->view->render('Pos/form', array(
-            'groups' => $groups,
-            'lastDayOfMonth' => $lastDayOfMonth
-        ));
-    }
-
-    public function postSave(){
-        $pos = $this->_checkRequestId();
-
-        $data = $this->request->post();
-
-        $postData = $this->validate->run($data, array(
-            'name' => 'required',
-        ), false);
-
-        $errors = $this->validate->getErrors($this);
-
-        if(empty($errors)) {
-            try {
-                if(false === $pos) {
-                    $posId = $this->model->add($data);
-                    $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
-                }
-                else {
-                    $this->model->edit($pos->getId(), $data);
-                    $msg = sprintf(
-                        $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
-                        $pos->getName(), $pos->getId()
-                    );
-                }
-
-                VSAlert::setSuccess($msg);
-                VSRedirect::to('pos');
-            }
-            catch(VSException $e) {
-                $errors[] = $e->message();
-            }
-        }
-
-        if(!empty($errors)) {
-            $groups = $this->__getGroups();
-            VSAlert::setError($errors);
-            $this->view->render('pos/form', array(
-                'pos'      => $this->model->parseEntity($data),
-                'groups'     => $groups
-            ));
-        }
-    }
+    // public function postSave(){
+    //     $pos = $this->_checkRequestId();
+    //
+    //     $data = $this->request->post();
+    //
+    //     $postData = $this->validate->run($data, array(
+    //         'name' => 'required',
+    //     ), false);
+    //
+    //     $errors = $this->validate->getErrors($this);
+    //
+    //     if(empty($errors)) {
+    //         try {
+    //             if(false === $pos) {
+    //                 $posId = $this->model->add($data);
+    //                 $msg = $this->lang->t('pos_add_success', "Thêm cửa hàng mới thành công!");
+    //             }
+    //             else {
+    //                 $this->model->edit($pos->getId(), $data);
+    //                 $msg = sprintf(
+    //                     $this->lang->t('pos_edit_success', "Chỉnh sửa cửa hàng %s (#%d) thành công!"),
+    //                     $pos->getName(), $pos->getId()
+    //                 );
+    //             }
+    //
+    //             VSAlert::setSuccess($msg);
+    //             VSRedirect::to('pos');
+    //         }
+    //         catch(VSException $e) {
+    //             $errors[] = $e->message();
+    //         }
+    //     }
+    //
+    //     if(!empty($errors)) {
+    //         $groups = $this->__getGroups();
+    //         VSAlert::setError($errors);
+    //         $this->view->render('pos/form', array(
+    //             'pos'      => $this->model->parseEntity($data),
+    //             'groups'     => $groups
+    //         ));
+    //     }
+    // }
 }

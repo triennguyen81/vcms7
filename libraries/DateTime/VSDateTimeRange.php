@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.2, DateTime 1.1
+ * @since VCMS 7.5, DateTime 1.1
  */
 
 class VSDateTimeRange {
@@ -23,19 +23,20 @@ class VSDateTimeRange {
         if(null === $max) $endDate = $this->_endDate;
         else {
             $endDate = clone $date;
-            $endDate->addDay(intval($max));
+            $endDate->addDay(intval($max-1));
         }
 
         $numberOfDate = 1;
         $arrayDates = array();
         while(!$date->isLater($endDate)) {
+            if(false === $outRange && $numberOfDate > $this->getTotalDays()) {
+                break;
+            }
+
             $arrayDates[] = clone $date;
             $date->addDay(1);
 
             $numberOfDate++;
-            if(false === $outRange && $numberOfDate > $this->getTotalDays()) {
-                break;
-            }
         }
 
         return $arrayDates;

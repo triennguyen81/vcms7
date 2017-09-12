@@ -23,9 +23,9 @@ class VSPosTargetPriceModel extends VSModelERP {
       * @param  integer $productId
       * @param  integer $price
       */
-     public function addProductPriceChange($productId = 0, $price = 0) {
+     public function addProductPriceChange(VSProductEntity $product, $price = 0) {
          $data = $this->get(array(),array(
-             $this->_prefixTarget.'product_id' => $productId
+             $this->_prefixTarget.'product_id' => $product->getId()
          ),'', $this->_tableTarget);
 
          if(empty($data)) return;
@@ -71,7 +71,7 @@ class VSPosTargetPriceModel extends VSModelERP {
       */
      public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
          if(empty($targets)) return array();
-         
+
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
             AND ('.$this->_fieldPrefix.'created_at

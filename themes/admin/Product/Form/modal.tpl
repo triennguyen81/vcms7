@@ -41,12 +41,13 @@
                             {% endif %}
                             <div class="form-group col-md-6">
                                 <label for="product-unit">{% lang product_unit = 'Đơn vị tính' %}</label>
-                                <select name="unit" id="product-unit" style="width: 100%" class="product-unit">
+                                <select data-placeholder="{% lang product_input_unit = 'Nhập đơn vị' %}" name="unit" id="product-unit" style="width: 100%" class="product-unit">
+                                    <option></option>
                                     {% for unit in productUnits %}
                                     <option value="{{ unit.getId }}">{{ unit.getTitle }}</option>
                                     {% endfor %}
                                 </select>
-                                <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng phím ENTER sau khi nhập tên đơn vị.' %}</p>
+                                <p class="help-block">{% lang product_unit_help = 'Nhập tên đơn vị và chọn từ danh sách hoặc tạo đơn vị mới bằng phím ENTER với tên đơn vị đã nhập.' %}</p>
                             </div>
                         </div><!-- .row -->
                         <input class="returnSlug inputSlug" type="hidden" name="slug" />

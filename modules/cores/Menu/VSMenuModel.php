@@ -158,13 +158,11 @@ class VSMenuModel extends VSMenu
         catch(VSException $e) { return array(); }
     }
 
-    public function getFirstMenuId() {
-        $rootId = $this->getRoot();
-        return $this->_getFirstChild($rootId);
-    }
+    public function getFirstMenu() {
+        $root = $this->getRoot();
+        $firstChild = $this->getFirstChild($root->getId());
 
-    public function getRootId() {
-        return $this->getRoot();
+        return $firstChild;
     }
 
     /**
@@ -187,8 +185,11 @@ class VSMenuModel extends VSMenu
      */
     public function add($data = array())
     {
-        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
-        $id = $this->appendChild($item->getParentId(), $item->getMappingData());
+        if(empty($data['parent_id'])) {
+            throw new VSException(__METHOD__.' - Parent id is empty');
+        }
+
+        $id = $this->appendChild($data['parent_id'], $data);
 
         if (!$id) {
             throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menus_insert_error');
@@ -239,7 +240,7 @@ class VSMenuModel extends VSMenu
         $sqlCustomLink = 'SELECT * FROM '.$this->_tableName.' WHERE '.
         $this->_fieldPrefix.'left >= '.$node->getLeft().' AND '.
         $this->_fieldPrefix.'right <= '.$node->getRight().' AND '.
-        $this->_fieldPrefix.'object_type = ''.$this->_customLinkObjectName.''';
+        $this->_fieldPrefix.'object_type = '.$this->doQuote($this->_customLinkObjectName);
         $customLinkData = $this->query($sqlCustomLink);
 
         if(!empty($customLinkData)) {
@@ -293,7 +294,7 @@ class VSMenuModel extends VSMenu
 
     public function reset($menuId = 0) {
         if(empty($menuId)) {
-            throw new VSException(__METHOD__.'Could not identify module name or it's empty');
+            throw new VSException(__METHOD__.'Could not identify module name or it\'s empty');
         }
 
         $this->_resetTree($menuId);

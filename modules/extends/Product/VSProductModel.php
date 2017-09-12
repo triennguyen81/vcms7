@@ -8,8 +8,8 @@
  * @version 1.0
  */
 
-require_once "Trait/VSModel.php";
-require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
+require_once 'Trait/VSModel.php';
+require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 
 class VSProductModel extends VSModelBackend
 {
@@ -20,7 +20,7 @@ class VSProductModel extends VSModelBackend
     protected $_entityHasParents = true;
 
     protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryObjectPrefix = "categories_objects_";
+    protected $_categoryObjectPrefix = 'categories_objects_';
 
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
@@ -47,82 +47,95 @@ class VSProductModel extends VSModelBackend
         if(empty($productId) || empty($quantity)) return;
         // Prevent product deleting
         try {
-            $product = $this->getItem($productId);
-            $newQuantity = $product->getQuantity()-$quantity;
+            $product     = $this->getItem($productId);
+            $newQuantity = $product->getQuantity() - $quantity;
             $this->update(array(
-                $this->_fieldPrefix.'quantity' => $newQuantity
+                $this->_fieldPrefix . 'quantity' => $newQuantity,
             ), array(
-                $this->_primaryKey => $productId
+                $this->_primaryKey => $productId,
             ));
 
             // Get tracking model
             $modelProductTracking = VSModel::getInstance()->load($this, 'Tracking');
             $modelProductTracking->increaseBought($product, $quantity);
-        }
-        catch(VSException $e) { return; }
+        } catch (VSException $e) {return;}
     }
 
-    public function importRow($id = 0, $data = array(),$attributes = array(), $attr = array()) {
-        if(empty($data)) return;
+    public function importRow($id = 0, $data = array(), $attributes = array(), $attr = array())
+    {
+        if (empty($data)) {
+            return;
+        }
 
         $this->update($data, array(
-            $this->_primaryKey => $id
+            $this->_primaryKey => $id,
         ));
 
-        if(empty($attr)) return;
+        if (empty($attr)) {
+            return;
+        }
 
-        foreach($attr as $key => $attrValue) {
-            if(!isset($attributes[$key])) continue;
+        foreach ($attr as $key => $attrValue) {
+            if (!isset($attributes[$key])) {
+                continue;
+            }
 
             $attribute = $attributes[$key];
-            if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
-                $attributeItem = $this->get(array('attribute_items_id'),array(
-                    'attribute_items_title' => $attrValue
-                ),"",TABLE_PREFIX."attribute_items");
+            if (in_array($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+                $attributeItem = $this->get(array('attribute_items_id'), array(
+                    'attribute_items_title' => $attrValue,
+                ), '', TABLE_PREFIX . 'attribute_items');
 
-                if(empty($attributeItem)) continue;
+                if (empty($attributeItem)) {
+                    continue;
+                }
+
                 $attrValue = current(current($attributeItem));
             }
 
             $this->update(array(
-                    'attributes_objects_value' => $attrValue
-                ),
+                'attributes_objects_value' => $attrValue,
+            ),
                 array(
-                    'attributes_objects_object_type' => 'Product',
-                    'attributes_objects_object_id' => $id,
-                    'attributes_objects_attribute_id' => $attribute->getId()
+                    'attributes_objects_object_type'  => 'Product',
+                    'attributes_objects_object_id'    => $id,
+                    'attributes_objects_attribute_id' => $attribute->getId(),
                 ),
-                "",TABLE_PREFIX."attributes_objects"
+                '', TABLE_PREFIX . 'attributes_objects'
             );
         }
     }
 
-    public function export() {
+    public function export()
+    {
         // Core fields
-        $fields = array('id','title','sku','price','special_price','special_from','special_to','slug','title_tag','meta_keyword','meta_description');
+        $fields = array('id', 'title', 'sku', 'price', 'special_price', 'special_from', 'special_to', 'slug', 'title_tag', 'meta_keyword', 'meta_description');
         // Attribute fields
-        $aFields = array('orgin','brand','in_stock');
+        $aFields = array('orgin', 'brand', 'in_stock');
 
-        $sqlProduct = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields)." FROM ".$this->_tableName;
+        $sqlProduct = 'SELECT ' . VSDatabase::getColumnString($this->_fieldPrefix, $fields) . ' FROM ' . $this->_tableName;
 
         $productData = $this->query($sqlProduct);
 
-        $sqlAttributeValue = "SELECT ao.".VSDatabase::getColumnString('attributes_objects_',array('object_id','value')).",a.attributes_key, ai.attribute_items_title FROM ".TABLE_PREFIX."attributes_objects ao ".
-            "LEFT JOIN ".TABLE_PREFIX."attribute_items ai ".
-                "ON ai.attribute_items_id=ao.attributes_objects_value ".
-            "LEFT JOIN ".TABLE_PREFIX."attributes a ".
-                "ON a.attributes_id=ao.attributes_objects_attribute_id ".
-            "WHERE ao.attributes_objects_object_type='Product' AND a.attributes_key IN (".VSString::implode(",",$aFields,"'%s'").")";
+        $sqlAttributeValue = 'SELECT ao.' . VSDatabase::getColumnString('attributes_objects_', array('object_id', 'value')) . ',a.attributes_key, ai.attribute_items_title FROM ' . TABLE_PREFIX . 'attributes_objects ao ' .
+        'LEFT JOIN ' . TABLE_PREFIX . 'attribute_items ai ' .
+        'ON ai.attribute_items_id=ao.attributes_objects_value ' .
+        'LEFT JOIN ' . TABLE_PREFIX . 'attributes a ' .
+        'ON a.attributes_id=ao.attributes_objects_attribute_id ' .
+        'WHERE ao.attributes_objects_object_type='Product' AND a.attributes_key IN (' . VSString::implode(',', $aFields, ''%s'') . ')';
         $attributeValueData = $this->query($sqlAttributeValue);
 
         $products = array();
-        foreach($productData as $row) {
+        foreach ($productData as $row) {
             $products[$row['products_id']] = $row;
         }
 
-        foreach($attributeValueData as $row) {
+        foreach ($attributeValueData as $row) {
             $value = $row['attribute_items_title'];
-            if(empty($value)) $value = $row['attributes_objects_value'];
+            if (empty($value)) {
+                $value = $row['attributes_objects_value'];
+            }
+
             $products[$row['attributes_objects_object_id']][$row['attributes_key']] = $value;
         }
 
@@ -142,18 +155,21 @@ class VSProductModel extends VSModelBackend
         return self::$__instance;
     }
 
-    public function __removeConfigurationProducts(VSProductEntity $product) {
-        if(false === $product->isConfigurable()) return;
+    public function __removeConfigurationProducts(VSProductEntity $product)
+    {
+        if (false === $product->isConfigurable()) {
+            return;
+        }
 
         $products = $this->loadConfigurableData($product);
-        $sql = "DELETE FROM ".$this->_tableName.
-            " WHERE ".$this->_primaryKey." IN (".VSString::implode(", ", VSArray::keys($products)).")".
-            " AND ".$this->_fieldPrefix."is_configuration = ?";
+        $sql      = 'DELETE FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' .
+        ' AND ' . $this->_fieldPrefix . 'is_configuration = ?';
 
-        $result = $this->query($sql,array(1));
-        if(false === $result) {
+        $result = $this->query($sql, array(1));
+        if (false === $result) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu cấu hình",'product_delete_configuration_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xoá dữ liệu cấu hình', 'product_delete_configuration_error');
         }
     }
 
@@ -164,14 +180,11 @@ class VSProductModel extends VSModelBackend
     public function remove($id = 0)
     {
         if (empty($id)) {
-            throw new VSException(__METHOD__ . " - Id is empty to remove product");
+            throw new VSException(__METHOD__ . ' - Id is empty to remove product');
         }
 
-        $this->start();
-        parent::setNoCommit();
-
         // Delete configuration on delete main product
-        if(VSSetting::s('product_remove_configuration_on_delete', 0)) {
+        if (VSSetting::s('product_remove_configuration_on_delete', 0)) {
             $product = $this->getItem($id);
             $this->__removeConfigurationProducts($product);
         }
@@ -179,8 +192,6 @@ class VSProductModel extends VSModelBackend
         parent::remove($id);
         // Delete related products
         $this->removeObject('Product', $id);
-
-        $this->end();
     }
 
     public function __construct()
@@ -201,8 +212,8 @@ class VSProductModel extends VSModelBackend
         $optionItemModel = $optionModel->getItemModel();
         $optionItemModel->setNoCommit();
 
-        $optionPrefix     = "product_options_";
-        $optionItemPrefix = "product_option_items_";
+        $optionPrefix     = 'product_options_';
+        $optionItemPrefix = 'product_option_items_';
 
         foreach ($data['product_option_new'] as $optionNewId) {
             $optionData['product_id'] = $itemId;
@@ -221,7 +232,7 @@ class VSProductModel extends VSModelBackend
             $optionData['type']  = $data['product_option_new_input_type_' . $optionNewId];
 
             if (isset($data['product_option_new_require_' . $optionNewId])
-                && $data['product_option_new_require_' . $optionNewId] == "on") {
+                && $data['product_option_new_require_' . $optionNewId] == 'on') {
                 $optionData['required'] = 1;
             } else {
                 $optionData['required'] = 0;
@@ -280,8 +291,8 @@ class VSProductModel extends VSModelBackend
         $bundleOptionItemModel = $bundleOptionModel->getItemModel();
         $bundleOptionItemModel->setNoCommit();
 
-        $bundleOptionPrefix     = "product_bundle_options_";
-        $bundleOptionItemPrefix = "product_bundle_items_";
+        $bundleOptionPrefix     = 'product_bundle_options_';
+        $bundleOptionItemPrefix = 'product_bundle_items_';
 
         foreach ($data['option_new'] as $optionNewId) {
             $optionData['product_id'] = $itemId;
@@ -300,7 +311,7 @@ class VSProductModel extends VSModelBackend
             $optionData['input_type'] = $data['option_new_input_type_' . $optionNewId];
 
             if (isset($data['option_new_require_' . $optionNewId])
-                && $data['option_new_require_' . $optionNewId] == "on") {
+                && $data['option_new_require_' . $optionNewId] == 'on') {
                 $optionData['required'] = 1;
             } else {
                 $optionData['required'] = 0;
@@ -326,7 +337,7 @@ class VSProductModel extends VSModelBackend
                 $itemData['default_quantity'] = $data['option_item_' . $optionId . '_' . $optionItemId . '_default_quantity'];
 
                 if (isset($data['option_item_' . $optionId . '_' . $optionItemId . '_user_define'])
-                    && $data['option_item_' . $optionId . '_' . $optionItemId . '_user_define'] == "on") {
+                    && $data['option_item_' . $optionId . '_' . $optionItemId . '_user_define'] == 'on') {
                     $itemData['user_define'] = 1;
                 } else {
                     $itemData['user_define'] = 0;
@@ -347,18 +358,18 @@ class VSProductModel extends VSModelBackend
      * @param  integer $ignoreId - Product id ignore checking, use for edit.
      * @return boolean
      */
-    public function hasSKU($sku = "", $ignoreId = 0)
+    public function hasSKU($sku = '', $ignoreId = 0)
     {
         // Consider empty sku always existed
         if (empty($sku)) {
             return true;
         }
 
-        $condition = $this->_fieldPrefix . "sku=" . $this->doQuote($sku);
+        $condition = $this->_fieldPrefix . 'sku=' . $this->doQuote($sku);
 
         if (!empty($ignoreId)) {
             $ignoreId = intval($ignoreId);
-            $condition .= " AND " . $this->_primaryKey . "<>" . $ignoreId;
+            $condition .= ' AND ' . $this->_primaryKey . '<>' . $ignoreId;
         }
 
         $count = $this->count($condition);
@@ -370,14 +381,14 @@ class VSProductModel extends VSModelBackend
         return false;
     }
 
-    private function __validateSku($sku = "", $ignoreId = 0)
+    private function __validateSku($sku = '', $ignoreId = 0)
     {
         if (empty($sku)) {
-            throw new VSException("Mã sản phẩm rỗng", 'product_sku_empty');
+            throw new VSException('Mã sản phẩm rỗng', 'product_sku_empty');
         }
 
         if ($this->hasSKU($sku, $ignoreId)) {
-            $sku .= "-1";
+            $sku .= '-1';
         }
 
         return $sku;
@@ -387,53 +398,56 @@ class VSProductModel extends VSModelBackend
      * Synchronize configurable price of child products.
      * @param  VSProductEntity $product - Parent product entity.
      */
-    public function syncConfigurablePrice(VSProductEntity $product) {
+    public function syncConfigurablePrice(VSProductEntity $product)
+    {
         // Get list of children id
         $itemPrefix = 'product_configurable_products_';
 
-        $sql = "SELECT ".$itemPrefix."item_id AS id FROM ".TABLE_PREFIX."product_configurable_products ".
-            "WHERE ".$itemPrefix."product_id=".$product->getId();
+        $sql = 'SELECT ' . $itemPrefix . 'item_id AS id FROM ' . TABLE_PREFIX . 'product_configurable_products ' .
+        'WHERE ' . $itemPrefix . 'product_id=' . $product->getId();
         $data = $this->query($sql);
 
         $ids = array();
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $ids[] = $row['id'];
         }
 
-        $sqlUpdate = "UPDATE ".$this->_tableName." SET ".
-            $this->_fieldPrefix."price = ?,".
-            $this->_fieldPrefix."special_price = ?,".
-            $this->_fieldPrefix."special_from = ?,".
-            $this->_fieldPrefix."special_to = ? ".
-            "WHERE ".$this->_primaryKey." IN (".VSString::implode(",",$ids).")";
+        $sqlUpdate = 'UPDATE ' . $this->_tableName . ' SET ' .
+        $this->_fieldPrefix . 'price = ?,' .
+        $this->_fieldPrefix . 'special_price = ?,' .
+        $this->_fieldPrefix . 'special_from = ?,' .
+        $this->_fieldPrefix . 'special_to = ? ' .
+        'WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $ids) . ')';
 
-        $result = $this->query($sqlUpdate,array(
+        $result = $this->query($sqlUpdate, array(
             $product->getPrice(),
             $product->getSpecialPrice(),
             $product->getSpecialFrom(),
-            $product->getSpecialTo()
+            $product->getSpecialTo(),
         ));
 
-        if(false === $result) {
-            throw new VSException(__METHOD__." - There was an error while synchronizing configurable price");
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - There was an error while synchronizing configurable price');
         }
 
         $userGroupPrice = $product->userGroupPrice();
-        if(empty($userGroupPrice)) return;
+        if (empty($userGroupPrice)) {
+            return;
+        }
 
-        $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
-        $products = $this->getByIds($ids);
+        $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+        $products            = $this->getByIds($ids);
 
-        foreach($products as $configurationProduct) {
+        foreach ($products as $configurationProduct) {
             $ugPrices = $modelUserGroupPrice->getByProduct($configurationProduct);
-            foreach($ugPrices as $ugPrice) {
+            foreach ($ugPrices as $ugPrice) {
                 $userGroupPriceData = array(
-                    'product_id' => $product->getId(),
+                    'product_id'    => $product->getId(),
                     'user_group_id' => 0,
-                    'price' => $userGroupPrice->getPrice()
+                    'price'         => $userGroupPrice->getPrice(),
                 );
 
-                if(false === $ugPrice) {
+                if (false === $ugPrice) {
                     $modelUserGroupPrice->add($userGroupPriceData);
                     continue;
                 }
@@ -455,48 +469,48 @@ class VSProductModel extends VSModelBackend
 
         // Start building mass insert query for configurable product & attributes
         $attributePrefix = 'product_configurable_attributes_';
-        $attributeData = array($attributePrefix.'product_id' => $productId);
+        $attributeData   = array($attributePrefix . 'product_id' => $productId);
 
         $arrValues = $arrBind = array();
         foreach ($data['configurable_attributes'] as $attributeId) {
-            $attributeData[$attributePrefix.'attribute_id'] = intval($attributeId);
+            $attributeData[$attributePrefix . 'attribute_id'] = intval($attributeId);
 
             $arrValues = VSArray::merge(array_values($attributeData), $arrValues);
             $arrBind[] = '(?,?)';
         }
 
-        $insertSql = "INSERT INTO ".TABLE_PREFIX."product_configurable_attributes ".
-            "(" . VSDatabase::getColumnString('', VSArray::keys($attributeData)) . ")" .
-            " VALUES ". VSString::implode(",", $arrBind);
+        $insertSql = 'INSERT INTO ' . TABLE_PREFIX . 'product_configurable_attributes ' .
+        '(' . VSDatabase::getColumnString('', VSArray::keys($attributeData)) . ')' .
+        ' VALUES ' . VSString::implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
 
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Add attribute linked to configurable product error. SQL: " . $insertSql);
+            throw new VSException(__METHOD__ . ' - Add attribute linked to configurable product error. SQL: ' . $insertSql);
         }
 
         // Start building mass insert query for configurable product & its items
-        $itemPrefix = 'product_configurable_products_';
-        $productData = array($itemPrefix.'product_id' => $productId);
+        $itemPrefix  = 'product_configurable_products_';
+        $productData = array($itemPrefix . 'product_id' => $productId);
 
         $arrValues = $arrBind = array();
-        foreach($data['configurable_product_ids'] as $itemId) {
-            $productData[$itemPrefix.'item_id'] = intval($itemId);
+        foreach ($data['configurable_product_ids'] as $itemId) {
+            $productData[$itemPrefix . 'item_id'] = intval($itemId);
 
             $arrValues = VSArray::merge(array_values($productData), $arrValues);
             $arrBind[] = '(?,?)';
         }
 
-        $insertSql = "INSERT INTO ".TABLE_PREFIX."product_configurable_products ".
-            "(" . VSDatabase::getColumnString('', VSArray::keys($productData)) . ")" .
-            " VALUES ". VSString::implode(",", $arrBind);
+        $insertSql = 'INSERT INTO ' . TABLE_PREFIX . 'product_configurable_products ' .
+        '(' . VSDatabase::getColumnString('', VSArray::keys($productData)) . ')' .
+        ' VALUES ' . VSString::implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
 
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Add products linked to configurable product error. SQL: " . $insertSql);
+            throw new VSException(__METHOD__ . ' - Add products linked to configurable product error. SQL: ' . $insertSql);
         }
     }
 
@@ -533,7 +547,7 @@ class VSProductModel extends VSModelBackend
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Product type switching
-        if(isset($data['has_weight'])) {
+        if (isset($data['has_weight'])) {
             // Simple product has no weight must be converted to virtual product
             if ($data['type'] == VSProductType::SIMPLE
                 && $data['has_weight'] == 0) {
@@ -555,15 +569,15 @@ class VSProductModel extends VSModelBackend
         $productId   = parent::add($data);
 
         // Tier pricing
-        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+        if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
             $modelTierPrice->addToProduct($productId, $data);
         }
 
         // Product option processing
         $this->__addOptions($productId, $data);
         // Configurable product processing
-        $this->__addConfigurableProducts($productId,$data);
+        $this->__addConfigurableProducts($productId, $data);
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);
@@ -573,27 +587,27 @@ class VSProductModel extends VSModelBackend
         }
 
         // User price processing
-        if(VSSetting::s('product_use_user_group_price',0) == 1
-        && !empty($data['user_group_price'])) {
+        if (VSSetting::s('product_use_user_group_price', 0) == 1
+            && !empty($data['user_group_price'])) {
             $userGroupPriceData = array(
-                'product_id' => $productId,
+                'product_id'    => $productId,
                 'user_group_id' => 0,
-                'price' => $data['user_group_price']['price']
+                'price'         => $data['user_group_price']['price'],
             );
-            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
             $modelUserGroupPrice->add($userGroupPriceData);
         }
 
-        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
-        && !empty($data['article_ids'])) {
-            $modelArticle = VSModel::getInstance()->load("Article");
-            $modelArticle->addToObject('Product',$productId,$data['article_ids']);
+        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
+            && !empty($data['article_ids'])) {
+            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
         // Location
-        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load("Location");
-            $product = $this->getItem($productId);
+        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load('Location');
+            $product       = $this->getItem($productId);
             $modelLocation->addObject($product, $data['location']);
         }
 
@@ -607,52 +621,52 @@ class VSProductModel extends VSModelBackend
         if(!empty($data['unit'])) {
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
-        
-        VSEvent::trigger('admin/product/beforeEdit', $productId, $data);
-        $product = parent::edit($productId, $data);
+
+        $product = $this->getItem($productId);
+        VSEvent::trigger('admin/product/beforeEdit', $product, $data);
+        $product = parent::edit($product->getId(), $data);
 
 
         // Tier pricing
-        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+        if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
             $modelTierPrice->addToProduct($productId, $data);
         }
 
         // Product option processing
         $this->__addOptions($productId, $data);
         // Configurable product processing
-        $this->__addConfigurableProducts($productId,$data);
+        $this->__addConfigurableProducts($productId, $data);
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);
 
-        if(VSSetting::s('product_use_user_group_price',0) == 1 && !empty($data['user_group_price'])) {
-            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+        if (VSSetting::s('product_use_user_group_price', 0) == 1 && !empty($data['user_group_price'])) {
+            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
 
             $priceData = $data['user_group_price'];
-            if(empty($priceData['id'])) {
+            if (empty($priceData['id'])) {
                 $userGroupPriceData = array(
-                    'product_id' => $productId,
+                    'product_id'    => $productId,
                     'user_group_id' => 0,
-                    'price' => $data['user_group_price']['price']
+                    'price'         => $data['user_group_price']['price'],
                 );
 
                 $modelUserGroupPrice->add($userGroupPriceData);
-            }
-            else {
+            } else {
                 $modelUserGroupPrice->edit($priceData['id'], $priceData);
             }
         }
 
-        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
-        && !empty($data['article_ids'])) {
-            $modelArticle = VSModel::getInstance()->load("Article");
-            $modelArticle->addToObject('Product',$productId,$data['article_ids']);
+        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
+            && !empty($data['article_ids'])) {
+            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
         // Location
-        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load("Location");
+        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load('Location');
             $modelLocation->addObject($product, $data['location']);
         }
 
@@ -669,24 +683,24 @@ class VSProductModel extends VSModelBackend
     public function deleteRelated($object = null, $objectId = 0, $productIds = array())
     {
         if (empty($object) || empty($objectId)) {
-            throw new VSException(__METHOD__ . " - Object or object id is empty");
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
         }
 
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        $sql = "DELETE FROM " . $this->__tableObject . " " .
-        "WHERE " . $this->__objectPrefix . "object_type=? " .
-        "AND " . $this->__objectPrefix . "object_id=? ";
+        $sql = 'DELETE FROM ' . $this->__tableObject . ' ' .
+        'WHERE ' . $this->__objectPrefix . 'object_type=? ' .
+        'AND ' . $this->__objectPrefix . 'object_id=? ';
 
         if (!empty($productIds)) {
-            $sql .= "AND " . $this->__objectPrefix . "product_id IN (" . VSString::implode(",", $productIds) . ")";
+            $sql .= 'AND ' . $this->__objectPrefix . 'product_id IN (' . VSString::implode(',', $productIds) . ')';
         }
 
         $result = $this->query($sql, array($moduleName, $objectId));
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+            throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
 
         return true;
@@ -718,7 +732,7 @@ class VSProductModel extends VSModelBackend
         }
 
         if (empty($object) || empty($objectId)) {
-            throw new VSException(__METHOD__ . " - Object or item id is empty.");
+            throw new VSException(__METHOD__ . ' - Object or item id is empty.');
         }
 
         $moduleName = VSModule::parseName($object);
@@ -748,7 +762,7 @@ class VSProductModel extends VSModelBackend
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Add object to product error. SQL: " . $insertSql);
+            throw new VSException(__METHOD__ . ' - Add object to product error. SQL: ' . $insertSql);
         }
 
         if ($this->_noCommit === false) {
@@ -766,18 +780,18 @@ class VSProductModel extends VSModelBackend
     public function getRelatedProducts($object = null, $objectId = 0)
     {
         if (empty($object) || empty($objectId)) {
-            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
+            throw new VSExeption(__METHOD__ . ' - Object or object id is empty');
         }
 
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        $sql = "SELECT p.* FROM " . $this->_tableName . " p " .
-        "LEFT JOIN " . $this->__tableObject . " o " .
-        "ON p." . $this->_primaryKey . "=o." . $this->__objectPrefix . "product_id " .
-        "WHERE " . $this->__objectPrefix . "object_type=? " .
-        "AND " . $this->__objectPrefix . "object_id=? " .
-        "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->__tableObject . ' o ' .
+        'ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id ' .
+        'WHERE ' . $this->__objectPrefix . 'object_type=? ' .
+        'AND ' . $this->__objectPrefix . 'object_id=? ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql, array($moduleName, $objectId));
 
@@ -794,7 +808,7 @@ class VSProductModel extends VSModelBackend
         }
 
         $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
+        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
 
         $sql = 'SELECT count(p.' . $this->_primaryKey . ') FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
@@ -815,7 +829,7 @@ class VSProductModel extends VSModelBackend
         }
 
         $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
+        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
@@ -860,34 +874,34 @@ class VSProductModel extends VSModelBackend
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
         $this->loadConfigurableData($item);
         // Get tier price
-        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+        if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
             $modelTierPrice->loadForProduct($item);
         }
 
         // Get user price
-        if(VSSetting::s('product_use_user_group_price',0)) {
-            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
-            $prices = $modelUserGroupPrice->getByProduct($item);
-            if($prices !== false) {
+        if (VSSetting::s('product_use_user_group_price', 0)) {
+            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+            $prices              = $modelUserGroupPrice->getByProduct($item);
+            if ($prices !== false) {
                 $item->addUserGroupPrices($prices);
             }
         }
 
-        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
-            $modelArticle = VSModel::getInstance()->load("Article");
-            $articles = $modelArticle->getRelatedArticles("Product",$item->getId());
+        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
+            $modelArticle = VSModel::getInstance()->load('Article');
+            $articles     = $modelArticle->getRelatedArticles('Product', $item->getId());
             $item->addArticles($articles);
         }
 
         // Location
-        if(VSSetting::s(VSRequest::vs(0).'_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load("Location");
+        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+            $modelLocation = VSModel::getInstance()->load('Location');
             $modelLocation->getByObject($item);
         }
 
         // Unit
-        if(VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
+        if(!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
             $modelUnit = VSModel::getInstance()->load($this,'Unit');
             $unit = $modelUnit->getItem($item->getUnitId());
             $item->setUnit($unit);
@@ -903,95 +917,100 @@ class VSProductModel extends VSModelBackend
      */
     public function getAll($filters = array())
     {
-        $sql = "SELECT p.* FROM " . $this->_tableName . " p ";
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ';
+
         /**
          * Build condition
          */
         $condition   = array();
-        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         $isSearch = false;
         if (isset($filters['search']) && !empty($filters['search'])) {
-            $condition[] = "MATCH(p." . $this->_fieldPrefix . "title,p." . $this->_fieldPrefix . "sku) " .
-            "AGAINST(" . $this->doQuote($filters['search']) . " IN NATURAL LANGUAGE MODE)";
+            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) ' .
+            'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
         }
 
         // Virtual filter
         $requestModule = VSRequest::vs(0);
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $condition[] = "p." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
+            $condition[] = 'p.' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote($requestModule);
         }
         // Product type
         if (isset($filters['type']) && !empty($filters['type'])) {
-            $condition[] = "p." . $this->_fieldPrefix . "type IN (" . VSString::implode(",", $filters['type']) . ")";
+            $condition[] = 'p.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['type']) . ')';
         }
         // Ignore ids
         if (isset($filters['ignore_ids']) && !empty($filters['ignore_ids'])) {
-            $condition[] = "p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            $condition[] = 'p.' . $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
         // Min price
         if (isset($filters['min_price']) && !empty($filters['min_price'])) {
-            $condition[] = "p." . $this->_fieldPrefix . "price >= " . $this->doQuote($filters['min_price']);
+            $condition[] = 'p.' . $this->_fieldPrefix . 'price >= ' . $this->doQuote($filters['min_price']);
         }
         // Min quantity
         if (isset($filters['min_quantity']) && !empty($filters['min_quantity'])) {
-            $condition[] = "p." . $this->_fieldPrefix . "quantity >= " . $this->doQuote($filters['min_quantity']);
+            $condition[] = 'p.' . $this->_fieldPrefix . 'quantity >= ' . $this->doQuote($filters['min_quantity']);
         }
 
         // Simple filters
-        if(isset($filters['simple'])) {
-            foreach($filters['simple'] as $field => $value) {
-                if(is_int($value)) $value = intval($value);
-                else $value = $this->doQuote($value);
-                $condition[] = "p.".$this->_fieldPrefix.$field." = ".$value;
+        if (isset($filters['simple'])) {
+            foreach ($filters['simple'] as $field => $value) {
+                if (is_int($value)) {
+                    $value = intval($value);
+                } else {
+                    $value = $this->doQuote($value);
+                }
+
+                $condition[] = 'p.' . $this->_fieldPrefix . $field . ' = ' . $value;
             }
         }
 
         // Category filter
-        $joinSql = "";
+        $joinSql = '';
         if (isset($filters['categories']) && !empty($filters['categories'])) {
             $categoryIds = VSArray::removeEmpty($filters['categories']);
             if (!empty($categoryIds)) {
-                $joinSql .= "LEFT JOIN " . $this->_tableCategoryObject . " co " .
-                "ON co." . $this->_categoryObjectPrefix . "item_id=p." . $this->_primaryKey;
-                $condition[] = "co." . $this->_categoryObjectPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")";
+                $joinSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
+                'ON co.' . $this->_categoryObjectPrefix . 'item_id=p.' . $this->_primaryKey;
+                $condition[] = 'co.' . $this->_categoryObjectPrefix . 'categories_id IN (' . VSString::implode(',', $categoryIds) . ')';
             }
         }
 
         // Sorting
         // Default sort
-        $order = "";
-        if($isSearch === false) {
+        $order = '';
+        if ($isSearch === false) {
             // Default sorting
-            $order = " ORDER BY p." . $this->_fieldPrefix . "order DESC, p." . $this->_primaryKey . " DESC";
+            $order = ' ORDER BY p.' . $this->_fieldPrefix . 'order DESC, p.' . $this->_primaryKey . ' DESC';
             if (!empty($filters['sort'])) {
-                $orderString = "";
+                $orderString = '';
                 foreach ($filters['sort'] as $field => $type) {
                     if ($this->_entity->hasField($field)) {
-                        $orderString .= "p." . $this->_fieldPrefix . $field . " " . $type . ",";
+                        $orderString .= 'p.' . $this->_fieldPrefix . $field . ' ' . $type . ',';
                     }
                 }
 
                 if (!empty($orderString)) {
-                    $order = " ORDER BY ".trim($orderString, ",");
+                    $order = ' ORDER BY ' . trim($orderString, ',');
                 }
             }
         }
 
-        $sql .= $joinSql . " WHERE " . VSString::implode(" AND ", $condition) . $order;
+        $sql .= $joinSql . ' WHERE ' . VSString::implode(' AND ', $condition) . $order;
         if (empty($filters['limit'])) {
             $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
         } else {
             $pageSize = $filters['limit'];
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
+        $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $products = $this->parseEntities($data);
 
         // Get categories
         $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
+        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
         $modelCategoryObject->mapItems($products, $modelCategory->getModuleCategories('product'));
 
         return $products;
@@ -1016,10 +1035,10 @@ class VSProductModel extends VSModelBackend
 
         if (empty($cate) && empty($property)) {
             $arrayBind[] = $langCode;
-            $arrayBind[] = "%{$title}%";
-            $arrayBind[] = "%{$title}%";
-            $arrayBind[] = "%{$title}%";
-            $arrayBind[] = "%{$title}%";
+            $arrayBind[] = '%{$title}%';
+            $arrayBind[] = '%{$title}%';
+            $arrayBind[] = '%{$title}%';
+            $arrayBind[] = '%{$title}%';
             $selectSql   = 'SELECT * FROM ';
             $countSql    = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
             $searchSql   = '`' . $this->_tableName . '` ' .
@@ -1044,10 +1063,10 @@ class VSProductModel extends VSModelBackend
                 $arrayBind[] = intval($cate);
                 $searchSql .= 'AND co.' . $this->_categoryObjectPrefix . 'categories_id = ? ';
             } else {
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
                 $arrayBind[] = intval($cate);
                 $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
@@ -1073,10 +1092,10 @@ class VSProductModel extends VSModelBackend
             $searchSql .= 'WHERE p.' . $this->_fieldPrefix . 'lang = ? ';
 
             if (!empty($title)) {
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
-                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
+                $arrayBind[] = '%{$title}%';
                 $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
@@ -1120,7 +1139,7 @@ class VSProductModel extends VSModelBackend
                     $startRow = 0;
                 }
                 // Setting start row and limit record set
-                $searchSql .= " LIMIT {$startRow},{$pageSize}";
+                $searchSql .= ' LIMIT {$startRow},{$pageSize}';
                 // Build paging
                 $paging                = VSPaging::getInstance();
                 $this->_pagingElements = $paging->build($totalRow, $pageSize);

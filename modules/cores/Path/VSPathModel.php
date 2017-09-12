@@ -677,7 +677,7 @@ class VSPathModel extends VSPath
     public function addByAlias($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($real) || empty($alias)) {
@@ -686,8 +686,6 @@ class VSPathModel extends VSPath
                 'path_real_alias_empty'
             );
         }
-        // Begin transaction
-        $this->start();
 
         $path = false;
         // Variable for determine type of redirect for later insert.
@@ -763,10 +761,7 @@ class VSPathModel extends VSPath
             'redirect'         => $redirectType,
         );
 
-        parent::setNoCommit();
         parent::add($data);
-
-        $this->end();
     }
 
     /**
@@ -777,7 +772,7 @@ class VSPathModel extends VSPath
     public function addByReal($real = '', $alias = '')
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($real) || empty($alias)) {
@@ -846,7 +841,7 @@ class VSPathModel extends VSPath
     public function add($data = array())
     {
         if ($this->__validate === false) {
-            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn't go through');
+            throw new VSException(__METHOD__ . ' - Cannot call this function validate process didn\'t go through');
         }
 
         if (empty($data)) {

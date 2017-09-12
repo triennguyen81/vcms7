@@ -27,6 +27,10 @@ class VSEvent {
         if(VSModule::checkInstall('Pos')) {
             VSEvent::load('Pos');
         }
+
+        if(VSModule::checkInstall('Warehouse')) {
+            VSEvent::load('Warehouse');
+        }
     }
 
     /**

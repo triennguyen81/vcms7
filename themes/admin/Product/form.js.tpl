@@ -61,8 +61,10 @@ $('#frm-product').submit(function(){
 {% include 'Product/form.tab.related.js.tpl' %}
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) and SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
 {% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% endif %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
@@ -127,7 +129,12 @@ var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
-    tokenSeparators: [';',',']
+    tokenSeparators: [';',','],
+    language: {
+        errorLoading: function() {
+            return '{% lang product_unit_search_not_found = 'Đơn vị tính này chưa được thêm vào hệ thống trước đây. Bấm ENTER để thêm đơn vị mới.' %}'
+        }
+    }
 }
 
 $(document).ready(function(){

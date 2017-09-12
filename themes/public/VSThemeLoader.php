@@ -9,32 +9,29 @@
  * @version 1.0
  */
 
-class VSThemeLoader
-{
-    private static $__instance;
+class VSThemeLoader {
+	private static $__instance;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    private function __construct()
-    {
-    }
+	private function __construct() {
+	}
 
-    public function globalLoad($controller)
-    {
-    }
+	public function globalLoad($controller) {
+	}
 
-    public function home($controller)
-    {
+	public function home($controller) {
+		echo $a = ('<h1>Welcome to VCMS. VCMS Version 7.5  was installed success</h1>');
+	}
 
 }

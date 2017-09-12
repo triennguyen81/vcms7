@@ -24,3 +24,4 @@
 !/themes/customtags*
 exchange-detail.php
 /modules/rest*
+*.zip

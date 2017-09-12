@@ -63,11 +63,15 @@
                             </a>
                         </th>
                         <th style="width: 100px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=start{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=value{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_value = "Giá trị" %}
                             </a>
                         </th>
-                        <th style="width: 80px">{% lang promotion_status = 'Trạng thái' %}</th>
+                        <th style="width: 80px">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                {% lang promotion_status = 'Trạng thái' %}
+                            </a>
+                        </th>
                         <th style="width: 40px">{% lang promotion_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang promotion_delete = 'Xoá' %}</th>
                     </tr>
@@ -92,9 +96,11 @@
                                 {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
                                 {% if row.getType == constant("VSPromotionType::COUPON_CODE") %}
                                     {% if row.typeEntity.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %}
-                                    <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
+                                        <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
                                     {% endif %}
-                                    <br /><b>{{ row.typeEntity.getCode }}</b>
+                                    {% if row.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+                                        <br /><b>{{ row.typeEntity.getCode }}</b>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                         {% endif %}
@@ -129,7 +135,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}

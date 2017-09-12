@@ -6,5 +6,7 @@
     "taginput": "Taginput",
     "tag": "Tag",
     "comment":"Comment",
-    "event":"Event"
+    "event":"Event",
+    "fileinput":"FileInput",
+    "file":"File"
 }

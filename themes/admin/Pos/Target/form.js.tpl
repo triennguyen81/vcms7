@@ -27,10 +27,22 @@ $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){
     window.location.href = '{{ MODULE_URL }}savedaterange&start_date='+$startDate+'&end_date='+$endDate;
 });
 
+var $productIgnoreIds = '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}';
 var $productSearchData = {
-    container: $('.select-product'),
+    container: $('.pos-select-product'),
     url: '{{ BASE_URL }}product/suggest',
-    ignoreIds: '{% for target in pos.targets %}{{ target.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}'
+    ignoreIds: function() {
+        return $productIgnoreIds;
+    },
+    displaySelectedMessage: true,
+    language: {
+        errorLoading: function() {
+            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}'
+        },
+        selectedMessage: function() {
+            return '{% lang product_suggestion_seleted = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}';
+        }
+    }
 }
 
 $(document).ready(function(){
@@ -39,14 +51,14 @@ $(document).ready(function(){
 
 var targetDayCreateProduct = function(data) {
     var $product = data.product;
-    $lastSelect = $('.select-product-day').last();
+    $lastSelect = $('.pos-select-product-day').last();
     if($lastSelect.val() == '') {
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
     else {
-        $('.btn-target-add').trigger('click');
-        $lastSelect = $('.select-product-day').last();
+        $('.pos-target-btn-add').trigger('click');
+        $lastSelect = $('.pos-select-product-day').last();
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
@@ -57,20 +69,17 @@ var targetDayCreateProduct = function(data) {
 
 var targetWeekDayCreateProduct = function(data) {
     var $product = data.product;
-    $lastSelect = $('.select-product-weekday').last();
+    $lastSelect = $('.pos-select-product-weekday').last();
     if($lastSelect.val() == '') {
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
     else {
-        $('.btn-target-add').trigger('click');
-        $lastSelect = $('.select-product-weekday').last();
+        $('.pos-target-btn-add').trigger('click');
+        $lastSelect = $('.pos-select-product-weekday').last();
         $lastSelect.select2({ data: [{ id: $product.id, text: $product.title }] });
         $lastSelect.val($product.id).trigger('change');
     }
-
-    $('#modal-product').modal('hide');
-    $('#frm-product').trigger('reset');
 };
 
 $('.target-day-autosave').change(function(){
@@ -94,7 +103,7 @@ $('.target-day-autosave').change(function(){
     });
 });
 
-$('body').on('click','.btn-target-add',function(){
+$('body').on('click','.pos-target-btn-add',function(){
     var $differ = $.Deferred();
     var $selector = $(this);
     var $selectProduct = null;
@@ -104,7 +113,7 @@ $('body').on('click','.btn-target-add',function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
-        $newRow.find('.select-product').each(function(){
+        $newRow.find('.pos-select-product').each(function(){
             var $select = $(this).clone();
             $select.removeClass('select2-hidden-accessible');
             $select.attr('aria-hidden',false);
@@ -114,26 +123,23 @@ $('body').on('click','.btn-target-add',function(){
         });
         $selector.parents('tbody').append($newRow);
     }).done(function(){
-        $vsAdmin.selectSearch({
-            container: $selectProduct,
-            url: '{{ BASE_URL }}product/suggest',
-            ignoreIds: $productSearchData.ignoreIds
-        });
+        $productSearchData.container = $selectProduct;
+        $vsAdmin.selectSearch($productSearchData);
     });
 
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button data-type="'+$type+'" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="btn-target-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button data-type="'+$type+'" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="pos-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.target-'+$type+'-no');
 });
 
-$('body').on('click','.btn-target-delete', function(){
+$('body').on('click','.pos-target-btn-delete', function(){
     var $row = $(this).parents('tr');
     var $type = $(this).data('type');
     var $btnDelete = $(this);
 
-    $productSearchData.ignoreIds = $vsString.remove($(this).data('product-id'), $productSearchData.ignoreIds, ',');
+    $productIgnoreIds = $vsString.remove($(this).data('id'), $productIgnoreIds, ',');
     // For editing
     if(!$vsSystem.isEmpty($(this).data('id'))) {
         var $url = '{{ MODULE_URL }}removetarget';

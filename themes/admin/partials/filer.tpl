@@ -269,6 +269,32 @@ function showSettingFiles(setting, img_url)
     $('.vbox-close, .vbox-overlay').trigger('click');
 }
 
+/*
+* Script: Get Avatar File
+* Author: <phu.lv@vietsol.net>
+* Date: 11/08/2017
+*/
+function showAvatarFiles(avatar, img_url)
+{
+    if (img_url != '' && img_url != undefined) {
+        if ($('#' + avatar).length) {
+            $('#' + avatar).val(img_url).trigger('change');
+            var imgThumb = $('#frm_' + avatar).find('.thumbnail img');
+
+            if (imgThumb.length) {
+                imgThumb.attr('src', img_url);
+            } else {
+                $('#' + avatar).parent().before('<div class="thumbnail"><img src="' + img_url + '" class="img-responsive"></div>');
+            }
+        }
+    } else {
+        var msg = '{% lang file_data_select_empty = "Không có file nào được chọn" %}';
+        notie.alert(3, msg, 3);
+    }
+
+    $('.vbox-close, .vbox-overlay').trigger('click');
+}
+
 function showAttributeFiles(setting, img_url)
 {
     if (img_url != '' && img_url != undefined) {

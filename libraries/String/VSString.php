@@ -50,6 +50,16 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
+     * Split string with TitleCase (also camelCase) to words.
+     * This function will find uppercase character and splitted in to words.
+     * @param  string $string - String to split.
+     * @return array - List of splited words.
+     */
+    public static function splitTitleCase($string) {
+        return preg_split('/(?=[A-Z])/', $string);
+    }
+
+    /**
      *  Make a string's first character uppercase but also applied for UTF-8.
      * @param  string $string   - The input string.
      * @return sting            - The resulting string.

@@ -152,6 +152,8 @@ class VSAdminEntity extends VSEntity
      */
     public function isRoot()
     {
+        if(false === VS_REST_URL) return $this->getId() == 1;
+
         return $this->getId() < 0;
     }
 

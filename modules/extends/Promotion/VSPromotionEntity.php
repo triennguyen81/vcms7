@@ -8,98 +8,129 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSPromotionTypeEntity".PHP_EXT;
+require_once __DIR__ . DS . 'VSPromotionTypeEntity' . PHP_EXT;
 
-class VSPromotionEntity extends VSEntity {
-	private $__typeEntity = null;
-	private $__start = null;
-	private $__end = null;
-	private $__objectIds = array();
+class VSPromotionEntity extends VSEntity
+{
+    private $__typeEntity = null;
+    private $__start      = null;
+    private $__end        = null;
+    private $__objectIds  = array();
 
-	private $__products = array();
-	private $__users = array();
+    private $__products           = array();
+    private $__productsQuantities = array();
+    private $__users              = array();
 
-	public function hasUser(VSUserEntity $user) {
-		return isset($this->__users[$user->getId()]);
-	}
+    public function hasUser(VSUserEntity $user)
+    {
+        return isset($this->__users[$user->getId()]);
+    }
 
-	public function users() {
-		return $this->__users;
-	}
+    public function users()
+    {
+        return $this->__users;
+    }
 
-	public function addUsers($users = array()) {
-		$this->__users += $users;
-	}
+    public function addUsers($users = array())
+    {
+        $this->__users += $users;
+    }
 
-	public function addUser(VSUserEntity $user) {
-		$this->__users[$user->getId()] = $user;
-	}
+    public function addUser(VSUserEntity $user)
+    {
+        $this->__users[$user->getId()] = $user;
+    }
 
-	public function hasProduct(VSProductEntity $product) {
-		return isset($this->__products[$product->getId()]);
-	}
+    public function hasProduct(VSProductEntity $product)
+    {
+        return isset($this->__products[$product->getId()]);
+    }
 
-	public function productIds() {
-		return VSArray::keys($this->__products);
-	}
+    public function productIds()
+    {
+        return VSArray::keys($this->__products);
+    }
 
-	public function products() {
-		return $this->__products;
-	}
+    public function products()
+    {
+        return $this->__products;
+    }
 
-	public function addProducts($products = array()) {
-		$this->__products += $products;
-	}
+    public function productsQuantities()
+    {
+        return $this->__productsQuantities;
+    }
 
-	public function addProduct(VSProductEntity $product) {
-		$this->__products[$product->getId()] = $product;
-	}
+    public function addProductsQuantities($productsQuantities = array())
+    {
+        if (VSArray::valid($productsQuantities)) {
+            $this->__productsQuantities = $productsQuantities;
+        }
+    }
 
-	public function hasProductId($productId = 0) {
-		return isset($this->__products[$productId]);
-	}
+    public function addProducts($products = array())
+    {
+        $this->__products += $products;
+    }
 
-	public function start() {
-		if(empty($this->__start)) {
-			$this->__start = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getStart());
-		}
+    public function addProduct(VSProductEntity $product)
+    {
+        $this->__products[$product->getId()] = $product;
+    }
 
-		return $this->__start;
-	}
+    public function hasProductId($productId = 0)
+    {
+        return isset($this->__products[$productId]);
+    }
 
-	public function end() {
-		if(empty($this->__end)) {
-			$this->__end = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getEnd());
-		}
+    public function start()
+    {
+        if (empty($this->__start)) {
+            $this->__start = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getStart());
+        }
 
-		return $this->__end;
-	}
+        return $this->__start;
+    }
 
-	/**
-	 * Check if promotion is expired.
-	 * @return boolean
-	 */
-	public function isValidNow() {
-		$currentTime = VSDateTime::create();
-		// Promotion is not come yet
-		if($currentTime->isEarlier($this->start())) {
-			return 1;
-		}
-		// Promotion is expire
-		if($this->getEnd()!='0000-00-00 00:00:00' && $currentTime->isLater($this->end())) {
-			return 2;
-		}
+    public function end()
+    {
+        if (empty($this->__end)) {
+            $this->__end = VSDateTime::createFromFormat('Y-m-d H:i:s', $this->getEnd());
+        }
 
-		return true;
-	}
+        return $this->__end;
+    }
 
-	public function typeEntity() {
-		return $this->__typeEntity;
-	}
-	public function setTypeEntity(VSPromotionTypeEntity $typeEntity) {
-		$this->__typeEntity = $typeEntity;
-	}
+    /**
+     * Check if promotion is expired.
+     * @return boolean
+     */
+    public function isValidNow()
+    {
+        $currentTime = VSDateTime::create();
+        // Promotion is not come yet
+        if ($currentTime->isEarlier($this->start())) {
+            return 1;
+        }
+        // Promotion is expire
+        if ($this->getEnd() != '0000-00-00 00:00:00' && $currentTime->isLater($this->end())) {
+            return 2;
+        }
 
-    public function __construct()  {
+        return true;
+    }
+
+    public function typeEntity()
+    {
+        return $this->__typeEntity;
+    }
+
+    public function setTypeEntity(VSPromotionTypeEntity $typeEntity)
+    {
+        $this->__typeEntity = $typeEntity;
+    }
+
+    public function __construct()
+    {
     }
 }

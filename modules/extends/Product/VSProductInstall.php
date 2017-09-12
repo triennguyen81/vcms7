@@ -11,22 +11,20 @@
  * @since VCMS 7.1, Product 1.0
  */
 
-class VSProductInstall extends VSInstaller implements VSInstallerInterface
-{
-    private static $__instance = null;
+class VSProductInstall extends VSInstaller implements VSInstallerInterface {
+	private static $__instance = null;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
     public function __construct()
     {
@@ -42,14 +40,13 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         parent::__construct();
     }
 
-    public function init()
-    {
-        // Adding menu
-        $this->addMenu('Sản phẩm', 'product')->setIcon('product-hunt')
-            ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
-            ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
-            ;
-        // Adding settings
+	public function init() {
+		// Adding menu
+		$this->addMenu('Sản phẩm', 'product')->setIcon('product-hunt')
+			->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
+			->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
+		;
+		// Adding settings
 
         // Table schema
         $this->_installerData->addVersion('1.0')
@@ -206,5 +203,5 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
     public function initData()
     {
 
-    }
+	}
 }

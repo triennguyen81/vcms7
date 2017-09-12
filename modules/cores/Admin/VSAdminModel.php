@@ -20,6 +20,17 @@ class VSAdminModel extends VSAdmin
     public $modelGroup;
     public $modelLogin;
 
+    /**
+     * Count number of admin by specified keyword.
+     * @param  string $keyword
+     * @return integer
+     */
+    public function countByKeyword($keyword = '') {
+        return $this->count($this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
+        OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')');
+    }
+
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
         $condition = $this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
         OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
@@ -101,6 +112,7 @@ class VSAdminModel extends VSAdmin
             VSSession::set('admin_email', $root['email']);
             VSSession::set('admin_first_name', $root['first_name']);
             VSSession::set('admin_last_name', $root['last_name']);
+            VSSession::set('admin_avatar', $root['avatar']);
             $adminId = -intval($root['id']);
             $this->__createSession($adminId);
             return true;

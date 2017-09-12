@@ -17,6 +17,28 @@ class VSWarehouseModel extends VSModelBackend {
     protected $_fieldPrefix = 'warehouses_';
 
     /**
+     * Suggesting warehouse by keyword.
+     * @param  string  $keyword
+     * @param  string  $ignoreIds
+     * @param  integer $limit
+     * @return array - List of VSWarehouseEntity
+     */
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND '.$this->_fieldPrefix.'is_deleted = 0
+            AND '.$this->_fieldPrefix.'status = 1';
+
+        if(!empty($ignoreIds))
+            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
+
+        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
+    /**
      * Check if a warehouse existed by its id.
      * @param  integer $warehouseId
      * @return mixed - FALSE if not exist, otherwise warehouse entity.
@@ -48,6 +70,22 @@ class VSWarehouseModel extends VSModelBackend {
 
         if(!empty($filters['ids'])) {
             $conditions[] = $this->_primaryKey.' IN ('.VSString::implode(',', $filters['ids']).')';
+        }
+
+        // Make status condition default is enabled filter.
+        if (!isset($filters['status'])) {
+            $conditions[] = $this->_fieldPrefix.'status = 1';
+        } elseif($filters['status'] !== 'all') {
+            $conditions[] = $this->_fieldPrefix.'status = '.intval($filters['status']);
+            unset($filters['status']);
+        }
+
+        // Make deleted condition default is not deleted filter.
+        if (!isset($filters['is_deleted'])) {
+            $conditions[] = $this->_fieldPrefix.'is_deleted = 0';
+        } elseif($filters['is_deleted'] !== 'all') {
+            $conditions[] = $this->_fieldPrefix.'is_deleted = '.intval($filters['is_deleted']);
+            unset($filters['is_deleted']);
         }
 
         $sql = 'SELECT * FROM '.$this->_tableName;

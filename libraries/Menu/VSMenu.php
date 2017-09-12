@@ -12,12 +12,12 @@
 
 class VSMenu extends VSBinaryTree
 {
-    protected $_tableName      = TABLE_PREFIX . "menus";
-    protected $_primaryKey     = "menus_id";
-    protected $_fieldPrefix    = "menus_";
-    protected $_keyField       = "menus_key";
+    protected $_tableName      = TABLE_PREFIX . 'menus';
+    protected $_primaryKey     = 'menus_id';
+    protected $_fieldPrefix    = 'menus_';
+    protected $_keyField       = 'key';
     private static $__instance = null;
-    private $__menuCachePath   = VS_CACHE_PATH . "menus" . DS;
+    private $__menuCachePath   = VS_CACHE_PATH . 'menus' . DS;
 
     /**
      * Get a menu by its key.
@@ -26,21 +26,21 @@ class VSMenu extends VSBinaryTree
      * @return VSMenuEntity
      * @throws VSException
      */
-    public function getByKey($key = "", $autoCreate = false, $menuName = "") {
-        if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
+    public function getByKey($key = '', $autoCreate = false, $menuName = '') {
+        if(empty($key)) throw new VSException(__METHOD__.' - No key specified to get menu');
 
-		$root = $this->getRoot();
+        $root = $this->getRoot();
         $data = $this->get(array(), array(
-						$this->_fieldPrefix.'key' => $key,
-						$this->_fieldPrefix.'parent_id' => $root->getId()
-					));
+            $this->_fieldPrefix . 'key'       => $key,
+            $this->_fieldPrefix . 'parent_id' => $root->getId(),
+        ));
         // Check if data is empty
         if(empty($data)) {
-            if(false === $autoCreate) throw new VSException(__METHOD__." - Menu does not exist with specified key");
+            if(false === $autoCreate) throw new VSException(__METHOD__.' - Menu does not exist with specified key');
             // Auto creating menu
             $menuId = $this->_appendChild($rootId, array(
-                $this->_fieldPrefix.'key' => $key,
-                $this->_fieldPrefix.'title' => $menuName
+                $this->_fieldPrefix . 'key'   => $key,
+                $this->_fieldPrefix . 'title' => $menuName,
             ));
 
             return $this->getItem($menuId);
@@ -56,9 +56,9 @@ class VSMenu extends VSBinaryTree
      * @return boolean
      * @throws VSException
      */
-    public function createJsonCache($cachePath = "", $menuItems = array()) {
+    public function createJsonCache($cachePath = '', $menuItems = array()) {
         $jsonCacheObjects = array();
-        foreach($menuItems as $item) {
+        foreach ($menuItems as $item) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->setId($item->getId());
             $jsonCacheEntity->setLevel($item->getLevel());
@@ -76,12 +76,14 @@ class VSMenu extends VSBinaryTree
         VSJson::encodeFile($cachePath, $jsonCacheObjects);
     }
 
-    public function renderJsonCache($jsonPath = "", $templateName = "") {
+    public function renderJsonCache($jsonPath = '', $templateName = '') {
         $cacheContent = VSJson::decodeFile($jsonPath);
-        if(empty($cacheContent)) return;
+        if (empty($cacheContent)) {
+            return;
+        }
 
         $menuItems = array();
-        foreach($cacheContent as $row) {
+        foreach ($cacheContent as $row) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->init($row);
             $menuItems[$jsonCacheEntity->getId()] = $jsonCacheEntity;
@@ -98,20 +100,20 @@ class VSMenu extends VSBinaryTree
      * @param  string $templateName     - Template to render menu.
      *                                    If this argument won't be passed, use default Menu/menu.tpl
      */
-    public function render($menuName = "", $templateName = "")
+    public function render($menuName = '', $templateName = '')
     {
         // Creating menu key.
         $menuKey = VSString::toLower(VSString::slugify($menuName));
-        if(empty($templateName)) $templateName = "Menu/menu";
+        if(empty($templateName)) $templateName = 'Menu/menu';
 
         // Get cache setting
         $cacheSetting = intval(VSSetting::s('menu_cache', 0));
-        $cacheType = VSSetting::s('menu_cache_type','json');
+        $cacheType    = VSSetting::s('menu_cache_type', 'json');
         // For caching
         if ($cacheSetting == 1) {
-            $fileCachePath = $this->__menuCachePath . $menuKey . ".".$cacheType;
+            $fileCachePath = $this->__menuCachePath . $menuKey . '.'.$cacheType;
             if (VSFile::exists($fileCachePath)) {
-                switch($cacheType) {
+                switch ($cacheType) {
                     case 'html':
                         $html = VSFile::getContent($fileCachePath);
                         echo $html;
@@ -124,7 +126,7 @@ class VSMenu extends VSBinaryTree
         }
         // Load and render from database
         try {
-            $menu   = $this->getByKey($menuKey, true, $menuName);
+            $menu      = $this->getByKey($menuKey, true, $menuName);
             $menuItems = $this->getLevels($menu->getId());
             // Remove first item, it's the root of menu.
             VSArray::shift($menuItems);
@@ -149,7 +151,7 @@ class VSMenu extends VSBinaryTree
                     VSDir::create($this->__menuCachePath);
                 }
 
-                switch($cacheType) {
+                switch ($cacheType) {
                     case 'html':
                         VSFile::createContent($fileCachePath, $html);
                         break;

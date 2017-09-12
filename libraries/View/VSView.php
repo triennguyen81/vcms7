@@ -39,12 +39,13 @@ class VSView
     {
         try {
             $requestModule = VSRequest::vs(0);
-            if(VSVirtual::getInstance()->isInVirtualApp())
-                $module        = VSVirtual::getInstance()->getByClass($requestModule);
-            else
+            if (VSVirtual::getInstance()->isInVirtualApp()) {
+                $module = VSVirtual::getInstance()->getByClass($requestModule);
+            } else {
                 $module = VSModule::getInstance()->getByClass($requestModule);
+            }
 
-            $moduleName    = $module->getName();
+            $moduleName = $module->getName();
         } catch (VSException $e) {
 
         }
@@ -281,10 +282,13 @@ class VSView
         self::addGlobal('TITLETAG', self::$__titleTag);
 
         // Inject final process
-        if(!defined('VS_INSTALL')) {
+        if (!defined('VS_INSTALL')) {
             $controllerName = VSController::parse($moduleName);
-            $controller = VSLoad::getInstance()->get($controllerName);
-            if($controller instanceof VSController) $controller->finalize();
+            $controller     = VSLoad::getInstance()->get($controllerName);
+            if ($controller instanceof VSController) {
+                $controller->finalize();
+            }
+
         }
 
         if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {

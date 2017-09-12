@@ -1,5 +1,9 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+
+{% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/jquery.dataTables.min.css">
+{% endif %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 <style type="text/css">
 #code-container {
@@ -60,16 +64,22 @@
                  </div>
             </div>
             <!-- /.box-body -->
-        </div>
-        <!-- /.box -->
+        </div><!-- /.box -->
     </form>
-</div>
-{% endblock %}
-{% block custom_js %}
-    {% include 'Promotion/form.js.tpl' %}
-    {% if not promotion.getId %}
-        {% include 'Promotion/form.js.new.tpl' %}
-    {% else %}
-        {% include 'Promotion/form.js.edit.tpl' %}
+
+    {% if promotion is defined and promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+        {% include 'Promotion/index.code.tpl' %}
     {% endif %}
+</div><!-- .col-md-12 -->
+{% endblock %}
+
+{% block custom_js %}
+
+{% include 'Promotion/form.js.tpl' %}
+{% if not promotion.getId %}
+    {% include 'Promotion/form.js.new.tpl' %}
+{% else %}
+    {% include 'Promotion/form.js.edit.tpl' %}
+{% endif %}
+
 {% endblock %}

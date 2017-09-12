@@ -5,7 +5,7 @@
 $('#pos-sale-view-date').daterangepicker({
     maxDate: new Date,
     startDate: new Date('{{ dateRange.getStartDate.format('Y-m-d') }}'),
-    endDate: new Date('{{ dateRange.getEndDate.format('Y-m-d') }}')
+    endDate: new Date('{{ dateRange.getEndDate.format('Y-m-d') }}'),
     ranges: {
        '{% lang datetime_today = 'Hôm nay' %}': [moment(), moment()],
        '{% lang datetime_yesterday = 'Hôm qua' %}': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],

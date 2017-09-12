@@ -54,8 +54,8 @@
                     <tr>
                         <th style="width: 80px">Thực tế</th>
                         <th style="width: 80px">Chỉ tiêu</th>
-                        <th style="width: 100px">Thực tế</th>
-                        <th style="width: 100px">Chỉ tiêu</th>
+                        <th style="width: 120px">Thực tế</th>
+                        <th style="width: 120px">Chỉ tiêu</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,8 +65,8 @@
                         <td><a data-target="btn-sale-detail-{{ target.getId }}" href="#" class="target-sale-detail">{{ target.getProductTitle }}</a></td>
                         <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).quantity }}</td>
                         <td align="right">{{ target.totalQuantityByDateRange(dateRange)|number_format }}</td>
-                        <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).total|number_format(2) }}</td>
-                        <td align="right">{{ target.totalSaleByDateRange(dateRange)|number_format(2) }}</td>
+                        <td align="right">$ {{ saleStatistic.sales.saleByTarget(target.getId).total|number_format(2) }}</td>
+                        <td align="right">$ {{ target.totalSaleByDateRange(dateRange)|number_format(2) }}</td>
                         <td><button id="btn-sale-detail-{{ target.getId }}" data-id="{{ target.getId }}" data-expand=false type="button" class="btn-sale-detail btn btn-info"><i class="fa fa-list"></i></button></td>
                     </tr>
                 {% endfor %}
@@ -76,8 +76,8 @@
                         <td colspan=2 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
                         <td align="right"><b>{{ saleStatistic.sales.totalQuantity|number_format }}</b></td>
                         <td align="right"><b>{{ pos.totalQuantityTargetByDateRange(dateRange)|number_format }}</b></td>
-                        <td align="right"><b>{{ saleStatistic.sales.total|number_format(2) }}</b></td>
-                        <td align="right"><b>{{ saleStatistic.totalSaleTargetByDateRange(dateRange)|number_format(2) }}</b></td>
+                        <td align="right"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
+                        <td align="right"><b>$ {{ saleStatistic.totalSaleTargetByDateRange(dateRange)|number_format(2) }}</b></td>
                         <td>&nbsp;</td>
                     </tr>
                 </tfoot>

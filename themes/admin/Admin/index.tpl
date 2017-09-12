@@ -117,5 +117,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'Admin/form.js.tpl' %}
-{# {% include 'partials/filer.tpl' %} #}
+{# {% include 'File/Input/container.js.tpl' %} #}
 {% endblock %}

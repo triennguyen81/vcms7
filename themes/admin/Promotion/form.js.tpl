@@ -1,8 +1,9 @@
 {# GENERAL INCLUDING #}
 {% include 'partials/ajax.modal.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
+{% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 {# List products javascript #}
@@ -14,6 +15,9 @@
 <script type="text/javascript">
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
+
+initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
+
 $("#sticker").sticky({
     topSpacing: 60,
     zIndex: 999
@@ -61,5 +65,25 @@ $('#user-list').on('click','.remove-user',function(){
     {% else %} $userItem.remove();
     {% endif %}
 });
+
+// Generate multiple times coupon code
+$('#generate-btn').click(function() {
+    var $url = "{{ MODULE_URL }}generateCouponCode";
+    $.get($url, function(data) {
+        $('#promotion-coupon-code').val(data[0]);
+    });
+});
+
+function initPromotion() {
+    if (($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} && 
+    $("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) || 
+        $('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+        $('#product-list .select').toggle(false);
+    }
+
+    if ($("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) {
+        $('#product-list .quantity').toggle(false);
+    }
+}
 </script>
 {# end GENERAL INCLUDING #}

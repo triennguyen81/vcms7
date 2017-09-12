@@ -268,7 +268,7 @@ class VSModel
     {
         $itemId = intval($itemId);
 
-        if ($reload === false && isset($this->_items[$itemId])) {
+        if (false === $reload && isset($this->_items[$itemId])) {
             return $this->_items[$itemId];
         }
 
@@ -300,16 +300,7 @@ class VSModel
      */
     public function parseData($entity = null)
     {
-        if (empty($entity)) {
-            return array();
-        }
-
-        $data = array();
-        foreach ($entity->getMappingData() as $k => $v) {
-            $data[VSString::replace($k, $this->_fieldPrefix)] = $v;
-        }
-
-        return $data;
+        VSException::deprecated(__METHOD__, 'VSEntity::toArray()');
     }
 
     /**

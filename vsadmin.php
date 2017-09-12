@@ -11,6 +11,8 @@
 define('VS_ADMIN', true);
 // Load main
 require_once 'vsmain.php';
+// Initialize event listener
+VSEvent::init();
 // Set sytem default timezone
 $timeZone = VSSetting::s('global_default_time_zone', 'Asia/Ho_Chi_Minh');
 VSDateTimeZone::setDefault($timeZone);
@@ -19,9 +21,10 @@ $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
 $defaultModule = ucfirst(VSSetting::s('admin_default_module','Frontpage'));
+$defaultAction = VSSetting::s('admin_default_action','index');
 // ddd($defaultModule);
 $controllerName = $controllerName ? $controllerName : $defaultModule;
-$actionName     = $actionName ? $actionName : 'index';
+$actionName     = $actionName ? $actionName : $defaultAction;
 
 // Check admin login
 $admin            = VSAdmin::getInstance();

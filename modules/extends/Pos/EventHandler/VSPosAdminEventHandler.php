@@ -46,7 +46,10 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
         ));
     }
 
-    public static function displayFormTabContent(VSAdminEntity $admin = null) {
+    public static function displayFormTabContent(VSAdminEntity $user = null) {
+        $admin = VSAdmin::getInstance()->getAuthenticated();
+        if(!$admin->hasPermission('pos/owner')) return;
+
         try {
             $posModel = VSModel::getInstance()->load('Pos');
             $poss = $posModel->getAll(array('status' => true));
@@ -60,7 +63,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
 
             $view = VSView::getInstance();
             $view->render('Pos/Role/admin.form.tabcontent',array(
-                'user' => $admin,
+                'user' => $user,
                 'poss' => $poss,
                 'groups' => $groups
             ));
@@ -71,6 +74,9 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function displayFormTab() {
+        $admin = VSAdmin::getInstance()->getAuthenticated();
+        if(!$admin->hasPermission('pos/owner')) return;
+
         echo '<li>
             <a href="#admin-pos-role" data-toggle="tab">'.self::$lang->t('pos_admin_tab_role', 'Vai trò cửa hàng').'</a>
         </li>';

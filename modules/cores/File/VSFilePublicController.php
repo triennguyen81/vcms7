@@ -46,7 +46,7 @@ class VSFilePublicController extends VSControllerBackend
 
         foreach ($inputFiles['error'] as $k => $error) {
             if ($error == UPLOAD_ERR_OK) {
-                $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
+                $fileNameSafe = VSFile::filterName($inputFiles['name'][$k]);
                 $fileExt      = VSFile::getExtension($fileNameSafe);
                 $dataFiles    = array(
                     'name'          => VSFile::getName($fileNameSafe),
@@ -57,7 +57,7 @@ class VSFilePublicController extends VSControllerBackend
                     'categories_id' => $folderId,
                 );
 
-                $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
+                $filesDir = VS_UPLOAD_FILE_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
 
                 // If file type not exists
                 if (!$dataFiles['types_id']) {

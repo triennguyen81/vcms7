@@ -9,8 +9,8 @@
  * @since VCMS 7.5, Pos 1.0
  */
 
-require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
-require_once __DIR__.DS.'Exception'.DS.'VSPosAuthenticationException'.PHP_EXT;
+require_once VS_EXTEND_PATH . 'Product' . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
+require_once __DIR__ . DS . 'Exception' . DS . 'VSPosAuthenticationException' . PHP_EXT;
 
 class VSPosBackendController extends VSControllerERP
 {
@@ -34,72 +34,135 @@ class VSPosBackendController extends VSControllerERP
 
         $this->view->addNav($this->lang->t('pos_nav', 'Cửa hàng'), 'pos');
 
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelTarget = VSModel::getInstance()->load($this->model,'Target/');
-        $this->modelTargetPrice = VSModel::getInstance()->load($this->model,'Target/TargetPrice');
+        $this->model               = VSModel::getInstance()->load($this);
+        $this->modelTarget         = VSModel::getInstance()->load($this->model, 'Target/');
+        $this->modelTargetPrice    = VSModel::getInstance()->load($this->model, 'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'Target/TargetWeekdays');
-        $this->modelTargetDay = VSModel::getInstance()->load($this->model,'Target/TargetDay');
-        $this->modelSale = VSModel::getInstance()->load($this->model, 'Sale/');
+        $this->modelTargetDay      = VSModel::getInstance()->load($this->model, 'Target/TargetDay');
+        $this->modelSale           = VSModel::getInstance()->load($this->model, 'Sale/');
+    }
+
+    /**
+     * Recover pos from trash.
+     */
+    public function delete()
+    {
+        $pos = $this->_checkRequestId();
+
+        try {
+            if (false === $pos) {
+                throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
+            }
+
+            $this->model->start();
+            $this->model->remove($pos->getId());
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_delete_success', 'Cửa hàng <b>%s (#%d)</b> đã bị xoá hoàn toàn khỏi hệ thống.'),
+                $pos->getTitle(), $pos->getId()
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/all/trash');
+    }
+
+    /**
+     * Recover pos from trash.
+     */
+    public function recover()
+    {
+        $pos = $this->_checkRequestId();
+
+        try {
+            if (false === $pos) {
+                throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
+            }
+
+            if (!$pos->isDeleted()) {
+                throw new VSException('Cửa hàng mà bạn muốn phục hồi hiện không nằm trong thùng rác', 'pos_trash_is_not_deleted');
+            }
+
+            $this->model->start();
+            $this->model->recover($pos);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_recover_success', 'Cửa hàng <b>%s (#%d)</b> đã được phục hồi thành công từ <a href="%s"><b>thùng rác</b></a>.'),
+                $pos->getTitle(), $pos->getId(), VSURL::base() . 'pos/all/trash'
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/all/' . $this->request->vs(3));
     }
 
     /**
      * Move pos to trash.
      */
-    public function trash() {
+    public function trash()
+    {
         $pos = $this->_checkRequestId();
 
         try {
-            if(false === $pos) {
+            if (false === $pos) {
                 throw new VSException('Không tìm thấy cửa hàng mà bạn muốn xoá', 'pos_trash_not_found');
             }
 
-            if($pos->isDeleted()) {
+            if ($pos->isDeleted()) {
                 throw new VSException('Cửa hàng mà bạn muốn xoá đã được xoá trước đây', 'pos_trash_is_deleted');
             }
 
-            $this->model->updateField($pos->getId(), 'is_deleted', 1);
+            $this->model->start();
+            $this->model->trash($pos);
+            $this->model->end();
+
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_trash_success', 'Cửa hàng <b>%s (#%d)</b> đã được chuyển vào <a href="%s"><b>thùng rác</b></a>.'),
-                $pos->getTitle(), $pos->getId(), VSURL::base().'pos/all/trash'
+                $pos->getTitle(), $pos->getId(), VSURL::base() . 'pos/all/trash'
             ));
             VSAlert::setInfo(VSString::format(
-                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s">trong thùng rác</a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
-                $pos->getTitle(), VSURL::base().'pos/all/trash', $pos->getTitle(), VSURL::base().'pos/recover/'.$pos->getId()
+                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s"><b>trong thùng rác</b></a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
+                $pos->getTitle(), VSURL::base() . 'pos/all/trash', VSURL::base() . 'pos/recover/' . $pos->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('pos/all');
+        VSRedirect::to('pos/all/' . $this->request->vs(3));
     }
 
-    public function suggest() {
-        $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
+    public function suggest()
+    {
+        $keyword   = $this->request->get('keyword');
+        $page      = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 
         $this->model->suggest($keyword, $ignoreIds);
         $this->model->getAll(array(
             'status' => true,
-            'limit' => 30
+            'limit'  => 30,
         ));
 
         $poss = $this->model->getItems();
 
         $result = array();
-        foreach($poss as $pos) {
-            $a['id'] = $pos->getId();
+        foreach ($poss as $pos) {
+            $a['id']   = $pos->getId();
             $a['text'] = $pos->getTitle();
-            $result[] = $a;
+            $result[]  = $a;
         }
 
         VSJson::response($result);
     }
 
-    public function postSaveTarget() {
+    public function postSaveTarget()
+    {
         $posId = $this->request->vs(2);
-        $data = $this->request->post();
+        $data  = $this->request->post();
 
         try {
             $this->model->start();
@@ -110,19 +173,19 @@ class VSPosBackendController extends VSControllerERP
             $this->model->end();
 
             VSAlert::setSuccess($this->lang->t('pos_target_add_success', 'Cập nhật chỉ tiêu mới thành công!'));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('pos/target/'.$posId);
+        VSRedirect::to('pos/target/' . $posId);
     }
 
-    public function postTargetDay() {
-        VSJson::process(function(){
+    public function postTargetDay()
+    {
+        VSJson::process(function () {
             $data = $this->request->post();
             // Just make sure target record existed
-            $target = $this->modelTarget->getItem($data['target_id']);
+            $target               = $this->modelTarget->getItem($data['target_id']);
             $this->modelTargetDay = VSModel::getInstance()->load($this->modelTarget, 'TargetDay');
 
             $this->model->start();
@@ -131,25 +194,25 @@ class VSPosBackendController extends VSControllerERP
         });
     }
 
-    public function target() {
+    public function target()
+    {
         $posId = $this->request->vs(2);
 
         try {
             $dateRange = $this->getDateRange();
-            $today = VSDateTime::create()->setTime(0,0);
+            $today     = VSDateTime::create()->setTime(0, 0);
 
             $poss = $this->model->getAll();
-            $pos = $this->model->getItem($posId, true);
+            $pos  = $this->model->getItem($posId, true);
             $this->modelTargetDay->loadByTargets($pos->targets(), $dateRange);
 
             $this->view->render('Pos/Target/form', array(
-                'pos' => $pos,
-                'poss' => $poss,
+                'pos'       => $pos,
+                'poss'      => $poss,
                 'dateRange' => $dateRange,
-                'today' => $today
+                'today'     => $today,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('pos/all');
         }
@@ -158,10 +221,11 @@ class VSPosBackendController extends VSControllerERP
     /**
      * Action call when select role.
      */
-    public function postRole() {
-        VSJson::process(function() {
-            $userId = $this->request->post('user_id');
-            $posId = $this->request->post('pos_id');
+    public function postRole()
+    {
+        VSJson::process(function () {
+            $userId  = $this->request->post('user_id');
+            $posId   = $this->request->post('pos_id');
             $groupId = $this->request->post('group_id');
 
             $this->model->changeGroup($posId, $userId, $groupId);
@@ -171,61 +235,65 @@ class VSPosBackendController extends VSControllerERP
     /**
      * Assign admin role to list of POS.
      */
-    public function role() {
+    public function role()
+    {
         $userId = $this->request->vs(2);
 
         try {
             $modelAdmin = VSModel::getInstance()->load('Admin');
-            $user = $modelAdmin->getItem($userId);
-            $poss = $this->model->getAll(array('status' => true));
+            $user       = $modelAdmin->getItem($userId);
+            $poss       = $this->model->getAll(array('status' => true));
             $this->model->loadRoleByPoss($poss);
             $groups = $this->__getGroups();
 
             $this->view->render('Pos/Role/form', array(
-                'user' => $user,
-                'poss' => $poss,
-                'groups' => $groups
+                'user'   => $user,
+                'poss'   => $poss,
+                'groups' => $groups,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('admin/list');
         }
     }
 
-    private function __addSale() {
+    private function __addSale()
+    {
         $data = $this->request->post();
         try {
             $this->model->start();
 
-            $pos = $this->model->getItem($data['pos_id']);
+            $pos   = $this->model->getItem($data['pos_id']);
             $order = $this->modelSale->addToPos($pos, $data);
 
             $this->model->end();
 
-            VSAlert::setSuccess($this->lang->t('pos_add_sale_success','Ghi nhận bán hàng thành công'));
-        }
-        catch(VSException $e) {
+            VSAlert::setSuccess($this->lang->t('pos_add_sale_success', 'Ghi nhận bán hàng thành công'));
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
+            if (empty($data['pos_id'])) {
+                VSRedirect::to('pos/all');
+            }
+
         }
 
-        VSRedirect::to('pos/sale/add/'.$data['pos_id']);
+        VSRedirect::to('pos/sale/add/' . $data['pos_id']);
     }
 
-    private function __viewTargetSaleDetail() {
-        VSJson::process(function(){
+    private function __viewTargetSaleDetail()
+    {
+        VSJson::process(function () {
             $targetId = $this->request->post('target_id');
 
             $target = $this->modelTarget->getItem($targetId);
             // Get saved date range
-            $startDate = $this->getStartDate();
-            $endDate = $this->getEndDate();
-            $dateRange = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
+            $startDate   = $this->getStartDate();
+            $endDate     = $this->getEndDate();
+            $dateRange   = VSDateTimeRange::createFromFormat('Y-m-d', $startDate, $endDate);
             $saleDetails = $this->modelSale->getByTarget($target, $dateRange);
 
-            if(empty($saleDetails)) {
+            if (empty($saleDetails)) {
                 throw new VSException(
                     'Không có hoạt động bán hàng nào cho sản phẩm này đối với ngày được chọn',
                     'pos_sale_detail_empty'
@@ -233,23 +301,24 @@ class VSPosBackendController extends VSControllerERP
             }
 
             $result['html'] = $this->view->render('Pos/Sale/sale.view.items', array(
-                'target' => $target,
-                'saleDetails' => $saleDetails
-            ),false);
+                'target'      => $target,
+                'saleDetails' => $saleDetails,
+            ), false);
 
             return $result;
         });
     }
 
-    public function postSale() {
+    public function postSale()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'add':
-                    $this->__addSale();
+                $this->__addSale();
                 break;
             case 'detail':
-                    $this->__viewTargetSaleDetail();
+                $this->__viewTargetSaleDetail();
                 break;
         }
     }
@@ -257,95 +326,100 @@ class VSPosBackendController extends VSControllerERP
     /**
      * Add sale to a POS form.
      */
-    private function __addSaleForm() {
+    private function __addSaleForm()
+    {
         $posId = $this->request->vs(3);
 
-        $this->view->addNav($this->lang->t('pos_sale_form_nav', 'Ghi nhận bán hàng'), 'pos/sale/add/'.$posId);
+        $this->view->addNav($this->lang->t('pos_sale_form_nav', 'Ghi nhận bán hàng'), 'pos/sale/add/' . $posId);
 
         try {
             $pos = $this->model->getItem($posId);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('pos');
         }
 
         $this->view->render('Pos/Sale/sale.form', array(
-            'pos' => $pos
+            'pos' => $pos,
         ));
     }
 
-    private function __viewSale() {
+    private function __viewSale()
+    {
         $posId = $this->request->vs(3);
-        $this->view->addNav($this->lang->t('pos_sale_view_nav', 'Hoạt động bán hàng'), 'pos/sale/view/'.$posId);
+        $this->view->addNav($this->lang->t('pos_sale_view_nav', 'Hoạt động bán hàng'), 'pos/sale/view/' . $posId);
 
         try {
             $poss = $this->model->getAll();
-            $pos = $this->model->getItem($posId);
+            $pos  = $this->model->getItem($posId);
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get Target
             $targets = $this->modelTarget->loadByPos($pos, true);
-            $target = VSArray::first($targets);
+            $target  = VSArray::first($targets);
             $this->modelTarget->loadTargetDays($targets, $dateRange);
             $this->modelTargetPrice->loadByTargets($targets, $dateRange);
             // Get sale record
             $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
             $saleStatistic->addTargets($targets);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
+            if (empty($data['pos_id'])) {
+                VSRedirect::to('pos/all');
+            }
+
         }
 
         $this->view->render('Pos/Sale/sale.view', array(
-            'poss' => $poss,
-            'pos' => $pos,
+            'poss'          => $poss,
+            'pos'           => $pos,
             'saleStatistic' => $saleStatistic,
-            'dateRange' => $dateRange
+            'dateRange'     => $dateRange,
         ));
     }
 
-    public function sale() {
+    public function sale()
+    {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
 
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'add':
-                    $this->__addSaleForm();
+                $this->__addSaleForm();
                 break;
             case 'view':
-                    $this->__viewSale();
+                $this->__viewSale();
                 break;
         }
     }
 
-    public function index() {
+    public function statistic()
+    {
         $this->view->addNav($this->lang->t('pos_index_nav', 'Báo cáo tổng quan'), 'pos');
 
         $posId = $this->request->vs(2);
 
         try {
-            if(!$this->admin->hasPermission('pos/statistic')) {
+            if (!$this->admin->hasPermission('pos/statistic')) {
                 VSRedirect::to('pos/all');
             }
 
             // Get saved date range
             $dateRange = $this->getDateRange();
-            $pos = null;
+            $pos       = null;
             // Create POS statistic
             $posStatistic = new VSPosStatistic();
             // Load neccessary models
-            $modelAccounting = VSModel::getInstance()->load('Accounting');
-            $modelTransaction = VSModel::getInstance()->load($modelAccounting,'Transaction/');
+            $modelAccounting  = VSModel::getInstance()->load('Accounting');
+            $modelTransaction = VSModel::getInstance()->load($modelAccounting, 'Transaction/');
 
             $posAccounting = null;
-            if(!empty($posId)) {
+            if (!empty($posId)) {
                 $pos = $this->model->getItem($posId);
-                if(!$this->admin->hasPermission('pos/owner')
-                && !$pos->hasUser($this->admin)) {
+                if (!$this->admin->hasPermission('pos/owner')
+                    && !$pos->hasUser($this->admin)) {
                     throw new VSPosAuthenticationException(
                         'Bạn không thuộc cửa hàng mà bạn muốn xem thông tin',
                         'pos_has_not_user'
@@ -361,15 +435,15 @@ class VSPosBackendController extends VSControllerERP
                 $posStatistic->addAccounting($posAccounting);
             } else {
                 $targets = $this->modelTarget->getAllGroupByProducts(array(
-                    'load_product' => true
+                    'load_product' => true,
                 ));
 
                 $filters = array();
-                $posIds = $this->model->getIdsByUser($this->admin);
-                if(!empty($posIds)) {
+                $posIds  = $this->model->getIdsByUser($this->admin);
+                if (!empty($posIds)) {
                     $filters['object'] = array(
                         'type' => 'Pos',
-                        'ids' => $posIds
+                        'ids'  => $posIds,
                     );
                 }
 
@@ -386,50 +460,57 @@ class VSPosBackendController extends VSControllerERP
             // Get warehouse statistic
             // Get warehouse of POS
             $warehouse = null;
-            if(!empty($posId)) $warehouse = $this->model->hasWarehouse($posId);
+            if (!empty($posId)) {
+                $warehouse = $this->model->hasWarehouse($posId);
+            }
+
             $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-            $modelTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
+            $modelTracking  = VSModel::getInstance()->load($modelWarehouse, 'Tracking/');
             // Load tracking products by warehouse
             $warehouseStatistic = $modelTracking->getStatisticByDateRange($dateRange, $warehouse);
-        }
-        catch(VSPosAuthenticationException $e) {
+        } catch (VSPosAuthenticationException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
             VSRedirect::to('pos');
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['pos_id'])) VSRedirect::to('pos/all');
+            if (empty($data['pos_id'])) {
+                VSRedirect::to('pos/all');
+            }
+
         }
 
         $this->view->make(array(
-            'dateRange' => $dateRange,
-            'poss' => $poss,
-            'pos' => $pos,
-            'posStatistic' => $posStatistic,
-            'saleStatistic' => $saleStatistic,
-            'warehouseStatistic' => $warehouseStatistic
+            'dateRange'          => $dateRange,
+            'pos'                => $pos,
+            'posStatistic'       => $posStatistic,
+            'saleStatistic'      => $saleStatistic,
+            'warehouseStatistic' => $warehouseStatistic,
         ));
     }
 
-    public function postTab() {
-        VSJson::process(function(){
+    public function postTab()
+    {
+        VSJson::process(function () {
             $type = $this->request->vs(2);
 
             $filters = array(
-                'status' => 'all',
-                'is_deleted' => 'all'
+                'status'     => 'all',
+                'is_deleted' => 'all',
             );
 
-            if($type !== 'all') {
-                if($type == 'disable') {
-                    $filters['status'] = 0;
+            if ($type !== 'all') {
+                if ($type == 'disable') {
+                    $filters['status']     = 0;
                     $filters['is_deleted'] = 0;
                 }
-                if($type == 'trash') $filters['is_deleted'] = 1;
-                if(empty($type)) {
-                    $filters['status'] = 1;
+                if ($type == 'trash') {
+                    $filters['is_deleted'] = 1;
+                }
+
+                if (empty($type)) {
+                    $filters['status']     = 1;
                     $filters['is_deleted'] = 0;
                 }
             }
@@ -437,41 +518,46 @@ class VSPosBackendController extends VSControllerERP
             $poss = $this->model->getAll($filters);
 
             $result['html'] = $this->view->render('pos/list.poss', array(
-                'poss' => $poss
+                'poss' => $poss,
             ), false);
 
             return $result;
         });
     }
 
-    public function all() {
+    public function all()
+    {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
 
-        $filters = VSArray::removeKeys($this->request->get(),array('vs','page'));
+        $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
 
         $dateRange = null;
-        if(isset($filters['date_range'])) {
-            $stringDates = VSString::explode($filters['date_range'], ' - ');
-            $dateRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $stringDates[0], $stringDates[1]);
+        if (isset($filters['date_range'])) {
+            $stringDates           = VSString::explode($filters['date_range'], ' - ');
+            $dateRange             = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATE, $stringDates[0], $stringDates[1]);
             $filters['date_range'] = $dateRange;
         }
 
-        if(isset($filters['sort'])) {
+        if (isset($filters['sort'])) {
             $filters['sort'] = array($filters['sort'] => $this->request->get('order'));
+            unset($filters['order']);
         }
 
         $type = $this->request->vs(2);
 
-        $filters['status'] = 'all';
+        $filters['status']     = 'all';
         $filters['is_deleted'] = 'all';
-        if($type !== 'all') {
-            if($type == 'disable') {
-                $filters['status'] = 0;
+        if ($type !== 'all') {
+            if ($type == 'disable') {
+                $filters['status']     = 0;
                 $filters['is_deleted'] = 0;
             }
-            if($type == 'trash') $filters['is_deleted'] = 1;
-            if(empty($type)) {
-                $filters['status'] = 1;
+            if ($type == 'trash') {
+                $filters['is_deleted'] = 1;
+            }
+
+            if (empty($type)) {
+                $filters['status']     = 1;
                 $filters['is_deleted'] = 0;
             }
         }
@@ -479,16 +565,16 @@ class VSPosBackendController extends VSControllerERP
         $poss = $this->model->getAll($filters);
 
         $totalPoss = array(
-            'enable' => $this->model->countByPosType('enable'),
+            'enable'  => $this->model->countByPosType('enable'),
             'disable' => $this->model->countByPosType('disable'),
-            'trash' => $this->model->countByPosType('trash'),
-            'all' => $this->model->countByPosType()
+            'trash'   => $this->model->countByPosType('trash'),
+            'all'     => $this->model->countByPosType(),
         );
 
         $this->view->render('pos/list', array(
-            'poss' => $poss,
+            'poss'      => $poss,
             'dateRange' => $dateRange,
-            'totalPoss' => $totalPoss
+            'totalPoss' => $totalPoss,
         ));
     }
 
@@ -499,44 +585,45 @@ class VSPosBackendController extends VSControllerERP
         $modelPermission = VSModel::getInstance()->load('Permission');
         $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
         $groups          = $modelGroup->getAll(array(
-            'view_in_other' => 1
+            'view_in_other' => 1,
         ));
 
         return $groups;
     }
 
-    public function create(){
+    public function create()
+    {
         $groups = $this->__getGroups();
         $this->view->render('Pos/form', array(
             'groups' => $groups,
         ));
     }
 
-    public function postSave(){
+    public function postSave()
+    {
         $pos = $this->_checkRequestId();
 
         $data = $this->request->post();
 
         $postData = $this->validate->run($data, array(
-            'title' => 'required',
-            'address' => 'required'
+            'title'   => 'required',
+            'address' => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 // Begining transaction
                 $this->model->start();
-                if(false === $pos) {
+                if (false === $pos) {
                     $posId = $this->model->add($data);
-                    $pos = $this->model->getItem($posId);
-                    $msg = VSString::format(
+                    $pos   = $this->model->getItem($posId);
+                    $msg   = VSString::format(
                         $this->lang->t('pos_add_success', 'Cửa hàng %s (#%d) được thiết lập thành công!'),
                         $pos->getTitle(), $pos->getId()
                     );
-                }
-                else {
+                } else {
                     $this->model->edit($pos->getId(), $data);
                     $msg = VSString::format(
                         $this->lang->t('pos_edit_success', "Cửa hàng %s (#%d) được cập nhật thành công!"),
@@ -548,72 +635,80 @@ class VSPosBackendController extends VSControllerERP
 
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('pos/all');
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $groups = $this->__getGroups();
             VSAlert::setError($errors);
             $this->view->render('pos/form', array(
-                'pos'      => $this->model->parseInput($data, $pos),
-                'groups'   => $groups
+                'pos'    => $this->model->parseInput($data, $pos),
+                'groups' => $groups,
             ));
         }
     }
 
-    public function postChangeTarget() {
-        $weekdaysTargetId = $this->request->post('weekdays_target_id');
-        $day = $this->request->post('day');
-        $target = $this->request->post('target');
-        $result = array('status' => true, 'message' => '');
+    public function postChangeTarget()
+    {
+        VSJson::process(function () {
+            $targetId         = $this->request->post('target_id');
+            $weekdaysTargetId = $this->request->post('weekdays_target_id');
+            $day              = $this->request->post('day');
+            $target           = $this->request->post('target');
 
-        try {
+            if(empty($weekdaysTargetId)) {
+                if(empty($targetId)) {
+                    throw new VSException('Không xác định được chỉ tiêu để thiết lập số lượng', 'pos_change_target_empty');
+                }
+                // Weekdays target maybe not existed yet
+                $weekdaysTargetId = $this->modelTargetWeekdays->add(array(
+                    'target_id' => $targetId,
+                    $day => $target
+                ));
+
+                return true;
+            }
+
+            // No error? Just simply edit
             $this->modelTargetWeekdays->edit($weekdaysTargetId, array(
-                $day => $target
+                $day => $target,
             ));
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+        });
     }
 
-    public function postChangeProduct() {
-        $targetId = $this->request->post('target_id');
+    public function postChangeProduct()
+    {
+        $targetId  = $this->request->post('target_id');
         $productId = $this->request->post('product_id');
-        $result = array('status' => true, 'message' => '');
+        $result    = array('status' => true, 'message' => '');
 
         try {
             $modelProduct = VSModel::getInstance()->load('Product');
-            $product = $modelProduct->getItem($productId);
+            $product      = $modelProduct->getItem($productId);
             $this->modelTargetWeekdays->edit($targetId, array(
-                'product_id' => $product->getId(),
+                'product_id'    => $product->getId(),
                 'product_title' => $product->getTitle(),
-                'product_sku' => $product->getSku()
+                'product_sku'   => $product->getSku(),
             ));
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function postRemoveTarget() {
+    public function postRemoveTarget()
+    {
         $targetId = $this->request->post('target_id');
-        $result = array('status' => true, 'message' => '');
+        $result   = array('status' => true, 'message' => '');
 
         try {
             $this->modelTarget->remove($targetId);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -623,43 +718,44 @@ class VSPosBackendController extends VSControllerERP
     /**
      * Remove a user role in a POS.
      */
-    public function postRemoveRole() {
-        VSJson::process(function(){
-            $posId = $this->request->post('pos_id');
+    public function postRemoveRole()
+    {
+        VSJson::process(function () {
+            $posId  = $this->request->post('pos_id');
             $userId = $this->request->post('user_id');
 
             $this->model->removeRole($posId, $userId);
         });
     }
 
-    public function postChangeGroup() {
-        $posId = $this->request->post('pos_id');
-        $userId = $this->request->post('user_id');
+    public function postChangeGroup()
+    {
+        $posId   = $this->request->post('pos_id');
+        $userId  = $this->request->post('user_id');
         $groupId = $this->request->post('group_id');
-        $result = array('status' => true, 'message' => '');
+        $result  = array('status' => true, 'message' => '');
 
         try {
             $this->model->changeGroup($posId, $userId, $groupId);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function postChangeUser() {
-        $posId = $this->request->post('pos_id');
-        $userId = $this->request->post('user_id');
+    public function postChangeUser()
+    {
+        $posId     = $this->request->post('pos_id');
+        $userId    = $this->request->post('user_id');
         $newUserId = $this->request->post('new_user_id');
-        $result = array('status' => true, 'message' => '');
+        $result    = array('status' => true, 'message' => '');
 
         try {
             $this->model->changeUser($posId, $userId, $newUserId);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -668,18 +764,18 @@ class VSPosBackendController extends VSControllerERP
 
     public function edit()
     {
-        $pos = $this->_checkRequestId();
+        $pos    = $this->_checkRequestId();
         $groups = $this->__getGroups();
 
-        if(VSModule::checkInstall('Warehouse')) {
+        if (VSModule::checkInstall('Warehouse')) {
             $warehouse = $this->model->hasWarehouse($pos->getId());
-            if(false !== $warehouse) {
-                $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
+            if (false !== $warehouse) {
+                $modelWarehouse         = VSModel::getInstance()->load('Warehouse');
+                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking/');
                 // Load trackings of warehouse
                 $trackings = $modelWarehouseTracking->loadByWarehouse($warehouse);
                 // Load warehouse tracking items
-                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingItem');
+                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse, 'Tracking/TrackingItem');
                 // Load last deposit tracking by list of product trackings
                 $modelTrackingItem->loadLastDeposit($trackings);
                 // Load last quantity tracking by list of product trackings
@@ -690,19 +786,8 @@ class VSPosBackendController extends VSControllerERP
         }
 
         $this->view->render('pos/form', array(
-            'pos' => $pos,
-            'groups' => $groups
+            'pos'    => $pos,
+            'groups' => $groups,
         ));
-    }
-
-    public function delete(){
-    //     $posId = intval($this->request->vs(2));
-    //     $pos = $this->model->getItem($posId);
-    //     $status =1;
-    //     if($pos->getStatus()){
-    //         $status =0;
-    //     }
-    //     $this->model->setStatus($posId, $status);
-    //     VSRedirect::to(VSRequest::vs(0));
     }
 }

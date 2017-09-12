@@ -1,0 +1,82 @@
+<script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vs.jquery.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+{% include 'File/form.upload.js.tpl' %}
+<script type="text/javascript">
+$("#sticker").sticky({topSpacing: 0, zIndex: 999});
+initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+
+var $quantity = {{ REQUEST.get('quantity')?REQUEST.get('quantity'):0 }};
+var $limit = {{ browserSetting.limit(1) }};
+
+$('body').on('click', '.file-unselect-top', function($event) {
+    var $unselectQuantity = $('.chk-file:checked').length+$quantity-$limit;
+    var $count = 1;
+    $('.chk-file:checked').each(function(){
+        if($count > $unselectQuantity) return false;
+
+        $(this).iCheck('uncheck');
+        $count++;
+    });
+
+    $vsAdmin.hideMessage();
+    $event.preventDefault();
+});
+
+$('body').on('click', '.file-unselect-bottom', function($event) {
+    var $unselectQuantity = $('.chk-file:checked').length+$quantity-$limit;
+    var $count = 1;
+    $('.chk-file:checked').reverse().each(function(){
+        if($count > $unselectQuantity) return false;
+
+        $(this).iCheck('uncheck');
+        $count++;
+    });
+
+    $vsAdmin.hideMessage();
+    $event.preventDefault();
+});
+
+$('#file-btn-select').click(function(){
+    var $return = '{{ return }}';
+    var $callback = '{{ callback }}';
+    var $object = '{{ browserSetting.object|lower }}';
+    var $group = '{{ browserSetting.group }}';
+    var $target = '{{ REQUEST.get('target') }}';
+    var $targetImage = '{{ REQUEST.get('target_image') }}';
+
+    if($return == 'url') {
+        var $data = $('.chk-file:checked').data('url');
+        if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
+        if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
+        if(!$vsSystem.isEmpty($target)) parent.$('#'+$targetImage).attr('src', $data);
+    }
+    else {
+        var $selectedQuantity = $('.chk-file:checked').length;
+        if($selectedQuantity > ($limit-$quantity)) {
+            $vsAdmin.showError('{% lang file_selected_over_limit = 'Bạn đã chọn file quá số lượng cho phép.' %}');
+            $infoMessage = '- {% lang file_input_limit = 'Số lượng file cho phép' %} ' + $limit + '<br />'
+                + '- {% lang file_input_selected_quantity = 'Số lượng đã chọn' %}:' + ($selectedQuantity+$quantity) + '<br />'
+                + '- {% lang file_input_ignore_quantity = 'Số lượng cần loại bỏ' %}:' + ($selectedQuantity+$quantity-$limit) + '<br />'
+                + '{% lang file_input_auto_ingore = 'Vui lòng bỏ chọn bớt số file cần lựa chọn. Bạn muốn hệ thống tự động bỏ chọn file?<br />- <a href="#" class="file-unselect-top">Bấm vào đây để bỏ chọn từ trên xuống</a>.<br />- <a href="#" class="file-unselect-bottom">Bấm vào đây để bỏ chọn từ dưới lên</a>.' %}';
+            $vsAdmin.showInfo($infoMessage);
+            $('html, body').animate({
+               scrollTop: parseInt($("#file-folder-list").offset().top)
+            }, 0);
+            return false;
+        }
+
+        $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}',{
+            data: $('.chk-file:checked').serialize(),
+            success: function($response) {
+                parent.$('#file-list-'+$object).append($response.html);
+            },
+            fail: function($response) {
+                $vsAdmin.showError($response.message);
+            }
+        })
+    }
+
+    // Close the box
+    parent.$('.vbox-close').trigger('click');
+});
+</script>

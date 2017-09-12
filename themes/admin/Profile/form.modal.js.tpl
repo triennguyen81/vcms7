@@ -1,6 +1,10 @@
 {# Declear javascript $profileQuickCreateCallback function name to process after creating account success #}
 <script type='text/javascript'>
 var $profileQuickCreateCallback = null;
+$('#modal-profile').on('hide.bs.modal', function ($event) {
+    $('#frm-profile').trigger('reset');
+});
+
 $('#modal-profile').on('show.bs.modal', function (e) {
     var $button = $(e.relatedTarget); // Button that triggered the modal
     if(!$vsSystem.isEmpty($button.data('callback'))) {
@@ -31,7 +35,7 @@ $('#frm-profile').validate({
                 $('#profile-modal-error').show('slow');
             }
             else {
-                $vsSystem.callback($profileQuickCreateCallback, data);
+                $vsSystem.call($profileQuickCreateCallback, data);
             }
         })
         .fail(function( jqXHR, textStatus ) {

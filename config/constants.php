@@ -88,6 +88,6 @@ define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS); // Admin theme path
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS); // Vendor theme path constant
 define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS); // Upload path constant
 define('VS_UPLOAD_URL', BASE_URL . 'uploads/'); // Upload url
-define('VS_UPLOAD_FILES_PATH', VS_UPLOAD_PATH . 'files' . DS); // Upload files path constant
-define('VS_UPLOAD_FILES_URL', VS_UPLOAD_URL . 'files/'); // Upload files url
+define('VS_UPLOAD_FILE_PATH', VS_UPLOAD_PATH . 'files' . DS); // Upload files path constant
+define('VS_UPLOAD_FILE_URL', VS_UPLOAD_URL . 'files/'); // Upload files url
 define('VS_REST_URL', 'http://rest.vietsol.net/'); // Please do not change this value

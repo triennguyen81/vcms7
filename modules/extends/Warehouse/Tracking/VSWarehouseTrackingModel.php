@@ -23,6 +23,41 @@ class VSWarehouseTrackingModel extends VSModelERP {
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
 
+    /**
+     * Update product data like title and sku to target product.
+     * @param  VSProductEntity $product
+     * @param  array           $data    [description]
+     * @return boolean
+     */
+    public function updateProduct(VSProductEntity $product, $data = array()) {
+        if(empty($data)) return true;
+
+        $sql = 'UPDATE '.$this->_tableName.' SET
+            '.$this->_fieldPrefix.'product_title = ?,
+            '.$this->_fieldPrefix.'product_sku = ?
+            WHERE '.$this->_fieldPrefix.'product_id = ?';
+
+        $result = $this->query($sql, array($data['title'], $data['sku'], $product->getId()));
+
+        if(false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật sản phẩm', 'warehouse_tracking_product_update_error');
+        }
+
+        true;
+    }
+
+    /**
+     * Check if there is any product is in targets by specified product id.
+     * @param  integer  $productId
+     * @return boolean
+     */
+    public function hasProduct(VSProductEntity $product)
+    {
+        return $this->count(
+            $this->_fieldPrefix . 'product_id = ' . $product->getId()
+        ) > 0;
+    }
+
     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null) {
         $subConditions = array();
 
@@ -51,7 +86,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
         $data = $this->query($sql);
 
         $statistic = VSWarehouseStatistic::getInstance();
-
+        $statistic->addWarehouse($warehouse);
+        
         $unitIds = array();
         $trackings = array();
         foreach($data as $row) {
@@ -91,21 +127,56 @@ class VSWarehouseTrackingModel extends VSModelERP {
             if(empty($quantity)) continue;
 
             $trackingId = intval($trackingId);
-            // Make sure tracking is exist in system
-            try {
-                $tracking = parent::getItem($trackingId);
-                // Ignore if tracking status is disabled
-                if($tracking->getStatus() == 0) continue;
+            if($trackingId > 0) {
+                // Tracking id is not null
+                // Make sure tracking is exist in system
+                try {
+                    $tracking = parent::getItem($trackingId);
+                    // Ignore if tracking status is disabled
+                    if($tracking->getStatus() == 0) continue;
 
-                // If there is tracking record and not disabled
-                $trackingId = $tracking->getId();
-                // Update new quantity, for quantity update this must be overwrited
-                $this->updateField($trackingId, 'quantity', $quantity);
+                    // If there is tracking record and not disabled
+                    $trackingId = $tracking->getId();
+                    // Update new quantity, for quantity update this must be overwrited
+                    $this->updateField($trackingId, 'quantity', $quantity);
+                }
+                catch(VSException $e) {
+                    // Notify errors
+                    VSAlert::setErrors($e->message());
+                    continue;
+                }
             }
-            catch(VSException $e) {
-                // Notify errors
-                VSAlert::setErrors($e->message());
-                continue;
+            else {
+                // Tracking doesn't existed yet
+                $unitId = $modelProduct->getUnitId($data['units'][$key]);
+                $productId = $data['product_ids'][$key];
+                // Check if warehouse has tracking by warehouse id, product id, unit id
+                $tracking = $this->has($warehouse->getId(), $productId, $unitId);
+                if(false === $tracking) {
+                    // If there is no tracking recored in warehouse yet, create it
+                    $product = $modelProduct->getItem($productId);
+                    $trackingId = $this->add(array(
+                        'creator_id' => $this->_getCreatorId(),
+                        'warehouse_id' => $warehouse->getId(),
+                        'product_id' => $product->getId(),
+                        'product_title' => $product->getTitle(),
+                        'product_sku' => $product->getSku(),
+                        'unit_id' => $unitId,
+                        'quantity' => $quantity, // The intial quantity will be equal to deposit quantity
+                        'status' => 1
+                    ));
+                }
+                else {
+                    // If there is tracking record
+                    $trackingId = $tracking->getId();
+                    $dataTracking = array();
+                    // Update new quantity
+                    if(!empty($quantity)) $dataTracking['quantity'] = $quantity;
+                    // Re-enable if status is disabled
+                    if($tracking->getStatus() == 0) $dataTracking['status'] = 1;
+                    // Edit if data is not empty
+                    if(!empty($dataTracking)) $this->edit($trackingId, $dataTracking);
+                }
             }
 
             $dataTrackingItems[] = array(
@@ -125,8 +196,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
-            'deliver_id' => $data['deliver_id'],
+            'warehouse_id' => $warehouse->getId(),
             'user_id' => $this->_getCreatorId(),
             'date' => $date->format('Y-m-d'),
             'note' => $data['note']
@@ -218,8 +288,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
-            'deliver_id' => $data['deliver_id'],
+            'warehouse_id' => $warehouse->getId(),
+            'deliver_id' => empty($data['deliver_id'])?null:$data['deliver_id'],
             'user_id' => $this->_getCreatorId(),
             'date' => $date->format('Y-m-d'),
             'note' => $data['note']
@@ -230,6 +300,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
             $this->modelTrackingItem->add($dataTrackingItem);
         }
     }
+
     /**
      * Load all trackings of a warehouse.
      * @param  VSWarehouseEntity $warehouse

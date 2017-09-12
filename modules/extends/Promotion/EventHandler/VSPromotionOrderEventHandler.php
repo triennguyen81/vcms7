@@ -8,32 +8,35 @@
  * @version 1.0
  */
 
-class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHandlerInterface {
-    public function init() {
-        VSEvent::listen('order/paymentreturn',"VSPromotionOrderEventHandler::finalize");
+class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHandlerInterface
+{
+    public function init()
+    {
+        VSEvent::listen('order/paymentreturn', 'VSPromotionOrderEventHandler::finalize');
     }
 
-    public static function finalize(VSUserEntity $user, VSOrderEntity $order) {
-        $modelPromotion           = VSModel::getInstance()->load("Promotion");
+    public static function finalize(VSUserEntity $user, VSOrderEntity $order)
+    {
+        $modelPromotion = VSModel::getInstance()->load('Promotion');
         // $modelPromotion->getActiveByProducts($cartProducts, VSDateTime::create()->toDateTimeString());
-        // $modelProduct = VSModel::getInstance()->load("Product");
+        // $modelProduct = VSModel::getInstance()->load('Product');
         // $cartProducts = $modelProduct->getByIds($cart->productIds());
         // Log used coupon code
-        $modelCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
+        $modelCouponCode = VSModel::getInstance()->load($modelPromotion, 'CouponCode/');
         $modelCouponCode->log($user, $order);
         // Cleaning applied promotion
-        $promotionHandler = VSPromotionHandler::getInstance();
+        $promotionHandler  = VSPromotionHandler::getInstance();
         $savedPromotionIds = $promotionHandler->getSavedPromotionIds();
         // ddd($savedPromotionIds);
-        if(!empty($savedPromotionIds)) {
+        if (!empty($savedPromotionIds)) {
             $data = array(
-                'user_id' => $user->getId(),
-                'order_id' => $order->getId(),
-                'order_total' => $order->getTotal()-$order->getShippingFee()
+                'user_id'     => $user->getId(),
+                'order_id'    => $order->getId(),
+                'order_total' => $order->getTotal() - $order->getShippingFee(),
             );
 
-            $modelPromotionLog = VSModel::getInstance()->load($modelPromotion,"PromotionLog");
-            foreach($savedPromotionIds as $promotionId => $valid) {
+            $modelPromotionLog = VSModel::getInstance()->load($modelPromotion, 'PromotionLog');
+            foreach ($savedPromotionIds as $promotionId => $valid) {
                 $data['promotion_id'] = $promotionId;
                 $modelPromotionLog->add($data);
             }

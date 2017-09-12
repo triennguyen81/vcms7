@@ -61,9 +61,7 @@ class VSCategoryBackendController extends VSControllerBackend
      */
     public function modules()
     {
-        $result = array('status' => true);
-
-        try {
+        VSJson::process(function(){
             $categories = $this->model->getModuleRootCategories();
             $modules = array();
             foreach ($categories as $id => $category) {
@@ -71,12 +69,9 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $result['data'] = $modules;
-        } catch (VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+            
+            return $result;
+        });
     }
 
     public function postRemoveObject()
@@ -287,21 +282,17 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         try {
+            $this->model->start();
             $category = $this->model->add($data);
+            $this->model->end();
 
-            if ($category instanceof VSCategoryEntity) {
-                $listFileIds = $this->request->post('hd_file_category_ids');
-                $listIconIds = $this->request->post('hd_file_category_icon_ids');
-                $fileModel   = VSFile::getInstance();
-
-                $fileModel->addData($listFileIds, 'category', $category->getId());
-                $fileModel->addData($listIconIds, 'category_icon', $category->getId());
-            }
+            VSModel::getInstance()->load('Path')->addPath($category);
 
             $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
             VSAlert::setSuccess($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
+            $this->model->back();
             $this->__addInitAttribute();
             VSAlert::setError($e->message());
             $this->view->render('Category/index', array(

@@ -46,7 +46,7 @@
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li>
-                        <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang article_tab_attribute = "Thuộc tính"%}</a>
+                        <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{{ LANG.t(REQUEST.vs(0) ~ '_tab_attribute', 'Thuộc tính') }}</a>
                     </li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}

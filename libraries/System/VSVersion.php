@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since VCMS 7.4.1, System 1.0
+ * @since VCMS 7.5, System 1.0
  */
 
 class VSVersion {
@@ -59,13 +59,13 @@ class VSVersion {
     }
 
     public function string() {
-        return $this->__major.".".$this->__minor.".".$this->__maintenance.".".$this->__build;
+        return $this->__major.'.'.$this->__minor.'.'.$this->__maintenance.'.'.$this->__build;
     }
 
-    private function __construct($versionString = "") {
+    private function __construct($versionString = '') {
         if(VSSystem::isEmpty($versionString)) return $this;
 
-        $sequences = VSString::explode($versionString, ".");
+        $sequences = VSString::explode($versionString, '.');
         $this->__major = VSNumber::parseInt($sequences[0]);
         if (VSArray::hasKey(1, $sequences)) $this->__minor = VSNumber::parseInt($sequences[1]);
         if (VSArray::hasKey(2, $sequences)) $this->__maintenance = VSNumber::parseInt($sequences[2]);
@@ -79,7 +79,7 @@ class VSVersion {
      * @param  string $versionString
      * @return VSVersion
      */
-    public static function create($versionString = "") {
+    public static function create($versionString = '') {
         return new self($versionString);
     }
 }

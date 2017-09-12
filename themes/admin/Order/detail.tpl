@@ -49,6 +49,7 @@
 				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getAddress }}</dd>
 			</dl>
 		</div>
+		{% if SETTING.s('order_admin_show_receiver_info', 1) %}
 		<div class="order-info col-md-4">
 			<h5 class="bg-aqua-active">{% lang order_receiver_info = "Người nhận hàng" %}</h5>
 			<dl class="dl-horizontal">
@@ -58,6 +59,8 @@
 				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getReceiverAddress }}</dd>
 			</dl>
 		</div>
+		{% endif %}
+		{% if SETTING.s('order_admin_show_billing_info', 1) %}
 		<div class="order-info col-md-4">
 			<h5 class="bg-aqua-active">{% lang order_billing_info = "Thông tin thanh toán" %}</h5>
 			<dl class="dl-horizontal">
@@ -67,6 +70,7 @@
 				<dt>{% lang order_address = "Địa chỉ" %}:</dt><dd>{{ order.getBillingAddress }}</dd>
 			</dl>
 		</div>
+		{% endif %}
 	</div>
 	<table class="table table-bordered">
 		<thead>
@@ -114,19 +118,23 @@
 				<td>{{ item.getDescription | raw }}</td>
 				<td style="text-align:right;">
 				{% if item.getSellPrice %}
-				{{ item.getSellPrice | number_format }}
+					{{ item.getSellPrice | number_format }}
 				{% else %}
-				{{ item.getPrice | number_format }}
+					{{ item.getPrice | number_format }}
 				{% endif %}
 				{% lang global_currency = "VNĐ" %}</td>
 				<td>{{ item.getQuantity }}</td>
-				<td style="text-align:right;"><strong>{{ item.total|number_format }} {% lang global_currency = "VNĐ" %}</strong></td>
+				<td style="text-align:right;">
+					<strong>
+						{{ (item.total ? item.total : ((item.getSellPrice ? item.getSellPrice : item.getPrice)*item.getQuantity))|number_format }} {% lang global_currency = "VNĐ" %}
+					</strong>
+				</td>
 			</tr>
 			{% endif %}
 		{% endfor %}
 		</tbody>
 		<tfoot>
-		{% if SETTING.s('order_admin_detail_view_shipping', 1)==1 %}
+		{% if SETTING.s('order_admin_detail_view_shipping', 1) %}
 			<tr>
 				<td colspan="6">
 					<strong class="pull-right">{% lang order_shipping_fee = "Phí vận chuyển" %}</strong>
@@ -152,7 +160,7 @@
 			</tr>
 		</tfoot>
 	</table>
-	{% if SETTING.s('order_admin_detail_view_additional_info', 0)==1 %}
+	{% if SETTING.s('order_admin_detail_view_additional_info', 0) %}
 	<div class="row">
 		<div class="col-md-12 more-info">
 			<h5 class="bg-green">{% lang order_additional_info = "Thông tin thêm" %}</h5>

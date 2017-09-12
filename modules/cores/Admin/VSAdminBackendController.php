@@ -49,6 +49,12 @@ class VSAdminBackendController extends VSControllerBackend
             $result[] = $a;
         }
 
+        if (empty($result)) {
+			if ($this->model->countByKeyword($keyword) > 0) {
+				$result[] = array('hasSelected' => true);
+			}
+		}
+
         VSJson::response($result);
     }
 
@@ -286,11 +292,11 @@ class VSAdminBackendController extends VSControllerBackend
         // Basic validation
         $valid = array(
             'email'    => 'required|valid_email',
-            'password' => 'required|max_len,100|min_len,6'
+            'password' => 'required|max_len,100|min_len,6',
         );
 
         // If system require captcha input
-        if(CAPTCHA) {
+        if (CAPTCHA) {
             $valid['captcha'] = 'required';
         }
 
@@ -588,7 +594,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $admin = $this->_checkRequestId();
         $data  = $this->request->post();
-
+// ddd($data);
         $valid = array(
             'email'      => 'required|valid_email',
             'first_name' => 'required',
@@ -643,7 +649,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $admins   = $this->model->getAll();
+            $admins = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 

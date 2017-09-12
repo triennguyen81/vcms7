@@ -50,7 +50,7 @@ class VSBinaryTreeEntity extends VSEntity
 
     public function isRoot()
     {
-        if (strstr($this->getKey(), '@')) {
+        if (substr($this->getKey(),0,1) == '@') {
             return true;
         }
 
