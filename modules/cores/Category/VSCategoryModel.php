@@ -16,12 +16,12 @@ class VSCategoryModel extends VSCategory
     private static $__instance = null;
 
     // Schema config
-    protected $_tableName   = TABLE_PREFIX . 'categories';
-    protected $_primaryKey  = 'category_id';
-    protected $_fieldPrefix = 'categories_';
-    protected $_keyField    = 'key';
-    protected $_tableCategoryObject     = TABLE_PREFIX . 'categories_objects';
-    protected $_prefixCategoryObject    = 'categories_objects_';
+    protected $_tableName            = TABLE_PREFIX . 'categories';
+    protected $_primaryKey           = 'categories_id';
+    protected $_fieldPrefix          = 'categories_';
+    protected $_keyField             = 'key';
+    protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
+    protected $_prefixCategoryObject = 'categories_objects_';
 
     protected $_menuTree;
     protected $_rootModules      = array();
@@ -34,10 +34,11 @@ class VSCategoryModel extends VSCategory
      * @param  VSCategoryEntity $category
      * @return boolean
      */
-    public function isEmpty(VSCategoryEntity $category) {
+    public function isEmpty(VSCategoryEntity $category)
+    {
         $modelObject = VSModel::getInstance()->load($this, 'Object');
 
-        $result = $modelObject->count($this->_prefixCategoryObject.'category_id='.$category->getId());
+        $result = $modelObject->count($this->_prefixCategoryObject . 'category_id=' . $category->getId());
 
         return $result > 0;
     }
@@ -56,8 +57,8 @@ class VSCategoryModel extends VSCategory
         $sql = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' co
             LEFT JOIN ' . $this->_tableName . ' c
                 ON co.' . $this->_prefixCategoryObject . 'category_id = c.' . $this->_fieldPrefix . 'id
-            WHERE co.' . $this->_prefixCategoryObject . 'object_type = '.$this->doQuote($moduleName).'
-                AND co.' . $this->_prefixCategoryObject . 'object_id = '.$object->getId().'
+            WHERE co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote($moduleName) . '
+                AND co.' . $this->_prefixCategoryObject . 'object_id = ' . $object->getId() . '
             ORDER BY c.' . $this->_fieldPrefix . 'left';
         $data = $this->query($sql);
 
@@ -72,7 +73,7 @@ class VSCategoryModel extends VSCategory
      */
     public function getModuleRootCategories()
     {
-        $root      = $this->getRoot();
+        $root = $this->getRoot();
         return $this->getChildren($root->getId());
     }
 
@@ -95,9 +96,9 @@ class VSCategoryModel extends VSCategory
 
     private function __saveAttribute($itemId = 0, $data = array())
     {
-        if(empty($data['attribute_group_select'])
-        || !VSModule::checkInstall('Attribute')
-        || !VSSetting::s(VSRequest::vs(2) . '_allow_select_attribute', 1)) {
+        if (empty($data['attribute_group_select'])
+            || !VSModule::checkInstall('Attribute')
+            || !VSSetting::s(VSRequest::vs(2) . '_allow_select_attribute', 1)) {
             return;
         }
 
@@ -128,8 +129,8 @@ class VSCategoryModel extends VSCategory
     public function add($data = array(), $addPath = true)
     {
         // If parent id is empty
-        if(empty($data['parent_id'])) {
-            throw new VSException(__METHOD__.' - Parent id is empty');
+        if (empty($data['parent_id'])) {
+            throw new VSException(__METHOD__ . ' - Parent id is empty');
         }
 
         // Begin transaction
@@ -143,7 +144,7 @@ class VSCategoryModel extends VSCategory
     public function edit($id = 0, $data = array())
     {
         $oldItem = $this->getNode($id);
-        $item    = clone $this->_entity->init($data,$this->_fieldPrefix);
+        $item    = clone $this->_entity->init($data, $this->_fieldPrefix);
 
         // Check if admin choose itself as parent category
         if ($oldItem->getId() == $item->getParentId()) {
@@ -158,7 +159,7 @@ class VSCategoryModel extends VSCategory
         // Check if parent id has changed
         if ($oldItem->getParentId() != $item->getParentId()) {
             $parentNode = $this->getNode($item->getParentId());
-            $result = $this->moveNodeAtIndex($oldItem, $parentNode);
+            $result     = $this->moveNodeAtIndex($oldItem, $parentNode);
             if ($result === false) {
                 $this->back();
                 throw new VSException('Có lỗi xảy ra trong quá trình chuyển vị trí danh mục', 'category_update_move_error');
@@ -171,7 +172,7 @@ class VSCategoryModel extends VSCategory
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục', 'category_update_error');
         }
 
-        $this->__saveAttribute($id,$data);
+        $this->__saveAttribute($id, $data);
 
         $this->end();
         VSModel::getInstance()->load('Path')->editPath($oldItem, $item);
@@ -208,7 +209,7 @@ class VSCategoryModel extends VSCategory
             throw new VSException(__METHOD__ . ' - Node id and parent id cannot be empty');
         }
 
-        $node = $this->getNode($nodeId);
+        $node       = $this->getNode($nodeId);
         $parentNode = $this->getNode($parentId);
 
         return $this->moveNodeAtIndex($node, $parentNode, $index);

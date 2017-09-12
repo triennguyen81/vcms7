@@ -30,8 +30,9 @@ class VSBannerBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý banner'), $link);
     }
 
-    public function postUpdateTime() {
-        $id = $this->request->post('id');
+    public function postUpdateTime()
+    {
+        $id    = $this->request->post('id');
         $field = $this->request->post('field');
 
         $result = array('status' => true);
@@ -39,18 +40,18 @@ class VSBannerBackendController extends VSControllerBackend
         try {
             $time = VSDateTime::parseInputDate($this->request->post('value'));
 
-            $modelImage = VSModel::getInstance()->load($this->model,"Image");
+            $modelImage = VSModel::getInstance()->load($this->model, "Image");
             $modelImage->updateField($id, $field, $time);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function add() {
+    public function add()
+    {
         $this->view->render('Banner/form');
     }
 
@@ -60,7 +61,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         $outputData = array(
             'list'             => $list,
-            'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+            'listFilesBanners' => VSFileHandler::requestFeatured($this->request->vs(0), array_keys($list)),
         );
 
         $this->view->renderWithFile('Banner/index', $outputData);
@@ -72,28 +73,27 @@ class VSBannerBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
-        ),false);
+        ), false);
 
         $listFileIds = $this->request->post('hd_file_banner_ids');
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->renderWithFile('Banner/form', array(
-                'data'             => $this->model->parseEntity($this->request->post()),
+                'data' => $this->model->parseEntity($this->request->post()),
             ));
 
             return;
         }
 
         try {
-            if(false === $banner) {
+            if (false === $banner) {
                 $bannerId = $this->model->add($data);
-                $msg = $this->lang->t('banner_add_success', "Thêm Banners mới thành công!");
-            }
-            else {
+                $msg      = $this->lang->t('banner_add_success', "Thêm Banners mới thành công!");
+            } else {
                 $this->model->edit($banner->getId(), $data);
                 $bannerId = $banner->getId();
-                $msg = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
+                $msg      = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
             }
 
             if ($bannerId) {
@@ -106,7 +106,7 @@ class VSBannerBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->renderWithFile('Banner/form', array(
-                'data'             => $this->model->parseEntity($data),
+                'data' => $this->model->parseEntity($data),
             ));
         }
     }
@@ -119,8 +119,8 @@ class VSBannerBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             $this->view->renderWithFile('Banner/form', array(
-                'banner'             => $data,
-                'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'banner'    => $data,
+                'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
             ), $id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
