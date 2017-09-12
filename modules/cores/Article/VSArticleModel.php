@@ -150,8 +150,8 @@ class VSArticleModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
         && !empty($data['article_ids'])) {
-        $this->addToObject('Article', $itemId, $data['article_ids']);
-        }*/
+            $this->addToObject('Article', $itemId, $data['article_ids']);
+        }
 
         return true;
     }

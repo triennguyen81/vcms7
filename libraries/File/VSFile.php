@@ -296,7 +296,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Redirect output to a client’s web browser (Excel5)
         header('Content-Type: application/vnd.ms-excel');
         //Set File name
-        header('Content-Disposition: attachment;filename='Report_Email_' . date('Y-m-d') . '.xlsx'');
+        header('Content-Disposition: attachment;filename=\'Report_Email_' . date('Y-m-d') . '.xlsx\'');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');
@@ -428,7 +428,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Redirect output to a client’s web browser (Excel5)
         header('Content-Type: application/vnd.ms-excel');
         //Set File name
-        header('Content-Disposition: attachment;filename='Report_User_' . date('Y-m-d') . '.xlsx'');
+        header('Content-Disposition: attachment;filename=\'Report_User_' . date('Y-m-d') . '.xlsx\'');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');

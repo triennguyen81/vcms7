@@ -62,7 +62,7 @@ spl_autoload_register(function ($className) {
     }
 });
 
-// require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
+require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
 $currentPHPVersion = VSVersion::create(PHP_VERSION);
 $comparePHPVersion = VSVersion::create('5.6.0');
