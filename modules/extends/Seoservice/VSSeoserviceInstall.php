@@ -84,6 +84,11 @@
                 ->addIndex(array('website_id','keyword_id'))
                 ->addForeignKey('website_id', 'id', 'seo_websites')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('keyword_id', 'id', 'seo_keywords')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+         ->addVersion('1.0.1')
+            ->addTable('seo_achieves')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('keyword_id')->setInt(11)->unsigned('Id từ khoá')
+                ->addColumn('position')->setTinyInt(3)->unsigned()->addComment('Thứ hạng')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
 
          ;
 

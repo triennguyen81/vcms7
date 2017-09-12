@@ -237,7 +237,7 @@ class VSModuleModel extends VSModule
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
-        $menuPath  = VSString::lower($installer->getClass());
+        $menuPath  = VSString::toLower($installer->getClass());
         $menuOrder = $modelMenu->count() + 100;
 
         $menuData = array(

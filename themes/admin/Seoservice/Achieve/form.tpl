@@ -1,0 +1,30 @@
+<form action="{{ MODULE_URL }}category/save" method="post">
+<div class="box box-info">
+    <div class="box-header width-border">
+        <i class="fa fa-bars text-light-blue"></i>
+        <h3 class="box-title">{% lang seoservice_new_category = "Thêm lĩnh vực" %}</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="box-body table-responsive">
+        <div class="form-group">
+            <label>Lĩnh vực <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+            <input value="{{ category.getTitle }}" name="title" type="text" class="form-control" />
+            <p class="help-block">Ví dụ: Du lịch, Thời trang,...</p>
+        </div>
+        <div class="form-group">
+            <label>SE Domain <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+            <input value="{{ category.getIntro }}" name="intro" type="text" class="form-control" />
+            <p class="help-block">Ví dụ: google.com, google.com.vn...</p>
+        </div>
+    </div><!-- .box-body -->
+    <div class="box-footer">
+        <div class="pull-right btn-group">
+            <button type="button" class="btn btn-default"><i class="fa fa-close"></i> Bỏ qua</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm</button>
+        </div>
+    </div>
+</div><!-- .box-info -->
+</form>

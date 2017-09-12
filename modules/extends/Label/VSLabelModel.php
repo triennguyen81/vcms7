@@ -18,7 +18,7 @@ class VSLabelModel extends VSBinaryTree
     protected $_fieldPrefix = 'labels_';
     protected $_keyField    = 'key';
     protected $_loTable     = TABLE_PREFIX . 'labels_objects';
-    protected $_loPrefix    = "labels_objects_";
+    protected $_loPrefix    = 'labels_objects_';
 
     protected $_rootModules = array();
 
@@ -58,10 +58,10 @@ class VSLabelModel extends VSBinaryTree
 
         $this->_loTable = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = "SELECT c.* FROM " . $this->_loTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_loPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_loPrefix . "object_type=? AND co." . $this->_loPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_loPrefix . "labels_id";
+        $sqlString = 'SELECT c.* FROM ' . $this->_loTable . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_loPrefix . 'labels_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_loPrefix . 'object_type=? AND co.' . $this->_loPrefix . 'item_id=? ' .
+        'ORDER BY co.' . $this->_loPrefix . 'labels_id';
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
         $labels  = array();
@@ -86,7 +86,7 @@ class VSLabelModel extends VSBinaryTree
     public function addLabels($object, $itemId = 0, $labelIds = array())
     {
         if (empty($itemId)) {
-            throw new VSException(__METHOD__ . " - Item id cannot be empty to add labels");
+            throw new VSException(__METHOD__ . ' - Item id cannot be empty to add labels');
         }
 
         // Identify class name
@@ -109,14 +109,14 @@ class VSLabelModel extends VSBinaryTree
         $itemId = intval($itemId);
 
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_loTable . " WHERE " .
-        "`" . $this->_loPrefix . "object_type`= ? AND `" . $this->_loPrefix . "item_id`= ?";
+        $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
+        '`' . $this->_loPrefix . 'object_type`= ? AND `' . $this->_loPrefix . 'item_id`= ?';
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
         }
 
         // If labels' ids is empty, nothing to do next
@@ -136,16 +136,16 @@ class VSLabelModel extends VSBinaryTree
         foreach ($labelIds as $id) {
             $data[$this->_loPrefix . 'labels_id'] = intval($id);
             $values                               = array_merge(array_values($data), $values);
-            $vlString[]                           = "(?,?,?)";
+            $vlString[]                           = '(?,?,?)';
         }
 
-        $sqlString = "INSERT INTO " . $this->_loTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-        $sqlString .= " VALUES " . implode(",", $vlString);
+        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sqlString .= ' VALUES ' . implode(',', $vlString);
         $result = $this->query($sqlString, $values);
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
         }
 
         // Ignore commit if flag has been set to true
@@ -166,7 +166,7 @@ class VSLabelModel extends VSBinaryTree
     public function addObjects($labelId = 0, $object, $listItemId = array())
     {
         if (empty($labelId)) {
-            throw new VSException(__METHOD__ . " - Label id cannot be empty");
+            throw new VSException(__METHOD__ . ' - Label id cannot be empty');
         }
 
         // Identify class name
@@ -198,7 +198,7 @@ class VSLabelModel extends VSBinaryTree
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình xóa các label object hiện tại", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa các label object hiện tại', 'label_add_object_error');
         }
 
         // If labels' ids is empty, nothing to do next
@@ -218,16 +218,16 @@ class VSLabelModel extends VSBinaryTree
         foreach ($listItemId as $id) {
             $data[$this->_loPrefix . 'item_id'] = intval($id);
             $values                             = array_merge(array_values($data), $values);
-            $vlString[]                         = "(?,?,?)";
+            $vlString[]                         = '(?,?,?)';
         }
 
-        $sqlString = "INSERT INTO " . $this->_loTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-        $sqlString .= " VALUES " . implode(",", $vlString);
+        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sqlString .= ' VALUES ' . implode(',', $vlString);
         $result = $this->query($sqlString, $values);
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
         }
 
         // Ignore commit if flag has been set to true
@@ -242,7 +242,7 @@ class VSLabelModel extends VSBinaryTree
     public function addObject($labelId = 0, $object, $listItemId = array())
     {
         if (empty($labelId)) {
-            throw new VSException(__METHOD__ . " - Label id cannot be empty");
+            throw new VSException(__METHOD__ . ' - Label id cannot be empty');
         }
 
         // Identify class name
@@ -272,7 +272,7 @@ class VSLabelModel extends VSBinaryTree
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình xóa các label object hiện tại", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa các label object hiện tại', 'label_add_object_error');
         }
 
         // If labels' ids is empty, nothing to do next
@@ -292,16 +292,16 @@ class VSLabelModel extends VSBinaryTree
         foreach ($listItemId as $id) {
             $data[$this->_loPrefix . 'item_id'] = intval($id);
             $values                             = array_merge(array_values($data), $values);
-            $vlString[]                         = "(?,?,?)";
+            $vlString[]                         = '(?,?,?)';
         }
 
-        $sqlString = "INSERT INTO " . $this->_loTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-        $sqlString .= " VALUES " . implode(",", $vlString);
+        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sqlString .= ' VALUES ' . implode(',', $vlString);
         $result = $this->query($sqlString, $values);
 
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
         }
 
         // Ignore commit if flag has been set to true
@@ -321,7 +321,7 @@ class VSLabelModel extends VSBinaryTree
     public function removeObjects($labelId = 0, $object, $listItemId = array())
     {
         if (empty($labelId)) {
-            throw new VSException(__METHOD__ . " - Label id cannot be empty");
+            throw new VSException(__METHOD__ . ' - Label id cannot be empty');
         }
 
         // Identify class name
@@ -349,7 +349,7 @@ class VSLabelModel extends VSBinaryTree
         $result = $this->query($deleteString, array($moduleName, $labelId));
 
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình xóa các label object hiện tại", 'label_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa các label object hiện tại', 'label_add_object_error');
         }
 
         return true;
@@ -370,8 +370,12 @@ class VSLabelModel extends VSBinaryTree
      * Getting root label of a module.
      * @return VSLabelEntity - root label of module.
      */
-    public function getModuleRootLabel($moduleName = "")
+    public function getModuleRoot($moduleName = '')
     {
+        if(empty(trim($moduleName))) {
+            throw new VSException(__METHOD__.' - Module name is empty to get module root label');
+        }
+
         $moduleName = ucfirst($moduleName);
 
         if (isset($this->_rootModules[$moduleName])) {
@@ -379,63 +383,48 @@ class VSLabelModel extends VSBinaryTree
         }
 
         $key    = strtolower($moduleName);
-        $rootId = $this->getRoot();
+        $root = $this->getRoot();
+
         $data   = $this->get(array(), array(
-            $this->_fieldPrefix . 'parent_id' => $rootId,
-            $this->_fieldPrefix.'key'                  => $key,
+            $this->_fieldPrefix .'parent_id' => $root->getId(),
+            $this->_fieldPrefix.'key'        => $key
         ));
-
         if (!empty($data)) {
-            $node                            = clone $this->_entity->init(current($data));
-            $this->_items[$node->getId()]    = $node;
+            $node                            = $this->parseEntity(VSArray::first($data));
             $this->_rootModules[$moduleName] = $node;
-
             return $node;
         }
 
         // Root label doesn't existed?
         $data = array(
             $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleName,
+            'title' => $moduleName,
         );
 
-        $itemId                          = $this->appendChild($rootId, $data);
-        $node                            = $this->getNode($itemId);
-        $this->_rootModules[$moduleName] = $node;
+        $label                          = $this->appendChild($root->getId(), $data);
+        $this->_rootModules[$moduleName] = $label;
 
-        return $node;
+        return $label;
     }
 
     /**
      * Getting all module labels.
      * @return array - all labels entity of module
      */
-    public function getModuleLabels($arg = null)
+    public function getByModule($object = null)
     {
-        if (empty($arg)) {
-            throw new VSException("Argument must be specified to get labels");
+        if (empty($object)) {
+            throw new VSException(__METHOD__.' - Object must be specified to get labels');
         }
 
         // Identify class name
-        if (is_object($arg)) {
-            $className = get_class($arg);
-        } else {
-            $className = $arg;
-        }
-
-        $moduleName = ucfirst(VSModule::parse($className));
+        $moduleName = VSModule::parseName($object);
 
         // First getting root module label
-        $rootLabel = $this->getModuleRootLabel($moduleName);
+        $rootLabel = $this->getModuleRoot($moduleName);
         $rootLabel->setKey('@' . $moduleName);
-        $levels = $this->getLevels($rootLabel->getId());
-        $labels = array();
 
-        foreach ($levels as $id => $level) {
-            $node = $this->_items[$id];
-            $node->setLevel($level - 1);
-            $labels[$id] = $this->_items[$id];
-        }
+        $labels = $this->getLevels($rootLabel->getId());
 
         return $labels;
     }
@@ -481,7 +470,7 @@ class VSLabelModel extends VSBinaryTree
 
         if (!$id) {
             $this->back(); // Rollback
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'labels_insert_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục', 'labels_insert_error');
         }
 
         $this->_entity->setId($id);
@@ -502,7 +491,7 @@ class VSLabelModel extends VSBinaryTree
         // Check if admin choose itself as parent label
         if ($oldItem->getId() == $item->getParentId()) {
             throw new VSException(
-                "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
+                'Không thể chọn danh mục đang chỉnh sửa là danh mục cha',
                 'label_update_self_parent'
             );
         }
@@ -515,14 +504,14 @@ class VSLabelModel extends VSBinaryTree
             $result = $this->moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
                 $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'label_update_move_error');
+                throw new VSException('Có lỗi xảy ra trong quá trình chuyển vị trí danh mục', 'label_update_move_error');
             }
         }
 
         $result = $this->moveNodeAtIndex($id, $item->getMappingData());
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'label_update_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục', 'label_update_error');
         }
 
         $this->end();
@@ -546,16 +535,16 @@ class VSLabelModel extends VSBinaryTree
     public function move($nodeId = 0, $parentId = 0, $index = 0)
     {
         if (empty($nodeId) || empty($parentId)) {
-            throw new VSException("Node id and parent id cannot be empty");
+            throw new VSException('Node id and parent id cannot be empty');
         }
 
         return $this->moveNodeAtIndex($nodeId, $parentId, $index);
     }
 
-    public function reset($moduleName = "")
+    public function reset($moduleName = '')
     {
         if (empty($moduleName)) {
-            throw new VSException(__METHOD__ . " - Could not identify module name or it's empty");
+            throw new VSException(__METHOD__ . ' - Could not identify module name or it\'s empty');
         }
 
         $rootLabel = $this->getModuleRootLabel($moduleName);
@@ -574,10 +563,10 @@ class VSLabelModel extends VSBinaryTree
             return 0;
         }
 
-        $where = $this->_fieldPrefix . "key='$key'";
+        $where = $this->_fieldPrefix . 'key = '.$key;
 
         if (!empty($except)) {
-            $where .= 'AND ' . $this->_fieldPrefix . "key!='$except'";
+            $where .= 'AND ' . $this->_fieldPrefix . 'key != '.$except;
         }
 
         return $this->count($where);
@@ -591,22 +580,20 @@ class VSLabelModel extends VSBinaryTree
     public function getByKey($key)
     {
         if (empty($key)) {
-            return false;
+            throw new VSException(__METHOD__.' - Key is empty');
         }
-        try
-        {
-            $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
-            'WHERE ' . $this->_fieldPrefix . 'key IN ("'.$key.'")';
-            $list = $this->query($sql, $key);
-            $data = array();
 
-            foreach ($list as $v) {
-                $item                  = clone $this->_entity->init($v);
-                $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-            }
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'key IN ('.$this->doQuote($key).')';
+        $data = $this->query($sql, $key);
 
-            return $data;
-        }catch (VSException $e) {return array();}
+        $labels = array();
+        foreach ($data as $row) {
+            $label                  = $this->parseEntity($row);
+            $data[$label->getId()] = $label;
+        }
+
+        return $labels;
     }
 
     /**
