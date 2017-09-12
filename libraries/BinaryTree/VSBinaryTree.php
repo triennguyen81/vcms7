@@ -698,7 +698,7 @@ class VSBinaryTree extends VSModelBackend
 
         $updateData = $this->__protectFields($nodeData);
 
-        return $this->edit($nodeId, $updateData);
+        return parent::edit($nodeId, $updateData);
     }
 
     /**

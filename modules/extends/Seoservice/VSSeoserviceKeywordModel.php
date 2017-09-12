@@ -18,8 +18,8 @@
       public function getByName($name = '') {
           $keyword = $this->has($name);
           if (false === $keyword) {
-              $keywordId = $modelKeyword->add(array(
-                  'keyword' => $keywordName,
+              $keywordId = $this->add(array(
+                  'keyword' => $name,
               ));
 
               $keyword = $this->getItem($keywordId);
@@ -28,14 +28,15 @@
           return $keyword;
       }
 
-      public function has($keyword = '') {
-          if(empty(trim($keyword))) return true;
+      public function has($name = '') {
+          $name = trim($name);
+          if(empty($name)) return true;
 
           $data = $this->get(array(),array(
-              $this->_fieldPrefix.'keyword' => $keyword
+              $this->_fieldPrefix.'keyword' => $name
           ));
 
-          if(empty($result)) return false;
+          if(empty($data)) return false;
 
           return $this->parseEntity(current($data));
       }

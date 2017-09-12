@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSLabelInstall
+ * @category Module
+ * @package Label
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.0, Label 1.0
  */
 
 class VSLabelInstall extends VSInstaller implements VSInstallerInterface
@@ -26,8 +32,8 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Nhãn cấu trúc");
         $this->_setDescription("Chức năng tương tự như category nhưng tinh giản dữ liệu. Thường dành cho các hệ thống quản lý nội bộ.");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion("1.0.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.5"); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -60,6 +66,10 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('labels_id')->setInt(11)->unsigned()->addComment('Id nhãn')
             ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
             ->addForeignKey('labels_id', 'id', 'labels')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('labels_objects')
+                ->renameColumn('labels_id','label_id')->setInt(11)->unsigned()->addComment('Id nhãn')
+                ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
         ;
         parent::_init();
     }

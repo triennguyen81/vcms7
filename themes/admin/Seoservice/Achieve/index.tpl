@@ -10,7 +10,7 @@
     {% include 'Seoservice/Achieve/categories.tpl' %}
 </div>
 <div class="col-lg-6">
-    {% include 'Seoservice/Achieve/keywords.tpl' %}
+    {% if category is not empty %}{% include 'Seoservice/Achieve/keywords.tpl' %}{% endif %}
 </div>
 {% endblock %}
 {% block custom_js %}

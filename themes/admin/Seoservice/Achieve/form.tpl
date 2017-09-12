@@ -1,4 +1,5 @@
 <form action="{{ MODULE_URL }}category/save/{{ category.getId }}" method="post">
+<input type="hidden" name="parent_id" value="{{ category.getParentId }}" />
 <div class="box box-info{{ category.getId is empty?' collapsed-box'}}">
     <div class="box-header width-border">
         <i class="fa fa-bars text-light-blue"></i>
@@ -25,7 +26,7 @@
     <div class="box-footer">
         <div class="pull-right btn-group">
             <a href="{{ MODULE_URL }}achieve" class="btn btn-default"><i class="fa fa-close"></i> Bỏ qua</a>
-            <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Lưu</button>
         </div>
     </div>
 </div><!-- .box-info -->

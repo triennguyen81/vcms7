@@ -19,12 +19,23 @@
                 </tr>
             </thead>
             <tbody>
+                {% set totalRows = achieves|length %}
+                {% for achieve in achieves %}
                 <tr>
-                    <td class="seoservice-achieve-keyword-no">1</td>
+                    <td class="seo-achieve-no">{{ loop.index }}</td>
+                    <td><input data-id="{{ achieve.keyword.getId }}" value="{{ achieve.keyword.getKeyword }}" type="text" class="seo-keyword-autosave form-control" /></td>
+                    <td><input data-id="{{ achieve.getId }}" value="{{ achieve.getPosition }}" type="number" class="seo-position-autosave form-control" /></td>
+                    <td>
+                        <button type="button" class="seo-achieve-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td class="seo-achieve-no">{{ totalRows+1 }}</td>
                     <td><input name="name[]" type="text" class="form-control" /></td>
                     <td><input name="position[]" type="number" class="form-control" /></td>
                     <td>
-                        <button type="button" class="seoservice-achieve-keyword-btn-add btn btn-info"><i class="fa fa-plus"></i></button>
+                        <button type="button" class="seo-achieve-btn-add btn btn-info"><i class="fa fa-plus"></i></button>
                     </td>
                 </tr>
             </tbody>

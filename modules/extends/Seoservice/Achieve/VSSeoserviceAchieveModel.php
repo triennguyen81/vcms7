@@ -11,12 +11,42 @@
 
 class VSSeoserviceAchieveModel extends VSModelBackend {
      private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'seoservice_achieves';
-     protected $_primaryKey     = 'seoservice_achieves_id';
-     protected $_fieldPrefix    = 'seoservice_achieves_';
-     //protected $_multipleCategory = true;
+     protected $_tableName      = TABLE_PREFIX . 'seo_achieves';
+     protected $_primaryKey     = 'seo_achieves_id';
+     protected $_fieldPrefix    = 'seo_achieves_';
+
+     protected $_tableCategoryObject = TABLE_PREFIX.'labels_objects';
+     protected $_prefixCategoryObject = 'labels_objects_';
+
+     protected $_tableKeyword = TABLE_PREFIX.'seo_keywords';
+     protected $_prefixKeyword = 'seo_keywords_';
 
      public $modelKeyword = null;
+     public $modelCategory = null;
+
+     public function getByCategory(VSLabelEntity $category) {
+         $sql = 'SELECT a.*, k.* FROM '.$this->_tableCategoryObject.' co
+            LEFT JOIN '.$this->_tableName.' a
+                ON a.'.$this->_primaryKey.' = co.'.$this->_prefixCategoryObject.'object_id
+            LEFT JOIN .'.$this->_tableKeyword.' k
+                ON k.'.$this->_prefixKeyword.'id = a.'.$this->_fieldPrefix.'keyword_id
+            WHERE co.'.$this->_prefixCategoryObject.'label_id = '.$category->getId().'
+            AND co.'.$this->_prefixCategoryObject.'object_type = '.$this->doQuote('SEO_achieve').'
+            ORDER BY k.'.$this->_prefixKeyword.'keyword';
+        $data = $this->query($sql);
+
+        $achieves = array();
+        foreach($data as $row) {
+            $achieve = $this->parseEntity($row);
+            $keyword = $this->modelKeyword->parseEntity($row);
+            $achieve->setKeyword($keyword);
+            
+            $achieves[$achieve->getId()] = $achieve;
+        }
+
+        return $achieves;
+     }
+
      /**
       * Add list of keywords to category.
       */
@@ -33,7 +63,9 @@ class VSSeoserviceAchieveModel extends VSModelBackend {
                  'position' => $data['position'][$key]
              );
 
-             $this->add($dataKeyword);
+             $achieveId = $this->add($dataKeyword);
+
+             $this->modelCategory->addToItem(array($category->getId()), 'SEO_achieve', $achieveId);
          }
      }
      /**
@@ -56,6 +88,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+         $this->modelCategory = VSModel::getInstance()->load('Label');
      }
 
      public function getAll($active = false)

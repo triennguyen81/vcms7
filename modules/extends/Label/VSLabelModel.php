@@ -17,8 +17,8 @@ class VSLabelModel extends VSBinaryTree
     protected $_primaryKey  = 'labels_id';
     protected $_fieldPrefix = 'labels_';
     protected $_keyField    = 'key';
-    protected $_loTable     = TABLE_PREFIX . 'labels_objects';
-    protected $_loPrefix    = 'labels_objects_';
+    protected $_tableObject     = TABLE_PREFIX . 'labels_objects';
+    protected $_prefixObject    = 'labels_objects_';
 
     protected $_rootModules = array();
 
@@ -56,12 +56,12 @@ class VSLabelModel extends VSBinaryTree
 
         $moduleName = VSModule::parse($className);
 
-        $this->_loTable = TABLE_PREFIX . 'labels_objects';
+        $this->_tableObject = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = 'SELECT c.* FROM ' . $this->_loTable . ' AS co ' .
-        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_loPrefix . 'labels_id=c.' . $this->_fieldPrefix . 'id ' .
-        'WHERE co.' . $this->_loPrefix . 'object_type=? AND co.' . $this->_loPrefix . 'item_id=? ' .
-        'ORDER BY co.' . $this->_loPrefix . 'labels_id';
+        $sqlString = 'SELECT c.* FROM ' . $this->_tableObject . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_prefixObject . 'labels_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_prefixObject . 'object_type=? AND co.' . $this->_prefixObject . 'item_id=? ' .
+        'ORDER BY co.' . $this->_prefixObject . 'labels_id';
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
         $labels  = array();
@@ -83,74 +83,46 @@ class VSLabelModel extends VSBinaryTree
      * @param $labelIds (array) - array of labels' id.
      * @return boolean.
      */
-    public function addLabels($object, $itemId = 0, $labelIds = array())
+    public function addToItem($ids = array(), $object = null, $objectId = 0)
     {
-        if (empty($itemId)) {
-            throw new VSException(__METHOD__ . ' - Item id cannot be empty to add labels');
+        if(empty($ids)) return;
+        
+        if(empty($object) || (is_string($object) && empty($objectId))) {
+            throw new VSException(__METHOD__.' - Object or object id is empty');
         }
 
         // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseName($object);
 
         // If module name is label, no thing to do next
         if ($moduleName == 'Label') {
             return;
         }
 
-        // Beginning transaction
-        $this->start();
-
-        $itemId = intval($itemId);
-
-        // First deleting current relationship
-        $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
-        '`' . $this->_loPrefix . 'object_type`= ? AND `' . $this->_loPrefix . 'item_id`= ?';
-
-        $result = $this->query($deleteString, array($moduleName, $itemId));
-
-        if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
-        }
-
-        // If labels' ids is empty, nothing to do next
-        if (empty($labelIds)) {
-            return;
-        }
+        $objectId = intval($objectId);
+        if(!is_string($object)) $objectId = $object->getId();
 
         // Start building mass insert query
         $data = array(
-            $this->_loPrefix . 'object_type' => $moduleName,
-            $this->_loPrefix . 'item_id'     => $itemId,
+            $this->_prefixObject . 'object_type' => $moduleName,
+            $this->_prefixObject . 'object_id'     => $objectId,
         );
 
-        $vlString = array();
+        $stringValues = array();
         $values   = array();
 
-        foreach ($labelIds as $id) {
-            $data[$this->_loPrefix . 'labels_id'] = intval($id);
+        foreach ($ids as $id) {
+            $data[$this->_prefixObject . 'label_id'] = intval($id);
             $values                               = array_merge(array_values($data), $values);
-            $vlString[]                           = '(?,?,?)';
+            $stringValues[]                           = '(?,?,?)';
         }
 
-        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
-        $sqlString .= ' VALUES ' . implode(',', $vlString);
-        $result = $this->query($sqlString, $values);
+        $sql = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sql .= ' VALUES ' . implode(',', $stringValues);
+        $result = $this->query($sql, $values);
 
         if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'label_add_object_error');
-        }
-
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
+            throw new VSException('Có lỗi xảy ra trong quá trình gán nhãn cho đối tượng', 'label_add_object_error');
         }
 
         return true;
@@ -189,10 +161,10 @@ class VSLabelModel extends VSBinaryTree
         $labelId = intval($labelId);
 
         // First deleting current relationship
-        $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
-        '`' . $this->_loPrefix . 'object_type`= ? ' .
-        'AND `' . $this->_loPrefix . 'labels_id`= ? ' .
-        'AND `' . $this->_loPrefix . 'item_id` IN (' . implode(',', $listItemId) . ')';
+        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
+        '`' . $this->_prefixObject . 'object_type`= ? ' .
+        'AND `' . $this->_prefixObject . 'labels_id`= ? ' .
+        'AND `' . $this->_prefixObject . 'item_id` IN (' . implode(',', $listItemId) . ')';
 
         $result = $this->query($deleteString, array($moduleName, $labelId));
 
@@ -208,20 +180,20 @@ class VSLabelModel extends VSBinaryTree
 
         // Start building mass insert query
         $data = array(
-            $this->_loPrefix . 'object_type' => $moduleName,
-            $this->_loPrefix . 'labels_id'   => $labelId,
+            $this->_prefixObject . 'object_type' => $moduleName,
+            $this->_prefixObject . 'labels_id'   => $labelId,
         );
 
         $vlString = array();
         $values   = array();
 
         foreach ($listItemId as $id) {
-            $data[$this->_loPrefix . 'item_id'] = intval($id);
+            $data[$this->_prefixObject . 'item_id'] = intval($id);
             $values                             = array_merge(array_values($data), $values);
             $vlString[]                         = '(?,?,?)';
         }
 
-        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
         $sqlString .= ' VALUES ' . implode(',', $vlString);
         $result = $this->query($sqlString, $values);
 
@@ -265,9 +237,9 @@ class VSLabelModel extends VSBinaryTree
         $labelId = intval($labelId);
 
         // First deleting current relationship
-        $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
-        '`' . $this->_loPrefix . 'object_type`= ? ' .
-        'AND `' . $this->_loPrefix . 'labels_id`= ? ';
+        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
+        '`' . $this->_prefixObject . 'object_type`= ? ' .
+        'AND `' . $this->_prefixObject . 'labels_id`= ? ';
         $result = $this->query($deleteString, array($moduleName, $labelId));
 
         if ($result === false) {
@@ -282,20 +254,20 @@ class VSLabelModel extends VSBinaryTree
 
         // Start building mass insert query
         $data = array(
-            $this->_loPrefix . 'object_type' => $moduleName,
-            $this->_loPrefix . 'labels_id'   => $labelId,
+            $this->_prefixObject . 'object_type' => $moduleName,
+            $this->_prefixObject . 'labels_id'   => $labelId,
         );
 
         $vlString = array();
         $values   = array();
 
         foreach ($listItemId as $id) {
-            $data[$this->_loPrefix . 'item_id'] = intval($id);
+            $data[$this->_prefixObject . 'item_id'] = intval($id);
             $values                             = array_merge(array_values($data), $values);
             $vlString[]                         = '(?,?,?)';
         }
 
-        $sqlString = 'INSERT INTO ' . $this->_loTable . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+        $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
         $sqlString .= ' VALUES ' . implode(',', $vlString);
         $result = $this->query($sqlString, $values);
 
@@ -341,10 +313,10 @@ class VSLabelModel extends VSBinaryTree
         $labelId = intval($labelId);
 
         // First deleting current relationship
-        $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
-        '`' . $this->_loPrefix . 'object_type`= ? ' .
-        'AND `' . $this->_loPrefix . 'labels_id`= ? ' .
-        'AND `' . $this->_loPrefix . 'item_id` IN (' . implode(',', $listItemId) . ')';
+        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
+        '`' . $this->_prefixObject . 'object_type`= ? ' .
+        'AND `' . $this->_prefixObject . 'labels_id`= ? ' .
+        'AND `' . $this->_prefixObject . 'item_id` IN (' . implode(',', $listItemId) . ')';
 
         $result = $this->query($deleteString, array($moduleName, $labelId));
 
@@ -615,17 +587,17 @@ class VSLabelModel extends VSBinaryTree
         }
 
         $moduleName     = VSModule::parse($className);
-        $this->_loTable = TABLE_PREFIX . 'labels_objects';
+        $this->_tableObject = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id ' .
-        'FROM ' . $this->_loTable . ' ' .
-        'WHERE ' . $this->_loPrefix . 'object_type = ? ' .
-        'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+        $sqlString = 'SELECT ' . $this->_tableObject . '.' . $this->_prefixObject . 'item_id ' .
+        'FROM ' . $this->_tableObject . ' ' .
+        'WHERE ' . $this->_prefixObject . 'object_type = ? ' .
+        'AND ' . $this->_prefixObject . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
         $results = $this->query($sqlString, array($moduleName));
         $data    = array();
 
         foreach ($results as $v) {
-            $data[] = $v[$this->_loPrefix . 'item_id'];
+            $data[] = $v[$this->_prefixObject . 'item_id'];
         }
         return $data;
     }

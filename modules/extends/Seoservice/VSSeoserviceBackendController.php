@@ -38,6 +38,27 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->admin             = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    private function __saveKeyword() {
+        VSJson::process(function(){
+            $keywordId = $this->request->post('keyword_id');
+            $name = $this->request->post('keyword');
+
+            $modelKeyword = VSModel::getInstance()->load($this->model, 'Keyword');
+            $keyword = $modelKeyword->getItem($keywordId);
+
+            $modelKeyword->updateField($keyword->getId(), 'keyword', $name);
+        });
+    }
+
+    public function postKeyword() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'save': $this->__saveKeyword();
+                break;
+        }
+    }
+
     public function __saveCategory() {
         $categoryId = $this->request->vs(3);
 
@@ -57,6 +78,11 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 $modelLabel->start();
                 if(false !== $category) {
                     // Edit code here
+                    $modelLabel->updateNode($category->getId(), $data);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('seoservice_edit_category_success', 'Chỉnh sửa lĩnh vực <b>%s</b> (%s) thành công'),
+                        $category->getTitle(), $category->getIntro()
+                    ));
                 }
                 else {
                     $rootCategory = $modelLabel->getModuleRoot('seocategory');
@@ -104,14 +130,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $categoryId = $this->request->vs(3);
 
         try {
-            $modelLabel = VSModel::getInstance()->load('Label');
-            $category = $modelLabel->getItem($categoryId);
-            $categories = $modelLabel->getByModule('seocategory');
+            $vars = $this->__getAchieveData($categoryId);
 
-            $this->view->render('Seoservice/Achieve/index',array(
-                'category' => $category,
-                'categories' => $categories
-            ));
+            $this->view->render('Seoservice/Achieve/index', $vars);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
@@ -128,7 +149,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
     }
 
-    private function __saveKeyword() {
+    private function __saveAchieveKeyword() {
         $data = $this->request->post();
 
         try {
@@ -140,12 +161,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $category = $modelLabel->getItem($data['category_id']);
 
             $modelAchieve = VSModel::getInstance()->load($this->model,'Achieve/');
+            $modelAchieve->modelKeyword = VSModel::getInstance()->load($this->model,'Keyword');
 
             $modelAchieve->start();
             $modelAchieve->addToCategory($category, $data);
             $modelAchieve->end();
 
-            VSRedirect::to('seoservice/edit/'.$category->getId());
+            VSRedirect::to('seoservice/category/edit/'.$category->getId());
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
@@ -157,18 +179,38 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $action = $this->request->vs(2);
 
         switch($action) {
-            case 'savekeyword': $this->__saveKeyword();
+            case 'savekeyword': $this->__saveAchieveKeyword();
                 break;
         }
     }
 
-    public function achieve() {
-        $modelLabel = VSModel::getInstance()->load('Label');
-        $categories = $modelLabel->getByModule('seocategory');
+    private function __getAchieveData($categoryId = 0) {
+        $modelCategory = VSModel::getInstance()->load('Label');
+        $categories = $modelCategory->getByModule('seocategory');
+        VSArray::shift($categories);
 
-        $this->view->render('Seoservice/Achieve/index', array(
-            'categories' => $categories
-        ));
+        $category = null;
+        if(!empty($categoryId)) $category = $modelCategory->getItem($categoryId);
+
+        $achieves = array();
+        if(null !== $category) {
+            $modelAchieve = VSModel::getInstance()->load($this->model,'Achieve/');
+            $modelAchieve->modelKeyword = VSModel::getInstance()->load($this->model, 'Keyword');
+
+            $achieves = $modelAchieve->getByCategory($category);
+        }
+
+        return array(
+            'categories' => $categories,
+            'category' => $category,
+            'achieves' => $achieves
+        );
+    }
+
+    public function achieve() {
+        $vars = $this->__getAchieveData();
+
+        $this->view->render('Seoservice/Achieve/index', $vars);
     }
 
     public function index()
