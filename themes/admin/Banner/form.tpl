@@ -73,7 +73,7 @@
             </div>
             {% set fileSettingDimension = banner.getKey|lower %}
             {% set showFileResponsive = SETTING.s(REQUEST.vs(0) ~ '_show_file_image_responsive' , '1') %}
-            {% include "Banner/form.image.tpl" %}
+            {% fileinput REQUEST.vs(0) = banner.getId type = 'image'  %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                 <div class="form-group">
                     <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>

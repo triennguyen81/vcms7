@@ -147,7 +147,6 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->make(array(
             'list'      => $list,
             'listType'  => $this->model->getTypes(),
-            'listFiles' => $this->modelFile->getRepresentative('attribute', array_keys($list)),
         ));
     }
 
@@ -168,16 +167,12 @@ class VSAttributeBackendController extends VSControllerBackend
         // Make select group while adding attribute, easier for users
         $groups = $this->modelGroup->getAll();
 
-        $listFiles = $this->modelFile->getDataByListIds('Attribute', $attribute->getId());
-
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
         $this->view->renderWithFile('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getTypes(),
             'items'      => $this->modelItem->getByAttributeId($attribute->getId()),
             'groups'    => $groups,
-            'listFiles' => $listFiles,
-            'showFileResponsive' => true
         ), $attribute->getId());
     }
 

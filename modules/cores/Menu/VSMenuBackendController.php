@@ -116,8 +116,8 @@ class VSMenuBackendController extends VSControllerBackend
         $id     = $this->request->post('id');
         $title  = $this->request->post('title');
         $result = array(
-            'status' => true,
-            'message' => $this->lang->t('menu_title_save','Tiêu đề đã được lưu')
+            'status'  => true,
+            'message' => $this->lang->t('menu_title_save', 'Tiêu đề đã được lưu'),
         );
 
         try {
@@ -189,7 +189,7 @@ class VSMenuBackendController extends VSControllerBackend
         }
 
         try {
-            $menuId = $this->__getChosenMenuId();
+            $menuId = $this->__getChosenMenu();
             $this->model->addCustomLink($menuId, $data);
             $msg = $this->lang->t('menu_add_customlink_success', 'Thêm liên kết tuỳ chỉnh thành công vào menu!');
             VSAlert::setSuccess($msg);
@@ -285,7 +285,7 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             // Auto generate key & identify parent id
             $this->model->edit($menuId, $data);
-            $msg               = $this->lang->t('menu_edit_success', 'Sửa tên menu thành công!');
+            $msg = $this->lang->t('menu_edit_success', 'Sửa tên menu thành công!');
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -309,7 +309,7 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             // Auto generate key & identify parent id
             $data['key']       = preg_replace('~[^a-z0-9]+~i', '', $data['title']);
-            $rootMenu = $this->model->getRoot();
+            $rootMenu          = $this->model->getRoot();
             $data['parent_id'] = $rootMenu->getId();
             $menuId            = $this->model->add($data);
             $msg               = $this->lang->t('menu_add_success', 'Thêm menu mới thành công!');
@@ -376,7 +376,10 @@ class VSMenuBackendController extends VSControllerBackend
 
             if ($menuReload) {
                 $menu = $this->model->getFirstMenu();
-                if(false !== $menu) $this->__chooseMenuId($menu->getId());
+                if (false !== $menu) {
+                    $this->__chooseMenuId($menu->getId());
+                }
+
             }
         } catch (VSException $e) {}
 
@@ -386,7 +389,7 @@ class VSMenuBackendController extends VSControllerBackend
     private function __getData()
     {
         $menus            = array();
-        $chosenMenuId       = 0;
+        $chosenMenuId     = 0;
         $menuItems        = array();
         $recentArticles   = array();
         $moduleCategories = array();
@@ -398,7 +401,7 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting chosen menu
             $chosenMenu = $this->__getChosenMenu();
             if (false !== $chosenMenu) {
-                $menuItems = $this->model->getMenuItems($chosenMenu->getId());
+                $menuItems    = $this->model->getMenuItems($chosenMenu->getId());
                 $chosenMenuId = $chosenMenu->getId();
             }
             // Getting list of articles

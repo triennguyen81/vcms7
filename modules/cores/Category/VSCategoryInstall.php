@@ -5,7 +5,7 @@
  * @package Category
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.0.1
  * @since VCMS 7.0, Category 1.0
  */
 
@@ -32,7 +32,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Danh mục');
         $this->_setDescription('Chức năng quản lý tất cả Danh mục cây nhị phân cho nhiều module khác có sử dụng danh mục.');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -66,7 +66,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('categories_id')->setInt(11)->unsigned()->addComment('Category id')
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Category id')
                 ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->addVersion('1.1')
+        ->addVersion('1.0.1')
             ->addTable('categories_objects')
                 ->renameColumn('categories_id','category_id')->setInt(11)->unsigned()->addComment('Category id')
                 ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Category id')

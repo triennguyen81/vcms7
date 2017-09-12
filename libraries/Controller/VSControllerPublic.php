@@ -57,7 +57,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('STRING', VSString::getInstance());
 
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
-        $this->view->addGlobal('ADMIN',$this->admin);
+        $this->view->addGlobal('ADMIN', $this->admin);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
@@ -81,10 +81,9 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseName($this);
-        $methodAction = 'init'.ucfirst($actionName).$moduleName;
-        $methodModule = 'init'.$moduleName;
-
+        $moduleName   = VSModule::parseName($this);
+        $methodAction = 'init' . ucfirst($actionName) . $moduleName;
+        $methodModule = 'init' . $moduleName;
         // Load all global processing
         $publicLoader->globalLoad($this);
         // Calling module custom hook
@@ -103,9 +102,9 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-        $moduleName = VSModule::parseName($this);
-        $methodAction = 'final'.ucfirst($actionName).$moduleName;
-        $methodModule = 'final'.$moduleName;
+        $moduleName   = VSModule::parseName($this);
+        $methodAction = 'final' . ucfirst($actionName) . $moduleName;
+        $methodModule = 'final' . $moduleName;
 
         // Calling custom action hook
         if (method_exists($publicLoader, $methodAction)) {
