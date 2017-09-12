@@ -29,11 +29,11 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Chương trình khuyến mãi");
-        $this->_setDescription("Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...");
+        $this->_setTitle('Chương trình khuyến mãi');
+        $this->_setDescription('Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...');
         $this->_setClass($this);
-        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Product', 'Order', 'User');
         parent::__construct();
@@ -44,7 +44,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Chương trình khuyến mãi', 'promotion')->setIcon('cart-arrow-down');
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('promotions')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(255)->addComment('Tên chương trình')
             ->addColumn('intro')->setText()->addComment('Mô tả, ghi chú')
@@ -53,7 +53,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('end')->setDateTime()->addComment('Thời gian kết thúc')
             ->addColumn('min_value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị thấp nhất áp dụng')
             ->addColumn('type')->setTinyInt(1)->addComment('Loại chương trình') // Coupon code
-            ->addColumn('value_type')->setTinyInt(1)->addComment("Hình thức giảm giá") // Percent or direct value
+            ->addColumn('value_type')->setTinyInt(1)->addComment('Hình thức giảm giá') // Percent or direct value
             ->addColumn('value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị khuyến mãi')
             ->addSlug()->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fulltext()
@@ -64,24 +64,21 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('promotion_coupon_codes')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('code')->setVarchar(24)->addComment('Mã khuyến mãi')
             ->addColumn('type')->setTinyInt(1)->addComment('Loại mã') // Once or multiple
-            ->addColumn('promotion_id')->setInt(11)->unsigned()->addComment("Id chương trình khuyến mãi")
+            ->addColumn('promotion_id')->setInt(11)->unsigned()->addComment('Id chương trình khuyến mãi')
             ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Log table.
          */
             ->addTable('promotion_coupon_code_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('code_id')->setInt(11)->unsigned()->addComment('Id mã khuyến mãi')
-            ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
-            ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
-            ->addColumn('message')->setVarchar(512)->addComment('Nội dung log')
-            ->addCreatedAt()
-            ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-            ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-            ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        /**
-         * Version 1.1
-         */
-            ->setVersion("1.1")
+                ->addColumn('code_id')->setInt(11)->unsigned()->addComment('Id mã khuyến mãi')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
+                ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
+                ->addColumn('message')->setVarchar(512)->addComment('Nội dung log')
+                ->addCreatedAt()
+                ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->addVersion('1.1')
             ->addTable('promotions')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
         /**
@@ -105,24 +102,21 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
          * Store quantities for promotion with quantity type
          */
             ->addTable('promotions_quantities')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
-            ->addColumn('type')->setTinyInt(1)->notNull()->unsigned()->addComment('Hình thức áp dụng')
-            ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
-            ->addIndex(array('promotion_id'))->unique()
-            ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        /**
-         * Vesion 1.2
-         */
-            ->setVersion("1.2")
+                ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
+                ->addColumn('type')->setTinyInt(1)->notNull()->unsigned()->addComment('Hình thức áp dụng')
+                ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
+                ->addIndex(array('promotion_id'))->unique()
+                ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.2')
             ->addTable('promotion_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
             ->addColumn('user_id')->setInt(11)->notNull()->unsigned()->addComment('Id user')
             ->addColumn('order_id')->setInt(11)->notNull()->unsigned()->addComment('Id user')
-            ->addColumn('order_total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng")
+            ->addColumn('order_total')->setDecimal()->unsigned()->addComment('Tổng giá trị đơn hàng')
         /**
          * Version 1.3
          */
-            ->setVersion("1.3")
+            ->setVersion('1.3')
             ->addTable('promotion_coupon_codes')
             ->addCreatedAt()->addUpdatedAt()
             ->addTable('promotion_coupon_code_limit')
@@ -144,7 +138,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
 
     }
-    public function createData()
+    public function initData()
     {
 
     }

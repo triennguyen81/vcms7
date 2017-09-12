@@ -73,7 +73,4 @@ if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
     exit;
 }
 
-// Initialize session
-VSSession::start();
-// Enable VSDebug (tracy)
-VSDebug::enable();
+VSSystem::init();

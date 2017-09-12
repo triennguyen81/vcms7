@@ -10,6 +10,8 @@
 define('VS_VCMS', true);
 // Load main file
 require_once 'vsmain.php';
+// Initialize event listener
+VSEvent::init();
 // Set sytem default timezone
 $timeZone = VSSetting::s('global_default_time_zone', 'Asia/Ho_Chi_Minh');
 VSDateTimeZone::setDefault($timeZone);
@@ -40,7 +42,7 @@ $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
 VSAdmin::getInstance()->authenticate();
-$admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+$admin = VSAdmin::getInstance()->getAuthenticated();
 if(VSSetting::s('global_site_maintenance_mode', 0) == 1
 && null === $admin && VSFile::exists('maintenance.php')) {
     include 'maintenance.php';

@@ -36,62 +36,44 @@
         </div>
         <div class="box-body">
             <div class="nav-tabs-custom">
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_tab', 1) %}
                 <ul class="nav nav-tabs">
-                    <li class="active">
-                        <a id="tab-product-info" href="#product-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
-                    </li>
+                    <li class="active"><a id="tab-product-info" href="#product-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a></li>
                     {% if productType == constant('VSProductType::CONFIGURABLE') %}
-                    <li>
-                        <a href="#product-configurable" data-toggle="tab">{% lang product_configurable = 'Sản phẩm cấu hình' %}</a>
-                    </li>
+                    <li><a href="#product-configurable" data-toggle="tab">{% lang product_configurable = 'Sản phẩm cấu hình' %}</a></li>
                     {% endif %}
                     {% if productType == constant('VSProductType::GROUPED') %}
-                    <li>
-                        <a href="#product-grouped" data-toggle="tab">{% lang product_grouped = 'Sản phẩm nhóm' %}</a>
-                    </li>
+                    <li><a href="#product-grouped" data-toggle="tab">{% lang product_grouped = 'Sản phẩm nhóm' %}</a></li>
                     {% endif %}
                     {% if productType == constant('VSProductType::BUNDLE') %}
-                    <li>
-                        <a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
-                    </li>
+                    <li><a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a></li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                    <li>
-                        <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
-                    </li>
+                    <li><a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a></li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_document', 0) %}
-                    <li>
-                        <a href="#product_documents" data-toggle="tab">{% lang product_document = 'Tài liệu' %}</a>
-                    </li>
+                    <li><a href="#product_documents" data-toggle="tab">{% lang product_document = 'Tài liệu' %}</a></li>
                     {% endif %}
                     {% if SETTING.s('product_use_option',0) %}
-                    <li>
-                        <a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a>
-                    </li>
+                    <li><a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a></li>
                     {% endif %}
-                    <li>
-                        <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
-                    </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) %}
+                    <li><a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a></li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
-                    <li>
-                        <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
-                    </li>
+                    <li><a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a></li>
                     {% endif %}
-                    <li>
-                        <a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a>
-                    </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_seo', 1) %}
+                    <li><a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a></li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
-                    <li>
-                        <a href="#product_related" data-toggle="tab">{% lang product_related = 'Sản phẩm liên quan' %}</a>
-                    </li>
+                    <li><a href="#product_related" data-toggle="tab">{% lang product_related = 'Sản phẩm liên quan' %}</a></li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
-                    <li>
-                        <a href="#article_related" data-toggle="tab">{% lang product_related_article = 'Bài viết liên quan' %}</a>
-                    </li>
+                    <li><a href="#article_related" data-toggle="tab">{% lang product_related_article = 'Bài viết liên quan' %}</a></li>
                     {% endif %}
                 </ul><!-- .nav nav-tabs -->
+                {% endif %}
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
                     {% if productType == constant('VSProductType::CONFIGURABLE') %}{% include 'Product/Configurable/form.tab.tpl' %}{% endif %}

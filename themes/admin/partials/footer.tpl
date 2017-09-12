@@ -4,7 +4,7 @@
 <!-- Bootstrap 3.3.6 -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
 <!-- Select2 4.0.3 -->
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.js"></script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/i18n/vi.js"></script>
 <!-- SlimScroll 1.3.8 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js"></script>
@@ -28,17 +28,29 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.string.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
 <!-- Global js -->
 
 <script type="text/javascript">
-var admin_id = "{{ SESSION.get('admin_id') }}";
+var admin_id = '{{ SESSION.get('admin_id') }}';
+var $baseURL = '{{ BASE_URL }}';
 var $moduleURL = '{{ MODULE_URL }}';
+var $languageCode = '{{ LANG.getLanguage.getCode }}';
+// Define some global language
+var $language = {
+    errorHeader: '{% lang error_header = 'Có lỗi xảy ra' %}'
+};
+
 $vsAdmin.toggleStatus({
     selector: '.vs-status',
     enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',
     disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
 });
+// Activate menu
+$vsAdmin.autoActivateMenu();
+
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);
     var $objChkItems = $(formId + ' ' + chkItemClass);
@@ -50,20 +62,6 @@ function initCheckAll(formId, chkAllId, chkItemClass) {
             $objChkItems.iCheck('uncheck');
         }
     });
-}
-
-function submitForm(frm, action, str) {
-    var flag = 1;
-    var upd = document.getElementById('selUpdate').value;
-    if (upd == 'del' || upd == 'delAll') {
-        if (confirm(str) == false) {
-            flag = 0;
-        }
-    }
-    if (flag == 1) {
-        frm.action = action;
-        frm.submit();
-    }
 }
 
 function doUpdate(url) {
@@ -102,8 +100,26 @@ function unBlockPage()
 
 function initVSBox() {
     var windowHeight = $(window).height();
-    var vsbox = $('[data-popup="vsbox"]').venobox({
-        frameheight: (windowHeight - 80) + 'px'
+    var vsbox = $('.vs-box').venobox({
+        frameheight: (windowHeight - 80) + 'px',
+        cb_pre_open: function($obj) {
+            var $paramURL = '';
+            if($vsSystem.isDefined($obj.data('callback'))) {
+                $paramURL = $vsSystem.call($obj.data('callback'), $obj);
+                if(false == $paramURL) return false;
+            }
+
+            var $url = '';
+            if(!$vsSystem.isEmpty($obj.data('url'))) $url = $obj.data('url');
+            else $url = $obj.attr('href');
+
+            if(!$vsSystem.isEmpty($obj.data('target'))) $url += '&target='+$obj.data('target');
+
+            $url += $paramURL;
+            $obj.attr('href', $url);
+
+            return true;
+        }
     });
 }
 
@@ -115,16 +131,9 @@ function initVSCheck() {
     });
 }
 
-function initVSSelect() {
-    $(".select2,.vsselect").select2({
-        language: 'vi'
-    });
-}
-
 $(document).ready(function() {
     initVSBox();
 	initVSCheck();
-    initVSSelect();
 });
 
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {

@@ -65,7 +65,7 @@ class VSForumPublicController extends VSControllerPublic
                 $data['slug']=VSPath::getInstance()->doSlug($data['title']);
 
                 $topic = $this->model->edit(intval($topicId),$data);
-                $this->setMessage($this->lang->t('topics_edit_success', "Sửa chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSAlert::setSuccess($this->lang->t('topics_edit_success', "Sửa chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
                 VSRedirect::to($data['return']);
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -73,7 +73,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }
@@ -173,7 +173,7 @@ class VSForumPublicController extends VSControllerPublic
                 $categoryIds   = $data['topics_categories'];
                 $modelCategoryObject->addToItem('Forum', $topicId, $categoryIds);
 
-                $this->setMessage($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSAlert::setSuccess($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
                 VSRedirect::to($data['return']);
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -181,7 +181,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }

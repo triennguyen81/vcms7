@@ -146,12 +146,9 @@
         </div>
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") and promotion.getType != constant("VSPromotionType::PRODUCT_GROUP") %} style="display: none;"{% endif %}>
             <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
-            <select id="quantity-type" name="quantity[type]" class="form-control" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
-                {#<option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
-                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>#}
-            {% for value, text in constant("VSPromotionQuantityType::TYPE") %}
-                <option value="{{ value }}"{{ promotion.typeEntity.getType == value ? ' selected=""' }}>{{ LANG.t('promotion_quantity_type_' ~ value, text) }}</option>
-            {% endfor %}
+            <select name="quantity[type]" class="vs-select" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
+                <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
+                <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
             </select>
         </div>
     </div>

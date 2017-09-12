@@ -46,7 +46,7 @@
          // Adding settings
 
          // Table schema
-         $this->_installerData->setVersion("1.0")
+         $this->_installerData->addVersion("1.0")
              ->addTable('seo')->setPrimaryKey('id')->setInt(11)->unsigned()
              ->addColumn('language_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
              ->addColumn('path')->setVarchar(255)->notNull()->addComment('Đường dẫn trang web')
@@ -59,7 +59,7 @@
          parent::_init();
      }
 
-     public function createData()
+     public function initData()
      {
      }
  }

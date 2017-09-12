@@ -49,7 +49,7 @@ class VSAttributePublicModel extends VSModelPublic
     public function getByObjectType($object = null) {
         if(empty($object)) return array();
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
 
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
@@ -77,7 +77,7 @@ class VSAttributePublicModel extends VSModelPublic
             return;
         }
 
-        $moduleName = VSModule::parseModuleName(current($objects));
+        $moduleName = VSModule::parseName(current($objects));
         $objectIds  = VSArray::keys($objects);
 
         // If attributes of object type not loaded. Load it.
@@ -150,7 +150,7 @@ class VSAttributePublicModel extends VSModelPublic
         if(empty($attributeId) || empty($object)) return array();
 
         $limit = intval($limit);
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $conditions = array(
             $this->_objectPrefix.'attribute_id' => $attributeId,
             $this->_objectPrefix.'object_type' => $moduleName
@@ -185,7 +185,7 @@ class VSAttributePublicModel extends VSModelPublic
     //         throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
     //     }
     //
-    //     $moduleName = VSModule::parseModuleName($object);
+    //     $moduleName = VSModule::parseName($object);
     //     $attributeId = intval($attributeId);
     //
     //     $sql = "SELECT ao.".$this->_objectPrefix."object_id as id FROM " . $this->_tableObject ." ao ";
@@ -261,7 +261,7 @@ class VSAttributePublicModel extends VSModelPublic
     //         );
     //     }
     //
-    //     $moduleName = VSModule::parseModuleName($object);
+    //     $moduleName = VSModule::parseName($object);
     //     $sql = "SELECT ".$this->_objectPrefix."object_id AS id FROM ".$this->_tableObject.
     //         " WHERE ".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
     //         " AND ".$this->_objectPrefix."attribute_id=".intval($id).

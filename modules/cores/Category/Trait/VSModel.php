@@ -17,10 +17,10 @@ trait VSCategoryModelTrait {
     public function getModuleCategories($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
-            throw new VSException("Argument must be specified to get categories");
+            throw new VSException('Argument must be specified to get categories');
         }
 
-        $moduleName = VSModule::parseModuleName($arg);
+        $moduleName = VSModule::parseName($arg);
         if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
         }
@@ -51,7 +51,7 @@ trait VSCategoryModelTrait {
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
-    public function getModuleRootCategory($moduleName = "")
+    public function getModuleRootCategory($moduleName = '')
     {
         $moduleName = ucfirst($moduleName);
 
@@ -62,10 +62,9 @@ trait VSCategoryModelTrait {
         $key    = strtolower($moduleName);
         $root = $this->getRoot();
         $data   = $this->get(array(), array(
-            $this->_fieldPrefix . 'parent_id' => $root->getId(),
-            $this->_keyField                  => $key,
+            $this->_fieldPrefix .'parent_id' => $root->getId(),
+            $this->_fieldPrefix.'key'        => $key
         ));
-
         if (!empty($data)) {
             $node                            = $this->parseEntity(VSArray::first($data));
             $this->_rootModules[$moduleName] = $node;
@@ -74,7 +73,7 @@ trait VSCategoryModelTrait {
 
         // Root category doesn't existed?
         $moduleModel = VSModel::getInstance()->load('Module');
-        $moduleTitle = "Root";
+        $moduleTitle = 'Root';
         if ($module = $moduleModel->getByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
         } else {
@@ -89,15 +88,18 @@ trait VSCategoryModelTrait {
         }
 
         $data = array(
-            $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleTitle,
-            $this->_fieldPrefix.'status' => 1
+            'key'   => $key,
+            'title' => $moduleTitle,
+            'status' => 1
         );
-        $itemId                          = $this->appendChild($root->getId(), $data);
-        $node                            = $this->getNode($itemId);
-        $this->_rootModules[$moduleName] = $node;
 
-        return $node;
+        $this->start();
+        $rootCategory                          = $this->appendChild($root->getId(), $data);
+        $this->end();
+
+        $this->_rootModules[$moduleName] = $rootCategory;
+
+        return $rootCategory;
     }
 
     /**

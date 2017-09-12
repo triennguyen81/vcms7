@@ -77,7 +77,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'classes'      => $classes,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('elearning/classes');
         }
     }
@@ -119,7 +119,7 @@ class VSElearningBackendController extends VSControllerBackend
         try {
             $exercise   = $this->modelExercise->getAll($filters);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $exerciseImgs = VSFile::getInstance()->getRepresentative('exercise', array_keys($exercise));
@@ -151,7 +151,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Elearning/exercises.form', $arrData, $exercise->getId());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -169,9 +169,9 @@ class VSElearningBackendController extends VSControllerBackend
             $title = $this->lang->t('global_object', "Đối tượng");
             $this->modelExercise->remove($itemId);
             $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
          } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
          VSRedirect::to(VSRequest::referrer());
     }
@@ -249,7 +249,7 @@ class VSElearningBackendController extends VSControllerBackend
                     }
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('elearning/exercises' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -257,7 +257,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Elearning/exercises.form', array(
                 'exercise'     => $this->model->parseEntity($data),
             ));
@@ -343,7 +343,7 @@ class VSElearningBackendController extends VSControllerBackend
             $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
             $modelCategoryObject->mapItems($lessons,$categories);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $lessonImgs = VSFile::getInstance()->getRepresentative('Elearning', array_keys($lessons));
@@ -409,7 +409,7 @@ class VSElearningBackendController extends VSControllerBackend
                     $msg = sprintf($this->lang->t('elearning_edit_class_success', "Lớp học %s (#%d) được cập nhật thành công!"), $class->getTitle(), $class->getId());
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('elearning/classes' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             }
             catch(VSException $e) {
@@ -418,7 +418,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
@@ -538,7 +538,7 @@ class VSElearningBackendController extends VSControllerBackend
                     }
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('elearning' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -547,7 +547,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->renderWithFile('Elearning/form', array(
                 'lesson'     => $this->model->parseEntity($data),
                 'categories' => $categories,
@@ -597,7 +597,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'listFiles' => VSFile::getInstance()->getRepresentative('elearning', array_keys($list)),
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('elearning');
         }
     }
@@ -622,7 +622,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Elearning/form', $arrData, $lesson->getId());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -650,7 +650,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -662,9 +662,9 @@ class VSElearningBackendController extends VSControllerBackend
             $title = $this->lang->t('global_object', "Đối tượng");
             $this->modelClass->remove($itemId);
             $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
          } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
          VSRedirect::to(VSRequest::referrer());
     }
@@ -726,7 +726,7 @@ class VSElearningBackendController extends VSControllerBackend
             $users     = $modelUser->getAll($filters);
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Elearning/list.user', array(

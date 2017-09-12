@@ -42,7 +42,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
      */
     public function getLast($adminId = 0)
     {
-        $data = $this->first(array(), array($this->_fieldPrefix . "admin_id" => intval($adminId)));
+        $data = $this->first(array(), array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
 
         if (empty($data)) {
             return false;
@@ -55,8 +55,8 @@ class VSAdminFailedLoginModel extends VSModelBackend
 
     public function getRecentFailedNumber($adminId = 0)
     {
-        $result = $this->count($this->_fieldPrefix . "admin_id=" . intval($adminId) . " AND " .
-            $this->_fieldPrefix . "attempted_at > DATE_SUB(NOW(), INTERVAL " . $this->__timeFrame . " MINUTE)");
+        $result = $this->count($this->_fieldPrefix . 'admin_id=' . intval($adminId) . ' AND ' .
+            $this->_fieldPrefix . 'attempted_at > DATE_SUB(NOW(), INTERVAL ' . $this->__timeFrame . ' MINUTE)');
 
         return $result;
     }
@@ -92,7 +92,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
 
         $newLockUntil = date('Y-m-d H:i:s', $lockUntil + $secondToLock);
 
-        $ipAddress       = VSString::ipAddress();
+        $ipAddress       = VSSystem::ipAddress();
         $failedLoginData = array(
             $this->_fieldPrefix . 'admin_id'   => $adminId,
             $this->_fieldPrefix . 'ip_address' => $ipAddress,

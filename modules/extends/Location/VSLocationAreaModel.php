@@ -16,13 +16,13 @@ require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
       protected $_tableName      = TABLE_PREFIX . 'location_areas';
       protected $_primaryKey     = 'location_areas_id';
       protected $_fieldPrefix    = 'location_areas_';
-      protected $_keyField       = 'location_areas_key';
+      protected $_keyField       = 'key';
 
       protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
       protected $_locationAreaPrefix = 'locations_areas_';
 
       use VSLocationAreaModelTrait;
-      
+
       public function getItem($areaId = 0, $reload = false) {
           $area = parent::getItem($areaId);
           $parentNode = $this->getNode($area->getParentId());

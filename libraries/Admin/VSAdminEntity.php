@@ -31,7 +31,7 @@ class VSAdminEntity extends VSEntity
      */
     private $__ignorePath      = array(
         'admin/login', 'admin/forgotpass', 'admin/existed', 'admin/resetpath',
-        'admin/logout',
+        'admin/logout', 'admin/forcechangepassword'
     );
 
     /**
@@ -147,16 +147,14 @@ class VSAdminEntity extends VSEntity
     }
 
     /**
-     * Check if admin is VCMS super root.
+     * Check if admin is VCMS root.
      * @return boolean
      */
     public function isRoot()
     {
-        if ($this->getId() < 0 || $this->getId()==1) {
-            return true;
-        }
+        if(false === VS_REST_URL) return $this->getId() == 1;
 
-        return false;
+        return $this->getId() < 0;
     }
 
     /**
@@ -187,11 +185,9 @@ class VSAdminEntity extends VSEntity
         return false;
     }
 
-    public function isInGroup($groupId)
+    public function belongToGroup(VSPermissionGroupEntity $group)
     {
-        $groupId = intval($groupId);
-
-        if (isset($this->__groups[$groupId])) {
+        if (isset($this->__groups[$group->getId()])) {
             return true;
         }
 

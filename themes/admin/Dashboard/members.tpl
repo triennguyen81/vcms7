@@ -17,8 +17,8 @@
                 {% if item.getAvatar is not empty %}
                     <img src="{{item.getAvatar}}" alt="User Image">
                 {% else %}
-                    <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" alt="No Image">
-                {% endif %}    
+                    <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" alt="{{item.getFirstName}}">
+                {% endif %}
                     </div>
                     <a class="users-list-name" href="vsadmin.php?vs=admin/edit/{{item.getId}}">{{item.getFirstName}}</a>
                     <span class="users-list-date">{{item.getUpdatedAt}}</span>

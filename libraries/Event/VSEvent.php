@@ -19,6 +19,21 @@ class VSEvent {
     private static $__loadedEvents = array();
 
     /**
+     * Initialize system event listener.
+     */
+    public static function init() {
+        // For event handler, just temporary hard code and place here,
+        // later will manage from database
+        if(VSModule::checkInstall('Pos')) {
+            VSEvent::load('Pos');
+        }
+
+        if(VSModule::checkInstall('Warehouse')) {
+            VSEvent::load('Warehouse');
+        }
+    }
+
+    /**
      * Listen an event and store callback method.
      * @param  string $name     - Name of event to listen.
      * @param  string $callback - Callback method for event triggering later.
@@ -34,11 +49,15 @@ class VSEvent {
     public static function trigger($name) {
         if(!isset(self::$__events[$name])) return;
 
+        $results = array();
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
+            // Shift first arguments to remove trigger key
             VSArray::shift($arguments);
-            call_user_func_array($callback, $arguments);
+            $results[$name] = call_user_func_array($callback, $arguments);
         }
+
+        return $results;
     }
 
     /**

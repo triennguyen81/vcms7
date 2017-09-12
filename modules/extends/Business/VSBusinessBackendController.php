@@ -88,10 +88,10 @@ class VSBusinessBackendController extends VSControllerBackend
             try {
                 if ($business) {
                     $this->model->edit($businessId, $data);
-                    $this->setMessage($this->lang->t('business_edit_success', "Sửa doanh nghiệp thành công!"));
+                    VSAlert::setSuccess($this->lang->t('business_edit_success', "Sửa doanh nghiệp thành công!"));
                 } else {
                     $businessId = $this->model->add($data);
-                    $this->setMessage($this->lang->t('business_add_success', "Thêm doanh nghiệp mới thành công!"));
+                    VSAlert::setSuccess($this->lang->t('business_add_success', "Thêm doanh nghiệp mới thành công!"));
                 }
 
                 VSRedirect::to("business");
@@ -108,7 +108,7 @@ class VSBusinessBackendController extends VSControllerBackend
                 $this->view->addNav($this->lang->t('business_create_title', 'Tạo doanh nghiệp mới'));
             }
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('Business/form', array(
                 'items' => $this->model->getAll(),
                 'business'    => $this->model->parseEntity($this->request->post(),"businesses")

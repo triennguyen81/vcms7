@@ -16,7 +16,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = "Bỏ qua" %}</button>
-        <button type="submit" class="btn btn-primary">{% lang virtual_import_btn = "Nạp dữ liệu" %}</a>
+        <button type="submit" class="btn btn-primary">{% lang virtual_import_btn = "Nạp dữ liệu" %}</button>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

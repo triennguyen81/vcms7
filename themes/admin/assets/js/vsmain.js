@@ -8,20 +8,130 @@
  * Checking if JQuery is loaded and declare some global functions using Jquery.
 */
 window.onload = function() {
-  if (!window.jQuery) {
-      console.log("Jquery is not included. Please include it before using this script to have full VCMS' Javasript functions.");
-  }
-  else {
-      /**
-       * Jquery global action
-       */
-      $('.vs-back').click(function(e) {
+    if (!window.jQuery) {
+        console.log("Jquery is not included. Please include it before using this script to have full VCMS' Javasript functions.");
+    }
+    else {
+        /**
+        * Jquery global action
+        */
+        $('.vs-back').click(function(e) {
           window.history.back();
           e.preventDefault();
-      });
-  }
+        });
+    }
 }
+// Global loading before window onload
+$('.select2, .vs-select').select2({ language: 'vi' });
+// Just for saving which select2 is openning to create tag
+var $openingSelect2 = null;
+$('body').on('select2:open','select', function (e) {
+    // select2 is opened, handle event
+    $openingSelect2 = $(this);
+});
+$('body').on('keyup', '.select2-search__field', function(e) {
+    if(e.keyCode !== 13) return;
+    // Get its option
+    var $select2Options = $openingSelect2.data('select2').options.options;
+    if($select2Options.tags === false) return;
+
+    $openingSelect2.html('')
+    .append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
+    .trigger('change').select2('close');
+
+    $openingSelect2 = null;
+});
+// Make select2 auto open when focused
+$(window).keyup(function(e){
+    if(e.keyCode == 9) {
+        var $focused = $(':focus');
+        if($focused.hasClass('select2-selection')) {
+            $focused.parents('tr').find('.warehouse-product-unit').each(function(){
+                $(this).select2('open');
+            });
+        }
+    }
+});
+
+/**
+ * Admin JS Library
+ * @type {Object}
+ */
 $vsAdmin = {
+    hideMessage: function() {
+        $('.ajax-message').hide('slow');
+    },
+    showInfo: function($message, $title) {
+        $('#ajax-info-msg').html($message);
+        $('#ajax-info').show('slow');
+    },
+    /**
+     * Show error box.
+     * @param  {String} $message
+     * @param  {String} $title
+     */
+    showError: function($message, $title) {
+        $('#ajax-error-msg').html($message);
+        $('#ajax-error').show('slow');
+    },
+    tabs: function($selector) {
+        $selector.on('show.bs.tab','.nav-tabs a[data-toggle="tab"]', function (e) {
+            var $url = $(this).attr("href"); // the remote url for content
+            var $target = $($(this).data("target")); // the target pane
+            var $tab = $(this); // this tab
+
+            // ajax load from data-url
+            if($tab.data('loaded') == true) return;
+
+            $vsAdmin.post($url,{
+                success: function($response) {
+                    $target.append($response.html);
+                    $tab.data('loaded',true);
+                },
+                fail: function($response) {
+                    var $errorBox = $('<div class="alert alert-danger alert-dismissible" style="display: none">'
+                        +'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>'
+                        +'<h4><i class="icon fa fa-warning"></i> '+$language.errorHeader+'</h4>'
+                        +'<p>'+$response.message+'</p></div>');
+                    $target.html($errorBox);
+                    $errorBox.show('slow');
+                }
+            });
+        });
+    },
+    /**
+     * Ajax calling with post method.
+     * @return {boolean}
+     */
+    post: function($url, $options) {
+        $.post($url, $options.data)
+        .done(function($response) {
+            if(false == $response.status) {
+                $options.fail($response);
+            }
+            else {
+                $options.success($response);
+                return true;
+            }
+        })
+        .fail(function( $jqXHR, $textStatus ) {
+            var $response = { jqXHR: $jqXHR, message: $textStatus };
+            $options.fail($response);
+        });
+
+        return false;
+    },
+    /**
+     * Reset numbering in list of elements that contain number.
+     * @param  {string} $selector - jQuery selector.
+     */
+    resetNumber: function($selector) {
+        var $count = 1;
+        $($selector).each(function(){
+            $(this).html($count);
+            $count++;
+        });
+    },
     toggleStatus: function($data) {
         $('body').on('click', $data.selector, function(){
             blockPage();
@@ -30,7 +140,9 @@ $vsAdmin = {
             var $itemId = $(this).data('id');
             var $status = $(this).data('status');
             var $method = $status?'disable':'enable';
-            var $extendMethod = $(this).data('extend');
+            if($vsSystem.isDefined($(this).data('extend'))) var $extendMethod = $(this).data('extend');
+            else $extendMethod = '';
+
             var $url = $moduleURL + $method + '/' + $extendMethod;
 
             $.get($url,{ item_id: $itemId }).done(function(data) {
@@ -60,43 +172,108 @@ $vsAdmin = {
         });
     },
     /**
-     * Check if a variable is defined
-     * @param  {mixed} $variable
-     * @return {boolean}
+     * Apply select2 with remote call to select form control.
+     * @param  {json} $data - See list of data below.
      */
-    isDefined: function($variable) {
-        return typeof $variable !== 'undefined';
-    },
     selectSearch: function($data) {
-        if(!$vsAdmin.isDefined($data.container)) {
+        if(!$vsSystem.isDefined($data.container)) {
             console.log('$data.container is not defined');
             return;
         }
 
-        if(!$vsAdmin.isDefined($data.url)) {
+        if(!$vsSystem.isDefined($data.url)) {
             console.log('$data.url is not defined');
             return;
         }
+        // // Default error loading message
+        // if(!$vsSystem.isDefined($data.errorLoading)) {
+        //     $data.errorLoading = function() {
+        //         return 'The results could not be loaded.';
+        //     };
+        // }
+
+        if($data.displaySelectedMessage == true) {
+            var $selectedMessage = function() {
+                return 'The item you have entered has been selected. Please check on the list.'
+            };
+
+            if(!$vsSystem.isDefined($data.language)) {
+                $data.language = {
+                    selectedMessage: function() {
+                        return 'The item you have entered has been selected. Please check on the list.'
+                    }
+                }
+            } else if(!$vsSystem.isDefined($data.language.selectedMessage)) {
+                $data.language.selectedMessage = function() {
+                    return 'The item you have entered has been selected. Please check on the list.'
+                };
+            }
+        }
+
         // Set default format if format callback is not set
-        if(!$vsAdmin.isDefined($data.formatCallback)) {
-            $data.formatCallback = function(data) {
-                var markup = "<div class='select2-result-product clearfix'>" +
-                "<div class='select2-result-product__meta'>" +
-                "<div class='select2-result-product__title'>" + data.text + "</div></div></div>";
+        if(!$vsSystem.isDefined($data.formatCallback)) {
+            $data.formatCallback = function(data, container) {
+                if($data.displaySelectedMessage == true && data.hasSelected == true) {
+                    // var $select2Instance = $data.container.data('select2');console.log('selected');
+                    // $select2Instance.trigger('results:message', {
+                    //     message: 'selectedMessage'
+                    // });
+                    container.append($data.selectedMessage);
+                    return false;
+                }
+
+                var markup = "<div class='select2-result clearfix'>" +
+                "<div class='select2-result__meta'>" +
+                "<div class='select2-result__title'>" + data.text + "</div></div></div>";
 
                 return markup;
             };
         }
 
-        if(!$vsAdmin.isDefined($data.formatSelectionCallback)) {
+        if(!$vsSystem.isDefined($data.formatSelectionCallback)) {
             $data.formatSelectionCallback = function(data) {
                 return data.text;
             };
         }
 
-        $($data.container).select2({
+        if(!$vsSystem.isDefined($data.tags)) $data.placeholder = '';
+        if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
+        if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
+        if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
+        if(!$vsSystem.isDefined($data.cache)) $data.cache = true;
+
+        $data.container.select2({
+            language: $data.language,
+            placeholder: $data.placeholder,
+            tags: $data.tags,
+            tokenSeparators: $data.tokenSeparators,
+    		createTag: function (params) {
+    		    var term = $.trim(params.term);
+
+    		    if (term === '') {
+    		      return null;
+    		    }
+
+    		    return {
+    		      id: term,
+    		      text: term,
+    		      newTag: true // add additional parameters
+    		    }
+    		},
             ajax: {
-                url: $data.url,
+                async: true,
+                url: function() {
+                    var $url = $data.url;
+                    if($vsSystem.isDefined($data.ignoreIds)) {
+                        var $ignoreIds = '';
+                        if(typeof $data.ignoreIds == 'function') {
+                            $ignoreIds = $data.ignoreIds();
+                        } else $ignoreIds = $data.ignoreIds;
+                        $url += '&ignore_ids='+$ignoreIds;
+                    }
+
+                    return $url;
+                },
                 dataType: 'json',
                 delay: 250,
                 data: function (params) {
@@ -118,18 +295,33 @@ $vsAdmin = {
                         }
                     };
                 },
-                cache: true
+                cache: $data.cache,
+
             },
             escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
-            minimumInputLength: 3,
+            minimumInputLength: $data.minimumInputLength,
             templateResult: $data.formatCallback, // omitted for brevity, see the source of this page
             templateSelection: $data.formatSelectionCallback // omitted for brevity, see the source of this page
         });
         // Fix select2 position after ajax select
-        var $select2Instance = $($data.container).data('select2');
+        var $select2Instance = $data.container.data('select2');
         $select2Instance.on('results:message', function(params){
-          this.dropdown._resizeDropdown();
-          this.dropdown._positionDropdown();
+            this.dropdown._resizeDropdown();
+            this.dropdown._positionDropdown();
+        });
+    },
+    /**
+     * Activate a menu with specified path.
+     * @param  {string} $path E.g 'admin/all'.
+     */
+    activateMenu: function($path) {
+        $('#sidebar-menu').find('a').filter(function(){
+            return $(this).attr('href') == $baseURL+$path;
+        }).parents('li').addClass('active');
+    },
+    autoActivateMenu: function(){
+        $('#sidebar-menu .active').parents('li').each(function() {
+            $(this).addClass('active');
         });
     }
 }

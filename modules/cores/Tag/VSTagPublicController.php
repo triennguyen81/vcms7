@@ -32,7 +32,7 @@ class VSTagPublicController extends VSControllerPublic
         // $this->__loadContent();
     }
 
-    private function __getTemplatePath($moduleName = "")
+    private function __getTemplatePath($moduleName = '')
     {
         $moduleName   = ucfirst($moduleName);
         $themePath    = VSView::getInstance()->getPath();
@@ -41,7 +41,7 @@ class VSTagPublicController extends VSControllerPublic
             return $moduleName . DS . 'tags';
         }
 
-        return "Tag" . DS . "tags";
+        return 'Tag' . DS . 'tags';
     }
 
     private function __loadContent()

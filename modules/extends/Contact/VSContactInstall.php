@@ -3,75 +3,74 @@
  * Class VSContactInstall
  */
 
-class VSContactInstall extends VSInstaller implements VSInstallerInterface
-{
-    private static $__instance = null;
+class VSContactInstall extends VSInstaller implements VSInstallerInterface {
+	private static $__instance = null;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct()
-    {
-        // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Form liên hệ");
-        $this->_setDescription("Module quản lý thông tin liên hệ của khách hàng");
-        $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies('Category');
-        parent::__construct();
-    }
+	public function __construct() {
+		// These must be declared, the latest info of module
+		$this->_setTitle("Quản trị Form liên hệ");
+		$this->_setDescription("Module quản lý thông tin liên hệ của khách hàng");
+		$this->_setClass($this);
+		$this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
 
-    public function init()
-    {
-        // Adding menu
-        $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
-            ->addMenu('Danh sách', 'contact')->setIcon('list')
-            ->addMenu('Cấu hình', 'setting/contact')->setIcon('cog')
-        ;
+		$this->_setCMSVersion("7.5"); // Compatible version of CMS
+		// $this->_setParentClass('SampleClass');
+		$this->_setDependencies('Category');
+		parent::__construct();
+	}
 
-        // Table schema
-        $this->_installerData->setVersion("1.0")
-            ->addTable('contacts')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
-                ->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
-                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
-                ->addColumn('email')->setVarchar(100)->addComment('Email')
-                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
-                ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
-                ->addColumn('reply')->setText()->addComment('Nội dung trả lời')
-                ->addColumn('view')->setInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng thông in (Đã xem = 2 | Đã trả lời = 3 | Chưa xem = 1)')
-                ->addCreatedAt()->addUpdatedAt()
-        ;
+	public function init() {
+		// Adding menu
+		$this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
+			->addMenu('Danh sách', 'contact')->setIcon('list')
+			->addMenu('Cấu hình', 'setting/contact')->setIcon('cog')
+			->addMenu('Phòng ban', 'category/index/contact')->setIcon('bars')
+			->addMenu('Danh Sách Phòng Ban', 'contact/department')->setIcon('list')
+		;
 
-        // parent::_init();
-        // Just sample functions
-        // ->setVersion("1.1")
-        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
-        //     ->dropColumn('col_2','test3_groups')
-        //     ->dropColumn('col_3','test3_groups')
-        // ->setVersion("1.2")
-        //      ->dropColumn('col_4','test3_groups')
-        //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
-        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
-        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
-    }
+		// Table schema
+		$this->_installerData->addVersion("1.0")
+			->addTable('contacts')->setPrimaryKey('id')->setInt(11)->unsigned()
+			->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
+			->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
+			->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
+			->addColumn('email')->setVarchar(100)->addComment('Email')
+			->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
+			->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
+			->addColumn('reply')->setText()->addComment('Nội dung trả lời')
+			->addColumn('view')->setInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng thông in (Đã xem = 2 | Đã trả lời = 3 | Chưa xem = 1)')
+			->addCreatedAt()->addUpdatedAt()
+			->addVersion('1.1')
+		;
 
-    public function createData()
-    {
+		// parent::_init();
+		// Just sample functions
+		// ->addVersion("1.1")
+		//     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
+		//     ->dropColumn('col_2','test3_groups')
+		//     ->dropColumn('col_3','test3_groups')
+		// ->addVersion("1.2")
+		//      ->dropColumn('col_4','test3_groups')
+		//      ->renameColumn('col_5','col_6','test3_groups')
+		// ->addVersion("2.1")
+		//     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
+		// ->addVersion("3.2")
+		//     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+	}
 
-    }
+	public function initData() {
+
+	}
 }

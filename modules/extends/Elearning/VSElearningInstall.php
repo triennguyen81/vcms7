@@ -51,7 +51,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.0")
+        ->addVersion("1.0")
         /**
          * Table store lessons data. Lessons can be belong to many course (using categories)
          */
@@ -155,7 +155,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

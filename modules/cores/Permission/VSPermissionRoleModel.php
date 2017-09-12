@@ -35,7 +35,7 @@ class VSPermissionRoleModel extends VSModelBackend
    private function __cleanGroups($roleId=0) {
        $roleId = intval($roleId);
        // First deleting all admin & group relationship
-       $sqlDelete = "DELETE FROM ".TABLE_PREFIX."groups_roles WHERE groups_roles_roles_id=?";
+       $sqlDelete = 'DELETE FROM '.TABLE_PREFIX.'groups_roles WHERE groups_roles_roles_id=?';
        $this->query($sqlDelete,array($roleId));
    }
 
@@ -57,9 +57,9 @@ class VSPermissionRoleModel extends VSModelBackend
        $role = $this->getItem($roleId);
 
        if($loadGroup) {
-           $sql =   "SELECT g.* FROM ".TABLE_PREFIX."groups_roles gr LEFT JOIN ".TABLE_PREFIX."groups g ".
-                    "ON g.groups_id=gr.groups_roles_groups_id ".
-                    "WHERE gr.groups_roles_roles_id=".$roleId;
+           $sql =   'SELECT g.* FROM '.TABLE_PREFIX.'groups_roles gr LEFT JOIN '.TABLE_PREFIX.'groups g '.
+                    'ON g.groups_id=gr.groups_roles_groups_id '.
+                    'WHERE gr.groups_roles_roles_id='.$roleId;
            $groupData = $this->query($sql);
            foreach($groupData as $data) {
                $group = $this->__groupModel->parseEntity($data);
@@ -72,19 +72,19 @@ class VSPermissionRoleModel extends VSModelBackend
    private function __addGroups($roleId=0,$groupIds=array()) {
        if(count($groupIds) < 1) return; // Do nothing if no group ids
 
-       $sql = "INSERT INTO ".TABLE_PREFIX."groups_roles (groups_roles_roles_id,groups_roles_groups_id) VALUES ";
+       $sql = 'INSERT INTO '.TABLE_PREFIX.'groups_roles (groups_roles_roles_id,groups_roles_groups_id) VALUES ';
        $values = array();
        foreach($groupIds as $v) {
-           $sql .= "(?,?),";
+           $sql .= '(?,?),';
            $values[] = $roleId;
            $values[] = $v;
        }
 
-       $sql = rtrim($sql,",");
+       $sql = rtrim($sql,',');
        $result = $this->query($sql,$values);
        if(!$result) {
            $this->back();
-           throw new VSException("Có lỗi xảy ra trong quá trình thêm nhóm vào nhóm quyền",'permission_role_insert_group_error');
+           throw new VSException('Có lỗi xảy ra trong quá trình thêm nhóm vào nhóm quyền','permission_role_insert_group_error');
        }
    }
 
@@ -107,7 +107,7 @@ class VSPermissionRoleModel extends VSModelBackend
        $where = array();
        if($active) $where[$this->_fieldPrefix.'status'] = 1;
 
-       $roleData = $this->get(array(), $where, "ORDER BY roles_title");
+       $roleData = $this->get(array(), $where, 'ORDER BY roles_title');
        $roleIds = array();
        foreach ($roleData as $k => $v) {
            $role = clone $this->_entity->init($v);
@@ -117,9 +117,9 @@ class VSPermissionRoleModel extends VSModelBackend
 
        // Loading group
        if(count($roleIds) > 0 && $loadGroup) {
-           $sql =   "SELECT g.*,gr.groups_roles_roles_id as role_id FROM ".TABLE_PREFIX."groups g RIGHT JOIN ".TABLE_PREFIX."groups_roles gr ".
-                    "ON g.groups_id=gr.groups_roles_groups_id ".
-                    "WHERE gr.groups_roles_roles_id IN (".implode(",",$roleIds).")";
+           $sql =   'SELECT g.*,gr.groups_roles_roles_id as role_id FROM '.TABLE_PREFIX.'groups g RIGHT JOIN '.TABLE_PREFIX.'groups_roles gr '.
+                    'ON g.groups_id=gr.groups_roles_groups_id '.
+                    'WHERE gr.groups_roles_roles_id IN ('.implode(',',$roleIds).')';
            $groupData = $this->query($sql);
 
            foreach($groupData as $data) {

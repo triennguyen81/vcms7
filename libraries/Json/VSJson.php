@@ -32,6 +32,24 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
+    public static function process($callback) {
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $data = $callback($result);
+            if(null !== $data) {
+                if(is_array($data)) $result = VSArray::merge($result, $data);
+                else throw new VSException(__METHOD__.' - Return data is not valid');
+            }
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        self::response($result);
+    }
+
     /**
      * Get JSON input data.
      * @param  string or integer $key - Key to fetch data.
@@ -56,8 +74,8 @@ class VSJson
     {
         $constants   = get_defined_constants(true);
         $json_errors = array();
-        foreach ($constants["json"] as $name => $value) {
-            if (!strncmp($name, "JSON_ERROR_", 11)) {
+        foreach ($constants['json'] as $name => $value) {
+            if (!strncmp($name, 'JSON_ERROR_', 11)) {
                 $json_errors[$value] = $name;
             }
         }
@@ -67,13 +85,13 @@ class VSJson
 
     /**
      * Decode a json data, default decode type is to array.
-     * @param  string $json    - String of json data. {"a": 1, "b": 2}
+     * @param  string $json    - String of json data. {'a': 1, 'b': 2}
      * @param  boolean $type    - TRUE if not specified.
      * @param  integer $depth   - Depth to decode of recursive limit.
      * @param  integer $options - Bitmask of JSON decode options. @see http://php.net/manual/en/function.json-decode.php
      * @return value of encoded in json.
      */
-    public static function decode($json = "", $type = null, $depth = null, $options = null)
+    public static function decode($json = '', $type = null, $depth = null, $options = null)
     {
         if (empty($json)) {
             return false;
@@ -85,12 +103,8 @@ class VSJson
 
         $result = json_decode($json, $type, $depth, $options);
         if ($result === null) {
-            if (DEBUG) {
-                ddd($json);
-            }
-
             $error = self::__getError()[json_last_error()];
-            throw new VSException(__METHOD__ . " - Json decode error: " . $error);
+            throw new VSException(__METHOD__ . ' - Json decode error: ' . $error);
         }
 
         return $result;
@@ -101,7 +115,7 @@ class VSJson
      * @param  string $name - Name of file without extension.
      * @return string       - Full path to json file.
      */
-    private static function __getInternalPath($name = "")
+    private static function __getInternalPath($name = '')
     {
         return self::$__path . $name . JSON_EXT;
     }
@@ -111,7 +125,7 @@ class VSJson
      * @param  string $path - Path to validate.
      * @return string       - Path after complied.
      */
-    public static function __pathValidate($path = "")
+    public static function __pathValidate($path = '')
     {
         if (empty($path)) {
             return false;
@@ -124,13 +138,13 @@ class VSJson
             $path = self::__getInternalPath($path);
         }
 
-        $ext = VSString::getLast($path, ".");
+        $ext = VSString::getLast($path, '.');
         if ($ext != substr(JSON_EXT, 1)) {
             $path .= JSON_EXT;
         }
 
         if (!file_exists($path)) {
-            throw new VSException(__METHOD__ . " - The file does not exist: " . $path);
+            throw new VSException(__METHOD__ . ' - The file does not exist: ' . $path);
         }
 
         return $path;
@@ -144,10 +158,10 @@ class VSJson
      * @param  integer $options - Bitmask of JSON decode options. @see http://php.net/manual/en/function.json-decode.php
      * @return value of encoded in json.
      */
-    public static function decodeFile($path = "", $type = null, $depth = null, $options = null)
+    public static function decodeFile($path = '', $type = null, $depth = null, $options = null)
     {
         if (empty($path)) {
-            throw new VSException(__METHOD__ . " - Path is empty!");
+            throw new VSException(__METHOD__ . ' - Path is empty!');
         }
 
         $path = self::__pathValidate($path);
@@ -168,7 +182,7 @@ class VSJson
         restore_error_handler();
 
         if (null !== $errorMessage) {
-            throw new VSException(__METHOD__ . " - Json decode file error: " . $errorMessage . " (" . $errorCode . ")");
+            throw new VSException(__METHOD__ . ' - Json decode file error: ' . $errorMessage . ' (' . $errorCode . ')');
         }
 
         $result = self::decode($content, $type, $depth, $options);
@@ -208,7 +222,7 @@ class VSJson
         $result = json_encode($data, $options, $depth);
         if ($result === false) {
             $error = self::__getError()[json_last_error()];
-            throw new VSException(__METHOD__ . " - Json encode error: " . $error);
+            throw new VSException(__METHOD__ . ' - Json encode error: ' . $error);
         }
 
         return $result;
@@ -225,7 +239,7 @@ class VSJson
     public static function encodeFile($path, $data, $options = null, $depth = null)
     {
         if (empty($path)) {
-            throw new VSException(__METHOD__ . " - Path is empty!");
+            throw new VSException(__METHOD__ . ' - Path is empty!');
         }
 
         if (!file_exists($dir = dirname($path))) {
@@ -247,7 +261,7 @@ class VSJson
         restore_error_handler();
 
         if (null !== $errorMessage) {
-            throw new VSException(__METHOD__ . " - Json encode file error: " . $errorMessage . " (" . $errorCode . ")");
+            throw new VSException(__METHOD__ . ' - Json encode file error: ' . $errorMessage . ' (' . $errorCode . ')');
         }
 
         return true;

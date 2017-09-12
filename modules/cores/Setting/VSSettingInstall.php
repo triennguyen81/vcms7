@@ -28,11 +28,11 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Cấu hình hệ thống");
-        $this->_setDescription("Module quản lý các thông tin cấu hình trong VCMS");
+        $this->_setTitle('Cấu hình hệ thống');
+        $this->_setDescription('Module quản lý các thông tin cấu hình trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -45,7 +45,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('setting_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->notNull()->addComment('ID cha')
                 ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của nhóm, không có 2 khóa trùng nhau')->notNull()
@@ -64,14 +64,14 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('setting_groups_id')
                 ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->setVersion("1.1")->addTable('settings')
+            ->addVersion('1.1')->addTable('settings')
                 ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
                 ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
         ;
     }
 
-    public function createData()
+    public function initData()
     {
         VSSetting::s('global_language_default_admin', 'vi');
         VSSetting::s('global_language_default_public', 'vi');

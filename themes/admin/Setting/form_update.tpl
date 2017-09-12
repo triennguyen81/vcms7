@@ -45,13 +45,13 @@
                     {% if s.getFieldType == "image" %}
                         {% if s.getValue %}
                             <div class="thumbnail">
-                                <img src="{{ s.getValue }}" class="img-responsive">
+                                <img id="img-{{ s.getKey }}" src="{{ s.getValue }}" class="img-responsive">
                             </div>
                         {% endif %}
                         <div class="input-group">
                             <input id="{{ s.getKey }}" type="text" name="{{ s.getKey }}" value="{{ s.getValue }}" class="form-control">
                             <span class="input-group-btn">
-                                <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting={{ s.getKey }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                <a data-url="{{ BASE_URL }}file/browser&return=url&target={{ s.getKey }}&target_image={{ 'img-'~s.getKey }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
                                     <i class="fa fa-image"></i>
                                 </a>
                             </span>

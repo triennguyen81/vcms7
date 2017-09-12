@@ -33,9 +33,22 @@ class VSSeoserviceKeywordPriceEntity extends VSEntity {
         return self::POSITION_SCALE[$position]*$this->getPrice()*self::MAINTAIN_SCALE;
     }
 
+    /**
+     * Get keyword price at specified position
+     * @param  integer $position [description]
+     * @return [type]            [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function priceAtPosition($position = 10) {
         if($position > 10) return false;
         if(null === self::POSITION_SCALE[$position]) return false;
+
+        $currentPosition = $this->getPosition();
+        // If position equal or greater than current position, return 0
+        if($position >= $currentPosition) return 0;
+
+        if($currentPosition <= 10)
+            return $this->getPrice()*(self::POSITION_SCALE[$position]-self::POSITION_SCALE[$currentPosition]);
 
         return $this->getPositionPrice()+(self::POSITION_SCALE[$position]-1)*$this->getPrice();
     }

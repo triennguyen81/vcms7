@@ -166,7 +166,7 @@ class VSOrderBackendController extends VSControllerBackend
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(

@@ -11,7 +11,7 @@
 <div class="form-group">
     <label class="col-sm-5 control-label">{% lang file_import_directory = "Thư mục cần đồng bộ" %}</label>
 	<div class="col-sm-7">
-        <select id="directory" name="directory" class="vsselect form-control">
+        <select id="directory" name="directory" class="vs-select form-control">
             <option value="">{% lang file_import_directory_choose = "Chọn thư mục" %}</option>
             {% for directory in directories %}
             <option value="{{ directory.path }}">{{ directory.name }}</option>

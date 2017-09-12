@@ -115,7 +115,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && false === $user) {
-            $this->setErrors(array($this->lang->t('order_require_email_message', "Bạn phải nhập vào địa chỉ email")));
+            VSAlert::setError(array($this->lang->t('order_require_email_message', "Bạn phải nhập vào địa chỉ email")));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }
@@ -133,7 +133,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Clean all checking out cart
             $this->model->cleanCheckingOut();
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(
@@ -178,7 +178,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $vars['coinUsing'] = $modelCoinUsing->getByOrderId($order->getId());
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make($vars);
@@ -250,7 +250,7 @@ class VSOrderPublicController extends VSControllerPublic
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
 
@@ -349,7 +349,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 if (!copy($productImgPath, $orderImgPath)) {
                     VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
-                    $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                    VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                     VSRedirect::to(VSRequest::vs(0));
                 }
             }
@@ -408,7 +408,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $user = $this->modelUser->getLoggedIn();
         if ($user === false) {
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
         }
@@ -754,7 +754,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             VSEvent::trigger('order/receiver/postinfo');
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $this->view->render('Order/info', $vars);
             return;
         }
@@ -845,7 +845,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             $this->view->make($vars);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('order');
         }
     }
@@ -916,9 +916,9 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             } else {
-                $this->setMessage($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             }
 
             $message = $this->view->render('Order/email', array(
@@ -950,7 +950,7 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->send();
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('order/return', array(
@@ -1037,9 +1037,8 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway = $this->__getGateway($gatewayName);
             $gateway->process($this);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSDebug::logError($e->message());
-            VSRedirect::to('order/payment');
+            VSAlert::setError($e->message());
+            VSRedirect::to("order/payment");
         }
     }
 }

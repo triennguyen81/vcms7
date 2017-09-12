@@ -29,11 +29,11 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Bài viết");
-        $this->_setDescription("Chức năng quản lý Bài viết.");
+        $this->_setTitle('Bài viết');
+        $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion("1.5"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
+        $this->_setVersion('1.5'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -50,7 +50,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.0")
+        ->addVersion('1.0')
             ->addTable('articles')
                 ->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
@@ -65,26 +65,26 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('title')->fullText()
                 ->addIndex('slug')->unique()
 
-        ->setVersion("1.1")->addTable('articles')
+        ->addVersion('1.1')->addTable('articles')
             ->addColumn('published_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
-            ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
-        ->setVersion("1.2")->addTable('articles')
+            ->addColumn('author_id')->setInt(11)->unsigned()->addComment('Id người post')
+        ->addVersion('1.2')->addTable('articles')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
-        ->setVersion('1.3')->addTable('article_data')
+        ->addVersion('1.3')->addTable('article_data')
                 ->addColumn('articles_id')->setInt(11)->unsigned()->notNull()
                 ->addColumn('key')->setVarchar(50)->notNull()->addComment('Key của dữ liệu mở rộng')
                 ->addColumn('value')->setText()->addComment('Giá trị của dữ liệu mở rộng')
                 ->addIndex(array('articles_id', 'key'))->unique()
                 ->addForeignKey('articles_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion('1.4')
+        ->addVersion('1.4')
             ->addTable('articles_objects')
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa bài viết liên quan')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa bài viết liên quan')
-                ->addColumn('article_id')->setInt(11)->notNull()->unsigned()->addComment("ID bài viết liên quan")
+                ->addColumn('article_id')->setInt(11)->notNull()->unsigned()->addComment('ID bài viết liên quan')
                 ->addIndex(array('article_id', 'object_type', 'object_id'))->unique()
                 ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion('1.5')
+        ->addVersion('1.5')
             ->dropTable('article_data')
             ->addTable('article_tracking')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('article_id')->setInt(11)->unsigned()->addComment('Id bài viết')
@@ -98,7 +98,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

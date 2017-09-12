@@ -413,7 +413,7 @@ class VSProductPublicController extends VSControllerPublic
             $totalRows   = $this->model->getTotalRows();
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));

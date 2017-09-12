@@ -3,7 +3,7 @@
 <script type="text/javascript">
 $(document).ready(function() {
 	$('.editable-text').editable({
-		title: "Enter username",
+		title: $(this).data('title'),
 		display: function(value, response) {
 			return false;
 		},

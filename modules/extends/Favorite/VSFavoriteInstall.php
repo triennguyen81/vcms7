@@ -45,7 +45,7 @@ class VSFavoriteInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion('1.0')
+        $this->_installerData->addVersion('1.0')
             ->addTable('favorites')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id thành viên')
                 ->addColumn('title')->setVarchar(128)->addComment('Tên danh mục ưa thích')
@@ -66,7 +66,7 @@ class VSFavoriteInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

@@ -93,7 +93,7 @@ class VSContactPublicController extends VSControllerPublic
                     VSJson::response($result);
                 }
 
-                $this->setMessage($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                VSAlert::setSuccess($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -111,7 +111,7 @@ class VSContactPublicController extends VSControllerPublic
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $captcha = VSCaptcha::create();
             $this->view->render('Contact/index', array(
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),

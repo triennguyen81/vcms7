@@ -25,7 +25,8 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>
+                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>{% endif %}
+                {% if SETTING.s('admin_topmenu_view_public_languages', 1) %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
@@ -34,7 +35,8 @@
                     {% endfor %}
                     </ul>
                 </li>
-                {% if ADMIN.hasPermission('admin/changemode') %}
+                {% endif %}
+                {% if ADMIN.isRoot and ADMIN.hasPermission('admin/changemode') %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
@@ -46,12 +48,12 @@
                 </li>
                 {% endif %}
                 <!-- Quick permission setup -->
-                {% if ADMIN.hasPermission('permission/add') %}
+                {% if ADMIN.isRoot and ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
-                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
+                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&path={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
                     {% else %}
-                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&path={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
                     {% endif %}
                 </li>
                 {% endif %}
@@ -68,7 +70,7 @@
                     <ul class="dropdown-menu">
                       <li class="header">Bạn có {{totalContactNew}} tin nhắn mới</li>
                       <li>
-                        
+
                         <ul class="menu">
                         {% for item in itemContact %}
                         {% if item.getView == 1 %}
@@ -86,7 +88,7 @@
                           </li>
                           {% endif %}
                           {% endfor %}
-                         
+
                         </ul>
                       </li>
                       <li class="footer"><a href="{{ADMIN_URL}}Contact">Xem toàn bộ tin nhắn</a></li>
@@ -109,7 +111,7 @@
                         <li>
                         <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
                           </li>
-                        {% endfor %} 
+                        {% endfor %}
                         </ul>
                       </li>
                       <li class="footer"><a href="#">View all</a></li>
@@ -119,13 +121,13 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ VENDOR_THEME_URL }}img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">  
+                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.getLastlogin }}</small>
@@ -136,7 +138,7 @@
                   <li class="user-footer">
                   {% if not ADMIN.isRoot %}
                     <div class="pull-left">
-                      <a href="{{ BASE_URL }}admin/edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                      <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                     </div>
                     {% endif %}
                     <div class="pull-right">

@@ -11,24 +11,24 @@
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
-require_once __DIR__ . DS . "VSCustomTag" . PHP_EXT;
+require_once __DIR__.DS.'VSCustomTag'.PHP_EXT;
 
 class VSView
 {
     private static $__instance = null;
-    private static $__path     = "";
+    private static $__path     = '';
 
     private static $__loader;
     private static $__templateEngine;
     public static $loadPath           = '';
     public static $hasCache           = 'no';
     private static $__breadcrumb      = array();
-    private static $__titleTag        = "";
-    private static $__title           = "";
+    private static $__titleTag        = '';
+    private static $__title           = '';
     private static $__metaDescription = '';
     private static $__metaKeyword     = '';
     private static $__canonical       = '';
-    public static $output             = "";
+    public static $output             = '';
 
     public function getPath()
     {
@@ -50,15 +50,15 @@ class VSView
 
         }
 
-        return VSLanguagePublic::getInstance()->t(VSRequest::vs(0) . "_title", $moduleName);
+        return VSLanguagePublic::getInstance()->t(VSRequest::vs(0) . '_title', $moduleName);
     }
 
-    public function setTitleTag($titleTag = "")
+    public function setTitleTag($titleTag = '')
     {
         self::$__titleTag = $titleTag;
     }
 
-    public function setTitle($title = "")
+    public function setTitle($title = '')
     {
         self::$__title = $title;
     }
@@ -77,7 +77,7 @@ class VSView
      * Set canonical URL. For Google SEO.
      * @param  string $url - URL to set as canonical.
      */
-    public function setCanonical($url = "")
+    public function setCanonical($url = '')
     {
         // For pagination
         $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
@@ -87,7 +87,7 @@ class VSView
             return;
         }
 
-        self::$__canonical = strpos($url, '?') === false ? $url . "?" . $urlPaging : $url . "&" . $urlPaging;
+        self::$__canonical = strpos($url, '?') === false ? $url.'?'.$urlPaging:$url.'&'.$urlPaging;
     }
 
     /**
@@ -129,7 +129,7 @@ class VSView
      * @param  string $path  - Path of navigation item.
      * @param  string $icon  - Navigation item's icon.
      */
-    public static function addNav($title, $path = null, $icon = "")
+    public static function addNav($title, $path = null, $icon = '')
     {
         if (!defined('VS_ADMIN') && !empty($path)) {
             $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
@@ -164,7 +164,7 @@ class VSView
 
     public function renderFile($viewFile, $viewData = array(), $output = true)
     {
-        $views = explode("/", $viewFile);
+        $views = explode('/', $viewFile);
 
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . $views[1] . VIEW_EXT);
@@ -188,12 +188,12 @@ class VSView
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
         if (strpos($className, CONTROLLER) === false) {
-            die('The View should access from the Controller');
+            throw new VSException('The View should access from the Controller');
         }
         $functionName = $trace[1]['function'];
         $removes      = array('get', 'post');
         foreach ($removes as $key => $value) {
-            $functionName = str_replace($value, "", $functionName);
+            $functionName = str_replace($value, '', $functionName);
         }
         $moduleName = VSModule::parse($className);
 
@@ -208,7 +208,7 @@ class VSView
      */
     public function render($viewFile, $viewData = array(), $output = true)
     {
-        $path     = VSString::removeLast($viewFile, "/");
+        $path = VSString::removeLast($viewFile,'/');
         $fileName = VSString::getLast($viewFile);
 
         return $this->__doOutput($path, $fileName, $viewData, $output);
@@ -247,20 +247,10 @@ class VSView
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
-        self::addGlobal('MODULE_URL', VSURL::base() . VSRequest::vs(0) . "/");
+        self::addGlobal('MODULE_URL', VSURL::base() . VSRequest::vs(0) . '/');
         self::addGlobal('MODULE_NAME', $moduleName);
-
-        // Check if there is any message need to render
-        if ($errors = VSSessionFlash::get('errors')) {
-            self::addGlobal('ERRORS', $errors);
-        }
-
-        if ($msg = VSSessionFlash::get('message')) {
-            self::addGlobal('MESSAGE', $msg);
-        }
-        if ($msgTitle = VSSessionFlash::get('messageTitle')) {
-            self::addGlobal('MESSAGETITLE', $msgTitle);
-        }
+        // Asslign Alert, this should be clone to make main handler empty
+        self::addGlobal('ALERT', clone VSAlertHandler::getInstance());
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
@@ -274,14 +264,14 @@ class VSView
             self::$__titleTag = self::$__title;
         }
 
-        if (defined('VS_VCMS')) {
-            if (intval(VSRequest::get('page')) > 1) {
-                self::$__titleTag .= " - " . VSLanguagePublic::getInstance()->t('global_page', "Trang") . " " . VSRequest::get('page');
-                self::$__metaDescription .= " - " . VSLanguagePublic::getInstance()->t('global_page', "Trang") . " " . VSRequest::get('page');
+        if(defined('VS_VCMS')) {
+            if(intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= ' - '.VSLanguagePublic::getInstance()->t('global_page','Trang').' '.VSRequest::get('page');
+                self::$__metaDescription .= ' - '.VSLanguagePublic::getInstance()->t('global_page','Trang').' '.VSRequest::get('page');
             }
 
-            if (VSSetting::s('seo_title_include_sitename', 1)) {
-                self::$__titleTag .= " | " . VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            if(VSSetting::s('seo_title_include_sitename',1)) {
+                self::$__titleTag .= ' | '.VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
 
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);

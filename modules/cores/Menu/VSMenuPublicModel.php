@@ -12,7 +12,7 @@ class VSMenuPublicModel extends VSMenu
 {
     private static $__instance = null;
     protected $_menuTree;
-    protected $_customLinkObjectName = "CustomLink";
+    protected $_customLinkObjectName = 'CustomLink';
     /**
      * GetInstance
      * @return $__instance

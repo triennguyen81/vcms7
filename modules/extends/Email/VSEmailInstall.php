@@ -42,7 +42,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         ;
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('emails')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
@@ -51,20 +51,20 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt();
         parent::_init();
         // Just sample functions
-        // ->setVersion("1.1")
+        // ->addVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
         //     ->dropColumn('col_2','test3_groups')
         //     ->dropColumn('col_3','test3_groups')
-        // ->setVersion("1.2")
+        // ->addVersion("1.2")
         //      ->dropColumn('col_4','test3_groups')
         //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
+        // ->addVersion("2.1")
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
+        // ->addVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

@@ -40,7 +40,7 @@ class VSSeoserviceModel extends VSModelBackend {
          $this->start();
          parent::setNoCommit();
 
-         $creatorId = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
+         $creatorId = VSAdmin::getInstance()->getAuthenticated()->getId();
          $data['creator_id'] = $creatorId;
          $clientId = parent::add($data);
          // First make address clean
@@ -77,7 +77,7 @@ class VSSeoserviceModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+         $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }
 
      public function getSimpleList() {

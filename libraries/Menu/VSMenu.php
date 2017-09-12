@@ -12,12 +12,12 @@
 
 class VSMenu extends VSBinaryTree
 {
-    protected $_tableName      = TABLE_PREFIX . "menus";
-    protected $_primaryKey     = "menus_id";
-    protected $_fieldPrefix    = "menus_";
-    protected $_keyField       = "menus_key";
+    protected $_tableName      = TABLE_PREFIX . 'menus';
+    protected $_primaryKey     = 'menus_id';
+    protected $_fieldPrefix    = 'menus_';
+    protected $_keyField       = 'key';
     private static $__instance = null;
-    private $__menuCachePath   = VS_CACHE_PATH . "menus" . DS;
+    private $__menuCachePath   = VS_CACHE_PATH . 'menus' . DS;
 
     /**
      * Get a menu by its key.
@@ -26,11 +26,8 @@ class VSMenu extends VSBinaryTree
      * @return VSMenuEntity
      * @throws VSException
      */
-    public function getByKey($key = "", $autoCreate = false, $menuName = "")
-    {
-        if (empty($key)) {
-            throw new VSException(__METHOD__ . " - No key specified to get menu");
-        }
+    public function getByKey($key = '', $autoCreate = false, $menuName = '') {
+        if(empty($key)) throw new VSException(__METHOD__.' - No key specified to get menu');
 
         $root = $this->getRoot();
         $data = $this->get(array(), array(
@@ -38,11 +35,8 @@ class VSMenu extends VSBinaryTree
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
         ));
         // Check if data is empty
-        if (empty($data)) {
-            if (false === $autoCreate) {
-                throw new VSException(__METHOD__ . " - Menu does not exist with specified key");
-            }
-
+        if(empty($data)) {
+            if(false === $autoCreate) throw new VSException(__METHOD__.' - Menu does not exist with specified key');
             // Auto creating menu
             $menuId = $this->_appendChild($rootId, array(
                 $this->_fieldPrefix . 'key'   => $key,
@@ -62,8 +56,7 @@ class VSMenu extends VSBinaryTree
      * @return boolean
      * @throws VSException
      */
-    public function createJsonCache($cachePath = "", $menuItems = array())
-    {
+    public function createJsonCache($cachePath = '', $menuItems = array()) {
         $jsonCacheObjects = array();
         foreach ($menuItems as $item) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
@@ -83,8 +76,7 @@ class VSMenu extends VSBinaryTree
         VSJson::encodeFile($cachePath, $jsonCacheObjects);
     }
 
-    public function renderJsonCache($jsonPath = "", $templateName = "")
-    {
+    public function renderJsonCache($jsonPath = '', $templateName = '') {
         $cacheContent = VSJson::decodeFile($jsonPath);
         if (empty($cacheContent)) {
             return;
@@ -108,20 +100,18 @@ class VSMenu extends VSBinaryTree
      * @param  string $templateName     - Template to render menu.
      *                                    If this argument won't be passed, use default Menu/menu.tpl
      */
-    public function render($menuName = "", $templateName = "")
+    public function render($menuName = '', $templateName = '')
     {
         // Creating menu key.
         $menuKey = VSString::toLower(VSString::slugify($menuName));
-        if (empty($templateName)) {
-            $templateName = "Menu/menu";
-        }
+        if(empty($templateName)) $templateName = 'Menu/menu';
 
         // Get cache setting
         $cacheSetting = intval(VSSetting::s('menu_cache', 0));
         $cacheType    = VSSetting::s('menu_cache_type', 'json');
         // For caching
         if ($cacheSetting == 1) {
-            $fileCachePath = $this->__menuCachePath . $menuKey . "." . $cacheType;
+            $fileCachePath = $this->__menuCachePath . $menuKey . '.'.$cacheType;
             if (VSFile::exists($fileCachePath)) {
                 switch ($cacheType) {
                     case 'html':
@@ -143,11 +133,11 @@ class VSMenu extends VSBinaryTree
             // If menu is empty, mean no item created,
             // appear the instruction message if current user has logged in admin
             $view = VSView::getInstance();
-            if (empty($menuItems)) {
-                $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
-                if (null !== $admin) {
-                    echo $view->render('Menu/message', array(
-                        'menu' => $menu,
+            if(empty($menuItems)) {
+                $admin = VSAdmin::getInstance()->getAuthenticated();
+                if(null !== $admin) {
+                    echo $view->render('Menu/message',array(
+                        'menu' => $menu
                     ));
                 }
 

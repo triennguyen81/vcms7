@@ -24,7 +24,7 @@ tinymce.init({
     ],{% endif %}
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
-            file : '{{ REQUEST.r }}file/index/&call-from=rte',
+            file : '{{ BASE_URL }}file/browser&return=url&callback=rteSetFileURL',
             title : 'VS File Browser',
             width : 1000,  // Your dimensions may differ - toy around with them!
             height : 600,
@@ -45,4 +45,13 @@ tinymce.init({
         });
     }
 });
+/**
+ * Callback when VS File Browser selected file.
+ * @param  {String} $url
+ */
+var rteSetFileURL = function($url) {
+    var $dialogArguments = tinymce.activeEditor.windowManager.getParams();
+    $dialogArguments.window.$('#' + $dialogArguments.input).val($url);
+    tinymce.activeEditor.windowManager.close();
+}
 </script>

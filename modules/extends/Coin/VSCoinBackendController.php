@@ -45,7 +45,7 @@ class VSCoinBackendController extends VSControllerBackend {
             $coinAccounts = $this->model->getAll($filters);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(

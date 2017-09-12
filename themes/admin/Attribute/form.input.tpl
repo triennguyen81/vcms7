@@ -2,7 +2,7 @@
     {% if attributeSets|length > 1 %}
     <div class="form-group col-md-6">
         <label>{% lang product_select_attribute_set = 'Chọn nhóm thuộc tính' %}</label>
-        <select name="attribute_group_select" id="select-attribute-group" class="form-control vsselect" style="width: 100%">
+        <select name="attribute_group_select" id="select-attribute-group" class="form-control vs-select" style="width: 100%">
             <option value="">------</option>
             {% for set in attributeSets %}
                 <option{{ attributeGroupSelected==set.getId?' selected':''}} value="{{ set.getId }}">

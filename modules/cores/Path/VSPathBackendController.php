@@ -28,7 +28,7 @@ class VSPathBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
+        $this->view->addNav($this->lang->t('path_nav', 'Đường dẫn hệ thống'), 'path');
     }
 
     /**
@@ -99,7 +99,7 @@ class VSPathBackendController extends VSControllerBackend
             }
         }
 
-        VSRedirect::to("path/clean&page=".($page+1));
+        VSRedirect::to('path/clean&page='.($page+1));
     }
 
     /**
@@ -110,11 +110,11 @@ class VSPathBackendController extends VSControllerBackend
         $format = VSString::trim($this->request->post('format'));
         // Update new setting
         $setting = VSSetting::getInstance();
-        $settingItem = $setting->getByKey($moduleName."_slug_format");
+        $settingItem = $setting->getByKey($moduleName.'_slug_format');
         $setting->edit($settingItem->getId(), array(
             'value' => $format
         ));
-        $setting->updateCacheFile($moduleName."_slug_format", $format);
+        $setting->updateCacheFile($moduleName.'_slug_format', $format);
 
         VSRedirect::to('path/reset&module='.$moduleName);
     }
@@ -158,13 +158,13 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setSlugFormat(VSSetting::s($moduleName.'_slug_format', '%detail%/%itemname%'));
             $this->model->setModuleName($moduleName);
             foreach($items as $item) {
-                $itemPath = $path->getByReal($moduleName."/detail/".$item->getId(), VSPath::NON_REDIRECT);
+                $itemPath = $path->getByReal($moduleName.'/detail/'.$item->getId(), VSPath::NON_REDIRECT);
                 $aliasPath = $this->model->buildSlug($item);
                 $this->model->updateField($itemPath->getId(), 'alias', $aliasPath);
             }
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('path/reset&module='.$moduleName.'&page='.($page+1));
@@ -194,7 +194,7 @@ class VSPathBackendController extends VSControllerBackend
 
         if ($destination == 'new') {
             if (empty($newInput)) {
-                $this->setErrors($this->lang->t('path_no_input_new', "Bạn phải nhập vào đường dẫn mới"));
+                VSAlert::setError($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
                 $this->view->render('Path/alias', array(
                     'list'       => $list,
                     'real'       => $real,
@@ -228,11 +228,11 @@ class VSPathBackendController extends VSControllerBackend
         try {
             $this->model->setValidate();
             $this->model->addByAlias($real, $alias);
-            $msg = $this->lang->t('path_update_success', "Hệ thống đường dẫn được cập nhật thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('path_update_success', 'Hệ thống đường dẫn được cập nhật thành công');
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/alias', array(
                 'list'       => $list,
                 'real'       => $real,
@@ -257,7 +257,7 @@ class VSPathBackendController extends VSControllerBackend
 
         if ($destination == 'new') {
             if (empty($newInput)) {
-                $this->setErrors($this->lang->t('path_no_input_new', "Bạn phải nhập vào đường dẫn mới"));
+                VSAlert::setError($this->lang->t('path_no_input_new', 'Bạn phải nhập vào đường dẫn mới'));
                 $this->view->render('Path/real', array(
                     'list'       => $list,
                     'real'       => $real,
@@ -291,11 +291,11 @@ class VSPathBackendController extends VSControllerBackend
         try {
             $this->model->setValidate();
             $this->model->addByReal($real, $alias);
-            $msg = $this->lang->t('path_update_success', "Hệ thống đường dẫn được cập nhật thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('path_update_success', 'Hệ thống đường dẫn được cập nhật thành công');
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/real', array(
                 'list'       => $list,
                 'real'       => $real,
@@ -319,11 +319,11 @@ class VSPathBackendController extends VSControllerBackend
         switch ($type) {
             case 'real':
                 $list   = $this->model->getAllByReal($real);
-                $render = "Path/real";
+                $render = 'Path/real';
                 break;
             case 'alias':
                 $list   = $this->model->getAllByReal($alias);
-                $render = "Path/alias";
+                $render = 'Path/alias';
                 break;
         }
 
@@ -369,8 +369,8 @@ class VSPathBackendController extends VSControllerBackend
         $keyword = VSSession::get('path_search_keyword');
         $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
 
-        $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
-        $this->view->render("Path/index", array(
+        $this->view->addNav($this->lang->t('path_nav_search', 'Tìm đường dẫn'));
+        $this->view->render('Path/index', array(
             'list'          => $list,
             'nonredirect'   => VSPath::NON_REDIRECT,
             'searchKeyword' => $keyword,
@@ -379,7 +379,7 @@ class VSPathBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('path_nav_index', "Danh sách"));
+        $this->view->addNav($this->lang->t('path_nav_index', 'Danh sách'));
         $list   = $this->model->getAll();
 
         $this->view->make(array(
@@ -398,7 +398,7 @@ class VSPathBackendController extends VSControllerBackend
         $list   = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'        => $this->model->parseEntity($this->request->post()),
                 'list'        => $list,
@@ -409,18 +409,18 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
-            $data['alias'] = trim($data['alias'],"/ \t\n\r\0\x0B");
-            if(empty($data['alias'])) $data['alias'] = "home";
+            $data['alias'] = trim($data['alias'],'/ \t\n\r\0\x0B');
+            if(empty($data['alias'])) $data['alias'] = 'home';
 
             $data = $this->model->validate($data['real'], $data['alias']);
             if ($data !== true) {
                 $this->model->add($data);
             }
-            $msg = $this->lang->t('path_add_success', "Thêm đường dẫn mới thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('path_add_success', 'Thêm đường dẫn mới thành công');
+            VSAlert::setSuccess($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Path/index',array(
                 'data'        => $this->model->parseEntity($data),
                 'list'        => $list,

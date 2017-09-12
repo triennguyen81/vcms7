@@ -8,106 +8,247 @@
  * @version 1.0
  */
 
-class VSContactBackendController extends VSControllerBackend
-{
+class VSContactBackendController extends VSControllerBackend {
 
-    private static $__instance = null;
+	private static $__instance = null;
 
-    /**
-     * getInstance
-     * @return $instance
-     */
+	/**
+	 * getInstance
+	 * @return $instance
+	 */
 
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct()
-    {
-        parent::__construct();
+	public function __construct() {
+		parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->publicLang = VSLanguagePublic::getInstance();
+		$this->model         = VSModel::getInstance()->load($this);
+		$this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+		$this->publicLang    = VSLanguagePublic::getInstance();
 
-        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
-    }
+		$link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+		$this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
+	}
 
-    public function index()
-    {
-        // ddd($this->lang, $this->publicLang);
-        $this->view->make(array(
-            'items'          => $this->model->getAll(),
-            'paging'         => $this->model->getPagingElements(),
-            'companyName'    => $this->publicLang->t('global_company_name'),
-            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
-            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
-        ));
-    }
+	public function index() {
+		// ddd($this->lang, $this->publicLang);
+		$this->view->make(array(
+			'items'          => $this->model->getAll(),
+			'paging'         => $this->model->getPagingElements(),
+			'category'       => $this->request->get('category'),
+			'companyName'    => $this->publicLang->t('global_company_name'),
+			'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
+			'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
+		));
+	}
+	public function department() {
+		$filters = array(
+			'author'   => $this->request->get('author'),
+			'sort'     => array($this->request->get('sort') => $this->request->get('order')),
+			'category' => $this->request->get('category'),
+			'paging'   => true,
+		);
 
-    public function view()
-    {
-        $id = $this->request->vs(2);
+		$list = $this->model->getAll($filters);
 
-        try {
-            $data = $this->model->getItem($id);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to(VSRequest::vs(0));
-        }
-        $this->view->render('Contact/index', array(
-            'data'           => $data,
-            'items'          => $this->model->getAll(),
-            'view'           => true,
-            'companyName'    => $this->publicLang->t('global_company_name'),
-            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
-            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
-        ));
+		$authorIds = array();
+		foreach ($list as $article) {
+			$authorIds[] = intval($article->getAuthorId());
+		}
+		$authorIds  = array_unique($authorIds);
+		$adminModel = VSModel::getInstance()->load('Admin');
+		$authors    = $adminModel->getAdmins($authorIds);
+		$users      = $adminModel->getAll(array(
+			'active' => true,
+			'paging' => false,
+		));
 
-        if ($data->getView() != 3) {
-            $this->model->updateField($id, 'view', VSContactModel::VIEWED);
-        }
-    }
+		$this->view->make(array(
+			'list'      => $list,
+			'authors'   => $authors,
+			'users'     => $users,
+			'listFiles' => VSFileHandler::requestFeatured('article', array_keys($list)),
+		));
+	}
+	public function create() {
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$this->view->renderWithFile('Contact/create', array(
+			'categories' => $categories,
+		));
+	}
+	public function postNew() {
+		$data = $this->validate->run($this->request->post(), array(
+			'name'    => 'required',
+			'postion' => 'required',
+			'phone'   => 'required',
+			'email'   => 'required',
+			'skype'   => 'required',
 
-    public function postSave()
-    {
-        $info = VSRequest::post();
+		), false);
 
-        $this->validate->filterRules(array(
-            'contact_info' => 'htmlencode',
-        ));
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		// ddd($data, categories);
 
-        $data = $this->validate->run($this->request->post(), array(), false);
+		if ($data === false) {
+			VSAlert::setError($this->validate->getErrors($this));
+			$this->view->renderWithFile('Contact/department', array(
+				'data'       => $this->model->parseEntity($this->request->post(), 'contact_'),
+				'categories' => $categories,
+			));
+			return;
+		}
 
-        $this->publicLang->set('contact_content', VSString::htmlEncode($info['contact_info']));
-        $this->publicLang->set('contact_gmap_address', $info['add_map']);
-        $this->publicLang->set('global_company_name', $info['add_name']);
-        VSRedirect::to(VSRequest::vs(0));
-    }
+		$categoryIds = $this->request->post('categories');
+		if (!empty($categoryIds)) {
+			$data['categories'] = $categoryIds;
+		}
 
-    public function postView()
-    {
-        $info       = VSRequest::post();
-        $this->mail = VSMail::getInstance();
-        $this->mail->setTo($info['contact-email'], $info['name']);
-        $this->mail->setSubject($this->lang->t(VSRequest::vs(0) . '_reply_subject', '[Viet Solution] Trả lời liên hệ'));
-        $this->mail->setMessage($info['contact_reply']);
+		try {
+			$this->model->start();
+			$articleId = $this->model->add($data);
+			$this->model->end();
 
-        try {
-            $this->mail->send();
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('contact');
-        }
+			$msg = $this->lang->t('contact_add_success', 'Thêm Nhân Sự thành công!');
+			VSAlert::setSuccess($msg);
+			VSRedirect::to('Contact/department');
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			$this->view->renderWithFile('Contact/department', array(
+				'data'       => $this->model->parseEntity($data, 'contact_'),
+				'list'       => $list,
+				'categories' => $categories,
+			));
+		}
+	}
+	public function edit() {
+		$id = intval($this->request->vs(2));
 
-        $this->model->updateField($info['id'], 'reply', $info['contact_reply']);
-        $this->model->updateField($info['id'], 'view', VSContactModel::REPLIED);
+		try {
+			$data       = $this->model->getItem($id);
+			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+			$arrData    = array(
+				'categories' => $categories,
+				'data'       => $data,
+				'edit'       => true,
+			);
+			$this->view->renderWithFile('Contact/edit', $arrData, $id);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			VSRedirect::to(VSRequest::vs(0));
+		}
+	}
+	public function postEdit() {
+		$list       = $this->model->getAll();
+		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
-        VSRedirect::to(VSRequest::vs(0));
-    }
+		$data = $this->validate->run($this->request->post(), array(
+			'name'    => 'required',
+			'postion' => 'required',
+			'phone'   => 'required',
+			'email'   => 'required',
+			'skype'   => 'required',
+		), false);
+
+		if ($data === false) {
+			VSAlert::setError($this->validate->getErrors($this));
+			$this->view->renderWithFile('contact/department', array(
+				'data'       => $this->model->parseEntity($this->request->post(), 'contact_'),
+				'list'       => $list,
+				'categories' => $categories,
+				'edit'       => true,
+			));
+			return;
+		}
+
+		$categoryIds = $this->request->post('categories');
+		if (!empty($categoryIds)) {
+			$data['categories'] = $categoryIds;
+		}
+
+		$id    = $this->request->post('id');
+		$title = $this->request->post('name');
+
+		try {
+			$this->model->edit($id, $data);
+
+			$publicURL = $this->request->vs(0) . '/detail/' . $id;
+			$msg       = sprintf(
+				$this->lang->t('contact_edit_success', 'Nhân Sự %s (#%d) được cập nhật thành công!'),
+				$title, $id);
+			VSAlert::setSuccess($msg);
+			VSRedirect::to('contact/department');
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			$this->view->renderWithFile('Article/form', array(
+				'data'       => $this->model->parseEntity($data, 'articles_'),
+				'list'       => $list,
+				'categories' => $categories,
+				'edit'       => true,
+			), $id);
+		}
+	}
+
+	public function view() {
+		$id = $this->request->vs(2);
+
+		try {
+			$data = $this->model->getItem($id);
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			VSRedirect::to(VSRequest::vs(0));
+		}
+		$this->view->render('Contact/index', array(
+			'data'           => $data,
+			'items'          => $this->model->getAll(),
+			'view'           => true,
+			'companyName'    => $this->publicLang->t('global_company_name'),
+			'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
+			'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
+		));
+
+		if ($data->getView() != 3) {
+			$this->model->updateField($id, 'view', VSContactModel::VIEWED);
+		}
+	}
+
+	public function postSave() {
+		$info = VSRequest::post();
+
+		$this->validate->filterRules(array(
+			'contact_info' => 'htmlencode',
+		));
+
+		$data = $this->validate->run($this->request->post(), array(), false);
+
+		$this->publicLang->set('contact_content', VSString::htmlEncode($info['contact_info']));
+		$this->publicLang->set('contact_gmap_address', $info['add_map']);
+		$this->publicLang->set('global_company_name', $info['add_name']);
+		VSRedirect::to(VSRequest::vs(0));
+	}
+
+	public function postView() {
+		$info       = VSRequest::post();
+		$this->mail = VSMail::getInstance();
+		$this->mail->setTo($info['contact-email'], $info['name']);
+		$this->mail->setSubject($this->lang->t(VSRequest::vs(0) . '_reply_subject', '[Viet Solution] Trả lời liên hệ'));
+		$this->mail->setMessage($info['contact_reply']);
+
+		try {
+			$this->mail->send();
+		} catch (VSException $e) {
+			VSAlert::setError($e->message());
+			VSRedirect::to('contact');
+		}
+
+		$this->model->updateField($info['id'], 'reply', $info['contact_reply']);
+		$this->model->updateField($info['id'], 'view', VSContactModel::REPLIED);
+
+		VSRedirect::to(VSRequest::vs(0));
+	}
 }

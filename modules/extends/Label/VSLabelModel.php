@@ -16,7 +16,7 @@ class VSLabelModel extends VSBinaryTree
     protected $_tableName   = TABLE_PREFIX . 'labels';
     protected $_primaryKey  = 'labels_id';
     protected $_fieldPrefix = 'labels_';
-    protected $_keyField    = 'labels_key';
+    protected $_keyField    = 'key';
     protected $_loTable     = TABLE_PREFIX . 'labels_objects';
     protected $_loPrefix    = "labels_objects_";
 
@@ -263,13 +263,13 @@ class VSLabelModel extends VSBinaryTree
         $this->start();
 
         $labelId = intval($labelId);
-      
+
         // First deleting current relationship
         $deleteString = 'DELETE FROM ' . $this->_loTable . ' WHERE ' .
         '`' . $this->_loPrefix . 'object_type`= ? ' .
         'AND `' . $this->_loPrefix . 'labels_id`= ? ';
         $result = $this->query($deleteString, array($moduleName, $labelId));
-        
+
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình xóa các label object hiện tại", 'label_add_object_error');
@@ -382,7 +382,7 @@ class VSLabelModel extends VSBinaryTree
         $rootId = $this->getRoot();
         $data   = $this->get(array(), array(
             $this->_fieldPrefix . 'parent_id' => $rootId,
-            $this->_keyField                  => $key,
+            $this->_fieldPrefix.'key'                  => $key,
         ));
 
         if (!empty($data)) {
@@ -612,11 +612,11 @@ class VSLabelModel extends VSBinaryTree
     /**
      * get object ids
      * @param  string or object - array label id
-     * @return 
+     * @return
      */
     public function getObjectIds($object, $listLabelIds = array())
     {
-        
+
         if (empty($listLabelIds)) {
             return array();
         }
@@ -636,7 +636,7 @@ class VSLabelModel extends VSBinaryTree
         'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
         $results = $this->query($sqlString, array($moduleName));
         $data    = array();
-        
+
         foreach ($results as $v) {
             $data[] = $v[$this->_loPrefix . 'item_id'];
         }

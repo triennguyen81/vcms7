@@ -40,7 +40,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         // Adding settings
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('businesses')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment('Tên công ty')
                 ->addColumn('short_name')->setVarchar(32)->addComment('Tên viết tắt')
@@ -63,7 +63,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }
