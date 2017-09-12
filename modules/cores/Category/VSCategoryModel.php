@@ -38,7 +38,7 @@ class VSCategoryModel extends VSCategory
     {
         $modelObject = VSModel::getInstance()->load($this, 'Object');
 
-        $result = $modelObject->count($this->_prefixCategoryObject . 'category_id=' . $category->getId());
+        $result = $modelObject->count($this->_prefixCategoryObject . 'categories_id=' . $category->getId());
 
         return $result > 0;
     }
@@ -56,9 +56,9 @@ class VSCategoryModel extends VSCategory
         // Build the query
         $sql = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' co
             LEFT JOIN ' . $this->_tableName . ' c
-                ON co.' . $this->_prefixCategoryObject . 'category_id = c.' . $this->_fieldPrefix . 'id
+                ON co.' . $this->_prefixCategoryObject . 'categories_id = c.' . $this->_fieldPrefix . 'id
             WHERE co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote($moduleName) . '
-                AND co.' . $this->_prefixCategoryObject . 'object_id = ' . $object->getId() . '
+                AND co.' . $this->_prefixCategoryObject . 'item_id = ' . $object->getId() . '
             ORDER BY c.' . $this->_fieldPrefix . 'left';
         $data = $this->query($sql);
 
