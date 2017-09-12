@@ -228,21 +228,7 @@ class VSView
      */
     public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
     {
-        if (empty($objectType)) {
-            $objectType = strtolower(VSVirtual::getInstance()->revertPath(VSRequest::vs(0)));
-        }
-
-        if (empty($settingGroup)) {
-            $settingGroup = VSRequest::vs(0);
-        }
-
-        $viewData['fileObjectType']   = $objectType;
-        $viewData['fileItemId']       = $objectItemId;
-        $viewData['fileType']         = $fileType;
-        $viewData['fileSettingGroup'] = $settingGroup;
-        $viewData['listFileTypes']    = VSFileType::getInstance()->getAllIcon();
-
-        return $this->render($viewFile, $viewData, $echo);
+        VSException::deprecated(__METHOD__,'VSView::render()');
     }
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)

@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSBannerBackendController
+ * @category Module
+ * @package Banner
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.4
+ * @since VCMS 7.0, Banner 1.0
  */
 
 class VSBannerBackendController extends VSControllerBackend
@@ -61,10 +67,9 @@ class VSBannerBackendController extends VSControllerBackend
 
         $outputData = array(
             'list'             => $list,
-            'listFilesBanners' => VSFileHandler::requestFeatured($this->request->vs(0), array_keys($list)),
         );
 
-        $this->view->renderWithFile('Banner/index', $outputData);
+        $this->view->render('Banner/index', $outputData);
     }
 
     public function postSave()
@@ -118,10 +123,9 @@ class VSBannerBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
 
-            $this->view->renderWithFile('Banner/form', array(
+            $this->view->render('Banner/form', array(
                 'banner'    => $data,
-                'listFiles' => VSFileHandler::request($this->request->vs(0), $id),
-            ), $id);
+            ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('Banner');

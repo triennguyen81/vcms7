@@ -21,6 +21,8 @@ class VSLabelPublicModel extends VSBinaryTree
     protected $_loPrefix         = "labels_objects_";
     protected $_multipleCategory = true;
 
+    protected $_rootModules = array();
+
     use VSLabelModelTrait;
 
     /**
@@ -53,23 +55,6 @@ class VSLabelPublicModel extends VSBinaryTree
     public function getModuleTopLevelLabels($moduleName = "") {
         $rootLabel = $this->getModuleRootLabel($moduleName);
         return $this->getChildren($rootLabel->getId());
-    }
-
-    /**
-     * Get children of a label.
-     * @param  integer $parentId - Id of label to get its children.
-     * @return array            - List of VSLabelEntity.
-     */
-    public function getChildren($parentId = 0)
-    {
-        $childrenIds = $this->_getChildren($parentId);
-        $labels      = array();
-
-        foreach ($childrenIds as $id) {
-            $labels[$id] = $this->_items[$id];
-        }
-
-        return $labels;
     }
 
     public function getItemLabels($object, $itemId = 0)

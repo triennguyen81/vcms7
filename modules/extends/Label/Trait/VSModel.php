@@ -51,7 +51,7 @@ trait VSLabelModelTrait {
 
         return $label;
     }
-    
+
     /**
      * Getting all labels of a module.
      * @return array - all labels entity of module
