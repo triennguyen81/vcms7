@@ -35,5 +35,7 @@ class VSFrontpagePublicController extends VSControllerPublic
     {
         $publicLoader = VSThemeLoader::getInstance();
         $publicLoader->home($this);
+
+        $this->view->make();
     }
 }

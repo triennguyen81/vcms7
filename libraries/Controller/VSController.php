@@ -13,7 +13,7 @@
 
 class VSController
 {
-    private static $__instance       = null;
+    private static $__instance = null;
     /**
      * Model
      * @var VSModel
@@ -65,10 +65,12 @@ class VSController
     public function captcha()
     {
         $captcha = VSCaptcha::create();
-        $width = $this->request->get('w');
-        if(empty($width)) $width = 145;
+        $width   = $this->request->get('w');
+        if (empty($width)) {
+            $width = 145;
+        }
 
-        echo '<img width="'.$width.'" src="'.$captcha->imageURL().'" />';
+        echo '<img width="' . $width . '" src="' . $captcha->imageURL() . '" />';
     }
 
     /**
@@ -76,9 +78,9 @@ class VSController
      * @param  string $msg   - Message.
      * @param  string $title - Title.
      */
-    public function setMessage($msg = "", $title = "")
+    public function setMessage($msg = '', $title = '')
     {
-        throw new VSException(__METHOD__.' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
+        throw new VSException(__METHOD__ . ' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
     }
 
     /**
@@ -87,7 +89,7 @@ class VSController
      */
     public function setErrors($errorMsgs = null)
     {
-        throw new VSException(__METHOD__.' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
+        throw new VSException(__METHOD__ . ' - This function deprecated in VCMS 7.5. Please use VSAlert instead in /libraries/VSAlert.');
     }
 
     public static function getClassName()
@@ -135,20 +137,25 @@ class VSController
     public function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Class name cannot be empty to load controller");
+            throw new VSException(__METHOD__ . ' - Class name cannot be empty to load controller');
         }
 
         $path = self::__getPath($className);
         if ($path === false) {
-            throw new VSException(__METHOD__ . " - Could not locate module path");
+            throw new VSException(__METHOD__ . ' - Could not locate module path');
         }
 
         $controllerName = self::parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
         // Call pre-module process
-        if(method_exists($controller,'init')) $controller->init();
+        if (method_exists($controller, 'init')) {
+            $controller->init();
+        }
+
         // Remove method exists to let VSController::processCall invoke
-        if($controller instanceof VSVirtualPublicController) return $controller;
+        if ($controller instanceof VSVirtualPublicController) {
+            return $controller;
+        }
 
         $controller->$functionName();
 

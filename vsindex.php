@@ -43,8 +43,8 @@ $actionName     = $actionName ? $actionName : 'home';
 // Check admin login
 VSAdmin::getInstance()->authenticate();
 $admin = VSAdmin::getInstance()->getAuthenticated();
-if(VSSetting::s('global_site_maintenance_mode', 0) == 1
-&& null === $admin && VSFile::exists('maintenance.php')) {
+if (VSSetting::s('global_site_maintenance_mode', 0) == 1
+    && null === $admin && VSFile::exists('maintenance.php')) {
     include 'maintenance.php';
     exit();
 }
@@ -52,12 +52,12 @@ if(VSSetting::s('global_site_maintenance_mode', 0) == 1
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
 // If module name is not empty, check if it's installed
-if(!empty($moduleName)) {
+if (!empty($moduleName)) {
     if (!VSModule::publicCheck($moduleName)) {
         // If requested module is not valid for public
         // Check if module is virtual
         if (VSVirtual::getInstance()->publicCheck($moduleName)) {
-            $controllerName = "Virtual";
+            $controllerName = 'Virtual';
             $actionName     = $moduleName;
         } else {
             // Should be page not found

@@ -96,10 +96,10 @@ class VSBannerBackendController extends VSControllerBackend
                 $msg      = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
             }
 
-            if ($bannerId) {
-                $listFileIds = $this->request->post('hd_file_banner_ids');
-                VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $bannerId);
-            }
+            /*if ($bannerId) {
+            $listFileIds = $this->request->post('hd_file_banner_ids');
+            VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $bannerId);
+            }*/
 
             VSAlert::setSuccess($msg);
             VSRedirect::to('Banner');
@@ -120,7 +120,7 @@ class VSBannerBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Banner/form', array(
                 'banner'    => $data,
-                'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'listFiles' => VSFileHandler::request($this->request->vs(0), $id),
             ), $id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
