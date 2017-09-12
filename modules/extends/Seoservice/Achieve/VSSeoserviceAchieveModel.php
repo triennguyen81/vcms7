@@ -24,6 +24,32 @@ class VSSeoserviceAchieveModel extends VSModelBackend {
      public $modelKeyword = null;
      public $modelCategory = null;
 
+     public function loadByCategories($categories = array()) {
+         $sql = 'SELECT a.*, k.*, co.'.$this->_prefixCategoryObject.'label_id AS category_id
+            FROM '.$this->_tableCategoryObject.' co
+            LEFT JOIN '.$this->_tableName.' a
+                ON a.'.$this->_primaryKey.' = co.'.$this->_prefixCategoryObject.'object_id
+            LEFT JOIN .'.$this->_tableKeyword.' k
+                ON k.'.$this->_prefixKeyword.'id = a.'.$this->_fieldPrefix.'keyword_id
+            WHERE co.'.$this->_prefixCategoryObject.'label_id IN('.VSString::implode(',', VSArray::keys($categories)).')
+            AND co.'.$this->_prefixCategoryObject.'object_type = '.$this->doQuote('SEO_achieve').'
+            ORDER BY k.'.$this->_prefixKeyword.'keyword';
+        $data = $this->query($sql);
+
+        $achieves = array();
+        foreach($data as $row) {
+            $achieve = $this->parseEntity($row);
+            $keyword = $this->modelKeyword->parseEntity($row);
+            $achieve->setKeyword($keyword);
+
+            $categories[$row['category_id']]->addItem($achieve);
+
+            $achieves[$achieve->getId()] = $achieve;
+        }
+
+        return $achieves;
+     }
+
      public function getByCategory(VSLabelEntity $category) {
          $sql = 'SELECT a.*, k.* FROM '.$this->_tableCategoryObject.' co
             LEFT JOIN '.$this->_tableName.' a
@@ -40,7 +66,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend {
             $achieve = $this->parseEntity($row);
             $keyword = $this->modelKeyword->parseEntity($row);
             $achieve->setKeyword($keyword);
-            
+
             $achieves[$achieve->getId()] = $achieve;
         }
 

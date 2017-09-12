@@ -15,7 +15,7 @@ class VSLabelEntity extends VSBinaryTreeEntity
     private static $__instance = null;
     private $__items = array();
 
-    public function getItems() {
+    public function items() {
         return $this->__items;
     }
 
@@ -25,10 +25,7 @@ class VSLabelEntity extends VSBinaryTreeEntity
         return false;
     }
 
-    public function addItem($item) {
-        if(!$item instanceof VSEntity) {
-            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
-        }
+    public function addItem(VSEntity $item) {
         $this->__items[$item->getId()] = $item;
     }
 

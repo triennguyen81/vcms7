@@ -8,6 +8,8 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS.'Trait'.DS.'VSModel'.PHP_EXT;
+
 class VSLabelPublicModel extends VSBinaryTree
 {
     private static $__instance   = null;
@@ -18,6 +20,8 @@ class VSLabelPublicModel extends VSBinaryTree
     protected $_loTable          = TABLE_PREFIX . 'labels_objects';
     protected $_loPrefix         = "labels_objects_";
     protected $_multipleCategory = true;
+
+    use VSLabelModelTrait;
 
     /**
      * Get instance of object for Singleton.
@@ -62,81 +66,6 @@ class VSLabelPublicModel extends VSBinaryTree
         $labels      = array();
 
         foreach ($childrenIds as $id) {
-            $labels[$id] = $this->_items[$id];
-        }
-
-        return $labels;
-    }
-
-    /**
-     * Getting root label of a module.
-     * @return VSLabelEntity - Root label of module.
-     */
-    public function getModuleRootLabel($moduleName = "")
-    {
-        $moduleName = ucfirst($moduleName);
-
-        if (isset($this->_rootModules[$moduleName])) {
-            return $this->_rootModules[$moduleName];
-        }
-
-        $key    = strtolower($moduleName);
-        $rootId = $this->getRoot();
-        $data   = $this->get(array(), array(
-            $this->_fieldPrefix . 'parent_id' => $rootId,
-            $this->_fieldPrefix.'key'                  => $key,
-        ));
-
-        if (!empty($data)) {
-            $node                            = clone $this->_entity->init(current($data));
-            $this->_items[$node->getId()]    = $node;
-            $this->_rootModules[$moduleName] = $node;
-            return $node;
-        }
-
-        // Root label doesn't existed?
-        $data = array(
-            $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleName,
-        );
-        $itemId                          = $this->appendChild($rootId, $data);
-        $node                            = $this->getNode($itemId);
-        $this->_rootModules[$moduleName] = $node;
-
-        return $node;
-    }
-
-    /**
-     * Getting all module labels.
-     * @return array - all labels entity of module
-     */
-    public function getModuleLabels($arg = null)
-    {
-        if (empty($arg)) {
-            throw new VSException("Argument must be specified to get labels");
-        }
-
-        // Identify class name
-        if (is_object($arg)) {
-            $className = get_class($arg);
-        } else {
-            $className = $arg;
-        }
-
-        $moduleName = ucfirst(VSModule::parse($className));
-        // First getting root module label
-        $rootLabel = $this->getModuleRootLabel($moduleName);
-        $rootLabel->setKey('@' . $moduleName);
-        $levels = $this->getLevels($rootLabel->getId());
-
-        $labels = array();
-        foreach ($levels as $id => $level) {
-            $node = $this->_items[$id];
-            if ($node->isRoot()) {
-                continue;
-            }
-
-            $node->setLevel($level - 1);
             $labels[$id] = $this->_items[$id];
         }
 
