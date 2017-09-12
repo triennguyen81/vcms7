@@ -12,7 +12,7 @@ class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;
     const ORDER_IMG_PATH       = VS_UPLOAD_PATH . 'orders' . DS;
-    const ORDER_IMG_URL        = VS_UPLOAD_URL . "orders/";
+    const ORDER_IMG_URL        = VS_UPLOAD_URL . 'orders/';
 
     /**
      * getInstance
@@ -35,7 +35,7 @@ class VSOrderPublicController extends VSControllerPublic
         VSDir::make(self::ORDER_IMG_PATH);
 
         $this->model         = VSModel::getInstance()->load($this);
-        $this->modelItem     = VSModel::getInstance()->load($this->model, "Item");
+        $this->modelItem     = VSModel::getInstance()->load($this->model, 'Item');
         $this->modelProduct  = VSModel::getInstance()->load('Product');
         $this->modelCategory = VSModel::getInstance()->load('category');
         $this->modelCart     = VSModel::getInstance()->load('cart');
@@ -167,7 +167,9 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
-            $vars['order'] = $order;
+
+            $vars['order']            = $order;
+            $vars['promotionHandler'] = VSPromotionHandler::getInstance();
 
             if (VSModule::checkInstall("Coin")) {
                 // Get coin account
@@ -899,7 +901,6 @@ class VSOrderPublicController extends VSControllerPublic
             // Adding promotion logs
             $cart = $this->modelCart->get();
             VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
-
             // Clearing cart
             $this->modelCart->clear();
 
@@ -923,7 +924,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             $message = $this->view->render('Order/email', array(
                 'order'            => $order,
-                'promotionHandler' => VSPromotionHandler::getInstance(),
+                'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
             ), false);
 
             $mail = VSMail::getInstance();
@@ -957,7 +958,7 @@ class VSOrderPublicController extends VSControllerPublic
             'order'            => $order,
             'userLoggedIn'     => $user,
             'cart'             => $cart,
-            'promotionHandler' => VSPromotionHandler::getInstance(),
+            'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
         ));
     }
 

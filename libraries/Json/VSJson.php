@@ -85,10 +85,6 @@ class VSJson
 
         $result = json_decode($json, $type, $depth, $options);
         if ($result === null) {
-            if (DEBUG) {
-                ddd($json);
-            }
-
             $error = self::__getError()[json_last_error()];
             throw new VSException(__METHOD__ . " - Json decode error: " . $error);
         }

@@ -131,6 +131,7 @@ class VSCartPublicController extends VSControllerPublic
 
         // Calculate cart total
         $cart->calculateTotal();
+        // ddd($vars['promotionHandler']);
         $this->view->make($vars);
     }
 

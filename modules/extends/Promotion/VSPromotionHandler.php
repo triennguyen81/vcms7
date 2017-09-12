@@ -223,7 +223,7 @@ class VSPromotionHandler
         foreach ($order->items() as $item) {
             $coinEarning = 0;
             foreach ($promotions as $promotion) {
-                if ($promotion->hasProductId($item->getProductId())) {
+                if ($promotion->hasProductId($item->getProductId()) && $order->getTotal() >= $promotion->getMinValue()) {
                     $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
                 } else {
                     $coinEarning += VSNumber::roundMiddle($item->getTotal() / $this->__valueToCoin);
@@ -260,6 +260,13 @@ class VSPromotionHandler
         $promotion = $this->getEarningCoinOf($cartItem);
         if (false === $promotion) {
             return 0;
+        }
+
+        $cart = VSModel::getInstance()->load('Cart')->get();
+        if ($cart instanceof VSCartEntity) {
+            if ($cart->total() < $promotion->getMinValue()) {
+                return 0;
+            }
         }
 
         $total = $this->calculateCartItemTotal($cartItem);
