@@ -22,6 +22,11 @@
             <label>{% lang file_type_mime_type = "Mime type" %} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
             <input type="text" class="form-control" name="mime_type" value="{{ type.getMimeType }}" />
         </div>
+        <div class="form-group">
+            <label>{% lang file_type_object = "Đối tượng vận hành file" %} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+            <input type="text" class="form-control" name="object" value="{{ type.getObject }}" />
+            <p class="help-block">{% lang file_type_object_help = "Nhập tên class đối tượng xử lý cho file. Ví dụ: Image, Excel, Word..." %}</p>
+        </div>
         <div class="row">
             <div class="form-group col-md-6">
                 <label>{% lang file_type_icon = "Biểu tượng" %}</label>

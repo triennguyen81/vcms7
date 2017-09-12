@@ -5,7 +5,7 @@
  * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  * @since VCMS 7.0, Module 1.0
  */
 
@@ -32,7 +32,7 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Module');
         $this->_setDescription('Chức năng quản lý các module trong VCMS: Tạo mới, cài đặt, nâng cấp, cấu hình.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
@@ -59,6 +59,9 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('class')->unique()
                 ->addIndex('parent_class')
+        ->addVersion('1.0.1')
+            ->addTable('modules')
+                ->modifyColumn('version')->setVarchar(16)->notNull()->addComment('Phiên bản module')
             ;
     }
 

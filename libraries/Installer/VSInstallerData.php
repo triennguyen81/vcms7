@@ -486,9 +486,8 @@ class VSInstallerData
                 'data' => $modifyColumns
             );
 
-        $intersectModifyColumns = array_intersect_key($this->__modifyColumns, $versionKeys);
-        foreach ($intersectModifyColumns as $version => $tbls) {
-            foreach ($tbls as $table => $columns) {
+        foreach ($versionKeys as $version) {
+            foreach ($this->__modifyColumns[$version] as $table => $columns) {
                 // Check if the table exists
                 if (!in_array($table, $tables)) {
                     $this->__errorMsgs[] = $this->__buildMessage('install_modify_column_no_table', 'Bảng (Table) %s không tồn tại để chỉnh sửa cột (Column) %s', $table, implode(', ',array_keys($columns)));

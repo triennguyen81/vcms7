@@ -17,7 +17,7 @@ class VSFileTypeEntity extends VSEntity {
 
     public function object() {
         if(null === $this->__class) {
-            $className = 'VSFileType'.(empty($this->getClass())?'Object':$this->getClass());
+            $className = 'VSFileType'.(empty($this->getObject())?'Object':$this->getObject());
             $this->__class = new $className;
         }
 
