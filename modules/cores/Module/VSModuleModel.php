@@ -71,13 +71,18 @@ class VSModuleModel extends VSModule
         // Start deleting menus
         $modelMenu = VSModel::getInstance()->load('VSAdminmenuModel');
         $menuItems = $installer->getMenuItems();
-        foreach($menuItems['path'] as $path) {
+        foreach ($menuItems['path'] as $path) {
             $menuItem = $modelMenu->getMenuByPath($path);
-            if(false === $menuItem) continue;
+            if (false === $menuItem) {
+                continue;
+            }
 
             $modelMenu->remove($menuItem->getId());
             // If this is root menu, all of its children deleted, no need to do anything else
-            if($menuItem->getParentId() ==0) break;
+            if ($menuItem->getParentId() == 0) {
+                break;
+            }
+
         }
 
         // Deleting module
@@ -209,7 +214,7 @@ class VSModuleModel extends VSModule
                 $this->lang->t(
                     'module_dependencies_not_install_hint',
                     'Bạn có thể tiến hành cài đặt bằng cách bấm vào tên module tương ứng tại đây: %s'
-                ), VSString::implode(', ', $uninstalledDeps, '<a href="'.VSURL::base().'module/doinstall/%s">%s</a>')
+                ), VSString::implode(', ', $uninstalledDeps, '<a href="' . VSURL::base() . 'module/doinstall/%s">%s</a>')
             ));
 
             throw new VSException(
@@ -228,12 +233,15 @@ class VSModuleModel extends VSModule
     /**
      * Creating menu for module.
      */
-    private function __addMenus(VSInstaller $installer) {
+    private function __addMenus(VSInstaller $installer)
+    {
         // Getting menu model
         $modelMenu = VSModel::getInstance()->load('Adminmenu');
         // Get menu items
         $menuItems = $installer->getMenuItems();
-        if(empty($menuItems)) return;
+        if (empty($menuItems)) {
+            return;
+        }
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
@@ -249,7 +257,7 @@ class VSModuleModel extends VSModule
             'status'    => 1,
         );
 
-        $menuResult = $modelMenu->count('admin_menus_path='.$this->doQuote($menuPath));
+        $menuResult = $modelMenu->count('admin_menus_path=' . $this->doQuote($menuPath));
         if ($menuResult < 1) {
             $menuId = $modelMenu->add($menuData);
             if (!$menuId) {
@@ -278,7 +286,7 @@ class VSModuleModel extends VSModule
                 'status'    => 1,
             );
 
-            $menuResult = $modelMenu->count('admin_menus_path='.$this->doQuote($menuData['path']));
+            $menuResult = $modelMenu->count('admin_menus_path=' . $this->doQuote($menuData['path']));
             if ($menuResult < 1) {
                 if (!$modelMenu->add($menuData)) {
                     $installer->back();
@@ -406,13 +414,13 @@ class VSModuleModel extends VSModule
         // Getting core modules
         $coreModules = $this->getCores();
         // Getting extends modules
-        $moduleDirs = VSDir::all($this->__extendPath);
+        $moduleDirs    = VSDir::all($this->__extendPath);
         $extendModules = array();
-        foreach($moduleDirs as $directory) {
+        foreach ($moduleDirs as $directory) {
             $extendModules[] = $directory->name();
         }
 
-        $modules    = array_diff(array_merge($coreModules, $extendModules), $installedClass);
+        $modules = array_diff(array_merge($coreModules, $extendModules), $installedClass);
 
         $uninstalledModules = array();
         foreach ($modules as $moduleName) {
@@ -423,7 +431,9 @@ class VSModuleModel extends VSModule
 
             $installerClass = VSInstaller::parse($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
-            if (!file_exists($installerPath)) continue;
+            if (!file_exists($installerPath)) {
+                continue;
+            }
 
             $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
         }
@@ -624,15 +634,16 @@ class VSModuleModel extends VSModule
      * Get all modules that active for public.
      * @return VSModuleEntity - List of modules active for public.
      */
-    public function getPublic() {
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'is_public' => 1,
-            $this->_fieldPrefix.'status' => 1
-        ),'ORDER BY '.$this->_fieldPrefix.'class');
+    public function getPublic()
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'is_public' => 1,
+            $this->_fieldPrefix . 'status'    => 1,
+        ), 'ORDER BY ' . $this->_fieldPrefix . 'class');
 
         $modules = array();
         foreach ($data as $k => $v) {
-            $module = clone $this->_entity->init($v);
+            $module                    = clone $this->_entity->init($v);
             $modules[$module->getId()] = $module;
         }
 
