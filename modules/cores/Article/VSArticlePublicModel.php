@@ -17,7 +17,7 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_fieldPrefix    = 'articles_';
 
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryPrefix = 'categories_objects_';
+    protected $_prefixCategory = 'categories_objects_';
 
     protected $_tableObject  = TABLE_PREFIX . 'articles_objects';
     protected $_objectPrefix = 'articles_objects_';
@@ -193,8 +193,8 @@ class VSArticlePublicModel extends VSModelPublic
         foreach ($categories as $categoryId => $category) {
             $sql[] = 'SELECT a.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' a ' .
             'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-            'ON co.' . $this->_categoryPrefix . 'item_id=a.' . $this->_primaryKey .
-            ' WHERE co.' . $this->_categoryPrefix . 'categories_id=' . $categoryId .
+            'ON co.' . $this->_prefixCategory . 'object_id=a.' . $this->_primaryKey .
+            ' WHERE co.' . $this->_prefixCategory . 'category_id=' . $categoryId .
             ' ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC' .
                 ' LIMIT 0,' . $limit;
         }
@@ -389,9 +389,9 @@ class VSArticlePublicModel extends VSModelPublic
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-        'ON co.' . $this->_categoryPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
-        'WHERE co.' . $this->_categoryPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
+        'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . ' ' .
+        'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
         'AND ' . $this->_fieldPrefix . 'status > 0';
 
@@ -518,7 +518,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $needCategoryJoin = false;
         if(!empty($filters['category_ids'])) {
-            $condition[] = 'co.' . $this->_categoryPrefix . 'categories_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
+            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
             $needCategoryJoin = true;
         }
 
@@ -536,8 +536,8 @@ class VSArticlePublicModel extends VSModelPublic
 
         if($needCategoryJoin) {
             $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-                'ON co.' . $this->_categoryPrefix . 'item_id=a.' . $this->_primaryKey . ' ' .
-                'AND co.' . $this->_categoryPrefix . 'object_type=' . $this->doQuote('Article');
+                'ON co.' . $this->_prefixCategory . 'object_id=a.' . $this->_primaryKey . ' ' .
+                'AND co.' . $this->_prefixCategory . 'object_type=' . $this->doQuote('Article');
         }
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $condition) . ' ' . $order;

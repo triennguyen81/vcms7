@@ -528,12 +528,12 @@ class VSArticleModel extends VSModelBackend
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
-        'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
-        'ON co.' . $this->_categoryObjectPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_categoryObjectPrefix . 'object_type=' . $this->doQuote('Article') . ' ' .
-        'WHERE co.' . $this->_categoryObjectPrefix . 'categories_id=' . intval($id) . ' ' .
-        'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_categoryObjectTable . ' co
+            ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey .'
+            AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . '
+            WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($id) . '
+            ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql);
         $articles = array();
