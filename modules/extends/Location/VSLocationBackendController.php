@@ -338,7 +338,7 @@ class VSLocationBackendController extends VSControllerBackend {
     public function edit() {
         $area = $this->_checkRequestId($this->modelArea);
         $areas = $this->modelArea->getChildren();
-        $this->view->renderWithFile('Location/index', array(
+        $this->view->render('Location/index', array(
             'area'  => $area,
             'areas' => $areas
         ));
@@ -350,7 +350,7 @@ class VSLocationBackendController extends VSControllerBackend {
     public function index()
     {
         $areas = $this->modelArea->getChildren();
-        $this->view->renderWithFile('Location/index', array(
+        $this->view->render('Location/index', array(
             'areas'        => $areas
         ));
     }

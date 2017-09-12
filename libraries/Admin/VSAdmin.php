@@ -132,10 +132,13 @@ class VSAdmin extends VSModelBackend
     public function authenticate()
     {
         $adminId = VSSession::get('admin_id');
+        if(null === $adminId) return false;
+
         $token   = VSSession::get('admin_login_token');
+        if(null === $token) return false;
 
         $result = $this->login->validate($adminId, $token);
-        if ($result === false) {
+        if (false === $result) {
             return false;
         }
 

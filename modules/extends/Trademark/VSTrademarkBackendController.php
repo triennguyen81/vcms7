@@ -42,13 +42,13 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         );
 
-        $this->view->renderWithFile('Trademark/index', $outputData);
+        $this->view->render('Trademark/index', $outputData);
     }
     public function add()
     {
 
         $this->view->addNav($this->lang->t('trademarks_create_title', 'Tạo Thương Hiệu mới'));
-        $this->view->renderWithFile('Trademark/form', array(
+        $this->view->render('Trademark/form', array(
         ));
     }
 
@@ -61,7 +61,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->renderWithFile('Trademark/index', array(
+            $this->view->render('Trademark/index', array(
                 'data' => $this->model->parseEntity($this->request->post()),
             ));
             return;
@@ -100,7 +100,7 @@ class VSTrademarkBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             $list = $this->model->getAll();
-            $this->view->renderWithFile('Trademark/index', array(
+            $this->view->render('Trademark/index', array(
 
                 'list'           => $list,
 
@@ -143,7 +143,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
             VSAlert::setError($this->validate->getErrors($this));
 
-            $this->view->renderWithFile('Trademark/index', array(
+            $this->view->render('Trademark/index', array(
 
                 'data' => $this->model->parseEntity($this->request->post()),
 
@@ -183,7 +183,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
             VSAlert::setError($e->message());
 
-            $this->view->renderWithFile('trademark/index', array(
+            $this->view->render('trademark/index', array(
 
                 'data'   => $data,
 

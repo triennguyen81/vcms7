@@ -20,7 +20,7 @@ class VSPathModel extends VSPath
             ' WHERE '.$this->_fieldPrefix.'languages_id='.$this->_language->getId();
         $condition = array();
         foreach($fields as $field) {
-            $condition[] = $this->_fieldPrefix.$field.' LIKE '%'.$keyword.'%'';
+            $condition[] = $this->_fieldPrefix.$field.' LIKE '.$this->doQuote('%'.$keyword.'%');
         }
 
         $sql .= ' AND '.VSString::implode(' OR ',$condition);

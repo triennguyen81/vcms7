@@ -156,7 +156,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
-        $this->view->renderWithFile('Attribute/form', array(
+        $this->view->render('Attribute/form', array(
             'groups' => $groups
         ));
     }
@@ -168,7 +168,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
-        $this->view->renderWithFile('Attribute/form', array(
+        $this->view->render('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getTypes(),
             'items'      => $this->modelItem->getByAttributeId($attribute->getId()),
@@ -254,14 +254,14 @@ class VSAttributeBackendController extends VSControllerBackend
 
             if ($attribute) {
                 $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
-                $this->view->renderWithFile('Attribute/form', array(
+                $this->view->render('Attribute/form', array(
                     'attribute' => $attribute,
                     'listType'  => $this->model->getTypes(),
                     'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
                 ), $attribute->getId());
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
-                $this->view->renderWithFile('Attribute/form', array(
+                $this->view->render('Attribute/form', array(
                     'attribute' => $this->model->parseEntity($this->request->post()),
                     'listType'  => $this->model->getTypes(),
                 ));
@@ -298,7 +298,7 @@ class VSAttributeBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        $this->view->renderWithFile('Attribute/index', array(
+        $this->view->render('Attribute/index', array(
             'list'          => $list,
             'searchKeyword' => $searchKw,
             'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),

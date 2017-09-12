@@ -133,7 +133,7 @@ class VSForumBackendController extends VSControllerBackend
         }
         $users=$this->modelUser->getByIds($idUsers);
 
-        $this->view->renderWithFile('Forum/group.form', array(
+        $this->view->render('Forum/group.form', array(
             'data'     => $group,
             'users'    => $users
         ));
@@ -167,14 +167,14 @@ class VSForumBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->renderWithFile('Forum/group.form', array(
+            $this->view->render('Forum/group.form', array(
                 'data'     => $this->model->parseEntity($data),
             ));
         }
     }
 
     public function createGroup(){
-        $this->view->renderWithFile('Forum/group.form',array(
+        $this->view->render('Forum/group.form',array(
 
         ));
     }
@@ -204,7 +204,7 @@ class VSForumBackendController extends VSControllerBackend
     public function create()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $this->view->renderWithFile('Forum/form', array(
+        $this->view->render('Forum/form', array(
             'categories' => $categories,
         ));
     }
@@ -222,7 +222,7 @@ class VSForumBackendController extends VSControllerBackend
                 'edit'       => true
             );
 
-            $this->view->renderWithFile('Forum/form', $arrData, $topic->getId());
+            $this->view->render('Forum/form', $arrData, $topic->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -265,7 +265,7 @@ class VSForumBackendController extends VSControllerBackend
         if (!empty($errors)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             VSAlert::setError($errors);
-            $this->view->renderWithFile('Forum/form', array(
+            $this->view->render('Forum/form', array(
                 'topic'     => $this->model->parseEntity($data),
                 'categories' => $categories,
             ));
@@ -285,7 +285,7 @@ class VSForumBackendController extends VSControllerBackend
                 'paging' => $this->modelComment->getPagingElements(),
                 'user'  => $userList
                 );
-            $this->view->renderWithFile('Forum/comment', $arrData);
+            $this->view->render('Forum/comment', $arrData);
         } catch(VSException $e){
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -346,7 +346,7 @@ class VSForumBackendController extends VSControllerBackend
 
             // $users = $adminModel->getAll(true);
 
-            $this->view->renderWithFile('forum/index', array(
+            $this->view->render('forum/index', array(
                 'topics'      => $topics,                
             ));
         } catch (VSException $e) {

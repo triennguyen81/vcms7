@@ -49,6 +49,12 @@ class VSFileHandler
         return $fileHandler;
     }
 
+    /**
+     * Check if file list of an object is empty.
+     * @param  VSEntity  $item
+     * @param  integer $itemId
+     * @return boolean
+     */
     public function isEmpty($item = null, $itemId = 0) {
         if(null == $item) return true;
 
@@ -62,6 +68,7 @@ class VSFileHandler
 
         return empty($this->__files[$objectType][$itemId]);
     }
+
     /**
      * Get file.
      * @param  VSEntity $item   - String object type or VSEntity.
@@ -182,6 +189,23 @@ class VSFileHandler
         $this->__featuredFiles[strtolower($fileData->objectType())][$objectId] = $fileData;
 
         return $this;
+    }
+
+    /**
+     * Check if an object has featured file.
+     * @param  mixed  $item   - String or instance of Object.
+     * @param  integer $itemId
+     * @return boolean
+     */
+    public function hasFeatured($item = null, $itemId = 0) {
+        if($item instanceof VSEntity) {
+            $objectType = strtolower($item->getModuleName());
+            $itemId = $item->getId();
+        } else $objectType = strtolower($item);
+
+        if(!isset($this->__featuredFiles[$objectType])) return false;
+        
+        return isset($this->__featuredFiles[$objectType][$itemId]);
     }
 
     /**

@@ -78,7 +78,7 @@ class VSContactBackendController extends VSControllerBackend {
 	}
 	public function create() {
 		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-		$this->view->renderWithFile('Contact/create', array(
+		$this->view->render('Contact/create', array(
 			'categories' => $categories,
 		));
 	}
@@ -97,7 +97,7 @@ class VSContactBackendController extends VSControllerBackend {
 
 		if ($data === false) {
 			VSAlert::setError($this->validate->getErrors($this));
-			$this->view->renderWithFile('Contact/department', array(
+			$this->view->render('Contact/department', array(
 				'data'       => $this->model->parseEntity($this->request->post(), 'contact_'),
 				'categories' => $categories,
 			));
@@ -119,7 +119,7 @@ class VSContactBackendController extends VSControllerBackend {
 			VSRedirect::to('Contact/department');
 		} catch (VSException $e) {
 			VSAlert::setError($e->message());
-			$this->view->renderWithFile('Contact/department', array(
+			$this->view->render('Contact/department', array(
 				'data'       => $this->model->parseEntity($data, 'contact_'),
 				'list'       => $list,
 				'categories' => $categories,
@@ -137,7 +137,7 @@ class VSContactBackendController extends VSControllerBackend {
 				'data'       => $data,
 				'edit'       => true,
 			);
-			$this->view->renderWithFile('Contact/edit', $arrData, $id);
+			$this->view->render('Contact/edit', $arrData, $id);
 		} catch (VSException $e) {
 			VSAlert::setError($e->message());
 			VSRedirect::to(VSRequest::vs(0));
@@ -157,7 +157,7 @@ class VSContactBackendController extends VSControllerBackend {
 
 		if ($data === false) {
 			VSAlert::setError($this->validate->getErrors($this));
-			$this->view->renderWithFile('contact/department', array(
+			$this->view->render('contact/department', array(
 				'data'       => $this->model->parseEntity($this->request->post(), 'contact_'),
 				'list'       => $list,
 				'categories' => $categories,
@@ -185,7 +185,7 @@ class VSContactBackendController extends VSControllerBackend {
 			VSRedirect::to('contact/department');
 		} catch (VSException $e) {
 			VSAlert::setError($e->message());
-			$this->view->renderWithFile('Article/form', array(
+			$this->view->render('Article/form', array(
 				'data'       => $this->model->parseEntity($data, 'articles_'),
 				'list'       => $list,
 				'categories' => $categories,

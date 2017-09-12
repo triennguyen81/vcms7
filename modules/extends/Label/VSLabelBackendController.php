@@ -49,7 +49,7 @@ class VSLabelBackendController extends VSControllerBackend
         $moduleName = $this->__getModuleName();
         $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
-        $this->view->renderWithFile('Label/index', array(
+        $this->view->render('Label/index', array(
             'list'   => $list,
             'module' => $module,
         ));
@@ -114,7 +114,7 @@ class VSLabelBackendController extends VSControllerBackend
             $list = $this->model->getModuleLabels($moduleName);
 
             $files = VSFile::getInstance()->getDataByListIds('Label', $id);
-            $this->view->renderWithFile('Label/index', array(
+            $this->view->render('Label/index', array(
                 'list'   => $list,
                 'data'   => $data,
                 'module' => $module,

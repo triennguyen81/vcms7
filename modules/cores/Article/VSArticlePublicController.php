@@ -76,9 +76,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
 
-        // Not show breadcrumbs for index page
-        $this->view->clearNav();
-
         $this->view->render('Article/home', array(
             'articles'    => $articles,
             'categories'  => $categories
@@ -120,8 +117,7 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::request('Article', $article->getId());
         }
         // Load Article documents on category
-        $articleDocs         = VSFile::getInstance()->getRepresentative('article_docs', VSArray::keys($articles));
-        $vars['articleDocs'] = $articleDocs;
+        $articleDocs         = VSFileHandler::requestFeatured('article_docs', VSArray::keys($articles));
 
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
@@ -297,7 +293,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-        $this->view->renderWithFile('Article/search', array(
+        $this->view->render('Article/search', array(
             'articles'    => $articles,
             'keyword'     => $keyword,
         ));

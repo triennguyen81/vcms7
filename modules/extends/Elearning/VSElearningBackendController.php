@@ -73,7 +73,7 @@ class VSElearningBackendController extends VSControllerBackend
             $classes = $this->modelClass->search($title, array(), $extra);
 
 
-            $this->view->renderWithFile('elearning/classes', array(
+            $this->view->render('elearning/classes', array(
                 'classes'      => $classes,
             ));
         } catch (VSException $e) {
@@ -149,7 +149,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'edit'         => true
             );
 
-            $this->view->renderWithFile('Elearning/exercises.form', $arrData, $exercise->getId());
+            $this->view->render('Elearning/exercises.form', $arrData, $exercise->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -258,7 +258,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->renderWithFile('Elearning/exercises.form', array(
+            $this->view->render('Elearning/exercises.form', array(
                 'exercise'     => $this->model->parseEntity($data),
             ));
         }
@@ -268,7 +268,7 @@ class VSElearningBackendController extends VSControllerBackend
         $modelUser = VSModel::getInstance()->load("User");
         $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
-        $this->view->renderWithFile('Elearning/exercises.form',array(
+        $this->view->render('Elearning/exercises.form',array(
             'teachers' => $users
         ));
     }
@@ -475,7 +475,7 @@ class VSElearningBackendController extends VSControllerBackend
         $modelUser = VSModel::getInstance()->load("User");
         $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
-        $this->view->renderWithFile('Elearning/form', array(
+        $this->view->render('Elearning/form', array(
             'teachers'   => $users,
             'categories' => $categories,
         ));
@@ -548,7 +548,7 @@ class VSElearningBackendController extends VSControllerBackend
         if (!empty($errors)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             VSAlert::setError($errors);
-            $this->view->renderWithFile('Elearning/form', array(
+            $this->view->render('Elearning/form', array(
                 'lesson'     => $this->model->parseEntity($data),
                 'categories' => $categories,
             ));
@@ -590,7 +590,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $users = $adminModel->getAll(true);
 
-            $this->view->renderWithFile('elearning/index', array(
+            $this->view->render('elearning/index', array(
                 'list'      => $list,
                 'authors'   => $authors,
                 'users'     => $users,
@@ -620,7 +620,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'edit'       => true
             );
 
-            $this->view->renderWithFile('Elearning/form', $arrData, $lesson->getId());
+            $this->view->render('Elearning/form', $arrData, $lesson->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -648,7 +648,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'limits'    => $limits
             );
 
-            $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
+            $this->view->render('Elearning/class.form', $arrData, $class->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));

@@ -216,7 +216,7 @@ class VSPromotionBackendController extends VSControllerBackend
      */
     public function create()
     {
-        $this->view->renderWithFile('Promotion/form');
+        $this->view->render('Promotion/form');
     }
 
     /**
@@ -237,7 +237,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 $collaborators = VSModel::getInstance()->load('Collaborator')->getAll();
             }
 
-            $this->view->renderWithFile('Promotion/form', array(
+            $this->view->render('Promotion/form', array(
                 'promotion'       => $promotion,
                 'discountProduct' => $this->model->getDiscountProduct($promotion->getId()),
                 'productImgs'     => $productImgs,
@@ -402,7 +402,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 $users     = $modelUser->getByIds($userIds);
             }
 
-            $this->view->renderWithFile('Promotion/form', array(
+            $this->view->render('Promotion/form', array(
                 'promotion'   => $promotion,
                 'products'    => $products,
                 'users'       => $users,

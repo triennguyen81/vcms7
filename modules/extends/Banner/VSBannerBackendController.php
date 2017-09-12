@@ -84,7 +84,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->renderWithFile('Banner/form', array(
+            $this->view->render('Banner/form', array(
                 'data' => $this->model->parseEntity($this->request->post()),
             ));
 
@@ -110,7 +110,7 @@ class VSBannerBackendController extends VSControllerBackend
             VSRedirect::to('Banner');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $this->view->renderWithFile('Banner/form', array(
+            $this->view->render('Banner/form', array(
                 'data' => $this->model->parseEntity($data),
             ));
         }

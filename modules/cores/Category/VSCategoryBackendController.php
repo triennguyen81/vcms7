@@ -247,7 +247,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->__addInitAttribute();
 
         $categories = $this->model->getModuleCategories($moduleName);
-        $this->view->renderWithFile('Category/index', array(
+        $this->view->render('Category/index', array(
             'categories'   => $categories,
             'rootCategory' => VSArray::first($categories),
             'module'       => $moduleName,
@@ -364,13 +364,11 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->__editInitAttribute($category);
 
             $categories = $this->model->getModuleCategories($moduleName);
-            $this->view->renderWithFile('Category/index', array(
+            $this->view->render('Category/index', array(
                 'categories'    => $categories,
                 'rootCategory'  => VSArray::first($categories),
                 'category'      => $category,
                 'module'        => $moduleName,
-                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
-                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ), $id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -397,7 +395,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->renderWithFile('category/index', array(
+            $this->view->render('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
                 'edit'          => true,
@@ -428,7 +426,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
             VSAlert::setError($e->message());
-            $this->view->renderWithFile('category/index', array(
+            $this->view->render('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
                 'edit'          => true,

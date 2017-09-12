@@ -40,7 +40,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseType = 1;
         $list_order = $this->model->getPurchaseUser($purchaseType);
 
-        $this->view->renderWithFile('Purchase/order', 
+        $this->view->render('Purchase/order', 
                     array('list_order'=>$list_order,
                         'list_store' => $list_store,
                         'list_product'=>$list_product
@@ -212,7 +212,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseType = 2;
         $list_order = $this->model->getPurchaseUser($purchaseType);
 
-        $this->view->renderWithFile('Purchase/inventory', 
+        $this->view->render('Purchase/inventory', 
                     array('list_order'=>$list_order,
                         'list_store' => $list_store,
                         'list_product'=>$list_product
@@ -228,7 +228,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseType = 3;
         $list_order = $this->model->getPurchaseUser($purchaseType);
 
-        $this->view->renderWithFile('Purchase/input', 
+        $this->view->render('Purchase/input', 
                     array('list_order'=>$list_order,
                         'list_store' => $list_store,
                         'list_product'=>$list_product
@@ -241,7 +241,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $store = $this->modelStore->getStoreUser();
         $propose = $this->modelPropose->getTotalProposes($store);
 
-        $this->view->renderWithFile('Purchase/propose', 
+        $this->view->render('Purchase/propose', 
                     array('purchasePropose'=>$propose,
                         'list_store' => $store,
                         'date' => $date,
@@ -259,7 +259,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         if ($postData === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            return $this->view->renderWithFile('Purchase/propose', array(
+            return $this->view->render('Purchase/propose', array(
                 'list_store'  => $listStore
             ));
         }
@@ -315,7 +315,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $filters['to']  = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 23:59:59');
         $proposeDetail = $this->modelPropose->getProposesByProduct($filters);
-        $this->view->renderWithFile('Purchase/propose.detail',
+        $this->view->render('Purchase/propose.detail',
          array( 'store'=>$store,
                 'date' => $date,
                 'proposeDetail'=> $proposeDetail, 
@@ -458,7 +458,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseType = 4;
         $list_input = $this->model->getPurchaseUser($purchaseType);
 
-        $this->view->renderWithFile('Purchase/input.water', 
+        $this->view->render('Purchase/input.water', 
                     array('list_order'=>$list_input,
                         'list_store' => $list_store,
                         'list_product'=>$list_product
@@ -475,7 +475,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseType = 5;
         $list_order = $this->model->getPurchaseUser($purchaseType);
 
-        $this->view->renderWithFile('Purchase/inventory.water', 
+        $this->view->render('Purchase/inventory.water', 
                     array('list_order'=>$list_order,
                         'list_store' => $list_store,
                         'list_product'=>$list_product

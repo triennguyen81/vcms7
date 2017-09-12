@@ -699,7 +699,7 @@ class VSProductBackendController extends VSControllerBackend {
 		$product->setId('');
 		$product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
 
-		$this->view->renderWithFile('Product/form', array(
+		$this->view->render('Product/form', array(
 			'categories'      => $categories,
 			'product'         => $product,
 			'listFiles'       => $listFiles,
@@ -740,7 +740,7 @@ class VSProductBackendController extends VSControllerBackend {
 
 		$this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 		// $this->view->addGlobal('showFileResponsive', 1);
-		$this->view->renderWithFile('Product/form', array(
+		$this->view->render('Product/form', array(
 			'categories'      => $categories,
 			'categorySize'    => $rootCategory->size(),
 			'productType'     => $productTypeValue,
@@ -849,7 +849,7 @@ class VSProductBackendController extends VSControllerBackend {
 		// 	$vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
 		// }
 
-		$this->view->renderWithFile('Product/form', $vars, $product->getId());
+		$this->view->render('Product/form', $vars, $product->getId());
 	}
 
 	public function postUpdateBundleItemOrder() {
@@ -1121,7 +1121,7 @@ class VSProductBackendController extends VSControllerBackend {
 			}
 
 			VSAlert::setError($errors);
-			$this->view->renderWithFile('Product/form', array(
+			$this->view->render('Product/form', array(
 				'product'         => $this->model->parseEntity($this->request->post()),
 				'categories'      => $categories,
 				'categorySize'    => $rootCategory->size(),

@@ -118,7 +118,7 @@ class VSElearningPublicController extends VSControllerPublic
                 $this->view->setMetaDescription($exercise->getTitle());
                 $this->view->setMetaKeyword($exercise->getTitle());
 
-                $this->view->renderWithFile('Elearning/exercise.detail', array(
+                $this->view->render('Elearning/exercise.detail', array(
                     'exercise' =>$exercise,
                     'teacher'  =>$teacher,
                     'users'    => $users
@@ -130,7 +130,7 @@ class VSElearningPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->renderWithFile('Elearning/exercise.detail', array(
+            $this->view->render('Elearning/exercise.detail', array(
                 // 'answer'     => $this->model->parseEntity($data),
             ));
         }

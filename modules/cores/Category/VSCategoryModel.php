@@ -17,7 +17,7 @@ class VSCategoryModel extends VSCategory
 
     // Schema config
     protected $_tableName            = TABLE_PREFIX . 'categories';
-    protected $_primaryKey           = 'category_id';
+    protected $_primaryKey           = 'categories_id';
     protected $_fieldPrefix          = 'categories_';
     protected $_keyField             = 'key';
     protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';

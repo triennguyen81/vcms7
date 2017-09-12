@@ -198,7 +198,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
-        $this->view->renderWithFile('Article/form', array(
+        $this->view->render('Article/form', array(
             'categories' => $categories,
         ));
     }
@@ -229,8 +229,7 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->make(array(
             'list'      => $list,
             'authors'   => $authors,
-            'users'     => $users,
-            'listFiles' => VSFileHandler::requestFeatured('article', array_keys($list)),
+            'users'     => $users
         ));
     }
 
@@ -245,7 +244,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->renderWithFile('Article/form', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
                 'categories' => $categories,
             ));
@@ -267,7 +266,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $this->view->renderWithFile('Article/form', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
                 'list'       => $list,
                 'categories' => $categories,
@@ -313,7 +312,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'paging' => false,
             ));
 
-            $this->view->renderWithFile('article/index', array(
+            $this->view->render('article/index', array(
                 'list'      => $list,
                 'authors'   => $authors,
                 'users'     => $users,
@@ -347,7 +346,7 @@ class VSArticleBackendController extends VSControllerBackend
                 $arrData['productImgs'] = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($article->products()));
             }
 
-            $this->view->renderWithFile('Article/form', $arrData, $articleId);
+            $this->view->render('Article/form', $arrData, $articleId);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -370,7 +369,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->renderWithFile('Article/form', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
                 'list'       => $list,
                 'categories' => $categories,
@@ -408,7 +407,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $this->view->renderWithFile('Article/form', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
                 'list'       => $list,
                 'categories' => $categories,

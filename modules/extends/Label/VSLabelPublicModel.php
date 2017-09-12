@@ -186,27 +186,17 @@ class VSLabelPublicModel extends VSBinaryTree
             array($this->_fieldPrefix . 'key' => $key)
         );
 
-        if (isset($result[$this->_primaryKey]) && !empty($result[$this->_primaryKey])) {
-            $levels = $this->getLevels($result[$this->_primaryKey]);
-            $labels = array();
+        if (empty($result[$this->_primaryKey])) return array();
 
-            foreach ($levels as $id => $level) {
-                $node = $this->_items[$id];
-
-                if (!$node->getStatus() || (isset($this->_items[$node->getParentId()])
-                && !$this->_items[$node->getParentId()]->getStatus())) {
-                    $node->setStatus(0);
-                    continue;
-                }
-
-                $node->setLevel($level - 1);
-                $labels[$id] = $this->_items[$id];
+        $labels = $this->getLevels($result[$this->_primaryKey]);
+        foreach ($labels as $id => $label) {
+            if (!$label->getStatus() || (isset($this->_items[$label->getParentId()])
+            && !$this->_items[$label->getParentId()]->getStatus())) {
+                $label->setStatus(0);
             }
-
-            return $labels;
         }
 
-        return array();
+        return $labels;
     }
 
     /**

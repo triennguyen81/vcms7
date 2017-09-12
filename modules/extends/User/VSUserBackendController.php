@@ -230,7 +230,7 @@ class VSUserBackendController extends VSControllerBackend
             // $wards = $locController->getAreas($user->getDistrict(), 'ward');
         }
 
-        $this->view->renderWithFile('User/form', array(
+        $this->view->render('User/form', array(
             'groups' => $this->modelGroup->getAll(),
             'provinces' => $provinces
         ));
