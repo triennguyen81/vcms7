@@ -14,8 +14,21 @@
       protected $_primaryKey     = 'seo_keywords_id';
       protected $_fieldPrefix    = 'seo_keywords_';
       //protected $_multipleCategory = true;
-      
-      public function has($keyword = "") {
+
+      public function getByName($name = '') {
+          $keyword = $this->has($name);
+          if (false === $keyword) {
+              $keywordId = $modelKeyword->add(array(
+                  'keyword' => $keywordName,
+              ));
+
+              $keyword = $this->getItem($keywordId);
+          }
+
+          return $keyword;
+      }
+
+      public function has($keyword = '') {
           if(empty(trim($keyword))) return true;
 
           $data = $this->get(array(),array(

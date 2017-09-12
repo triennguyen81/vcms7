@@ -161,7 +161,7 @@ class VSModuleModel extends VSModule
         }
 
         // Creating menu for this module
-        $this->__addMenus();
+        $this->__addMenus($installer);
 
         // Insert module data
         $moduleData = array(

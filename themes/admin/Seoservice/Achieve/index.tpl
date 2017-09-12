@@ -9,7 +9,10 @@
     {% include 'Seoservice/Achieve/form.tpl' %}
     {% include 'Seoservice/Achieve/categories.tpl' %}
 </div>
+<div class="col-lg-6">
+    {% include 'Seoservice/Achieve/keywords.tpl' %}
+</div>
 {% endblock %}
 {% block custom_js %}
-
+{% include 'Seoservice/Achieve/keywords.js.tpl' %}
 {% endblock %}

@@ -28,11 +28,11 @@
      public function __construct()
      {
          // These must be declared, the latest info of module
-         $this->_setTitle("SEO service manager");
-         $this->_setDescription("Chức năng hỗ trợ quản lý dịch vụ SEO.");
+         $this->_setTitle('SEO service manager');
+         $this->_setDescription('Chức năng hỗ trợ quản lý dịch vụ SEO.');
          $this->_setClass($this);
-         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-         $this->_setCMSVersion("7.3"); // Compatible version of CMS
+         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+         $this->_setCMSVersion('7.3'); // Compatible version of CMS
          // $this->_setParentClass('SampleClass');
          $this->_setDependencies('Admin');
          parent::__construct();
@@ -46,7 +46,7 @@
          // Adding settings
 
          // Table schema
-         $this->_installerData->addVersion("1.0")
+         $this->_installerData->addVersion('1.0')
              ->addTable('seo_clients')->setPrimaryKey('id')->setInt(11)->unsigned()
                  ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                  ->addColumn('name')->setVarchar(255)->notNull()->addComment('Tên khách hàng')
@@ -88,7 +88,7 @@
             ->addTable('seo_achieves')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('keyword_id')->setInt(11)->unsigned('Id từ khoá')
                 ->addColumn('position')->setTinyInt(3)->unsigned()->addComment('Thứ hạng')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addCreatedAt()->addUpdatedAt()
 
          ;
 

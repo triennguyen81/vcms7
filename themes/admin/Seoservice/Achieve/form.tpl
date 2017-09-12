@@ -1,8 +1,10 @@
-<form action="{{ MODULE_URL }}category/save" method="post">
-<div class="box box-info">
+<form action="{{ MODULE_URL }}category/save/{{ category.getId }}" method="post">
+<div class="box box-info{{ category.getId is empty?' collapsed-box'}}">
     <div class="box-header width-border">
         <i class="fa fa-bars text-light-blue"></i>
-        <h3 class="box-title">{% lang seoservice_new_category = "Thêm lĩnh vực" %}</h3>
+        <h3 class="box-title">
+        {% if category.getId %}{% lang seoservice_edit_category = 'Chỉnh sửa lĩnh vực'%}
+        {% else %}{% lang seoservice_new_category = "Thêm lĩnh vực" %}{% endif %}</h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i>
             </button>
@@ -22,7 +24,7 @@
     </div><!-- .box-body -->
     <div class="box-footer">
         <div class="pull-right btn-group">
-            <button type="button" class="btn btn-default"><i class="fa fa-close"></i> Bỏ qua</button>
+            <a href="{{ MODULE_URL }}achieve" class="btn btn-default"><i class="fa fa-close"></i> Bỏ qua</a>
             <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm</button>
         </div>
     </div>

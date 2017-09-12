@@ -80,9 +80,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         if(!empty($errors)) {
             VSAlert::setError($errors);
+
             $category = $modelLabel->parseInput($this->request->post());
+            $categories = $modelLabel->getByModule('seocategory');
+
             $this->view->render('Seoservice/Achieve/index', array(
-                'category' => $category
+                'category' => $category,
+                'categories' => $categories
             ));
         }
     }
@@ -92,6 +96,68 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         switch($action) {
             case 'save': $this->__saveCategory();
+                break;
+        }
+    }
+
+    private function __editCategory() {
+        $categoryId = $this->request->vs(3);
+
+        try {
+            $modelLabel = VSModel::getInstance()->load('Label');
+            $category = $modelLabel->getItem($categoryId);
+            $categories = $modelLabel->getByModule('seocategory');
+
+            $this->view->render('Seoservice/Achieve/index',array(
+                'category' => $category,
+                'categories' => $categories
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('seoservice/achieve');
+        }
+    }
+
+    public function category() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'edit': $this->__editCategory();
+                break;
+        }
+    }
+
+    private function __saveKeyword() {
+        $data = $this->request->post();
+
+        try {
+            if(empty($data['category_id'])) {
+                throw new VSException('Không xác định được lĩnh vực để thêm từ khoá', 'seoservice_category_empty');
+            }
+
+            $modelLabel = VSModel::getInstance()->load('Label');
+            $category = $modelLabel->getItem($data['category_id']);
+
+            $modelAchieve = VSModel::getInstance()->load($this->model,'Achieve/');
+
+            $modelAchieve->start();
+            $modelAchieve->addToCategory($category, $data);
+            $modelAchieve->end();
+
+            VSRedirect::to('seoservice/edit/'.$category->getId());
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('seoservice/achieve');
+        }
+    }
+
+    public function postAchieve() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'savekeyword': $this->__saveKeyword();
                 break;
         }
     }
