@@ -8,6 +8,8 @@
  * @version 1.0
  */
 
+require_once __DIR__.DS.'Trait'.DS.'VSModel'.PHP_EXT;
+
 class VSLabelModel extends VSBinaryTree
 {
     private static $__instance = null;
@@ -22,6 +24,8 @@ class VSLabelModel extends VSBinaryTree
 
     protected $_rootModules = array();
 
+    use VSLabelModelTrait;
+    
     /**
      * GetInstance
      * @return $__instance

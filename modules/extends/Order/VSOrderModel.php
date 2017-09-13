@@ -289,13 +289,12 @@ class VSOrderModel extends VSModelBackend
 
         $moduleName = VSModule::parse($className);
 
-        $joinSql = 'SELECT ' .
-        $this->_productFieldPrefix . $this->_primaryKey . ',' .
-        $this->_productFieldPrefix . 'object_type' . ',' .
-        $this->_productFieldPrefix . 'item_id ' .
-        'FROM `' . $this->_tableProduct . '` ' .
-        'WHERE ' . $this->_productFieldPrefix . 'object_type = '$moduleName' ' .
-        'AND ' . $this->_productFieldPrefix . $this->_primaryKey . ' IN (' . implode(',', $listOrderIds) . ')';
+        $joinSql = 'SELECT ' . $this->_productFieldPrefix . $this->_primaryKey . ',
+                ' . $this->_productFieldPrefix . 'object_type,
+                ' . $this->_productFieldPrefix . 'item_id
+            FROM ' . $this->_tableProduct . '
+            WHERE ' . $this->_productFieldPrefix . 'object_type = ' . $this->doQuote($moduleName) . '
+            AND ' . $this->_productFieldPrefix . $this->_primaryKey . ' IN (' . implode(',', $listOrderIds) . ')';
 
         $listObjects = $this->query($joinSql);
         $data        = array();
@@ -414,8 +413,8 @@ class VSOrderModel extends VSModelBackend
                 );
             }
 
-            if(!empty($item['subItems'])) {
-                foreach($item['subItems'] as $subItem) {
+            if (!empty($item['subItems'])) {
+                foreach ($item['subItems'] as $subItem) {
                     $subItem['parent_id'] = $orderItemId;
                     $result               = $modelOrderSubItem->add($subItem);
 
@@ -453,10 +452,10 @@ class VSOrderModel extends VSModelBackend
     public function add($data = array())
     {
         // Beginning transaction
-        $data['total'] = number_format($data['total'],6,'.','');
-        $shippingFee = empty($data['shipping_fee'])?0:$data['shipping_fee'];
-        $data['shipping_fee'] = number_format($shippingFee,6,'.','');
-        $orderId = parent::add($data);
+        $data['total']        = number_format($data['total'], 6, '.', '');
+        $shippingFee          = empty($data['shipping_fee']) ? 0 : $data['shipping_fee'];
+        $data['shipping_fee'] = number_format($shippingFee, 6, '.', '');
+        $orderId              = parent::add($data);
         // Edit order code
         $order = $this->getItem($orderId);
         // Combine code prefix with order id

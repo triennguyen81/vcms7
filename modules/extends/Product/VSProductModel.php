@@ -13,11 +13,11 @@ require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 
 class VSProductModel extends VSModelBackend
 {
-    private static $__instance   = null;
-    protected $_tableName        = TABLE_PREFIX . 'products';
-    protected $_primaryKey       = 'products_id';
-    protected $_fieldPrefix      = 'products_';
-    protected $_useCategory = true;
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'products';
+    protected $_primaryKey     = 'products_id';
+    protected $_fieldPrefix    = 'products_';
+    protected $_useCategory    = true;
 
     protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';
@@ -25,26 +25,33 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
-    public function countByKeyword($keyword = '') {
-        return $this->count($this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')');
+    public function countByKeyword($keyword = '')
+    {
+        return $this->count($this->_fieldPrefix . 'title LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'sku LIKE (' . $this->doQuote('%' . $keyword . '%') . ')');
     }
 
-    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
-        $condition = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'sku LIKE ('.$this->doQuote('%'.$keyword.'%').')';
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
+    {
+        $condition = $this->_fieldPrefix . 'title LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'sku LIKE (' . $this->doQuote('%' . $keyword . '%') . ')';
 
-        if(!empty($ignoreIds))
-            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+        if (!empty($ignoreIds)) {
+            $condition = '(' . $condition . ') AND ' . $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . $condition . ' LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
     }
 
-    public function updateQuantity($productId = 0, $quantity = 0) {
-        if(empty($productId) || empty($quantity)) return;
+    public function updateQuantity($productId = 0, $quantity = 0)
+    {
+        if (empty($productId) || empty($quantity)) {
+            return;
+        }
+
         // Prevent product deleting
         try {
             $product     = $this->getItem($productId);
@@ -117,12 +124,14 @@ class VSProductModel extends VSModelBackend
 
         $productData = $this->query($sqlProduct);
 
-        $sqlAttributeValue = 'SELECT ao.' . VSDatabase::getColumnString('attributes_objects_', array('object_id', 'value')) . ',a.attributes_key, ai.attribute_items_title FROM ' . TABLE_PREFIX . 'attributes_objects ao ' .
-        'LEFT JOIN ' . TABLE_PREFIX . 'attribute_items ai ' .
-        'ON ai.attribute_items_id=ao.attributes_objects_value ' .
-        'LEFT JOIN ' . TABLE_PREFIX . 'attributes a ' .
-        'ON a.attributes_id=ao.attributes_objects_attribute_id ' .
-        'WHERE ao.attributes_objects_object_type='Product' AND a.attributes_key IN (' . VSString::implode(',', $aFields, ''%s'') . ')';
+        $sqlAttributeValue = 'SELECT ao.' . VSDatabase::getColumnString('attributes_objects_', array('object_id', 'value')) . ',
+                a.attributes_key, ai.attribute_items_title FROM ' . TABLE_PREFIX . 'attributes_objects ao
+            LEFT JOIN ' . TABLE_PREFIX . 'attribute_items ai
+            ON ai.attribute_items_id = ao.attributes_objects_value
+            LEFT JOIN ' . TABLE_PREFIX . 'attributes a
+            ON a.attributes_id = ao.attributes_objects_attribute_id
+            WHERE ao.attributes_objects_object_type=' . $this->doQuote('Product') . '
+            AND a.attributes_key IN (' . VSString::implode(',', $aFields, '\'%s\'') . ')';
         $attributeValueData = $this->query($sqlAttributeValue);
 
         $products = array();
@@ -462,10 +471,13 @@ class VSProductModel extends VSModelBackend
      * @param  integer $productId - Configurable product id.
      * @param  array  $data      - List of products as configurable attributes.
      */
-    private function __addConfigurableProducts($productId, $data = array()) {
-        if((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
-        || empty($data['configurable_attributes'])
-        || empty($data['configurable_product_ids'])) return;
+    private function __addConfigurableProducts($productId, $data = array())
+    {
+        if ((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
+            || empty($data['configurable_attributes'])
+            || empty($data['configurable_product_ids'])) {
+            return;
+        }
 
         // Start building mass insert query for configurable product & attributes
         $attributePrefix = 'product_configurable_attributes_';
@@ -520,19 +532,23 @@ class VSProductModel extends VSModelBackend
      * @param  string $unitValue
      * @return integer - Unit id
      */
-    public function getUnitId($unitValue = '') {
-        $modelUnit = VSModel::getInstance()->load($this,'Unit');
+    public function getUnitId($unitValue = '')
+    {
+        $modelUnit = VSModel::getInstance()->load($this, 'Unit');
         $unitValue = VSString::ucFirst($unitValue);
 
-        if(intval($unitValue) > 0) {
-            $unit = $modelUnit->getItem($unitValue);
+        if (intval($unitValue) > 0) {
+            $unit   = $modelUnit->getItem($unitValue);
             $unitId = $unit->getId();
-        }
-        else {
+        } else {
             // $unit value is a string
             $unit = $modelUnit->getByTitle($unitValue);
-            if(false === $unit) $unitId = $modelUnit->add(array('title' => $unitValue));
-            else $unitId = $unit->getId();
+            if (false === $unit) {
+                $unitId = $modelUnit->add(array('title' => $unitValue));
+            } else {
+                $unitId = $unit->getId();
+            }
+
         }
 
         return $unitId;
@@ -562,11 +578,11 @@ class VSProductModel extends VSModelBackend
         }
 
         $data['sku'] = $this->__validateSku($data['sku']);
-        if(!empty($data['unit'])) {
+        if (!empty($data['unit'])) {
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
 
-        $productId   = parent::add($data);
+        $productId = parent::add($data);
 
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
@@ -618,14 +634,13 @@ class VSProductModel extends VSModelBackend
     {
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
 
-        if(!empty($data['unit'])) {
+        if (!empty($data['unit'])) {
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
 
         $product = $this->getItem($productId);
         VSEvent::trigger('admin/product/beforeEdit', $product, $data);
         $product = parent::edit($product->getId(), $data);
-
 
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
@@ -901,9 +916,9 @@ class VSProductModel extends VSModelBackend
         }
 
         // Unit
-        if(!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0).'_unit', 0)) {
-            $modelUnit = VSModel::getInstance()->load($this,'Unit');
-            $unit = $modelUnit->getItem($item->getUnitId());
+        if (!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0) . '_unit', 0)) {
+            $modelUnit = VSModel::getInstance()->load($this, 'Unit');
+            $unit      = $modelUnit->getItem($item->getUnitId());
             $item->setUnit($unit);
         }
 
