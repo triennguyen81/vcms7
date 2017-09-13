@@ -847,7 +847,7 @@ class VSFileBackendController extends VSControllerBackend
                 'folder_id'   => $folderId,
             );
 
-            $directory = VS_UPLOAD_FILE_PATH . $time->format('Y' . DS . 'm' . DS . 'd') . DS;
+            $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'),'-',DS) . DS;
 
             // If file folders not exists then create it
             if (!is_dir($directory) || !file_exists($directory)) {

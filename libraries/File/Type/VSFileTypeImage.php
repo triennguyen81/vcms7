@@ -36,17 +36,17 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         $imgThumbPath = $thumbPath . DS . $fileName;
 
-        $imgThumbUrl = $thumbURL . '/' . $fileName;
+        $imgThumbURL = $thumbURL . '/' . $fileName;
 
         if (VSFile::isValid($imgThumbPath)) {
-            return $imgThumbUrl;
+            return $imgThumbURL;
         }
 
         $imgPath = $file->getFolderPath() . DS . $fileName;
 
         VSDir::make($thumbPath);
         $result = VSImage::getInstance()->createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
-        if(true === $result) return $imgThumbUrl;
+        if(true === $result) return $imgThumbURL;
 
         return '';
     }
