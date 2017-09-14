@@ -86,9 +86,9 @@ class VSModelBackend extends VSModel
                 if($result > 0) {
                     throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
                 }
-            } else $data['slug'] = null;
+            } else $data['slug'] .= '-'.VSString::random(32);
         }
-        
+
         $this->_entity->init($data, $this->_fieldPrefix);
 
         $itemId = $this->insert($this->_entity->getMappingData());

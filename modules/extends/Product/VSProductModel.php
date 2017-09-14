@@ -27,20 +27,32 @@ class VSProductModel extends VSModelBackend
 
     public function countByKeyword($keyword = '')
     {
-        return $this->count($this->_fieldPrefix . 'title LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
-        OR ' . $this->_fieldPrefix . 'sku LIKE (' . $this->doQuote('%' . $keyword . '%') . ')');
+        return $this->count(
+            '('.$this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
+            OR ' . $this->_fieldPrefix . 'sku LIKE ' . $this->doQuote('%' . $keyword . '%') . ')
+            AND '.$this->_fieldPrefix.'status = 1'
+        );
     }
 
+    /**
+     * For product suggestion.
+     * @param  string  $keyword
+     * @param  string  $ignoreIds
+     * @param  integer $limit
+     * @return array - List of VSProductEntity
+     */
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
     {
-        $condition = $this->_fieldPrefix . 'title LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
-        OR ' . $this->_fieldPrefix . 'sku LIKE (' . $this->doQuote('%' . $keyword . '%') . ')';
+        $conditions = [];
+        $conditions[] = '('.$this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
+            OR ' . $this->_fieldPrefix . 'sku LIKE ' . $this->doQuote('%' . $keyword . '%') .')';
+        $conditions[] = $this->_fieldPrefix.'status = 1';
 
         if (!empty($ignoreIds)) {
-            $condition = '(' . $condition . ') AND ' . $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+            $conditions = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
         }
 
-        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . $condition . ' LIMIT 0,' . $limit;
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

@@ -42,6 +42,10 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale           = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
+    public function index() {
+        VSRedirect::to('pos/statistic');
+    }
+
     /**
      * Recover pos from trash.
      */

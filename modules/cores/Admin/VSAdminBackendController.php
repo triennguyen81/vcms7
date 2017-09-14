@@ -492,11 +492,6 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function index() {
         // Redirect if this is REST account
-        if($this->admin->hasPermission('admin/all'))
-        {
-            VSRedirect::to('admin/all');
-        }
-
         $languages = $this->__getLanguages();
         $this->view->make(array(
             'admin' => $this->admin,
