@@ -34,15 +34,15 @@ class VSOrderPublicController extends VSControllerPublic
         // create folder for order images
         VSDir::make(self::ORDER_IMG_PATH);
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelItem     = VSModel::getInstance()->load($this->model, "Item");
-        $this->modelProduct  = VSModel::getInstance()->load('Product');
-        $this->modelCategory = VSModel::getInstance()->load('category');
-        $this->modelCart     = VSModel::getInstance()->load('cart');
+        $this->model         = VSModel::load($this);
+        $this->modelItem     = VSModel::load($this->model, "Item");
+        $this->modelProduct  = VSModel::load('Product');
+        $this->modelCategory = VSModel::load('category');
+        $this->modelCart     = VSModel::load('cart');
 
         $this->modelUser = null;
         if (VSModule::checkInstall('User')) {
-            $this->modelUser = VSModel::getInstance()->load('User');
+            $this->modelUser = VSModel::load('User');
         }
 
         // Module breadcrumb
@@ -164,17 +164,17 @@ class VSOrderPublicController extends VSControllerPublic
             }
             // Get order items
             $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
+            $modelSubItem = VSModel::load($this->model, "SubItem");
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
             $vars['order'] = $order;
 
             if (VSModule::checkInstall("Coin")) {
                 // Get coin account
-                $modelCoin           = VSModel::getInstance()->load("Coin");
+                $modelCoin           = VSModel::load("Coin");
                 $vars['coinAccount'] = $modelCoin->getByUser($user);
 
-                $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
                 $vars['coinUsing'] = $modelCoinUsing->getByOrderId($order->getId());
             }
         } catch (VSException $e) {
@@ -260,24 +260,24 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSModule::checkInstall("Promotion")
             && !empty($products)) {
-            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion = VSModel::load("Promotion");
             $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
         }
 
         if ($user instanceof VSUserEntity) {
             if (!empty($products)) {
-                $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice = VSModel::load($this->modelProduct, "UserGroupPrice");
                 $modelUserGroupPrice->loadForProducts($products);
             }
 
             if (VSModule::checkInstall("Coin")) {
                 // Get coin account
-                $modelCoin   = VSModel::getInstance()->load("Coin");
+                $modelCoin   = VSModel::load("Coin");
                 $coinAccount = $modelCoin->getByUser($user);
                 $this->view->addGlobal('coinAccount', $coinAccount);
 
                 // Get coin using of user
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $modelCoinUsing = VSModel::load($modelCoin, "CoinUsing");
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 $this->view->addGlobal('coinUsing', $coinUsing);
             }
@@ -285,7 +285,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Load product attributes
         if (!empty($products) && VSModule::checkInstall('Attribute')) {
-            $attributeModel = VSModel::getInstance()->load('Attribute');
+            $attributeModel = VSModel::load('Attribute');
             $attributeModel->loadForObjects($products);
         }
 
@@ -570,8 +570,8 @@ class VSOrderPublicController extends VSControllerPublic
             // Coin using
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
-                $modelCoin      = VSModel::getInstance()->load('Coin');
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, 'CoinUsing');
+                $modelCoin      = VSModel::load('Coin');
+                $modelCoinUsing = VSModel::load($modelCoin, 'CoinUsing');
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 if ($coinUsing !== false) {
                     $coinUsingAmount = $coinUsing->getAmount();
@@ -580,7 +580,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Calculate coin value with promotion
             /*if (VSModule::checkInstall('Promotion')) {
-            $modelPromotion = VSModel::getInstance()->load('Promotion');
+            $modelPromotion = VSModel::load('Promotion');
             $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
             $promotion      = current($promotions);
             }*/
@@ -781,7 +781,7 @@ class VSOrderPublicController extends VSControllerPublic
             $items = $this->modelItem->getByOrderId($order->getId());
             $cart  = $this->__loadCart($user);
 
-            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 
@@ -797,8 +797,8 @@ class VSOrderPublicController extends VSControllerPublic
 
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
-                $modelCoin      = VSModel::getInstance()->load('Coin');
-                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, 'CoinUsing');
+                $modelCoin      = VSModel::load('Coin');
+                $modelCoinUsing = VSModel::load($modelCoin, 'CoinUsing');
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
                 if ($coinUsing !== false) {
                     $coinUsingAmount = $coinUsing->getAmount();
@@ -806,7 +806,7 @@ class VSOrderPublicController extends VSControllerPublic
             }
             // Calculate coin value with promotion
             // if (VSModule::checkInstall('Promotion')) {
-            //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+            //     $modelPromotion = VSModel::load("Promotion");
             //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
             //     $promotion      = current($promotions);
             // }
@@ -892,7 +892,7 @@ class VSOrderPublicController extends VSControllerPublic
             $order       = $gateway->finalize($this);
 
             $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
 

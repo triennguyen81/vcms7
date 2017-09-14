@@ -31,7 +31,7 @@
             // $productIds[$subItem->getProductId()] = $subItem->getProductId();
         }
 
-        // $modelProduct = VSModel::getInstance()->load("Product");
+        // $modelProduct = VSModel::load("Product");
         // $products = $modelProduct->getByIds($productIds);
         // foreach($subItems as $subItem) {
         //     if(!isset($products[$subItem->getProductId()])) continue;

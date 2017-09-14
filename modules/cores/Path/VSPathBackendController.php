@@ -27,7 +27,7 @@ class VSPathBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
         $this->view->addNav($this->lang->t('path_nav', 'Đường dẫn hệ thống'), 'path');
     }
 
@@ -80,7 +80,7 @@ class VSPathBackendController extends VSControllerBackend
                 }
 
                 if(VSModule::checkInstall($realModuleName)) {
-                    $model = VSModel::getInstance()->load($realModuleName);
+                    $model = VSModel::load($realModuleName);
                     $changeModel = false;
                 }
                 else {
@@ -132,7 +132,7 @@ class VSPathBackendController extends VSControllerBackend
                 $virtualModule = $virtual->getByClass($moduleName);
                 $realModuleName = $virtualModule->getParentClass();
             }
-            $model = VSModel::getInstance()->load(VSString::toTitle($realModuleName));
+            $model = VSModel::load(VSString::toTitle($realModuleName));
 
             // Pagination identify
             $page = VSNumber::parseInt($this->request->get('page'));

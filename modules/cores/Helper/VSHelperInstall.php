@@ -58,7 +58,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $helperModel = VSModel::getInstance()->load('Helper');
+        $helperModel = VSModel::load('Helper');
         $langId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
         $helpers     = array(
             array(

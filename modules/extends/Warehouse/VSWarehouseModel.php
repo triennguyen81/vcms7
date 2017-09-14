@@ -105,7 +105,7 @@ class VSWarehouseModel extends VSModelBackend {
             $creatorIds[] = $warehouse->getCreatorId();
         }
 
-        $modelAdmin = VSModel::getInstance()->load('Admin');
+        $modelAdmin = VSModel::load('Admin');
         $creators = $modelAdmin->getByIds($creatorIds);
         foreach($warehouses as $warehouse) {
             if(!isset($creators[$warehouse->getCreatorId()])) continue;

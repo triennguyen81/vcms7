@@ -15,7 +15,7 @@ class VSBannerModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->__modelImage = VSModel::getInstance()->load($this,"Image");
+        $this->__modelImage = VSModel::load($this,"Image");
     }
 
     public function getItem($itemId = 0, $reload = false) {

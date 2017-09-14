@@ -28,8 +28,8 @@ class VSUserPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('Category');
+        $this->model = VSModel::load($this);
+        $this->modelCategory = VSModel::load('Category');
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
@@ -150,7 +150,7 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             $email = $this->request->vs(3);
-            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $modelPasswordReset = VSModel::load($this->model,"PasswordReset");
             $resetEntity = $modelPasswordReset->getByEmail($email);
 
             if(!VSPassword::verify($token,$resetEntity->getToken())) {
@@ -196,7 +196,7 @@ class VSUserPublicController extends VSControllerPublic
                 'token' => VSPassword::hash($token)
             );
 
-            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $modelPasswordReset = VSModel::load($this->model,"PasswordReset");
             $modelPasswordReset->add($resetData);
 
             $mail = VSMail::getInstance();
@@ -454,7 +454,7 @@ class VSUserPublicController extends VSControllerPublic
             $user = $this->model->getItem($userId);
 
             if(VSModule::checkInstall("Coin") && VSSetting::s('coin_add_account_on_register',0) == 1) {
-                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin = VSModel::load("Coin");
                 $modelCoin->addAccount($user);
             }
 
@@ -898,7 +898,7 @@ class VSUserPublicController extends VSControllerPublic
                     $postData['last_name']  = VSString::removeLast($postData['name'], " ");
                 }
 
-                $modelReceiver = VSModel::getInstance()->load($this->model,"Receiver");
+                $modelReceiver = VSModel::load($this->model,"Receiver");
                 $receiver = $modelReceiver->getByUser($user);
 
                 $postData['user_id'] = $user->getId();
@@ -923,7 +923,7 @@ class VSUserPublicController extends VSControllerPublic
     public function receiver() {
         $user = $this->__checkLogin();
 
-        $modelReceiver = VSModel::getInstance()->load($this->model,"Receiver");
+        $modelReceiver = VSModel::load($this->model,"Receiver");
         $receiver = $modelReceiver->getByUser($user);
 
         // Make receiver default info is user info
@@ -934,7 +934,7 @@ class VSUserPublicController extends VSControllerPublic
         $wards = array();
         if(VSSetting::s('user_use_location_module', 0) == 1) {
             try {
-                $modelLocation = VSModel::getInstance()->load("Location");
+                $modelLocation = VSModel::load("Location");
                 $locController = $modelLocation->getAPIController();
                 $provinces = $locController->getProvinces();
                 $districts = $locController->getAreas($receiver->getProvince(), 'district');
@@ -967,7 +967,7 @@ class VSUserPublicController extends VSControllerPublic
         $wards = array();
         if(VSSetting::s('user_use_location_module', 0) == 1) {
             try {
-                $modelLocation = VSModel::getInstance()->load("Location");
+                $modelLocation = VSModel::load("Location");
                 $locController = $modelLocation->getAPIController();
                 $provinces = $locController->getProvinces();
                 $districts = $locController->getAreas($user->getProvince(), 'district');

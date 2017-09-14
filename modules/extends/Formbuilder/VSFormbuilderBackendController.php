@@ -34,7 +34,7 @@ class VSFormbuilderBackendController extends VSControllerBackend {
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelGroup = VSModel::getInstance()->load($this->model,"Group");
+        $this->model = VSModel::load($this);
+        $this->modelGroup = VSModel::load($this->model,"Group");
     }
 }

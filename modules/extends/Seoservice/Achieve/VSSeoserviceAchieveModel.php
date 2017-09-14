@@ -134,7 +134,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity       = VSEntity::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('Label');
+        $this->modelCategory = VSModel::load('Label');
     }
 
     public function getAll($active = false)

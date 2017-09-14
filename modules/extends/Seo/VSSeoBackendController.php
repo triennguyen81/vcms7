@@ -28,7 +28,7 @@ class VSSeoBackendController extends VSControllerBackend {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
+        $this->model         = VSModel::load($this);
     }
 
     public function postPublicSave() {
@@ -65,7 +65,7 @@ class VSSeoBackendController extends VSControllerBackend {
                     // Make sure revert path to real module path
                     $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($fromParts[0]));
                     // Get model
-                    $model = VSModel::getInstance()->load($moduleName);
+                    $model = VSModel::load($moduleName);
                     // Get item
                     $item = $model->getItem($itemId);
                     // Set meta information

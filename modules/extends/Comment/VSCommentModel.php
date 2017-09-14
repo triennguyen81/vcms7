@@ -40,7 +40,7 @@ class VSCommentModel extends VSModelBackend
             $userIds[]                    = $item->getAuthorId();
         }
 
-        $users = VSModel::getInstance()->load('Admin')->getAdmins($userIds);
+        $users = VSModel::load('Admin')->getAdmins($userIds);
         foreach ($comments as $item) {
             $item->setAuthor($users[$item->getAuthorId()]);
         }
@@ -51,7 +51,7 @@ class VSCommentModel extends VSModelBackend
     public function getItem($itemId = 0, $reload = false)
     {
         $item       = parent::getItem($itemId);
-        $adminModel = VSModel::getInstance()->load("Admin");
+        $adminModel = VSModel::load("Admin");
         $userIds    = array($item->getAuthorId());
         $users      = $adminModel->getAdmins($userIds);
         $item->setAuthor($users[$item->getAuthorId()]);

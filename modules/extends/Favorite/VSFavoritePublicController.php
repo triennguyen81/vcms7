@@ -30,8 +30,8 @@ class VSFavoritePublicController extends VSControllerPublic {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelItem = VSModel::getInstance()->load($this->model,"Item");
+        $this->model         = VSModel::load($this);
+        $this->modelItem = VSModel::load($this->model,"Item");
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
@@ -45,7 +45,7 @@ class VSFavoritePublicController extends VSControllerPublic {
      */
     public function checkLogin()
     {
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         if (!($user = $modelUser->getLoggedIn())) {
             VSAlert::setError($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
             VSSession::set('login_return', VSRequest::referrer());

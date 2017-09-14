@@ -30,7 +30,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
         $this->view->addNav($this->lang->t('menu_nav', 'Quản lý menu'));
     }
 
@@ -203,7 +203,7 @@ class VSMenuBackendController extends VSControllerBackend
     {
         $title = $this->request->post('keywords');
         try {
-            $articleModel = VSModel::getInstance()->load('Article');
+            $articleModel = VSModel::load('Article');
             $list         = $articleModel->search($title, array(), array('virtual' => ''));
             $this->view->render('Menu/searchArticle', array(
                 'articleSearchResults' => $list,
@@ -252,7 +252,7 @@ class VSMenuBackendController extends VSControllerBackend
         $key = $this->request->get('key');
 
         try {
-            $categoryModel    = VSModel::getInstance()->load('VSCategoryModel');
+            $categoryModel    = VSModel::load('VSCategoryModel');
             $moduleCategories = $categoryModel->getByModule($key);
 
             if (count($moduleCategories) < 2) {
@@ -405,10 +405,10 @@ class VSMenuBackendController extends VSControllerBackend
                 $chosenMenuId = $chosenMenu->getId();
             }
             // Getting list of articles
-            $articleModel   = VSModel::getInstance()->load('VSArticleModel');
+            $articleModel   = VSModel::load('VSArticleModel');
             $recentArticles = $articleModel->getRecent();
             // Getting module root categories
-            $categoryModel    = VSModel::getInstance()->load('VSCategoryModel');
+            $categoryModel    = VSModel::load('VSCategoryModel');
             $moduleCategories = $categoryModel->getModuleRootCategories();
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {

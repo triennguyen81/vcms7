@@ -26,8 +26,8 @@ class VSPromotionPublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->_entity           = VSEntity::getInstance()->load($this);
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, 'CouponCode/');
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, 'Quantity/');
+        $this->__modelCouponCode = VSModel::load($this, 'CouponCode/');
+        $this->__modelQuantity   = VSModel::load($this, 'Quantity/');
     }
 
     /**
@@ -120,7 +120,7 @@ class VSPromotionPublicModel extends VSModelPublic
         }
 
         // User must login to for once coupon code
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         $user      = $modelUser->getLoggedIn();
         if (false === $user) {
             throw new VSUnauthenticatedUserException(
@@ -140,7 +140,7 @@ class VSPromotionPublicModel extends VSModelPublic
         }
 
         // Check coupon code log
-        $modelCouponCodeLog = VSModel::getInstance()->load($this->__modelCouponCode, "CouponCodeLog");
+        $modelCouponCodeLog = VSModel::load($this->__modelCouponCode, "CouponCodeLog");
         if ($couponCode->getType() != VSPromotionCouponCodeType::MULTI_CODE) {
             if ($modelCouponCodeLog->hasUsedByUser($couponCode, $user)) {
                 throw new VSInvalidCouponCodeException(
@@ -164,13 +164,13 @@ class VSPromotionPublicModel extends VSModelPublic
         }
 
         // Getting cart to validate if cart total meet the minimum value
-        $modelCart = VSModel::getInstance()->load("Cart");
+        $modelCart = VSModel::load("Cart");
         $cart      = $modelCart->get();
 
         // Load products to cart
-        $modelProduct        = VSModel::getInstance()->load("Product");
+        $modelProduct        = VSModel::load("Product");
         $products            = $modelProduct->getByIds($cart->productIds());
-        $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct, "UserGroupPrice");
+        $modelUserGroupPrice = VSModel::load($modelProduct, "UserGroupPrice");
         $modelUserGroupPrice->loadForProducts($products);
         $cart->addProducts($products);
 

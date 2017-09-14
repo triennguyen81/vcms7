@@ -62,7 +62,7 @@ class VSProductOptionModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_itemModel = VSModel::getInstance()->load($this,'OptionItem');
+         $this->_itemModel = VSModel::load($this,'OptionItem');
      }
 
      public function getAll($active = false)

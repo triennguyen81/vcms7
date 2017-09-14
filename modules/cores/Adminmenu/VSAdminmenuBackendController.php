@@ -27,7 +27,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', 'Quản lý menu admin'), 'adminmenu');
     }

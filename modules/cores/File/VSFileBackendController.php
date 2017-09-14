@@ -581,9 +581,9 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model       = VSModel::getInstance()->load($this);
-        $this->modelType   = VSModel::getInstance()->load($this->model, 'Type');
-        $this->modelFolder = VSModel::getInstance()->load($this->model, 'Folder');
+        $this->model       = VSModel::load($this);
+        $this->modelType   = VSModel::load($this->model, 'Type');
+        $this->modelFolder = VSModel::load($this->model, 'Folder');
 
         $link = VSRequest::vs(0);
         $this->view->addNav($this->lang->t('file_nav', 'File'), $link);

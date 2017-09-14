@@ -74,7 +74,7 @@ class VSPosSaleModel extends VSModelERP {
 
          if(empty($data)) return false;
 
-         $modelAdmin = VSModel::getInstance()->load('Admin');
+         $modelAdmin = VSModel::load('Admin');
 
          $row = VSArray::first($data);
          $order = $this->modelOrder->parseEntity($row);
@@ -85,7 +85,7 @@ class VSPosSaleModel extends VSModelERP {
          $posSale->setOrder($order);
          $posSale->setUser($user);
          // Load order item
-         $modelOrderItem = VSModel::getInstance()->load($this->modelOrder, 'Item');
+         $modelOrderItem = VSModel::load($this->modelOrder, 'Item');
          $orderItems = $modelOrderItem->getByOrderId($order->getId());
          $order->addItems($orderItems);
 
@@ -107,7 +107,7 @@ class VSPosSaleModel extends VSModelERP {
              $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
          }
          elseif(!$this->admin->hasPermission('pos/owner')) {
-             $modelPos = VSModel::getInstance()->load('Pos');
+             $modelPos = VSModel::load('Pos');
              $posIds = $modelPos->getIdsByUser($this->admin);
              $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
          }
@@ -126,7 +126,7 @@ class VSPosSaleModel extends VSModelERP {
          $posSales = VSPosSales::getInstance();
          $statistic->setSales($posSales);
 
-         $modelAdmin = VSModel::getInstance()->load('Admin');
+         $modelAdmin = VSModel::load('Admin');
 
          $userIds = array();
          foreach($data as $row) {
@@ -167,7 +167,7 @@ class VSPosSaleModel extends VSModelERP {
              $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
          }
          elseif(!$this->admin->hasPermission('pos/owner')) {
-             $modelPos = VSModel::getInstance()->load('Pos');
+             $modelPos = VSModel::load('Pos');
              $posIds = $modelPos->getIdsByUser($this->admin);
              $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
          }
@@ -271,7 +271,7 @@ class VSPosSaleModel extends VSModelERP {
       */
      public function addToPos(VSPosEntity $pos, $data = array()) {
          // Load product model
-         $modelProduct = VSModel::getInstance()->load('Product');
+         $modelProduct = VSModel::load('Product');
          // First build order items
          $count = 0;
          $orderTotal = 0;
@@ -329,7 +329,7 @@ class VSPosSaleModel extends VSModelERP {
              'items' => $dataProducts
          );
 
-         $modelOrder = VSModel::getInstance()->load('Order');
+         $modelOrder = VSModel::load('Order');
          $orderId = $modelOrder->add($dataOrder);
 
          $this->add(array(
@@ -343,10 +343,10 @@ class VSPosSaleModel extends VSModelERP {
 
          // Add accounting
          if(VSModule::checkInstall('Accounting')) {
-             $modelPos = VSModel::getInstance()->load('Pos');
+             $modelPos = VSModel::load('Pos');
              // In case default account of this POS not existed yet
              $accounting = $modelPos->getDefaultAccounting($pos);
-             $modelAccounting = VSModel::getInstance()->load('Accounting');
+             $modelAccounting = VSModel::load('Accounting');
              // Add transaction
              // Get date from order
              $stringTime = $order->getCreatedAt();
@@ -399,7 +399,7 @@ class VSPosSaleModel extends VSModelERP {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
 
-         $this->modelOrder = VSModel::getInstance()->load('Order');
+         $this->modelOrder = VSModel::load('Order');
          $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }
 

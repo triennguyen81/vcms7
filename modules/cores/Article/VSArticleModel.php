@@ -144,7 +144,7 @@ class VSArticleModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {
-            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
 
@@ -166,7 +166,7 @@ class VSArticleModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {
-            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
 
@@ -189,7 +189,7 @@ class VSArticleModel extends VSModelBackend
         }
 
         // Adding tags
-        $tagModel = VSModel::getInstance()->load('Tag');
+        $tagModel = VSModel::load('Tag');
         $tagModel->addTags($this, $itemId, $tags);
     }
 
@@ -240,7 +240,7 @@ class VSArticleModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {
-            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
 
@@ -405,8 +405,8 @@ class VSArticleModel extends VSModelBackend
             }
 
             // Get categories
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
@@ -442,8 +442,8 @@ class VSArticleModel extends VSModelBackend
         $isSearch = false;
         $sql      = 'SELECT a.* FROM ' . $this->_tableName . ' a ';
         // Get categories
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+        $categoryModel       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($categoryModel, 'Object');
 
         /**
          * Determine condition
@@ -519,8 +519,8 @@ class VSArticleModel extends VSModelBackend
 
     public function getByCategory($id = 0)
     {
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+        $categoryModel       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($categoryModel, 'Object');
 
         $requestModule = VSRequest::vs(0);
         $categories    = array();
@@ -560,7 +560,7 @@ class VSArticleModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
             && VSModule::checkInstall('Product')) {
-            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProduct = VSModel::load('Product');
             $products     = $modelProduct->getRelatedProducts('Article', $article->getId());
             $article->addProducts($products);
         }

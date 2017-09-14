@@ -43,7 +43,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
          $data = $this->query($sql);
 
          $statistic = VSWarehouseStatistic::getInstance();
-         $modelTracking = VSModel::getInstance()->load($this,'Tracking');
+         $modelTracking = VSModel::load($this,'Tracking');
 
          $trackingTimes = array();
          foreach($data as $row) {
@@ -105,7 +105,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->modelTrackingItem = VSModel::getInstance()->load($this,'TrackingItem');
+         $this->modelTrackingItem = VSModel::load($this,'TrackingItem');
      }
 
      public function getAll($active = false)

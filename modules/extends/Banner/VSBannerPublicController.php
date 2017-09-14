@@ -25,8 +25,8 @@ class VSBannerPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load("Banner");
-        // $this->modelCategory = VSModel::getInstance()->load("Category");
+        $this->model = VSModel::load("Banner");
+        // $this->modelCategory = VSModel::load("Category");
     }
 
     public function category()

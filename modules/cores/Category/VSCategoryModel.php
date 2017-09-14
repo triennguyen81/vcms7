@@ -36,7 +36,7 @@ class VSCategoryModel extends VSCategory
      */
     public function isEmpty(VSCategoryEntity $category)
     {
-        $modelObject = VSModel::getInstance()->load($this, 'Object');
+        $modelObject = VSModel::load($this, 'Object');
 
         $result = $modelObject->count($this->_prefixCategoryObject . 'category_id=' . $category->getId());
 
@@ -105,9 +105,9 @@ class VSCategoryModel extends VSCategory
         $item = $this->getItem($itemId);
 
         $attributeGroupId    = $data['attribute_group_select'];
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);
@@ -175,7 +175,7 @@ class VSCategoryModel extends VSCategory
         $this->__saveAttribute($id, $data);
 
         $this->end();
-        VSModel::getInstance()->load('Path')->editPath($oldItem, $item);
+        VSModel::load('Path')->editPath($oldItem, $item);
 
         return true;
     }

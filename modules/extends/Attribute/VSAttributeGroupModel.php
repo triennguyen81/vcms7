@@ -53,7 +53,7 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - There was an error while unpluging group from object");
         }
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute = VSModel::load("Attribute");
         $modelAttribute->removeObject($objectType, $objectId);
 
         $this->end();

@@ -32,9 +32,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model             = VSModel::getInstance()->load($this);
-        $this->modelKeywordPrice = VSModel::getInstance()->load($this->model, "KeywordPrice");
-        $this->modelAdmin        = VSModel::getInstance()->load("Admin");
+        $this->model             = VSModel::load($this);
+        $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
+        $this->modelAdmin        = VSModel::load("Admin");
         $this->admin             = VSAdmin::getInstance()->getAuthenticated();
     }
 
@@ -43,7 +43,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $keywordId = $this->request->post('keyword_id');
             $name = $this->request->post('keyword');
 
-            $modelKeyword = VSModel::getInstance()->load($this->model, 'Keyword');
+            $modelKeyword = VSModel::load($this->model, 'Keyword');
             $keyword = $modelKeyword->getItem($keywordId);
 
             $modelKeyword->updateField($keyword->getId(), 'keyword', $name);
@@ -68,7 +68,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         ));
 
         $errors = $this->validate->getErrors($this);
-        $modelLabel = VSModel::getInstance()->load('Label');
+        $modelCategory = VSModel::load($this->model,'Achieve/AchieveCategory');
 
         if(empty($errors)) {
             try {
@@ -157,11 +157,11 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 throw new VSException('Không xác định được lĩnh vực để thêm từ khoá', 'seoservice_category_empty');
             }
 
-            $modelLabel = VSModel::getInstance()->load('Label');
+            $modelLabel = VSModel::load('Label');
             $category = $modelLabel->getItem($data['category_id']);
 
-            $modelAchieve = VSModel::getInstance()->load($this->model,'Achieve/');
-            $modelAchieve->modelKeyword = VSModel::getInstance()->load($this->model,'Keyword');
+            $modelAchieve = VSModel::load($this->model,'Achieve/');
+            $modelAchieve->modelKeyword = VSModel::load($this->model,'Keyword');
 
             $modelAchieve->start();
             $modelAchieve->addToCategory($category, $data);
@@ -185,8 +185,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
     }
 
     private function __getAchieveData($categoryId = 0) {
-        $modelCategory = VSModel::getInstance()->load('Category');
-        $categories = $modelCategory->getByModule('seocategory');
+        $modelCategory = VSModel::load($this->model, 'Category');
+        $categories = $modelCategory->getByModule('seoservice');
         VSArray::shift($categories);
 
         $category = null;
@@ -194,8 +194,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         $achieves = array();
         if(null !== $category) {
-            $modelAchieve = VSModel::getInstance()->load($this->model,'Achieve/');
-            $modelAchieve->modelKeyword = VSModel::getInstance()->load($this->model, 'Keyword');
+            $modelAchieve = VSModel::load($this->model,'Achieve/');
+            $modelAchieve->modelKeyword = VSModel::load($this->model, 'Keyword');
 
             $achieves = $modelAchieve->getByCategory($category);
         }
@@ -236,11 +236,11 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $quotationTime = $this->request->vs(3);
 
         // Get website
-        $modelWebsite = VSModel::getInstance()->load($this->model, "Website");
+        $modelWebsite = VSModel::load($this->model, "Website");
         $website      = $modelWebsite->getItem($websiteId);
 
         // Get price list
-        $this->modelKeywordPrice = VSModel::getInstance()->load($this->model, "KeywordPrice");
+        $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
         $prices                  = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
 
         $excel = VSFileExcel::create(array(
@@ -290,7 +290,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         if(empty($checkedPositions)) $checkedPositions[] = 5;
 
         // Get website
-        $modelWebsite = VSModel::getInstance()->load($this->model, "Website");
+        $modelWebsite = VSModel::load($this->model, "Website");
         $website      = $modelWebsite->getItem($websiteId);
         try {
             // Get client
@@ -330,7 +330,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             }
 
             $client       = null;
-            $modelWebsite = VSModel::getInstance()->load($this->model, "Website");
+            $modelWebsite = VSModel::load($this->model, "Website");
             $website      = $modelWebsite->has($domain);
             if (false !== $website) {
                 $websiteId = $website->getId();
@@ -365,8 +365,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             $currentRow              = 0;
             $quotations              = array();
-            $modelKeyword            = VSModel::getInstance()->load($this->model, "Keyword");
-            $this->modelKeywordPrice = VSModel::getInstance()->load($this->model, "KeywordPrice");
+            $modelKeyword            = VSModel::load($this->model, "Keyword");
+            $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
             // Get quotation time of current website
             $quotationTime = $this->modelKeywordPrice->getLastQuotationTimeByWebsiteId($websiteId) + 1;
             foreach ($excel->getWorksheetIterator() as $worksheet) {
@@ -462,7 +462,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 break;
             }
 
-            $modelSlack   = VSModel::getInstance()->load("Slack");
+            $modelSlack   = VSModel::load("Slack");
             $slackAccount = $modelSlack->getByAdminId($this->admin->getId());
             if (false !== $slackAccount) {
                 $userText = "<@" . $slackAccount->getUserId() . "|" . $this->admin->getName() . ">";

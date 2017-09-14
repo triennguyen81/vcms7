@@ -48,7 +48,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //     $data = $this->query($sql);
     //
     //     $couponCodes = array();
-    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     $modelPromotion = VSModel::load("Promotion");
     //     foreach($data as $row) {
     //         $couponCode = $this->parseEntity($row);
     //         $promotion = $modelPromotion->parseEntity($row);
@@ -69,10 +69,10 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      */
     public function log(VSUserEntity $user, VSOrderEntity $order)
     {
-        $modelCouponCodeLog  = VSModel::getInstance()->load($this, 'CouponCodeLog');
+        $modelCouponCodeLog  = VSModel::load($this, 'CouponCodeLog');
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
 
-        $modelCouponCodeLimit = VSModel::getInstance()->load($this, 'CouponCodeLimit');
+        $modelCouponCodeLimit = VSModel::load($this, 'CouponCodeLimit');
 
         $this->start();
         // Get applied coupon code
@@ -116,7 +116,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     // public function getItem($id = 0, $reload=false) {
     //     $couponCode = parent::getItem($id,$reload);
     //     // Get promotion
-    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     $modelPromotion = VSModel::load("Promotion");
     //     $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
     //     $couponCode->addParent($promotion);
     //

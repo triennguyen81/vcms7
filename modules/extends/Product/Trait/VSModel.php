@@ -28,7 +28,7 @@ trait VSProductModelTrait {
         }
         if(empty($attributeIds)) return;
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute = VSModel::load("Attribute");
         $attributes = $modelAttribute->getByIds($attributeIds);
         if(empty($attributes)) return;
 

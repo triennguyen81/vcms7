@@ -58,7 +58,7 @@ class VSNoteModel extends VSModelBackend {
      public function __construct()
      {
          parent::__construct();
-         $this->modelList = VSModel::getInstance()->load($this, "List");
+         $this->modelList = VSModel::load($this, "List");
          $this->_entity = VSEntity::getInstance()->load($this);
          $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }

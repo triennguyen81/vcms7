@@ -34,7 +34,7 @@ class VSControllerPublic extends VSController
     {
         parent::__construct();
 
-        $this->module = VSModel::getInstance()->load('Module');
+        $this->module = VSModel::load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
         $publicTheme = $this->setting->s('global_public_theme', 'public');
@@ -164,7 +164,7 @@ class VSControllerPublic extends VSController
     //     $action = VSRequest::vs(1);
     //     if($action == 'category') {
     //         $categoryId = VSRequest::vs(2);
-    //         $modelCategory = VSModel::getInstance()->load('Category');
+    //         $modelCategory = VSModel::load('Category');
     //         try {
     //             $category = $modelCategory->getItem($categoryId);
     //         }
@@ -174,7 +174,7 @@ class VSControllerPublic extends VSController
     //     }
     //
     //     if($action == 'detail') {
-    //         $model = VSModel::getInstance()->load($realModuleName);
+    //         $model = VSModel::load($realModuleName);
     //         try {
     //             $item = $model->getItem($item);
     //         } catch(VSException $e) { return 120; } // Item not existed

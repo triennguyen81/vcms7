@@ -22,8 +22,8 @@ class VSCoinOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
      * @param  VSUserEntity $user
      */
     public static function updateOrderId(VSUserEntity $user, VSOrderEntity $order) {
-        $modelCoin      = VSModel::getInstance()->load("Coin");
-        $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+        $modelCoin      = VSModel::load("Coin");
+        $modelCoinUsing = VSModel::load($modelCoin, "CoinUsing");
         $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
 
         if(false === $coinUsing) return;

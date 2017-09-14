@@ -128,7 +128,7 @@ class VSAdminModel extends VSAdmin
         }
 
         // Failed login tracking
-        $failedLoginModel = VSModel::getInstance()->load($this, 'VSFailedLoginModel');
+        $failedLoginModel = VSModel::load($this, 'VSFailedLoginModel');
         $lastFailedLogin  = $failedLoginModel->getLast($admin->getId());
         if (false !== $lastFailedLogin) {
             $lockUntil   = strtotime($lastFailedLogin->getLockUntil());
@@ -490,7 +490,7 @@ class VSAdminModel extends VSAdmin
             'password' => VSPassword::hash($data['password']),
         ));
 
-        $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
+        $modelPasswordReset = VSModel::load($this, 'VSPasswordResetModel');
         $modelPasswordReset->removePasswordReset($data['email']);
 
         return true;
@@ -500,12 +500,12 @@ class VSAdminModel extends VSAdmin
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelLogin  = VSModel::getInstance()->load($this, 'Login');
+        $this->modelLogin  = VSModel::load($this, 'Login');
 
         if (VSModule::checkInstall('Permission')) {
-            $this->modelPermission = VSModel::getInstance()->load('Permission');
-            $this->modelGroup      = VSModel::getInstance()->load($this->modelPermission, 'Group');
-            $this->modelRole       = VSModel::getInstance()->load($this->modelPermission, 'Role');
+            $this->modelPermission = VSModel::load('Permission');
+            $this->modelGroup      = VSModel::load($this->modelPermission, 'Group');
+            $this->modelRole       = VSModel::load($this->modelPermission, 'Role');
         }
     }
 }

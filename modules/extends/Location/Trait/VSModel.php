@@ -93,6 +93,6 @@ trait VSLocationModelTrait {
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelArea = VSModel::getInstance()->load($this, "Area");
+        $this->modelArea = VSModel::load($this, "Area");
     }
 }

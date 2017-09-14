@@ -12,7 +12,7 @@ class VSRestModel extends VSModelBackend {
          $itemId = parent::add($data);
          // Adding website to REST
          // First make address clean
-         $modelRestWebsite = VSModel::getInstance()->load($this,"Website");
+         $modelRestWebsite = VSModel::load($this,"Website");
          foreach($data['website'] as $key => $website) {
              $website['address'] = VSString::replace(trim($website['address'],"/"),"http://");
              $website['rest_id'] = $itemId;

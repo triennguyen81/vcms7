@@ -28,7 +28,7 @@ class VSCategoryBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
     }
 
     /**
@@ -83,7 +83,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
+            $modelCategoryObject = VSModel::load($this->model, 'Object');
             $modelCategoryObject->removeFromItem($type, $id, $categoryId);
         } catch (VSException $e) {
             $result['status']  = false;
@@ -100,7 +100,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $object       = $this->request->post('object');
             $objectId         = $this->request->post('id');
 
-            $modelCategoryObject = VSModel::getInstance()->load($this->model, 'Object');
+            $modelCategoryObject = VSModel::load($this->model, 'Object');
             $modelCategoryObject->addToItem(array($categoryId), $object, $objectId);
         });
     }
@@ -162,8 +162,8 @@ class VSCategoryBackendController extends VSControllerBackend
     private function __validateModule($moduleName = '')
     {
         // Check if module is installed
-        $moduleModel  = VSModel::getInstance()->load('Module');
-        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $moduleModel  = VSModel::load('Module');
+        $virtualModel = VSModel::load('Virtual');
         if ($moduleModel->checkInstall($moduleName) === false
             && $virtualModel->hasModule($moduleName) === false) {
             $msg = sprintf(
@@ -192,8 +192,8 @@ class VSCategoryBackendController extends VSControllerBackend
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'Group');
 
         // In case the add form submited
         $data            = $this->request->post();
@@ -284,7 +284,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $category = $this->model->add($data);
             $this->model->end();
 
-            VSModel::getInstance()->load('Path')->addPath($category);
+            VSModel::load('Path')->addPath($category);
 
             $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
             VSAlert::setSuccess($msg);
@@ -307,9 +307,9 @@ class VSCategoryBackendController extends VSControllerBackend
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         // On adding action, group have been selected
         $attributeGroup = $attributeGroupModel->getByObject($item);

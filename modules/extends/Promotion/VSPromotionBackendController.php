@@ -28,11 +28,11 @@ class VSPromotionBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model        = VSModel::getInstance()->load($this);
-        $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->model        = VSModel::load($this);
+        $this->modelProduct = VSModel::load('Product');
 
         $this->modelFile       = VSFile::getInstance();
-        $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
+        $this->modelCouponCode = VSModel::load($this->model, 'CouponCode/');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý chương trình KM'), $link);
@@ -47,7 +47,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion      = $this->model->getItem($promotionId);
-            $modelStatistic = VSModel::getInstance()->load($this->model, 'Statistic');
+            $modelStatistic = VSModel::load($this->model, 'Statistic');
             $statistic      = $modelStatistic->loadStatistic($promotion);
 
             $this->view->make(array(
@@ -86,7 +86,7 @@ class VSPromotionBackendController extends VSControllerBackend
         $couponCodeId      = $this->request->post('ccid');
         $collaboratorId    = $this->request->post('coid');
         $result            = array('status' => true);
-        $modelCollaborator = VSModel::getInstance()->load('Collaborator');
+        $modelCollaborator = VSModel::load('Collaborator');
 
         try {
             $this->modelCouponCode->addObjects($couponCodeId, 'Collaborator', array($collaboratorId));
@@ -104,7 +104,7 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $promotionId       = intval($this->request->post('promotionId'));
         $ccId              = intval($this->request->post('ccid'));
-        $modelCollaborator = VSModel::getInstance()->load('Collaborator');
+        $modelCollaborator = VSModel::load('Collaborator');
 
         $result = array(
             'items' => array(
@@ -234,7 +234,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
             $collaborators = array();
             if (VSModule::checkInstall('Collaborator')) {
-                $collaborators = VSModel::getInstance()->load('Collaborator')->getAll();
+                $collaborators = VSModel::load('Collaborator')->getAll();
             }
 
             $this->view->render('Promotion/form', array(
@@ -390,7 +390,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $products    = array();
             $productImgs = array();
             if (!empty($productIds)) {
-                $modelProduct = VSModel::getInstance()->load('Product');
+                $modelProduct = VSModel::load('Product');
                 $products     = $modelProduct->getByIds($productIds);
                 $productImgs  = $this->modelFile->getRepresentative('Product', $productIds);
             }
@@ -398,7 +398,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $users   = array();
             $userIds = $this->request->post('user_ids');
             if (!empty($userIds)) {
-                $modelUser = VSModel::getInstance()->load('User');
+                $modelUser = VSModel::load('User');
                 $users     = $modelUser->getByIds($userIds);
             }
 
@@ -466,7 +466,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function postUpdateCouponCodeLimit()
     {
-        $limitModel = VSModel::getInstance()->load($this->modelCouponCode, 'CouponCodeLimit');
+        $limitModel = VSModel::load($this->modelCouponCode, 'CouponCodeLimit');
 
         $id    = $this->request->post('pk');
         $value = $this->request->post('value');

@@ -24,8 +24,8 @@ class VSSupportonlineBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelLabel = VSModel::getInstance()->load('Label');
+        $this->model      = VSModel::load($this);
+        $this->modelLabel = VSModel::load('Label');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('supportonline_index_header', 'Hỗ trợ trực tuyến'), $link);

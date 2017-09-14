@@ -39,7 +39,7 @@ class VSSupportonlinePublicModel extends VSModelPublic
     public function __construct()
     {
         parent::__construct();
-        $this->__labelModel = VSModel::getInstance()->load('Label');
+        $this->__labelModel = VSModel::load('Label');
         $this->_entity      = VSEntity::getInstance()->load($this);
     }
 

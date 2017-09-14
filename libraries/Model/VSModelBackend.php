@@ -103,8 +103,8 @@ class VSModelBackend extends VSModel
 
         // Processing categories
         if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            $modelCategory       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, "Object");
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
             $this->_entity->addParentIds($categoryIds);
@@ -112,7 +112,7 @@ class VSModelBackend extends VSModel
         }
 
         if (!empty($data['files'])) {
-            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile = VSModel::load('File');
             $modelFile->addData($this->_entity, $data['files']);
         }
 
@@ -121,7 +121,7 @@ class VSModelBackend extends VSModel
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')
             && VSSetting::s('path_auto_add', 1)) {
-            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel = VSModel::load('Path');
             $pathModel->addPath($this->_entity);
         }
 
@@ -139,9 +139,9 @@ class VSModelBackend extends VSModel
         $item = $this->getItem($itemId);
 
         $attributeGroupId    = $data['attribute_group_select'];
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);
@@ -205,13 +205,13 @@ class VSModelBackend extends VSModel
         }
 
         if (!empty($data['files'])) {
-            $modelFile = VSModel::getInstance()->load('File');
+            $modelFile = VSModel::load('File');
             $modelFile->addData($this->_entity, $data['files']);
         }
 
         if ($this->_entity->hasField('slug')
             && VSSetting::s('path_auto_add', 1)) {
-            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel = VSModel::load('Path');
             $pathModel->editPath($oldItem, $item);
         }
 
@@ -270,9 +270,9 @@ class VSModelBackend extends VSModel
 
         // Delete attributes
         if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute', '', true);
+            $modelAttribute = VSModel::load('Attribute', '', true);
             $modelAttribute->removeObject($this, $itemId);
-            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
             $modelAttributeGroup->removeObject($this, $itemId);
         }
 
@@ -284,7 +284,7 @@ class VSModelBackend extends VSModel
 
     protected function _removeFileData($item)
     {
-        // $modelFile = VSModel::getInstance()->load('File');
+        // $modelFile = VSModel::load('File');
         // $modelFile->removeData($item);
     }
 
@@ -298,7 +298,7 @@ class VSModelBackend extends VSModel
         $itemPath = $item->getRealPath();
 
         try {
-            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel = VSModel::load('Path');
             $result    = $pathModel->removeByReal($itemPath);
         } catch (VSException $e) {
             $this->back();

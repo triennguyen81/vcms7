@@ -33,14 +33,14 @@ class VSFrontpageBackendController extends VSControllerBackend {
 
 			if (VSModule::checkInstall('Article')) {
 				// Get recent Article in admin
-				$article       = VSModel::getInstance()->load('Article');
+				$article       = VSModel::load('Article');
 				$recentArticle = $article->getRecent();
 				$this->view->addGlobal('recentArticle', $recentArticle);
 				$this->view->addGlobal('totalArticle', $article->countByStatus());
 			}
 			if (VSModule::checkInstall('Product')) {
 				// Get recent Product in admin
-				$this->modelProduct = VSModel::getInstance()->load('Product');
+				$this->modelProduct = VSModel::load('Product');
 				$recentProduct      = $this->modelProduct->getAll();
 				$this->view->addGlobal('recentProduct', $recentProduct);
 			}
@@ -62,7 +62,7 @@ class VSFrontpageBackendController extends VSControllerBackend {
 
 			$cpuload = floor(VSSystem::getServerLoad());
 			// Get info admin member
-			$admins      = VSModel::getInstance()->load('Admin');
+			$admins      = VSModel::load('Admin');
 			$members     = $admins->getAll();
 			$totalMember = count($members);
 			// Get news of vietsol.net
@@ -70,7 +70,7 @@ class VSFrontpageBackendController extends VSControllerBackend {
 			$vsnew = $rss->channel->item;
 			// End news
 			if (VSModule::checkInstall('Contact')) {
-				$contactModel = VSModel::getInstance()->load('Contact');
+				$contactModel = VSModel::load('Contact');
 				$this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
 				$this->view->addGlobal('itemContact', $contactModel->getAll());
 				// ddd($contactModel->getAll());
@@ -92,7 +92,7 @@ class VSFrontpageBackendController extends VSControllerBackend {
 				'freeRam'     => $freeRam,
 			);
 			if (VSModule::checkInstall('Module')) {
-				$modules         = VSModel::getInstance()->load('Module');
+				$modules         = VSModel::load('Module');
 				$vars['modules'] = $modules->getAll();
 
 				foreach ($vars['modules'] as $key => $value) {
@@ -104,7 +104,7 @@ class VSFrontpageBackendController extends VSControllerBackend {
 			}
 			if (VSModule::checkInstall('Order')) {
 				// Get total order on dashboard
-				$modelOrder            = VSModel::getInstance()->load('Order');
+				$modelOrder            = VSModel::load('Order');
 				$vars['totalOrder']    = $modelOrder->countByStatus();
 				$vars['finishedOrder'] = $modelOrder->countByStatus(VSOrderStatus::FINISHED);
 				$vars['cancelOrder']   = $modelOrder->countByStatus(VSOrderStatus::CANCELED);

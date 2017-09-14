@@ -28,9 +28,9 @@ class VSCoinPublicController extends VSControllerPublic {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelLog = VSModel::getInstance()->load($this->model,"CoinLog");
-        $this->modelUser     = VSModel::getInstance()->load('User');
+        $this->model         = VSModel::load($this);
+        $this->modelLog = VSModel::load($this->model,"CoinLog");
+        $this->modelUser     = VSModel::load('User');
     }
 
     public function postUse() {
@@ -57,16 +57,16 @@ class VSCoinPublicController extends VSControllerPublic {
                 throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
             }
 
-            $modelCart = VSModel::getInstance()->load("Cart");
+            $modelCart = VSModel::load("Cart");
             $cart = $modelCart->get();
-            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct = VSModel::load("Product");
             $products = $modelProduct->getByIds($cart->productIds());
-            $modelUserGroupPrice = VSModel::getInstance()->load($modelProduct,"UserGroupPrice");
+            $modelUserGroupPrice = VSModel::load($modelProduct,"UserGroupPrice");
             $modelUserGroupPrice->loadForProducts($products);
             $cart->addProducts($products);
             $cart->calculateTotal();
 
-            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $modelPromotion = VSModel::load("Promotion");
             $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
 
             $promotionHandler = VSPromotionHandler::getInstance();
@@ -76,7 +76,7 @@ class VSCoinPublicController extends VSControllerPublic {
             }
 
             // Get coin using entity
-            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+            $modelCoinUsing = VSModel::load($this->model,"CoinUsing");
             $coinUsing = $modelCoinUsing->getByUserId($user->getId());
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();

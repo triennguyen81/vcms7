@@ -73,7 +73,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
 
             foreach ($data as $v) {
                 $codeIds[]                                   = $v[$this->_fieldPrefix . 'code_id'];
-                $codes[$v[$this->_fieldPrefix . 'order_id']] = VSModel::getInstance()->load($this, 'CouponCode')->getItem($v[$this->_fieldPrefix . 'code_id']);
+                $codes[$v[$this->_fieldPrefix . 'order_id']] = VSModel::load($this, 'CouponCode')->getItem($v[$this->_fieldPrefix . 'code_id']);
             }
 
             if (!empty($codes)) {
@@ -107,7 +107,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
         );
 
         if (isset($data[0][$this->_fieldPrefix . 'code_id']) && !empty($data[0][$this->_fieldPrefix . 'code_id'])) {
-            $modelCouponCode = VSModel::getInstance()->load($this, 'CouponCode');
+            $modelCouponCode = VSModel::load($this, 'CouponCode');
             $code            = $modelCouponCode->getItem($data[0][$this->_fieldPrefix . 'code_id']);
 
             $dataObject = $this->get(array(), array(

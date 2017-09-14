@@ -32,7 +32,7 @@ class VSVirtualBackendController extends VSControllerBackend
         // Calling construct processing of parent
         parent::__construct();
         // Loading module's model
-        $this->model   = VSModel::getInstance()->load($this);
+        $this->model   = VSModel::load($this);
         // Get request module, in VCMS request module is first path of vs path
         $requestModule = $this->request->vs(0);
 

@@ -44,7 +44,7 @@ class VSSeoserviceModel extends VSModelBackend {
          $data['creator_id'] = $creatorId;
          $clientId = parent::add($data);
          // First make address clean
-         $modelSeoWebsite = VSModel::getInstance()->load($this,"Website");
+         $modelSeoWebsite = VSModel::load($this,"Website");
          foreach($data['website'] as $key => $website) {
              $website['domain'] = VSString::replace(trim($website['domain'],"/"),"http://");
              $website['client_id'] = $clientId;

@@ -17,12 +17,12 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
 
     public static function finalize(VSUserEntity $user, VSOrderEntity $order)
     {
-        $modelPromotion = VSModel::getInstance()->load('Promotion');
+        $modelPromotion = VSModel::load('Promotion');
         // $modelPromotion->getActiveByProducts($cartProducts, VSDateTime::create()->toDateTimeString());
-        // $modelProduct = VSModel::getInstance()->load('Product');
+        // $modelProduct = VSModel::load('Product');
         // $cartProducts = $modelProduct->getByIds($cart->productIds());
         // Log used coupon code
-        $modelCouponCode = VSModel::getInstance()->load($modelPromotion, 'CouponCode/');
+        $modelCouponCode = VSModel::load($modelPromotion, 'CouponCode/');
         $modelCouponCode->log($user, $order);
         // Cleaning applied promotion
         $promotionHandler  = VSPromotionHandler::getInstance();
@@ -35,7 +35,7 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
                 'order_total' => $order->getTotal() - $order->getShippingFee(),
             );
 
-            $modelPromotionLog = VSModel::getInstance()->load($modelPromotion, 'PromotionLog');
+            $modelPromotionLog = VSModel::load($modelPromotion, 'PromotionLog');
             foreach ($savedPromotionIds as $promotionId => $valid) {
                 $data['promotion_id'] = $promotionId;
                 $modelPromotionLog->add($data);

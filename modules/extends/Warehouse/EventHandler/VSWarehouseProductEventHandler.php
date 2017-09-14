@@ -23,10 +23,10 @@
       */
      public static function editProduct(VSProductEntity $product, $data = array()) {
          // Get POS model
-         $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+         $modelWarehouse = VSModel::load('Warehouse');
 
          if($product->getTitle() !== $data['title'] || $product->getSku() !== $data['sku']) {
-             $modelTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
+             $modelTracking = VSModel::load($modelWarehouse,'Tracking/');
              if($modelTracking->hasProduct($product)) {
                  $modelTarget->updateProduct($product, $data);
              }

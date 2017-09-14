@@ -40,8 +40,8 @@ trait VSPromotionModelTrait
     {
         parent::__construct();
         $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
+        $this->__modelCouponCode = VSModel::load($this, "CouponCode/");
+        $this->__modelQuantity   = VSModel::load($this, "Quantity/");
     }
 
     /**
@@ -141,7 +141,7 @@ trait VSPromotionModelTrait
 
         $data = $this->query($sql, array($promotion->getId(), 'Product'));
 
-        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProduct = VSModel::load('Product');
         foreach ($data as $row) {
             $product = $modelProduct->parseEntity($row);
             $promotion->addProduct($product);
@@ -189,7 +189,7 @@ trait VSPromotionModelTrait
 
         $data = $this->query($sql, array($promotion->getId(), 'User'));
 
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         foreach ($data as $row) {
             $user = $modelUser->parseEntity($row);
             $promotion->addUser($user);
@@ -216,7 +216,7 @@ trait VSPromotionModelTrait
                 return false;
             }
 
-            $productModel = VSModel::getInstance()->load('Product');
+            $productModel = VSModel::load('Product');
             $data         = current($data);
 
             return $productModel->getItem($data[$this->_discountProductPrefix . 'product_id']);

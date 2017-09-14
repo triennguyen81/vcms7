@@ -11,29 +11,29 @@ To load a model, you can use the following methods:
 
 #### Load model by an object:
 ```php
-VSModel::getInstance()->load($object);
+VSModel::load($object);
 ```
 `$object` in this case is the instance of an object. This will auto load a model instance by identified object. For example, if you want to load Article Model, the instance parameter can be any instance of Article module object.
 
 #### Load by module model name
 ```php
-VSModel::getInstance()->load('ModelName');
+VSModel::load('ModelName');
 ```
 `ModelName` here is main model of a module or main model of a library.
 
 #### Load a sub-model
 ```php
-VSModel::getInstance()->load($object,'SubModelName');
+VSModel::load($object,'SubModelName');
 ```
 `$object` is the instance of main model to get its sub-model. `SubModelName` is the name of sub-model.
 
 *** Note:** ***From version 1.2***, you can put a sub-model in a sub-folder of main model. In this case, the method to call sub-model will be:
 ```php
-VSModel::getInstance()->load($object,'Sub/');
+VSModel::load($object,'Sub/');
 ```
 The above command will load model in sub-folder & file name at `Sub/VSModulenameSubModel.php`. For example, assume the object is an Article instance and we call a model by following command:
 ```php
-VSModel::getInstance()->load($object,'File/');
+VSModel::load($object,'File/');
 ```
 This will call the model name VSArticleFileModel in file at `/Article/File/VSArticleFileModel.php`.
 

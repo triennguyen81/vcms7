@@ -75,7 +75,7 @@ class VSProductModel extends VSModelBackend
             ));
 
             // Get tracking model
-            $modelProductTracking = VSModel::getInstance()->load($this, 'Tracking');
+            $modelProductTracking = VSModel::load($this, 'Tracking');
             $modelProductTracking->increaseBought($product, $quantity);
         } catch (VSException $e) {return;}
     }
@@ -228,7 +228,7 @@ class VSProductModel extends VSModelBackend
         }
 
         // Loading bundle models
-        $optionModel = VSModel::getInstance()->load($this, 'Option/');
+        $optionModel = VSModel::load($this, 'Option/');
         $optionModel->setNoCommit();
         $optionItemModel = $optionModel->getItemModel();
         $optionItemModel->setNoCommit();
@@ -307,7 +307,7 @@ class VSProductModel extends VSModelBackend
         }
 
         // Loading bundle models
-        $bundleOptionModel = VSModel::getInstance()->load($this, 'Bundle/BundleOption');
+        $bundleOptionModel = VSModel::load($this, 'Bundle/BundleOption');
         $bundleOptionModel->setNoCommit();
         $bundleOptionItemModel = $bundleOptionModel->getItemModel();
         $bundleOptionItemModel->setNoCommit();
@@ -456,7 +456,7 @@ class VSProductModel extends VSModelBackend
             return;
         }
 
-        $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+        $modelUserGroupPrice = VSModel::load($this, 'UserGroupPrice');
         $products            = $this->getByIds($ids);
 
         foreach ($products as $configurationProduct) {
@@ -546,7 +546,7 @@ class VSProductModel extends VSModelBackend
      */
     public function getUnitId($unitValue = '')
     {
-        $modelUnit = VSModel::getInstance()->load($this, 'Unit');
+        $modelUnit = VSModel::load($this, 'Unit');
         $unitValue = VSString::ucFirst($unitValue);
 
         if (intval($unitValue) > 0) {
@@ -598,7 +598,7 @@ class VSProductModel extends VSModelBackend
 
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
+            $modelTierPrice = VSModel::load($this, 'TierPrice/');
             $modelTierPrice->addToProduct($productId, $data);
         }
 
@@ -622,19 +622,19 @@ class VSProductModel extends VSModelBackend
                 'user_group_id' => 0,
                 'price'         => $data['user_group_price']['price'],
             );
-            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+            $modelUserGroupPrice = VSModel::load($this, 'UserGroupPrice');
             $modelUserGroupPrice->add($userGroupPriceData);
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
             && !empty($data['article_ids'])) {
-            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle = VSModel::load('Article');
             $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load('Location');
+            $modelLocation = VSModel::load('Location');
             $product       = $this->getItem($productId);
             $modelLocation->addObject($product, $data['location']);
         }
@@ -656,7 +656,7 @@ class VSProductModel extends VSModelBackend
 
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
+            $modelTierPrice = VSModel::load($this, 'TierPrice/');
             $modelTierPrice->addToProduct($productId, $data);
         }
 
@@ -669,7 +669,7 @@ class VSProductModel extends VSModelBackend
         $this->__addNewBundleOptions($productId, $data);
 
         if (VSSetting::s('product_use_user_group_price', 0) == 1 && !empty($data['user_group_price'])) {
-            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+            $modelUserGroupPrice = VSModel::load($this, 'UserGroupPrice');
 
             $priceData = $data['user_group_price'];
             if (empty($priceData['id'])) {
@@ -687,13 +687,13 @@ class VSProductModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
             && !empty($data['article_ids'])) {
-            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle = VSModel::load('Article');
             $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load('Location');
+            $modelLocation = VSModel::load('Location');
             $modelLocation->addObject($product, $data['location']);
         }
 
@@ -834,8 +834,8 @@ class VSProductModel extends VSModelBackend
             return array();
         }
 
-        $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $sql = 'SELECT count(p.' . $this->_primaryKey . ') FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
@@ -855,8 +855,8 @@ class VSProductModel extends VSModelBackend
             return array();
         }
 
-        $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
@@ -889,12 +889,12 @@ class VSProductModel extends VSModelBackend
         // Add bundle options
         if ($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this, 'Bundle/BundleOption');
+            $bundleOptionModel = VSModel::load($this, 'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
         // Add product options
         if ($item->getType() != VSProductType::GROUPED) {
-            $optionModel = VSModel::getInstance()->load($this, 'Option/');
+            $optionModel = VSModel::load($this, 'Option/');
             $item->addOptions($optionModel->getByProductId($item->getId()));
         }
 
@@ -902,13 +902,13 @@ class VSProductModel extends VSModelBackend
         $this->loadConfigurableData($item);
         // Get tier price
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
-            $modelTierPrice = VSModel::getInstance()->load($this, 'TierPrice/');
+            $modelTierPrice = VSModel::load($this, 'TierPrice/');
             $modelTierPrice->loadForProduct($item);
         }
 
         // Get user price
         if (VSSetting::s('product_use_user_group_price', 0)) {
-            $modelUserGroupPrice = VSModel::getInstance()->load($this, 'UserGroupPrice');
+            $modelUserGroupPrice = VSModel::load($this, 'UserGroupPrice');
             $prices              = $modelUserGroupPrice->getByProduct($item);
             if ($prices !== false) {
                 $item->addUserGroupPrices($prices);
@@ -916,20 +916,20 @@ class VSProductModel extends VSModelBackend
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle = VSModel::load('Article');
             $articles     = $modelArticle->getRelatedArticles('Product', $item->getId());
             $item->addArticles($articles);
         }
 
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load('Location');
+            $modelLocation = VSModel::load('Location');
             $modelLocation->getByObject($item);
         }
 
         // Unit
         if (!empty($item->getUnitId()) && VSSetting::s(VSRequest::vs(0) . '_unit', 0)) {
-            $modelUnit = VSModel::getInstance()->load($this, 'Unit');
+            $modelUnit = VSModel::load($this, 'Unit');
             $unit      = $modelUnit->getItem($item->getUnitId());
             $item->setUnit($unit);
         }
@@ -1036,8 +1036,8 @@ class VSProductModel extends VSModelBackend
         $products = $this->parseEntities($data);
 
         // Get categories
-        $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
         $modelCategoryObject->mapItems($products, $modelCategory->getByModule('product'));
 
         return $products;
@@ -1053,8 +1053,8 @@ class VSProductModel extends VSModelBackend
         }
 
         // Get categories
-        $modelCategory       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
         $langCode            = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $totalRow            = 0;
         $requestModule       = VSRequest::vs(0);

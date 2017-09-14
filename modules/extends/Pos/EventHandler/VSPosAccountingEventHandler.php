@@ -24,7 +24,7 @@ class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandl
 
     public static function getAccountingFilters() {
         $user = VSAdmin::getInstance()->getAuthenticated();
-        $modelPos = VSModel::getInstance()->load('Pos');
+        $modelPos = VSModel::load('Pos');
         $ids = $modelPos->getIdsByUser($user);
 
         $filters = array(

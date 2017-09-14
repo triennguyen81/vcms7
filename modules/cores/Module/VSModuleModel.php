@@ -69,7 +69,7 @@ class VSModuleModel extends VSModule
         }
 
         // Start deleting menus
-        $modelMenu = VSModel::getInstance()->load('VSAdminmenuModel');
+        $modelMenu = VSModel::load('VSAdminmenuModel');
         $menuItems = $installer->getMenuItems();
         foreach ($menuItems['path'] as $path) {
             $menuItem = $modelMenu->getMenuByPath($path);
@@ -236,7 +236,7 @@ class VSModuleModel extends VSModule
     private function __addMenus(VSInstaller $installer)
     {
         // Getting menu model
-        $modelMenu = VSModel::getInstance()->load('Adminmenu');
+        $modelMenu = VSModel::load('Adminmenu');
         // Get menu items
         $menuItems = $installer->getMenuItems();
         if (empty($menuItems)) {
@@ -505,7 +505,7 @@ class VSModuleModel extends VSModule
         $menuPath  = strtolower($this->_entity->getClass());
         $menuOrder = $this->_entity->getId();
 
-        $modelMenu = VSModel::getInstance()->load('VSAdminmenuModel');
+        $modelMenu = VSModel::load('VSAdminmenuModel');
 
         // First checking if there is parent menu
         $parentMenu = $modelMenu->getMenuByPath('vcmsothers');

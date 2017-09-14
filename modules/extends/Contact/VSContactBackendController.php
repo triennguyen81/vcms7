@@ -28,8 +28,8 @@ class VSContactBackendController extends VSControllerBackend {
 	public function __construct() {
 		parent::__construct();
 
-		$this->model         = VSModel::getInstance()->load($this);
-		$this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+		$this->model         = VSModel::load($this);
+		$this->modelCategory = VSModel::load('VSCategoryModel');
 		$this->publicLang    = VSLanguagePublic::getInstance();
 
 		$link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -62,7 +62,7 @@ class VSContactBackendController extends VSControllerBackend {
 			$authorIds[] = intval($article->getAuthorId());
 		}
 		$authorIds  = array_unique($authorIds);
-		$adminModel = VSModel::getInstance()->load('Admin');
+		$adminModel = VSModel::load('Admin');
 		$authors    = $adminModel->getAdmins($authorIds);
 		$users      = $adminModel->getAll(array(
 			'active' => true,

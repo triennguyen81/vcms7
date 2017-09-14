@@ -13,8 +13,8 @@ class VSRest {
 
         unset($data['log']);
 
-        $model = VSModel::getInstance()->load("Rest");
-        $modelLog = VSModel::getInstance()->load($model,"RestLog");
+        $model = VSModel::load("Rest");
+        $modelLog = VSModel::load($model,"RestLog");
         $modelLog->add($logData);
 
         VSJson::response($data);

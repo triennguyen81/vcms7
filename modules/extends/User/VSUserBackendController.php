@@ -28,8 +28,8 @@ class VSUserBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "Group");
+        $this->model      = VSModel::load($this);
+        $this->modelGroup = VSModel::load($this->model, "Group");
 
         $this->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
@@ -66,7 +66,7 @@ class VSUserBackendController extends VSControllerBackend
 
         // Add items to saved option
         // if ($addType == 'edit') {
-        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+        //     $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
         //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
         //     $items           = $optionItemModel->getByIds($itemIds);
         // }
@@ -223,7 +223,7 @@ class VSUserBackendController extends VSControllerBackend
         $provinces = array();
         if(VSModule::checkInstall('Location')) {
             // Get location
-            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation = VSModel::load("Location");
             $locController = $modelLocation->getAPIController();
             $provinces = $locController->getProvinces();
             // $districts = $locController->getAreas($user->getProvince(), 'district');
@@ -243,7 +243,7 @@ class VSUserBackendController extends VSControllerBackend
             $this->modelGroup->loadForUsers(array($user->getId() => $user));
 
             // Get location
-            $modelLocation = VSModel::getInstance()->load("Location");
+            $modelLocation = VSModel::load("Location");
             $locController = $modelLocation->getAPIController();
             $provinces = $locController->getProvinces();
             $districts = $locController->getAreas($user->getProvince(), 'district');
@@ -371,7 +371,7 @@ class VSUserBackendController extends VSControllerBackend
 
             if(VSModule::checkInstall("Coin")) {
                 $user = $this->model->getItem($userId);
-                $modelCoin = VSModel::getInstance()->load("Coin");
+                $modelCoin = VSModel::load("Coin");
                 $modelCoin->addAccount($user);
             }
 

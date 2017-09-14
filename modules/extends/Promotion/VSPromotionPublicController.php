@@ -28,11 +28,11 @@ class VSPromotionPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model           = VSModel::getInstance()->load($this);
-        $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
-        $this->modelUser       = VSModel::getInstance()->load('User');
-        $this->modelCategory   = VSModel::getInstance()->load('VSCategoryModel');
-        $this->modelProduct    = VSModel::getInstance()->load('Product');
+        $this->model           = VSModel::load($this);
+        $this->modelCouponCode = VSModel::load($this->model, 'CouponCode/');
+        $this->modelUser       = VSModel::load('User');
+        $this->modelCategory   = VSModel::load('VSCategoryModel');
+        $this->modelProduct    = VSModel::load('Product');
         $this->modelFile       = VSFile::getInstance();
     }
 

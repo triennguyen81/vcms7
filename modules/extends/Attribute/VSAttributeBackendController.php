@@ -29,9 +29,9 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelItem  = VSModel::getInstance()->load($this->model, "AttributeItem");
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "AttributeGroup");
+        $this->model      = VSModel::load($this);
+        $this->modelItem  = VSModel::load($this->model, "AttributeItem");
+        $this->modelGroup = VSModel::load($this->model, "AttributeGroup");
         $this->modelFile  = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -86,8 +86,8 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function createGroup()
     {
-        $modelModule  = VSModel::getInstance()->load('Module');
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
+        $modelModule  = VSModel::load('Module');
+        $modelVirtual = VSModel::load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
@@ -320,8 +320,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $group->addModuleClasses($this->modelGroup->getModuleClasses($group->getId()));
         $group->addGroups($this->modelGroup->getChildren($group->getId()));
 
-        $modelModule  = VSModel::getInstance()->load('Module');
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
+        $modelModule  = VSModel::load('Module');
+        $modelVirtual = VSModel::load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
@@ -445,8 +445,8 @@ class VSAttributeBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $modelModule  = VSModel::getInstance()->load('Module');
-            $modelVirtual = VSModel::getInstance()->load('Virtual');
+            $modelModule  = VSModel::load('Module');
+            $modelVirtual = VSModel::load('Virtual');
 
             VSAlert::setError($errors);
 

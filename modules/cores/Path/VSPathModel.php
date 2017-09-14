@@ -161,7 +161,7 @@ class VSPathModel extends VSPath
     {
         $categoryId = $entity->lastParentId();
 
-        $categoryModel = VSModel::getInstance()->load('Category');
+        $categoryModel = VSModel::load('Category');
         $path          = $categoryModel->getPath($categoryId);
         if (empty($path)) {
             return '';
@@ -300,7 +300,7 @@ class VSPathModel extends VSPath
 
         if ($this->__hasVar($slugFormat, $parentVar)) {
             // Getting parent item
-            $categoryModel = VSModel::getInstance()->load('Category');
+            $categoryModel = VSModel::load('Category');
 
             $path = $categoryModel->getPath($entity->getParentId());
 
@@ -651,12 +651,12 @@ class VSPathModel extends VSPath
                     return;
                 }
 
-                $virtualModel = VSModel::getInstance()->load('Virtual');
+                $virtualModel = VSModel::load('Virtual');
                 $module       = $virtualModel->getModule($modulePath);
                 $moduleName   = $module->getClass();
             }
 
-            $objModel = VSModel::getInstance()->load($moduleName);
+            $objModel = VSModel::load($moduleName);
             $item     = $objModel->getItem($id);
 
             if (!$item->hasField('status')) {

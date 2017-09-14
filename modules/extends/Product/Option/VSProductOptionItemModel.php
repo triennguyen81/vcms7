@@ -21,7 +21,7 @@ class VSProductOptionItemModel extends VSModelBackend {
       */
      public function hasValue($itemId = 0) {
          $item = $this->getItem($itemId);
-         $optionModel = VSModel::getInstance()->load($this,"Option");
+         $optionModel = VSModel::load($this,"Option");
          $option = $optionModel->getItem($item->getOptionId());
          $group = VSProductOptionInputType::getGroup($option->getType());
 

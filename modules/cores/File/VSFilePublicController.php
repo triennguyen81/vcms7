@@ -32,7 +32,7 @@ class VSFilePublicController extends VSControllerBackend
 
         $this->model         = VSFile::getInstance();
         $this->modelTypes    = VSFileType::getInstance();
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+        $this->modelCategory = VSModel::load('VSCategoryModel');
     }
 
     private function __processUpload($folderId)

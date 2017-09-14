@@ -282,7 +282,7 @@ class VSModel
         $item = clone $this->_entity->init(current($data));
 
         if ($this->_useCategory) {
-            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategory = VSModel::load('Category');
             $categories    = $modelCategory->getByItem($item);
 
             $item->addParents($categories);
@@ -341,7 +341,7 @@ class VSModel
         }
 
         if ($this->_useCategory) {
-            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategory = VSModel::load('Category');
             $item->addParents($modelCategory->getByItem($item));
         }
 
@@ -927,7 +927,7 @@ class VSModel
      * @param string $functionName function want to call after loading Model.
      * @return object return model object loaded
      */
-    public function load($argument, $className = '', $forceBackend = false)
+    public static function load($argument, $className = '', $forceBackend = false)
     {
         // Argument must be pass to this method
         if (empty($argument)) {

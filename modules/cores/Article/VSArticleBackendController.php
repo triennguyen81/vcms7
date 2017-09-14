@@ -29,8 +29,8 @@ class VSArticleBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load('VSCategoryModel');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
@@ -67,7 +67,7 @@ class VSArticleBackendController extends VSControllerBackend
         $result = array('status' => true);
 
         try {
-            $virtualModel = VSModel::getInstance()->load('Virtual');
+            $virtualModel = VSModel::load('Virtual');
             $modules      = $virtualModel->getByParentClass('Article');
 
             $data       = array();
@@ -167,7 +167,7 @@ class VSArticleBackendController extends VSControllerBackend
         $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
 
         // Get virtual modules to filter
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
+        $modelVirtual = VSModel::load('Virtual');
         $modules      = $modelVirtual->getByParentClass('Article');
 
         $this->view->render('Article/list.select', array(
@@ -219,7 +219,7 @@ class VSArticleBackendController extends VSControllerBackend
             $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds  = array_unique($authorIds);
-        $adminModel = VSModel::getInstance()->load('Admin');
+        $adminModel = VSModel::load('Admin');
         $authors    = $adminModel->getAdmins($authorIds);
         $users      = $adminModel->getAll(array(
             'active' => true,
@@ -297,7 +297,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $list = $this->model->search($title, array(), $extra);
 
-            $adminModel = VSModel::getInstance()->load('Admin');
+            $adminModel = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
                 $authorIds = array();

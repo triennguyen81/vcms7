@@ -162,7 +162,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
      public function __construct()
      {
          parent::__construct();
-         $this->__productModel = VSModel::getInstance()->load('Product');
+         $this->__productModel = VSModel::load('Product');
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 

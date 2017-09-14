@@ -100,7 +100,7 @@ class VSTagPublicModel extends VSTag
     {
         $tag = $this->getBySlug($slug);
 
-        $objModel   = VSModel::getInstance()->load($moduleName);
+        $objModel   = VSModel::load($moduleName);
         $tblName    = $objModel->getTableName();
         $primaryKey = $objModel->getPrimaryKey();
 

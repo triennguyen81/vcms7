@@ -6,7 +6,7 @@ class VSQuocanhConverter {
         if($page < 1) $page = 1;
 
         // Converting articles custom field to attributes
-        $modelArticle = VSModel::getInstance()->load("Article");
+        $modelArticle = VSModel::load("Article");
         $modelArticle->virtualFilter = false;
 
         $limit = 50;
@@ -18,8 +18,8 @@ class VSQuocanhConverter {
 
         if(empty($articles)) VSRedirect::to("importer");
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
-        $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+        $modelAttribute = VSModel::load("Attribute");
+        $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
         foreach($articles as $article) {
             $modelAttributeGroup->addObject(1, $article);
             $attributeValues[1] = $article->getStart();

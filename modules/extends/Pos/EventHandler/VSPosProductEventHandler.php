@@ -23,15 +23,15 @@ class VSPosProductEventHandler extends VSEventHandler implements VSEventHandlerI
      */
     public static function editProduct(VSProductEntity $product, $data = array()) {
         // Get POS model
-        $modelPos = VSModel::getInstance()->load('Pos');
+        $modelPos = VSModel::load('Pos');
         // Log price change
         if(floatval($product->getPrice()) !== floatval($data['price'])) {
-            $modelTargetPrice = VSModel::getInstance()->load($modelPos,'Target/TargetPrice');
+            $modelTargetPrice = VSModel::load($modelPos,'Target/TargetPrice');
             $modelTargetPrice->addProductPriceChange($product, $data['price']);
         }
 
         if($product->getTitle() !== $data['title'] || $product->getSku() !== $data['sku']) {
-            $modelTarget = VSModel::getInstance()->load($modelPos,'Target/');
+            $modelTarget = VSModel::load($modelPos,'Target/');
             if($modelTarget->hasProduct($product)) {
                 $modelTarget->updateProduct($product, $data);
             }

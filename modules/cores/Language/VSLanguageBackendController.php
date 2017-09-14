@@ -27,7 +27,7 @@ class VSLanguageBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $title = $this->lang->t('language_nav', 'Quản lý ngôn ngữ');
         $this->view->addNav($title, 'language');

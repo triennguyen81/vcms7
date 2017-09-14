@@ -25,7 +25,7 @@ class VSPromotionCartEventHandler extends VSEventHandler implements VSEventHandl
         $code = VSString::trim(VSRequest::post('coupon_code'));
         if(empty($code)) return;
 
-        $modelPromotion           = VSModel::getInstance()->load("Promotion");
+        $modelPromotion           = VSModel::load("Promotion");
         $couponCode = $modelPromotion->applyCouponCode($code);
         VSAlert::setMessages(
             sprintf(self::$lang->t('promotion_use_coupon_code',"Bạn đã sử dụng mã %s cho giỏ hàng"),$couponCode->getCode())
@@ -36,16 +36,16 @@ class VSPromotionCartEventHandler extends VSEventHandler implements VSEventHandl
      * A trigger to remove invalid coupon code when cart remove item.
      */
     public static function removeCartCouponCode() {
-        $modelCart = VSModel::getInstance()->load("Cart");
+        $modelCart = VSModel::load("Cart");
         $cart = $modelCart->get();
 
-        $modelPromotion = VSModel::getInstance()->load("Promotion");
+        $modelPromotion = VSModel::load("Promotion");
         $promotionHandler = VSPromotionHandler::getInstance();
         $promotion = $promotionHandler->getInputCouponCode();
 
         if(false === $promotion) return;
 
-        $modelProduct = VSModel::getInstance()->load("Product");
+        $modelProduct = VSModel::load("Product");
         $products = $modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
         $cart->calculateTotal();

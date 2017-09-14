@@ -42,7 +42,7 @@ class VSVirtualModel extends VSVirtual
         parent::setNoCommit();
         parent::remove($moduleId);
 
-        $model = VSModel::getInstance()->load($module->getParentClass());
+        $model = VSModel::load($module->getParentClass());
         $result = $model->massDelete(array(
             $model->getFieldPrefix().'virtual' => $module->getParentClass()
         ));
@@ -93,7 +93,7 @@ class VSVirtualModel extends VSVirtual
         }
 
         // Getting parent model
-        $parentModel  = VSModel::getInstance()->load($virtual->getParentClass());
+        $parentModel  = VSModel::load($virtual->getParentClass());
         $parentEntity = $parentModel->parseEntity(array());
 
         // Begin transaction
@@ -124,7 +124,7 @@ class VSVirtualModel extends VSVirtual
         // Creating menu
         try {
             if ($createMenu) {
-                $menuModel = VSModel::getInstance()->load('Adminmenu');
+                $menuModel = VSModel::load('Adminmenu');
                 $menuData  = array(
                     'title'  => $virtual->getName(),
                     'path'   => strtolower($virtual->getClass()),
@@ -176,7 +176,7 @@ class VSVirtualModel extends VSVirtual
 
         $virtual = $this->parseEntity(current($data));
 
-        $moduleModel = VSModel::getInstance()->load('Module');
+        $moduleModel = VSModel::load('Module');
 
         return $moduleModel->getByClass($virtual->getParentClass());
     }

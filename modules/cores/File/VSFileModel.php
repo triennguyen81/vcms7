@@ -334,8 +334,8 @@ class VSFileModel extends VSFile {
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelType = VSModel::getInstance()->load($this,'Type');
-        $this->modelData = VSModel::getInstance()->load($this,'Data');
+        $this->modelType = VSModel::load($this,'Type');
+        $this->modelData = VSModel::load($this,'Data');
     }
 
     public function getAll($active = false)

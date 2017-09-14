@@ -40,7 +40,7 @@ class VSCoinLogModel extends VSModelBackend {
         if(empty($limit)) $limit = VSSetting::s('coin_log_limit',25);
 
         $data = $this->getPagingByCustomSQL($sql, $limit, true);
-        $modelOrder = VSModel::getInstance()->load("Order");
+        $modelOrder = VSModel::load("Order");
 
         $logs = array();
         foreach($data as $row) {
