@@ -143,16 +143,16 @@ class VSMenu extends VSBinaryTree
             // If menu is empty, mean no item created,
             // appear the instruction message if current user has logged in admin
             $view = VSView::getInstance();
-            /*if(empty($menuItems)) {
-            $admin = VSAdmin::getInstance()->getAuthenticated();
-            if(null !== $admin) {
-            echo $view->render('Menu/message',array(
-            'menu' => $menu
-            ));
-            }
+            if (empty($menuItems)) {
+                $admin = VSAdmin::getInstance()->getAuthenticated();
+                if (null !== $admin) {
+                    echo $view->render('Menu/message', array(
+                        'menu' => $menu,
+                    ));
+                }
 
-            return;
-            }*/
+                return;
+            }
 
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
             // Creating cache

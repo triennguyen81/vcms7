@@ -41,7 +41,7 @@
             <h3 class="box-title">{% lang permission_current_list = "Danh Sách Quyền" %}</h3>
         </div>
         <div class="box-body no-padding">
-            <table class="table">
+            <table class="table table-hover">
                 <tr>
                 <th style="width: 40px">{% lang permission_id = "ID" %}</th>
                 <th style="width: 240px">{% lang permission_title %}</th>
@@ -54,7 +54,7 @@
                     {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
                 <td>{{ permission.getPath }}</td>
                 <td>
-                    <div class="checkbox">
+                    <div class="checkbox" style="margin-top:0">
                       <input value="{{ permission.getId }}" class="minimal" type="checkbox"{% if group.hasPermissionId(permission.getId) %}checked{% endif %} />
                   </div>
                 </td>
