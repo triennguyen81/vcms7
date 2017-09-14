@@ -179,6 +179,8 @@ class VSPosModel extends VSModelERP
     }
 
     public function getWarehouseIdsByUser(VSAdminEntity $user) {
+        if($user->hasPermission('pos/owner')) return;
+        
         $sql = 'SELECT '.$this->_prefixPosWarehouse.'warehouse_id AS id FROM '.$this->_tablePosWarehouse.' pw
             LEFT JOIN '.$this->_tableRole.' r
                 ON r.'.$this->_prefixRole.'pos_id = '.$this->_prefixPosWarehouse.'pos_id
