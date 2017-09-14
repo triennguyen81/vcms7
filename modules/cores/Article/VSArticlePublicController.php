@@ -116,7 +116,7 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::request(VSRequest::vs(0), $article->getId());
         }
         // Load Article documents on category
-        $articleDocs = VSFileHandler::requestFeatured('article_docs', VSArray::keys($articles));
+        $articleDocs = VSFileHandler::requestFeatured(VSRequest::vs(0) . '_docs', VSArray::keys($articles));
 
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
