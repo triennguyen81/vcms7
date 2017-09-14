@@ -149,15 +149,30 @@ class VSPosModel extends VSModelERP
     }
 
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        if(empty($keyword)) return array();
+        
+        $joins = [];
         $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            AND '.$this->_fieldPrefix.'is_deleted = 0
-            AND '.$this->_fieldPrefix.'status = 1';
+        $conditions[] = 'p.'.$this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND p.'.$this->_fieldPrefix.'is_deleted = 0
+            AND p.'.$this->_fieldPrefix.'status = 1';
 
         if(!empty($ignoreIds))
-            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
+            $conditions[] = 'p.'.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+        if(!$this->admin->hasPermission('pos/owner')) {
+            $joins[] = 'LEFT JOIN '.$this->_tableRole.' r
+                ON r.'.$this->_prefixRole.'pos_id = '.$this->_primaryKey;
+            $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
+        }
+
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p ';
+        if(!empty($joins)) {
+            $sql .= VSString::implode(' ', $joins);
+        }
+
+        $sql .= 'WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
