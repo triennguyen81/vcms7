@@ -30,7 +30,7 @@ class VSCommentPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model   = VSModel::getInstance()->load($this);
+        $this->model   = VSModel::load($this);
         $this->captcha = VSCaptcha::getInstance();
     }
 
@@ -44,7 +44,7 @@ class VSCommentPublicController extends VSControllerPublic
 
     public function postSend()
     {
-        $commentModel = VSModel::getInstance()->load('Comment');
+        $commentModel = VSModel::load('Comment');
         $result       = array(
             'error_msg'   => array(),
             'success_msg' => '',

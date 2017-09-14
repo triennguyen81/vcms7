@@ -30,11 +30,11 @@ class VSArticlePublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model        = VSModel::getInstance()->load($this);
+        $this->model        = VSModel::load($this);
         $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+        $this->modelCategory = VSModel::load('VSCategoryModel');
 
         // Module breadcrumb
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
@@ -154,12 +154,12 @@ class VSArticlePublicController extends VSControllerPublic
 
             if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
-                $modelProduct = VSModel::getInstance()->load('Product');
+                $modelProduct = VSModel::load('Product');
                 $modelProduct->loadRelatedProducts(array($article->getId() => $article));
             }
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                $modelAttribute = VSModel::getInstance()->load('Attribute');
+                $modelAttribute = VSModel::load('Attribute');
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
             }
 
@@ -252,7 +252,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Tracking article views
             if (VSSetting::s($this->request->vs(0) . '_view_tracking', 0)) {
-                $modelTracking = VSModel::getInstance()->load($this->model, 'Tracking');
+                $modelTracking = VSModel::load($this->model, 'Tracking');
                 $modelTracking->increase($article);
             }
 

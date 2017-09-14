@@ -374,7 +374,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             }
 
             // Get orders linked to coupon code
-            $orderModel = VSModel::getInstance()->load('Order');
+            $orderModel = VSModel::load('Order');
             $sql        = 'SELECT ' .
             $this->_logsPrefix . 'code_id,' . $this->_logsPrefix . 'order_id ' .
             'FROM ' . $this->_tableLogs . ' ' .

@@ -5,12 +5,12 @@ class VSElearningPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelClass = VSModel::getInstance()->load($this->model,'ElearningClass');
-        $this->modelExercise = VSModel::getInstance()->load($this->model,'ElearningExercise');
-        $this->modelAnswer = VSModel::getInstance()->load($this->model,'ElearningAnswer');
-        $this->modelUser     = VSModel::getInstance()->load('User');
-        $this->modelCategory     = VSModel::getInstance()->load('VSCategoryModel');
+        $this->model         = VSModel::load($this);
+        $this->modelClass = VSModel::load($this->model,'ElearningClass');
+        $this->modelExercise = VSModel::load($this->model,'ElearningExercise');
+        $this->modelAnswer = VSModel::load($this->model,'ElearningAnswer');
+        $this->modelUser     = VSModel::load('User');
+        $this->modelCategory     = VSModel::load('VSCategoryModel');
         $this->modelFile     = VSFile::getInstance();
     }
 

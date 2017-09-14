@@ -133,7 +133,7 @@ class VCMSInstallController
             $checkedModules = $this->session->get('checked_modules');
             $extendModules  = array_diff($checkedModules, $coreModules);
 
-            $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+            $moduleModel = VSModel::load('VSModuleModel');
             foreach ($extendModules as $moduleName) {
                 $moduleModel->install($moduleName);
                 $this->setMessage("Đăng ký module " . $moduleName . " thành công...");
@@ -146,7 +146,7 @@ class VCMSInstallController
                 'first_name' => 'Admin',
                 'status'     => '1',
             );
-            $adminModel = VSModel::getInstance()->load('VSAdminModel');
+            $adminModel = VSModel::load('VSAdminModel');
 
             $adminModel->add($adminData);
 
@@ -303,7 +303,7 @@ class VCMSInstallController
 
         if(empty($menuItems)) return; // Do nothing
 
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        $menuModel = VSModel::load('VSAdminmenuModel');
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
@@ -353,7 +353,7 @@ class VCMSInstallController
             'modules_version'      => $installer->getVersion(),
         );
 
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $moduleModel = VSModel::load('VSModuleModel');
         $module      = $moduleModel->parseEntity($moduleData);
 
         $module->setTitle($installer->getTitle());

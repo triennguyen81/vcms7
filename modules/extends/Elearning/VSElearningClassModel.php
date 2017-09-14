@@ -128,7 +128,7 @@ class VSElearningClassModel extends VSModelBackend {
 
         if($data['exercise_ids'] && $data['end_times_exercise']){
             $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
-            $modelExercise = VSModel::getInstance()->load($this, 'Exercise');
+            $modelExercise = VSModel::load($this, 'Exercise');
             $modelExercise->removeFromItem('class',$id);
             $modelExercise->addToItems('class',$id, $data_exercise);
         }
@@ -154,7 +154,7 @@ class VSElearningClassModel extends VSModelBackend {
          if($data['exercise_ids'] && $data['end_times_exercise']){
 
             $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
-            $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+            $modelExercise = VSModel::load($this, "Exercise");
             $modelExercise->addToItems('class', $classId, $data_exercise);
          }
          
@@ -198,7 +198,7 @@ class VSElearningClassModel extends VSModelBackend {
 
         $classes = $this->parseEntities($data);
          //Load Teacher for class(need help upgrade this code to optimize)
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         foreach ($classes as $key => $value) {
             $idTeachers=$this->getTeacherById($value->getId());
             $teachers = $modelUser->getByIds($idTeachers);
@@ -218,7 +218,7 @@ class VSElearningClassModel extends VSModelBackend {
         
         if(VSSetting::s(VSRequest::vs(0).'_has_related_user',0)
         && VSModule::checkInstall("User")) {
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             $idTeachers=$this->getTeacherById($class->getId());
             $teachers = $modelUser->getByIds($idTeachers);
             $class->addTeachers($teachers);
@@ -229,12 +229,12 @@ class VSElearningClassModel extends VSModelBackend {
        }
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {
-            $modelLesson= VSModel::getInstance()->load('Elearning');
+            $modelLesson= VSModel::load('Elearning');
             $lessons = $modelLesson->getByClassId($class->getId());
             $class->addLessons($lessons);
         }
 
-        $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+        $modelExercise = VSModel::load($this, "Exercise");
         $exercise = $modelExercise->getExerciseObjects('class', array($class->getId()));
         $class->addExercises($exercise);
         

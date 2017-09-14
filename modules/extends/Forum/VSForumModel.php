@@ -109,8 +109,8 @@ class VSForumModel extends VSModelBackend
             }
 
             // Get categories
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
@@ -145,8 +145,8 @@ class VSForumModel extends VSModelBackend
 
     public function getByCategory($id = 0)
      {
-         $categoryModel       = VSModel::getInstance()->load('Category');
-         $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+         $categoryModel       = VSModel::load('Category');
+         $modelCategoryObject = VSModel::load($categoryModel, "Object");
 
          $categories = $categoryModel->getByModule('Elearning');
          if(empty($categories)) return array();

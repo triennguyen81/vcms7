@@ -29,7 +29,7 @@ class VSVirtualPublicController
      */
     public function __construct()
     {
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $requestModule = VSRequest::vs(0);
 

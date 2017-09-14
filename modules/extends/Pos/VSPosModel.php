@@ -49,9 +49,9 @@ class VSPosModel extends VSModelERP
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPosEntity');
 
-        $this->modelTarget = VSModel::getInstance()->load($this, 'Target/');
-        $this->modelTargetPrice = VSModel::getInstance()->load($this,'Target/TargetPrice');
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'Target/TargetWeekdays');
+        $this->modelTarget = VSModel::load($this, 'Target/');
+        $this->modelTargetPrice = VSModel::load($this,'Target/TargetPrice');
+        $this->modelTargetWeekdays = VSModel::load($this, 'Target/TargetWeekdays');
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
@@ -66,7 +66,7 @@ class VSPosModel extends VSModelERP
     public function updateField($posId = 0, $field = '', $value = '') {
         parent::updateField($posId, $field, $value);
 
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         $accounting = $modelAccounting->hasDefaultOfObject('Pos', $posId);
         // If default accounting does exist, synchronize status
         if(false !== $accounting) {
@@ -75,7 +75,7 @@ class VSPosModel extends VSModelERP
 
         $warehouse = $this->hasWarehouse($posId);
         if(false !== $warehouse) {
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse = VSModel::load('Warehouse');
             $modelWarehouse->updateField($warehouse->getId(), $field, $value);
         }
 
@@ -90,12 +90,12 @@ class VSPosModel extends VSModelERP
         parent::remove($posId);
         $warehouse = $this->hasWarehouse($posId);
         if(false !== $warehouse) {
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse = VSModel::load('Warehouse');
             $modelWarehouse->remove($warehouse->getId());
         }
 
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
         // If default accounting does not exist, create it
@@ -112,12 +112,12 @@ class VSPosModel extends VSModelERP
         $this->updateField($pos->getId(), 'is_deleted', 0);
         $warehouse = $this->hasWarehouse($pos->getId());
         if(false !== $warehouse) {
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse = VSModel::load('Warehouse');
             $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 0);
         }
 
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
         // If default accounting does not exist, create it
@@ -134,12 +134,12 @@ class VSPosModel extends VSModelERP
         $this->updateField($pos->getId(), 'is_deleted', 1);
         $warehouse = $this->hasWarehouse($pos->getId());
         if(false !== $warehouse) {
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse = VSModel::load('Warehouse');
             $modelWarehouse->updateField($warehouse->getId(),'is_deleted', 1);
         }
 
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
         // If default accounting does not exist, create it
@@ -230,7 +230,7 @@ class VSPosModel extends VSModelERP
             GROUP BY '.$this->_prefixPermission.'id';
         $data = $this->query($sql);
 
-        $modelPermission = VSModel::getInstance()->load('Permission');
+        $modelPermission = VSModel::load('Permission');
         foreach($data as $row) {
             $permission = $modelPermission->parseEntity($row);
             $admin->setPermission($permission->getPath(), true);
@@ -448,7 +448,7 @@ class VSPosModel extends VSModelERP
             throw new VSException(__METHOD__.' - Pos id is empty to add target');
         }
 
-        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProduct = VSModel::load('Product');
 
         foreach ($data['product_ids'] as $key => $productId) {
             if (empty($productId)) {
@@ -503,7 +503,7 @@ class VSPosModel extends VSModelERP
 
         $row = VSArray::first($data);
         $warehouseId = $row[$this->_prefixPosWarehouse.'warehouse_id'];
-        $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+        $modelWarehouse = VSModel::load('Warehouse');
         // Check if warehouse is alreay exist
         $warehouse = $modelWarehouse->hasId($warehouseId);
         if (false === $warehouse) {
@@ -537,7 +537,7 @@ class VSPosModel extends VSModelERP
         // Check if POS has its internal warehouse yet
         $pos = parent::getItem($posId);
         $warehouse = $this->hasWarehouse($posId);
-        $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+        $modelWarehouse = VSModel::load('Warehouse');
         if (false === $warehouse) {
             // Creating internal warehouse with info same as POS
             $warehouseId = $modelWarehouse->add(array(
@@ -565,9 +565,9 @@ class VSPosModel extends VSModelERP
         }
 
         // Loading neccessary model
-        $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse,'Tracking/');
-        $modelWarehouseTrackingItem = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingItem');
-        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelWarehouseTracking = VSModel::load($modelWarehouse,'Tracking/');
+        $modelWarehouseTrackingItem = VSModel::load($modelWarehouse,'Tracking/TrackingItem');
+        $modelProduct = VSModel::load('Product');
 
         $count = 0;
         $dataTrackingItems = array();
@@ -626,7 +626,7 @@ class VSPosModel extends VSModelERP
         $date = $this->parseInputDate($data['date']);
 
         // Add tracking time
-        $modelWarehouseTrackingTime = VSModel::getInstance()->load($modelWarehouse,'Tracking/TrackingTime');
+        $modelWarehouseTrackingTime = VSModel::load($modelWarehouse,'Tracking/TrackingTime');
         $trackingTimeId = $modelWarehouseTrackingTime->add(array(
             'warehouse_id' => $warehouseId,
             'user_id' => $this->_getCreatorId(),
@@ -674,8 +674,8 @@ class VSPosModel extends VSModelERP
         }
 
         try {
-            $modelAccounting = VSModel::getInstance()->load('Accounting');
-            $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting, 'Transaction/TransactionCategory');
+            $modelAccounting = VSModel::load('Accounting');
+            $modelTransactionCategory = VSModel::load($modelAccounting, 'Transaction/TransactionCategory');
 
             $transactionCategoryId = VSArray::first($data)[$this->_prefixTransactionCategory.'category_id'];
             $transactionCategory = $modelTransactionCategory->getItem($transactionCategoryId);
@@ -695,9 +695,9 @@ class VSPosModel extends VSModelERP
      */
     public function getTransactionCategory() {
         // Load Accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         // Check if there is transaction category for POS sale yet
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
+        $modelTransactionCategory = VSModel::load($modelAccounting,'Transaction/TransactionCategory');
         // Check if there is transaction category for POS sale yet
         $transactionCategory = $modelTransactionCategory->getByKey('pos_sale');
         // If not create it
@@ -720,7 +720,7 @@ class VSPosModel extends VSModelERP
     private function __addDefaultAccounting($posId = 0) {
         $pos = parent::getItem($posId);
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         $description = $this->lang->t('pos_accounting_description_prefix','Tài khoản cho cửa hàng');
         $description .= ' '.$pos->getTitle();
 
@@ -738,7 +738,7 @@ class VSPosModel extends VSModelERP
         // Get transaction category, it will be sale category for POS
         $transactionCategory = $this->getTransactionCategory();
         // Add it for later search
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
+        $modelTransactionCategory = VSModel::load($modelAccounting,'Transaction/TransactionCategory');
         $modelTransactionCategory->addToAccounting(
             $transactionCategory->getId(), $accounting->getId(), true
         );
@@ -761,8 +761,8 @@ class VSPosModel extends VSModelERP
 
     public function getDefaultAccounting(VSPosEntity $pos) {
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
+        $modelAccounting = VSModel::load('Accounting');
+        $modelTransactionCategory = VSModel::load($modelAccounting,'Transaction/TransactionCategory');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
         // If default accounting does not exist, create it
@@ -794,7 +794,7 @@ class VSPosModel extends VSModelERP
     private function __updateAccounting($posId = 0) {
         $pos = parent::getItem($posId);
         // Load accounting model
-        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $modelAccounting = VSModel::load('Accounting');
         // No need to create account if this POS has already have account
         $accounting = $modelAccounting->hasDefaultOfObject('Pos',$posId, true);
         // If default accounting does not exist, create it
@@ -809,7 +809,7 @@ class VSPosModel extends VSModelERP
         }
 
         // Check if there is transaction category for POS sale yet
-        $modelTransactionCategory = VSModel::getInstance()->load($modelAccounting,'Transaction/TransactionCategory');
+        $modelTransactionCategory = VSModel::load($modelAccounting,'Transaction/TransactionCategory');
         // Check if POS have default transaction category yet
         $transactionCategory = $this->getSaleTransactionCategory($posId);
         // In case accounting & category existed but not linked yet
@@ -914,9 +914,9 @@ class VSPosModel extends VSModelERP
             WHERE '.$this->_prefixRole.'pos_id='.$pos->getId();
         $data = $this->query($sql);
 
-        $modelAdmin = VSModel::getInstance()->load('Admin');
-        $modelPermission = VSModel::getInstance()->load('Permission');
-        $modelGroup = VSModel::getInstance()->load($modelPermission, 'Group');
+        $modelAdmin = VSModel::load('Admin');
+        $modelPermission = VSModel::load('Permission');
+        $modelGroup = VSModel::load($modelPermission, 'Group');
         foreach ($data as $row) {
             $user = $modelAdmin->parseEntity($row);
             $group = $modelGroup->parseEntity($row);

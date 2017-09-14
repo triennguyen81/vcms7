@@ -28,7 +28,7 @@ class VSModuleBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $this->view->addNav($this->lang->t('module_nav', 'Quản lý module'), 'module');
     }

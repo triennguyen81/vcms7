@@ -111,7 +111,7 @@ class VSCoinModel extends VSModelBackend
         $data = $this->parseData($account);
         parent::edit($account->getId(), $data);
         // Get coin using of order
-        $modelCoinUsing  = VSModel::getInstance()->load($this, 'CoinUsing');
+        $modelCoinUsing  = VSModel::load($this, 'CoinUsing');
         $coinUsing       = $modelCoinUsing->getByOrderId($order->getId());
         $coinUsingAmount = $coinUsing instanceof VSCoinUsingEntity ? $coinUsing->getAmount() : 0;
 
@@ -143,7 +143,7 @@ class VSCoinModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->__modelLog    = VSModel::getInstance()->load($this, "CoinLog");
+        $this->__modelLog    = VSModel::load($this, "CoinLog");
         $this->__valueToCoin = VSSetting::s('coin_value_to_coin', '10000');
         $this->__coinToValue = VSSetting::s('coin_to_value', '5');
     }
@@ -167,7 +167,7 @@ class VSCoinModel extends VSModelBackend
 
         // Load users for coin acounts
         if (isset($filters['load_users']) && true === $filters['load_users']) {
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             $users     = $modelUser->getByIds($userIds);
 
             foreach ($userIds as $coinAccountId => $userId) {

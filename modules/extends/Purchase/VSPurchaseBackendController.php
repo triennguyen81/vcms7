@@ -23,13 +23,13 @@ class VSPurchaseBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelDetail = VSModel::getInstance()->load($this->model, 'Detail');
-        $this->modelPropose = VSModel::getInstance()->load($this->model, 'Propose');
-        $this->modelStore = VSModel::getInstance()->load('Store');
-        $this->modelStoreProduct = VSModel::getInstance()->load($this->modelStore, 'StoreProduct');
-        $this->modelProduct = VSModel::getInstance()->load('VSProductModel');
-        $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
+        $this->model = VSModel::load($this);
+        $this->modelDetail = VSModel::load($this->model, 'Detail');
+        $this->modelPropose = VSModel::load($this->model, 'Propose');
+        $this->modelStore = VSModel::load('Store');
+        $this->modelStoreProduct = VSModel::load($this->modelStore, 'StoreProduct');
+        $this->modelProduct = VSModel::load('VSProductModel');
+        $this->modelAttribute      = VSModel::load('Attribute');
     }
 
     public function order(){
@@ -187,7 +187,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $managerId = $OrderInfo->getAdminId();
         $managerInfo = array();
         if($managerId > 0){
-            $adminModel = VSModel::getInstance()->load('VSAdminModel');
+            $adminModel = VSModel::load('VSAdminModel');
             $managerInfo = $adminModel->getAdmin($managerId);    
         }
         

@@ -89,6 +89,6 @@ class VSFavoritePublicModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_user = VSModel::getInstance()->load("User")->getLoggedIn();
+         $this->_user = VSModel::load("User")->getLoggedIn();
      }
 }

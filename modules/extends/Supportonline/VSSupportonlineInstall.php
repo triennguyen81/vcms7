@@ -74,7 +74,7 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $virtualModel = VSModel::load('Virtual');
         $virtualModel->add(array(
             'name'         => "Bộ phận hỗ trợ",
             'into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",

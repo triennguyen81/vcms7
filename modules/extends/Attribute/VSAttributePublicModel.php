@@ -38,7 +38,7 @@ class VSAttributePublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->_modelItem = VSModel::getInstance()->load($this, 'Item');
+        $this->_modelItem = VSModel::load($this, 'Item');
     }
 
     /**

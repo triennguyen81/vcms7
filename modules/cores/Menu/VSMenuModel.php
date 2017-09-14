@@ -64,7 +64,7 @@ class VSMenuModel extends VSMenu
                 'menu_no_article'
             );
         }
-        $articleModel = VSModel::getInstance()->load('Article');
+        $articleModel = VSModel::load('Article');
         foreach ($articleIds as $id) {
             $article = $articleModel->getItem($id);
             $data    = array(
@@ -93,7 +93,7 @@ class VSMenuModel extends VSMenu
         }
 
         // Loading category model
-        $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
+        $categoryModel = VSModel::load('VSCategoryModel');
         // Adding category to menu
         foreach ($categoryIds as $id) {
             $category = $categoryModel->getItem($id);
@@ -123,7 +123,7 @@ class VSMenuModel extends VSMenu
 
         try {
             // Insert custom link
-            $customLinkModel = VSModel::getInstance()->load($this, 'VSMenuCustomLinkModel');
+            $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
             $customLinkId    = $customLinkModel->add($data);
             // Setting data
             $menuData['title']       = $data['title'];
@@ -248,7 +248,7 @@ class VSMenuModel extends VSMenu
 
         if (!empty($customLinkData)) {
             try {
-                $customLinkModel = VSModel::getInstance()->load($this, 'VSMenuCustomLinkModel');
+                $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
                 foreach ($customLinkData as $data) {
                     $menu = clone $this->_entity->init($data);
                     $customLinkModel->delete($menu->getItemId());

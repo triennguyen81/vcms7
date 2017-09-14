@@ -32,7 +32,7 @@
             //  $productIds[] = $item->getProductId();
          }
 
-        //  $modelProduct = VSModel::getInstance()->load("Product");
+        //  $modelProduct = VSModel::load("Product");
         //  $products = $modelProduct->getByIds($productIds);
         //  foreach($items as $item) {
         //      if(!isset($products[$item->getProductId()])) continue;

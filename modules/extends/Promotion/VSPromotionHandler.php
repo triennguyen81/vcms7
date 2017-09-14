@@ -145,7 +145,7 @@ class VSPromotionHandler
         }
 
         /*if ($this->__inputCouponCodePromotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-        $cart = VSModel::getInstance()->load("Cart")->get();
+        $cart = VSModel::load("Cart")->get();
         $totalDiscount += ($cart->calculateTotal() * $this->__inputCouponCodePromotion->getValue() / 100);
         }*/
 
@@ -211,7 +211,7 @@ class VSPromotionHandler
         if ($promotionCache) {
             $promotions = $this->getEarningCoinPromotions();
         } else {
-            $modelPromotion = VSModel::getInstance()->load('Promotion');
+            $modelPromotion = VSModel::load('Promotion');
             $promotions     = $modelPromotion->getEarnCoinPromotionsByLog($order->getId());
         }
 
@@ -319,8 +319,8 @@ class VSPromotionHandler
                 continue;
             }
 
-            $modelPromotion     = VSModel::getInstance()->load('Promotion');
-            $cart               = VSModel::getInstance()->load('Cart')->get();
+            $modelPromotion     = VSModel::load('Promotion');
+            $cart               = VSModel::load('Cart')->get();
             $discountQuantity   = 0;
             $appliedProducts    = $promotion->products();
             $productsQuantities = $promotion->productsQuantities();
@@ -479,7 +479,7 @@ class VSPromotionHandler
         // Loading applied promotion coupon code
         $promotionId = VSSession::get(self::PROMOTION_SAVING_KEY);
         if (!empty($promotionId)) {
-            $modelPromotion = VSModel::getInstance()->load('Promotion');
+            $modelPromotion = VSModel::load('Promotion');
             $promotion      = $modelPromotion->getItem($promotionId, true);
 
             if ($promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {

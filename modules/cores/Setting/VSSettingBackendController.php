@@ -419,8 +419,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->clearNav();
 
         // Check if module is installed
-        $moduleModel  = VSModel::getInstance()->load('Module');
-        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $moduleModel  = VSModel::load('Module');
+        $virtualModel = VSModel::load('Virtual');
         if ($moduleModel->checkInstall($key) || $virtualModel->hasModule($key)) {
             $this->view->addNav($this->lang->t($key.'_setting_header', 'Quản lý '.$key), $key);
             $this->view->addNav($this->lang->t('global_setting', 'Cấu hình'));

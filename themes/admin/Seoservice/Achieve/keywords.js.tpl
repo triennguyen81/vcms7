@@ -1,4 +1,17 @@
 <script type="text/javascript">
+$('.seo-position-autosave').change(function() {
+    var $achieveId = $(this).data('id');
+    var $url = "{{ MODULE_URL }}achieve/saveposition";
+
+    $vsAdmin.post($url, {
+        data: { achieve_id: $achieveId, position: $(this).val() },
+        success: function() {},
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    })
+});
+
 $('.seo-keyword-autosave').change(function() {
     var $keywordId = $(this).data('id');
     var $url = "{{ MODULE_URL }}keyword/save";

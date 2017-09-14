@@ -6,12 +6,12 @@ class VSForumPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelGroup         = VSModel::getInstance()->load($this->model,'ForumGroup');
-        $this->modelCategory = VSModel::getInstance()->load('Category');
+        $this->model         = VSModel::load($this);
+        $this->modelGroup         = VSModel::load($this->model,'ForumGroup');
+        $this->modelCategory = VSModel::load('Category');
         $this->modelFile     = VSFile::getInstance();
-        $this->modelUser = VSModel::getInstance()->load('User');
-        $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
+        $this->modelUser = VSModel::load('User');
+        $this->modelComment  = VSModel::load($this->model, 'ForumComment');
     }
 
     public function myTopics(){
@@ -168,8 +168,8 @@ class VSForumPublicController extends VSControllerPublic
 
                 $topicId = $this->model->add($data);   
 
-                $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+                $modelCategory = VSModel::load('Category');
+                $modelCategoryObject = VSModel::load($modelCategory,"Object");
                 $categoryIds   = $data['topics_categories'];
                 $modelCategoryObject->addToItem('Forum', $topicId, $categoryIds);
 

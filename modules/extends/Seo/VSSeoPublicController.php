@@ -30,7 +30,7 @@ class VSSeoPublicController extends VSControllerPublic {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
+        $this->model         = VSModel::load($this);
     }
 
     public function sitemap() {
@@ -76,7 +76,7 @@ class VSSeoPublicController extends VSControllerPublic {
             $this->__sitemapError();
         }
 
-        $model = VSModel::getInstance()->load($moduleName);
+        $model = VSModel::load($moduleName);
 
         if(!method_exists($model, 'getForSitemap')) {
             $this->__sitemapError();

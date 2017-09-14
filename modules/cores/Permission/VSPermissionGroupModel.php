@@ -28,7 +28,7 @@ class VSPermissionGroupModel extends VSModelBackend
    {
        parent::__construct();
        $this->_entity = VSEntity::getInstance()->load($this);
-       $this->modelPermission = VSModel::getInstance()->load('Permission');
+       $this->modelPermission = VSModel::load('Permission');
    }
 
    public function removePermission($groupId, $permissionId) {

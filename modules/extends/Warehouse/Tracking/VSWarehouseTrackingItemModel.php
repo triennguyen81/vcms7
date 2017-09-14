@@ -42,7 +42,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
 
         if(empty($data)) return array();
 
-        $modelTrackingTime = VSModel::getInstance()->load($this,'TrackingTime');
+        $modelTrackingTime = VSModel::load($this,'TrackingTime');
         $trackingItems = array();
         foreach($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);
@@ -63,7 +63,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
         $sql = $this->__getLastRecordByTrackingTypeSQL($trackings);
         $data = $this->query($sql);
 
-        $modelTrackingTime = VSModel::getInstance()->load($this,'TrackingTime');
+        $modelTrackingTime = VSModel::load($this,'TrackingTime');
         $trackingItems = array();
         foreach($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);

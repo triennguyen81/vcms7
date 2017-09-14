@@ -49,7 +49,7 @@ class VSSeoserviceKeywordPriceModel extends VSModelBackend {
          $limit = VSSetting::s('seoservice_quotation_price_limit',200);
          $data = $this->getPagingByCustomSQL($sql,$limit,true);
 
-         $modelKeyword = VSModel::getInstance()->load($this,"Keyword");
+         $modelKeyword = VSModel::load($this,"Keyword");
          foreach($data as $row) {
              $price = $this->parseEntity($row);
              $keyword = $modelKeyword->parseEntity($row);

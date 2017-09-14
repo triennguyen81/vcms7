@@ -29,8 +29,8 @@ class VSProductBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load('VSCategoryModel');
         $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -46,7 +46,7 @@ class VSProductBackendController extends VSControllerBackend
             $product = $this->model->getItem($productId);
             $unit    = null;
             if (!empty($product->getUnitId)) {
-                $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+                $modelUnit = VSModel::load($this->model, 'Unit');
                 $unit      = $modelUnit->getItem($product->getUnitId());
             }
 
@@ -74,7 +74,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $product        = $this->model->getItem($productId);
-            $modelUnit      = VSModel::getInstance()->load($this->model, 'Unit');
+            $modelUnit      = VSModel::load($this->model, 'Unit');
             $unit           = $modelUnit->getItem($product->getUnitId());
             $result['unit'] = array(
                 'id'    => $unit->getId(),
@@ -115,7 +115,7 @@ class VSProductBackendController extends VSControllerBackend
 
     private function __suggestUnit($keyword)
     {
-        $modelUnit = VSModel::getInstance()->load($this->model, 'Unit');
+        $modelUnit = VSModel::load($this->model, 'Unit');
         $units     = $modelUnit->suggest($keyword);
 
         $result = array();
@@ -159,7 +159,7 @@ class VSProductBackendController extends VSControllerBackend
         $id     = $this->request->post('id');
         $result = array('status' => true);
         try {
-            $modelTierPrice = VSModel::getInstance()->load($this->model, 'TierPrice/');
+            $modelTierPrice = VSModel::load($this->model, 'TierPrice/');
             $modelTierPrice->deleteItem($id);
         } catch (VSException $e) {
             $result['status']  = false;
@@ -220,7 +220,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $excel          = VSFile::loadExcel($file['tmp_name']);
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute = VSModel::load('Attribute');
 
             $fields     = array();
             $fieldCount = 0;
@@ -303,7 +303,7 @@ class VSProductBackendController extends VSControllerBackend
         $result = array('status' => true, 'message' => '');
 
         try {
-            $modelTierPrice = VSModel::getInstance()->load($this->model, 'TierPrice/');
+            $modelTierPrice = VSModel::load($this->model, 'TierPrice/');
             $modelTierPrice->updateField($id, $type, $value);
         } catch (VSException $e) {
             $result['status']  = false;
@@ -388,7 +388,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+            $optionItemModel = VSModel::load($this->model, 'Option/OptionItem');
             $data            = array(
                 'product_option_items_option_id'  => intval($this->request->post('optionId')),
                 'product_option_items_price'      => VSString::cleanNumericInput($this->request->post('price')),
@@ -416,7 +416,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+            $optionItemModel = VSModel::load($this->model, 'Option/OptionItem');
             $optionItemModel->remove($itemId);
             $data['message'] = $this->lang->t('product_delete_product_option_item_success', 'Xoá phần tử tuỳ chọn thành công!');
         } catch (VSException $e) {
@@ -436,7 +436,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+            $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
             $item            = $optionItemModel->getItem($itemId);
             $product         = $this->model->getItem($item->getProductId());
             $optionItemModel->remove($itemId);
@@ -458,7 +458,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+            $optionModel = VSModel::load($this->model, 'Option/');
             $option      = $optionModel->getItem($optionId);
             $optionModel->remove($optionId);
             $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
@@ -479,7 +479,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
+            $optionModel = VSModel::load($this->model, 'Bundle/BundleOption');
             $option      = $optionModel->getItem($optionId);
             $optionModel->remove($optionId);
             $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
@@ -503,7 +503,7 @@ class VSProductBackendController extends VSControllerBackend
 
         // Add items to saved option
         if ($addType == 'edit') {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+            $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
             $itemIds         = $optionItemModel->addByProducts($optionId, $items);
             $items           = $optionItemModel->getByIds($itemIds);
         }
@@ -659,8 +659,8 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+        $modelAttribute      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
 
         // In case the add form submited
         $data            = $this->request->post();
@@ -697,9 +697,9 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
+        $modelAttribute      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
         $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
         // On adding action, group have been selected
@@ -796,9 +796,9 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
-        $modelAttribute      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($modelAttribute, 'AttributeItem');
+        $modelAttribute      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
         // On adding action, group have been selected
         if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
@@ -880,8 +880,8 @@ class VSProductBackendController extends VSControllerBackend
             $firstConfigurableProduct = current($product->configurableProducts());
 
             if (false !== $firstConfigurableProduct) {
-                $modelAttribute           = VSModel::getInstance()->load('Attribute');
-                $modelAttributeGroup      = VSModel::getInstance()->load($modelAttribute, 'Group');
+                $modelAttribute           = VSModel::load('Attribute');
+                $modelAttributeGroup      = VSModel::load($modelAttribute, 'Group');
                 $attributeGroup           = $modelAttributeGroup->getByObject($firstConfigurableProduct);
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
@@ -897,7 +897,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateBundleItemOrder()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+        $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
 
         $id    = $this->request->post('id');
         $order = $this->request->post('order');
@@ -915,7 +915,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateOptionItemValue()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+        $optionItemModel = VSModel::load($this->model, 'Option/OptionItem');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
@@ -935,7 +935,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateOptionItem()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+        $optionItemModel = VSModel::load($this->model, 'Option/OptionItem');
 
         $id       = $this->request->post('pk');
         $name     = $this->request->post('name');
@@ -959,7 +959,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateBundleOptionItem()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+        $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
@@ -978,7 +978,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateOptionField()
     {
-        $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+        $optionModel = VSModel::load($this->model, 'Option/');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
@@ -997,7 +997,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateBundleOptionField()
     {
-        $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
+        $optionModel = VSModel::load($this->model, 'Bundle/BundleOption');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');

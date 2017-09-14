@@ -14,6 +14,24 @@ trait VSCategoryModelTrait {
      * Getting all categories of a module.
      * @return array - all categories entity of module
      */
+    public function getModuleCategories($arg = null, $getDisable = false)
+    {
+        VSException::deprecated(__METHOD__,__CLASS__.'::getByModule()');
+    }
+
+    /**
+     * Getting root category of a module.
+     * @return VSCategoryEntity - root category of module.
+     */
+    public function getModuleRootCategory($moduleName = '')
+    {
+        VSException::deprecated(__METHOD__,__CLASS__.'::getModuleRoot()');
+    }
+
+    /**
+     * Getting all categories of a module.
+     * @return array - all categories entity of module
+     */
     public function getByModule($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
@@ -72,12 +90,12 @@ trait VSCategoryModelTrait {
         }
 
         // Root category doesn't existed?
-        $moduleModel = VSModel::getInstance()->load('Module');
+        $moduleModel = VSModel::load('Module');
         $moduleTitle = 'Root';
         if ($module = $moduleModel->getByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
         } else {
-            $virtualModel = VSModel::getInstance()->load('Virtual');
+            $virtualModel = VSModel::load('Virtual');
             try {
                 $module      = $virtualModel->getByClass($moduleName);
                 if($module === false) $moduleTitle = $moduleName;

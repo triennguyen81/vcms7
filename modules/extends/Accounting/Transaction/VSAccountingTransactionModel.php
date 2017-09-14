@@ -44,7 +44,7 @@ class VSAccountingTransactionModel extends VSModelERP {
          }
          elseif(VSModule::checkInstall('Pos')
          && !$this->admin->hasPermission('pos/owner')) {
-             $modelPos = VSModel::getInstance()->load('Pos');
+             $modelPos = VSModel::load('Pos');
              $posIds = $modelPos->getIdsByUser($this->admin);
 
              if(empty($posIds)) return array();
@@ -328,10 +328,10 @@ class VSAccountingTransactionModel extends VSModelERP {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->modelCategory = VSModel::getInstance()->load($this,'TransactionCategory');
-         $this->modelReceipt = VSModel::getInstance()->load($this,'TransactionReceipt');
-         $this->modelAdmin = VSModel::getInstance()->load('Admin');
-         $this->modelProfile = VSModel::getInstance()->load('Profile');
+         $this->modelCategory = VSModel::load($this,'TransactionCategory');
+         $this->modelReceipt = VSModel::load($this,'TransactionReceipt');
+         $this->modelAdmin = VSModel::load('Admin');
+         $this->modelProfile = VSModel::load('Profile');
 
          $this->admin = VSAdmin::getInstance()->getAuthenticated();
      }

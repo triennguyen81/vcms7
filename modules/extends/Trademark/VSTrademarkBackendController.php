@@ -22,9 +22,9 @@ class VSTrademarkBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
-        $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load("VSCategoryModel");
+        $this->modelLabel    = VSModel::load('Label');
         $this->modelFile     = VSFile::getInstance();
         $link                = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('trademark_header', 'Quản lý Thương Hiệu'), $link);

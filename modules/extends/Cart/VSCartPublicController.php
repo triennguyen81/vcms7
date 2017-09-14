@@ -28,8 +28,8 @@ class VSCartPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model        = VSModel::getInstance()->load($this);
-        $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->model        = VSModel::load($this);
+        $this->modelProduct = VSModel::load('Product');
 
         // Clear breadcrumbs in cart
         $this->view->clearNav();
@@ -63,25 +63,25 @@ class VSCartPublicController extends VSControllerPublic
             $productLimit   = VSSetting::s('cart_recommended_bought_product_limit', 8);
             $boughtProducts = array();
             if (VSModule::checkInstall("User")) {
-                $modelUser = VSModel::getInstance()->load("User");
+                $modelUser = VSModel::load("User");
                 $user      = $modelUser->getLoggedIn();
                 // Process with logged in user
                 if (false !== $user) {
                     // Loading coin
                     if (VSModule::checkInstall("Coin")) {
                         // Get coin account
-                        $modelCoin           = VSModel::getInstance()->load("Coin");
+                        $modelCoin           = VSModel::load("Coin");
                         $coinAccount         = $modelCoin->getByUser($user);
                         $vars['coinAccount'] = $coinAccount;
 
                         // Get coin using of user
-                        $modelCoinUsing    = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                        $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
                         $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
                         $vars['coinUsing'] = $coinUsing;
                     }
                     // Get cart recommended bought products
                     if (VSSetting::s('cart_recommended_bought_product', 0) == 1) {
-                        $modelOrder     = VSModel::getInstance()->load("Order");
+                        $modelOrder     = VSModel::load("Order");
                         $productIds     = $modelOrder->getUserBoughtProductIds($user);
                         $boughtProducts = $this->modelProduct->getByIds($productIds, array('limit' => $productLimit));
                     }
@@ -107,7 +107,7 @@ class VSCartPublicController extends VSControllerPublic
 
             // Load promotion for products
             if (VSModule::checkInstall('Promotion')) {
-                $modelPromotion = VSModel::getInstance()->load('Promotion');
+                $modelPromotion = VSModel::load('Promotion');
                 $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
                 $vars['promotionHandler'] = VSPromotionHandler::getInstance();
                 // ddd($vars['promotionHandler']);
@@ -116,13 +116,13 @@ class VSCartPublicController extends VSControllerPublic
             $allProducts = $boughtProducts + $products;
             // Load user group price
             if ($user instanceof VSUserEntity && !empty($allProducts)) {
-                $modelUserGroupPrice = VSModel::getInstance()->load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice = VSModel::load($this->modelProduct, "UserGroupPrice");
                 $modelUserGroupPrice->loadForProducts($allProducts);
             }
 
             // Load product attributes
             if (!empty($allProducts) && VSModule::checkInstall('Attribute')) {
-                $attributeModel = VSModel::getInstance()->load('Attribute');
+                $attributeModel = VSModel::load('Attribute');
                 $attributeModel->loadForObjects($allProducts);
             }
         } catch (VSException $e) {

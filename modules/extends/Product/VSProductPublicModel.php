@@ -70,8 +70,8 @@ class VSProductPublicModel extends VSModelPublic
 
         $condition = array();
         if (!empty($filters['attribute_groups'])) {
-            $modelAttribute      = VSModel::getInstance()->load('Attribute');
-            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, 'Group');
+            $modelAttribute      = VSModel::load('Attribute');
+            $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
             $attributeGroups     = $modelAttributeGroup->getByKeys($filters['attribute_groups']);
 
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
@@ -83,7 +83,7 @@ class VSProductPublicModel extends VSModelPublic
         // User price
         $userPriceSql = '';
         if (VSSetting::s('product_use_user_group_price', 0) == 1) {
-            $modelUser = VSModel::getInstance()->load('User');
+            $modelUser = VSModel::load('User');
             $user      = $modelUser->getLoggedIn();
             if (false !== $user) {
                 $sql .= 'LEFT JOIN ' . $this->_tableUserGroupPrice . ' up ' .
@@ -276,7 +276,7 @@ class VSProductPublicModel extends VSModelPublic
 
         if ($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this, 'Bundle/BundleOption');
+            $bundleOptionModel = VSModel::load($this, 'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
 
@@ -287,13 +287,13 @@ class VSProductPublicModel extends VSModelPublic
 
         // Get related articles
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-            $modelArticle = VSModel::getInstance()->load('Article');
+            $modelArticle = VSModel::load('Article');
             $modelArticle->loadRelatedArticles(array($item->getId() => $item));
         }
 
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
-            $modelLocation = VSModel::getInstance()->load('Location');
+            $modelLocation = VSModel::load('Location');
             $modelLocation->getByObject($item);
         }
 
@@ -486,7 +486,7 @@ class VSProductPublicModel extends VSModelPublic
 
         if (!empty($filters['areas'])) {
             $areas         = VSArray::removeNull($filters['areas']);
-            $modelLocation = VSModel::getInstance()->load('Location');
+            $modelLocation = VSModel::load('Location');
             $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery('Product', VSArray::last($areas), $this->_primaryKey);
             $condition[]   = $this->_primaryKey . ' IN (' . $locationQuery . ')';
             unset($filters['areas']);
@@ -496,7 +496,7 @@ class VSProductPublicModel extends VSModelPublic
         $subSql       = array();
         $subSqlString = '';
         if (!empty($filters)) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute = VSModel::load('Attribute');
             $subSqlString   = 'SELECT ao1.' . $this->_attributeObjectPrefix . 'object_id AS ' . $this->_primaryKey . ' FROM ';
             $count          = 1;
             foreach ($filters as $attr => $filter) {
@@ -700,8 +700,8 @@ class VSProductPublicModel extends VSModelPublic
 
         // Load categories for products
         if ($loadCategory) {
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, 'Object');
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
             $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
         }
 

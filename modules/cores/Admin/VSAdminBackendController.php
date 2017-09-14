@@ -29,7 +29,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
@@ -150,7 +150,7 @@ class VSAdminBackendController extends VSControllerBackend
                 // Make sure revert path to real module path
                 $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
                 // Get model
-                $model = VSModel::getInstance()->load($moduleName);
+                $model = VSModel::load($moduleName);
                 // Get item
                 $item = $model->getItem($itemId);
                 $seo  = array('title' => $item->getTitleTag());
@@ -175,7 +175,7 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         // Get virtual modules
-        $modelVirtual   = VSModel::getInstance()->load('Virtual');
+        $modelVirtual   = VSModel::load('Virtual');
         $virtualModules = $modelVirtual->getAll();
 
         $hasSEO = false;
@@ -392,7 +392,7 @@ class VSAdminBackendController extends VSControllerBackend
                 // Generate token
                 $data['token'] = VSString::random(64);
 
-                $modelPasswordReset = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
+                $modelPasswordReset = VSModel::load($this->model, 'VSPasswordResetModel');
                 $modelPasswordReset->add($data);
 
                 // Email template
@@ -433,7 +433,7 @@ class VSAdminBackendController extends VSControllerBackend
         $token = $this->request->vs(2);
 
         try {
-            $modelPasswordReset = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
+            $modelPasswordReset = VSModel::load($this->model, 'VSPasswordResetModel');
             $reset              = $modelPasswordReset->getByEmail($email);
             if ($reset->getToken() != $token) {
                 throw new VSException('Mã phục hồi mật khẩu không hợp lệ', 'admin_forgot_password_invalid_token');
@@ -514,7 +514,7 @@ class VSAdminBackendController extends VSControllerBackend
     private function __getLanguages()
     {
         $languages     = array();
-        $languageModel = VSModel::getInstance()->load('VSLanguageModel');
+        $languageModel = VSModel::load('VSLanguageModel');
         $languages     = $languageModel->getAll(true);
 
         return $languages;
@@ -524,11 +524,11 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $roles = array();
 
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $moduleModel = VSModel::load('VSModuleModel');
 
         if ($moduleModel->checkInstall('Permission')) {
-            $modelPermission = VSModel::getInstance()->load('VSPermissionModel');
-            $roleModel       = VSModel::getInstance()->load($modelPermission, 'VSRoleModel');
+            $modelPermission = VSModel::load('VSPermissionModel');
+            $roleModel       = VSModel::load($modelPermission, 'VSRoleModel');
             $roles           = $roleModel->getAll(true);
         }
 
@@ -539,11 +539,11 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $groups = array();
 
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $moduleModel = VSModel::load('VSModuleModel');
 
         if (VSModule::checkInstall('Permission')) {
-            $modelPermission = VSModel::getInstance()->load('Permission');
-            $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+            $modelPermission = VSModel::load('Permission');
+            $modelGroup      = VSModel::load($modelPermission, 'Group');
             $groups          = $modelGroup->getAll(array(
                 'view_in_admin_form' => 1,
                 'status' => 1

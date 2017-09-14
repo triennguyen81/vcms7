@@ -13,7 +13,7 @@ class VSUserOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
     public $modelUser = null;
 
     public function init() {
-        $this->modelUser = VSModel::getInstance()->load('User');
+        $this->modelUser = VSModel::load('User');
         VSEvent::listen('order/receiver/info',"VSUserOrderEventHandler::loadReceiverInfo");
     }
 
@@ -66,7 +66,7 @@ class VSUserOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
     }
 
     public static function loadReceiverInfo(VSUserEntity $user) {
-        $modelReceiver = VSModel::getInstance()->load($this->modelUser, "Receiver");
+        $modelReceiver = VSModel::load($this->modelUser, "Receiver");
         $receiver      = $modelReceiver->getByUser($user);
         if (false === $receiver) {
             $receiver = $user;

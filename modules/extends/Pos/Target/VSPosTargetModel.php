@@ -294,9 +294,9 @@ class VSPosTargetModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity             = VSEntity::getInstance()->load($this);
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this, 'TargetWeekdays');
-        $this->modelTargetDay      = VSModel::getInstance()->load($this, 'TargetDay');
-        $this->modelTargetPrice    = VSModel::getInstance()->load($this, 'TargetPrice');
-        $this->modelProduct        = VSModel::getInstance()->load('Product');
+        $this->modelTargetWeekdays = VSModel::load($this, 'TargetWeekdays');
+        $this->modelTargetDay      = VSModel::load($this, 'TargetDay');
+        $this->modelTargetPrice    = VSModel::load($this, 'TargetPrice');
+        $this->modelProduct        = VSModel::load('Product');
     }
 }

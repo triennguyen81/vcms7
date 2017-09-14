@@ -269,10 +269,10 @@ class VSAccountingModel extends VSModelERP
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->modelTransaction = VSModel::getInstance()->load($this, 'Transaction/');
-        $this->modelReceipt     = VSModel::getInstance()->load($this, 'Transaction/TransactionReceipt');
-        $this->modelCategory    = VSModel::getInstance()->load($this, 'Transaction/TransactionCategory');
-        $this->modelCurrency    = VSModel::getInstance()->load('Currency');
+        $this->modelTransaction = VSModel::load($this, 'Transaction/');
+        $this->modelReceipt     = VSModel::load($this, 'Transaction/TransactionReceipt');
+        $this->modelCategory    = VSModel::load($this, 'Transaction/TransactionCategory');
+        $this->modelCurrency    = VSModel::load('Currency');
     }
 
     public function getAll($filters = array())
@@ -319,7 +319,7 @@ class VSAccountingModel extends VSModelERP
             $adminIds[$accounting->getOwnerId()]       = $accounting->getOwnerId();
         }
 
-        $modelAdmin = VSModel::getInstance()->load('Admin');
+        $modelAdmin = VSModel::load('Admin');
         $admins     = $modelAdmin->getByIds($adminIds);
 
         $currencies = $this->modelCurrency->getByIds($currencyIds);

@@ -121,8 +121,8 @@ class VSElearningModel extends VSModelBackend {
             }
 
             // Get categories
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
@@ -165,8 +165,8 @@ class VSElearningModel extends VSModelBackend {
     }
      public function getByCategory($id = 0)
      {
-         $categoryModel       = VSModel::getInstance()->load('Category');
-         $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+         $categoryModel       = VSModel::load('Category');
+         $modelCategoryObject = VSModel::load($categoryModel, "Object");
 
          $categories = $categoryModel->getByModule('Elearning');
          if(empty($categories)) return array();
@@ -226,8 +226,8 @@ class VSElearningModel extends VSModelBackend {
         $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
         $lessons = $this->parseEntities($data);
 
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryModel       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($categoryModel, "Object");
         $modelCategoryObject->mapItems($lessons, $categories);
 
         return $lessons;
@@ -236,7 +236,7 @@ class VSElearningModel extends VSModelBackend {
     public function getItem($itemId = 0, $reload = false)
     {
         $lesson = parent::getItem($itemId, $reload);
-        $modelExercise = VSModel::getInstance()->load($this, "Exercise");
+        $modelExercise = VSModel::load($this, "Exercise");
         $exercise = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
         $lesson->addExercises($exercise);
         return $lesson;

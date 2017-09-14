@@ -400,8 +400,8 @@ class VSOrderModel extends VSModelBackend
             );
         }
 
-        $modelOrderItem    = VSModel::getInstance()->load($this, 'Item');
-        $modelOrderSubItem = VSModel::getInstance()->load($this, 'SubItem');
+        $modelOrderItem    = VSModel::load($this, 'Item');
+        $modelOrderSubItem = VSModel::load($this, 'SubItem');
         foreach ($orderItems as $item) {
             $item['order_id'] = $orderId;
             $orderItemId      = $modelOrderItem->add($item);

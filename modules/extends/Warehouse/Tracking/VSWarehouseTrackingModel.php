@@ -99,8 +99,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
 
         $statistic->addTrackings($trackings);
 
-        $modelProduct = VSModel::getInstance()->load('Product');
-        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+        $modelProduct = VSModel::load('Product');
+        $modelProductUnit = VSModel::load($modelProduct,'Unit');
 
         $units = $modelProductUnit->getByIds($unitIds);
         foreach($trackings as $tracking) {
@@ -117,7 +117,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
             throw new VSException(__METHOD__.' - Data is empty to update quantity');
         }
         // Load product model
-        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProduct = VSModel::load('Product');
 
         $count = 0;
         $dataTrackingItems = array();
@@ -213,7 +213,7 @@ class VSWarehouseTrackingModel extends VSModelERP {
             throw new VSException(__METHOD__.' - Data is empty to deposit');
         }
         // Load product model
-        $modelProduct = VSModel::getInstance()->load('Product');
+        $modelProduct = VSModel::load('Product');
 
         $count = 0;
         $dataTrackingItems = array();
@@ -321,8 +321,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
             $unitIds[] = $tracking->getUnitId();
         }
 
-        $modelProduct = VSModel::getInstance()->load('Product');
-        $modelProductUnit = VSModel::getInstance()->load($modelProduct,'Unit');
+        $modelProduct = VSModel::load('Product');
+        $modelProductUnit = VSModel::load($modelProduct,'Unit');
 
         $units = $modelProductUnit->getByIds($unitIds);
         foreach($trackings as $tracking) {
@@ -360,8 +360,8 @@ class VSWarehouseTrackingModel extends VSModelERP {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->modelTrackingItem = VSModel::getInstance()->load($this,'TrackingItem');
-        $this->modelTrackingTime = VSModel::getInstance()->load($this,'TrackingTime');
+        $this->modelTrackingItem = VSModel::load($this,'TrackingItem');
+        $this->modelTrackingTime = VSModel::load($this,'TrackingTime');
     }
 
 

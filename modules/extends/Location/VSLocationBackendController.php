@@ -28,8 +28,8 @@ class VSLocationBackendController extends VSControllerBackend {
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelArea = VSModel::getInstance()->load($this->model,'Area');
+        $this->model = VSModel::load($this);
+        $this->modelArea = VSModel::load($this->model,'Area');
 
         $this->view->addNav($this->lang->t('location_nav',"Địa danh & Địa điểm"),'location');
     }

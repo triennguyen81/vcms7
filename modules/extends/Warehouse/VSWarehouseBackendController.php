@@ -30,10 +30,10 @@ class VSWarehouseBackendController extends VSControllerERP
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelTracking = VSModel::getInstance()->load($this->model,'Tracking/');
-        $this->modelTrackingTime = VSModel::getInstance()->load($this->model,'Tracking/TrackingTime');
-        $this->modelTrackingItem = VSModel::getInstance()->load($this->model,'Tracking/TrackingItem');
+        $this->model = VSModel::load($this);
+        $this->modelTracking = VSModel::load($this->model,'Tracking/');
+        $this->modelTrackingTime = VSModel::load($this->model,'Tracking/TrackingTime');
+        $this->modelTrackingItem = VSModel::load($this->model,'Tracking/TrackingItem');
     }
 
     public function suggest() {
@@ -228,8 +228,8 @@ class VSWarehouseBackendController extends VSControllerERP
     // {
     //     $groups = array();
     //
-    //     $modelPermission = VSModel::getInstance()->load('Permission');
-    //     $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+    //     $modelPermission = VSModel::load('Permission');
+    //     $modelGroup      = VSModel::load($modelPermission, 'Group');
     //     $groups          = $modelGroup->getAll(true);
     //
     //     return $groups;

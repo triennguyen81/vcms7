@@ -29,7 +29,7 @@ class VSPurchaseModel extends VSModelBackend
 
         $adminId = VSSession::get('admin_id');
         try{
-            $modelAdmin = VSModel::getInstance()->load('VSAdminModel');
+            $modelAdmin = VSModel::load('VSAdminModel');
             $group = $modelAdmin->getAdmin($adminId)->Groups()->getTitle();
         }catch(VSException $e){
            $group = ''; 

@@ -33,8 +33,8 @@ class VSProductPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load('Category');
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load('Category');
         $this->modelFile     = VSFile::getInstance();
 
         // Module breadcrumb
@@ -89,7 +89,7 @@ class VSProductPublicController extends VSControllerPublic
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
             if (VSModule::checkInstall("Attribute")) {
-                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttribute = VSModel::load("Attribute");
                 $modelAttribute->loadForObjects($products);
             }
 
@@ -226,7 +226,7 @@ class VSProductPublicController extends VSControllerPublic
         $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::load("Attribute");
             $modelAttribute->loadForObjects($products);
         }
 
@@ -294,7 +294,7 @@ class VSProductPublicController extends VSControllerPublic
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::load("Attribute");
             $modelAttribute->loadForObjects(array($product->getId() => $product));
         }
 
@@ -318,7 +318,7 @@ class VSProductPublicController extends VSControllerPublic
 
             // Increase view
             if (VSSetting::s($this->request->vs(0) . '_view_tracking', 0)) {
-                $modelProductTracking = VSModel::getInstance()->load($this->model, 'Tracking');
+                $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
             }
 
@@ -538,7 +538,7 @@ class VSProductPublicController extends VSControllerPublic
         // Get attributes that allow filters
         $attributes = array();
         if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::load("Attribute");
             $modelAttribute->loadForObjects($products);
             $attributes = $modelAttribute->getByFilter();
         }
@@ -566,8 +566,8 @@ class VSProductPublicController extends VSControllerPublic
         $attributeGroupValue = $this->request->vs(2);
 
         try {
-            $modelAttribute      = VSModel::getInstance()->load("Attribute");
-            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $modelAttribute      = VSModel::load("Attribute");
+            $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
 
             if (is_numeric($attributeGroupValue)) {
                 $attributeSetId = $attributeGroupValue;
@@ -602,8 +602,8 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(3);
         $path           = $this->request->get('vs');
 
-        $modelAttribute     = VSModel::getInstance()->load("Attribute");
-        $modelAttributeItem = VSModel::getInstance()->load($modelAttribute, "Item");
+        $modelAttribute     = VSModel::load("Attribute");
+        $modelAttributeItem = VSModel::load($modelAttribute, "Item");
 
         if (is_numeric($attributeParam)) {
             $attributeId = intval($attributeParam);
@@ -633,7 +633,7 @@ class VSProductPublicController extends VSControllerPublic
         $attributeParam = $this->request->vs(2);
         $attributeValue = $this->request->vs(3);
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute = VSModel::load("Attribute");
 
         if (is_numeric($attributeParam)) {
             $attributeId = $attributeParam;
@@ -672,8 +672,8 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(4);
 
         try {
-            $modelAttribute      = VSModel::getInstance()->load("Attribute");
-            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
+            $modelAttribute      = VSModel::load("Attribute");
+            $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
 
             $groupId = 0;
             if (!empty($groupParam)) {

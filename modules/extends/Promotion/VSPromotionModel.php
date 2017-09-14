@@ -35,8 +35,8 @@ class VSPromotionModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
+        $this->__modelCouponCode = VSModel::load($this, "CouponCode/");
+        $this->__modelQuantity   = VSModel::load($this, "Quantity/");
     }
 
     public function countObject(VSPromotionEntity $promotion, $object = null)

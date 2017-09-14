@@ -30,7 +30,7 @@ class VSBannerBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý banner'), $link);
@@ -46,7 +46,7 @@ class VSBannerBackendController extends VSControllerBackend
         try {
             $time = VSDateTime::parseInputDate($this->request->post('value'));
 
-            $modelImage = VSModel::getInstance()->load($this->model, "Image");
+            $modelImage = VSModel::load($this->model, "Image");
             $modelImage->updateField($id, $field, $time);
         } catch (VSException $e) {
             $result['status']  = false;

@@ -52,7 +52,7 @@ class VSSeoModel extends VSModelBackend {
 
          // Load users for coin acounts
          if($loadUsers) {
-             $modelUser = VSModel::getInstance()->load("User");
+             $modelUser = VSModel::load("User");
              $users = $modelUser->getByIds($userIds);
 
              foreach($userIds as $coinAccountId => $userId) {

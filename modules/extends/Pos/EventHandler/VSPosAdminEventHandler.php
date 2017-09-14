@@ -30,7 +30,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     public static function addAdminRoles($adminId = 0, $data = array()) {
         if(empty($adminId) || !isset($data['pos_roles'])) return;
 
-        $modelPos = VSModel::getInstance()->load('Pos');
+        $modelPos = VSModel::load('Pos');
         foreach($data['pos_roles'] as $posId => $groupId) {
             if(empty($groupId)) continue;
 
@@ -51,12 +51,12 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
         if(!$admin->hasPermission('pos/owner')) return;
 
         try {
-            $posModel = VSModel::getInstance()->load('Pos');
+            $posModel = VSModel::load('Pos');
             $poss = $posModel->getAll(array('status' => true));
             $posModel->loadRoleByPoss($poss);
 
-            $modelPermission = VSModel::getInstance()->load('Permission');
-            $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+            $modelPermission = VSModel::load('Permission');
+            $modelGroup      = VSModel::load($modelPermission, 'Group');
             $groups          = $modelGroup->getAll(array(
                 'view_in_other' => 1
             ));
@@ -83,7 +83,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function loadAdminPermissions(VSAdminEntity $admin) {
-        $modelPos = VSModel::getInstance()->load('Pos');
+        $modelPos = VSModel::load('Pos');
         $modelPos->loadAdminPermissions($admin);
     }
 

@@ -64,7 +64,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         foreach($objectIds as $moduleName => $ids) {
             if(empty($moduleName)) continue;
 
-            $model = VSModel::getInstance()->load($moduleName);
+            $model = VSModel::load($moduleName);
             $objects[$moduleName] = $model->getByIds($ids);
         }
 
@@ -119,6 +119,6 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_user = VSModel::getInstance()->load("User")->getLoggedIn();
+         $this->_user = VSModel::load("User")->getLoggedIn();
      }
  }

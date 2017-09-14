@@ -84,7 +84,7 @@ class VSCoinPublicModel extends VSModelBackend {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
 
-         $this->__modelLog = VSModel::getInstance()->load($this,"CoinLog");
+         $this->__modelLog = VSModel::load($this,"CoinLog");
          $this->__valueToCoin = VSSetting::s('coin_value_to_coin','10000');
          $this->__coinToValue = VSSetting::s('coin_to_value','5');
      }

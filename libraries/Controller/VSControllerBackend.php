@@ -58,17 +58,17 @@ class VSControllerBackend extends VSController
 
         // Load helper
         if (VSModule::checkInstall('Helper')) {
-            $this->helper = VSModel::getInstance()->load('Helper');
+            $this->helper = VSModel::load('Helper');
             $this->view->addGlobal('HELPER', $this->helper);
         }
 
         // Load admin menu
-        $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
+        $adminMenus = VSModel::load('Adminmenu')->getAll(true, true);
         $this->view->addGlobal('MENU', $adminMenus);
 
         // Load count contact info new
         if (VSModule::checkInstall('Contact')) {
-            $contactModel = VSModel::getInstance()->load('Contact');
+            $contactModel = VSModel::load('Contact');
             $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
         }
     }
@@ -92,8 +92,8 @@ class VSControllerBackend extends VSController
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'Group');
 
         // In case the add form submited
         $data            = $this->request->post();
@@ -146,9 +146,9 @@ class VSControllerBackend extends VSController
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $attributeModel      = VSModel::load('Attribute');
+        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         $attributeGroup = $attributeGroupModel->getByObject($item);
         // On adding action, group have been selected
@@ -354,7 +354,7 @@ class VSControllerBackend extends VSController
         $extendMethod = $this->request->vs(2);
 
         if (!empty($extendMethod)) {
-            $model = VSModel::getInstance()->load($this->model, $extendMethod);
+            $model = VSModel::load($this->model, $extendMethod);
         }
 
         $result = array(

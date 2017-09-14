@@ -28,7 +28,7 @@ try {
         throw new VSException('Bad request: action path or key is empty');
     }
 
-    $modelCron = VSModel::getInstance()->load("Crontask");
+    $modelCron = VSModel::load("Crontask");
     $crontask = $modelCron->authorize($path, $key);
 
     // Get controller & action

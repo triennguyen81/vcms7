@@ -34,12 +34,12 @@ class VSPosBackendController extends VSControllerERP
 
         $this->view->addNav($this->lang->t('pos_nav', 'Cửa hàng'), 'pos');
 
-        $this->model               = VSModel::getInstance()->load($this);
-        $this->modelTarget         = VSModel::getInstance()->load($this->model, 'Target/');
-        $this->modelTargetPrice    = VSModel::getInstance()->load($this->model, 'Target/TargetPrice');
-        $this->modelTargetWeekdays = VSModel::getInstance()->load($this->model, 'Target/TargetWeekdays');
-        $this->modelTargetDay      = VSModel::getInstance()->load($this->model, 'Target/TargetDay');
-        $this->modelSale           = VSModel::getInstance()->load($this->model, 'Sale/');
+        $this->model               = VSModel::load($this);
+        $this->modelTarget         = VSModel::load($this->model, 'Target/');
+        $this->modelTargetPrice    = VSModel::load($this->model, 'Target/TargetPrice');
+        $this->modelTargetWeekdays = VSModel::load($this->model, 'Target/TargetWeekdays');
+        $this->modelTargetDay      = VSModel::load($this->model, 'Target/TargetDay');
+        $this->modelSale           = VSModel::load($this->model, 'Sale/');
     }
 
     public function index() {
@@ -190,7 +190,7 @@ class VSPosBackendController extends VSControllerERP
             $data = $this->request->post();
             // Just make sure target record existed
             $target               = $this->modelTarget->getItem($data['target_id']);
-            $this->modelTargetDay = VSModel::getInstance()->load($this->modelTarget, 'TargetDay');
+            $this->modelTargetDay = VSModel::load($this->modelTarget, 'TargetDay');
 
             $this->model->start();
             $this->modelTargetDay->add($data);
@@ -244,7 +244,7 @@ class VSPosBackendController extends VSControllerERP
         $userId = $this->request->vs(2);
 
         try {
-            $modelAdmin = VSModel::getInstance()->load('Admin');
+            $modelAdmin = VSModel::load('Admin');
             $user       = $modelAdmin->getItem($userId);
             $poss       = $this->model->getAll(array('status' => true));
             $this->model->loadRoleByPoss($poss);
@@ -458,8 +458,8 @@ class VSPosBackendController extends VSControllerERP
             // Create POS statistic
             $posStatistic = new VSPosStatistic();
             // Load neccessary models
-            $modelAccounting  = VSModel::getInstance()->load('Accounting');
-            $modelTransaction = VSModel::getInstance()->load($modelAccounting, 'Transaction/');
+            $modelAccounting  = VSModel::load('Accounting');
+            $modelTransaction = VSModel::load($modelAccounting, 'Transaction/');
 
             $posAccounting = null;
             if (!empty($posId)) {
@@ -510,8 +510,8 @@ class VSPosBackendController extends VSControllerERP
                 $warehouse = $this->model->hasWarehouse($posId);
             }
 
-            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
-            $modelTracking  = VSModel::getInstance()->load($modelWarehouse, 'Tracking/');
+            $modelWarehouse = VSModel::load('Warehouse');
+            $modelTracking  = VSModel::load($modelWarehouse, 'Tracking/');
             // Load tracking products by warehouse
             $warehouseStatistic = $modelTracking->getStatisticByDateRange($dateRange, $warehouse);
         } catch (VSPosAuthenticationException $e) {
@@ -628,8 +628,8 @@ class VSPosBackendController extends VSControllerERP
     {
         $groups = array();
 
-        $modelPermission = VSModel::getInstance()->load('Permission');
-        $modelGroup      = VSModel::getInstance()->load($modelPermission, 'Group');
+        $modelPermission = VSModel::load('Permission');
+        $modelGroup      = VSModel::load($modelPermission, 'Group');
         $groups          = $modelGroup->getAll(array(
             'view_in_other' => 1,
         ));
@@ -731,7 +731,7 @@ class VSPosBackendController extends VSControllerERP
         $result    = array('status' => true, 'message' => '');
 
         try {
-            $modelProduct = VSModel::getInstance()->load('Product');
+            $modelProduct = VSModel::load('Product');
             $product      = $modelProduct->getItem($productId);
             $this->modelTargetWeekdays->edit($targetId, array(
                 'product_id'    => $product->getId(),
@@ -816,12 +816,12 @@ class VSPosBackendController extends VSControllerERP
         if (VSModule::checkInstall('Warehouse')) {
             $warehouse = $this->model->hasWarehouse($pos->getId());
             if (false !== $warehouse) {
-                $modelWarehouse         = VSModel::getInstance()->load('Warehouse');
-                $modelWarehouseTracking = VSModel::getInstance()->load($modelWarehouse, 'Tracking/');
+                $modelWarehouse         = VSModel::load('Warehouse');
+                $modelWarehouseTracking = VSModel::load($modelWarehouse, 'Tracking/');
                 // Load trackings of warehouse
                 $trackings = $modelWarehouseTracking->loadByWarehouse($warehouse);
                 // Load warehouse tracking items
-                $modelTrackingItem = VSModel::getInstance()->load($modelWarehouse, 'Tracking/TrackingItem');
+                $modelTrackingItem = VSModel::load($modelWarehouse, 'Tracking/TrackingItem');
                 // Load last deposit tracking by list of product trackings
                 $modelTrackingItem->loadLastDeposit($trackings);
                 // Load last quantity tracking by list of product trackings

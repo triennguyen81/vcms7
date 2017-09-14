@@ -16,7 +16,7 @@ class VSLanguageModel extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $this->_itemModel = VSModel::getInstance()->load($this, 'VSLanguageItemModel');
+        $this->_itemModel = VSModel::load($this, 'VSLanguageItemModel');
     }
 
     public function getLanguageItems($languageId = 0)

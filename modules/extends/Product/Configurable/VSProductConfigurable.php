@@ -71,13 +71,13 @@ class VSProductConfigurable {
         if (VSModule::checkInstall("Attribute")) {
             $isAttributeInstalled = true;
 
-            $modelAttribute      = VSModel::getInstance()->load('Attribute');
+            $modelAttribute      = VSModel::load('Attribute');
             if(!empty($attributeIds)) {
                 $attributes = $modelAttribute->getByIds($attributeIds);
             }
 
             // Get attribute group
-            $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+            $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
             $attributeGroups     = $attributeGroupModel->getByModule($this->request->vs(0));
 
             if(empty($attributeGroupId) && $product instanceof VSProductEntity) {
@@ -110,7 +110,7 @@ class VSProductConfigurable {
     {
         $groupId = $this->request->get('groupId');
 
-        $modelAttribute = VSModel::getInstance()->load('Attribute');
+        $modelAttribute = VSModel::load('Attribute');
         // Just get attributes that has item type
         $filters = array(
             'load_item' => false,
@@ -128,8 +128,8 @@ class VSProductConfigurable {
     {
         $attributeId        = $this->request->vs('3');
         $attributeItemIds = $this->request->get('attribute_item_ids');
-        $modelAttribute     = VSModel::getInstance()->load('Attribute');
-        $modelAttributeItem = VSModel::getInstance()->load($modelAttribute, "Item");
+        $modelAttribute     = VSModel::load('Attribute');
+        $modelAttributeItem = VSModel::load($modelAttribute, "Item");
 
         try {
             $attribute      = $modelAttribute->getItem($attributeId);
@@ -215,9 +215,9 @@ class VSProductConfigurable {
     {
         $postData = $this->request->post();
         // Get attribute models
-        $modelAttribute      = VSModel::getInstance()->load("Attribute");
-        $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
-        $modelAttributeItem  = VSModel::getInstance()->load($modelAttribute, "Item");
+        $modelAttribute      = VSModel::load("Attribute");
+        $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
+        $modelAttributeItem  = VSModel::load($modelAttribute, "Item");
         // Get attribute group id
         $attributeGroup = $modelAttributeGroup->getItem($postData['attribute_group']);
         // List of selected attributes
@@ -269,7 +269,7 @@ class VSProductConfigurable {
                 $productIds[] = $this->model->add($productData);
             }
 
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::load("Attribute");
             $attributes = $modelAttribute->getByIds($data['attributes']);
 
             $products = $this->model->getByIds($productIds);

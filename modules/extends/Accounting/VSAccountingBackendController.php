@@ -31,9 +31,9 @@ class VSAccountingBackendController extends VSControllerERP
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelTransaction = VSModel::getInstance()->load($this->model,'Transaction/');
-        $this->modelCategory = VSModel::getInstance()->load($this->model,'Transaction/TransactionCategory');
+        $this->model = VSModel::load($this);
+        $this->modelTransaction = VSModel::load($this->model,'Transaction/');
+        $this->modelCategory = VSModel::load($this->model,'Transaction/TransactionCategory');
     }
 
     public function editCategory() {

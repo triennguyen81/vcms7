@@ -282,7 +282,7 @@ class VSModel
         $item = clone $this->_entity->init(current($data));
 
         if ($this->_useCategory) {
-            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategory = VSModel::load('Category');
             $categories    = $modelCategory->getByItem($item);
 
             $item->addParents($categories);
@@ -341,7 +341,7 @@ class VSModel
         }
 
         if ($this->_useCategory) {
-            $modelCategory = VSModel::getInstance()->load('Category');
+            $modelCategory = VSModel::load('Category');
             $item->addParents($modelCategory->getByItem($item));
         }
 
@@ -899,11 +899,11 @@ class VSModel
         $parsedClassName = VSModule::parse($className);
         $customName      = VSString::replace($parsedClassName, $moduleName);
 
-        if (VSModule::checkInstall($parsedClassName)) {
-            $customClass = VS . $customName;
-        } elseif (VSModule::checkInstall($moduleName)) {
+        if (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
-        } else {
+        }elseif (VSModule::checkInstall($parsedClassName)) {
+            $customClass = VS . $customName;
+        }  else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
             $customClass  = VS . $splitedNames[1] . $customName;
         }
@@ -927,7 +927,7 @@ class VSModel
      * @param string $functionName function want to call after loading Model.
      * @return object return model object loaded
      */
-    public function load($argument, $className = '', $forceBackend = false)
+    public static function load($argument, $className = '', $forceBackend = false)
     {
         // Argument must be pass to this method
         if (empty($argument)) {
@@ -944,8 +944,14 @@ class VSModel
         $loadClass = '';
         // Loading extend model
         if (!empty($className)) {
-            $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $subPath     = '';
+            $callerClass = '';
+            if (is_object($argument)) {
+                $callerClass = get_class($argument);
+            } else {
+                $callerClass = VS . $argument . MODEL;
+            }
+
+            $subPath = '';
             if ($subPath = VSString::has($className, '/', true)) {
                 $subPath .= '/';
                 $needle = '/';

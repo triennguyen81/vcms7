@@ -214,8 +214,8 @@ class VSForumPublicModel extends VSModelBackend
 
         // Load categories for products
         if ($loadCategory) {
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, "Object");
             $modelCategoryObject->mapItems($topics, $categoryModel->getByModule($this));
         }
         return $topics;

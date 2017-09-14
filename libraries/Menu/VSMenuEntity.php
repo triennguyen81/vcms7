@@ -53,11 +53,11 @@ class VSMenuEntity extends VSBinaryTreeEntity
             // Special case
             if ($objectType == 'CustomLink') {
                 $modelName = "VSMenuModel";
-                $menuModel = VSModel::getInstance()->load($modelName);
-                $model     = VSModel::getInstance()->load($menuModel, "VSMenuCustomLinkModel");
+                $menuModel = VSModel::load($modelName);
+                $model     = VSModel::load($menuModel, "VSMenuCustomLinkModel");
             } else {
                 $modelName = VS . ucfirst($objectType) . MODEL;
-                $model     = VSModel::getInstance()->load($modelName);
+                $model     = VSModel::load($modelName);
             }
 
             $item          = $model->getItem($this->getItemId(), true);

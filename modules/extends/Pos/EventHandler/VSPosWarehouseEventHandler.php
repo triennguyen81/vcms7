@@ -22,7 +22,7 @@
       * A trigger called when warehouse list page processing.
       */
      public static function getWarehouseFilters() {
-         $modelPos = VSModel::getInstance()->load('Pos');
+         $modelPos = VSModel::load('Pos');
          $user = VSAdmin::getInstance()->getAuthenticated();
 
          $filters['ids'] = $modelPos->getWarehouseIdsByUser($user);

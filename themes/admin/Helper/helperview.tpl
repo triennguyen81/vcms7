@@ -22,5 +22,4 @@
 </div><!-- /.modal -->
 {% elseif ADMIN.hasPermission('helper/add') %}
     {% include 'Helper/quickform.tpl' %}
-    {% include 'partials/rte.tpl' %}
 {% endif %}

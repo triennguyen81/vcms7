@@ -12,7 +12,7 @@ require_once __DIR__ . DS ."VSInternalShippingEntity" . PHP_EXT;
 class VSInternalShipping extends VSShipping implements VSShippingInterface {
 
     public function getProvinces() {
-        $modelCategory = VSModel::getInstance()->load("Category");
+        $modelCategory = VSModel::load("Category");
         $provinces = $modelCategory->getModuleTopLevelCategories("Location");
 
         return $provinces;
@@ -38,12 +38,12 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
         $areas = VSArray::trim($areas);
         if(empty($areas)) return false;
 
-        $modelCategory = VSModel::getInstance()->load("Category");
+        $modelCategory = VSModel::load("Category");
         $categories = $modelCategory->getByTitle($areas,array('left DESC'));
 
         if(empty($categories)) return false;
 
-        $modelProduct = VSModel::getInstance()->load("Product");
+        $modelProduct = VSModel::load("Product");
         $filters = array(
             'limit' => 1,
             'sort' => array('price' => "ASC")
@@ -52,7 +52,7 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
         $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
         if(empty($product)) return false;
 
-        $modelTierPrice = VSModel::getInstance()->load($modelProduct,"TierPrice/");
+        $modelTierPrice = VSModel::load($modelProduct,"TierPrice/");
         $modelTierPrice->loadForProduct($product);
 
 

@@ -164,12 +164,12 @@ class VSAdminEntity extends VSEntity
      */
     public function isPermissionSetup($path)
     {
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $moduleModel = VSModel::load('VSModuleModel');
         if (!$moduleModel->checkInstall('Permission')) {
             return true;
         }
 
-        $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
+        $permissionModel = VSModel::load('VSPermissionModel');
 
         return $permissionModel->checkExist($path);
     }

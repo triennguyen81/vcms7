@@ -14,7 +14,7 @@ class VSSupportonlineModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
+        $this->__labelModel = VSModel::load('Label');
     }
 
     public function getItem($id = 0, $reload = false)
@@ -46,7 +46,7 @@ class VSSupportonlineModel extends VSModelBackend
     private function __addLabels($itemId, $labelIds)
     {
         try {
-            $this->__labelModel = VSModel::getInstance()->load('Label');
+            $this->__labelModel = VSModel::load('Label');
             $this->__labelModel->setNoCommit();
             $this->__labelModel->addLabels($this, $itemId, $labelIds);
         } catch (VSException $e) {

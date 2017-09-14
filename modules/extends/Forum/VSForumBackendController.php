@@ -22,11 +22,11 @@ class VSForumBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelComment = VSModel::getInstance()->load($this->model,'ForumComment');
-        $this->modelGroup = VSModel::getInstance()->load($this->model,'ForumGroup');
-        $this->modelUser = VSModel::getInstance()->load('User');
-        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->model = VSModel::load($this);
+        $this->modelComment = VSModel::load($this->model,'ForumComment');
+        $this->modelGroup = VSModel::load($this->model,'ForumGroup');
+        $this->modelUser = VSModel::load('User');
+        $this->modelCategory              = VSModel::load("VSCategoryModel");
     }
 
     public function deleteUser()
@@ -50,7 +50,7 @@ class VSForumBackendController extends VSControllerBackend
     public function postListUser()
     {
         $itemIds = $this->request->post('chkId');
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         $items   = $modelUser->getByIds($itemIds);
 
         $this->view->render('Forum/list.users', array(
@@ -70,7 +70,7 @@ class VSForumBackendController extends VSControllerBackend
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
         try {
             // Get student
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             $users     = $modelUser->getAll($filters);
 
         } catch (VSException $e) {
@@ -188,9 +188,9 @@ class VSForumBackendController extends VSControllerBackend
        $filters = VSArray::removeKeys($this->request->get(),array('page','vs'));
 
         $topics = $this->model->getAll($filters);
-        $userModel = VSModel::getInstance()->load('User');
+        $userModel = VSModel::load('User');
         $categories = $this->modelCategory->getByModule('Forum');
-        $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
+        $modelCategoryObject = VSModel::load($this->modelCategory,"Object");
         $modelCategoryObject->mapItems($topics,$categories);
 
         $this->view->make(array(
@@ -333,7 +333,7 @@ class VSForumBackendController extends VSControllerBackend
         try {
             
             $topics = $this->model->search($title, array(), $extra);
-            // $adminModel = VSModel::getInstance()->load('Admin');
+            // $adminModel = VSModel::load('Admin');
             // if (!empty($topics)) {
             //     // Get authors
             //     $authorIds = array();

@@ -28,9 +28,9 @@ class VSCoinBackendController extends VSControllerBackend {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        // $this->modelLog = VSModel::getInstance()->load($this->model,"CoinLog");
-        $this->modelUser     = VSModel::getInstance()->load('User');
+        $this->model         = VSModel::load($this);
+        // $this->modelLog = VSModel::load($this->model,"CoinLog");
+        $this->modelUser     = VSModel::load('User');
     }
 
     /**
