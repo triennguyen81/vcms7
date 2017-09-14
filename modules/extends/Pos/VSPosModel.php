@@ -150,7 +150,7 @@ class VSPosModel extends VSModelERP
 
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
         if(empty($keyword)) return array();
-        
+
         $joins = [];
         $conditions = [];
         $conditions[] = 'p.'.$this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')

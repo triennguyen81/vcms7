@@ -685,7 +685,7 @@ class VSAdminBackendController extends VSControllerBackend
         $id = $this->request->vs(2);
 
         try {
-            $item       = $this->model->getAdmin($id);
+            $item       = $this->model->getItem($id);
             $adminEmail = $item->getEmail();
             $this->model->deleteAdmin($id);
             $msg = sprintf($this->lang->t('admin_delete_success', 'Admin %s (#%d) đã được xoá thành công!'),
@@ -695,6 +695,6 @@ class VSAdminBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('admin');
+        VSRedirect::to('admin/all');
     }
 }
