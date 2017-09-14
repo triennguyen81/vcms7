@@ -83,6 +83,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
                     $category = $modelCategory->getItem($categoryId);
                 }
 
+                // Just temporary hard code for status here
+                $data['status'] = 1;
                 $modelCategory->start();
                 if (false !== $category) {
                     // Edit code here

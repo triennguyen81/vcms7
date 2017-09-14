@@ -10,5 +10,18 @@
  */
 
 class VSSeoserviceCategoryEntity extends VSEntity {
-    
+    private $__items = array();
+
+    public function items() {
+        return $this->__items;
+    }
+
+    public function addItem(VSEntity $item) {
+        $this->__items[$item->getId()] = $item;
+        return $this;
+    }
+
+    public function __construct() {
+        parent::__construct();
+    }
 }

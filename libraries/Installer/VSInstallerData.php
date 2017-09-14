@@ -986,7 +986,13 @@ class VSInstallerData
         return $result;
     }
 
-    private function __buildCreateTableQueries($tables, $copyTables)
+    /**
+     * Build CREATE TABLE queries
+     * @param  array $tables     - List of tables to create
+     * @param  array  $copyTables - List of tables for copying data.
+     * @return array - Result
+     */
+    private function __buildCreateTableQueries($tables, $copyTables = array())
     {
         $result = true;
 

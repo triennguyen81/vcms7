@@ -30,7 +30,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
      * @param  array  $categories
      * @return array
      */
-    public function loadByCategories($categories = array())
+    public function loadByCategories($categories = array(), $limit = 10)
     {
         if (empty($categories)) {
             return array();
@@ -38,17 +38,17 @@ class VSSeoserviceAchieveModel extends VSModelBackend
 
         $sql = [];
         foreach ($categories as $category) {
-            $sql[] = 'SELECT a.*, k.* FROM ' . $this->_tableCategoryObject . ' co
+            $sql[] = 'SELECT a.*, k.*,co.'.$this->_prefixCategoryObject.'category_id AS category_id FROM ' . $this->_tableCategoryObject . ' co
                 LEFT JOIN ' . $this->_tableName . ' a
                     ON a.' . $this->_primaryKey . ' = co.' . $this->_prefixCategoryObject . 'object_id
                 LEFT JOIN .' . $this->_tableKeyword . ' k
                     ON k.' . $this->_prefixKeyword . 'id = a.' . $this->_fieldPrefix . 'keyword_id
                 WHERE co.' . $this->_prefixCategoryObject . 'category_id = ' . $category->getId() . '
-                AND co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote('SEO_achieve') . '
+                AND co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote('Achieve') . '
                 ORDER BY k.' . $this->_prefixKeyword . 'keyword';
         }
-        $achieveSQL = 'SELECT a.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS a';
-        $data       = $this->query($productSQL);
+        $achieveSQL = 'SELECT ac.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS ac';
+        $data       = $this->query($achieveSQL);
 
         $achieves = array();
         foreach ($data as $row) {
