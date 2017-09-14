@@ -180,7 +180,7 @@ class VSPosModel extends VSModelERP
 
     public function getWarehouseIdsByUser(VSAdminEntity $user) {
         if($user->hasPermission('pos/owner')) return;
-        
+
         $sql = 'SELECT '.$this->_prefixPosWarehouse.'warehouse_id AS id FROM '.$this->_tablePosWarehouse.' pw
             LEFT JOIN '.$this->_tableRole.' r
                 ON r.'.$this->_prefixRole.'pos_id = '.$this->_prefixPosWarehouse.'pos_id
@@ -196,6 +196,8 @@ class VSPosModel extends VSModelERP
     }
 
     public function getIdsByUser(VSAdminEntity $user) {
+        if($user->hasPermission('pos/owner')) return;
+        
         if(isset($this->_userPosIds[$user->getId()])) return $this->_userPosIds[$user->getId()];
 
         $data = $this->get(array(),array(
