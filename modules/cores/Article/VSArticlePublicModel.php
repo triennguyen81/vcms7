@@ -225,7 +225,7 @@ class VSArticlePublicModel extends VSModelPublic
             $moduleName = $article->getVirtual();
         }
 
-        $categories = $modelCategory->getModuleCategories($moduleName);
+        $categories = $modelCategory->getByModule($moduleName);
 
         $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
     }
@@ -434,7 +434,7 @@ class VSArticlePublicModel extends VSModelPublic
             }
 
             // Get categories and map them
-            $categories          = $modelCategory->getModuleCategories($moduleName);
+            $categories          = $modelCategory->getByModule($moduleName);
             $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
             $modelCategoryObject->mapItems($articles, $categories);
         }
@@ -563,7 +563,7 @@ class VSArticlePublicModel extends VSModelPublic
             $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
 
             if (!empty($requestModule)) {
-                $categories = $modelCategory->getModuleCategories($requestModule);
+                $categories = $modelCategory->getByModule($requestModule);
             }
 
             $modelCategoryObject->mapItems($articles, $categories);

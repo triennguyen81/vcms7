@@ -99,7 +99,7 @@ class VSEmailBackendController extends VSControllerBackend
     {
         $id     = intval(VSRequest::vs(2));
         $emails = $id ? $this->model->getItem($id) : array();
-        // $listCategory  = $this->modelCategory->getModuleCategories($this);
+        // $listCategory  = $this->modelCategory->getByModule($this);
         $this->validate->filterRules(array(
             'order'  => 'intval',
             'status' => 'intval',

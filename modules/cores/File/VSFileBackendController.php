@@ -920,7 +920,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->render('File/index', array(
             'items'       => $listFiles,
-            'indexFolder' => $this->modelCategory->getModuleRootCategory(VSRequest::vs(0)),
+            'indexFolder' => $this->modelCategory->getModuleRoot(VSRequest::vs(0)),
             'searching'   => 1,
         ));
     }

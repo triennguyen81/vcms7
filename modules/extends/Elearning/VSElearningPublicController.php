@@ -20,7 +20,7 @@ class VSElearningPublicController extends VSControllerPublic
         
         $lessons  = $this->model->getByCategory($id);
 
-        $categories=$this->modelCategory->getModuleCategories('elearning');
+        $categories=$this->modelCategory->getByModule('elearning');
         array_shift($categories);
         $ids=array();
         foreach ($categories as $key => $value) {
@@ -40,7 +40,7 @@ class VSElearningPublicController extends VSControllerPublic
     }
 
     public function subjects(){
-        $categories=$this->modelCategory->getModuleCategories('elearning');
+        $categories=$this->modelCategory->getByModule('elearning');
         array_shift($categories);
         $ids=array();
         foreach ($categories as $key => $value) {

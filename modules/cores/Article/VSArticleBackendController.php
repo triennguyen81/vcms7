@@ -159,7 +159,7 @@ class VSArticleBackendController extends VSControllerBackend
             // Flag to get all article, no virtual module filter
             $this->model->virtualFilter = false;
             $articles                   = $this->model->getAll($filters);
-            // $categories = $this->modelCategory->getModuleCategories('Article');
+            // $categories = $this->modelCategory->getByModule('Article');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -196,7 +196,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
         $this->view->render('Article/form', array(
             'categories' => $categories,
@@ -240,7 +240,7 @@ class VSArticleBackendController extends VSControllerBackend
             'slug'  => 'required',
         ), false);
 
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
@@ -333,7 +333,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $article    = $this->model->getItem($articleId);
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
             $arrData = array(
                 'categories' => $categories,
@@ -356,7 +356,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
         // $this->validate->filterRules(array(
         //     'content' => 'basic_tags',

@@ -77,7 +77,7 @@ class VSContactBackendController extends VSControllerBackend {
 		));
 	}
 	public function create() {
-		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$categories = $this->modelCategory->getByModule($this->request->vs(0));
 		$this->view->render('Contact/create', array(
 			'categories' => $categories,
 		));
@@ -92,7 +92,7 @@ class VSContactBackendController extends VSControllerBackend {
 
 		), false);
 
-		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$categories = $this->modelCategory->getByModule($this->request->vs(0));
 		// ddd($data, categories);
 
 		if ($data === false) {
@@ -131,7 +131,7 @@ class VSContactBackendController extends VSControllerBackend {
 
 		try {
 			$data       = $this->model->getItem($id);
-			$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+			$categories = $this->modelCategory->getByModule($this->request->vs(0));
 			$arrData    = array(
 				'categories' => $categories,
 				'data'       => $data,
@@ -145,7 +145,7 @@ class VSContactBackendController extends VSControllerBackend {
 	}
 	public function postEdit() {
 		$list       = $this->model->getAll();
-		$categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+		$categories = $this->modelCategory->getByModule($this->request->vs(0));
 
 		$data = $this->validate->run($this->request->post(), array(
 			'name'    => 'required',

@@ -189,7 +189,7 @@ class VSForumBackendController extends VSControllerBackend
 
         $topics = $this->model->getAll($filters);
         $userModel = VSModel::getInstance()->load('User');
-        $categories = $this->modelCategory->getModuleCategories('Forum');
+        $categories = $this->modelCategory->getByModule('Forum');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
         $modelCategoryObject->mapItems($topics,$categories);
 
@@ -203,7 +203,7 @@ class VSForumBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
         $this->view->render('Forum/form', array(
             'categories' => $categories,
         ));
@@ -214,7 +214,7 @@ class VSForumBackendController extends VSControllerBackend
         $topic = $this->_checkRequestId();
 
         try {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             
             $arrData = array(
                 'categories' => $categories,
@@ -263,7 +263,7 @@ class VSForumBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             VSAlert::setError($errors);
             $this->view->render('Forum/form', array(
                 'topic'     => $this->model->parseEntity($data),

@@ -253,7 +253,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $categoryModel    = VSModel::getInstance()->load('VSCategoryModel');
-            $moduleCategories = $categoryModel->getModuleCategories($key);
+            $moduleCategories = $categoryModel->getByModule($key);
 
             if (count($moduleCategories) < 2) {
                 throw new VSException('Module %s không có danh mục nào',
@@ -413,7 +413,7 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
                 $firstModuleCategory = VSArray::first($moduleCategories);
-                $categories          = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
+                $categories          = $categoryModel->getByModule($firstModuleCategory->getKey());
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());

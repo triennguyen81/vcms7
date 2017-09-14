@@ -410,7 +410,7 @@ class VSArticleModel extends VSModelBackend
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
-                $categories = $categoryModel->getModuleCategories($requestModule);
+                $categories = $categoryModel->getByModule($requestModule);
             }
             $modelCategoryObject->mapItems($items, $categories);
         }
@@ -459,7 +459,7 @@ class VSArticleModel extends VSModelBackend
 
         $categories = array();
         if (!empty($requestModule)) {
-            $categories = $categoryModel->getModuleCategories($requestModule);
+            $categories = $categoryModel->getByModule($requestModule);
         }
 
         // Virtual filter
@@ -525,7 +525,7 @@ class VSArticleModel extends VSModelBackend
         $requestModule = VSRequest::vs(0);
         $categories    = array();
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $categories = $categoryModel->getModuleCategories($requestModule);
+            $categories = $categoryModel->getByModule($requestModule);
         }
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
