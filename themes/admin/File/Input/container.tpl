@@ -1,6 +1,6 @@
 <div class="form-group">
 	{% if files|length < browserSetting.limit(1) %}
-		<a href="#" data-callback="fileBrowserOpen" data-limit={{ browserSetting.limit(1) }} data-target="#file-list-{{ browserSetting.object|lower }}" class="vs-box file-btn-select btn btn-info" data-url="{{ BASE_URL }}file/browser&return=list&object={{ browserSetting.object }}&group={{ browserSetting.group }}" data-vbtype="iframe">
+		<a href="#" data-callback="fileBrowserOpen" data-limit={{ browserSetting.limit(1) }} data-target="file-list-{{ browserSetting.object|lower }}-{{ browserSetting.group }}" class="vs-box file-btn-select btn btn-info" data-url="{{ BASE_URL }}file/browser&return=list&object={{ browserSetting.object }}&group={{ browserSetting.group }}" data-vbtype="iframe">
 			<i class="fa fa-1x fa-file"></i> {% lang file_input_btn = 'Chọn file' %}
 		</a>
 	{% endif %}
@@ -9,6 +9,6 @@
 	</p>
 </div>
 {% include 'partials/ajax.messagebox.tpl' %}
-<div id="file-list-{{ browserSetting.object|lower }}" class="list-files">
+<div id="file-list-{{ browserSetting.object|lower }}-{{ browserSetting.group }}" class="list-files">
 	{% file browserSetting.object = browserSetting.objectId browserSetting = browserSetting  %}
 </div>

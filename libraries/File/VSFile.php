@@ -25,6 +25,16 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     protected $_prefixData = 'file_data_';
 
     /**
+     * Move file to new destination.
+     * @param  string $source      - Path to source file.
+     * @param  string $destination - Path to new destination.
+     * @return boolean
+     * @see http://php.net/manual/en/function.rename.php
+     */
+    public static function move($source, $destination) {
+        return rename($source,$destination);
+    }
+    /**
      * Check if a path is file.
      * @return boolean
      */

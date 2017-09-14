@@ -52,10 +52,15 @@ $('body').on('click', '.file-link-delete-all', function($event){
     $event.preventDefault();
 });
 
+/**
+ * Preprocessing callback before browser open.
+ * @param  {Object} $obj
+ * @return boolean
+ */
 var fileBrowserOpen = function($obj) {
-    var $target = $($obj.data('target')+' .file-selected');
+    var $target = $('#'+$obj.data('target')+' .file-selected');
     var $quantity = $target.length;
-
+    // Check file limit
     if($quantity >= $obj.data('limit')) {
         $vsAdmin.showError('{% lang file_select_over_limit = 'Bạn không thể chọn quá số lượng file cho phép!' %}');
         var $infoMessage = '{% lang file_select_over_limit_info = 'Để chọn file khác, bạn cần xoá file cũ. Nếu bạn muốn xoá toàn bộ file hiện tại,' %}'

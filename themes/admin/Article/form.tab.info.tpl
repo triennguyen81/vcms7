@@ -100,10 +100,10 @@
                 {% taginput article = article.getId %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) == 0 %}
-                {% fileinput REQUEST.vs(0) = article.getId type = 'image'  %}
+                {% fileinput REQUEST.vs(0) = article.getId group = 'image'  %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) == 0 %}
-                {% fileinput REQUEST.vs(0)~'_docs' = article.getId type = 'document' %}
+                {% fileinput REQUEST.vs(0) = article.getId group = 'document' %}
             {% endif %}
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>

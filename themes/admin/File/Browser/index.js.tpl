@@ -48,7 +48,7 @@ $('#file-btn-select').click(function(){
         var $data = $('.chk-file:checked').data('url');
         if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
         if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
-        if(!$vsSystem.isEmpty($target)) parent.$('#'+$targetImage).attr('src', $data);
+        if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
     }
     else {
         var $selectedQuantity = $('.chk-file:checked').length;
@@ -68,7 +68,7 @@ $('#file-btn-select').click(function(){
         $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}',{
             data: $('.chk-file:checked').serialize(),
             success: function($response) {
-                parent.$('#file-list-'+$object).append($response.html);
+                parent.$('#file-list-'+$object+'-'+$group).append($response.html);
             },
             fail: function($response) {
                 $vsAdmin.showError($response.message);

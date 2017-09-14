@@ -14,7 +14,6 @@ require_once __DIR__ . DS . 'Type' . DS . 'VSFileTypeUpload' . PHP_EXT;
 class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__paramUrl        = '';
 
     /**
      * getInstance
@@ -456,32 +455,35 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __importFile($folderId = 0, VSFileObject $object)
     {
+        $time = VSDateTime::create();
+        $fileName = VSString::removeLast($object->name(), '.');
         $dataFile = array(
-            'name'          => VSString::removeLast($object->name(), '.'),
-            'extension'     => $object->extension(),
-            'types_id'      => $this->modelType->getIdByExt($object->extension()),
-            'size'          => filesize($object->path()),
-            'real_folder'   => date('Y-m-d'),
-            'categories_id' => $folderId,
+            'name'       => $fileName,
+            'extension'  => $object->extension(),
+            'title'      => $fileName,
+            'type_id'    => $this->modelType->getByExtension($object->extension()),
+            'size'       => filesize($object->path()),
+            'created_at' => $time->format(VSDateTime::DB_DATETIME),
+            'folder_id'  => $folderId,
         );
 
-        $dirPath = VS_UPLOAD_FILE_PATH . str_replace('-', DS, $dataFile['real_folder']) . DS;
+        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
 
         // If file type not exists
-        if (!$dataFile['types_id']) {
+        if (!$dataFile['type_id']) {
             VSAlert::setError(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $object->extension()));
             return;
         }
 
         // Creating folder
-        VSDir::make($dirPath);
-        $filePath = $dirPath . $dataFile['name'] . '.' . $dataFile['extension'];
+        VSDir::make($directory);
+        $filePath = $directory . $dataFile['name'] . '.' . $dataFile['extension'];
 
         // If file name has exists then rename file name with timestamp suffix
         if (VSFile::exists($filePath)) {
             $dataFile['name'] .= '-' . time();
             $safeFileName = $dataFile['name'] . '.' . $dataFile['extension'];
-            $filePath     = $dirPath . $safeFileName;
+            $filePath     = $directory . $safeFileName;
         }
 
         if (VSFile::move($object->path(), $filePath)) {
@@ -489,30 +491,30 @@ class VSFileBackendController extends VSControllerBackend
                 $notError = 1;
             } else {
                 VSFile::remove($filePath);
-                VSDebug::logError(sprintf('Lỗi thêm dữ liệu file [%s] vào database.'), $inputFiles['name'][$k]);
+                VSAlert::setError(VSString::format(
+                    'Lỗi thêm dữ liệu file <b>%s</b> vào database.', $fileName
+                ));
             }
         } else {
-            VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
+            VSAlert::setError(VSString::format(
+                'Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.', $fileName
+            ));
         }
     }
 
     public function __importDirectory($folderId = 0, VSDirectoryObject $object)
     {
-        $parentCategory = $this->modelCategory->getItem($folderId);
+        $parentFolder = $this->modelFolder->getItem($folderId);
         if (empty($object->name())) {
             throw new VSException(__METHOD__ . ' - Directory name is empty');
         }
 
-        $data = array(
+        $folder = $this->modelFolder->add(array(
             'title'     => $object->name(),
-            'slug'      => VSPath::getInstance()->doSlug($object->name()),
-            'parent_id' => $parentCategory->getId(),
-        );
+            'parent_id' => $parentFolder->getId()
+        ));
 
-        $categoryId = $this->modelCategory->add($data, false);
-        $category   = $this->modelCategory->getItem($categoryId);
-
-        return $category;
+        return $folder;
     }
 
     private function __importProcess($folderId = 0, $objects = array(), $depth = 0)
@@ -587,53 +589,6 @@ class VSFileBackendController extends VSControllerBackend
 
         $link = VSRequest::vs(0);
         $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
-
-        // $callFrom = VSRequest::get('call-from');
-        // if (!empty($callFrom)) {
-        //     $this->__paramUrl .= '&call-from=' . $callFrom;
-        //     $link = '';
-        // }
-        //
-        //
-        //
-        // if (VSRequest::get('type')) {
-        //     $type = VSRequest::get('type');
-        //     $this->__paramUrl .= '&type=' . $type;
-        //     $this->view->addGlobal('FILE_TYPE', $type);
-        // }
-        //
-        // if (VSRequest::get('limit')) {
-        //     $limit = intval(VSRequest::get('limit'));
-        //     $this->__paramUrl .= '&limit=' . $limit;
-        //     $this->view->addGlobal('FILE_DATA_LIMIT', $limit);
-        // }
-        //
-        // if (VSRequest::get('object')) {
-        //     $object = VSRequest::get('object');
-        //     $this->__paramUrl .= '&object=' . $object;
-        //     $this->view->addGlobal('FILE_DATA_OBJECT', $object);
-        // }
-        //
-        // if (VSRequest::get('item')) {
-        //     $item = intval(VSRequest::get('item'));
-        //     $this->__paramUrl .= '&item=' . $item;
-        //     $this->view->addGlobal('FILE_DATA_ITEM', $item);
-        // }
-        //
-        // if (VSRequest::get('setting')) {
-        //     $setting = VSRequest::get('setting');
-        //     $this->__paramUrl .= '&setting=' . $setting;
-        //     $this->view->addGlobal('FILE_DATA_SETTING', $setting);
-        // }
-        //
-        // if (VSRequest::get('responsive')) {
-        //     $responsive = VSRequest::get('responsive');
-        //     $this->__paramUrl .= '&responsive=' . $responsive;
-        //     $this->view->addGlobal('FILE_DATA_RESPONSIVE', $responsive);
-        // }
-        //
-        // $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
-        // $this->view->addGlobal('PARAM_URL', $this->__paramUrl);
     }
 
     public function postUpdateMultiTypes()

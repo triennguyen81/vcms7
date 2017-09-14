@@ -64,20 +64,20 @@ class VSFileInputNode extends \Twig_Node
         $object   = VSArray::shift($params);
         $objectId = VSArray::shift($values);
 
-        $typeName = VSArray::shift($params);
-        if($typeName !== 'type') {
+        $groupName = VSArray::shift($params);
+        if($groupName !== 'group') {
             throw new VSException(__METHOD__.' - No type defined');
         }
 
-        $typeValue = VSArray::shift($values);
+        $groupValue = VSArray::shift($values);
 
         // Check setting if allow to render this. If not, just return.
-        if(empty(VSSetting::s($object.'_fileinput_show_'.$typeValue, 1))) return;
+        if(empty(VSSetting::s($object.'_fileinput_show_'.$groupValue, 0))) return;
 
         $dataBrowserSettings = array(
             'object' => $object,
             'object_id' => $objectId,
-            'group' => $typeValue
+            'group' => $groupValue
         );
 
         foreach($params as $key => $param) {

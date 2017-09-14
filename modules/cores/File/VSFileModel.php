@@ -73,7 +73,7 @@ class VSFileModel extends VSFile {
      * Load all files and its data by file handler.
      * @param  VSFileHandler $fileHandler
      */
-    public function loadByHander(VSFileHandler $fileHandler) {
+    public function loadByHandler(VSFileHandler $fileHandler) {
         // Get file types
         $types = $this->modelType->getAll();
 
@@ -169,42 +169,45 @@ class VSFileModel extends VSFile {
         if(empty($dataFiles)) return;
 
         foreach($dataFiles['object'] as $object => $dataObject) {
-            // Load existing data to ignore adding
-            $listFileData = $this->loadData($object, $item->getId());
-            $existedIds = VSArray::keys($listFileData);
-            foreach($dataObject as $index => $data) {
-                if(in_array($data['file_id'], $existedIds)) continue;
+            foreach($dataObject as $group => $data) {
+                // Load existing data to ignore adding
+                $listFileData = $this->loadData($object, $item->getId());
+                $existedIds = VSArray::keys($listFileData);
+                foreach($data as $dataFile) {
+                    if(in_array($dataFile['file_id'], $existedIds)) continue;
 
-                $data['object_type'] = $object;
-                $data['object_id'] = $item->getId();
+                    $dataFile['object_type'] = $object;
+                    $dataFile['object_id'] = $item->getId();
+                    $dataFile['group'] = $group;
 
-                try {
-                    $file = $this->getItem($data['file_id']);
-                }
-                catch(VSException $e) {
-                    VSAlert::setError(VSString::format(
-                        $this->lang->t('file_add_data_not_found', 'Không tìm thấy file với ID <b>#%d</b> để thêm vào đối tượng <b>%s</b>'),
-                        $data['file_id'], $item->getTitle()
-                    ));
+                    try {
+                        $file = $this->getItem($dataFile['file_id']);
+                    }
+                    catch(VSException $e) {
+                        VSAlert::setError(VSString::format(
+                            $this->lang->t('file_add_data_not_found', 'Không tìm thấy file với ID <b>#%d</b> để thêm vào đối tượng <b>%s</b>'),
+                            $dataFile['file_id'], $item->getTitle()
+                        ));
 
-                    continue;
+                        continue;
+                    }
+
+                    try {
+                        $this->modelData->add($dataFile);
+                    }
+                    catch(VSException $e) {
+                        VSAlert::setError(VSString::format(
+                            $this->lang->t('file_add_data_fail', 'File <b>%s</b> thêm vào đối tượng <b>%s</b> bị lỗi!'),
+                            $file->getTitle(), $item->getTitle()
+                        ));
+                    }
                 }
 
-                try {
-                    $this->modelData->add($data);
-                }
-                catch(VSException $e) {
-                    VSAlert::setError(VSString::format(
-                        $this->lang->t('file_add_data_fail', 'File <b>%s</b> thêm vào đối tượng <b>%s</b> bị lỗi!'),
-                        $file->getTitle(), $item->getTitle()
-                    ));
-                }
+                // Set featured file
+                if(!isset($dataFiles['featured'][$object][$group])) continue;
+
+                $this->setfeatured($dataFiles['featured'][$object][$group], $object, $item->getId());
             }
-
-            // Set featured file
-            if(!isset($dataFiles['featured'][$object])) continue;
-
-            $this->setfeatured($dataFiles['featured'][$object], $object, $item->getId());
         }
     }
 
