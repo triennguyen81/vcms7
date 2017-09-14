@@ -38,12 +38,12 @@ class VSSeoservicePublicController extends VSControllerPublic
 
     public function achieve() {
         // Get achievements
-        $modelLabel = VSModel::load('Label');
-        $categories = $modelLabel->getByModule('seocategory');
+        $modelCategory = VSModel::load($this->model,'SeoserviceCategory');
+        $categories = $modelCategory->getByModule('seocategory');
         VSArray::shift($categories);
 
         $modelSeoService = VSModel::load('Seoservice');
-        $modelSeoAchieve = VSModel::load($modelSeoService,'Achieve/');
+        $modelSeoAchieve = VSModel::load($modelSeoService,'Achieve');
         $modelSeoAchieve->modelKeyword = VSModel::load($modelSeoService,'Keyword');
 
         $modelSeoAchieve->loadByCategories($categories);

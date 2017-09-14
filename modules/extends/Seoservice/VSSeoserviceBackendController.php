@@ -38,176 +38,198 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->admin             = VSAdmin::getInstance()->getAuthenticated();
     }
 
-    private function __saveKeyword() {
-        VSJson::process(function(){
+    /**
+     * Edit keyword.
+     */
+    private function __saveKeyword()
+    {
+        VSJson::process(function () {
             $keywordId = $this->request->post('keyword_id');
-            $name = $this->request->post('keyword');
+            $name      = $this->request->post('keyword');
 
             $modelKeyword = VSModel::load($this->model, 'Keyword');
-            $keyword = $modelKeyword->getItem($keywordId);
+            $keyword      = $modelKeyword->getItem($keywordId);
 
             $modelKeyword->updateField($keyword->getId(), 'keyword', $name);
         });
     }
 
-    public function postKeyword() {
+    public function postKeyword()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
-            case 'save': $this->__saveKeyword();
+        switch ($action) {
+            case 'save':$this->__saveKeyword();
                 break;
         }
     }
 
-    public function __saveCategory() {
+    public function __saveCategory()
+    {
         $categoryId = $this->request->vs(3);
 
         $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'intro' => 'required'
+            'title'     => 'required',
+            'se_domain' => 'required',
         ));
 
-        $errors = $this->validate->getErrors($this);
-        $modelCategory = VSModel::load($this->model,'Achieve/AchieveCategory');
+        $errors        = $this->validate->getErrors($this);
+        $modelCategory = VSModel::load($this->model, 'Category');
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $category = false;
-                if(!empty($categoryId)) $category = $modelLabel->getItem($categoryId);
+                if (!empty($categoryId)) {
+                    $category = $modelCategory->getItem($categoryId);
+                }
 
-                $modelLabel->start();
-                if(false !== $category) {
+                $modelCategory->start();
+                if (false !== $category) {
                     // Edit code here
-                    $modelLabel->updateNode($category->getId(), $data);
+                    $modelCategory->updateNode($category->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('seoservice_edit_category_success', 'Chỉnh sửa lĩnh vực <b>%s</b> (%s) thành công'),
                         $category->getTitle(), $category->getIntro()
                     ));
-                }
-                else {
-                    $rootCategory = $modelLabel->getModuleRoot('seocategory');
+                } else {
+                    $rootCategory = $modelCategory->getRoot();
 
-                    $category = $modelLabel->appendChild($rootCategory->getId(), $data);
+                    $category = $modelCategory->appendChild($rootCategory->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('seoservice_add_category_success', 'Thêm lĩnh vực <b>%s</b> (%s) thành công'),
                         $category->getTitle(), $category->getIntro()
                     ));
                 }
 
-                $modelLabel->end();
+                $modelCategory->end();
 
                 VSRedirect::to('seoservice/achieve');
-            }
-            catch(VSException $e) {
-                $modelLabel->back();
+            } catch (VSException $e) {
+                $modelCategory->back();
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             VSAlert::setError($errors);
 
-            $category = $modelLabel->parseInput($this->request->post());
-            $categories = $modelLabel->getByModule('seocategory');
-
-            $this->view->render('Seoservice/Achieve/index', array(
-                'category' => $category,
-                'categories' => $categories
-            ));
+            $vars             = $this->__getAchieveData($categoryId);
+            $vars['category'] = $modelCategory->parseInput($this->request->post());
+            $this->view->render('Seoservice/Achieve/index', $vars);
         }
     }
 
-    public function postCategory() {
+    public function postCategory()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
-            case 'save': $this->__saveCategory();
+        switch ($action) {
+            case 'save':$this->__saveCategory();
                 break;
         }
     }
 
-    private function __editCategory() {
+    private function __editCategory()
+    {
         $categoryId = $this->request->vs(3);
 
         try {
             $vars = $this->__getAchieveData($categoryId);
 
             $this->view->render('Seoservice/Achieve/index', $vars);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('seoservice/achieve');
         }
     }
 
-    public function category() {
+    public function category()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
-            case 'edit': $this->__editCategory();
+        switch ($action) {
+            case 'edit':$this->__editCategory();
                 break;
         }
     }
 
-    private function __saveAchieveKeyword() {
+    private function __saveAchieveKeyword()
+    {
         $data = $this->request->post();
 
         try {
-            if(empty($data['category_id'])) {
+            if (empty($data['category_id'])) {
                 throw new VSException('Không xác định được lĩnh vực để thêm từ khoá', 'seoservice_category_empty');
             }
 
-            $modelLabel = VSModel::load('Label');
-            $category = $modelLabel->getItem($data['category_id']);
-
-            $modelAchieve = VSModel::load($this->model,'Achieve/');
-            $modelAchieve->modelKeyword = VSModel::load($this->model,'Keyword');
+            $modelCategory = VSModel::load($this->model, 'Category');
+            $category      = $modelCategory->getItem($data['category_id']);
+            $modelAchieve               = VSModel::load($this->model, 'Achieve');
 
             $modelAchieve->start();
             $modelAchieve->addToCategory($category, $data);
             $modelAchieve->end();
 
-            VSRedirect::to('seoservice/category/edit/'.$category->getId());
-        }
-        catch(VSException $e) {
+            VSRedirect::to('seoservice/category/edit/' . $category->getId());
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('seoservice/achieve');
         }
     }
 
-    public function postAchieve() {
+    /**
+     * Edit keyword.
+     */
+    private function __saveAchievePosition()
+    {
+        VSJson::process(function () {
+            $achieveId = $this->request->post('achieve_id');
+            $position      = $this->request->post('position');
+
+            $modelAchieve = VSModel::load($this->model, 'Achieve');
+            $achieve = $modelAchieve->getItem($achieveId);
+
+            $modelAchieve->updateField($achieve->getId(), 'position', $position);
+        });
+    }
+
+    public function postAchieve()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
-            case 'savekeyword': $this->__saveAchieveKeyword();
+        switch ($action) {
+            case 'savekeyword':$this->__saveAchieveKeyword();
+                break;
+            case 'saveposition':$this->__saveAchievePosition();
                 break;
         }
     }
 
-    private function __getAchieveData($categoryId = 0) {
+    private function __getAchieveData($categoryId = 0)
+    {
         $modelCategory = VSModel::load($this->model, 'Category');
-        $categories = $modelCategory->getByModule('seoservice');
-        VSArray::shift($categories);
+        $categories    = $modelCategory->getChildren();
 
         $category = null;
-        if(!empty($categoryId)) $category = $modelCategory->getItem($categoryId);
+        if (!empty($categoryId)) {
+            $category = $modelCategory->getItem($categoryId);
+        }
 
         $achieves = array();
-        if(null !== $category) {
-            $modelAchieve = VSModel::load($this->model,'Achieve/');
-            $modelAchieve->modelKeyword = VSModel::load($this->model, 'Keyword');
-
+        if (null !== $category) {
+            $modelAchieve               = VSModel::load($this->model, 'Achieve');
             $achieves = $modelAchieve->getByCategory($category);
         }
 
         return array(
             'categories' => $categories,
-            'category' => $category,
-            'achieves' => $achieves
+            'category'   => $category,
+            'achieves'   => $achieves,
         );
     }
 
-    public function achieve() {
+    public function achieve()
+    {
         $vars = $this->__getAchieveData();
 
         $this->view->render('Seoservice/Achieve/index', $vars);
@@ -283,11 +305,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
     public function viewQuotation()
     {
-        $websiteId        = $this->request->vs(2);
-        $quotationTime    = $this->request->vs(3);
+        $websiteId     = $this->request->vs(2);
+        $quotationTime = $this->request->vs(3);
 
         $checkedPositions = $this->request->get('position');
-        if(empty($checkedPositions)) $checkedPositions[] = 5;
+        if (empty($checkedPositions)) {
+            $checkedPositions[] = 5;
+        }
 
         // Get website
         $modelWebsite = VSModel::load($this->model, "Website");
@@ -438,7 +462,10 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
                         if ($currentCell == 5) {
                             $rowData['position'] = $cell->getCalculatedValue();
-                            if(empty($rowData['position'])) $rowData['position'] = 300;
+                            if (empty($rowData['position'])) {
+                                $rowData['position'] = 300;
+                            }
+
                         }
 
                         $currentCell++;

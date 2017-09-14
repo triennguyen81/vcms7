@@ -12,15 +12,23 @@
         </div>
     </div>
     <div class="box-body table-responsive">
-        <div class="form-group">
-            <label>Lĩnh vực <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input value="{{ category.getTitle }}" name="title" type="text" class="form-control" />
-            <p class="help-block">Ví dụ: Du lịch, Thời trang,...</p>
+        <div class="col-lg-4">
+            <div class="form-group">
+                <label>Lĩnh vực <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                <input value="{{ category.getTitle }}" name="title" type="text" class="form-control" />
+                <p class="help-block">Ví dụ: Du lịch, Thời trang,...</p>
+            </div>
+            <div class="form-group">
+                <label>SE Domain <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                <input value="{{ category.getSeDomain }}" name="se_domain" type="text" class="form-control" />
+                <p class="help-block">Ví dụ: google.com, google.com.vn...</p>
+            </div>
         </div>
-        <div class="form-group">
-            <label>SE Domain <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input value="{{ category.getIntro }}" name="intro" type="text" class="form-control" />
-            <p class="help-block">Ví dụ: google.com, google.com.vn...</p>
+        <div class="col-lg-8">
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea name="intro" class="vcms-rte">{{ category.getIntro }}</textarea>
+            </div>
         </div>
     </div><!-- .box-body -->
     <div class="box-footer">

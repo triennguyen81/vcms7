@@ -899,11 +899,11 @@ class VSModel
         $parsedClassName = VSModule::parse($className);
         $customName      = VSString::replace($parsedClassName, $moduleName);
 
-        if (VSModule::checkInstall($parsedClassName)) {
-            $customClass = VS . $customName;
-        } elseif (VSModule::checkInstall($moduleName)) {
+        if (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
-        } else {
+        }elseif (VSModule::checkInstall($parsedClassName)) {
+            $customClass = VS . $customName;
+        }  else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
             $customClass  = VS . $splitedNames[1] . $customName;
         }
@@ -944,8 +944,14 @@ class VSModel
         $loadClass = '';
         // Loading extend model
         if (!empty($className)) {
-            $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $subPath     = '';
+            $callerClass = '';
+            if (is_object($argument)) {
+                $callerClass = get_class($argument);
+            } else {
+                $callerClass = VS . $argument . MODEL;
+            }
+
+            $subPath = '';
             if ($subPath = VSString::has($className, '/', true)) {
                 $subPath .= '/';
                 $needle = '/';
