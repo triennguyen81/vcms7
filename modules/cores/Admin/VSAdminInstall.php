@@ -40,59 +40,60 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Admin','admin')->setIcon('user');
+        $this->addMenu('Admin', 'admin/all')->setIcon('user');
         // Adding settings
 
         // Table schema
         $this->_installerData
-        ->addVersion('1.0')
+            ->addVersion('1.0')
         // Admin schema
             ->addTable('admin')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addEmail('Email admin')
-                ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
-                ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
-                ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
-                ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
-                ->addColumn('languages_id')->setTinyInt(3)->unsigned()
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('email')->unique()
-                ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addEmail('Email admin')
+            ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
+            ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
+            ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
+            ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
+            ->addColumn('languages_id')->setTinyInt(3)->unsigned()
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('email')->unique()
+            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Login schema
             ->addTable('admin_logins')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')
-                ->addColumn('token')->setVarchar(255)->addComment('Login token')
-                ->addCreatedAt()->addUpdatedAt()
-                ->addIndex('admin_id')
+            ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')
+            ->addColumn('token')->setVarchar(255)->addComment('Login token')
+            ->addCreatedAt()->addUpdatedAt()
+            ->addIndex('admin_id')
         // Failed Logins
             ->addTable('admin_failed_logins')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')
-                ->addColumn('ip_address')->setVarchar(255)->notNull()->addComment('Địa chỉ IP')
-                ->addColumn('attempted_at')->setDateTime()->notNull()
-                ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian đăng nhập fail')
-                ->addColumn('lock_until')->setDateTime()->notNull()->addComment()
-                ->addCreatedAt()
-                ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')
+            ->addColumn('ip_address')->setVarchar(255)->notNull()->addComment('Địa chỉ IP')
+            ->addColumn('attempted_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian đăng nhập fail')
+            ->addColumn('lock_until')->setDateTime()->notNull()->addComment()
+            ->addCreatedAt()
+            ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Password Resets
             ->addTable('admin_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addEmail('Email admin')
-                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
-                ->addCreatedAt()
-                ->addIndex('email')
-                ->addForeignKey('email', 'email', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->addVersion('1.1')
+            ->addEmail('Email admin')
+            ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+            ->addCreatedAt()
+            ->addIndex('email')
+            ->addForeignKey('email', 'email', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addVersion('1.1')
             ->addTable('admin_logins')
-                ->modifyColumn('admin_id')->setInt(11)->notNull()->addComment('Admin Id')
+            ->modifyColumn('admin_id')->setInt(11)->notNull()->addComment('Admin Id')
             ->addTable('admin')
-                ->addColumn('force_change_password')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Yêu cầu đổi mật khẩu')
-        ->addVersion('1.2')
+            ->addColumn('force_change_password')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Yêu cầu đổi mật khẩu')
+            ->addVersion('1.2')
             ->addTable('admin')
-                ->addPhone()->addAddress()
-                ->renameColumn('languages_id', 'language_id')->setTinyInt(3)->unsigned()
+            ->addPhone()->addAddress()
+            ->renameColumn('languages_id', 'language_id')->setTinyInt(3)->unsigned()
         ;
 
         parent::_init();
     }
 
-    public function initData() {
+    public function initData()
+    {
     }
 }
