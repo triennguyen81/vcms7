@@ -185,7 +185,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
     }
 
     private function __getAchieveData($categoryId = 0) {
-        $modelCategory = VSModel::getInstance()->load('Label');
+        $modelCategory = VSModel::getInstance()->load('Category');
         $categories = $modelCategory->getByModule('seocategory');
         VSArray::shift($categories);
 

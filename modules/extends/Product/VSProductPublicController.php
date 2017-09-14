@@ -141,7 +141,7 @@ class VSProductPublicController extends VSControllerPublic
         $id = intval($this->request->vs(2));
 
         if (empty($id)) {
-            $parentCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+            $parentCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         } else {
             $parentCategory = $this->modelCategory->getItem($id);
         }

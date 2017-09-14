@@ -191,7 +191,7 @@ class VSForumPublicController extends VSControllerPublic
         
         $user=$this->__checkLogin('forum');
         //get category       
-        $cates   = $this->modelCategory->getModuleCategories('Forum');
+        $cates   = $this->modelCategory->getByModule('Forum');
         array_shift($cates);
         $categories=array();
         foreach ($cates as $key => $value) {

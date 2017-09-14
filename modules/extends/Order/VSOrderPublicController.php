@@ -970,7 +970,7 @@ class VSOrderPublicController extends VSControllerPublic
     {
         $lastAreaName = trim(VSString::getLast($address, ","));
         // Get root
-        $root  = $this->modelCategory->getModuleRootCategory('location');
+        $root  = $this->modelCategory->getModuleRoot('location');
         $areas = $this->modelCategory->search($lastAreaName, array(), array(
             'left >'  => $root->getLeft(),
             'right <' => $root->getRight(),

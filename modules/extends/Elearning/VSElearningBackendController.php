@@ -329,7 +329,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         try {
             $lessons   = $this->model->getAll($filters);
-            // $categories = $this->modelCategory->getModuleCategories('Article');
+            // $categories = $this->modelCategory->getByModule('Article');
 
             $teacherIds = array();
             foreach ($lessons as $lesson) {
@@ -339,7 +339,7 @@ class VSElearningBackendController extends VSControllerBackend
             $userModel = VSModel::getInstance()->load('User');
             $teachers    = $userModel->getByIds($teacherIds);
 
-            $categories = $this->modelCategory->getModuleCategories('Elearning');
+            $categories = $this->modelCategory->getByModule('Elearning');
             $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
             $modelCategoryObject->mapItems($lessons,$categories);
         } catch (VSException $e) {
@@ -470,7 +470,7 @@ class VSElearningBackendController extends VSControllerBackend
      */
     public function create()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
         // Get teachers
         $modelUser = VSModel::getInstance()->load("User");
         $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
@@ -495,7 +495,7 @@ class VSElearningBackendController extends VSControllerBackend
         $userModel = VSModel::getInstance()->load('User');
         $teachers    = $userModel->getByIds($teacherIds);
 
-        $categories = $this->modelCategory->getModuleCategories('Elearning');
+        $categories = $this->modelCategory->getByModule('Elearning');
         $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
         $modelCategoryObject->mapItems($lessons,$categories);
 
@@ -546,7 +546,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             VSAlert::setError($errors);
             $this->view->render('Elearning/form', array(
                 'lesson'     => $this->model->parseEntity($data),
@@ -607,7 +607,7 @@ class VSElearningBackendController extends VSControllerBackend
         $lesson = $this->_checkRequestId();
 
         try {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));

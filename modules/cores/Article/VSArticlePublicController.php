@@ -53,7 +53,7 @@ class VSArticlePublicController extends VSControllerPublic
         $limit      = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_load_categories', 0)) {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
         }
@@ -93,7 +93,7 @@ class VSArticlePublicController extends VSControllerPublic
         $vars['category'] = $category;
         // Load module categories
         if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
-            $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName, true);
+            $vars['categories'] = $this->modelCategory->getByModule($moduleName, true);
             VSArray::shift($vars['categories']);
         }
 
@@ -226,7 +226,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Load module categories
             if (VSSetting::s($moduleName . '_detail_load_module_category', 0)) {
-                $vars['categories'] = $this->modelCategory->getModuleCategories($moduleName);
+                $vars['categories'] = $this->modelCategory->getByModule($moduleName);
                 VSArray::shift($vars['categories']);
             }
 

@@ -92,7 +92,7 @@ $('body').on('change','.pos-sale-product', function() {
             var $product = $response.product;
             var $row = $input.parents('tr');
             $row.find('.pos-sale-product-quantity').val(1);
-            $row.find('.pos-sale-product-unit').text($product.unit.title);
+            if(!$vsSystem.isEmpty($product.unit)) $row.find('.pos-sale-product-unit').text($product.unit.title);
             // Price
             $row.find('.pos-sale-product-price')
             .text($product.price).autoNumeric('init', { aSign: '$ ' });

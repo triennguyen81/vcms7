@@ -126,7 +126,7 @@ class VSElearningModel extends VSModelBackend {
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
-                $categories = $categoryModel->getModuleCategories($requestModule);
+                $categories = $categoryModel->getByModule($requestModule);
             }
             $modelCategoryObject->mapItems($items, $categories);
         }
@@ -168,7 +168,7 @@ class VSElearningModel extends VSModelBackend {
          $categoryModel       = VSModel::getInstance()->load('Category');
          $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
 
-         $categories = $categoryModel->getModuleCategories('Elearning');
+         $categories = $categoryModel->getByModule('Elearning');
          if(empty($categories)) return array();
 
          $sql = "SELECT l.* FROM " . $this->_tableName . " l " .

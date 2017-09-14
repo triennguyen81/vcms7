@@ -191,7 +191,7 @@ class VSCategoryPublicModel extends VSCategory
         $moduleName = VSModule::parseName($arg);
 
         // First getting root module category
-        $rootCategory = $this->getModuleRootCategory($moduleName);
+        $rootCategory = $this->getModuleRoot($moduleName);
         $rootCategory->setKey('@' . $moduleName);
         $categoryIds = $this->_getChildren($rootCategory->getId());
 

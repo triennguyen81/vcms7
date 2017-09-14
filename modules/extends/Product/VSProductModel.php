@@ -877,7 +877,7 @@ class VSProductModel extends VSModelBackend
             $data[$item->getId()]         = $item;
         }
 
-        $modelCategoryObject->mapItems($data, $modelCategory->getModuleCategories(VSRequest::vs(0)));
+        $modelCategoryObject->mapItems($data, $modelCategory->getByModule(VSRequest::vs(0)));
 
         return $data;
     }
@@ -1038,7 +1038,7 @@ class VSProductModel extends VSModelBackend
         // Get categories
         $modelCategory       = VSModel::getInstance()->load('Category');
         $modelCategoryObject = VSModel::getInstance()->load($modelCategory, 'Object');
-        $modelCategoryObject->mapItems($products, $modelCategory->getModuleCategories('product'));
+        $modelCategoryObject->mapItems($products, $modelCategory->getByModule('product'));
 
         return $products;
     }
@@ -1183,7 +1183,7 @@ class VSProductModel extends VSModelBackend
             $data['list'][$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
 
-        $modelCategoryObject->mapItems($data['list'], $modelCategory->getModuleCategories($requestModule));
+        $modelCategoryObject->mapItems($data['list'], $modelCategory->getByModule($requestModule));
 
         return $data;
     }

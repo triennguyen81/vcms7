@@ -14,7 +14,7 @@ trait VSCategoryModelTrait {
      * Getting all categories of a module.
      * @return array - all categories entity of module
      */
-    public function getModuleCategories($arg = null, $getDisable = false)
+    public function getByModule($arg = null, $getDisable = false)
     {
         if (empty($arg)) {
             throw new VSException('Argument must be specified to get categories');
@@ -26,7 +26,7 @@ trait VSCategoryModelTrait {
         }
 
         // First getting root module category
-        $rootCategory = $this->getModuleRootCategory($moduleName);
+        $rootCategory = $this->getModuleRoot($moduleName);
         $rootCategory->setKey('@' . $moduleName);
         $levels = $this->getLevels($rootCategory->getId());
 
@@ -51,7 +51,7 @@ trait VSCategoryModelTrait {
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
-    public function getModuleRootCategory($moduleName = '')
+    public function getModuleRoot($moduleName = '')
     {
         $moduleName = ucfirst($moduleName);
 
