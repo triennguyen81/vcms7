@@ -77,8 +77,8 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
 
         $this->view->render('Article/home', array(
-            'articles'    => $articles,
-            'categories'  => $categories
+            'articles'   => $articles,
+            'categories' => $categories,
         ));
 
     }
@@ -106,18 +106,17 @@ class VSArticlePublicController extends VSControllerPublic
             'paging' => true,
         );
 
-        $articles            = $this->model->getByCategories(array($id), $filters);
-        $vars['articles']    = $articles;
+        $articles         = $this->model->getByCategories(array($id), $filters);
+        $vars['articles'] = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-
         if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($articles)) {
-            $article              = VSArray::first($articles);
+            $article = VSArray::first($articles);
             VSFileHandler::request('Article', $article->getId());
         }
         // Load Article documents on category
-        $articleDocs         = VSFileHandler::requestFeatured('article_docs', VSArray::keys($articles));
+        $articleDocs = VSFileHandler::requestFeatured('article_docs', VSArray::keys($articles));
 
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
@@ -209,6 +208,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
+                'relatedArticles'      => $relatedArticles,
                 'olderArticles'        => $olderArticles,
             );
 
@@ -294,8 +294,8 @@ class VSArticlePublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->render('Article/search', array(
-            'articles'    => $articles,
-            'keyword'     => $keyword,
+            'articles' => $articles,
+            'keyword'  => $keyword,
         ));
     }
 }

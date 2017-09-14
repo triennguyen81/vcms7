@@ -114,7 +114,7 @@ class VSModel
     public function setNoCommit()
     {
         VSAlert::setInfo('Please remove its in your method and better use transaction in Controller.');
-        VSException::deprecated(__METHOD__.' - This method is deprecated from VCMS 7.5.');
+        VSException::deprecated(__METHOD__ . ' - This method is deprecated from VCMS 7.5.');
     }
 
     /**
@@ -329,13 +329,15 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = '')
     {
-        if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
+        if (isset($data[$this->_fieldPrefix . 'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
         } else {
             // Reset entity
             $this->_entity->setId(null);
+
             $item                         = clone $this->_entity->init($data, $fieldPrefix);
             $this->_items[$item->getId()] = $item;
+
         }
 
         if ($this->_useCategory) {
@@ -364,8 +366,8 @@ class VSModel
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
         if (false === strpos($className, ENTITY)
-        && false === strpos($className, MODEL)) {
-            throw new VSException(__METHOD__.' - Only allowed to call from Model and Entity');
+            && false === strpos($className, MODEL)) {
+            throw new VSException(__METHOD__ . ' - Only allowed to call from Model and Entity');
         }
 
         return $this->_tableName;
@@ -449,7 +451,7 @@ class VSModel
         }
 
         $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
-        if ($paging===true) {
+        if ($paging === true) {
             $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
         }
 
@@ -511,11 +513,11 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-           if ($count>1) {
-               $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
-           } else {
-               $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
-           }
+            if ($count > 1) {
+                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            } else {
+                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            }
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
@@ -760,7 +762,7 @@ class VSModel
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = '(MATCH(' . $columnString . ') AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
+        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
         $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
@@ -929,12 +931,12 @@ class VSModel
     {
         // Argument must be pass to this method
         if (empty($argument)) {
-            throw new Exception(__METHOD__. ' - Could not identify object for loading Model');
+            throw new Exception(__METHOD__ . ' - Could not identify object for loading Model');
         }
 
         // Argument must be string or object
         if (!is_string($argument) && !is_object($argument)) {
-            throw new Exception(__METHOD__. ' - Argument to load module must be called object or string of model name to identify module path');
+            throw new Exception(__METHOD__ . ' - Argument to load module must be called object or string of model name to identify module path');
         }
 
         // First identify model path
@@ -981,7 +983,7 @@ class VSModel
         }
 
         if (!file_exists($modelPath)) {
-            throw new VSException(__METHOD__. ' - Could not locate model file: ' . $modelPath);
+            throw new VSException(__METHOD__ . ' - Could not locate model file: ' . $modelPath);
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
