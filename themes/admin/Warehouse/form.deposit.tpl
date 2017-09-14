@@ -81,7 +81,7 @@
                                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
-                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.trackingTime.getDate)|date('d/m/Y') }}</td>
+                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                     {% set depositTrackingItem = tracking.depositTrackingItems|first %}
                                     <td>{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
                                     <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>

@@ -27,15 +27,55 @@ $('#pos-sale-view-pos').change(function(){
     window.location.href = '{{ MODULE_URL }}sale/view/'+$(this).val();
 });
 
+/**
+ * For viewing by sale records
+ */
+ $('.record-sale-detail').click(function() {
+     $('#'+$(this).data('target')).trigger('click');
+ });
+
+$('.record-btn-sale-detail').click(function(){
+ var $input = $(this);
+
+ if($(this).data('expand') == false) {
+     var $url = '{{ MODULE_URL }}sale/recorddetail';
+     var $recordId = $(this).data('id');
+
+     $vsAdmin.post($url, {
+         data: {
+             record_id: $recordId
+         },
+         success: function($response) {
+             $input.parents('tr').after($response.html);
+             $('.pos-sale-item-row').hide();
+             $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+         },
+         fail: function($response) {
+             var $message = $('<p class="text-red"/>');
+             $message.text($response.message);
+             $input.parents('tr').children('td:nth-child(2)').append($message);
+         }
+     });
+
+     $input.data('expand',true);
+ }
+ else {
+     $('.pos-sale-item-row').hide();
+     $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+ }
+});
+/**
+ * For viewing by targets.
+ */
 $('.target-sale-detail').click(function() {
     $('#'+$(this).data('target')).trigger('click');
 });
 
-$('.btn-sale-detail').click(function(){
+$('.target-btn-sale-detail').click(function(){
     var $input = $(this);
 
     if($(this).data('expand') == false) {
-        var $url = '{{ MODULE_URL }}sale/detail';
+        var $url = '{{ MODULE_URL }}sale/targetdetail';
         var $targetId = $(this).data('id');
 
         $vsAdmin.post($url, {
@@ -58,7 +98,7 @@ $('.btn-sale-detail').click(function(){
     }
     else {
         $('.pos-sale-item-row').hide();
-        $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+        $('#pos-sale-item-row-'+$input.data('id')).show('slow');
     }
 });
 </script>

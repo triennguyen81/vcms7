@@ -26,6 +26,9 @@ class VSPosSaleModel extends VSModelERP {
      protected $_tableTarget = TABLE_PREFIX.'pos_targets';
      protected $_prefixTarget = 'pos_targets_';
 
+     protected $_tableUser = TABLE_PREFIX.'admin';
+     protected $_prefixUser = 'admin_';
+
      public $modelOrder = null;
      public $admin = null;
 
@@ -53,6 +56,94 @@ class VSPosSaleModel extends VSModelERP {
          }
 
          return $saleDetails;
+     }
+
+     /**
+      * Get sale by record id
+      * @param  integer $recordId - Record id (Actually order id).
+      * @return VSPosSale
+      */
+     public function getByRecordId($recordId = 0) {
+         $sql = 'SELECT * FROM '.$this->_tableName.' ps
+             LEFT JOIN '.$this->_tableOrder.' o
+                 ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
+             LEFT JOIN '.$this->_tableUser.' u
+                 ON u.'.$this->_prefixUser.'id = ps.'.$this->_fieldPrefix.'user_id
+             WHERE '.$this->_fieldPrefix.'order_id = '.intval($recordId);
+         $data = $this->query($sql);
+
+         if(empty($data)) return false;
+
+         $modelAdmin = VSModel::getInstance()->load('Admin');
+
+         $row = VSArray::first($data);
+         $order = $this->modelOrder->parseEntity($row);
+         $user = $modelAdmin->parseEntity($row);
+
+         $row['date'] = $row[$this->_fieldPrefix.'date'];
+         $posSale = new VSPosSale($row);
+         $posSale->setOrder($order);
+         $posSale->setUser($user);
+         // Load order item
+         $modelOrderItem = VSModel::getInstance()->load($this->modelOrder, 'Item');
+         $orderItems = $modelOrderItem->getByOrderId($order->getId());
+         $order->addItems($orderItems);
+
+         return $posSale;
+     }
+
+     public function getRecordsByDateRange(VSDateTimeRange $dateRange = null, VSPosEntity $pos = null) {
+         if(null === $dateRange) {
+             $startDate = VSDateTime::create()->subtractDay(7);
+             $dateRange = VSDateTimeRange::create($startDate);
+         }
+
+         $conditions = array();
+         $conditions[] = 'ps.'.$this->_fieldPrefix.'date
+            BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+            AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
+
+         if(null !== $pos) {
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id = '.$pos->getId();
+         }
+         elseif(!$this->admin->hasPermission('pos/owner')) {
+             $modelPos = VSModel::getInstance()->load('Pos');
+             $posIds = $modelPos->getIdsByUser($this->admin);
+             $conditions[] = 'ps.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
+         }
+
+         $sql = 'SELECT * FROM '.$this->_tableName.' ps
+            LEFT JOIN '.$this->_tableOrder.' o
+                ON o.'.$this->_prefixOrder.'id = ps.'.$this->_fieldPrefix.'order_id
+            LEFT JOIN '.$this->_tableUser.' u
+                ON u.'.$this->_prefixUser.'id = ps.'.$this->_fieldPrefix.'user_id
+            WHERE '.VSString::implode(' AND ', $conditions).'
+            ORDER BY ps.'.$this->_fieldPrefix.'date, '.$this->_prefixOrder.'created_at';
+         $data = $this->query($sql);
+
+         $statistic = VSPosSaleStatistic::getInstance();
+
+         $posSales = VSPosSales::getInstance();
+         $statistic->setSales($posSales);
+
+         $modelAdmin = VSModel::getInstance()->load('Admin');
+
+         $userIds = array();
+         foreach($data as $row) {
+             $order = $this->modelOrder->parseEntity($row);
+             $user = $modelAdmin->parseEntity($row);
+
+             $row['date'] = $row[$this->_fieldPrefix.'date'];
+             $posSale = new VSPosSale($row);
+             $posSale->setOrder($order);
+             $posSale->setUser($user);
+
+             $posSales->addRecord($posSale);
+
+             $userIds[] = $row[$this->_fieldPrefix.'user_id'];
+         }
+
+         return $statistic;
      }
 
      /**

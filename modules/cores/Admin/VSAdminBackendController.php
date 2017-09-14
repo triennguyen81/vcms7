@@ -611,7 +611,7 @@ class VSAdminBackendController extends VSControllerBackend
             unset($data['password']);
         }
 
-        $data = $this->validate->run($this->request->post(), $valid);
+        $data = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {

@@ -16,10 +16,36 @@ class VSPosSale {
      */
     protected $_id = null;
     protected $_date = null;
+    protected $_order = null;
     protected $_quantity = null;
     protected $_total = null;
+    protected $_user = null;
+
+
+    public function user() {
+        return $this->_user;
+    }
+
+    public function setUser(VSAdminEntity $user) {
+        $this->_user = $user;
+
+        return $this;
+    }
+
+    public function order() {
+        return $this->_order;
+    }
+
+    public function setOrder(VSOrderEntity $order) {
+        $this->_order = $order;
+        $this->_id = $order->getId();
+
+        return $this;
+    }
 
     public function total() {
+        if(null !== $this->_order) return $this->_order->getTotal();
+
         return $this->_total;
     }
 

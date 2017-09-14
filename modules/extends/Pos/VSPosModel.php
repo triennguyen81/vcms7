@@ -56,6 +56,33 @@ class VSPosModel extends VSModelERP
     }
 
     /**
+     * Overwite method of VSModelBackend::updateField.
+     * Trigger if the update field is status. Update Warehouse and Accounting as well.
+     * @param  integer $posId
+     * @param  string  $field
+     * @param  string  $value
+     * @return string - Updated value.
+     */
+    public function updateField($posId = 0, $field = '', $value = '') {
+        parent::updateField($posId, $field, $value);
+
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $posId);
+        // If default accounting does exist, synchronize status
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(), $field, $value);
+        }
+
+        $warehouse = $this->hasWarehouse($posId);
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(), $field, $value);
+        }
+
+        return $value;
+    }
+
+    /**
      * Overwrite method of parent.
      * @param  integer $posId
      */

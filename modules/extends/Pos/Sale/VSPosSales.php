@@ -11,6 +11,7 @@
 class VSPosSales {
     private static $__instance = null;
 
+    protected $_records = array();
     /**
      * List of sales by targets.
      * @var array
@@ -36,6 +37,18 @@ class VSPosSales {
      * @var integer
      */
     protected $_totalQuantity = null;
+
+    public function records() {
+        return $this->_records;
+    }
+    /**
+     * Add a sale record (order).
+     * @param  VSOrderEntity $order
+     */
+    public function addRecord(VSPosSale $sale) {
+        $this->_records[$sale->id()] = $sale;
+        return $this;
+    }
 
     /**
      * Get sale on a day.
@@ -85,7 +98,8 @@ class VSPosSales {
 
         $sales = $this->_saleByDates;
         if(empty($sales)) $sales = $this->_saleByTargets;
-
+        if(empty($sales)) $sales = $this->_records;
+        
         $total = 0;
         $totalQuantity = 0;
         foreach($sales as $sale) {
