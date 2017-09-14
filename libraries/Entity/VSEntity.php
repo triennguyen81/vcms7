@@ -24,7 +24,7 @@ class VSEntity
      * Module name that entity belong to, just for identify module
      * @var string
      */
-    private $__moduleName = "";
+    private $__moduleName = '';
     /**
      * List of parent ids that entity belong to
      * @var array
@@ -46,7 +46,7 @@ class VSEntity
      * Database field prefix
      * @var string
      */
-    private $__fieldPrefix = "";
+    private $__fieldPrefix = '';
 
     /**
      * List of column name mapped from database
@@ -192,7 +192,7 @@ class VSEntity
      * Set module name that this entity belong to.
      * @param  string $name - Module name.
      */
-    public function setModuleName($name = "")
+    public function setModuleName($name = '')
     {
         $this->__moduleName = $name;
     }
@@ -211,9 +211,9 @@ class VSEntity
      * @param $fieldName (string) - column name in database
      * @return boolean
      */
-    public function hasField($fieldName = "")
+    public function hasField($fieldName = '')
     {
-        $fieldName = $this->__fieldPrefix . "_" . strtolower($fieldName);
+        $fieldName = $this->__fieldPrefix . '_' . strtolower($fieldName);
         if (isset($this->__columns[$fieldName])) {
             return true;
         }
@@ -231,7 +231,7 @@ class VSEntity
         $path       = VSPath::getInstance();
         $actionName = $path->getActionName();
         // Identify module name
-        $moduleName = "";
+        $moduleName = '';
         if (defined('VS_ADMIN')) {
             // In back-end application, module name is identified as
             // virtual module if it's in virtual application
@@ -248,7 +248,7 @@ class VSEntity
             $moduleName = $this->getModuleName();
         }
 
-        $realPath = strtolower($moduleName) . "/" . $actionName . "/" . $this->getId();
+        $realPath = strtolower($moduleName) . '/' . $actionName . '/' . $this->getId();
 
         return $realPath;
     }
@@ -270,7 +270,7 @@ class VSEntity
      * Set the module name.
      * @param  string $moduleName
      */
-    private function __setModuleName($moduleName = "")
+    private function __setModuleName($moduleName = '')
     {
         $this->__moduleName = $moduleName;
     }
@@ -388,7 +388,7 @@ class VSEntity
      * @param $data (array) - Dataset with field => value.
      * @return VSEntity or inherited class.
      */
-    public function init($data = array(), $fieldPrefix = "")
+    public function init($data = array(), $fieldPrefix = '')
     {
         $this->__vars = array();
 
@@ -460,11 +460,11 @@ class VSEntity
      * @param $entityPath (string) - path to entity.
      * @return string - name of entity.
      */
-    public function getEntityName($entityPath = "")
+    public function getEntityName($entityPath = '')
     {
         $parts      = explode(DS, $entityPath);
         $fileName   = end($parts);
-        $entityName = strstr($fileName, ".", true);
+        $entityName = strstr($fileName, '.', true);
 
         return $entityName;
     }
@@ -474,7 +474,7 @@ class VSEntity
      * @param $className (string) - a class name want to parse.
      * @return string - Name of entity.
      */
-    public static function parse($className = "")
+    public static function parse($className = '')
     {
         if (strpos($className, ENTITY) !== false) {
             return $className;
@@ -490,7 +490,7 @@ class VSEntity
      * @param $className (string) - Name of class to identify its entity.
      * @return string - Path to entity include file name.
      */
-    public static function getEntityPath($className = "")
+    public static function getEntityPath($className = '')
     {
         $entityName = self::parse($className);
 
@@ -525,11 +525,11 @@ class VSEntity
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
-            throw new VSException(__METHOD__ . " - Object must be specifed to load entity");
+            throw new VSException(__METHOD__ . ' - Object must be specifed to load entity');
         }
 
         if (!$object instanceof VSModel) {
-            throw new VSException(__METHOD__ . " - Object must be instance of VSModel to load entity");
+            throw new VSException(__METHOD__ . ' - Object must be instance of VSModel to load entity');
         }
 
         // Getting entity path
@@ -540,20 +540,20 @@ class VSEntity
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
         $fieldMeta   = $object->getColumns();
-        $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
+        $fieldPrefix = str_replace(TABLE_PREFIX, '', $object->getTableName());
         $columns     = array();
         $properties  = array();
         foreach ($fieldMeta as $field => $dataType) {
-            $type = "string";
+            $type = 'string';
             // if ($dataType == 'tinyint(1)') {
-            //     $type = "bool";
+            //     $type = 'bool';
             // } else
             if (strpos($dataType, 'int') !== false) {
-                $type = "number";
+                $type = 'number';
             }
 
-            $propertyName              = str_replace($fieldPrefix, "", $field);
-            $propertyName              = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
+            $propertyName              = str_replace($fieldPrefix, '', $field);
+            $propertyName              = str_replace(' ', '', ucwords(str_replace('_', ' ', $propertyName)));
             $properties[$propertyName] = $type;
             $columns[$field]           = $propertyName;
         }

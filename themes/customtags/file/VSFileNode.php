@@ -83,7 +83,7 @@ class VSFileNode extends \Twig_Node
         }
 
         $modelFile = VSModel::load('File');
-        $listFileData = $modelFile->loadData($object, $objectId, $filters);
+        $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
 
         $view = VSView::getInstance();
         $view->render($template, array(

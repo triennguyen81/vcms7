@@ -277,15 +277,15 @@ class VSModelBackend extends VSModel
         }
 
         $this->_removePath();
-        // $this->_removeFileData($item);
+        $this->_removeFileData($item);
 
         return $item;
     }
 
     protected function _removeFileData($item)
     {
-        // $modelFile = VSModel::load('File');
-        // $modelFile->removeData($item);
+        $modelFile = VSModel::load('File');
+        $modelFile->removeData($item);
     }
 
     protected function _removePath()
