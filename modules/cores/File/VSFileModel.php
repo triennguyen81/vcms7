@@ -30,7 +30,7 @@ class VSFileModel extends VSFile
         $result = $this->query($sql, array($item->getModuleName(), $item->getId()));
         if(false === $result) {
             throw new VSException(
-                'Có lỗi xảy ra trong quá trình xoá file data'
+                'Có lỗi xảy ra trong quá trình xoá file data',
                 'file_data_delete_error'
             );
         }
