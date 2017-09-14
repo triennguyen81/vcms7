@@ -28,7 +28,7 @@
                     <td id="td-{{ menu.getId }}">{% if menu.getStatus %}<a href="javascript:setStatus({{ menu.getId }},'disable')" title="{% lang noedit adminmenu_btn_active = "Menu này đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Menu này đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                    <td><a data-url="{{ MODULE_URL }}delete/{{ menu.getId() }}" data-title="{{ menu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
                     {% if menu.hasChild() %}
                         {% for childmenu in menu.getChildren() %}
@@ -44,7 +44,7 @@
                             <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{% lang noedit adminmenu_btn_enable = "Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa" %}"><i class="fa fa-2x fa-toggle-on">
                                 {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-objact="delete" data-objname="{{ childmenu.getTitle }}" data-objid="{{ childmenu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                            <td><a data-url="{{ MODULE_URL }}delete/{{ childmenu.getId() }}" data-title="{{ childmenu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                         </tr>{% endfor %}
                     {% endif %}
                 {% endfor %}
