@@ -96,5 +96,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Pos/Sale/sale.form.js.tpl' %}
+{% include 'Pos/Sale/form.js.tpl' %}
 {% endblock custom_js %}

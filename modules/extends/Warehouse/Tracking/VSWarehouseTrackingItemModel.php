@@ -18,14 +18,20 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
     protected $_prefixTrackingTime = 'warehouse_tracking_times_';
 
     private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
-        return 'SELECT td.* FROM (
-                    SELECT tt.*, ti.* FROM '.$this->_tableName.' ti
-                    LEFT JOIN '.$this->_tableTrackingTime.' tt
-                    ON tt.'.$this->_prefixTrackingTime.'id=ti.'.$this->_fieldPrefix.'tracking_time_id
-                    WHERE ti.'.$this->_fieldPrefix.'tracking_id IN ('.VSString::implode(',', VSArray::keys($trackings)).')
-                    AND ti.'.$this->_fieldPrefix.$type.' IS NOT NULL
-                    ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, '.$this->_prefixTrackingTime.'created_at DESC
-                ) td GROUP BY '.$this->_fieldPrefix.'tracking_id';
+        $sql = [];
+        foreach($trackings as $tracking) {
+            $sql[] = 'SELECT * FROM '.$this->_tableName.' ti
+                LEFT JOIN '.$this->_tableTrackingTime.' tt
+                    ON tt.'.$this->_prefixTrackingTime.'id = ti.'.$this->_fieldPrefix.'tracking_time_id
+                WHERE '.$this->_fieldPrefix.'tracking_id = '.$tracking->getId().'
+                AND '.$this->_fieldPrefix.$type.' IS NOT NULL
+                ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, '.
+                    $this->_prefixTrackingTime.'created_at DESC
+                LIMIT 0,1
+                ';
+        }
+
+        return 'SELECT t.* FROM ('.VSString::implode(' UNION ', $sql, '(%s)').') t';
     }
 
     public function loadLastQuantity($trackings = array()) {

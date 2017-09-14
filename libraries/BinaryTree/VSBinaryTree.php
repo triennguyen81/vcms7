@@ -25,19 +25,21 @@ class VSBinaryTree extends VSModelBackend
 
         foreach ($this->_mandatoryFields as $field) {
             if (!$this->_entity->hasField($field)) {
-                throw new VSException(__METHOD__.' - Entity object must implemented from table that has fields: parent_id, left, right');
+                throw new VSException(__METHOD__ . ' - Entity object must implemented from table that has fields: parent_id, left, right');
             }
         }
 
         if (empty($this->_keyField)) {
-            throw new VSException(__METHOD__.' - Key field must be specified to use ' . __CLASS__);
+            throw new VSException(__METHOD__ . ' - Key field must be specified to use ' . __CLASS__);
         }
 
-        if(true === $this->_useLanguageRoot) {
-            if(defined('VS_ADMIN'))
+        if (true === $this->_useLanguageRoot) {
+            if (defined('VS_ADMIN')) {
                 $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-            else
+            } else {
                 $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+            }
+
         }
     }
 
@@ -48,7 +50,9 @@ class VSBinaryTree extends VSModelBackend
     public function getRoot()
     {
         // If binary tree does use language as root
-        if(false === $this->_useLanguageRoot) return $this->__getSuperRoot();
+        if (false === $this->_useLanguageRoot) {
+            return $this->__getSuperRoot();
+        }
 
         // Check if root is already added in tree, just get from tree
         if (!empty($this->_items)) {
@@ -61,17 +65,17 @@ class VSBinaryTree extends VSModelBackend
 
         // Getting root from database
         $dataRoot = $this->get(array(), array(
-            $this->_fieldPrefix.$this->_keyField => '@' . $this->_currentLang
+            $this->_fieldPrefix . $this->_keyField => '@' . $this->_currentLang,
         ));
 
         // There is no root? Auto creating it
         if (empty($dataRoot)) {
             // Get super root
-            $root    = $this->appendChild();
+            $root = $this->appendChild();
             return $root;
         }
 
-        $root                         = $this->parseEntity(VSArray::first($dataRoot));
+        $root = $this->parseEntity(VSArray::first($dataRoot));
 
         return $root;
     }
@@ -102,10 +106,15 @@ class VSBinaryTree extends VSModelBackend
         $data = $this->get(array(), array($this->_primaryKey => $nodeId));
 
         // This node does not exist in the database
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
-        if(false === $reload) $node = $this->parseEntity(VSArray::first($data));
-        else $node = clone $this->_entity->init(VSArray::first($data));
+        if (false === $reload) {
+            $node = $this->parseEntity(VSArray::first($data));
+        } else {
+            $node = clone $this->_entity->init(VSArray::first($data));
+        }
 
         // Is this one super root node?
         if ($this->_useLanguageRoot && $node->getParentId() == 0) {
@@ -167,10 +176,10 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Now getting all children of root
-        $data = $this->query('SELECT * FROM '.$this->_tableName.
-            ' WHERE '.$this->_fieldPrefix.'left > '.$node->getLeft().
-            ' AND '.$this->_fieldPrefix.'left < '.$node->getRight().
-            ' ORDER BY '.$this->_fieldPrefix.'left');
+        $data = $this->query('SELECT * FROM ' . $this->_tableName .
+            ' WHERE ' . $this->_fieldPrefix . 'left > ' . $node->getLeft() .
+            ' AND ' . $this->_fieldPrefix . 'left < ' . $node->getRight() .
+            ' ORDER BY ' . $this->_fieldPrefix . 'left');
 
         $descendants = $this->parseEntities($data);
         if (count($descendants) > 0) {
@@ -193,14 +202,17 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - node with specified is a leaf');
         }
 
-        if(empty($order)) $order = 'left DESC, '.$this->_fieldPrefix.'parent_id DESC';
+        if (empty($order)) {
+            $order = 'left DESC, ' . $this->_fieldPrefix . 'parent_id DESC';
+        }
+
         // Now getting all children of root
-        $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'left > '.$node->getLeft().'
-            AND '.$this->_fieldPrefix.'right < '.$node->getRight().'
-            AND '.$this->_fieldPrefix.'right = '.$this->_fieldPrefix.'left+1
-            ORDER BY '.$this->_fieldPrefix.$order.'
-            LIMIT '.intval($start).','.intval($limit);
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'left > ' . $node->getLeft() . '
+            AND ' . $this->_fieldPrefix . 'right < ' . $node->getRight() . '
+            AND ' . $this->_fieldPrefix . 'right = ' . $this->_fieldPrefix . 'left+1
+            ORDER BY ' . $this->_fieldPrefix . $order . '
+            LIMIT ' . intval($start) . ',' . intval($limit);
 
         $data = $this->query($sql);
 
@@ -217,11 +229,11 @@ class VSBinaryTree extends VSModelBackend
         $node = $this->getNode($nodeId);
 
         // First get all of its descendants
-        $descendants = $this->getDescendants($node->getId());
-        $currentLevel  = 0;
-        $currentNode   = $node;
+        $descendants  = $this->getDescendants($node->getId());
+        $currentLevel = 0;
+        $currentNode  = $node;
         $currentNode->setLevel(0);
-        $levels        = array($currentNode->getId() => $currentNode);
+        $levels = array($currentNode->getId() => $currentNode);
         foreach ($descendants as $descendant) {
             if ($descendant->getRight() < $currentNode->getRight()) {
                 $currentLevel++;
@@ -264,7 +276,10 @@ class VSBinaryTree extends VSModelBackend
         $pathItems = array();
         foreach ($data as $row) {
             $item = $this->parseEntity($row);
-            if($item->isRoot()) continue;
+            if ($item->isRoot()) {
+                continue;
+            }
+
             $pathItems[$item->getId()] = $item;
         }
 
@@ -280,15 +295,18 @@ class VSBinaryTree extends VSModelBackend
      */
     public function getFirstNChildren($parentId = null, $amount = null, $fromLeftToRight = true)
     {
-        if(is_null($parentId)) $parentNode = $this->getRoot();
-        else $parentNode = $this->getNode($parentId);
+        if (is_null($parentId)) {
+            $parentNode = $this->getRoot();
+        } else {
+            $parentNode = $this->getNode($parentId);
+        }
 
         // No children just return array
         if ($parentNode->isLeaf()) {
             return array();
         }
 
-        $limit = '';
+        $limit  = '';
         $amount = intval($amount);
         if ($amount > 0) {
             $limit = 'LIMIT 0,' . intval($amount);
@@ -314,8 +332,11 @@ class VSBinaryTree extends VSModelBackend
      */
     public function getChildren($parentId = null, $getDisabled = true, $amount = 0)
     {
-        if(is_null($parentId)) $parentNode = $this->getRoot();
-        else $parentNode = $this->getNode($parentId);
+        if (is_null($parentId)) {
+            $parentNode = $this->getRoot();
+        } else {
+            $parentNode = $this->getNode($parentId);
+        }
 
         // No children just return array
         if ($parentNode->isLeaf()) {
@@ -323,16 +344,18 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $conditions = array($this->_fieldPrefix . 'parent_id' => $parentNode->getId());
-        if(false === $getDisabled
-        && $this->_entity->hasField('status')) $conditions[$this->_fieldPrefix.'status'] = 1;
+        if (false === $getDisabled
+            && $this->_entity->hasField('status')) {
+            $conditions[$this->_fieldPrefix . 'status'] = 1;
+        }
 
-        $limit = '';
+        $limit  = '';
         $amount = intval($amount);
         if ($amount > 0) {
             $limit = 'LIMIT 0,' . intval($amount);
         }
 
-        $order = 'ASC';
+        $order        = 'ASC';
         $sOther       = 'ORDER BY ' . $this->_fieldPrefix . 'left ' . $order . ' ' . $limit;
         $childrenData = $this->get(array(), $conditions, $sOther);
 
@@ -406,7 +429,7 @@ class VSBinaryTree extends VSModelBackend
             $index = $numberOfChildren - 1;
         }
 
-        $limit = 'LIMIT '.$index.',1';
+        $limit = 'LIMIT ' . $index . ',1';
         $order = 'ASC';
 
         $sOther       = 'ORDER BY ' . $this->_fieldPrefix . 'left ' . $order . ' ' . $limit;
@@ -429,10 +452,10 @@ class VSBinaryTree extends VSModelBackend
         // If super root menu is not existed, just creating it
         if (empty($dataSuperRoot)) {
             $dataSuperRoot = array(
-                $this->_fieldPrefix . 'parent_id'       => 0,
-                $this->_fieldPrefix . 'left'            => 1,
-                $this->_fieldPrefix . 'right'           => 2,
-                $this->_fieldPrefix.$this->_keyField    => '@root',
+                $this->_fieldPrefix . 'parent_id'      => 0,
+                $this->_fieldPrefix . 'left'           => 1,
+                $this->_fieldPrefix . 'right'          => 2,
+                $this->_fieldPrefix . $this->_keyField => '@root',
             );
             $superRootId   = $this->insert($dataSuperRoot);
             $dataSuperRoot = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => 0));
@@ -529,16 +552,15 @@ class VSBinaryTree extends VSModelBackend
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
 
         $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
-        $itemId       = $this->insert($this->_entity->getMappingData());
+        $itemId = $this->insert($this->_entity->getMappingData());
 
         if (false === $itemId) {
             throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }
 
         // Build item with full data to tree
-        $dataTreeItem          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $child = $this->parseEntity(VSArray::first($dataTreeItem));
-
+        $dataTreeItem = $this->get(array(), array($this->_primaryKey => $itemId));
+        $child        = $this->parseEntity(VSArray::first($dataTreeItem));
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
 
@@ -547,8 +569,7 @@ class VSBinaryTree extends VSModelBackend
             try {
                 $parentNode = $this->getNode($parentId);
                 $parentNode->setRight($parentRight + 2);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 // Nothing to do, just in case parent id is super root.
                 // $this->__getSuperRoot();
             }
@@ -607,7 +628,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - System does not allow insert after a root');
         }
 
-        $insertData                                    = $this->__protectFields($data);
+        $insertData              = $this->__protectFields($data);
         $insertData['parent_id'] = $node->getParentId();
         $insertData['left']      = $node->getRight() + 1;
         $insertData['right']     = $node->getRight() + 2;
@@ -641,7 +662,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - System does not allow insert before a root');
         }
 
-        $insertData                                    = $this->__protectFields($data);
+        $insertData              = $this->__protectFields($data);
         $insertData['parent_id'] = $node->getParentId();
         $insertData['left']      = $node->getLeft();
         $insertData['right']     = $node->getLeft() + 1;
@@ -651,7 +672,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
 
-        $dataTreeItem          = $this->get(array(), array($this->_primaryKey => $itemId));
+        $dataTreeItem = $this->get(array(), array($this->_primaryKey => $itemId));
         $insertedNode = $this->parseEntity(VSArray::first($dataTreeItem));
 
         // Update left & right of neccessary nodes
@@ -708,7 +729,7 @@ class VSBinaryTree extends VSModelBackend
      */
     private function __protectFields($data = array())
     {
-        $protectedFields = array('id','parent_id','left','right');
+        $protectedFields = array('id', 'parent_id', 'left', 'right');
         foreach ($protectedFields as $v) {
             unset($data[$v]);
         }
@@ -752,9 +773,9 @@ class VSBinaryTree extends VSModelBackend
     {
         // Update left & right of all nodes in branch
         $updateQuery = 'UPDATE ' . $this->_tableName . ' SET ' .
-            $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left-' . $pullDistance . ',' .
-            $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right-' . $pullDistance . ' ' .
-            'WHERE ' . $this->_fieldPrefix . 'left > ?';
+        $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left-' . $pullDistance . ',' .
+        $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right-' . $pullDistance . ' ' .
+        'WHERE ' . $this->_fieldPrefix . 'left > ?';
 
         $greater = $this->getSize() * 2;
         $result  = $this->query($updateQuery, array($greater));
@@ -774,7 +795,7 @@ class VSBinaryTree extends VSModelBackend
     public function moveAfter($node = null, $referNode = null)
     {
         // Get node size
-        $nodeSize = $this->getSize($node);
+        $nodeSize      = $this->getSize($node);
         $referNodeSize = $this->getSize($referNode);
         // First take all branch from node want to move out of tree
         $pushingNumber = $this->__pushBranch($node);
@@ -786,10 +807,10 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getRight() < $referNode->getRight()) {
-            $newLeft = $referNode->getLeft()+($referNodeSize-1)*2-($nodeSize-1)*2;
+            $newLeft  = $referNode->getLeft() + ($referNodeSize - 1) * 2 - ($nodeSize - 1) * 2;
             $operator = '-';
             $greater  = $node->getLeft();
-            $lesser   = $referNode->getRight()+1;
+            $lesser   = $referNode->getRight() + 1;
         }
         // Start updating all neccessary left & right
         // Update left & right of neccessary nodes
@@ -842,7 +863,7 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft = $referNode->getLeft()-$updateNumber;
+            $newLeft  = $referNode->getLeft() - $updateNumber;
             $operator = '-';
             $greater  = $node->getLeft();
             $lesser   = $referNode->getLeft();
@@ -887,8 +908,9 @@ class VSBinaryTree extends VSModelBackend
      * @param  integer $parentId - Id of parent want to count its children.
      * @return integer            - Number of children of parent.
      */
-    public function countChildren($parentId=0) {
-        return $this->count($this->_fieldPrefix.'parent_id='.intval($parentId));
+    public function countChildren($parentId = 0)
+    {
+        return $this->count($this->_fieldPrefix . 'parent_id=' . intval($parentId));
     }
 
     /**
@@ -909,10 +931,10 @@ class VSBinaryTree extends VSModelBackend
 
             $updateNumber = $nodeSize * 2;
             // Moving left/up
-            $newLeft      = $parentNode->getLeft() + 1;
-            $operator     = '+';
-            $greater      = $parentNode->getLeft() + 1;
-            $lesser       = $node->getRight();
+            $newLeft  = $parentNode->getLeft() + 1;
+            $operator = '+';
+            $greater  = $parentNode->getLeft() + 1;
+            $lesser   = $node->getRight();
             // Moving to right/down
             if ($node->getLeft() < $parentNode->getLeft()) {
                 $newLeft  = $parentNode->getRight() - $updateNumber;
@@ -954,22 +976,19 @@ class VSBinaryTree extends VSModelBackend
         } else {
             $childAtIndex = $this->getChildAtIndex($parentNode, $index);
             // If index = 0
-            if($index == 0) {
+            if ($index == 0) {
                 $this->moveBefore($node, $childAtIndex);
-            }
-            else {
-                if($node->getParentId() != $parentNode->getId()) {
-                    $childAtIndex = $this->getChildAtIndex($parentNode, $index-1);
+            } else {
+                if ($node->getParentId() != $parentNode->getId()) {
+                    $childAtIndex = $this->getChildAtIndex($parentNode, $index - 1);
                     $this->moveAfter($node, $childAtIndex);
-                }
-                else {
+                } else {
                     // Same parent
                     $referNode = $this->getNode($childAtIndex->getId());
                     // Move left/up
-                    if($node->getLeft() > $referNode->getLeft()) {
+                    if ($node->getLeft() > $referNode->getLeft()) {
                         $this->moveBefore($node, $childAtIndex);
-                    }
-                    else {
+                    } else {
                         // Move right/down
                         $this->moveAfter($node, $childAtIndex);
                     }
@@ -986,7 +1005,8 @@ class VSBinaryTree extends VSModelBackend
      * @param  integer $itemId
      * @return boolean
      */
-    public function remove($itemId = 0) {
+    public function remove($itemId = 0)
+    {
         return $this->deleteNode($itemId);
     }
 
@@ -1041,43 +1061,43 @@ class VSBinaryTree extends VSModelBackend
     protected function _resetTree()
     {
         $data = $this->get(array(), array(),
-            'ORDER BY ' . $this->_fieldPrefix . 'parent_id,'.$this->_fieldPrefix.'left');
+            'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'left');
 
-        $left = 1;
+        $left      = 1;
         $childLeft = $left;
 
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $childData = $this->get(array(), array(
-                $this->_fieldPrefix.'parent_id' => $row[$this->_fieldPrefix.'parent_id']
-            ),'ORDER BY '.$this->_fieldPrefix.'parent_id,'.$this->_fieldPrefix.'left');
+                $this->_fieldPrefix . 'parent_id' => $row[$this->_fieldPrefix . 'parent_id'],
+            ), 'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'left');
 
-            foreach($childData as $childRow) {
+            foreach ($childData as $childRow) {
                 $this->update(array(
-                    $this->_fieldPrefix.'left' => ++$childLeft,
-                    $this->_fieldPrefix.'right' => ++$childLeft
-                    ), array(
-                        $this->_primaryKey => $childRow[$this->_fieldPrefix.'id']
+                    $this->_fieldPrefix . 'left'  => ++$childLeft,
+                    $this->_fieldPrefix . 'right' => ++$childLeft,
+                ), array(
+                    $this->_primaryKey => $childRow[$this->_fieldPrefix . 'id'],
                 ));
             }
 
             $this->update(array(
-                $this->_fieldPrefix.'left' => $parentLeft,
-                $this->_fieldPrefix.'right' => ++$left
-                ), array(
-                    $this->_primaryKey => $row[$this->_fieldPrefix.'id']
+                $this->_fieldPrefix . 'left'  => $parentLeft,
+                $this->_fieldPrefix . 'right' => ++$left,
+            ), array(
+                $this->_primaryKey => $row[$this->_fieldPrefix . 'id'],
             ));
         }
         $currentNode = $mainNode;
-        $currentNode->setLeft($mainNode->getLeft()-1);
+        $currentNode->setLeft($mainNode->getLeft() - 1);
         foreach ($nodesData as $key => $value) {
-            $node      = clone $this->_entity->init($value);
-            $node->setLeft($currentNode->getLeft()+2);
+            $node = clone $this->_entity->init($value);
+            $node->setLeft($currentNode->getLeft() + 2);
             $node->setParentId($mainNode->getId());
 
             $this->update(array(
-                $this->_fieldPrefix . 'left'  => $node->getLeft(),
-                $this->_fieldPrefix . 'right' => $node->getLeft()+1,
-                $this->_fieldPrefix . 'parent_id' => $node->getParentId()
+                $this->_fieldPrefix . 'left'      => $node->getLeft(),
+                $this->_fieldPrefix . 'right'     => $node->getLeft() + 1,
+                $this->_fieldPrefix . 'parent_id' => $node->getParentId(),
             ),
                 array($this->_primaryKey => $node->getId()));
 
@@ -1085,70 +1105,79 @@ class VSBinaryTree extends VSModelBackend
         }
     }
 
-    private function __resetChildren($processedCount = 0) {
-        $maxRight = VSSession::get('reset_tree_max_right');
+    private function __resetChildren($processedCount = 0)
+    {
+        $maxRight                 = VSSession::get('reset_tree_max_right');
         $maxProcessItemInOneRound = intval(VSRequest::get('max'));
 
-        $sqlChildren = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'left > '.$maxRight.'
-            ORDER BY '.$this->_fieldPrefix.'parent_id, '.$this->_fieldPrefix.'left
-            LIMIT 0,'.($maxProcessItemInOneRound+1);
+        $sqlChildren = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'left > ' . $maxRight . '
+            ORDER BY ' . $this->_fieldPrefix . 'parent_id, ' . $this->_fieldPrefix . 'left
+            LIMIT 0,' . ($maxProcessItemInOneRound + 1);
 
         $data = $this->query($sqlChildren);
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         $previousParentId = intval(VSSession::get('reset_tree_previous_parent_id'));
 
         $left = 1;
-        if($previousParentId != 0) {
-            if($previousParentId == 1) $parent = $this->__getSuperRoot();
-            else $parent = $this->getNode($previousParentId);
+        if ($previousParentId != 0) {
+            if ($previousParentId == 1) {
+                $parent = $this->__getSuperRoot();
+            } else {
+                $parent = $this->getNode($previousParentId);
+            }
 
-            $left = $parent->getLeft()+1;
+            $left = $parent->getLeft() + 1;
         }
 
         $currentProcessingCount = 0;
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $currentProcessingCount++;
 
-            $parentId = $row[$this->_fieldPrefix.'parent_id'];
-            if($parentId != $previousParentId) {
+            $parentId = $row[$this->_fieldPrefix . 'parent_id'];
+            if ($parentId != $previousParentId) {
                 $previousParentId = $parentId;
 
-                if($parentId == 1) $parent = $this->__getSuperRoot();
-                else $parent = $this->getNode($parentId);
+                if ($parentId == 1) {
+                    $parent = $this->__getSuperRoot();
+                } else {
+                    $parent = $this->getNode($parentId);
+                }
 
-                if(false === $parent) {
+                if (false === $parent) {
                     // Move to root if parent is lost
                     $this->delete($row[$this->_primaryKey]);
                     continue;
                 }
 
-                $left = $parent->getLeft()+1;
+                $left = $parent->getLeft() + 1;
             }
 
-            if($currentProcessingCount > $maxProcessItemInOneRound) {
+            if ($currentProcessingCount > $maxProcessItemInOneRound) {
                 VSSession::set('reset_tree_previous_parent_id', $parentId);
                 return $processedCount;
             }
 
-            $otherLeftSql = 'UPDATE '.$this->_tableName.'
-                SET '.$this->_fieldPrefix.'right='.$this->_fieldPrefix.'right+2
-                WHERE '.$this->_fieldPrefix.'right >= ?';
+            $otherLeftSql = 'UPDATE ' . $this->_tableName . '
+                SET ' . $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right+2
+                WHERE ' . $this->_fieldPrefix . 'right >= ?';
 
             $this->query($otherLeftSql, array($left));
 
-            $otherRightSql = 'UPDATE '.$this->_tableName.'
-                SET '.$this->_fieldPrefix.'left='.$this->_fieldPrefix.'left+2
-                WHERE '.$this->_fieldPrefix.'left >= ?';
+            $otherRightSql = 'UPDATE ' . $this->_tableName . '
+                SET ' . $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left+2
+                WHERE ' . $this->_fieldPrefix . 'left >= ?';
             $this->query($otherRightSql, array($left));
 
             // Update current row
             $this->update(array(
-                $this->_fieldPrefix.'left' => $left,
-                $this->_fieldPrefix.'right' => $left+1
-            ),array(
-                $this->_primaryKey => $row[$this->_primaryKey]
+                $this->_fieldPrefix . 'left'  => $left,
+                $this->_fieldPrefix . 'right' => $left + 1,
+            ), array(
+                $this->_primaryKey => $row[$this->_primaryKey],
             ));
 
             $left += 2;
@@ -1165,14 +1194,14 @@ class VSBinaryTree extends VSModelBackend
     {
         $processedCount = intval(VSRequest::get('processed'));
         // For first process, pushing whole tree
-        if($processedCount < 1) {
-            $totalItems = $this->count();
-            $maxRight = $totalItems*2;
-            $pushLeftRight = $maxRight+1000;
-            $pushSql = 'UPDATE '.$this->_tableName.'
-                SET '.$this->_fieldPrefix.'left='.$this->_fieldPrefix.'left+?,
-                '.$this->_fieldPrefix.'right='.$this->_fieldPrefix.'right+?';
-            $this->query($pushSql,array($pushLeftRight,$pushLeftRight));
+        if ($processedCount < 1) {
+            $totalItems    = $this->count();
+            $maxRight      = $totalItems * 2;
+            $pushLeftRight = $maxRight + 1000;
+            $pushSql       = 'UPDATE ' . $this->_tableName . '
+                SET ' . $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left+?,
+                ' . $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right+?';
+            $this->query($pushSql, array($pushLeftRight, $pushLeftRight));
 
             VSSession::set('reset_tree_max_right', $maxRight);
             VSSession::set('reset_tree_previous_parent_id', 0);

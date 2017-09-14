@@ -58,12 +58,13 @@ class VSModelBackend extends VSModel
      * Get currently logged in user id as creator id or author id.
      * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
      */
-    protected function _getCreatorId() {
-        if(null === $this->admin) {
+    protected function _getCreatorId()
+    {
+        if (null === $this->admin) {
             $this->admin = VSAdmin::getInstance()->getAuthenticated();
         }
 
-        return $this->admin->getId()>0?$this->admin->getId():1;
+        return $this->admin->getId() > 0 ? $this->admin->getId() : 1;
     }
 
     /**
@@ -78,19 +79,17 @@ class VSModelBackend extends VSModel
             $data['virtual'] = VSRequest::vs(0);
         }
 
-        $this->_entity->init($data, $this->_fieldPrefix);
-
         // Check if slug existed
         if($this->_entity->hasField('slug')) {
-            if(VSSetting::s('seo_check_duplicate_slug',1)) {
+            if(VSSetting::s('seo_disable_slug',0) == 0) {
                 $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
                 if($result > 0) {
                     throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
                 }
-            }
-
-            $data['slug'] .= '-'.VSString::randomText(8);
+            } else $data['slug'] .= '-'.VSString::random(32);
         }
+
+        $this->_entity->init($data, $this->_fieldPrefix);
 
         $itemId = $this->insert($this->_entity->getMappingData());
         if (false === $itemId) {
@@ -104,15 +103,15 @@ class VSModelBackend extends VSModel
 
         // Processing categories
         if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            $modelCategory = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+            $modelCategory       = VSModel::getInstance()->load('Category');
+            $modelCategoryObject = VSModel::getInstance()->load($modelCategory, "Object");
 
-            $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
+            $categoryIds = $data[$this->_fieldPrefix . 'categories'];
             $this->_entity->addParentIds($categoryIds);
             $modelCategoryObject->addToItem($categoryIds, $this->_entity);
         }
 
-        if(!empty($data['files'])) {
+        if (!empty($data['files'])) {
             $modelFile = VSModel::getInstance()->load('File');
             $modelFile->addData($this->_entity, $data['files']);
         }
@@ -121,7 +120,7 @@ class VSModelBackend extends VSModel
 
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')
-        && VSSetting::s('path_auto_add', 1)) {
+            && VSSetting::s('path_auto_add', 1)) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->addPath($this->_entity);
         }
@@ -131,9 +130,9 @@ class VSModelBackend extends VSModel
 
     private function __saveAttribute($itemId = 0, $data = array())
     {
-        if(empty($data['attribute_group_select'])
-        || !VSModule::checkInstall('Attribute')
-        || !VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
+        if (empty($data['attribute_group_select'])
+            || !VSModule::checkInstall('Attribute')
+            || !VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
             return;
         }
 
@@ -147,25 +146,25 @@ class VSModelBackend extends VSModel
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
-        $attributes      = $attributeModel->getByGroupId($attributeGroupId);
+        $attributes = $attributeModel->getByGroupId($attributeGroupId);
 
         $attributeValues = array();
         foreach ($attributes as $attribute) {
-            if($attribute->getType() != VSAttributeType::DATE_TIME) {
-                if(!isset($data['attribute_' . $attribute->getId()])) {
+            if ($attribute->getType() != VSAttributeType::DATE_TIME) {
+                if (!isset($data['attribute_' . $attribute->getId()])) {
                     continue;
                 }
                 $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 continue;
             }
 
-            if(!isset($data['attribute_'.$attribute->getId().'_date'])
-            || !isset($data['attribute_'.$attribute->getId().'_time'])) {
+            if (!isset($data['attribute_' . $attribute->getId() . '_date'])
+                || !isset($data['attribute_' . $attribute->getId() . '_time'])) {
                 continue;
             }
-            $dtString = $data['attribute_' . $attribute->getId().'_date']." ".$data['attribute_' . $attribute->getId().'_time'];
-            if($data['attribute_' . $attribute->getId().'_date']){
-                $dt = VSDateTime::createFromFormat('d/m/Y H:i', $dtString);
+            $dtString = $data['attribute_' . $attribute->getId() . '_date'] . " " . $data['attribute_' . $attribute->getId() . '_time'];
+            if ($data['attribute_' . $attribute->getId() . '_date']) {
+                $dt                                   = VSDateTime::createFromFormat('d/m/Y H:i', $dtString);
                 $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
             }
         }
@@ -186,12 +185,11 @@ class VSModelBackend extends VSModel
         }
 
         // Getting item with old data
-        $oldItem = $this->getItem($itemId);
+        $oldItem                  = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         // Create entity with new data
         unset($this->_items[$itemId]);
-        $item    = $this->parseEntity($data, $this->_fieldPrefix);
-
+        $item   = $this->parseEntity($data, $this->_fieldPrefix);
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
             $this->back();
@@ -200,17 +198,19 @@ class VSModelBackend extends VSModel
 
         $item->setId($itemId);
         // Save attribute
-        $this->__saveAttribute($itemId,$data);
+        $this->__saveAttribute($itemId, $data);
 
-        if(method_exists($this,'_editHookProcess')) $this->_editHookProcess($itemId, $data);
+        if (method_exists($this, '_editHookProcess')) {
+            $this->_editHookProcess($itemId, $data);
+        }
 
-        if(!empty($data['files'])) {
+        if (!empty($data['files'])) {
             $modelFile = VSModel::getInstance()->load('File');
             $modelFile->addData($this->_entity, $data['files']);
         }
 
         if ($this->_entity->hasField('slug')
-        && VSSetting::s('path_auto_add', 1)) {
+            && VSSetting::s('path_auto_add', 1)) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);
         }
@@ -244,7 +244,7 @@ class VSModelBackend extends VSModel
      */
     public function updateField($itemId = 0, $field = '', $value = '')
     {
-        $result = $this->update(array($this->_fieldPrefix.$field => $value), array($this->_primaryKey => $itemId));
+        $result = $this->update(array($this->_fieldPrefix . $field => $value), array($this->_primaryKey => $itemId));
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
@@ -270,7 +270,7 @@ class VSModelBackend extends VSModel
 
         // Delete attributes
         if (VSModule::checkInstall("Attribute")) {
-            $modelAttribute = VSModel::getInstance()->load('Attribute','',true);
+            $modelAttribute = VSModel::getInstance()->load('Attribute', '', true);
             $modelAttribute->removeObject($this, $itemId);
             $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
             $modelAttributeGroup->removeObject($this, $itemId);
@@ -326,8 +326,8 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = array(), $tableName = '')
     {
-        if(empty($data)) {
-            throw new VSException(__METHOD__." - Data is empty to insert");
+        if (empty($data)) {
+            throw new VSException(__METHOD__ . " - Data is empty to insert");
         }
 
         if (empty($tableName)) {

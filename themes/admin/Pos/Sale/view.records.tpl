@@ -1,0 +1,33 @@
+<table class="table table-bordered table-responsive table-hover table-striped">
+    <thead>
+        <tr>
+            <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
+            <th>{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
+            <th>{% lang pos_sale_order_price = 'Giá' %}</th>
+            <th>{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
+            <th>{% lang pos_sale_total = 'Thành tiền' %}</th>
+            <th>{% lang pos_sale_user = 'Người nhập' %}</th>
+            <th>{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
+            <th style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for record in saleStatistic.sales.records %}
+        <tr>
+            <td>{{ record.date.format('d/m/Y') }}</td>
+            <td colspan="3"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
+            <td align="right">$ {{ record.order.getTotal|number_format(2) }}</td>
+            <td>{{ record.user.getFirstName }} {{ record.user.getLastName }}</td>
+            <td>{{ record.getCreatedAt|date('d/m/Y H:i:s') }}</td>
+            <td><button id="record-btn-sale-detail-{{ record.id }}" data-id="{{ record.id }}" data-expand=false type="button" class="record-btn-sale-detail btn btn-info"><i class="fa fa-list"></i></button></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan=4 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
+            <td align="right"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
+            <td colspan="3">&nbsp;</td>
+        </tr>
+    </tfoot>
+</table>

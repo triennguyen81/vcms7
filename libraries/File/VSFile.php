@@ -12,23 +12,24 @@
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
-    const FOLDER_PATH_FORMAT = 'Y'.DS.'m'.DS.'d';
-    const FOLDER_URL_FORMAT = 'Y/m/d';
+    const FOLDER_PATH_FORMAT = 'Y-m-d';
+    const FOLDER_URL_FORMAT  = 'Y/m/d';
 
-    private static $__instance   = null;
+    private static $__instance = null;
 
-    protected $_tableName        = TABLE_PREFIX . 'files';
-    protected $_primaryKey       = 'files_id';
-    protected $_fieldPrefix      = 'files_';
+    protected $_tableName   = TABLE_PREFIX . 'files';
+    protected $_primaryKey  = 'files_id';
+    protected $_fieldPrefix = 'files_';
 
-    protected $_tableData    = TABLE_PREFIX . 'file_data';
-    protected $_prefixData  = 'file_data_';
+    protected $_tableData  = TABLE_PREFIX . 'file_data';
+    protected $_prefixData = 'file_data_';
 
     /**
      * Check if a path is file.
      * @return boolean
      */
-    public static function isValid($path) {
+    public static function isValid($path)
+    {
         return is_file($path) && file_exists($path);
     }
     /**
@@ -39,7 +40,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @author BabyWolf (Tony Nguyen)
      * @see http://php.net/manual/en/function.file-put-contents.php
      */
-    public static function createContent($path, $content = '') {
+    public static function createContent($path, $content = '')
+    {
         return file_put_contents($path, $content);
     }
 
@@ -50,7 +52,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @author BabyWolf (Tony Nguyen)
      * @see http://php.net/manual/en/function.file-get-contents.php
      */
-    public static function getContent($path) {
+    public static function getContent($path)
+    {
         return file_get_contents($path);
     }
 
@@ -61,8 +64,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @return boolean
      * @author BabyWolf (Tony Nguyen)
      */
-    public static function write($path = '', $content = '') {
-        if(empty($path)) return false;
+    public static function write($path = '', $content = '')
+    {
+        if (empty($path)) {
+            return false;
+        }
 
         $fp = fopen($path, 'w');
         fwrite($fp, $content);
@@ -77,7 +83,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @param  string $path - Path to file.
      * @return boolean
      */
-    public static function unlink($path) {
+    public static function unlink($path)
+    {
         return unlink($path);
     }
 
@@ -120,7 +127,6 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         });
     }
 
-
     private function __filterObjectType($objectType)
     {
         return preg_replace('/[^a-zA-Z0-9_]+/', '', $objectType);
@@ -150,7 +156,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function filterName($fileName)
     {
         $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
-        $extension          = '.' . self::getExtension($fileNameSafe);
+        $extension    = '.' . self::getExtension($fileNameSafe);
 
         if ($fileNameSafe === '-$extension') {
             return md5($fileName) . $extension;
@@ -314,19 +320,23 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     }
 
-    public static function loadExcel($file = '') {
+    public static function loadExcel($file = '')
+    {
         // Create new PHPExcel object
         $objPHPExcel = new PHPExcel();
 
         return PHPExcel_IOFactory::load($file);
     }
 
-    public static function exportExcel($data = array(),$columns = array()) {
-        if(empty($data)) return true;
+    public static function exportExcel($data = array(), $columns = array())
+    {
+        if (empty($data)) {
+            return true;
+        }
 
-        if(empty($columns)) {
+        if (empty($columns)) {
             // Getting columns
-            $first = current($data);
+            $first   = current($data);
             $columns = VSArray::keys($first);
         }
 
@@ -346,18 +356,18 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Add header column
         $objPHPExcel->setActiveSheetIndex(0);
 
-        $columnRange = range('A','Z');
-        $i = 0;
-        foreach($columns as $column) {
-            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i].'1',$column);
+        $columnRange = range('A', 'Z');
+        $i           = 0;
+        foreach ($columns as $column) {
+            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i] . '1', $column);
             $i++;
         }
 
         $i = 2;
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $j = 0;
-            foreach($row as $cell) {
-                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j].$i,$cell);
+            foreach ($row as $cell) {
+                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j] . $i, $cell);
                 $j++;
             }
             $i++;
@@ -385,7 +395,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         exit;
     }
 
-    public static function exportUsers($columns = array(),$data = array()) {
+    public static function exportUsers($columns = array(), $data = array())
+    {
         // Create new PHPExcel object
         $objPHPExcel = new PHPExcel();
 
@@ -400,24 +411,33 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Add header column
         $objPHPExcel->setActiveSheetIndex(0);
-        $columnRange = range('A','Z');
-        $i = 0;
-        foreach($columns as $key => $column) {
-            if(VSString::has($column,'user_id') || VSString::has($column,'password')) continue;
-            $columnName = VSString::replace($column,'users_');
-            $columnName = VSString::replace($columnName,'_',' ');
-            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i].'1',ucwords($columnName));
+        $columnRange = range('A', 'Z');
+        $i           = 0;
+        foreach ($columns as $key => $column) {
+            if (VSString::has($column, 'user_id') || VSString::has($column, 'password')) {
+                continue;
+            }
+
+            $columnName = VSString::replace($column, 'users_');
+            $columnName = VSString::replace($columnName, '_', ' ');
+            $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i] . '1', ucwords($columnName));
             $i++;
         }
 
-        $i = 2;
-        $gender = array(1 => 'Nam',2 => 'Nữ',3=>'Khác');
-        foreach($data as $row) {
+        $i      = 2;
+        $gender = array(1 => 'Nam', 2 => 'Nữ', 3 => 'Khác');
+        foreach ($data as $row) {
             $j = 0;
-            foreach($row as $key => $cell) {
-                if(VSString::has($key,'user_id') || VSString::has($key,'password')) continue;
-                if(VSString::has($key,'gender')) $cell = $gender[$cell];
-                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j].$i,$cell);
+            foreach ($row as $key => $cell) {
+                if (VSString::has($key, 'user_id') || VSString::has($key, 'password')) {
+                    continue;
+                }
+
+                if (VSString::has($key, 'gender')) {
+                    $cell = $gender[$cell];
+                }
+
+                $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j] . $i, $cell);
                 $j++;
             }
             $i++;
@@ -451,7 +471,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @return [type]         [description]
      * @author Le Cao Thanh Tung <tung.lct@vietsol.net>
      */
-    public static function exportUserPromotion($users,$code)
+    public static function exportUserPromotion($users, $code)
     {
         // Create new PHPExcel object
         $objPHPExcel = new PHPExcel();
@@ -466,7 +486,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             ->setCategory('Test result file');
 
         // Add header comlum
-         $objPHPExcel->setActiveSheetIndex(0)
+        $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', $code)
         ;
 

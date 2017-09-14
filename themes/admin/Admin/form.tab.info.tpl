@@ -77,7 +77,7 @@
             <label>{% lang admin_force_change_password = "Yêu cầu thay đổi mật khẩu" %}</label>
             <div class="checkbox">
                 <input type="hidden" name="force_change_password" value="0">
-                <input type="checkbox" name="force_change_password" class="minimal" value="1" {% if not data or admin.getForceChangePassword %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
+                <input type="checkbox" name="force_change_password" class="minimal" value="1" {% if not admin.getId or admin.getForceChangePassword %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
             </div>
             <p class="help-block">{% lang admin_force_change_password_help = "Tài khoản này sẽ phải thay đổi mật khẩu ở lần đăng nhập kế tiếp." %}</p>
         </div>
@@ -85,7 +85,7 @@
             <label for="languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
             <select style="width: 100%" class="form-control select2" name="languages_id">
                 {% for language in languages %}
-                <option value="{{ language.getId }}"{% if language.getId == admin.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
+                <option value="{{ language.getId }}"{% if language.getId == admin.getLanguageId %} selected{% endif %}>{{ language.getNative }}</option>
                 {% endfor %}
             </select>
             <p class="help-block">{% lang admin_language_help = "Ngôn ngữ sử dụng khi quản trị hệ thống." %}</p>

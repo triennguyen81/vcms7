@@ -251,19 +251,34 @@ $vsAdmin = {
             placeholder: $data.placeholder,
             tags: $data.tags,
             tokenSeparators: $data.tokenSeparators,
-    		createTag: function (params) {
-    		    var term = $.trim(params.term);
-
-    		    if (term === '') {
+    		createTag: function ($params) {
+    		    var $term = $.trim($params.term);
+    		    if ($term === '') {
     		      return null;
     		    }
 
     		    return {
-    		      id: term,
-    		      text: term,
+    		      id: $term,
+    		      text: $term,
     		      newTag: true // add additional parameters
     		    }
     		},
+            /**
+             * If tag match with remote result, ignore it.
+             * This function to make non case-sensitive suggestion.
+             * @param  {array} data - Select2 data.
+             * @param  {object} tag  - Tag data.
+             */
+            insertTag: function(data, tag) {
+                var $found = false;
+                $.each(data, function(index, value) {
+                    if($.trim(tag.text).toUpperCase() == $.trim(value.text).toUpperCase()) {
+                        $found = true;
+                    }
+                });
+
+                if(!$found) data.unshift(tag);
+            },
             ajax: {
                 async: true,
                 url: function() {

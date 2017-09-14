@@ -69,7 +69,9 @@
                             </div>
                         </div>
                     </div>
+                    {% hasperm 'admin/edit/changename' %}
                     <div class="row">
+                        <hasperm>
                         <div class="col-lg-5 col-xs-5">
                             <div class="form-group">
                                 <label for="first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
@@ -84,7 +86,9 @@
                                 <p class="help-block">{% lang admin_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
                             </div>
                         </div>
+                        </hasperm>
                     </div>
+                    {% endperm %}
                     <div class="form-group">
                         <label>{% lang admin_address = 'Địa chỉ' %}</label>
                         <textarea class="form-control"></textarea>

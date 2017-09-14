@@ -492,11 +492,6 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function index() {
         // Redirect if this is REST account
-        if($this->admin->hasPermission('admin/all'))
-        {
-            VSRedirect::to('admin/all');
-        }
-
         $languages = $this->__getLanguages();
         $this->view->make(array(
             'admin' => $this->admin,
@@ -611,7 +606,7 @@ class VSAdminBackendController extends VSControllerBackend
             unset($data['password']);
         }
 
-        $data = $this->validate->run($this->request->post(), $valid);
+        $data = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
@@ -690,7 +685,7 @@ class VSAdminBackendController extends VSControllerBackend
         $id = $this->request->vs(2);
 
         try {
-            $item       = $this->model->getAdmin($id);
+            $item       = $this->model->getItem($id);
             $adminEmail = $item->getEmail();
             $this->model->deleteAdmin($id);
             $msg = sprintf($this->lang->t('admin_delete_success', 'Admin %s (#%d) đã được xoá thành công!'),
@@ -700,6 +695,6 @@ class VSAdminBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('admin');
+        VSRedirect::to('admin/all');
     }
 }

@@ -56,6 +56,33 @@ class VSPosModel extends VSModelERP
     }
 
     /**
+     * Overwite method of VSModelBackend::updateField.
+     * Trigger if the update field is status. Update Warehouse and Accounting as well.
+     * @param  integer $posId
+     * @param  string  $field
+     * @param  string  $value
+     * @return string - Updated value.
+     */
+    public function updateField($posId = 0, $field = '', $value = '') {
+        parent::updateField($posId, $field, $value);
+
+        $modelAccounting = VSModel::getInstance()->load('Accounting');
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $posId);
+        // If default accounting does exist, synchronize status
+        if(false !== $accounting) {
+            $modelAccounting->updateField($accounting->getId(), $field, $value);
+        }
+
+        $warehouse = $this->hasWarehouse($posId);
+        if(false !== $warehouse) {
+            $modelWarehouse = VSModel::getInstance()->load('Warehouse');
+            $modelWarehouse->updateField($warehouse->getId(), $field, $value);
+        }
+
+        return $value;
+    }
+
+    /**
      * Overwrite method of parent.
      * @param  integer $posId
      */
@@ -122,21 +149,38 @@ class VSPosModel extends VSModelERP
     }
 
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+        if(empty($keyword)) return array();
+
+        $joins = [];
         $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
-            AND '.$this->_fieldPrefix.'is_deleted = 0
-            AND '.$this->_fieldPrefix.'status = 1';
+        $conditions[] = 'p.'.$this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
+            AND p.'.$this->_fieldPrefix.'is_deleted = 0
+            AND p.'.$this->_fieldPrefix.'status = 1';
 
         if(!empty($ignoreIds))
-            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
+            $conditions[] = 'p.'.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+        if(!$this->admin->hasPermission('pos/owner')) {
+            $joins[] = 'LEFT JOIN '.$this->_tableRole.' r
+                ON r.'.$this->_prefixRole.'pos_id = '.$this->_primaryKey;
+            $conditions[] = 'r.'.$this->_prefixRole.'user_id = '.$this->admin->getId();
+        }
+
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p ';
+        if(!empty($joins)) {
+            $sql .= VSString::implode(' ', $joins);
+        }
+
+        $sql .= 'WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
+
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
     }
 
     public function getWarehouseIdsByUser(VSAdminEntity $user) {
+        if($user->hasPermission('pos/owner')) return;
+
         $sql = 'SELECT '.$this->_prefixPosWarehouse.'warehouse_id AS id FROM '.$this->_tablePosWarehouse.' pw
             LEFT JOIN '.$this->_tableRole.' r
                 ON r.'.$this->_prefixRole.'pos_id = '.$this->_prefixPosWarehouse.'pos_id
@@ -152,6 +196,8 @@ class VSPosModel extends VSModelERP
     }
 
     public function getIdsByUser(VSAdminEntity $user) {
+        if($user->hasPermission('pos/owner')) return;
+        
         if(isset($this->_userPosIds[$user->getId()])) return $this->_userPosIds[$user->getId()];
 
         $data = $this->get(array(),array(

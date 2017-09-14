@@ -42,6 +42,10 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale           = VSModel::getInstance()->load($this->model, 'Sale/');
     }
 
+    public function index() {
+        VSRedirect::to('pos/statistic');
+    }
+
     /**
      * Recover pos from trash.
      */
@@ -125,7 +129,7 @@ class VSPosBackendController extends VSControllerERP
                 $pos->getTitle(), $pos->getId(), VSURL::base() . 'pos/all/trash'
             ));
             VSAlert::setInfo(VSString::format(
-                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s"><b>trong thùng rác</b></a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng %s ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
+                $this->lang->t('pos_trash_info', 'Bạn có thể phục hồi lại dữ liệu cửa hàng <b>%s</b> hoặc xoá vĩnh viễn <a href="%s"><b>trong thùng rác</b></a>. Nếu bạn muốn <b>phục hồi dữ liệu cửa hàng này ngay bây giờ</b>, có thể <a href="%s"><b>bấm vào đây</b></a>.'),
                 $pos->getTitle(), VSURL::base() . 'pos/all/trash', VSURL::base() . 'pos/recover/' . $pos->getId()
             ));
         } catch (VSException $e) {
@@ -300,9 +304,37 @@ class VSPosBackendController extends VSControllerERP
                 );
             }
 
-            $result['html'] = $this->view->render('Pos/Sale/sale.view.items', array(
+            $result['html'] = $this->view->render('Pos/Sale/view.target.items', array(
                 'target'      => $target,
                 'saleDetails' => $saleDetails,
+            ), false);
+
+            return $result;
+        });
+    }
+
+    private function __viewRecordSaleDetail()
+    {
+        VSJson::process(function () {
+            $recordId = $this->request->post('record_id');
+
+            $sale = $this->modelSale->getByRecordId($recordId);
+            if (false === $sale) {
+                throw new VSException(
+                    'Giao dịch mà bạn yêu cầu không tồn tại',
+                    'pos_sale_no_record'
+                );
+            }
+
+            if(!$sale->order()->hasItems()) {
+                throw new VSException(
+                    'Giao dịch mà bạn yêu cầu không có sản phẩm nào',
+                    'pos_sale_order_empty'
+                );
+            }
+
+            $result['html'] = $this->view->render('Pos/Sale/view.record.items', array(
+                'sale'      => $sale
             ), false);
 
             return $result;
@@ -317,8 +349,11 @@ class VSPosBackendController extends VSControllerERP
             case 'add':
                 $this->__addSale();
                 break;
-            case 'detail':
+            case 'targetdetail':
                 $this->__viewTargetSaleDetail();
+                break;
+            case 'recorddetail':
+                $this->__viewRecordSaleDetail();
                 break;
         }
     }
@@ -339,14 +374,19 @@ class VSPosBackendController extends VSControllerERP
             VSRedirect::to('pos');
         }
 
-        $this->view->render('Pos/Sale/sale.form', array(
+        $this->view->render('Pos/Sale/form', array(
             'pos' => $pos,
         ));
     }
 
+    /**
+     * View sale activity.
+     */
     private function __viewSale()
     {
         $posId = $this->request->vs(3);
+        $viewType = $this->request->get('view');
+
         $this->view->addNav($this->lang->t('pos_sale_view_nav', 'Hoạt động bán hàng'), 'pos/sale/view/' . $posId);
 
         try {
@@ -354,14 +394,20 @@ class VSPosBackendController extends VSControllerERP
             $pos  = $this->model->getItem($posId);
             // Get saved date range
             $dateRange = $this->getDateRange();
-            // Get Target
-            $targets = $this->modelTarget->loadByPos($pos, true);
-            $target  = VSArray::first($targets);
-            $this->modelTarget->loadTargetDays($targets, $dateRange);
-            $this->modelTargetPrice->loadByTargets($targets, $dateRange);
             // Get sale record
-            $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
-            $saleStatistic->addTargets($targets);
+            $saleStatistic = null;
+            if(empty($viewType)) {
+                $saleStatistic = $this->modelSale->getRecordsByDateRange($dateRange, $pos);
+            }
+            else {
+                // Get sale by target
+                $targets = $this->modelTarget->loadByPos($pos, true);
+                $target  = VSArray::first($targets);
+                $this->modelTarget->loadTargetDays($targets, $dateRange);
+                $this->modelTargetPrice->loadByTargets($targets, $dateRange);
+                $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
+                $saleStatistic->addTargets($targets);
+            }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
@@ -371,7 +417,7 @@ class VSPosBackendController extends VSControllerERP
 
         }
 
-        $this->view->render('Pos/Sale/sale.view', array(
+        $this->view->render('Pos/Sale/view', array(
             'poss'          => $poss,
             'pos'           => $pos,
             'saleStatistic' => $saleStatistic,

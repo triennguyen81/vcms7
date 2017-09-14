@@ -394,7 +394,9 @@ class VSEntity
 
         foreach ($this->__columns as $k => $v) {
             $field = VSString::replace($k, $fieldPrefix);
-            if (!isset($data[$field])) continue;
+            if (!isset($data[$field])) {
+                continue;
+            }
 
             $this->{'set' . $v}($data[$field]);
         }
@@ -407,12 +409,15 @@ class VSEntity
      * @param  boolean $ignoreId - Flag to ignore id.
      * @return array
      */
-    public function toArray($ignoreId = false) {
+    public function toArray($ignoreId = false)
+    {
         $data = array();
 
-        if(false === $ignoreId) $data['id'] = $this->_id;
+        if (false === $ignoreId) {
+            $data['id'] = $this->_id;
+        }
 
-        foreach($this->__vars as $field => $value) {
+        foreach ($this->__vars as $field => $value) {
             $data[lcfirst($field)] = $value;
         }
 

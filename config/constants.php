@@ -85,6 +85,11 @@ define('VS_THEMES_CACHE_PATH', VS_CACHE_PATH . 'themes' . DS); // View Cache pat
 define('VS_ADMIN_CACHE_PATH', VS_THEMES_CACHE_PATH . 'admin' . DS); // Admin cache path
 define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS); // Theme path constant
 define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS); // Admin theme path constant
+define('VS_GLOBAL_THEME_URL', BASE_URL . 'themes/global/'); // Global theme url
+define('VS_GLOBAL_THEME_IMG_URL', VS_GLOBAL_THEME_URL . 'img/'); // Global theme assets img url
+define('VS_GLOBAL_THEME_CSS_URL', VS_GLOBAL_THEME_URL . 'css/'); // Global theme assets css url
+define('VS_GLOBAL_THEME_JS_URL', VS_GLOBAL_THEME_URL . 'js/'); // Global theme assets js url
+define('VS_NO_IMG_AVAILABLE', VS_GLOBAL_THEME_IMG_URL . 'no-image-available.gif');
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS); // Vendor theme path constant
 define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS); // Upload path constant
 define('VS_UPLOAD_URL', BASE_URL . 'uploads/'); // Upload url
