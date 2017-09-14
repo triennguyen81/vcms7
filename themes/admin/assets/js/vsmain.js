@@ -64,7 +64,7 @@ $vsAdmin = {
      * @param  {String} $chkAllId     - Id of check all checkbox.
      * @param  {String} $chkItemClass - Class of item checkbox.
      */
-    $vsAdmin.initCheckAll: function($formId, $chkAllId, $chkItemClass) {
+    initCheckAll: function($formId, $chkAllId, $chkItemClass) {
         var $checkAll = $($chkAllId);
         var $checkItems = $($formId + ' ' + $chkItemClass);
 
