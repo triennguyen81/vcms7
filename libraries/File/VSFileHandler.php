@@ -40,7 +40,8 @@ class VSFileHandler
      * Load all requested file.
      * @return VSFileHandler
      */
-    public static function load() {
+    public static function load()
+    {
         $fileHandler = self::getInstance();
 
         $modelFile = VSModel::load('File');
@@ -55,14 +56,20 @@ class VSFileHandler
      * @param  integer $itemId
      * @return boolean
      */
-    public function isEmpty($item = null, $itemId = 0) {
-        if(null == $item) return true;
+    public function isEmpty($item = null, $itemId = 0)
+    {
+        if (null == $item) {
+            return true;
+        }
 
-        if($item instanceof VSEntity) {
+        if ($item instanceof VSEntity) {
             $objectType = strtolower($item->getModuleName());
-            $itemId = $item->getId();
+            $itemId     = $item->getId();
         } else {
-            if(empty($itemId)) return true;
+            if (empty($itemId)) {
+                return true;
+            }
+
             $objectType = strtolower($item);
         }
 
@@ -76,11 +83,14 @@ class VSFileHandler
      * @param  integer  $fileId - Get file by its id.
      * @return mixed - Array of VSFileData or FileData if $fileId is specified.
      */
-    public function get($item = null, $itemId = 0, $fileId = null) {
-        if($item instanceof VSEntity) {
+    public function get($item = null, $itemId = 0, $fileId = null)
+    {
+        if ($item instanceof VSEntity) {
             $objectType = strtolower($item->getModuleName());
-            $itemId = $item->getId();
-        } else $objectType = strtolower($item);
+            $itemId     = $item->getId();
+        } else {
+            $objectType = strtolower($item);
+        }
 
         if (null === $item
             || !isset($this->__files[$objectType])
@@ -93,7 +103,9 @@ class VSFileHandler
             $this->add($itemId, $fileData);
         }
 
-        if(null === $fileId) return $this->__files[$objectType][$itemId];
+        if (null === $fileId) {
+            return $this->__files[$objectType][$itemId];
+        }
 
         return $this->__files[$objectType][$itemId][$fileId];
     }
@@ -103,8 +115,11 @@ class VSFileHandler
      * @param  integer $objectId
      * @param  VSFileData  $fileData
      */
-    public function add($objectId = 0, VSFileData $fileData = null) {
-        if(empty($objectId) && empty($fileData)) $this;
+    public function add($objectId = 0, VSFileData $fileData = null)
+    {
+        if (empty($objectId) && empty($fileData)) {
+            $this;
+        }
 
         $this->__files[strtolower($fileData->objectType())][$objectId][] = $fileData;
 
@@ -115,9 +130,10 @@ class VSFileHandler
      * @param  string $object
      * @param  array  $featuredFiles
      */
-    public function adds($object = '', $files = array()) {
+    public function adds($object = '', $files = array())
+    {
         $object = strtolower($object);
-        if(!isset($this->__files[$object])) {
+        if (!isset($this->__files[$object])) {
             $this->__files[$object] = array();
         }
 
@@ -128,7 +144,8 @@ class VSFileHandler
      * Get all requested featured file.
      * @return array
      */
-    public static function getRequested() {
+    public static function getRequested()
+    {
         $fileHandler = self::getInstance();
 
         return $fileHandler->__requestedFiles;
@@ -169,9 +186,10 @@ class VSFileHandler
      * @param  string $object
      * @param  array  $featuredFiles
      */
-    public function addFeatureds($object = '', $featuredFiles = array()) {
+    public function addFeatureds($object = '', $featuredFiles = array())
+    {
         $object = strtolower($object);
-        if(!isset($this->__featuredFiles[$object])) {
+        if (!isset($this->__featuredFiles[$object])) {
             $this->__featuredFiles[$object] = array();
         }
 
@@ -184,7 +202,9 @@ class VSFileHandler
      */
     public function addFeatured($objectId = 0, VSFileData $fileData = null)
     {
-        if(empty($objectId) && empty($fileData)) $this;
+        if (empty($objectId) && empty($fileData)) {
+            $this;
+        }
 
         $this->__featuredFiles[strtolower($fileData->objectType())][$objectId] = $fileData;
 
@@ -197,14 +217,19 @@ class VSFileHandler
      * @param  integer $itemId
      * @return boolean
      */
-    public function hasFeatured($item = null, $itemId = 0) {
-        if($item instanceof VSEntity) {
+    public function hasFeatured($item = null, $itemId = 0)
+    {
+        if ($item instanceof VSEntity) {
             $objectType = strtolower($item->getModuleName());
-            $itemId = $item->getId();
-        } else $objectType = strtolower($item);
+            $itemId     = $item->getId();
+        } else {
+            $objectType = strtolower($item);
+        }
 
-        if(!isset($this->__featuredFiles[$objectType])) return false;
-        
+        if (!isset($this->__featuredFiles[$objectType])) {
+            return false;
+        }
+
         return isset($this->__featuredFiles[$objectType][$itemId]);
     }
 
@@ -215,10 +240,12 @@ class VSFileHandler
      */
     public function getFeatured($item = null, $itemId = 0)
     {
-        if($item instanceof VSEntity) {
+        if ($item instanceof VSEntity) {
             $objectType = strtolower($item->getModuleName());
-            $itemId = $item->getId();
-        } else $objectType = strtolower($item);
+            $itemId     = $item->getId();
+        } else {
+            $objectType = strtolower($item);
+        }
 
         if (null === $item
             || !isset($this->__featuredFiles[$objectType])
@@ -238,7 +265,8 @@ class VSFileHandler
      * Get all requested featured file.
      * @return array
      */
-    public static function getRequestedFeature() {
+    public static function getRequestedFeature()
+    {
         $fileHandler = self::getInstance();
 
         return $fileHandler->__requestedFeaturedFiles;

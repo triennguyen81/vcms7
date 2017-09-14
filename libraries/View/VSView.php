@@ -11,7 +11,7 @@
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
-require_once __DIR__.DS.'VSCustomTag'.PHP_EXT;
+require_once __DIR__ . DS . 'VSCustomTag' . PHP_EXT;
 
 class VSView
 {
@@ -87,7 +87,7 @@ class VSView
             return;
         }
 
-        self::$__canonical = strpos($url, '?') === false ? $url.'?'.$urlPaging:$url.'&'.$urlPaging;
+        self::$__canonical = strpos($url, '?') === false ? $url . '?' . $urlPaging : $url . '&' . $urlPaging;
     }
 
     /**
@@ -196,7 +196,6 @@ class VSView
             $functionName = str_replace($value, '', $functionName);
         }
         $moduleName = VSModule::parse($className);
-
         return $this->__doOutput($moduleName, $functionName, $viewData, $output);
     }
 
@@ -208,7 +207,7 @@ class VSView
      */
     public function render($viewFile, $viewData = array(), $output = true)
     {
-        $path = VSString::removeLast($viewFile,'/');
+        $path     = VSString::removeLast($viewFile, '/');
         $fileName = VSString::getLast($viewFile);
 
         return $this->__doOutput($path, $fileName, $viewData, $output);
@@ -228,7 +227,7 @@ class VSView
      */
     public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
     {
-        VSException::deprecated(__METHOD__,'VSView::render()');
+        VSException::deprecated(__METHOD__, 'VSView::render()');
     }
 
     private function __doOutput($moduleName, $functionName, $viewData, $output)
@@ -240,6 +239,7 @@ class VSView
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
+
         // If title is empty, set default title
         if (empty(self::$__title) && defined('VS_VCMS')) {
             self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
@@ -250,14 +250,14 @@ class VSView
             self::$__titleTag = self::$__title;
         }
 
-        if(defined('VS_VCMS')) {
-            if(intval(VSRequest::get('page')) > 1) {
-                self::$__titleTag .= ' - '.VSLanguagePublic::getInstance()->t('global_page','Trang').' '.VSRequest::get('page');
-                self::$__metaDescription .= ' - '.VSLanguagePublic::getInstance()->t('global_page','Trang').' '.VSRequest::get('page');
+        if (defined('VS_VCMS')) {
+            if (intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= ' - ' . VSLanguagePublic::getInstance()->t('global_page', 'Trang') . ' ' . VSRequest::get('page');
+                self::$__metaDescription .= ' - ' . VSLanguagePublic::getInstance()->t('global_page', 'Trang') . ' ' . VSRequest::get('page');
             }
 
-            if(VSSetting::s('seo_title_include_sitename',1)) {
-                self::$__titleTag .= ' | '.VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            if (VSSetting::s('seo_title_include_sitename', 1)) {
+                self::$__titleTag .= ' | ' . VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
 
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
