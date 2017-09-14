@@ -37,9 +37,8 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
         // Module breadcrumb
-        if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
-            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            $this->view->addNav($this->lang->t($this->request->vs(0) . '_nav', ucfirst($this->request->vs(0))), $link);
+        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
         }
     }
 
@@ -129,7 +128,7 @@ class VSArticlePublicController extends VSControllerPublic
                         $this->view->addNav($c->getTitle(), $c->getItemSlug());
                     }
                 }
-            } else {
+            } elseif (!VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
                 $this->view->clearNav();
             }
         }
