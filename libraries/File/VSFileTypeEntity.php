@@ -25,9 +25,4 @@ class VSFileTypeEntity extends VSEntity
 
         return $this->__class;
     }
-
-    public function getObject()
-    {
-        return VSString::toUpper(VSString::getFirst($this->getMimeType()), 'first');
-    }
 }

@@ -66,7 +66,7 @@ class VSFileEntity extends VSEntity
     public function getFolderURL()
     {
         if (null === $this->__folderURL) {
-            $this->__folderPath = VS_UPLOAD_FILE_PATH . $this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT);
+            $this->__folderPath = VS_UPLOAD_FILE_PATH . VSString::replace($this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT), '-', DS);
             $this->__folderURL  = VS_UPLOAD_FILE_URL . $this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
         }
 
