@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
- * @since 7.0
+ * @since VCMS 7.0, Menu 1.0
  */
 
 class VSMenuBackendController extends VSControllerBackend
@@ -201,16 +201,18 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function postSearchArticle()
     {
-        $title = $this->request->post('keywords');
-        try {
-            $articleModel = VSModel::load('Article');
-            $list         = $articleModel->search($title, array(), array('virtual' => ''));
-            $this->view->render('Menu/searchArticle', array(
-                'articleSearchResults' => $list,
-            ));
-        } catch (VSException $e) {
-            $this->view->render('Menu/responseFail', array('errormsg' => $e->message()));
-        }
+        VSJson::process(function(){
+            $title = $this->request->post('keywords');
+
+            $modelArticle = VSModel::load('Article');
+            $articles         = $modelArticle->search($title, array(), array('virtual' => ''));
+
+            $result['html'] = $this->view->render('Menu/searchArticle', array(
+                'articleSearchResults' => $articles,
+            ),false);
+
+            return $result;
+        });
     }
 
     /**
@@ -252,8 +254,8 @@ class VSMenuBackendController extends VSControllerBackend
         $key = $this->request->get('key');
 
         try {
-            $categoryModel    = VSModel::load('VSCategoryModel');
-            $moduleCategories = $categoryModel->getByModule($key);
+            $modelCategory    = VSModel::load('VSCategoryModel');
+            $moduleCategories = $modelCategory->getByModule($key);
 
             if (count($moduleCategories) < 2) {
                 throw new VSException('Module %s không có danh mục nào',
@@ -358,10 +360,10 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function __getChosenMenu()
     {
-        $menuId = VSCookie::get('chosen_menu');
+        $menuId     = VSCookie::get('chosen_menu');
+        $menuReload = false;
 
         try {
-            $menuReload = false;
             // Check if chosen menu is empty
             if (empty($menuId)) {
                 $menuReload = true;
@@ -373,59 +375,49 @@ class VSMenuBackendController extends VSControllerBackend
                     $menuReload = true;
                 }
             }
+        } catch (VSException $e) {
+            $menuReload = true;
+        }
 
-            if ($menuReload) {
-                $menu = $this->model->getFirstMenu();
-                if (false !== $menu) {
-                    $this->__chooseMenuId($menu->getId());
-                }
-
+        if ($menuReload) {
+            $menu = $this->model->getFirstMenu();
+            if (false !== $menu) {
+                $this->__chooseMenuId($menu->getId());
             }
-        } catch (VSException $e) {}
+        }
 
         return $menu;
     }
 
     private function __getData()
     {
-        $menus            = array();
-        $chosenMenuId     = 0;
-        $menuItems        = array();
-        $recentArticles   = array();
-        $moduleCategories = array();
-        $categories       = array();
-
+        $vars = [];
         try {
             // Getting list of menu
-            $menus = $this->model->getMenus();
+            $vars['menus'] = $this->model->getMenus();
             // Getting chosen menu
             $chosenMenu = $this->__getChosenMenu();
             if (false !== $chosenMenu) {
-                $menuItems    = $this->model->getMenuItems($chosenMenu->getId());
-                $chosenMenuId = $chosenMenu->getId();
+                $vars['menuItems']  = $this->model->getMenuItems($chosenMenu->getId());
+                $vars['chosenMenu'] = $chosenMenu;
             }
             // Getting list of articles
-            $articleModel   = VSModel::load('VSArticleModel');
-            $recentArticles = $articleModel->getRecent();
+            $modelArticle           = VSModel::load('Article');
+            $vars['articles'] = $modelArticle->getRecent();
             // Getting module root categories
-            $categoryModel    = VSModel::load('VSCategoryModel');
-            $moduleCategories = $categoryModel->getModuleRootCategories();
+            $modelCategory           = VSModel::load('Category');
+            $var['moduleCategories'] = $modelCategory->getModuleRootCategories();
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
                 $firstModuleCategory = VSArray::first($moduleCategories);
-                $categories          = $categoryModel->getByModule($firstModuleCategory->getKey());
+                $vars['categories']  = $modelCategory->getByModule($firstModuleCategory->getKey());
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Do nothing
         }
 
-        $this->view->addGlobal('menus', $menus);
-        $this->view->addGlobal('menuitems', $menuItems);
-        $this->view->addGlobal('chosenid', $chosenMenuId);
-        $this->view->addGlobal('recentarticles', $recentArticles);
-        $this->view->addGlobal('moduleCategories', $moduleCategories);
-        $this->view->addGlobal('categories', $categories);
+        return $vars;
     }
 
     /**
@@ -433,7 +425,7 @@ class VSMenuBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $this->__getData();
-        $this->view->make();
+        $vars = $this->__getData();
+        $this->view->make($vars);
     }
 }

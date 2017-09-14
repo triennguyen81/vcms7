@@ -60,7 +60,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-initCheckAll();
+$vsAdmin.initCheckAll();
 </script>
 {% include 'partials/setStatus.tpl' %}
 {% endblock %}

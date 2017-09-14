@@ -99,6 +99,6 @@
 {% include 'partials/slug.tpl' %}
 {% endif %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_tags', '#chkAllTags', '.chkTag');
+$vsAdmin.initCheckAll('#form_multi_update_tags', '#chkAllTags', '.chkTag');
 </script>
 {% endblock %}

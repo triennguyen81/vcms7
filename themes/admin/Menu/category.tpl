@@ -14,6 +14,6 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     checkboxClass: 'icheckbox_minimal-blue',
     radioClass: 'iradio_minimal-blue'
 });
-initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
+$vsAdmin.initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 </script>
 {% endif %}

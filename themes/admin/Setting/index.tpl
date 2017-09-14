@@ -115,15 +115,15 @@ $(document).ready(function(){
 
 {% if firstGroup %}
     {% if firstGroup.list_settings %}
-        initCheckAll('#frm_list_setting_{{ firstGroup.setting_groups_key }}', '#pick_all_setting_{{ firstGroup.setting_groups_key }}', '.chk_setting_item');
+        $vsAdmin.initCheckAll('#frm_list_setting_{{ firstGroup.setting_groups_key }}', '#pick_all_setting_{{ firstGroup.setting_groups_key }}', '.chk_setting_item');
     {% endif %}
 
     {% for group in firstGroup.list_groups_lv2 %}
-        initCheckAll('#frm_list_setting_{{ group.setting_groups_key }}', '#pick_all_setting_{{ group.setting_groups_key }}', '.chk_setting_item');
+        $vsAdmin.initCheckAll('#frm_list_setting_{{ group.setting_groups_key }}', '#pick_all_setting_{{ group.setting_groups_key }}', '.chk_setting_item');
     {% endfor %}
 {% endif %}
 {% if listSetting %}
-initCheckAll('#frm_list_setting', '#pick_all_setting', '.chk_setting_item');
+$vsAdmin.initCheckAll('#frm_list_setting', '#pick_all_setting', '.chk_setting_item');
 {% else %}
 
 {% endif %}

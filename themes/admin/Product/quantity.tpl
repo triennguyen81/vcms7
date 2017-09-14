@@ -196,7 +196,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
-initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
+$vsAdmin.initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init',{ mDec:'0' });
 $('.vsnumber').change(function(){

@@ -103,7 +103,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_banners', '#chkAllBanners', '.chkBanner');
+        $vsAdmin.initCheckAll('#form_multi_update_banners', '#chkAllBanners', '.chkBanner');
     });
 });
 </script>

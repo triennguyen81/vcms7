@@ -80,7 +80,7 @@
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-initCheckAll('#form_multi_update_type', '#chkAllType', '.chkType');
+$vsAdmin.initCheckAll('#form_multi_update_type', '#chkAllType', '.chkType');
 $(document).ready(function() {
     $('#file-type-icon').iconpicker('setIcon', '{{ type.getIcon }}');
 });

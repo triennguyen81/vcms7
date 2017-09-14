@@ -3,7 +3,7 @@
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
 $("#sticker").sticky({topSpacing: 0, zIndex: 999});
-initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+$vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
 
 var $quantity = {{ REQUEST.get('quantity')?REQUEST.get('quantity'):0 }};
 var $limit = {{ browserSetting.limit(1) }};

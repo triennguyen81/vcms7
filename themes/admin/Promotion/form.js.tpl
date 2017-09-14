@@ -16,7 +16,7 @@
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
 
-initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
+$vsAdmin.initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
 
 $("#sticker").sticky({
     topSpacing: 60,

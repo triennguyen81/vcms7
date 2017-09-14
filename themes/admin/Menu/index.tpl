@@ -13,14 +13,14 @@
 <div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab_1" data-toggle="tab">{% lang menu_choose_menu = "Chọn menu để chỉnh sửa" %}</a></li>
-            <li><a href="#tab_2" data-toggle="tab">{% lang menu_or_create_new = "Hoặc tạo menu mới" %}</a></li>
+            <li class="active"><a href="#choose-menu" data-toggle="tab">{% lang menu_choose_menu = "Chọn menu để chỉnh sửa" %}</a></li>
+            <li><a href="#create-menu" data-toggle="tab">{% lang menu_or_create_new = "Hoặc tạo menu mới" %}</a></li>
         </ul>
         <div class="tab-content">
-            <div class="tab-pane active" id="tab_1">
+            <div class="tab-pane active" id="choose-menu">
                 <div class="row">
                     <div class="col-md-12">
-                    <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
+                    <form id="frm-choose-menu" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
                         <div class="input-group">
                             <select class="form-control" name="id">
                             {% for menu in menus %}
@@ -35,7 +35,7 @@
                     </div>
                 </div>
             </div>
-            <div class="tab-pane" id="tab_2">
+            <div class="tab-pane" id="create-menu">
                 <div class="row">
                     <div class="col-md-12">
                         <form role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
@@ -62,7 +62,7 @@
         <div class="box-body">
             <div class="box-group" id="accordion">
                 {% include 'Menu/form.customlink.tpl' %}
-                {% include 'Menu/form.article.tpl' %}
+                {% include 'Menu/form.articles.tpl' %}
                 {% include 'Menu/form.categories.tpl' %}
             </div>
         </div>
@@ -107,95 +107,5 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-<script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-{% if ADMIN.isRoot %}
-{% include 'partials/binarytree.reset.tpl' %}
-{% endif %}
-{% include 'partials/confirm.tpl' %}
-{% include 'Menu/menuitem.html.js.tpl' %}
-<script type="text/javascript">
-// Drag & drop
-var options = {
-    placeholderClass: 'menu-item-placeholder',
-    hintClass: 'menu-item-hint',
-    hintWrapperClass: 'menu-hint-wrapper',
-    onChange: function( cEl )
-    {
-        var menuitems = $('#menu-items').sortableListsToArray();
-        var menuitem;
-        var url = "{{ MODULE_URL }}move";
-        menuitems.forEach(function(entry) {
-            if(entry.id==cEl.attr("id")) {
-                menuitem = entry;
-                return;
-            }
-        });
-        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
-            var successMsg = "{% lang noedit label_move_success = 'Vị trí mới đã được lưu' %}";
-            notie.alert(1,successMsg,3);
-        }).fail(function(jqXHR, textStatus) {
-            notie.alert(3, "Request failed: " + textStatus,3 );
-        });
-    },
-    opener: {
-        active: true,
-        as: 'html',  // if as is not set plugin uses background image
-        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
-        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
-        openerClass: 'menu-opener'
-    },
-    ignoreClass: 'clickable'
-};
-$('#menu-items').sortableLists( options );
-</script>
-<script type="text/javascript">
-initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
-initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
-
-// Custom link validate
-$("#frm-customlink").validate({
-    rules: {
-        menus_title: {
-            required: true
-        },
-        menus_custom_links_url: {
-            required: true
-        }
-    }
-});
-// Get module categories
-$("#module-category").change(function() {
-    blockPage();
-
-    var key = $(this).val();
-    var url = '{{ MODULE_URL }}category';
-
-    $.get(url,{ key: key })
-    .done(function(data) {
-        $("#categories").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-
-    unBlockPage();
-});
-// Search article
-$('#article-search').click(function() {
-    blockPage();
-
-    var keywords = $('#article-keywords').val();
-    var url = '{{ MODULE_URL }}searcharticle';
-
-    $.post(url,{ keywords: keywords })
-    .done(function(data) {
-        $("#article-result").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-
-    unBlockPage();
-});
-</script>
+{% include 'Menu/index.js.tpl' %}
 {% endblock custom_js %}

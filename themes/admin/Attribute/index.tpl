@@ -125,7 +125,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_attribute', '#chkAllAttribute', '.chkAttribute');
+        $vsAdmin.initCheckAll('#form_multi_update_attribute', '#chkAllAttribute', '.chkAttribute');
 
         $("#frm").validate({
             rules: {

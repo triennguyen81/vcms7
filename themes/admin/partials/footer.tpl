@@ -50,20 +50,6 @@ $vsAdmin.toggleStatus({
 });
 // Activate menu
 $vsAdmin.autoActivateMenu();
-
-function initCheckAll(formId, chkAllId, chkItemClass) {
-    var $objChkAll = $(chkAllId);
-    var $objChkItems = $(formId + ' ' + chkItemClass);
-
-    $objChkAll.on('ifChecked ifUnchecked', function(event) {
-        if (event.type == 'ifChecked') {
-            $objChkItems.iCheck('check');
-        } else {
-            $objChkItems.iCheck('uncheck');
-        }
-    });
-}
-
 function doUpdate(url) {
     var chk = document.getElementsByName('chkId[]');
     for (i = 0; i < chk.length; i++) {

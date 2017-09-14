@@ -149,7 +149,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_trademarks', '#chkAllTrademarks', '.chkTrademark');
+        $vsAdmin.initCheckAll('#form_multi_update_trademarks', '#chkAllTrademarks', '.chkTrademark');
 
         $("#frm").validate({
             rules: {

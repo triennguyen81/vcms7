@@ -196,7 +196,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add related users
-initCheckAll('#frm-add-users','#chkAllusers','.chkProduct');
+$vsAdmin.initCheckAll('#frm-add-users','#chkAllusers','.chkProduct');
 initVSSelect();
 
 // Add selected related users

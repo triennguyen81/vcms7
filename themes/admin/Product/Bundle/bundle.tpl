@@ -80,7 +80,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add bundle items
-initCheckAll('#frm-add-bundle-items','#chkAllProducts','.chkProduct');
+$vsAdmin.initCheckAll('#frm-add-bundle-items','#chkAllProducts','.chkProduct');
 
 // Add selected bundle items
 $('#frm-add-bundle-items').submit(function(e){

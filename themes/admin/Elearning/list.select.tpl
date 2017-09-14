@@ -123,7 +123,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add related articles
-initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
+$vsAdmin.initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
 initVSSelect();
 
 // Add selected related articles

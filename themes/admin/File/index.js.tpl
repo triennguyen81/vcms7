@@ -1,7 +1,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+$vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
 
 $('body').on('click','#file-folder-unselect-inempty',function($event) {
     $event.preventDefault();

@@ -58,6 +58,24 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    /**
+     * Initialize iCheck check all for a form.
+     * @param  {String} $formId       - Id of form.
+     * @param  {String} $chkAllId     - Id of check all checkbox.
+     * @param  {String} $chkItemClass - Class of item checkbox.
+     */
+    $vsAdmin.initCheckAll: function($formId, $chkAllId, $chkItemClass) {
+        var $checkAll = $($chkAllId);
+        var $checkItems = $($formId + ' ' + $chkItemClass);
+
+        $checkAll.on('ifChecked ifUnchecked', function($event) {
+            if ($event.type == 'ifChecked') {
+                $checkItems.iCheck('check');
+            } else {
+                $checkItems.iCheck('uncheck');
+            }
+        });
+    },
     hideMessage: function() {
         $('.ajax-message').hide('slow');
     },

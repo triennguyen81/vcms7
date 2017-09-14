@@ -72,7 +72,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
+$vsAdmin.initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
 </script>
 {% if view %}
 <script type="text/javascript">

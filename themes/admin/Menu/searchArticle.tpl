@@ -9,5 +9,5 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     checkboxClass: 'icheckbox_minimal-blue',
     radioClass: 'iradio_minimal-blue'
 });
-initCheckAll('#frm-sarticles', '#chksAllArt', '.chksArticle');
+$vsAdmin.initCheckAll('#frm-sarticles', '#chksAllArt', '.chksArticle');
 </script>

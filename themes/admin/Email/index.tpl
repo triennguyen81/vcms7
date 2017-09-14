@@ -79,7 +79,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_emails', '#chkAllEmails', '.chkEmail');
+$vsAdmin.initCheckAll('#form_multi_update_emails', '#chkAllEmails', '.chkEmail');
 
 $(document).ready(function(){
 

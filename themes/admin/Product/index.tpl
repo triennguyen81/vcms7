@@ -200,7 +200,7 @@
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
+$vsAdmin.initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
 
 var callbackProductMultiDelete = function() {
     $('#product-multi-delete').val(1);

@@ -85,6 +85,6 @@ $('#frm-support').modal('show');
 </script>
 {% endif %}
 <script type="text/javascript">
-initCheckAll();
+$vsAdmin.initCheckAll();
 </script>
 {% endblock %}

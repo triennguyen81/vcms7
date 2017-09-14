@@ -102,7 +102,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
