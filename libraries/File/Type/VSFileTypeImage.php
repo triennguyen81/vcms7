@@ -23,7 +23,7 @@ class VSFileTypeImage implements VSFileTypeInterface
     public function generateThumbPathName(VSFileEntity $file, $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
         $thumbPathName = IMAGE_THUMBS . DS . $width . '-' . $height . '-' . $cropMethod . '-' . $backgroundColor;
-        return trim($thumbPathName,'-');
+        return trim($thumbPathName, '-');
     }
 
     public function getThumbURL(VSFileEntity $file, $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
@@ -37,7 +37,6 @@ class VSFileTypeImage implements VSFileTypeInterface
         $imgThumbPath = $thumbPath . DS . $fileName;
 
         $imgThumbURL = $thumbURL . '/' . $fileName;
-
         if (VSFile::isValid($imgThumbPath)) {
             return $imgThumbURL;
         }
@@ -46,7 +45,9 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         VSDir::make($thumbPath);
         $result = VSImage::getInstance()->createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
-        if(true === $result) return $imgThumbURL;
+        if (true === $result) {
+            return $imgThumbURL;
+        }
 
         return '';
     }

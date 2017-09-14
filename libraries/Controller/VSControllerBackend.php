@@ -46,8 +46,8 @@ class VSControllerBackend extends VSController
         $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         // Global assets URL
-        $globalAssetsURL = BASE_URL . 'themes/global/';
-        $this->view->addGlobal('GLOBAL_ASSETS_URL', $globalAssetsURL);
+        // $globalAssetsURL = BASE_URL . 'themes/global/';
+        $this->view->addGlobal('GLOBAL_ASSETS_URL', VS_GLOBAL_THEME_URL);
 
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('SETTING', $this->setting);
@@ -489,11 +489,14 @@ class VSControllerBackend extends VSController
     /**
      * Perform post search action.
      */
-    public function postSearch() {
+    public function postSearch()
+    {
         $action = $this->request->vs(2);
-        if(empty($action)) $action = 'search';
+        if (empty($action)) {
+            $action = 'search';
+        }
 
         $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-        VSRedirect::to(VSRequest::vs(0) . '/'.$action.'&' . $paramsString);
+        VSRedirect::to(VSRequest::vs(0) . '/' . $action . '&' . $paramsString);
     }
 }

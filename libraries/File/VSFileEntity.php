@@ -13,29 +13,35 @@
 class VSFileEntity extends VSEntity
 {
     // private $__lang;
-    private static $__instance  = null;
-    private $__createdAt = null;
-    private $__type = null;
-    private $__folderPath = null;
-    private $__folderURL = null;
+    private static $__instance = null;
+    private $__createdAt       = null;
+    private $__type            = null;
+    private $__folderPath      = null;
+    private $__folderURL       = null;
 
-    public function getTitle() {
+    public function getTitle()
+    {
         $title = parent::getTitle();
-        if(empty($title)) $title = $this->getName();
+        if (empty($title)) {
+            $title = $this->getName();
+        }
 
         return $title;
     }
 
-    public function createdAt() {
+    public function createdAt()
+    {
         return $this->__createdAt;
     }
 
-    public function getFileName() {
-        return $this->getName().'.'.$this->getExtension();
+    public function getFileName()
+    {
+        return $this->getName() . '.' . $this->getExtension();
     }
 
-    public function getURL() {
-        return $this->getFolderURL().'/'.$this->getFileName();
+    public function getURL()
+    {
+        return $this->getFolderURL() . '/' . $this->getFileName();
     }
 
     /**
@@ -44,9 +50,11 @@ class VSFileEntity extends VSEntity
      */
     public function getPath()
     {
-        $filePath = $this->getFolderPath().DS.$this->getFileName();
+        $filePath = $this->getFolderPath() . DS . $this->getFileName();
 
-        if (VSFile::isValid($filePath)) return $filePath;
+        if (VSFile::isValid($filePath)) {
+            return $filePath;
+        }
 
         return '';
     }
@@ -55,10 +63,11 @@ class VSFileEntity extends VSEntity
      * Get URL of physical folder.
      * @return string
      */
-    public function getFolderURL() {
-        if(null === $this->__folderURL) {
-            $this->__folderPath  = VS_UPLOAD_FILE_PATH.$this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT);
-            $this->__folderURL = VS_UPLOAD_FILE_URL.$this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
+    public function getFolderURL()
+    {
+        if (null === $this->__folderURL) {
+            $this->__folderPath = VS_UPLOAD_FILE_PATH . $this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT);
+            $this->__folderURL  = VS_UPLOAD_FILE_URL . $this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
         }
 
         return $this->__folderURL;
@@ -68,20 +77,23 @@ class VSFileEntity extends VSEntity
      * Get physical folder path.
      * @return string
      */
-    public function getFolderPath() {
-        if(null === $this->__folderPath) {
-            $this->__folderPath  = VS_UPLOAD_FILE_PATH.$this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT);
-            $this->__folderURL = VS_UPLOAD_FILE_URL.$this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
+    public function getFolderPath()
+    {
+        if (null === $this->__folderPath) {
+            $this->__folderPath = VS_UPLOAD_FILE_PATH . VSString::replace($this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT), '-', DS);
+            $this->__folderURL  = VS_UPLOAD_FILE_URL . $this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
         }
 
         return $this->__folderPath;
     }
 
-    public function type() {
+    public function type()
+    {
         return $this->__type;
     }
 
-    public function setType(VSFileTypeEntity $type) {
+    public function setType(VSFileTypeEntity $type)
+    {
         $this->__type = $type;
 
         return $this;
@@ -89,23 +101,23 @@ class VSFileEntity extends VSEntity
 
     /**
      * Get file thumbnail
-     * @param  integer $width   - Width of file to resize.
-     * @param  integer $height  - Height of file to resize.
-     * @param  integer $cropMethod    - Crop method. @see /vendors/Zebra_Image::resize()
+     * @param  integer $width           - Width of file to resize.
+     * @param  integer $height          - Height of file to resize.
+     * @param  integer $cropMethod      - Crop method. @see /vendors/Zebra_Image::resize()
      * @param  string  $backgroundColor - Background color of resized image.
-     * @return string          - URL of thumbnail.
+     * @return string                   - URL of thumbnail.
      */
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
-        if(null === $this->__type) {
-            return VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
+        if (null === $this->__type) {
+            return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
         }
 
         $fileClass = $this->__type->object();
-        $thumbURL =  $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
+        $thumbURL  = $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
 
-        if(empty($thumbURL)) {
-            $thumbURL = VSSetting::s('file_default_thumbnail_url', VS_UPLOAD_FILE_URL.'no-image-available.gif');
+        if (empty($thumbURL)) {
+            $thumbURL = VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
         }
 
         return $thumbURL;
