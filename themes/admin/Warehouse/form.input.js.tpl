@@ -12,7 +12,7 @@ var $warehouseProductSearchData = {
     url: '{{ BASE_URL }}product/suggest',
     language: {
         errorLoading: function() {
-            return '{% lang warehouse_product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProduct">bấm vào đây</a>.' %}';
+            return '{% lang warehouse_product_search_not_found_message = 'Không tìm thấy nguyên vật liệu. Bạn muốn thêm nguyên vật liệu mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProduct">bấm vào đây</a>.' %}';
         }
     }
 }

@@ -37,7 +37,7 @@
                             <select name="deliver_id" style="width: 200px;" class="warehouse-deliver">
                             </select>
                             <span class="input-group-btn inline">
-                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
+                                <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn-add-profile btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
                             </span>
                         </div>
                         <p class="help-block">{% lang profile_btn_quick_create_help = 'Bấm thêm người giao hàng nếu không tìm thấy trong danh sách.' %}</p>
