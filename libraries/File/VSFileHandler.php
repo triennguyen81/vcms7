@@ -231,7 +231,9 @@ class VSFileHandler
             return false;
         }
 
-        if(!isset($this->__featuredFiles[$objectType][$group])) return false;
+        if (!isset($this->__featuredFiles[$objectType][$group])) {
+            return false;
+        }
 
         return isset($this->__featuredFiles[$objectType][$group][$itemId]);
     }
@@ -290,7 +292,11 @@ class VSFileHandler
         }
 
         if (is_array($objectIds)) {
-            $fileHandler->__requestedFeaturedFiles[$object] += $objectIds;
+            // $fileHandler->__requestedFeaturedFiles[$object] += $objectIds;
+            foreach ($objectIds as $id) {
+                $fileHandler->__requestedFeaturedFiles[$object][] = $id;
+            }
+            $fileHandler->__requestedFeaturedFiles[$object] = VSArray::unique($fileHandler->__requestedFeaturedFiles[$object]);
         } else {
             $fileHandler->__requestedFeaturedFiles[$object][] = $objectIds;
         }

@@ -34,7 +34,8 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
-    public function getItemSlug($returnModuleSlug = true) {
+    public function getItemSlug($returnModuleSlug = true)
+    {
         return $this->getPath();
     }
 
@@ -62,7 +63,9 @@ class VSMenuEntity extends VSBinaryTreeEntity
 
             $item          = $model->getItem($this->getObjectId());
             $this->_object = $item;
-        } catch (VSException $e) { return null; }
+        } catch (VSException $e) {
+            return null;
+        }
 
         return $this->_object;
     }
@@ -73,9 +76,11 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $object = $this->getObject();
             if (null !== $object) {
                 $path = $object->getItemSlug();
-                if(VSString::has($path,'http://')) return $path;
+                if (VSString::has($path, 'http://')) {
+                    return $path;
+                }
 
-                return VSURL::base().$path;
+                return VSURL::base() . $path;
             }
 
         } catch (VSException $e) {
@@ -110,7 +115,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
 
         if ($langCode != VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE)) {
-            $menuPath = VSString::replace($menuPath,$langCode . '/');
+            $menuPath = VSString::replace($menuPath, $langCode . '/');
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
