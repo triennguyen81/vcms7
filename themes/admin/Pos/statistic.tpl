@@ -146,7 +146,7 @@
             {% set barColor = ['aqua','red','green','yellow','primary','success','warning','danger'] %}
             {% for target in saleStatistic.targets %}
                 {% set saleQuantity = saleStatistic.sales.saleByTarget(target.getId).quantity %}
-                {% set saleTargetQuantity = target.totalQuantityTargetByDateRange(dateRange) %}
+                {% set saleTargetQuantity = target.totalQuantityByDateRange(dateRange) %}
             <div class="progress-group">
             <span class="progress-text">{{ target.getProductTitle }}</span>
             <span class="progress-number"><b{% if saleQuantity > saleTargetQuantity %} class="text-green"{% elseif saleQuantity < saleTargetQuantity %} class="text-red"{% endif %}>{{ saleQuantity|number_format }}</b>/{{ saleTargetQuantity|number_format }}</span>

@@ -632,8 +632,8 @@ class VSProductBackendController extends VSControllerBackend
             $list = array();
         }
 
-        VSFileHandler::requestFeatured('product', array_keys($list))
-        
+        VSFileHandler::requestFeatured('product', array_keys($list));
+
         $this->view->render('Product/index', array(
             'list'       => $list,
             'categories' => $categories,
@@ -773,7 +773,7 @@ class VSProductBackendController extends VSControllerBackend
 
         // $this->__addInitAttribute();
 
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
@@ -847,7 +847,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         $product = $this->_checkRequestId();
 
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
@@ -1039,7 +1039,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         $result = array('status' => true, 'message' => '');
 
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
@@ -1099,7 +1099,7 @@ class VSProductBackendController extends VSControllerBackend
             $productId = $product->getId();
         }
 
-        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {

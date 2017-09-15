@@ -127,7 +127,6 @@ class VSPosTargetEntity extends VSEntity {
 		if(isset($this->_dayTargets[$stringDate])) return $this->_dayTargets[$stringDate]->getQuantity();
 
 		if(null == $this->_weekdaysTarget) return 0;
-		
 		$stringWeekDay = $date->format('l');
 		$quantity = $this->_weekdaysTarget->{'get'.$stringWeekDay}();
 

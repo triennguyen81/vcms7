@@ -88,6 +88,9 @@
                         </div>
                         </hasperm>
                     </div>
+                    {% noperm %}
+                        <input type="hidden" name="first_name" value="{{ admin.getFirstName }}">
+                        <input type="hidden" name="last_name" value="{{ admin.getLastName }}">
                     {% endperm %}
                     <div class="form-group">
                         <label>{% lang admin_address = 'Địa chỉ' %}</label>
