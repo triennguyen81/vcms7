@@ -30,7 +30,7 @@ var $productSearchData = {
     selectedMessage: '{% lang product_suggestion_selected = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}',
     language: {
         errorLoading: function() {
-            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct">bấm vào đây</a>.' %}';
+            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#">bấm vào đây</a>.' %}';
         }
     }
 }
@@ -59,6 +59,7 @@ $('.target-type').on('ifChecked', function(e) {
 
 $('body').on('click','.create-product-link', function(){
     $('.pos-select-product').select2('close');
+    $('.product-btn-add').trigger('click');
 });
 
 var targetCreateProduct = function(data) {
@@ -255,7 +256,7 @@ $('body').on('click','.pos-role-btn-delete', function(){
     var $btnDetele = $(this);
 
     $row.find('.pos-select-user').each(function() {
-        $userIgnoreIds = $vsString.remove($(this).data('user-id'), userIgnoreIds, ',');
+        $userIgnoreIds = $vsString.remove($(this).data('user-id'), $userIgnoreIds, ',');
         // For editing
         if($vsSystem.isDefined($btnDetele.data('id'))) {
             var $url = '{{ MODULE_URL }}removerole';
@@ -318,7 +319,7 @@ $('body').on('click','.pos-role-btn-add',function(){
     $differ.resolve();
 
     // Change plus button to delete button
-    $(this).replaceWith($('<button title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="btn-role-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+    $(this).replaceWith($('<button title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="pos-role-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
     $vsAdmin.resetNumber('.pos-role-no');
 });
 

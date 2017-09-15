@@ -98,16 +98,11 @@ $('body').on('click','.warehouse-tracking-btn-add',function(){
          $newRow.find('input').val('');
          $selector.parents('tbody').append($newRow);
      }).done(function(){
-         $vsAdmin.selectSearch({
-             container: $selectProduct,
-             url: '{{ BASE_URL }}product/suggest'
-         });
-         $vsAdmin.selectSearch({
-             container: $selectUnit,
-             url: '{{ BASE_URL }}product/suggest/unit',
-             tags: true,
-             tokenSeparators: [';']
-         });
+         $warehouseProductSearchData.container = $selectProduct;
+         $warehouseUnitSearchData.container = $selectUnit;
+
+         $vsAdmin.selectSearch($warehouseProductSearchData);
+         $vsAdmin.selectSearch($warehouseUnitSearchData);
      });
 
      $differ.resolve();

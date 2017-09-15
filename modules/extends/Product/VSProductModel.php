@@ -49,7 +49,7 @@ class VSProductModel extends VSModelBackend
         $conditions[] = $this->_fieldPrefix.'status = 1';
 
         if (!empty($ignoreIds)) {
-            $conditions = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
         }
 
         $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
