@@ -256,7 +256,7 @@ class VSFileHandler
             // Create no available file
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
-                'file_data_object_type' => $item->getModuleName(),
+                'file_data_object_type' => $objectType,
             ));
             $this->addFeatured($itemId, $fileData);
         }

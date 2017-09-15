@@ -127,7 +127,7 @@ class VSControllerPublic extends VSController
         }
 
         // Load all requested files
-        $fileHandler = VSFileHandler::load(); //
+        $fileHandler = VSFileHandler::load();
     }
 
     /**

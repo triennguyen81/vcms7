@@ -83,6 +83,10 @@ class VSFileNode extends \Twig_Node
         }
 
         $modelFile = VSModel::load('File');
+        // Convert object to main class
+        $module = VSVirtual::getByClass($object);
+        if(false !== $module) $object = $module->getParentClass();
+        
         $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
 
         $view = VSView::getInstance();
