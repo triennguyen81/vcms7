@@ -46,13 +46,18 @@ class VSMenuModel extends VSMenu
         return $this->moveNodeAtIndex($node, $parentNode, $index);
     }
 
+    /**
+     * Add a list of articles to menu.
+     * @param  integer $menuId
+     * @param  array   $articleIds
+     */
     public function addArticles($menuId = 0, $articleIds = array())
     {
         $menuId = intval($menuId);
         if (empty($menuId)) {
             throw new VSException(__METHOD__ . ' - Menu id is empty');
         }
-        
+
         if (empty($articleIds)) {
             throw new VSException(
                 'Không có bài viết nào được chọn để thêm vào menu',
@@ -73,6 +78,11 @@ class VSMenuModel extends VSMenu
         }
     }
 
+    /**
+     * Add list of categories to a menu.
+     * @param  integer $menuId
+     * @param  array   $categoryIds
+     */
     public function addCategories($menuId = 0, $categoryIds = array())
     {
         $menuId = intval($menuId);
@@ -157,35 +167,7 @@ class VSMenuModel extends VSMenu
             throw new VSException(__METHOD__ . ' - Parent id is empty');
         }
 
-        $id = $this->appendChild($data['parent_id'], $data);
-
-        if (!$id) {
-            throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menus_insert_error');
-        }
-
-        $this->_entity->setId($id);
-
-        return $id;
-    }
-
-    /**
-     * Overwrite edit method of VSModel.
-     */
-    public function edit($id = 0, $data = array())
-    {
-        $item = clone $this->_entity->init($data, $this->_fieldPrefix);
-
-        try
-        {
-            $result = parent::updateNode($id, $item->getMappingData());
-            if ($result === false) {
-                throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu', 'menu_update_error');
-            }
-        } catch (VSException $e) {
-            throw $e;
-        }
-
-        return true;
+        return $this->appendChild($data['parent_id'], $data);
     }
 
     /**
@@ -201,26 +183,19 @@ class VSMenuModel extends VSMenu
         }
 
         $nodeSize = $node->size();
-        // Begin transaction
-        $this->start();
 
         // Delete menu custom link
-        $sqlCustomLink = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'left >= ' . $node->getLeft() . ' AND ' .
-        $this->_fieldPrefix . 'right <= ' . $node->getRight() . ' AND ' .
-        $this->_fieldPrefix . 'object_type = ' . $this->doQuote($this->_customLinkObjectName);
+        $sqlCustomLink = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' .$this->_fieldPrefix . 'left >= ' . $node->getLeft() . '
+            AND ' .$this->_fieldPrefix . 'right <= ' . $node->getRight() . '
+            AND ' .$this->_fieldPrefix . 'object_type = ' . $this->doQuote($this->_customLinkObjectName);
         $customLinkData = $this->query($sqlCustomLink);
 
         if (!empty($customLinkData)) {
-            try {
-                $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
-                foreach ($customLinkData as $data) {
-                    $menu = clone $this->_entity->init($data);
-                    $customLinkModel->delete($menu->getItemId());
-                }
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
+            $customLinkModel = VSModel::load($this, 'CustomLink');
+            foreach ($customLinkData as $data) {
+                $menu = $this->parseEntity($data);
+                $customLinkModel->delete($menu->getObjectId());
             }
         }
 
@@ -228,34 +203,31 @@ class VSMenuModel extends VSMenu
             $this->_fieldPrefix . 'left >='           => $node->getLeft(),
             'AND ' . $this->_fieldPrefix . 'right <=' => $node->getRight(),
         ));
+
         if ($result === false) {
             $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình xoá menu', 'menu_delete_error');
         }
 
         $updateNumber = $nodeSize * 2;
-
         // Update left & right of neccessary nodes
-        $updateLeftQuery = 'UPDATE ' . $this->_tableName . ' SET ' .
-        $this->_fieldPrefix . 'left=' . $this->_fieldPrefix . 'left-' . $updateNumber . ' ' .
-        'WHERE ' . $this->_fieldPrefix . 'left > ?';
-        $updateRightQuery = 'UPDATE ' . $this->_tableName . ' SET ' .
-        $this->_fieldPrefix . 'right=' . $this->_fieldPrefix . 'right-' . $updateNumber . ' ' .
-        'WHERE ' . $this->_fieldPrefix . 'right > ?';
+        $updateLeftQuery = 'UPDATE ' . $this->_tableName . '
+            SET ' .$this->_fieldPrefix . 'left = ' . $this->_fieldPrefix . 'left - ' . $updateNumber . '
+            WHERE ' . $this->_fieldPrefix . 'left > ?';
+        $updateRightQuery = 'UPDATE ' . $this->_tableName . '
+            SET '.$this->_fieldPrefix . 'right = ' . $this->_fieldPrefix . 'right - ' . $updateNumber . '
+            WHERE ' . $this->_fieldPrefix . 'right > ?';
 
         $result = $this->query($updateLeftQuery, array($node->getLeft()));
         if ($result === false) {
-            $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu', 'menu_update_structure_error');
         }
 
         $result = $this->query($updateRightQuery, array($node->getRight()));
         if ($result === false) {
-            $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu', 'menu_update_structure_error');
         }
 
-        $this->end();
         return true;
     }
 

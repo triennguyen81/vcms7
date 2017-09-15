@@ -78,19 +78,19 @@
             <h3 class="box-title">{% lang menu_structure = "Điều Chỉnh Cấu Trúc" %}</h3>
             <div class="pull-right btn-group">
                 {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit menu_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
-                <button class="btn btn-danger btn-delete" data-title="{{ menus[chosenid].getTitle }}" data-url="{{ MODULE_URL }}delete/{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
+                <button class="btn btn-danger btn-delete" data-title="{{ chosenMenu.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ chosenMenu.getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
             </div>
-            {% if chosenid %}
+            {% if chosenMenu.getId %}
             <div class="row">
                 <div class="form-group menu-edit">
-                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenid }}" method="post">
+                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenMenu.getId }}" method="post">
                     <div class="col-md-8">
                         <div class="input-group">
-                            <input class="form-control" type="text" name="title" value="{{ menus[chosenid].getTitle }}" />
+                            <input class="form-control" type="text" name="title" value="{{ chosenMenu.getTitle }}" />
                             <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button></span>
                         </div>
                     </div>
-                    <div class="col-md-4"><label class="control-label">({{ menus[chosenid].getKey }})</label></div>
+                    <div class="col-md-4"><label class="control-label">({{ chosenMenu.getKey }})</label></div>
                     </form>
                 </div>
             </div>

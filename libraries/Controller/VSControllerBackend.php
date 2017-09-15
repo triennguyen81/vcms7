@@ -295,6 +295,7 @@ class VSControllerBackend extends VSController
                 $title, $item->getId()
             ));
         } catch (VSException $e) {
+            $model->back();
             VSAlert::setError($e->message());
         }
 

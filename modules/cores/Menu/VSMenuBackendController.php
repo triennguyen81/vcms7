@@ -58,7 +58,10 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function delete()
     {
-        VSCookie::destroy('chosen_menu');
+        $itemId      = $this->request->vs(2);
+        $chosenMenuId = VSCookie::get('chosen_menu');
+        if($itemId == $chosenMenuId) VSCookie::destroy('chosen_menu');
+        
         parent::delete();
     }
 
