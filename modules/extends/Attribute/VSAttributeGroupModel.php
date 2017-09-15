@@ -165,7 +165,6 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         $this->start();
-        parent::setNoCommit();
 
         $groupId = parent::add($data);
         $this->__addChildGroups($groupId, $data);
@@ -197,10 +196,10 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         $groupId = intval($groupId);
-        $where = array($this->_objectPrefix.'group_id' => $groupId);
-        if(!empty($object)) {
-            $moduleName = VSModule::parseName($object);
-            $where[$this->_objectPrefix.'object_type'] = $moduleName;
+        $where   = array($this->_objectPrefix . 'group_id' => $groupId);
+        if (!empty($object)) {
+            $moduleName                                  = VSModule::parseName($object);
+            $where[$this->_objectPrefix . 'object_type'] = $moduleName;
         }
 
         $data = $this->get(array($this->_objectPrefix . "object_id"), $where, '', $this->_tableObject);
@@ -467,7 +466,7 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         // Make sure group existed
-        $group = $this->getItem($groupId);
+        $group      = $this->getItem($groupId);
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 

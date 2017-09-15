@@ -21,7 +21,7 @@ class VSMenu extends VSBinaryTree
      * Cache path for menus
      * @var constant
      */
-    const CACHE_PATH   = VS_CACHE_PATH . 'menus' . DS;
+    const CACHE_PATH = VS_CACHE_PATH . 'menus' . DS;
 
     /**
      * Get a menu by its key.
