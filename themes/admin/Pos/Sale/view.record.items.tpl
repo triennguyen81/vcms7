@@ -6,9 +6,14 @@
         <span class="text-muted">({{ item.getSku }})</span>
     </td>
     <td align="right">$ {{ item.getPrice|number_format(2) }}</td>
-    <td align="right">{{ item.getQuantity|number_format }}</td>
-    <td align="right">$ {{ item.getTotal|number_format(2) }}</td>
-    <td>{#<i class="fa fa-wechat text-green"></i>#}</td>
+    <td id="detail-quantity-{{ item.getId }}" align="right">{{ item.getQuantity|number_format }}</td>
+    <td id="detail-total-{{ item.getId }}" align="right">$ {{ item.getTotal|number_format(2) }}</td>
+    <td colspan=2>
+        <button data-id="{{ item.getId }}" style="display: none" id="btn-detail-save-{{ item.getId }}" class="btn-detail-save btn btn-info"><i class="fa fa-save"></i></button>
+        <span id="detail-message-{{ item.getId }}"></span>
+    </td>
+    <td><button id="detail-btn-edit-{{ item.getId }}" title="{% lang pos_sale_btn_save_detail_title = 'Lưu chỉnh sửa' %}" data-quantity="{{ item.getQuantity }}" data-id="{{ item.getId }}" class="sale-detail-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
+    <td><button type="button" class="btn btn-danger" title="{% lang noedit pos_order_detail_delete_title = 'Xoá sản phẩm trong ghi nhận bán hàng này' %}" data-title="{{ item.getProductTitle }}" data-url="{{ MODULE_URL }}sale/deletedetail/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit pos_order_detail_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang noedit pos_order_detail_delete_message = 'Sản phẩm này sẽ bị xoá khỏi hoạt động bán hàng' %}"><i class="fa fa-close"></i></button></td>
 </tr>
 {% endfor %}
 {# Hiển thị thêm chi tiết cho khi bấm vào từng ngày #}

@@ -1,5 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
 // For date range
 $('#pos-sale-view-date').daterangepicker({
@@ -30,9 +31,40 @@ $('#pos-sale-view-pos').change(function(){
 /**
  * For viewing by sale records
  */
- $('.record-sale-detail').click(function() {
-     $('#'+$(this).data('target')).trigger('click');
- });
+$('body').on('click', '.btn-detail-save', function() {
+    var $quantity = $('#detail-quantity-'+$(this).data('id')+' input').val();
+    var $url = '{{ MODULE_URL }}sale/savedetail';
+    var $button = $(this);
+
+    $vsAdmin.post($url, {
+        data: { item_id: $(this).data('id'), quantity: $quantity },
+        success: function($response) {
+            $('#detail-quantity-'+$button.data('id')).html($.number($response.item.quantity));
+            $('#detail-total-'+$button.data('id')).html('$ '+$.number($response.item.total));
+            $('#detail-message-'+$button.data('id')).addClass('text-green')
+                .html('<i class="fa fa-check"></i> '+$response.message);
+            $('#detail-btn-edit-'+$button.data('id')).show()
+                .data('quantity', $quantity);
+
+            $button.hide();
+        },
+        fail: function($response) {
+            $('#detail-message-'+$button.data('id')).addClass('text-red')
+                .html('<i class="fa fa-ban"></i> '+$response.message);
+        }
+    });
+});
+
+$('body').on('click', '.sale-detail-btn-edit', function() {
+    $('#detail-quantity-'+$(this).data('id'))
+        .html('<input value="'+$(this).data('quantity')+'" name="quantity" type="text" class="form-control" style="width: 80px; text-align: right;" />');
+    $('#btn-detail-save-'+$(this).data('id')).show();
+    $(this).hide();
+});
+
+$('.record-sale-detail').click(function() {
+    $('#'+$(this).data('target')).trigger('click');
+});
 
 $('.record-btn-sale-detail').click(function(){
  var $input = $(this);

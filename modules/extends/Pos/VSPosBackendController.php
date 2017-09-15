@@ -42,7 +42,8 @@ class VSPosBackendController extends VSControllerERP
         $this->modelSale           = VSModel::load($this->model, 'Sale/');
     }
 
-    public function index() {
+    public function index()
+    {
         VSRedirect::to('pos/statistic');
     }
 
@@ -326,7 +327,7 @@ class VSPosBackendController extends VSControllerERP
                 );
             }
 
-            if(!$sale->order()->hasItems()) {
+            if (!$sale->order()->hasItems()) {
                 throw new VSException(
                     'Giao dịch mà bạn yêu cầu không có sản phẩm nào',
                     'pos_sale_order_empty'
@@ -334,12 +335,40 @@ class VSPosBackendController extends VSControllerERP
             }
 
             $result['html'] = $this->view->render('Pos/Sale/view.record.items', array(
-                'sale'      => $sale
+                'sale' => $sale,
             ), false);
 
             return $result;
         });
     }
+
+    private function __saveSaleDetail() {
+        VSJson::process(function(){
+            $itemId = $this->request->post('item_id');
+            $quantity = intval($this->request->post('quantity'));
+
+            $modelOrder = VSModel::load('Order');
+            $modelOrderItem = VSModel::load($modelOrder, 'Item');
+
+            $item = $modelOrderItem->getItem($itemId);
+            $total = $item->getSellPrice()*$quantity;
+
+            $modelOrderItem->start();
+            $modelOrderItem->edit($item->getId(), array(
+                'quantity' => $quantity,
+                'total' => $total
+            ));
+
+            $modelOrderItem->end();
+            // Reload item
+            $item = $modelOrderItem->getItem($itemId, true);
+            $result['message'] = $this->lang->t('global_saved','Đã lưu');
+            $result['item'] = $item->toArray();
+
+            return $result;
+        });
+    }
+
 
     public function postSale()
     {
@@ -354,6 +383,9 @@ class VSPosBackendController extends VSControllerERP
                 break;
             case 'recorddetail':
                 $this->__viewRecordSaleDetail();
+                break;
+            case 'savedetail':
+                $this->__saveSaleDetail();
                 break;
         }
     }
@@ -384,7 +416,7 @@ class VSPosBackendController extends VSControllerERP
      */
     private function __viewSale()
     {
-        $posId = $this->request->vs(3);
+        $posId    = $this->request->vs(3);
         $viewType = $this->request->get('view');
 
         $this->view->addNav($this->lang->t('pos_sale_view_nav', 'Hoạt động bán hàng'), 'pos/sale/view/' . $posId);
@@ -396,10 +428,9 @@ class VSPosBackendController extends VSControllerERP
             $dateRange = $this->getDateRange();
             // Get sale record
             $saleStatistic = null;
-            if(empty($viewType)) {
+            if (empty($viewType)) {
                 $saleStatistic = $this->modelSale->getRecordsByDateRange($dateRange, $pos);
-            }
-            else {
+            } else {
                 // Get sale by target
                 $targets = $this->modelTarget->loadByPos($pos, true);
                 $target  = VSArray::first($targets);
@@ -414,7 +445,6 @@ class VSPosBackendController extends VSControllerERP
             if (empty($data['pos_id'])) {
                 VSRedirect::to('pos/all');
             }
-
         }
 
         $this->view->render('Pos/Sale/view', array(
@@ -423,6 +453,54 @@ class VSPosBackendController extends VSControllerERP
             'saleStatistic' => $saleStatistic,
             'dateRange'     => $dateRange,
         ));
+    }
+
+    private function __deleteSale() {
+        $recordId = $this->request->vs(3);
+
+        try {
+            $sale = $this->modelSale->getByRecordId($recordId);
+
+            $this->modelSale->start();
+            $this->modelSale->remove($recordId);
+            $this->modelSale->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_sale_order_delete_success', 'Ghi nhận bán hàng với mã <b>%s</b> đã được xoá thành công'),
+                $sale->order()->getCode()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
+    }
+
+    private function __deleteSaleDetail() {
+        $itemId = $this->request->vs(3);
+
+        try {
+            $modelOrder = VSModel::load('Order');
+            $modelOrderItem = VSModel::load($modelOrder,'Item');
+
+            $item = $modelOrderItem->getItem($itemId);
+            $order = $modelOrder->getItem($item->getOrderId());
+
+            $modelOrderItem->start();
+            $modelOrderItem->remove($item->getId());
+            $modelOrderItem->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_order_detail_delete_success', 'Sản phẩm <b>%s</b> đã bị xoá khỏi ghi nhận bán hàng với mã <b>%s</b>'),
+                $item->getProductTitle(), $order->getCode()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
     }
 
     public function sale()
@@ -437,6 +515,12 @@ class VSPosBackendController extends VSControllerERP
                 break;
             case 'view':
                 $this->__viewSale();
+                break;
+            case 'delete':
+                $this->__deleteSale();
+                break;
+            case 'deletedetail':
+                $this->__deleteSaleDetail();
                 break;
         }
     }
@@ -704,14 +788,14 @@ class VSPosBackendController extends VSControllerERP
             $day              = $this->request->post('day');
             $target           = $this->request->post('target');
 
-            if(empty($weekdaysTargetId)) {
-                if(empty($targetId)) {
+            if (empty($weekdaysTargetId)) {
+                if (empty($targetId)) {
                     throw new VSException('Không xác định được chỉ tiêu để thiết lập số lượng', 'pos_change_target_empty');
                 }
                 // Weekdays target maybe not existed yet
                 $weekdaysTargetId = $this->modelTargetWeekdays->add(array(
                     'target_id' => $targetId,
-                    $day => $target
+                    $day        => $target,
                 ));
 
                 return true;

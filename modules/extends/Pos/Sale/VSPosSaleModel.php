@@ -32,6 +32,16 @@ class VSPosSaleModel extends VSModelERP {
      public $modelOrder = null;
      public $admin = null;
 
+     /**
+      * Remove a sale record (order).
+      * Just delete order, sale link to order and order items will be deleted.
+      * @param  integer $saleId
+      * @return boolean
+      */
+     public function remove($saleId = 0) {
+         return $this->modelOrder->remove($saleId);
+     }
+
      public function getByTarget(VSPosTargetEntity $target, VSDateTimeRange $dateRange = null) {
          $sql = 'SELECT ps.'.$this->_fieldPrefix.'date AS \'date\',
                 SUM(op.'.$this->_prefixOrderProduct.'quantity) AS quantity,

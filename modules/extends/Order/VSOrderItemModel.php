@@ -11,6 +11,7 @@
  class VSOrderItemModel extends VSModelBackend
  {
      protected $_tableName          = TABLE_PREFIX . 'orders_products';
+     protected $_primaryKey         = 'orders_products_id';
      protected $_fieldPrefix        = 'orders_products_';
 
      public function __construct()

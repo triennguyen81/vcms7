@@ -56,5 +56,6 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 {% include 'Pos/Sale/view.js.tpl' %}
 {% endblock custom_js %}

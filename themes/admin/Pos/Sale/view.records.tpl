@@ -9,6 +9,7 @@
             <th>{% lang pos_sale_user = 'Người nhập' %}</th>
             <th>{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
             <th style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
+            <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
         </tr>
     </thead>
     <tbody>
@@ -20,6 +21,7 @@
             <td>{{ record.user.getFirstName }} {{ record.user.getLastName }}</td>
             <td>{{ record.getCreatedAt|date('d/m/Y H:i:s') }}</td>
             <td><button id="record-btn-sale-detail-{{ record.id }}" data-id="{{ record.id }}" data-expand=false type="button" class="record-btn-sale-detail btn btn-info"><i class="fa fa-list"></i></button></td>
+            <td><button type="button" class="btn btn-danger" title="{% lang noedit pos_sale_order_delete_title = 'Xoá ghi nhận hoạt động bán hàng này' %}" data-title="{{ record.order.getCode }}" data-url="{{ MODULE_URL }}sale/delete/{{ record.id }}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit pos_sale_order_delete_confirm_title = 'Bạn có chắc muốn xoá hoạt động bán hàng này' %}" data-message="{% lang noedit pos_sale_order_delete_message = 'Doanh số thống kê bán hàng sẽ bị ảnh hưởng khi xoá hoạt động bán hàng' %}"><i class="fa fa-close"></i></button></td>
         </tr>
     {% endfor %}
     </tbody>
@@ -27,7 +29,7 @@
         <tr>
             <td colspan=4 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
             <td align="right"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
-            <td colspan="3">&nbsp;</td>
+            <td colspan="4">&nbsp;</td>
         </tr>
     </tfoot>
 </table>
