@@ -6,26 +6,30 @@
 {% include 'Menu/menuitem.html.js.tpl' %}
 <script type="text/javascript">
 // Drag & drop
-var options = {
+var $options = {
     placeholderClass: 'menu-item-placeholder',
     hintClass: 'menu-item-hint',
     hintWrapperClass: 'menu-hint-wrapper',
     onChange: function( cEl )
     {
-        var menuitems = $('#menu-items').sortableListsToArray();
-        var menuitem;
-        var url = "{{ MODULE_URL }}move";
-        menuitems.forEach(function(entry) {
-            if(entry.id==cEl.attr("id")) {
-                menuitem = entry;
+        // Get menu items
+        var $menuItems = $('#menu-items').sortableListsToArray();
+        var $menuItem;
+        var $url = "{{ MODULE_URL }}move";
+        // Identify which menu is moved
+        $menuItems.forEach(function($entry) {
+            if($entry.id == cEl.attr("id")) {
+                $menuItem = $entry;
                 return;
             }
         });
-        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
-            var successMsg = "{% lang noedit label_move_success = 'Vị trí mới đã được lưu' %}";
-            notie.alert(1,successMsg,3);
-        }).fail(function(jqXHR, textStatus) {
-            notie.alert(3, "Request failed: " + textStatus,3 );
+
+        $vsAdmin.post($url, {
+            data: { item_id: $menuItem.id, parent_id: $menuItem.parentId, order: $menuItem.order },
+            success: function($response) {
+                notie.alert(1, $response.message, 3);
+            },
+            fail: function($response) {}
         });
     },
     opener: {
@@ -37,7 +41,7 @@ var options = {
     },
     ignoreClass: 'clickable'
 };
-$('#menu-items').sortableLists( options );
+$('#menu-items').sortableLists( $options );
 </script>
 <script type="text/javascript">
 $vsAdmin.initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
@@ -46,14 +50,23 @@ $vsAdmin.initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 // Custom link validate
 $("#frm-customlink").validate({
     rules: {
-        menus_title: {
+        title: {
             required: true
         },
-        menus_custom_links_url: {
+        url: {
             required: true
+        }
+    },
+    messages: {
+        title: {
+            required: "{% lang noedit menu_custom_link_required_title = 'Bạn chưa nhập vào tiêu đề' %}",
+        },
+        url: {
+            required: "{% lang noedit menu_custom_link_required_url = 'Bạn chưa nhập vào đường dẫn' %}",
         }
     }
 });
+
 // Get module categories
 $("#module-category").change(function() {
     var $url = '{{ MODULE_URL }}category';

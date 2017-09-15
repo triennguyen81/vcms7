@@ -61,7 +61,7 @@ class VSMenuBackendController extends VSControllerBackend
         $itemId      = $this->request->vs(2);
         $chosenMenuId = VSCookie::get('chosen_menu');
         if($itemId == $chosenMenuId) VSCookie::destroy('chosen_menu');
-        
+
         parent::delete();
     }
 
@@ -162,17 +162,21 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postMove()
     {
-        $data = $this->request->post();
-        try {
+        VSJson::process(function(){
+            $data = $this->request->post();
+
             if (empty($data['parent_id'])) {
-                $data['parent_id'] = $this->__getChosenMenu();
+                $data['parent_id'] = $this->__getChosenMenu()->getId();
             }
 
+            $this->model->start();
             $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
+            $this->model->end();
+
+            $result['message'] = $this->lang->t('menu_move_success', 'Vị trí mới đã được lưu');
+
+            return $result;
+        });
     }
 
     /**
