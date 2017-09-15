@@ -9,7 +9,6 @@
  */
 class VSVirtualPublicModel extends VSVirtual
 {
-    private static $__instance = null;
     public $lang;
 
     /**
@@ -31,17 +30,15 @@ class VSVirtualPublicModel extends VSVirtual
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public static function getByClass($className = '') {
-        $virtual = self::getInstance();
-
-        $data = $virtual->get(array(),array(
-            $virtual->_fieldPrefix.'class' => $className,
-            $virtual->_fieldPrefix.'status' => 1
+    public function getByClass($className = '') {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'class' => $className,
+            $this->_fieldPrefix.'status' => 1
         ));
 
         if(empty($data)) return false;
 
-        $virtual = $virtual->parseEntity(current($data));
+        $virtual = $this->parseEntity(current($data));
 
         return $virtual;
     }

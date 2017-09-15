@@ -212,6 +212,7 @@ class VSFileModel extends VSFile
         }
 
         foreach ($dataFiles['object'] as $object => $dataObject) {
+            $object = VSVirtual::translateModule($object);
             foreach ($dataObject as $group => $data) {
                 // Load existing data to ignore adding
                 $listFileData = $this->loadData($object, $item->getId(), $group);
