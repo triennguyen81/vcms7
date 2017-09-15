@@ -187,7 +187,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function quantity()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
         $filters    = $this->request->get();
 
         try {
@@ -366,7 +366,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $products   = $this->model->getAll($dataFilter);
-            $categories = $this->modelCategory->getModuleCategories('Product');
+            $categories = $this->modelCategory->getByModule('Product');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -614,7 +614,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function index()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
         $filters    = $this->request->get();
 
         try {
@@ -722,7 +722,7 @@ class VSProductBackendController extends VSControllerBackend
         $id      = $this->request->vs(2);
         $product = $this->model->getItem($id);
 
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
         $this->__duplicateInitAttribute($product);
 
@@ -777,7 +777,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
@@ -851,7 +851,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
         $this->__editInitAttribute($product);
@@ -1043,7 +1043,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
         $this->validate->filterRules(array(
@@ -1103,7 +1103,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
         $this->validate->filterRules(array(
