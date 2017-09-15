@@ -3,6 +3,7 @@ initVSCheck();
 
 $('body').on('ifChecked', '.file-featured-check', function() {
     var $fileId = $(this).data('id');
+    var $group = $(this).data('group');
     var $object = $(this).data('object');
     var $objectId = $(this).data('object-id');
     var $input = $(this);
@@ -11,6 +12,7 @@ $('body').on('ifChecked', '.file-featured-check', function() {
         $vsAdmin.post('{{ BASE_URL }}file/data/setfeatured', {
             data: {
                 file_id: $fileId,
+                group: $group,
                 object_type: $object,
                 object_id: $objectId
             },

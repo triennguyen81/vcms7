@@ -632,11 +632,12 @@ class VSProductBackendController extends VSControllerBackend
             $list = array();
         }
 
+        VSFileHandler::requestFeatured('product', array_keys($list))
+        
         $this->view->render('Product/index', array(
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
-            'listFiles'  => VSFileHandler::requestFeatured('product', array_keys($list)),
         ));
     }
 

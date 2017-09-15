@@ -22,13 +22,14 @@ class VSFileModel extends VSFile
     public $modelType = null;
     public $modelData = null;
 
-    public function removeData(VSEntity $item) {
-        $sql = 'DELETE FROM '.$this->_tableData.'
-            WHERE '.$this->_prefixData.'object_type = ?
-            AND '.$this->_prefixData.'object_id = ?';
+    public function removeData(VSEntity $item)
+    {
+        $sql = 'DELETE FROM ' . $this->_tableData . '
+            WHERE ' . $this->_prefixData . 'object_type = ?
+            AND ' . $this->_prefixData . 'object_id = ?';
 
         $result = $this->query($sql, array($item->getModuleName(), $item->getId()));
-        if(false === $result) {
+        if (false === $result) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình xoá file data',
                 'file_data_delete_error'
@@ -57,8 +58,8 @@ class VSFileModel extends VSFile
                 $file->setType($types[$file->getTypeId()]);
             }
 
-            $fileData                            = new VSFileData($file, $row);
-            $listFileData[$fileData->objectId()] = $fileData;
+            $fileData                                                = new VSFileData($file, $row);
+            $listFileData[$fileData->group()][$fileData->objectId()] = $fileData;
         }
 
         return $listFileData;
@@ -84,12 +85,13 @@ class VSFileModel extends VSFile
                 $file->setType($types[$file->getTypeId()]);
             }
 
-            $fileData                                             = new VSFileData($file, $row);
-            $listFileData[$fileData->objectId()][$fileData->id()] = $fileData;
+            $fileData                                                                 = new VSFileData($file, $row);
+            $listFileData[$fileData->group()][$fileData->objectId()][$fileData->id()] = $fileData;
         }
 
         return $listFileData;
     }
+
     /**
      * Load all files and its data by file handler.
      * @param  VSFileHandler $fileHandler
@@ -119,25 +121,27 @@ class VSFileModel extends VSFile
         }
     }
 
-    public function setfeatured($fileId, $objectType, $objectId)
+    public function setfeatured($fileId, $group, $objectType, $objectId)
     {
         // Update all to non-featured first
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
-            WHERE ' . $this->_prefixData . 'object_type = ?
+            WHERE ' . $this->_prefixData . 'group = ?
+            AND ' . $this->_prefixData . 'object_type = ?
             AND ' . $this->_prefixData . 'object_id = ?';
 
-        $result = $this->query($sql, array(0, $objectType, $objectId));
+        $result = $this->query($sql, array(0, $group, $objectType, $objectId));
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
         }
 
         // Update selected file to featured
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
-            WHERE ' . $this->_prefixData . 'object_type = ?
+            WHERE ' . $this->_prefixData . 'group = ?
+            AND ' . $this->_prefixData . 'object_type = ?
             AND ' . $this->_prefixData . 'object_id = ?
             AND ' . $this->_prefixData . 'file_id = ?';
 
-        $result = $this->query($sql, array(1, $objectType, $objectId, $fileId));
+        $result = $this->query($sql, array(1, $group, $objectType, $objectId, $fileId));
 
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
@@ -213,7 +217,7 @@ class VSFileModel extends VSFile
                 $listFileData = $this->loadData($object, $item->getId(), $group);
                 $existedIds   = VSArray::keys($listFileData);
                 foreach ($data as $dataFile) {
-                    if (in_array($dataFile['file_id'], $existedIds)) {
+                    if (empty($dataFile['file_id']) || in_array($dataFile['file_id'], $existedIds)) {
                         continue;
                     }
 
@@ -247,7 +251,7 @@ class VSFileModel extends VSFile
                     continue;
                 }
 
-                $this->setfeatured($dataFiles['featured'][$object][$group], $object, $item->getId());
+                $this->setfeatured($dataFiles['featured'][$object][$group], $group, $object, $item->getId());
             }
         }
     }
@@ -412,4 +416,7 @@ class VSFileModel extends VSFile
         //
         //  return $items;
     }
+}
+{
+
 }

@@ -60,7 +60,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
                 $model     = VSModel::load($modelName);
             }
 
-            $item          = $model->getItem($this->getItemId(), true);
+            $item          = $model->getItem($this->getObjectId(), true);
             $this->_object = $item;
         } catch (VSException $e) {return null;}
 

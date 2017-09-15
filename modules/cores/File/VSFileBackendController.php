@@ -43,11 +43,12 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $fileId     = $this->request->post('file_id');
+            $group = $this->request->post('group');
             $objectType = $this->request->post('object_type');
             $objectId   = $this->request->post('object_id');
 
             $this->model->start();
-            $this->model->setfeatured($fileId, $objectType, $objectId);
+            $this->model->setfeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
         });
     }

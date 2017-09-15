@@ -15,7 +15,7 @@
 								</a>
 							{#{% endif %}#}
 				<div class="file-featured">
-					<input name="files[featured][{{ browserObject }}][{{ browserSetting.group }}]" type="radio" class="file-featured-check form-control minimal" {{ browserSetting.objectId is empty?'value='~fid:' data-id='~fid }} title="{% lang file_select_featured = 'Chọn file đại diện' %}"{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' checked="checked"' }} data-object="{{ fileData.objectType }}" data-object-id="{{ fileData.objectId }}" />
+					<input name="files[featured][{{ browserObject }}][{{ browserSetting.group }}]" type="radio" class="file-featured-check form-control minimal" {{ browserSetting.objectId is empty?'value='~fid:' data-id='~fid }} title="{% lang file_select_featured = 'Chọn file đại diện' %}"{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' checked="checked"' }} data-object="{{ fileData.objectType }}" data-object-id="{{ fileData.objectId }}" data-group="{{ browserSetting.group }}" />
 				</div>
 				<div class="file-remove">
 					<button class="file-btn-delete-data btn btn-danger btn-xs" title="{% lang file_delete_file = 'Xóa file' %}" data-id="{{ fileData.id }}" data-object="{{ fileData.objectType }}" data-object-id="{{ fileData.objectId }}" type="button">
@@ -61,8 +61,6 @@
 	</div><!-- .col-lg-2 -->
 {% endfor %}
 </div>
-{#
 {% if browserSetting.objectId is empty %}
 {% include 'File/Input/container.js.tpl' %}
 {% endif %}
-#}

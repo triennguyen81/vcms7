@@ -69,11 +69,12 @@ class VSContactBackendController extends VSControllerBackend {
 			'paging' => false,
 		));
 
+		VSFileHandler::requestFeatured('article', array_keys($list));
+		
 		$this->view->make(array(
 			'list'      => $list,
 			'authors'   => $authors,
 			'users'     => $users,
-			'listFiles' => VSFileHandler::requestFeatured('article', array_keys($list)),
 		));
 	}
 	public function create() {
