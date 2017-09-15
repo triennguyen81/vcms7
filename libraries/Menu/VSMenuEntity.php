@@ -8,7 +8,7 @@
  * @version 1.0
  * @since 7.0
  */
-// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
+// require_once VS_LIBS_PATH . 'BinaryTree/VSBinaryTreeEntity.php';
 
 class VSMenuEntity extends VSBinaryTreeEntity
 {
@@ -52,17 +52,17 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $objectType = $this->getObjectType();
             // Special case
             if ($objectType == 'CustomLink') {
-                $modelName = "VSMenuModel";
-                $menuModel = VSModel::load($modelName);
-                $model     = VSModel::load($menuModel, "VSMenuCustomLinkModel");
+                $modelName = 'Menu';
+                $modelMenu = VSModel::load($modelName);
+                $model     = VSModel::load($modelMenu, 'CustomLink');
             } else {
-                $modelName = VS . ucfirst($objectType) . MODEL;
+                $modelName = ucfirst($objectType);
                 $model     = VSModel::load($modelName);
             }
 
-            $item          = $model->getItem($this->getObjectId(), true);
+            $item          = $model->getItem($this->getObjectId());
             $this->_object = $item;
-        } catch (VSException $e) {return null;}
+        } catch (VSException $e) { return null; }
 
         return $this->_object;
     }
@@ -70,9 +70,12 @@ class VSMenuEntity extends VSBinaryTreeEntity
     public function getPath()
     {
         try {
-            $obj = $this->getObject();
-            if (!empty($obj)) {
-                return $obj->getItemSlug();
+            $object = $this->getObject();
+            if (null !== $object) {
+                $path = $object->getItemSlug();
+                if(VSString::has($path,'http://')) return $path;
+
+                return VSURL::base().$path;
             }
 
         } catch (VSException $e) {
@@ -81,7 +84,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
     }
 
-    public function getMenuTitle($shiftLevel = 0, $levelShiftChar = "--")
+    public function getMenuTitle($shiftLevel = 0, $levelShiftChar = '--')
     {
         if (empty($this->getTitle()) || $this->isRoot()) {
             return 'Root';
@@ -92,7 +95,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $level = 0;
         }
 
-        return str_repeat($levelShiftChar, $level) . " " . $this->getTitle();
+        return str_repeat($levelShiftChar, $level) . ' ' . $this->getTitle();
     }
 
     public function getModuleSlug()
@@ -107,7 +110,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
 
         if ($langCode != VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE)) {
-            $menuPath = VSString::replace($menuPath,$langCode . "/");
+            $menuPath = VSString::replace($menuPath,$langCode . '/');
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
@@ -116,6 +119,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $menuPath = $path->getReal();
         }
 
-        return VSString::getFirst($menuPath, "/");
+        return VSString::getFirst($menuPath, '/');
     }
 }
