@@ -123,6 +123,7 @@ class VSFileModel extends VSFile
 
     public function setfeatured($fileId, $group, $objectType, $objectId)
     {
+        $objectType = VSVirtual::translateModule($objectType);
         // Update all to non-featured first
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
             WHERE ' . $this->_prefixData . 'group = ?
