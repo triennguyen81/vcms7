@@ -2,7 +2,7 @@
     {% set previousLevel = 1 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
-    {% for item in menuitems %}
+    {% for item in menuItems %}
         {# menu hiện tại ngang cấp với menu trước, đóng li #}
         {% if item.getLevel == previousLevel and openLi > 0 %}</li>
             {% set openLi = openLi-1 %}

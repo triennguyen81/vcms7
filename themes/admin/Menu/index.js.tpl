@@ -56,20 +56,25 @@ $("#frm-customlink").validate({
 });
 // Get module categories
 $("#module-category").change(function() {
-    blockPage();
-
-    var key = $(this).val();
-    var url = '{{ MODULE_URL }}category';
-
-    $.get(url,{ key: key })
-    .done(function(data) {
-        $("#categories").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    var $url = '{{ MODULE_URL }}category';
+    $vsAdmin.get($url,{
+        data: { key: $(this).val() },
+        success: function($response) {
+            $("#categories").html($response.html);
+        },
+        fail: function($response) {
+            $('#categories').html('<span class="text-red">'+$response.message+'</span>');
+        }
     });
-
-    unBlockPage();
+});
+// If user are submit by press ENTER and focusing on search textbox
+// do search instead
+$('#frm-article-search').submit(function($e){
+    var $focus = $(':focus');
+    if($focus.attr('id') == 'article-keywords') {
+        $e.preventDefault();
+        $('#btn-article-search').trigger('click');
+    }
 });
 // Search article
 $('#btn-article-search').click(function() {
@@ -82,7 +87,7 @@ $('#btn-article-search').click(function() {
             $("#article-result").html($response.html);
         },
         fail: function($response) {
-            $('article-result').html('<span class="text-red">'+$response.message+'</span>');
+            $('#article-result').html('<span class="text-red">'+$response.message+'</span>');
         }
     });
 });

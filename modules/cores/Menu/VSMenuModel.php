@@ -48,29 +48,26 @@ class VSMenuModel extends VSMenu
 
     public function addArticles($menuId = 0, $articleIds = array())
     {
-        // Checking if chosen menu exist
-        try {
-            $menu = $this->getNode($menuId);
-        } catch (VSException $e) {
-            throw new VSException(
-                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
-                'menu_chosen_not_exist'
-            );
+        $menuId = intval($menuId);
+        if (empty($menuId)) {
+            throw new VSException(__METHOD__ . ' - Menu id is empty');
         }
-
+        
         if (empty($articleIds)) {
             throw new VSException(
                 'Không có bài viết nào được chọn để thêm vào menu',
                 'menu_no_article'
             );
         }
-        $articleModel = VSModel::load('Article');
-        foreach ($articleIds as $id) {
-            $article = $articleModel->getItem($id);
-            $data    = array(
-                $this->_fieldPrefix . 'title'       => $article->getTitle(),
-                $this->_fieldPrefix . 'object_type' => 'Article',
-                $this->_fieldPrefix . 'item_id'     => $article->getId(),
+
+        $modelArticle = VSModel::load('Article');
+        $articles     = $modelArticle->getByIds($articleIds);
+
+        foreach ($articles as $article) {
+            $data = array(
+                'title'       => $article->getTitle(),
+                'object_type' => 'Article',
+                'object_id'   => $article->getId(),
             );
             $this->appendChild($menuId, $data);
         }
@@ -78,29 +75,24 @@ class VSMenuModel extends VSMenu
 
     public function addCategories($menuId = 0, $categoryIds = array())
     {
-        if (empty($categoryIds)) {
-            return;
+        $menuId = intval($menuId);
+        if (empty($menuId)) {
+            throw new VSException(__METHOD__ . ' - Menu id is empty');
         }
 
-        // Checking if chosen menu exist
-        try {
-            $menu = $this->getNode($menuId);
-        } catch (VSException $e) {
-            throw new VSException(
-                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
-                'menu_chosen_not_exist'
-            );
+        if (empty($categoryIds)) {
+            throw new VSException('Không có danh mục nào được chọn để thêm vào menu');
         }
 
         // Loading category model
-        $categoryModel = VSModel::load('VSCategoryModel');
+        $modelCategory = VSModel::load('Category');
+        $categories    = $modelCategory->getByIds($categoryIds);
         // Adding category to menu
-        foreach ($categoryIds as $id) {
-            $category = $categoryModel->getItem($id);
-            $data     = array(
-                $this->_fieldPrefix . 'title'       => $category->getTitle(),
-                $this->_fieldPrefix . 'object_type' => 'Category',
-                $this->_fieldPrefix . 'item_id'     => $category->getId(),
+        foreach ($categories as $category) {
+            $data = array(
+                'title'       => $category->getTitle(),
+                'object_type' => 'Category',
+                'object_id'   => $category->getId(),
             );
             $this->appendChild($menuId, $data);
         }
@@ -108,43 +100,16 @@ class VSMenuModel extends VSMenu
 
     public function addCustomLink($menuId = 0, $data = array())
     {
-        // Checking if chosen menu exist
-        try {
-            $menu = $this->getNode($menuId);
-        } catch (VSException $e) {
-            throw new VSException(
-                'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
-                'menu_chosen_not_exist'
-            );
-        }
+        // Insert custom link
+        $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
+        $customLinkId    = $customLinkModel->add($data);
+        // Setting data
+        $menuData['title']       = $data['title'];
+        $menuData['object_type'] = $this->_customLinkObjectName;
+        $menuData['object_id']   = $customLinkId;
+        $menuData['parent_id']   = $menuId;
 
-        // Begin transaction
-        $this->start();
-
-        try {
-            // Insert custom link
-            $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
-            $customLinkId    = $customLinkModel->add($data);
-            // Setting data
-            $menuData['title']       = $data['title'];
-            $menuData['object_type'] = $this->_customLinkObjectName;
-            $menuData['item_id']     = $customLinkId;
-            $menuData['parent_id']   = $menuId;
-
-            $id = $this->appendChild($menuId, $menuData);
-
-            if (!$id) {
-                throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu menu', 'menu_add_customlink_error');
-            }
-
-            $this->_entity->setId($id);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
-
-        $this->end();
-        return $id;
+        return $this->appendChild($menuId, $menuData);
     }
 
     /**

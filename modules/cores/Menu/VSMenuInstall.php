@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSMenuInstall
+ * @category Module
+ * @package Menu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.5, Menu 1.0
  */
 
 class VSMenuInstall extends VSInstaller implements VSInstallerInterface
@@ -26,8 +32,8 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Menu');
         $this->_setDescription('Module quản lý menu frontend dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.0'); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Setting');
         parent::__construct();
     }
@@ -52,9 +58,15 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
             ->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('parent_id', 'left', 'right', 'key'))
             ->addIndex(array('title'))->fullText()
+            // For custom link
             ->addTable('menus_custom_links')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('url')->setVarchar(1024)->addComment('Link menu')
-            ->addCreatedAt()->addUpdatedAt();
+            ->addCreatedAt()->addUpdatedAt()
+        ->addVersion('1.1')
+            ->addTable('menus')
+                ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Item Id')
+                ->addIndex('key')
+            ;
         parent::_init();
     }
 

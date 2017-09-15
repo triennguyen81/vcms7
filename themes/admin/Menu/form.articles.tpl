@@ -16,11 +16,7 @@
                 <div class="tab-pane active" id="article-recent">
                     <form id="frm-articles" action="{{ MODULE_URL }}article" method="post">
                         <div class="box-body">
-                            <ul class="check-list">
-                            {% for row in articles %}
-                            <li><input value="{{ row.getId }}" name="chkIdArt[]" type="checkbox" class="chkArticle minimal" /> {{ row.getTitle }}</li>
-                            {% endfor %}
-                            </ul>
+                            {% include 'Menu/list.articles.tpl' %}
                         </div>
                         <div class="box-footer">
                             <input type="checkbox" id="chkAllArt" name="chkAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
@@ -45,7 +41,7 @@
                         </div>
                     </div>
                     <div class="box-footer">
-                        <input type="checkbox" id="chksAllArt" name="chksAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
+                        <input type="checkbox" id="chkSearchAllArt" name="chkAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
                         <button type="submit" class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
                     </div>
                     </form>

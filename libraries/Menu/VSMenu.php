@@ -17,7 +17,11 @@ class VSMenu extends VSBinaryTree
     protected $_fieldPrefix    = 'menus_';
     protected $_keyField       = 'key';
     private static $__instance = null;
-    private $__menuCachePath   = VS_CACHE_PATH . 'menus' . DS;
+    /**
+     * Cache path for menus
+     * @var constant
+     */
+    const CACHE_PATH   = VS_CACHE_PATH . 'menus' . DS;
 
     /**
      * Get a menu by its key.
@@ -121,7 +125,7 @@ class VSMenu extends VSBinaryTree
         $cacheType    = VSSetting::s('menu_cache_type', 'json');
         // For caching
         if ($cacheSetting == 1) {
-            $fileCachePath = $this->__menuCachePath . $menuKey . '.' . $cacheType;
+            $fileCachePath = self::CACHE_PATH . $menuKey . '.' . $cacheType;
             if (VSFile::exists($fileCachePath)) {
                 switch ($cacheType) {
                     case 'html':
@@ -157,8 +161,8 @@ class VSMenu extends VSBinaryTree
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
             // Creating cache
             if ($cacheSetting) {
-                if (!VSDir::exists($this->__menuCachePath)) {
-                    VSDir::create($this->__menuCachePath);
+                if (!VSDir::exists(self::CACHE_PATH)) {
+                    VSDir::create(self::CACHE_PATH);
                 }
 
                 switch ($cacheType) {
