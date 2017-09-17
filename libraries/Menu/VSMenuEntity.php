@@ -51,6 +51,8 @@ class VSMenuEntity extends VSBinaryTreeEntity
 
         try {
             $objectType = $this->getObjectType();
+            if(empty($objectType)) return null;
+            
             // Special case
             if ($objectType == 'CustomLink') {
                 $modelName = 'Menu';

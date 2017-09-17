@@ -567,6 +567,7 @@ class VSInstallerData
                 }
 
                 foreach($columns as $oldField => $newField) {
+                    if(!isset($this->__foreignKeys[$table])) continue;
                     if(in_array($newField, VSArray::keys($this->__foreignKeys[$table]))) {
                         $dropForeignKeys[$table][] = $oldField;
                     }
