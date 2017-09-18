@@ -48,9 +48,9 @@ class VSMenu extends VSBinaryTree
             }
 
             // Auto creating menu
-            $menuId = $this->appendChild($rootId, array(
-                $this->_fieldPrefix . 'key'   => $key,
-                $this->_fieldPrefix . 'title' => $menuName,
+            $menuId = $this->appendChild($root->getId(), array(
+                'key'   => $key,
+                'title' => $menuName,
             ));
 
             return $this->getItem($menuId);
