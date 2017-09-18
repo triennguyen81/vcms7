@@ -50,6 +50,7 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('GLOBAL_ASSETS_URL', VS_GLOBAL_THEME_URL);
 
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
@@ -256,6 +257,10 @@ class VSControllerBackend extends VSController
                 $this->__editInitAttribute($item);
             }
         }
+
+        // Load all requested files
+        $fileHandler = VSFileHandler::load();
+        // ddd($fileHandler);
     }
 
     /**

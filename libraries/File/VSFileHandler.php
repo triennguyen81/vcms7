@@ -264,7 +264,11 @@ class VSFileHandler
             $this->addFeatured($itemId, $fileData);
         }
 
-        return $this->__featuredFiles[$objectType][$group][$itemId];
+        if (isset($this->__featuredFiles[$objectType][$group][$itemId])) {
+            return $this->__featuredFiles[$objectType][$group][$itemId];
+        }
+
+        return null;
     }
 
     /**

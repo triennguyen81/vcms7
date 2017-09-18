@@ -41,6 +41,10 @@ class VSFileEntity extends VSEntity
 
     public function getURL()
     {
+        if (!VSFile::isValid($this->getPath())) {
+            return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+        }
+
         return $this->getFolderURL() . '/' . $this->getFileName();
     }
 

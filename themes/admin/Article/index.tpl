@@ -91,11 +91,11 @@
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
-                                {% if listFiles[key].getImageUrl %}
-                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
-                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                    </a>
-                                {% endif %}
+                            {% if FILE.getFeatured(row) is not empty %}
+                                <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
+                                </a>
+                            {% endif %}
                             </td>
                         {% endif %}
                         <td>

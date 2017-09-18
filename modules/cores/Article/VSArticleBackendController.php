@@ -226,6 +226,8 @@ class VSArticleBackendController extends VSControllerBackend
             'paging' => false,
         ));
 
+        VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+
         $this->view->make(array(
             'list'    => $list,
             'authors' => $authors,
