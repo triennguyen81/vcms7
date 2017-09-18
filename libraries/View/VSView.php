@@ -125,11 +125,12 @@ class VSView
 
     /**
      * Adding navagtion item to breadcrumb.
-     * @param  string $title - Title of navigation item.
-     * @param  string $path  - Path of navigation item.
-     * @param  string $icon  - Navigation item's icon.
+     * @param  string $title    - Title of navigation item.
+     * @param  string $path     - Path of navigation item.
+     * @param  string $icon     - Navigation item's icon.
+     * @param  int    $position - Position of nav (start from 1| -1: last)
      */
-    public static function addNav($title, $path = null, $icon = '')
+    public static function addNav($title, $path = null, $icon = '', $position = 0)
     {
         if (!defined('VS_ADMIN') && !empty($path)) {
             $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
@@ -142,6 +143,21 @@ class VSView
         $nav = array('title' => $title, 'path' => $path);
         if (!empty($icon)) {
             $nav['icon'] = $icon;
+        }
+
+        if (VSArray::valid(self::$__breadcrumb) && !empty(self::$__breadcrumb) && count(self::$__breadcrumb) > 1 && $position > 0) {
+            $arrTmp = array();
+            foreach (self::$__breadcrumb as $k => $v) {
+                if ($position == $k) {
+                    $arrTmp[] = $nav;
+                }
+
+                $arrTmp[] = $v;
+            }
+
+            self::$__breadcrumb = $arrTmp;
+
+            return;
         }
 
         self::$__breadcrumb[] = $nav;

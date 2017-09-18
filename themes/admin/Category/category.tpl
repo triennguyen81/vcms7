@@ -6,7 +6,7 @@
     {% endperm %}
     {% if item.isLeaf %}
     	{% hasperm 'category/delete' %}
-        <a data-objact="delete" data-objname="{{ item.getTitle }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" data-objurl="{{ MODULE_URL }}delete/{{ module }}/{{ item.getId }}" class="clickable btn btn-danger"><i class="clickable fa fa-remove"></i></a>
+        <a data-url="{{ MODULE_URL }}delete/{{ module }}/{{ item.getId }}" data-title="{{ item.getTitle }}" data-toggle="modal" data-target="#modal-confirm" class="clickable btn btn-danger"><i class="clickable fa fa-remove"></i></a>
         {% endperm %}
     {% endif %}
 </div>
