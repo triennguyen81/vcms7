@@ -164,7 +164,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         // Get virtual modules to filter
         $modelVirtual = VSModel::load('Virtual');
@@ -227,9 +227,9 @@ class VSArticleBackendController extends VSControllerBackend
         ));
 
         $this->view->make(array(
-            'list'      => $list,
-            'authors'   => $authors,
-            'users'     => $users
+            'list'    => $list,
+            'authors' => $authors,
+            'users'   => $users,
         ));
     }
 
@@ -343,7 +343,7 @@ class VSArticleBackendController extends VSControllerBackend
             if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 // Get product images
-                $arrData['productImgs'] = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($article->products()));
+                VSFileHandler::requestFeatured('Article', VSArray::keys($article->products()));
             }
 
             $this->view->render('Article/form', $arrData, $articleId);

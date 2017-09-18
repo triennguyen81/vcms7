@@ -9,13 +9,19 @@
  * @since VCMS 7.4.2, File 1.1
  */
 
-class VSFileTypeModel extends VSFileType {
-    public function getAll()
+class VSFileTypeModel extends VSFileType
+{
+    public function getAll($filters = array())
     {
-         $elements = array();
-         $data     = $this->getPaging($elements);
-         $types = $this->parseEntities($data);
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
 
-         return $types;
+        $sql   = 'SELECT * FROM ' . $this->_tableName;
+        $data  = $this->getPagingByCustomSQL($sql, '', $filters);
+        $types = $this->parseEntities($data);
+
+        return $types;
     }
 }

@@ -45,6 +45,7 @@ class VSFileHandler
         $fileHandler = self::getInstance();
 
         $modelFile = VSModel::load('File');
+
         $modelFile->loadByHandler($fileHandler);
 
         return $fileHandler;

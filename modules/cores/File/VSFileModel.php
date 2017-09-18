@@ -99,7 +99,7 @@ class VSFileModel extends VSFile
     public function loadByHandler(VSFileHandler $fileHandler)
     {
         // Get file types
-        $types = $this->modelType->getAll();
+        $types = $this->modelType->getAll(array('paging' => false));
 
         // First loading the featured request
         foreach ($fileHandler->getRequestedFeature() as $object => $objectIds) {

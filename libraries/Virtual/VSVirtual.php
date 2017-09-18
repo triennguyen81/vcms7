@@ -52,8 +52,10 @@ class VSVirtual extends VSModelBackend
 
         $parts = explode('/', $path);
         try {
-            $module   = $this->getByClass(current($parts));
-            if($module === false) return $path;
+            $module = $this->getByClass(current($parts));
+            if ($module === false) {
+                return $path;
+            }
 
             $parts[0] = $module->getParentClass();
         } catch (VSException $e) {
@@ -170,11 +172,14 @@ class VSVirtual extends VSModelBackend
         return false;
     }
 
-    public static function translateModule($moduleName = '') {
+    public static function translateModule($moduleName = '')
+    {
         $virtual = self::getInstance();
 
         $module = $virtual->getByClass($moduleName);
-        if(false !== $module) return $module->getParentClass();
+        if (false !== $module) {
+            return $module->getParentClass();
+        }
 
         return $moduleName;
     }
