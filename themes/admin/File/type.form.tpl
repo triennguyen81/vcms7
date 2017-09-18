@@ -78,7 +78,7 @@
     <div class="box-footer">
         <div class="pull-right btn-group">
             {% if not type.getId %}<button type="reset" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default" title="{% lang global_btn_cancel = "Bỏ qua" %}"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}type" class="btn btn-default" title="{% lang global_btn_cancel = "Bỏ qua" %}"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
             <button type="submit" name="submit" class="btn btn-primary">
                 <i class="fa fa-save"></i> {% if not type.getId %}{% lang global_btn_add = "Thêm mới" %}
                 {% else %}{% lang global_btn_edit = "Sủa" %}{% endif %}
