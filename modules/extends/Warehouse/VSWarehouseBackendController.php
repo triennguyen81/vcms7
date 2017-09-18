@@ -36,6 +36,121 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->modelTrackingItem = VSModel::load($this->model,'Tracking/TrackingItem');
     }
 
+    private function __deleteTrackingItem() {
+        $trackingItemId = $this->request->vs(3);
+
+        try {
+            $this->modelTrackingItem->start();
+            $trackingItem = $this->modelTrackingItem->remove($trackingItemId);
+
+            $trackingTime = $this->modelTrackingTime->getItem($trackingItem->getTrackingTimeId());
+            $this->modelTrackingItem->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('warehouse_delete_tracking_item_success', 'Xoá ghi nhận cho nguyên vật liệu <b>%s (#%d)</b> cho lần ghi nhận <b>%s (#%d)</b> thành công!'),
+                $trackingItem->tracking()->getProductTitle(), $trackingTime->getId(), $trackingTime->date()->format('d/m/Y'), $trackingTime->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
+    }
+
+    public function trackingItem() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'delete':
+                $this->__deleteTrackingItem();
+                break;
+        }
+    }
+
+    private function __editTrackingItem() {
+        VSJson::process(function(){
+            $trackingItemId = $this->request->post('item_id');
+            $deposit = $this->request->post('deposit');
+            $quantity = $this->request->post('quantity');
+
+            $this->modelTrackingItem->start();
+            $this->modelTrackingItem->edit($trackingItemId, array(
+                'deposit' => $deposit,
+                'quantity' => $quantity
+            ));
+            $this->modelTrackingItem->end();
+
+            $result['message'] = $this->lang->t('global_saved','Đã lưu');
+            return $result;
+        });
+    }
+
+    public function postTrackingItem() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'edit':
+                $this->__editTrackingItem();
+                break;
+        }
+    }
+
+    private function __deleteTrackingTime() {
+        $trackingTimeId = $this->request->vs(3);
+
+        try {
+            $this->modelTrackingTime->start();
+            $trackingTime = $this->modelTrackingTime->remove($trackingTimeId);
+            $this->modelTrackingTime->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('warehouse_delete_tracking_time_success', 'Xoá hoạt động ghi nhận <b>%s (#%d)</b> trong kho hàng thành công!'),
+                $trackingTime->date()->format('d/m/Y'), $trackingTime->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
+    }
+
+    public function trackingTime() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'delete':
+                $this->__deleteTrackingTime();
+                break;
+        }
+    }
+
+    private function __editTrackingTimeNote() {
+        VSJson::process(function(){
+            $trackingTimeId = $this->request->post('tracking_time_id');
+            $note = $this->request->post('note');
+
+            $this->modelTrackingTime->start();
+            $this->modelTrackingTime->updateField($trackingTimeId,'note',$note);
+            $this->modelTrackingTime->end();
+
+            $result['message'] = $this->lang->t('global_saved','Đã lưu');
+
+            return $result;
+        });
+    }
+
+    public function postTrackingTime() {
+        $action = $this->request->vs(2);
+
+        switch($action) {
+            case 'editnote':
+                $this->__editTrackingTimeNote();
+                break;
+        }
+    }
+
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');

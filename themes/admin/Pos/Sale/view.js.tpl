@@ -32,33 +32,47 @@ $('#pos-sale-view-pos').change(function(){
  * For viewing by sale records
  */
 $('body').on('click', '.btn-detail-save', function() {
-    var $quantity = $('#detail-quantity-'+$(this).data('id')+' input').val();
+    var $id = $(this).data('id');
+    var $quantity = $('#detail-quantity-'+$id+' input').val();
     var $url = '{{ MODULE_URL }}sale/savedetail';
     var $button = $(this);
 
     $vsAdmin.post($url, {
-        data: { item_id: $(this).data('id'), quantity: $quantity },
+        data: { item_id: $id, quantity: $quantity },
         success: function($response) {
-            $('#detail-quantity-'+$button.data('id')).html($.number($response.item.quantity));
-            $('#detail-total-'+$button.data('id')).html('$ '+$.number($response.item.total));
-            $('#detail-message-'+$button.data('id')).addClass('text-green')
-                .html('<i class="fa fa-check"></i> '+$response.message);
-            $('#detail-btn-edit-'+$button.data('id')).show()
-                .data('quantity', $quantity);
+            $('#detail-quantity-'+$id).html($.number($response.item.quantity));
+            $('#detail-total-'+$id).html('$ '+$.number($response.item.total));
 
+            $('#detail-message-'+$id).removeClass('text-red').addClass('text-green')
+            .html('<i class="fa fa-check"></i> '+$response.message);
+
+            $('#detail-btn-edit-'+$id).show().data('quantity', $quantity);
+            $('#detail-btn-cancel-'+$id).hide();
             $button.hide();
         },
         fail: function($response) {
-            $('#detail-message-'+$button.data('id')).addClass('text-red')
-                .html('<i class="fa fa-ban"></i> '+$response.message);
+            $('#detail-message-'+$id).removeClass('text-green').addClass('text-red')
+            .html('<i class="fa fa-ban"></i> '+$response.message);
         }
     });
 });
 
+$('body').on('click', '.detail-btn-cancel', function() {
+    var $id = $(this).data('id');
+    var $quantity = $('#detail-quantity-'+$id+' input').val();
+
+    $('#detail-quantity-'+$id).html($.number($quantity));
+    $('#detail-btn-edit-'+$id).show();
+    $('#btn-detail-save-'+$id).hide();
+    $(this).hide();
+});
+
 $('body').on('click', '.sale-detail-btn-edit', function() {
-    $('#detail-quantity-'+$(this).data('id'))
+    var $id = $(this).data('id');
+    $('#detail-quantity-'+$id)
         .html('<input value="'+$(this).data('quantity')+'" name="quantity" type="text" class="form-control" style="width: 80px; text-align: right;" />');
-    $('#btn-detail-save-'+$(this).data('id')).show();
+    $('#btn-detail-save-'+$id).show();
+    $('#detail-btn-cancel-'+$id).show();
     $(this).hide();
 });
 

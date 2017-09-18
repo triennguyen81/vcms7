@@ -54,5 +54,6 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 {% include 'Warehouse/tracking.js.tpl' %}
 {% endblock custom_js %}

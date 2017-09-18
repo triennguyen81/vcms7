@@ -95,6 +95,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('withdraw')->setInt(11)->unsigned()->addComment('Số hàng xuất')
                 ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số hàng tồn')
                 ->addIndex('tracking_id')
+                ->addForeignKey('tracking_time_id', 'id', 'warehouse_tracking_times')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('tracking_id', 'id', 'warehouse_trackings')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();

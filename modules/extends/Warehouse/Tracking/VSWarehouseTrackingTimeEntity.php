@@ -13,8 +13,13 @@ class VSWarehouseTrackingTimeEntity extends VSEntity {
     private $__deposit = 0;
     private $__withdraw = 0;
     private $__quantity = 0;
+    private $__date = null;
 
     protected $_trackingItems = array();
+
+    public function date() {
+        return $this->__date;
+    }
 
     public function init($data = array(), $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
@@ -22,6 +27,8 @@ class VSWarehouseTrackingTimeEntity extends VSEntity {
         if(!empty($data['deposit'])) $this->setDeposit($data['deposit']);
         if(!empty($data['withdraw'])) $this->setWithdraw($data['withdraw']);
         if(!empty($data['quantity'])) $this->setQuantity($data['quantity']);
+
+        $this->__date = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $this->getDate());
 
         return $this;
     }

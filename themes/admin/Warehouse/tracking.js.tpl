@@ -1,5 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
 $vsAdmin.selectSearch({
     container: $('#warehouse-tracking-view-warehouse'),
@@ -30,6 +31,119 @@ $('#warehouse-tracking-view-date').on('apply.daterangepicker', function($e, $pic
 
 $('#warehouse-tracking-view-warehouse').change(function(){
     window.location.href = '{{ MODULE_URL }}tracking/'+$(this).val();
+});
+/**
+ * TRACKING VIEW BY TIME FUNCTIONS
+ */
+$('.tracking-item-btn-save').click(function(){
+    var $id = $(this).data('id');
+    var $deposit = $('#tracking-item-deposit-'+$id+' input').val();
+    var $quantity = $('#tracking-item-quantity-'+$id+' input').val();
+    var $button = $(this);
+    var $url = '{{ MODULE_URL }}trackingitem/edit';
+
+    $vsAdmin.post($url, {
+        data: { item_id: $id, deposit: $deposit, quantity: $quantity },
+        success: function($response) {
+            $('#tracking-item-deposit-'+$id).html($.number($deposit));
+            $('#tracking-item-quantity-'+$id).html($.number($quantity));
+
+            $('#tracking-item-message-'+$id)
+            .removeClass('text-red').addClass('text-green')
+            .html('<i class="fa fa-check"></i> '+$response.message);
+
+            $('#tracking-item-btn-edit-'+$id).show()
+            .data('deposit', $deposit).data('quantity', $quantity);
+            $('#tracking-item-btn-delete-'+$id).show()
+            $('#tracking-item-btn-save-'+$id).hide();
+            $('#tracking-item-btn-cancel-'+$id).hide();
+            $button.hide();
+        },
+        fail: function($response) {
+            $('#tracking-item-message-'+$id)
+            .removeClass('text-green').addClass('text-red')
+            .html('<i class="fa fa-ban"></i> '+$response.message);
+        }
+    });
+});
+
+$('.tracking-item-btn-cancel').click(function(){
+    var $id = $(this).data('id');
+    var $deposit = $('#tracking-item-btn-edit-'+$id).data('deposit');
+    var $quantity = $('#tracking-item-btn-edit-'+$id).data('quantity');
+
+    $('#tracking-item-deposit-'+$id).html($.number($deposit));
+    $('#tracking-item-quantity-'+$id).html($.number($quantity));
+
+    $('#tracking-item-btn-edit-'+$id).show();
+    $('#tracking-item-btn-delete-'+$id).show();
+    $('#tracking-item-btn-save-'+$id).hide();
+    $(this).hide();
+});
+
+$('.tracking-item-btn-edit').click(function(){
+    var $id = $(this).data('id');
+    var $deposit = $(this).data('deposit');
+    var $quantity = $(this).data('quantity');
+
+    $('#tracking-item-deposit-'+$id)
+    .html('<input value="'+$deposit+'" name="deposit" type="number" class="form-control" />');
+    $('#tracking-item-quantity-'+$id)
+    .html('<input value="'+$quantity+'" name="quantity" type="number" class="form-control" />');
+
+    $('#tracking-item-btn-save-'+$id).show();
+    $('#tracking-item-btn-cancel-'+$id).show();
+    $('#tracking-item-btn-delete-'+$id).hide();
+    $(this).hide();
+});
+
+/**
+ * Tracking time functions
+ */
+$('.tracking-time-btn-save').click(function() {
+    var $id = $(this).data('id');
+    var $note =  $('#tracking-time-note-'+$id+' input').val();
+    var $url = '{{ MODULE_URL }}trackingtime/editnote';
+    var $button = $(this);
+
+    $vsAdmin.post($url, {
+        data: { tracking_time_id: $id, note: $note },
+        success: function($response) {
+            $('#tracking-time-note-'+$id).text($note);
+            $('#tracking-time-message-'+$id)
+            .removeClass('text-red').addClass('text-green')
+            .html('<i class="fa fa-check"></i> '+$response.message);
+
+            $('#tracking-time-btn-edit-'+$id).show().data('note', $note);
+            $('#tracking-time-btn-cancel-'+$id).hide();
+            $button.hide();
+        },
+        fail: function($response) {
+            $('#tracking-time-message-'+$id)
+            .removeClass('text-green').addClass('text-red')
+            .html('<i class="fa fa-ban"></i> '+$response.message);
+        }
+    });
+});
+
+$('.tracking-time-btn-cancel').click(function(){
+    var $id = $(this).data('id');
+    var $note =  $('#tracking-time-btn-edit-'+$id).data('note');
+
+    $('#tracking-time-note-'+$id).text($note);
+    $('#tracking-time-btn-edit-'+$id).show();
+    $('#tracking-time-btn-save-'+$id).hide();
+    $(this).hide();
+});
+
+$('.tracking-time-btn-edit').click(function(){
+    var $id = $(this).data('id');
+    var $note = $('#tracking-time-note-'+$id).text();
+
+    $('#tracking-time-note-'+$id).html('<input placeholder="{% lang warehouse_tracking_time_input_note = 'Nhập vào ghi chú' %}" name="note" type="text" class="form-control" value="'+$note+'" />');
+    $('#tracking-time-btn-save-'+$id).show();
+    $('#tracking-time-btn-cancel-'+$id).show();
+    $(this).hide();
 });
 
 $('.tracking-detail').click(function() {

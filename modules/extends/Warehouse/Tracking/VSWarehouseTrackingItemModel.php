@@ -17,6 +17,17 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
     protected $_tableTrackingTime = TABLE_PREFIX.'warehouse_tracking_times';
     protected $_prefixTrackingTime = 'warehouse_tracking_times_';
 
+    public function remove($itemId = 0) {
+        $item = parent::remove($itemId);
+
+        $modelTracking = VSModel::load($this,'Tracking');
+        $tracking = $modelTracking->getItem($item->getTrackingId());
+
+        $item->setTracking($tracking);
+
+        return $item;
+    }
+
     private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
         $sql = [];
         foreach($trackings as $tracking) {

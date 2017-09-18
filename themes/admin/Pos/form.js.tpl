@@ -14,7 +14,7 @@ var $userSearchData = {
     selectedMessage: '{% lang admin_suggestion_selected = 'Người dùng mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}',
     language: {
         errorLoading: function() {
-            return '{% lang admin_search_not_found_message = 'Không tìm thấy người dùng mà bạn nhập. Bạn muốn thêm người dùng mới? <a class="create-admin-link" href="#" data-toggle="modal" data-target="#modal-admin" data-callback="adminCreateCallback"><b>Bấm vào đây</b></a>.' %}';
+            return '{% lang admin_search_not_found_message = 'Không tìm thấy người dùng mà bạn nhập. Bạn muốn thêm người dùng mới? <a class="create-admin-link" href="#"><b>Bấm vào đây</b></a>.' %}';
         }
     }
 }
