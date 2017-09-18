@@ -48,12 +48,10 @@ class VSMenu extends VSBinaryTree
             }
 
             // Auto creating menu
-            $menuId = $this->appendChild($root->getId(), array(
+            return $this->appendChild($root->getId(), array(
                 'key'   => $key,
                 'title' => $menuName,
             ));
-
-            return $this->getItem($menuId);
         }
 
         return $this->parseEntity(VSArray::first($data));
@@ -142,6 +140,7 @@ class VSMenu extends VSBinaryTree
         try {
             $menu      = $this->getByKey($menuKey, true, $menuName);
             $menuItems = $this->getLevels($menu->getId());
+            
             // Remove first item, it's the root of menu.
             VSArray::shift($menuItems);
             // If menu is empty, mean no item created,
