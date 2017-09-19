@@ -28,31 +28,31 @@
 				{% if browserSetting.title(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
-				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][title]" type="text" class="form-control" value="{{ fileData.title }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
+				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][title]" type="text" class="form-control file_title" value="{{ fileData.title }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
 				</div>
 				{% endif %}
 				{% if browserSetting.description(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_description = 'Mô tả' %}</span>
-				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][description]" type="text" class="form-control" value="{{ fileData.description }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
+				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][description]" type="text" class="form-control file_desc" value="{{ fileData.description }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
 				</div>
 				{% endif %}
 				{% if browserSetting.alt(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_alt = 'Nội dung thay thế' %}</span>
-				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][alt]" type="text" class="form-control" value="{{ fileData.alt }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
+				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][alt]" type="text" class="form-control file_alt" value="{{ fileData.alt }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
 				</div>
 				{% endif %}
 				{% if browserSetting.url(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
-				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][url]" type="text" class="form-control" value="{{ fileData.url }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
+				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][url]" type="text" class="form-control file_url" value="{{ fileData.url }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
 				</div>
 				{% endif %}
 				{% if browserSetting.order(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_order = 'Thứ tự' %}</span>
-				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][order]" type="text" class="form-control" value="{{ fileData.order }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
+				    <input name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ loop.index }}][order]" type="text" class="form-control file_order" value="{{ fileData.order }}" data-file="{{ fileData.id }}" data-object="{{ browserObject }}" data-object-id="{{ browserSetting.objectId }}"/>
 				</div>
 				{% endif %}
 			</div>

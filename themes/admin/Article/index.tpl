@@ -88,16 +88,12 @@
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <th style="width: 40px">
-                                <hasperm>
-                                    {% lang article_edit = 'Sửa' %}
-                                </hasperm>
+                                <hasperm>{% lang article_edit = 'Sửa' %}</hasperm>
                             </th>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <th style="width: 40px">
-                                <hasperm>
-                                    {% lang article_delete = 'Xoá' %}
-                                </hasperm>
+                                <hasperm>{% lang article_delete = 'Xoá' %}</hasperm>
                             </th>
                         {% endperm %}
                     </tr>

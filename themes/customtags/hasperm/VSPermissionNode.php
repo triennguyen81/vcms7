@@ -81,7 +81,9 @@ class VSPermissionNode extends \Twig_Node
         $params  = func_get_args();
         $hasPerm = VSArray::shift($params);
         $noPerm  = VSArray::shift($params);
-        if(null !== $noPerm) $noPermBody = VSArray::first($noPerm);
+        if (null !== $noPerm) {
+            $noPermBody = VSArray::first($noPerm);
+        }
 
         $body       = VSArray::shift($hasPerm);
         $hasPermTag = strpos($body, '<hasperm>');
@@ -92,7 +94,10 @@ class VSPermissionNode extends \Twig_Node
         $result  = true;
         $content = '';
         foreach ($hasPerm as $path) {
-            if ($path == 'nolock') continue;
+            if ($path == 'nolock') {
+                continue;
+            }
+
             // For permission mode
             if ($admin->mode() == 'permission') {
                 // No need to do anything
@@ -138,7 +143,10 @@ class VSPermissionNode extends \Twig_Node
             return;
         }
 
-        echo $noPermBody;
+        if (isset($noPermBody)) {
+            echo $noPermBody;
+        }
+
     }
 
 }

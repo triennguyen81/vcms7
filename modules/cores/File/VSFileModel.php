@@ -22,6 +22,25 @@ class VSFileModel extends VSFile
     public $modelType = null;
     public $modelData = null;
 
+    public function updateData(VSEntity $file, $objectType, $itemId, $data = array())
+    {
+        $updateData = array();
+
+        foreach ($data as $k => $v) {
+            $updateData[$this->_prefixData . $k] = $v;
+        }
+
+        $this->update(
+            $updateData,
+            array(
+                $this->_prefixData . 'file_id'     => $file->getId(),
+                $this->_prefixData . 'object_type' => $objectType,
+                $this->_prefixData . 'object_id'   => $itemId,
+            ),
+            '', $this->_tableData
+        );
+    }
+
     public function removeData(VSEntity $item)
     {
         $sql = 'DELETE FROM ' . $this->_tableData . '
@@ -75,7 +94,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ') ORDER BY fd.' . $this->_prefixData . 'order DESC';
         $data = $this->query($sql);
 
         $listFileData = array();
@@ -189,7 +208,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE ' . VSString::implode(' AND ', $conditions) . '
-            ORDER BY fd.' . $this->_prefixData . 'order';
+            ORDER BY fd.' . $this->_prefixData . 'order DESC';
 
         if (isset($filters['limit'])) {
             $sql .= ' LIMIT 0,' . intval($filters['limit']);
@@ -373,6 +392,7 @@ class VSFileModel extends VSFile
 
         return $files;
     }
+
     /**
      * Get instance of object for Singleton.
      * @return $__instance - Instance of object.
@@ -418,7 +438,4 @@ class VSFileModel extends VSFile
         //
         //  return $items;
     }
-}
-{
-
 }

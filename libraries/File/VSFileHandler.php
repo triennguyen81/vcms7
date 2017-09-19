@@ -175,7 +175,7 @@ class VSFileHandler
         }
 
         if (is_array($objectIds)) {
-            $fileHandler->__requestedFiles[$object] += $objectIds;
+            $fileHandler->__requestedFiles[$object] = VSArray::merge($fileHandler->__requestedFiles[$object], $objectIds);
         } else {
             $fileHandler->__requestedFiles[$object][] = $objectIds;
         }
@@ -297,11 +297,7 @@ class VSFileHandler
         }
 
         if (is_array($objectIds)) {
-            // $fileHandler->__requestedFeaturedFiles[$object] += $objectIds;
-            foreach ($objectIds as $id) {
-                $fileHandler->__requestedFeaturedFiles[$object][] = $id;
-            }
-            $fileHandler->__requestedFeaturedFiles[$object] = VSArray::unique($fileHandler->__requestedFeaturedFiles[$object]);
+            $fileHandler->__requestedFeaturedFiles[$object] = VSArray::merge($fileHandler->__requestedFeaturedFiles[$object], $objectIds);
         } else {
             $fileHandler->__requestedFeaturedFiles[$object][] = $objectIds;
         }

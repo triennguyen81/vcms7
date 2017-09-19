@@ -12,37 +12,55 @@
 
 class VSURL
 {
-    public static function serializeArray($param = "", $array = array()) {
-        $array = VSArray::removeNull($array);
-        $paramStrings = array();
-        foreach($array as $value) {
-            $paramStrings[] = $param."[]=".$value;
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
         }
 
-        return VSString::implode("&", $paramStrings);
+        return self::$__instance;
     }
 
-    public static function serialize($params = array()) {
+    public static function serializeArray($param = '', $array = array())
+    {
+        $array        = VSArray::removeNull($array);
+        $paramStrings = array();
+        foreach ($array as $value) {
+            $paramStrings[] = $param . '[]=' . $value;
+        }
+
+        return VSString::implode('&', $paramStrings);
+    }
+
+    public static function serialize($params = array())
+    {
         $params = VSArray::removeNull($params);
 
         $paramStrings = array();
-        foreach($params as $param => $value) {
-            if(is_array($value)) {
-                $paramStrings[] = self::serializeArray($param,$value);
+        foreach ($params as $param => $value) {
+            if (is_array($value)) {
+                $paramStrings[] = self::serializeArray($param, $value);
                 continue;
             }
-            $paramStrings[] = $param."=".$value;
+            $paramStrings[] = $param . '=' . $value;
         }
 
-        return VSString::implode("&", $paramStrings);
+        return VSString::implode('&', $paramStrings);
     }
 
     /**
      * Get admin base URL.
      * @return string
      */
-    public static function baseAdmin() {
-        return BASE_ADMIN_URL."?vs=";
+    public static function baseAdmin()
+    {
+        return BASE_ADMIN_URL . '?vs=';
     }
 
     /**
@@ -53,14 +71,14 @@ class VSURL
     {
         $baseURL = BASE_URL;
 
-        if (!defined("VS_ADMIN")) {
+        if (!defined('VS_ADMIN')) {
             $language = VSLanguagePublic::getInstance()->getLanguage();
             if (!$language->isDefault()) {
-                $baseURL .= $language->getCode() . "/";
+                $baseURL .= $language->getCode() . '/';
             }
             return $baseURL;
         }
 
-        return BASE_ADMIN_URL."?vs=";
+        return BASE_ADMIN_URL . '?vs=';
     }
 }

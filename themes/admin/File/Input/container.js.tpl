@@ -17,6 +17,8 @@ $('body').on('ifChecked', '.file-featured-check', function() {
                 object_id: $objectId
             },
             success: function($response) {
+                $('#file-list-' + $object + '-' + $group + ' .file_representative').removeClass('file_representative');
+                $input.parents('.thumbnail').addClass('file_representative');
             },
             fail: function($response) {
                 $vsAdmin.showError($response.message);
@@ -102,7 +104,7 @@ $('body').on('change', '.file_order', function() {
 });
 
 function updateFileInfo(obj, key) {
-    var itemId = obj.attr('data-item');
+    var itemId = obj.data('object-id');
 
     if (itemId == '') {
         return;
@@ -113,7 +115,7 @@ function updateFileInfo(obj, key) {
     obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
 
     var request = $.ajax({
-        url: "{{ REQUEST.r }}file/UpdateData",
+        url: $baseURL + "file/UpdateData",
         method: "POST",
         data: {
             key : key,
@@ -146,7 +148,7 @@ function removeRepresentative(obj)
 
     if (itemId != '' && isAjax != '') {
         var request = $.ajax({
-            url: "{{ REQUEST.r }}file/RemoveRepresentative",
+            url: $baseURL + "file/RemoveRepresentative",
             method: "POST",
             data: {
                 dataId : dataId,

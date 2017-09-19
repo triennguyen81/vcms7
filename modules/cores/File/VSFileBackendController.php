@@ -43,13 +43,15 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $fileId     = $this->request->post('file_id');
-            $group = $this->request->post('group');
+            $group      = $this->request->post('group');
             $objectType = $this->request->post('object_type');
             $objectId   = $this->request->post('object_id');
 
             $this->model->start();
             $this->model->setfeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
+
+            VSAlert::setSuccess($this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công'));
         });
     }
 
@@ -456,7 +458,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __importFile($folderId = 0, VSFileObject $object)
     {
-        $time = VSDateTime::create();
+        $time     = VSDateTime::create();
         $fileName = VSString::removeLast($object->name(), '.');
         $dataFile = array(
             'name'       => $fileName,
@@ -512,7 +514,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $folder = $this->modelFolder->add(array(
             'title'     => $object->name(),
-            'parent_id' => $parentFolder->getId()
+            'parent_id' => $parentFolder->getId(),
         ));
 
         return $folder;
@@ -1064,7 +1066,8 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         try {
-            $this->model->updateData($id, $objectType, $itemId, $data);
+            $file = $this->model->getItem($id);
+            $this->model->updateData($file, $objectType, $itemId, $data);
             echo 'true';
         } catch (VSException $e) {
             echo $e->message();
