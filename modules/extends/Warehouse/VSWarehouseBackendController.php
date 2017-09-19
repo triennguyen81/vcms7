@@ -283,6 +283,52 @@ class VSWarehouseBackendController extends VSControllerERP
         VSJson::response($result);
     }
 
+    public function postWithdraw() {
+        $data = $this->request->post();
+
+        try {
+            $warehouse = $this->model->getItem($data['warehouse_id']);
+
+            $this->modelTracking->start();
+            $this->modelTracking->withdraw($warehouse, $data);
+            $this->modelTracking->end();
+            // Set success message
+            VSAlert::setSuccess(sprintf(
+                $this->lang->t('warehouse_withdraw_success','Kho hàng <b>%s (#%d)</b> đã được nhập hàng thành công'),
+                $warehouse->getTitle(), $warehouse->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            // Redirect to main page if ware house id is empty
+            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+        }
+
+        VSRedirect::to('warehouse/withdraw/'.$data['warehouse_id']);
+    }
+
+    public function withdraw() {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            // Load trackings of warehouse
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+            // Load last deposit tracking by list of product trackings
+            $this->modelTrackingItem->loadLastWithdraw($trackings);
+            // Load last quantity tracking by list of product trackings
+            $this->modelTrackingItem->loadLastQuantity($trackings);
+
+            $this->view->render('warehouse/form.withdraw', array(
+                'warehouse' => $warehouse
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse');
+        }
+    }
+
     public function postDeposit() {
         $data = $this->request->post();
         try {

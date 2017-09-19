@@ -13,21 +13,30 @@ class VSWarehouseTrackingEntity extends VSEntity {
     private $__unit = null;
     private $__depositTrackingItems = array();
     private $__quantityTrackingItems = array();
+    private $__withdrawTrackingItems = array();
+
+    public function withdrawTrackingItems() {
+        return $this->__withdrawTrackingItems;
+    }
+
+    public function addWithdrawTrackingItem($trackingItem) {
+        $this->__withdrawTrackingItems[$trackingItem->getId()] = $trackingItem;
+    }
 
     public function quantityTrackingItems() {
         return $this->__quantityTrackingItems;
     }
 
-    public function addQuantityTrackingItem($trackingDay) {
-        $this->__quantityTrackingItems[$trackingDay->getId()] = $trackingDay;
+    public function addQuantityTrackingItem($trackingItem) {
+        $this->__quantityTrackingItems[$trackingItem->getId()] = $trackingItem;
     }
 
     public function depositTrackingItems() {
         return $this->__depositTrackingItems;
     }
 
-    public function addDepositTrackingItem($trackingDay) {
-        $this->__depositTrackingItems[$trackingDay->getId()] = $trackingDay;
+    public function addDepositTrackingItem($trackingItem) {
+        $this->__depositTrackingItems[$trackingItem->getId()] = $trackingItem;
     }
 
     public function unit() {

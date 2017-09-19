@@ -67,17 +67,10 @@
                                 {% set rowCount = warehouse.trackings|length %}
                                 {% for tracking in warehouse.trackings %}
                                 <tr>
-                                    <td>
-                                        <span class="warehouse-no">{{ loop.index }}</span>
-                                        <input type="hidden" name="tracking_ids[]" value="{{ tracking.getId }}" />
-                                    </td>
-                                    <td>{{ tracking.getProductTitle }}
-                                        <input type="hidden" name="product_ids[]" />
-                                    </td>
-                                    <td><input name="deposits[]" type="number" class="form-control" /></td>
-                                    <td>{{ tracking.unit.getTitle }}
-                                        <input type="hidden" name="units[]" />
-                                    </td>
+                                    <td><span class="warehouse-no">{{ loop.index }}</span></td>
+                                    <td>{{ tracking.getProductTitle }}</td>
+                                    <td><input name="deposit[{{ tracking.getId }}][quantity]" type="number" class="form-control" /></td>
+                                    <td>{{ tracking.unit.getTitle }}</td>
                                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
@@ -89,18 +82,16 @@
                                 {% endfor %}
                                 {# New tracking #}
                                 <tr>
+                                    <td><span class="warehouse-no">{{ rowCount+1 }}</span></td>
                                     <td>
-                                        <span class="warehouse-no">{{ rowCount+1 }}</span>
-                                        <input type="hidden" name="tracking_ids[]" />
-                                    </td>
-                                    <td>
-                                        <select name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
-                                            <option value="" selected>{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
+                                        <select data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
+                                            <option></option>
                                         </select>
                                     </td>
                                     <td><input name="deposits[]" type="number" class="form-control" /></td>
                                     <td>
-                                        <select name="units[]" style="width: 100%" class="warehouse-tracking-unit">
+                                        <select data-placeholder="{% lang warehouse_tracking_unit_placeholder = 'Nhập đơn vị' %}" name="units[]" style="width: 100%" class="warehouse-tracking-unit">
+                                            <option></option>
                                         </select>
                                     </td>
                                     <td colspan="5"><button type="button" class="warehouse-tracking-btn-add btn btn-info" title="{% lang warehouse_btn_add_product_title = 'Thêm sản phẩm cần nhập kho' %}"><i class="fa fa-plus"></i></button></td>
@@ -128,8 +119,8 @@
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
-            <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi muốn xoá những hạng mục trên. Những hạng mục bị xoá cũng sẽ bị xoá khỏi bảng báo cáo ghi nhận nhập hàng.</p>
-            <p class="help-block"><i class="fa fa-info-circle text-aqua"></i> Tương tự, những hạng mục sản phẩm được thêm cũng sẽ được bổ sung vào danh mục ghi nhận nhập hàng trong báo cáo.</p>
+            <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> {% lang warehouse_tracking_warning = 'Vui lòng cân nhắc kỹ trước khi muốn xoá những hạng mục trên. Những hạng mục bị xoá cũng sẽ bị xoá khỏi bảng báo cáo ghi nhận nhập hàng.' %}</p>
+            <p class="help-block"><i class="fa fa-info-circle text-aqua"></i> {% lang warehouse_tracking_info = 'Tương tự, những hạng mục sản phẩm được thêm cũng sẽ được bổ sung vào danh mục ghi nhận nhập hàng trong báo cáo.' %}</p>
         </div>
     </div><!-- .box -->
 </div>

@@ -45,6 +45,29 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
         return 'SELECT t.* FROM ('.VSString::implode(' UNION ', $sql, '(%s)').') t';
     }
 
+    public function loadLastWithdraw($trackings = array()) {
+        if(empty($trackings)) return array();
+
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'withdraw');
+        $data = $this->query($sql);
+
+        if(empty($data)) return array();
+
+        $modelTrackingTime = VSModel::load($this,'TrackingTime');
+        $trackingItems = array();
+        foreach($data as $row) {
+            $trackingTime = $modelTrackingTime->parseEntity($row);
+            $trackingItem = $this->parseEntity($row);
+            $trackingItem->setTrackingTime($trackingTime);
+
+            $trackingItems[$trackingItem->getId()] = $trackingItem;
+
+            $trackings[$trackingItem->getTrackingId()]->addWithdrawTrackingItem($trackingItem);
+        }
+
+        return $trackingItems;
+    }
+
     public function loadLastQuantity($trackings = array()) {
         if(empty($trackings)) return array();
 

@@ -56,17 +56,10 @@
                                 {% set rowCount = warehouse.trackings|length %}
                                 {% for tracking in warehouse.trackings %}
                                 <tr>
-                                    <td>
-                                        <span class="warehouse-no">{{ loop.index }}</span>
-                                        <input type="hidden" name="tracking_ids[]" value="{{ tracking.getId }}" />
-                                    </td>
-                                    <td>{{ tracking.getProductTitle }}
-                                        <input type="hidden" name="product_ids[]" />
-                                    </td>
-                                    <td><input name="quantities[]" type="number" class="form-control" /></td>
-                                    <td>{{ tracking.unit.getTitle }}
-                                        <input type="hidden" name="units[]" />
-                                    </td>
+                                    <td><span class="warehouse-no">{{ loop.index }}</span></td>
+                                    <td>{{ tracking.getProductTitle }}</td>
+                                    <td><input name="trackings[{{ tracking.getId }}][quantity]" type="number" class="form-control" /></td>
+                                    <td>{{ tracking.unit.getTitle }}</td>
                                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
