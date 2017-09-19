@@ -598,8 +598,8 @@ class VSPosModel extends VSModelERP
         $dataTrackingItems = array();
         // For old tracking
         foreach ($data['trackings'] as $trackingId => $dataTracking) {
-            $deposit  = $dataTracking['deposit']
-            $quantity = $dataTracking['quantity']
+            $deposit  = $dataTracking['deposit'];
+            $quantity = $dataTracking['quantity'];
             if (empty($deposit) xor empty($quantity)) {
                 continue;
             }
@@ -697,7 +697,7 @@ class VSPosModel extends VSModelERP
                 'tracking_time_id' => $trackingTimeId,
             );
 
-            if (empty($deposit) {
+            if (empty($deposit)) {
                 $dataTrackingItem['deposit'] = $deposit;
             }
 
