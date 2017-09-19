@@ -45,7 +45,7 @@
                     <textarea rows="3" class="form-control" id="labels_intro" name="labels_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
                 {% if SETTING.s(REQUEST.vs(0) ~ '_label_file_image' , '0') %}
-                    {% fileinput REQUEST.vs(0) = label.getId type = 'image'  %}
+                    {% fileinput REQUEST.vs(0) = label.getId group = 'image'  %}
                 {% endif %}
                 <div class="row">
                     <div class="col-xs-4"><label>{% lang label_status = 'Trạng thái' %}</label>

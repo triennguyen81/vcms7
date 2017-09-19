@@ -48,7 +48,7 @@ class VSLabelBackendController extends VSControllerBackend
     {
         $moduleName = $this->__getModuleName();
         $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
+        $list       = $this->model->getByModule($moduleName);
         $this->view->render('Label/index', array(
             'list'   => $list,
             'module' => $module,
