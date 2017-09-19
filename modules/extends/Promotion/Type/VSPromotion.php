@@ -17,11 +17,11 @@ class VSPromotionType
     const PRODUCT_GROUP = 20; // Promotion by product group
 
     const TYPE = array(
-        self::COUPON_CODE   => "Mã khuyến mãi",
-        self::EARN_COIN     => "Tích luỹ xu",
-        self::USE_COIN      => "Sử dụng xu",
-        // self::DISCOUNT  => "Giảm giá trực tiếp",
-        self::QUANTITY      => "Số lượng",
-        self::PRODUCT_GROUP => "Nhóm sản phẩm",
+        self::COUPON_CODE   => 'Mã khuyến mãi',
+        self::EARN_COIN     => 'Tích luỹ xu',
+        self::USE_COIN      => 'Sử dụng xu',
+        // self::DISCOUNT  => 'Giảm giá trực tiếp',
+        self::QUANTITY      => 'Số lượng',
+        self::PRODUCT_GROUP => 'Nhóm sản phẩm',
     );
 }

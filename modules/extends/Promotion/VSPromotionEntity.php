@@ -124,6 +124,7 @@ class VSPromotionEntity extends VSEntity
     {
         return $this->__typeEntity;
     }
+
     public function setTypeEntity(VSPromotionTypeEntity $typeEntity)
     {
         $this->__typeEntity = $typeEntity;

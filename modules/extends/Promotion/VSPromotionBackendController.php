@@ -47,7 +47,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion        = $this->model->getItem($promotionId);
-            $modelStatistic   = VSModel::getInstance()->load($this->model, "Statistic");
+            $modelStatistic   = VSModel::getInstance()->load($this->model, 'Statistic');
             $modelCCLogs      = VSModel::getInstance()->load($this->modelCouponCode, 'CouponCodeLog');
             $statistic        = $modelStatistic->loadStatistic($promotion);
             $orderCouponCodes = $modelCCLogs->getCodeByOrder(VSArray::keys($statistic->orders()));
@@ -233,7 +233,6 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion = $this->model->getItem($id);
-            // ddd($promotion);
             // Get product images if type is coupon codes
             $productImgs = array();
             $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->products()));

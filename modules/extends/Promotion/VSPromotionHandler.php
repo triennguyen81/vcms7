@@ -187,14 +187,14 @@ class VSPromotionHandler
 
     public function calculateOrderItemCoinEarning(VSPromotionEntity $promotion, VSOrderItemEntity $orderItem)
     {
-        $total = $orderItem->total();
+        $total = $orderItem->getTotal();
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-            return ($total / $this->__valueToCoin) + $promotion->getValue();
+            return VSNumber::roundMiddle($total / $this->__valueToCoin + $promotion->getValue());
         }
         // For percent value type
         $coinEarning = $total / $this->__valueToCoin;
-        return $coinEarning + $coinEarning * $promotion->getValue() / 100;
+        return VSNumber::roundMiddle($coinEarning + ($coinEarning * $promotion->getValue() / 100));
     }
 
     /**
@@ -202,32 +202,38 @@ class VSPromotionHandler
      * @param  VSOrderEntity $order
      * @return integer
      */
-    public function calculateOrderCoinEarning(VSOrderEntity $order)
+    public function calculateOrderCoinEarning(VSOrderEntity $order, $promotionCache = true)
     {
         if (empty($this->__valueToCoin)) {
             return 0;
         }
 
-        $promotions = $this->getEarningCoinPromotions();
+        if ($promotionCache) {
+            $promotions = $this->getEarningCoinPromotions();
+        } else {
+            $modelPromotion = VSModel::getInstance()->load('Promotion');
+            $promotions     = $modelPromotion->getEarnCoinPromotionsByLog($order->getId());
+        }
+
         if (empty($promotions)) {
-            return $order->getTotal() / $this->__valueToCoin;
+            return VSNumber::roundMiddle($order->getTotal() / $this->__valueToCoin);
         }
 
         $totalCoinEarning = 0;
         foreach ($order->items() as $item) {
             $coinEarning = 0;
             foreach ($promotions as $promotion) {
-                if ($promotion->hasProductId($item->getProductId())) {
+                if ($promotion->hasProductId($item->getProductId()) && $order->getTotal() >= $promotion->getMinValue()) {
                     $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
                 } else {
-                    $coinEarning += $item->getTotal() / $this->__valueToCoin;
+                    $coinEarning += VSNumber::roundMiddle($item->getTotal() / $this->__valueToCoin);
                 }
             }
 
             $totalCoinEarning += $coinEarning;
         }
 
-        return VSNumber::roundDown($totalCoinEarning);
+        return $totalCoinEarning;
     }
 
     /**
@@ -256,16 +262,24 @@ class VSPromotionHandler
             return 0;
         }
 
+        $cart = VSModel::getInstance()->load('Cart')->get();
+        if ($cart instanceof VSCartEntity) {
+            if ($cart->total() < $promotion->getMinValue()) {
+                return 0;
+            }
+        }
+
         $total = $this->calculateCartItemTotal($cartItem);
         // For fixed value type
         if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
             $this->savePromotionId($promotion->getId());
-            return ($total / $this->__valueToCoin) + $promotion->getValue();
+            return VSNumber::roundMiddle(($total / $this->__valueToCoin) + $promotion->getValue());
         }
         // For percent value type
         $this->savePromotionId($promotion->getId());
         $coinEarning = $total / $this->__valueToCoin;
-        return $coinEarning + $coinEarning * $promotion->getValue() / 100;
+
+        return VSNumber::roundMiddle($coinEarning + $coinEarning * $promotion->getValue() / 100);
     }
 
     /**
@@ -323,38 +337,54 @@ class VSPromotionHandler
             if (empty($typeEntity->getQuantity()) && $promotion->getType() != VSPromotionType::PRODUCT_GROUP) {
                 $discountQuantity = $this->__quantity;
             } elseif ($typeEntity->getType() == VSPromotionQuantityType::EACH) {
-                $verifyTotal  = 0;
-                $verifyAmount = 0;
-                foreach ($cartItems as $k => $v) {
-                    // $k is product id
-                    // $v is cart item entity
-                    if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
-                        $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
-                        $verifyAmount++;
-                    }
-                }
-
-                if ($verifyAmount == count($productsQuantities)) {
-                    $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
-                }
-            } else {
-                // if discount product has exist
-                if ($discountProduct) {
-                    $verifyTotal  = 0;
+                if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
+                    $level        = 0;
                     $verifyAmount = 0;
                     foreach ($cartItems as $k => $v) {
                         // $k is product id
                         // $v is cart item entity
                         if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
-                            $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                            $tmp   = VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                            $level = $level == 0 ? $tmp : $level;
+
+                            if ($tmp < $level) {
+                                $level = $tmp;
+                            }
+
                             $verifyAmount++;
                         }
                     }
 
-                    if ($verifyAmount == count($productsQuantities) && $discountProduct->getId() == $item->id()) {
-                        $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
+                    if ($verifyAmount == count($productsQuantities)) {
+                        $discountQuantity = $level * $productsQuantities[$item->id()];
                     }
                 } else {
+                    // promotion type is quantity
+                    $discountQuantity = $quantity - $quantity % $typeEntity->getQuantity();
+                }
+            } else {
+                if ($promotion->getType() == VSPromotionType::PRODUCT_GROUP) {
+                    // if discount product has exist
+                    if ($discountProduct) {
+                        $verifyTotal  = 0;
+                        $verifyAmount = 0;
+                        foreach ($cartItems as $k => $v) {
+                            // $k is product id
+                            // $v is cart item entity
+                            if (array_key_exists($k, $appliedProducts) && $v->quantity() >= $productsQuantities[$k]) {
+                                $verifyTotal += VSNumber::roundDown($v->quantity() / $productsQuantities[$k]);
+                                $verifyAmount++;
+                            }
+                        }
+
+                        if ($verifyAmount == count($productsQuantities) && $discountProduct->getId() == $item->id()) {
+                            $discountQuantity = VSNumber::roundDown($verifyTotal / count($productsQuantities));
+                        }
+                    } else {
+                        $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
+                    }
+                } else {
+                    // promotion type is quantity
                     $discountQuantity = VSNumber::roundDown($quantity / $typeEntity->getQuantity());
                 }
             }

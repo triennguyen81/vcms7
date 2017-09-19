@@ -201,25 +201,29 @@ class VSOrderBackendController extends VSControllerBackend
         );
 
         try {
-            $order = $this->model->getItem($orderId);
+            $order        = $this->model->getItem($orderId);
+            $items        = $this->modelItem->getByOrderId($order->getId());
+            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $modelSubItem->loadSubItems($items);
+            $order->addItems($items);
             // Some process for finished status
             if ($newStatus == VSOrderStatus::FINISHED) {
                 // Coin update
                 if (!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
                     // Get order user
-                    $modelUser = VSModel::getInstance()->load("User");
+                    $modelUser = VSModel::getInstance()->load('User');
                     $user      = $modelUser->getItem($order->getUserId());
                     // Add coin to user
-                    $modelCoin = VSModel::getInstance()->load("Coin");
+                    $modelCoin = VSModel::getInstance()->load('Coin');
                     $modelCoin->addByOrder($order, $user);
                 }
 
                 // Product bought quantity update
-                $modelProduct         = VSModel::getInstance()->load("Product");
-                $modelProductTracking = VSModel::getInstance()->load($modelProduct, "Tracking");
+                $modelProduct         = VSModel::getInstance()->load('Product');
+                $modelProductTracking = VSModel::getInstance()->load($modelProduct, 'Tracking');
                 // Get order items
                 $items        = $this->modelItem->getByOrderId($order->getId());
-                $modelSubItem = VSModel::getInstance()->load($this->model, "SubItem");
+                $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
                 $modelSubItem->loadSubItems($items);
 
                 foreach ($items as $item) {
@@ -245,5 +249,26 @@ class VSOrderBackendController extends VSControllerBackend
         }
 
         VSJson::response($result);
+    }
+
+    // for testing
+    public function testUpdateStatus()
+    {
+        $orderId      = intval($this->request->get('orderId'));
+        $order        = $this->model->getItem($orderId);
+        $items        = $this->modelItem->getByOrderId($order->getId());
+        $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+        $modelSubItem->loadSubItems($items);
+        $order->addItems($items);
+
+        if (!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
+            // Calculate coin amount
+            if (VSModule::checkInstall('Promotion')) {
+                $coinAmount = VSPromotionHandler::getInstance()->calculateOrderCoinEarning($order, false);
+            } else {
+                $coinAmount = VSNumber::roundDown($order->getTotal() / VSSetting::s('coin_value_to_coin', '10000'));
+            }
+            ddd($coinAmount);
+        }
     }
 }

@@ -68,7 +68,7 @@ class VSPromotionPublicController extends VSControllerPublic
 
     public function account()
     {
-        $user        = $this->__checkLogin("promotion/account");
+        $user        = $this->__checkLogin('promotion/account');
         $couponCodes = $this->modelCouponCode->getPrivateCodeByUser($user);
 
         $this->view->make(array(

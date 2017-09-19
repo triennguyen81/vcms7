@@ -63,11 +63,15 @@
                             </a>
                         </th>
                         <th style="width: 100px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=start{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=value{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_value = "Giá trị" %}
                             </a>
                         </th>
-                        <th style="width: 80px">{% lang promotion_status = 'Trạng thái' %}</th>
+                        <th style="width: 80px">
+                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                {% lang promotion_status = 'Trạng thái' %}
+                            </a>
+                        </th>
                         <th style="width: 40px">{% lang promotion_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang promotion_delete = 'Xoá' %}</th>
                     </tr>

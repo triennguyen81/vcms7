@@ -81,8 +81,8 @@ class VSControllerPublic extends VSController
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
         $moduleName   = VSModule::parseModuleName($this);
-        $methodAction = "init" . ucfirst($actionName) . $moduleName;
-        $methodModule = "init" . $moduleName;
+        $methodAction = 'init' . ucfirst($actionName) . $moduleName;
+        $methodModule = 'init' . $moduleName;
 
         // Load all global processing
         $publicLoader->globalLoad($this);

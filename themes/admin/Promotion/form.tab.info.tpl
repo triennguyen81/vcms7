@@ -174,7 +174,7 @@
                     {% include 'User/list.users.tpl' %}
                 </div>
             </div>
-            {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined %}
+            {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined or promotion.typeEntity is empty %}
             <div class="row" id="products">
                 <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>

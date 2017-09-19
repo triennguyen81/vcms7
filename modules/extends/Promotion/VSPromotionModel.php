@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Trait" . DS . "VSModel.php";
+require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
 require_once __DIR__ . DS . 'Type' . DS . 'VSLoader.php';
 
 class VSPromotionModel extends VSModelBackend
@@ -17,35 +17,13 @@ class VSPromotionModel extends VSModelBackend
     protected $_primaryKey  = 'promotions_id';
     protected $_fieldPrefix = 'promotions_';
 
-    protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
-    protected $_objectPrefix = 'promotions_objects_';
-
-    protected $_tableCouponCode  = TABLE_PREFIX . 'promotion_coupon_codes';
-    protected $_couponCodePrefix = 'promotion_coupon_codes_';
-
-    protected $_tableLog  = TABLE_PREFIX . 'promotion_logs';
-    protected $_logPrefix = 'promotion_logs_';
-
-    protected $_promotions = array();
-
-    private $__modelCouponCode = null;
-    private $__modelQuantity   = null;
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::getInstance()->load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::getInstance()->load($this, "Quantity/");
-    }
-
     public function countObject(VSPromotionEntity $promotion, $object = null)
     {
         $objectName = VSModule::parseModuleName($object);
 
         $count = $this->count(
-            $this->_objectPrefix . "promotion_id=" . $promotion->getId() .
-            " AND " . $this->_objectPrefix . "object_type=" . $this->doQuote($objectName)
+            $this->_objectPrefix . 'promotion_id=' . $promotion->getId() .
+            ' AND ' . $this->_objectPrefix . 'object_type=' . $this->doQuote($objectName)
             , $this->_tableObject);
 
         return $count;
@@ -58,12 +36,13 @@ class VSPromotionModel extends VSModelBackend
      */
     public function getActiveCoinPromotionsByTime($timestamp = "")
     {
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "start <= " . $this->doQuote($timestamp) .
-        " AND " . $this->_fieldPrefix . "end >= " . $this->doQuote($timestamp) .
-        " AND (" . $this->_fieldPrefix . "type = " . VSPromotionType::USE_COIN .
-        " OR " . $this->_fieldPrefix . "type = " . VSPromotionType::EARN_COIN . ")" .
-        " ORDER BY " . $this->_fieldPrefix . "value DESC";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($timestamp) .
+        ' AND ' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($timestamp) .
+        ' AND ' . $this->_fieldPrefix . 'status=1' .
+        ' AND (' . $this->_fieldPrefix . 'type = ' . VSPromotionType::USE_COIN .
+        ' OR ' . $this->_fieldPrefix . 'type = ' . VSPromotionType::EARN_COIN . ')' .
+        ' ORDER BY ' . $this->_fieldPrefix . 'value DESC';
         $data = $this->query($sql);
 
         if (empty($data)) {
@@ -73,8 +52,8 @@ class VSPromotionModel extends VSModelBackend
         $promotions = $this->parseEntities($data);
 
         // Load products for earning coin promotion
-        $sqlProduct = "SELECT * FROM " . $this->_tableObject .
-        " WHERE " . $this->_objectPrefix . "promotion_id IN(" . VSString::implode(",", VSArray::keys($promotions)) . ")";
+        $sqlProduct = 'SELECT * FROM ' . $this->_tableObject .
+        ' WHERE ' . $this->_objectPrefix . 'promotion_id IN(' . VSString::implode(',', VSArray::keys($promotions)) . ')';
         $dataProduct = $this->query($sqlProduct);
         foreach ($dataProduct as $row) {
             $promotions[$row[$this->_objectPrefix . 'promotion_id']]->addObjectId('Product', $row[$this->_objectPrefix . 'object_id']);
