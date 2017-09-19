@@ -316,8 +316,7 @@ class VSArticleBackendController extends VSControllerBackend
             $this->view->render('article/index', array(
                 'list'      => $list,
                 'authors'   => $authors,
-                'users'     => $users,
-                'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
+                'users'     => $users
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
