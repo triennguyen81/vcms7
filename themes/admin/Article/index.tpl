@@ -15,9 +15,13 @@
                     <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
                 </div>
                 {% endif %}
-                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    {% lang article_btn_create = "Thêm mới" %}
-                </a>
+                {% hasperm REQUEST.vs(0)~'/create' %}
+                    <hasperm>
+                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
+                            {% lang article_btn_create = "Thêm mới" %}
+                        </a>
+                    </hasperm>
+                {% endperm %}
             </div>
         </div>
         <!-- /.box-header -->
@@ -27,19 +31,25 @@
             <div class="col-md-2">
                 <div id="sticker">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                        <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
-                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    {% hasperm REQUEST.vs(0)~'/delete' %}
+                        <hasperm>
+                            <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                        </hasperm>
+                    {% endperm %}
                 </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th>
-                            <div id="sticker" class="input-group">
-                                <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
-                            </div>
-                        </th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
+                            <th>
+                                <div id="sticker" class="input-group">
+                                    <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
+                                </div>
+                            </th>
+                        {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th>ID</th>
                         {% endif %}
@@ -65,15 +75,31 @@
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <th style="width: 100px">
-                            <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang global_order = 'Thứ tự' %}
-                            </a>
-                        </th>
+                            <th style="width: 100px">
+                                <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang global_order = 'Thứ tự' %}
+                                </a>
+                            </th>
                         {% endif %}
-                        {% hasperm REQUEST.vs(0)~'/changestatus' %}<th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>{% endperm %}
-                        <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                        {% hasperm REQUEST.vs(0)~'/delete' %}<th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>{% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/changestatus' %}
+                            <th style="width: 80px">
+                                <hasperm>{% lang article_status = 'Trạng thái' %}</hasperm>
+                            </th>
+                        {% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/edit' %}
+                            <th style="width: 40px">
+                                <hasperm>
+                                    {% lang article_edit = 'Sửa' %}
+                                </hasperm>
+                            </th>
+                        {% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/delete' %}
+                            <th style="width: 40px">
+                                <hasperm>
+                                    {% lang article_delete = 'Xoá' %}
+                                </hasperm>
+                            </th>
+                        {% endperm %}
                     </tr>
                 </thead>
                 <tbody>
@@ -83,9 +109,11 @@
                 {% endif %}
                 {% for key, row in list %}
                     <tr>
-                        <td>
-                            <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
-                        </td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
+                            <td>
+                                <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
+                            </td>
+                        {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <td>{{ row.getId }}</td>
                         {% endif %}
@@ -129,15 +157,31 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
                         {% endif %}
-                        {% hasperm REQUEST.vs(0)~'/changestatus' %}<td id="td-{{ row.getId }}"><hasperm>
-                            {% if row.getStatus %}
-                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                            {% else %}
-                            <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                            {% endif %}
-                        </hasperm></td>{% endperm %}
-                        <td><a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        {% hasperm REQUEST.vs(0)~'/delete' %}<td><hasperm><a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/changestatus' %}
+                            <td id="td-{{ row.getId }}">
+                                <hasperm>
+                                    {% if row.getStatus %}
+                                    <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                                    {% else %}
+                                    <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                                    {% endif %}
+                                </hasperm>
+                            </td>
+                        {% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/edit' %}
+                            <td>
+                                <hasperm>
+                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                </hasperm>
+                            </td>
+                        {% endperm %}
+                        {% hasperm REQUEST.vs(0)~'/delete' %}
+                            <td>
+                                <hasperm>
+                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                </hasperm>
+                            </td>
+                        {% endperm %}
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -160,13 +204,17 @@
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+{% endif %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+        {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
+            $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
-        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+            $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+        {% endif %}
 
         /*$('.btn-multi').click(function(e) {
             e.preventDefault();
