@@ -200,25 +200,25 @@ class VSWarehouseTrackingModel extends VSModelERP
                     'product_title' => $product->getTitle(),
                     'product_sku'   => $product->getSku(),
                     'unit_id'       => $unitId,
-                    'inventory'      => $quantity, // The intial quantity will be equal to deposit quantity
+                    'inventory'     => $quantity, // The intial quantity will be equal to deposit quantity
                     'status'        => 1,
                 ));
 
                 $inventory = $quantity;
             } else {
                 // If there is tracking record
-                $trackingId   = $tracking->getId();
-                $inventory = $tracking->getInventory();
+                $trackingId = $tracking->getId();
+                $inventory  = $tracking->getInventory();
                 // Re-enable if status is disabled
                 if ($tracking->getStatus() == 0) {
-                    $this->updateField($trackingId, 'status',1);
+                    $this->updateField($trackingId, 'status', 1);
                 }
             }
 
             $dataTrackingItems[] = array(
                 'tracking_id' => $trackingId,
                 'quantity'    => $quantity,
-                'inventory' => $inventory
+                'inventory'   => $inventory,
             );
 
             $count++;
@@ -314,7 +314,6 @@ class VSWarehouseTrackingModel extends VSModelERP
             }
 
             $dataTrackingItems[] = array(
-                'user_id'     => $userId,
                 'tracking_id' => $trackingId,
                 'withdraw'    => $withdraw,
                 'inventory'   => $inventory,
@@ -391,7 +390,6 @@ class VSWarehouseTrackingModel extends VSModelERP
             }
 
             $dataTrackingItems[] = array(
-                'user_id'     => $this->_getCreatorId(),
                 'tracking_id' => $trackingId,
                 'deposit'     => $deposit,
                 'inventory'   => $inventory,
@@ -445,7 +443,6 @@ class VSWarehouseTrackingModel extends VSModelERP
             }
 
             $dataTrackingItems[] = array(
-                'user_id'     => $userId,
                 'tracking_id' => $trackingId,
                 'deposit'     => $deposit,
                 'inventory'   => $inventory,

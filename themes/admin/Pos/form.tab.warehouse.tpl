@@ -58,18 +58,11 @@
                 {% set warehouseRowCount = pos.warehouse.trackings|length %}
                 {% for tracking in pos.warehouse.trackings %}
                 <tr>
-                    <td>
-                        <span class="warehouse-tracking-no">{{ loop.index }}</span>
-                        <input type="hidden" name="warehouse[tracking_ids][]" value="{{ tracking.getId }}" />
-                    </td>
-                    <td>{{ tracking.getProductTitle }}
-                        <input type="hidden" name="warehouse[product_ids][]" value="{{ tracking.getProductId }}" />
-                    </td>
-                    <td><input name="warehouse[deposits][]" type="number" class="warehouse-deposit form-control" /></td>
-                    <td><input name="warehouse[quantities][]" type="number" class="warehouse-quantity form-control" /></td>
-                    <td>{{ tracking.unit.getTitle }}
-                        <input type="hidden" name="warehouse[units][]" value="{{ tracking.unit.getId }}" />
-                    </td>
+                    <td><span class="warehouse-tracking-no">{{ loop.index }}</span></td>
+                    <td>{{ tracking.getProductTitle }}</td>
+                    <td><input name="warehouse[trackings][{{ tracking.getId }}][deposit]" type="number" class="warehouse-deposit form-control" /></td>
+                    <td><input name="warehouse[trackings][{{ tracking.getId }}][quantity]" type="number" class="warehouse-quantity form-control" /></td>
+                    <td>{{ tracking.unit.getTitle }}</td>
                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                     <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
@@ -80,10 +73,7 @@
                 </tr>
                 {% endfor %}
                 <tr>
-                    <td>
-                        <span class="warehouse-tracking-no">{{ warehouseRowCount+1 }}</span>
-                        <input type="hidden" name="warehouse[tracking_ids][]" />
-                    </td>
+                    <td><span class="warehouse-tracking-no">{{ warehouseRowCount+1 }}</span></td>
                     <td>
                         <select data-placeholder="{% lang pos_warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-tracking">
                             <option></option>
