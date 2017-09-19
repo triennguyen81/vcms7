@@ -76,15 +76,15 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postRemoveObject()
     {
-        $type       = $this->request->post('type');
-        $categoryId = $this->request->post('categoryId');
+        $object     = $this->request->post('object');
+        $categoryId = $this->request->post('category_id');
         $id         = $this->request->post('id');
 
         $result = array('status' => true);
 
         try {
             $modelCategoryObject = VSModel::load($this->model, 'Object');
-            $modelCategoryObject->removeFromItem($type, $id, $categoryId);
+            $modelCategoryObject->removeFromItem($object, $id, $categoryId);
         } catch (VSException $e) {
             $result['status']  = false;
             $result['message'] = $e->message();
@@ -97,8 +97,8 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $categoryId = $this->request->post('category_id');
-            $object       = $this->request->post('object');
-            $objectId         = $this->request->post('id');
+            $object     = $this->request->post('object');
+            $objectId   = $this->request->post('id');
 
             $modelCategoryObject = VSModel::load($this->model, 'Object');
             $modelCategoryObject->addToItem(array($categoryId), $object, $objectId);
@@ -365,10 +365,10 @@ class VSCategoryBackendController extends VSControllerBackend
 
             $categories = $this->model->getByModule($moduleName);
             $this->view->render('Category/index', array(
-                'categories'    => $categories,
-                'rootCategory'  => VSArray::first($categories),
-                'category'      => $category,
-                'module'        => $moduleName,
+                'categories'   => $categories,
+                'rootCategory' => VSArray::first($categories),
+                'category'     => $category,
+                'module'       => $moduleName,
             ), $id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

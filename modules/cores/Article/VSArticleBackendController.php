@@ -145,7 +145,7 @@ class VSArticleBackendController extends VSControllerBackend
     }
 
     /**
-     * Listing products action to add to somewhere (an HTML container).
+     * Listing articles action to add to somewhere (an HTML container).
      */
     public function selectList()
     {
@@ -172,7 +172,6 @@ class VSArticleBackendController extends VSControllerBackend
 
         $this->view->render('Article/list.select', array(
             'articles'    => $articles,
-            'articleImgs' => $articleImgs,
             'containerId' => $containerId,
             'modules'     => $modules,
             // 'categories'  => $categories,
