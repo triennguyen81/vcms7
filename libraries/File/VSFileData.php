@@ -69,7 +69,7 @@ class VSFileData {
     }
 
     private function __processCall($method, $args)
-    {
+    {if($method=='url')ddd($method);
         // Identify the declared property in child class
         $methodType = substr($method, 0, 3);
 

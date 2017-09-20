@@ -703,11 +703,10 @@ class VSProductPublicController extends VSControllerPublic
 
             $products = $this->model->getByAttributeValue($attribute->getId(), $id, $dataFilters);
             $modelAttribute->loadForObjects($products);
-            $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
+            VSFileHandler::requestFeatured('Product',VSArray::keys($products));
 
             $this->view->render('Product/attribute.item', array(
                 'products'     => $products,
-                'productImgs'  => $productImgs,
                 'filters'      => $attributes,
                 'totalProduct' => $this->model->getTotalRows(),
             ));
