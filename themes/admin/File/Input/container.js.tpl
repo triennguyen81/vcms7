@@ -17,8 +17,9 @@ $('body').on('ifChecked', '.file-featured-check', function() {
                 object_id: $objectId
             },
             success: function($response) {
-                $('#file-list-' + $object + '-' + $group + ' .file_representative').removeClass('file_representative');
+                $input.parents('.list-files').find('.file_representative').removeClass('file_representative');
                 $input.parents('.thumbnail').addClass('file_representative');
+                notie.alert(1, $response.message, 3);
             },
             fail: function($response) {
                 $vsAdmin.showError($response.message);
@@ -103,37 +104,34 @@ $('body').on('change', '.file_order', function() {
     updateFileInfo($(this), 'order');
 });
 
-function updateFileInfo(obj, key) {
-    var itemId = obj.data('object-id');
+function updateFileInfo($obj, $key) {
+    var $itemId = $obj.data('object-id');
 
-    if (itemId == '') {
+    if ($itemId == '') {
         return;
     }
 
-    obj.next().remove();
-    obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
-    obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+    $obj.next().remove();
+    $obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+    $obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
 
-    var request = $.ajax({
-        url: $baseURL + "file/UpdateData",
-        method: "POST",
+    $vsAdmin.post($baseURL + 'file/data/update', {
         data: {
-            key : key,
-            value : obj.val(),
-            id : obj.attr('data-file'),
-            objectType : obj.attr('data-object'),
-            itemId : itemId
+            key        : $key,
+            value      : $obj.val(),
+            id         : $obj.data('file'),
+            objectType : $obj.data('object'),
+            group      : $obj.data('group'),
+            itemId     : $itemId
+        },
+        success: function($response) {
+            $obj.parent().addClass('has-success');
+            $obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+        },
+        fail: function($response) {
+            $obj.parent().addClass('has-error');
+            $obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
         }
-    });
-
-    request.done(function(data) {
-        obj.parent().addClass('has-success');
-        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-        obj.parent().addClass('has-error');
-        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
     });
 }
 

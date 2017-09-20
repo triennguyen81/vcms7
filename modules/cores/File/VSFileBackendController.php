@@ -51,7 +51,9 @@ class VSFileBackendController extends VSControllerBackend
             $this->model->setfeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
 
-            VSAlert::setSuccess($this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công'));
+            $result['message'] = $this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công');
+
+            return $result;
         });
     }
 
@@ -64,6 +66,7 @@ class VSFileBackendController extends VSControllerBackend
                 break;
             case 'setfeatured':$this->__setFeaturedFile();
                 break;
+            case 'update':$this->__updateFileData();
         }
     }
 
@@ -1036,43 +1039,40 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__paramUrl);
     }
 
-    public function postUpdateData()
+    private function __updateFileData()
     {
-        $id         = $this->request->post('id');
-        $objectType = $this->request->post('objectType');
-        $itemId     = $this->request->post('itemId');
-        $key        = $this->request->post('key');
-        $value      = $this->request->post('value');
-        $data       = array();
+        VSJson::process(function () {
+            $id         = $this->request->post('id');
+            $objectType = $this->request->post('objectType');
+            $group      = $this->request->post('group');
+            $itemId     = $this->request->post('itemId');
+            $key        = $this->request->post('key');
+            $value      = $this->request->post('value');
+            $data       = array();
 
-        if ($key == 'title') {
-            $data['title'] = $value;
-        }
+            if ($key == 'title') {
+                $data['title'] = $value;
+            }
 
-        if ($key == 'desc') {
-            $data['description'] = $value;
-        }
+            if ($key == 'desc') {
+                $data['description'] = $value;
+            }
 
-        if ($key == 'alt') {
-            $data['alt'] = $value;
-        }
+            if ($key == 'alt') {
+                $data['alt'] = $value;
+            }
 
-        if ($key == 'url') {
-            $data['url'] = $value;
-        }
+            if ($key == 'url') {
+                $data['url'] = $value;
+            }
 
-        if ($key == 'order') {
-            $data['order'] = $value;
-        }
+            if ($key == 'order') {
+                $data['order'] = $value;
+            }
 
-        try {
             $file = $this->model->getItem($id);
-            $this->model->updateData($file, $objectType, $itemId, $data);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-
+            $this->model->updateData($file, $objectType, $itemId, $group, $data);
+        });
     }
 
     public function getList()

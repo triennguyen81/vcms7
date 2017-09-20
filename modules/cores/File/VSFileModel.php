@@ -22,9 +22,10 @@ class VSFileModel extends VSFile
     public $modelType = null;
     public $modelData = null;
 
-    public function updateData(VSEntity $file, $objectType, $itemId, $data = array())
+    public function updateData(VSEntity $file, $objectType, $itemId, $group, $data = array())
     {
         $updateData = array();
+        // $object     = VSVirtual::translateModule($objectType);
 
         foreach ($data as $k => $v) {
             $updateData[$this->_prefixData . $k] = $v;
@@ -36,6 +37,7 @@ class VSFileModel extends VSFile
                 $this->_prefixData . 'file_id'     => $file->getId(),
                 $this->_prefixData . 'object_type' => $objectType,
                 $this->_prefixData . 'object_id'   => $itemId,
+                $this->_prefixData . 'group'       => $group,
             ),
             '', $this->_tableData
         );

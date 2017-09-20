@@ -314,9 +314,9 @@ class VSArticleBackendController extends VSControllerBackend
             ));
 
             $this->view->render('article/index', array(
-                'list'      => $list,
-                'authors'   => $authors,
-                'users'     => $users
+                'list'    => $list,
+                'authors' => $authors,
+                'users'   => $users,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -388,16 +388,6 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $this->model->edit($id, $data);
-
-            if ($id) {
-                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $id);
-                }
-
-                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $id);
-                }
-            }
 
             $publicURL = $this->request->vs(0) . '/detail/' . $id;
             $msg       = sprintf(

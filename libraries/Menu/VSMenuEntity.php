@@ -51,8 +51,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
 
         try {
             $objectType = $this->getObjectType();
-            if(empty($objectType)) return null;
-            
+            if (empty($objectType)) {
+                return null;
+            }
+
             // Special case
             if ($objectType == 'CustomLink') {
                 $modelName = 'Menu';
@@ -109,6 +111,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
     {
         $menuPath = $this->getPath();
 
+        if (VSString::has($menuPath, 'http://')) {
+            $menuPath = VSString::replace($menuPath, VSURL::base(), '');
+        }
+
         // Return item slug with lang code prefix
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
 
@@ -126,6 +132,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $menuPath = $path->getReal();
         }
 
-        return VSString::getFirst($menuPath, '/');
+        return $menuPath;
     }
 }
