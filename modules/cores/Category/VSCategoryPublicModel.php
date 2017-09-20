@@ -193,18 +193,7 @@ class VSCategoryPublicModel extends VSCategory
         // First getting root module category
         $rootCategory = $this->getModuleRoot($moduleName);
         $rootCategory->setKey('@' . $moduleName);
-        $categoryIds = $this->_getChildren($rootCategory->getId());
-
-        $categories = array();
-        foreach ($categoryIds as $id) {
-            $node = $this->_items[$id];
-
-            if (!$node->getStatus()) {
-                continue;
-            }
-
-            $categories[$id] = $node;
-        }
+        $categories = $this->getChildren($rootCategory->getId());
 
         return $categories;
     }

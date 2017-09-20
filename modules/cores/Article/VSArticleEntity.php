@@ -156,12 +156,7 @@ class VSArticleEntity extends VSEntity
     public function __construct()
     {
     }
-    
-    public function getFiles(){
 
-       return VSFile::getInstance()->getDataByListIds('article',$this->getId());
-
-    }
     public function getCreatedDate()
     {
         $arr = explode(' ', $this->getCreatedAt());

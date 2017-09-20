@@ -119,7 +119,7 @@ class VSProductPublicController extends VSControllerPublic
         );
 
         $products    = $this->model->getAll($filters);
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        VSFileHandler::request('Product', VSArray::keys($products));
 
         $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . " " . $this->request->get('page') : '';
 
@@ -128,8 +128,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'products'    => $products,
-            'productImgs' => $productImgs,
+            'products'    => $products
         ));
     }
 
@@ -223,7 +222,7 @@ class VSProductPublicController extends VSControllerPublic
             'paging' => true,
         ));
 
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        VSFileHandler::requestFeatured('Product',VSArray::keys($products));
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load("Attribute");
@@ -233,7 +232,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
-            'productImgs'     => $productImgs,
         ));
     }
 
@@ -250,20 +248,15 @@ class VSProductPublicController extends VSControllerPublic
             $product         = $this->model->getItem($productId, true);
             $vars['product'] = $product;
 
-            $productImages             = array();
-            $productImages[$productId] = VSFile::getInstance()->getDataByListIds('Product', $productId);
+            $productIds[] = $productId;
             // Loading children images
             if ($product->isConfigurable()) {
-                $configurableIds = VSArray::keys($product->configurableProducts());
-                foreach ($configurableIds as $configurableId) {
-                    $productImages[$configurableId] = VSFile::getInstance()->getDataByListIds('Product', $configurableId);
-                }
+                $productIds = VSArray::merge($productIds,$product->configurableProducts());
             }
-            $vars['productImages'] = $productImages;
 
+            VSFileHandler::request('Product', $productIds);
             // Loading documents
-            $productDocuments         = VSFile::getInstance()->getDataByListIds('Product_doc', $productId);
-            $vars['productDocuments'] = $productDocuments;
+            // VSFileHandler::request('Product',$productId,'doc');
 
             // Get products in same categories
             if (VSSetting::s('product_public_detail_show_same_categories', 0)) {
@@ -279,12 +272,11 @@ class VSProductPublicController extends VSControllerPublic
                 $vars['sameCategoryProducts'] = $sameCategoryProducts;
             }
 
-            $productImgs = array();
             $products    = $this->model->getItems();
             if (count($products) > 1) {
-                $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+                VSFileHandler::requestFeatured(VSArray::keys($products));
             }
-            $vars['productImgs'] = $productImgs;
+
         } catch (VSException $e) {
             $this->error404();
         }

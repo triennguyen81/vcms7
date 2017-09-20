@@ -45,6 +45,7 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         VSDir::make($thumbPath);
         $result = VSImage::getInstance()->createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
+        
         if (true === $result) {
             return $imgThumbURL;
         }
