@@ -266,6 +266,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
             $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
@@ -387,7 +388,9 @@ class VSArticleBackendController extends VSControllerBackend
         $title = $this->request->post('title');
 
         try {
+            $this->model->start();
             $this->model->edit($id, $data);
+            $this->model->end();
 
             $publicURL = $this->request->vs(0) . '/detail/' . $id;
             $msg       = sprintf(
@@ -396,6 +399,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
             $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
