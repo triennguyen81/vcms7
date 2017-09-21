@@ -97,10 +97,11 @@ class VSFileHandler
             || !isset($this->__files[$objectType])
             || !isset($this->__files[$objectType][$group])
             || !isset($this->__files[$objectType][$group][$itemId])) {
+
             // Create no available file
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
-                'file_data_object_type' => $item->getModuleName(),
+                'file_data_object_type' => $objectType,
             ));
             $this->add($itemId, $fileData);
         }
