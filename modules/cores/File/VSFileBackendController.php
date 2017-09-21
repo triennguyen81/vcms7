@@ -111,6 +111,8 @@ class VSFileBackendController extends VSControllerBackend
                 $this->lang->t('file_folder_add_success', 'Thêm thư mục <b>%s (#%d)</b> đã được thêm vào <b>%s</b> thành công'),
                 $folder->getTitle(), $folder->getId(), $parentFolder->getTitle()
             ));
+
+            $result['model'] = $this->model;
         });
     }
 
