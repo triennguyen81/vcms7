@@ -25,6 +25,9 @@ $('body').on('ifChecked', '.file-featured-check', function() {
                 $vsAdmin.showError($response.message);
             }
         });
+    } else {
+        $input.parents('.list-files').find('.file_representative').removeClass('file_representative');
+        $input.parents('.thumbnail').addClass('file_representative');
     }
 });
 

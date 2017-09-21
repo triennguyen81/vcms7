@@ -47,8 +47,13 @@ class VSBannerBackendController extends VSControllerBackend
             $time = VSDateTime::parseInputDate($this->request->post('value'));
 
             $modelImage = VSModel::load($this->model, "Image");
+
+            $modelImage->start();
             $modelImage->updateField($id, $field, $time);
+            $modelImage->end();
         } catch (VSException $e) {
+            $modelImage->back();
+
             $result['status']  = false;
             $result['message'] = $e->message();
         }
@@ -87,13 +92,14 @@ class VSBannerBackendController extends VSControllerBackend
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Banner/form', array(
-                'data' => $this->model->parseEntity($this->request->post()),
+                'banner' => $this->model->parseEntity($this->request->post()),
             ));
 
             return;
         }
 
         try {
+            $this->model->start();
             if (false === $banner) {
                 $bannerId = $this->model->add($data);
                 $msg      = $this->lang->t('banner_add_success', "Thêm Banners mới thành công!");
@@ -102,15 +108,19 @@ class VSBannerBackendController extends VSControllerBackend
                 $bannerId = $banner->getId();
                 $msg      = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
             }
+            $this->model->end();
 
             VSFileHandler::request('Banner', $bannerId);
 
             VSAlert::setSuccess($msg);
             VSRedirect::to('Banner');
         } catch (VSException $e) {
+            $this->model->back();
+
             VSAlert::setError($e->message());
+
             $this->view->render('Banner/form', array(
-                'data' => $this->model->parseEntity($data),
+                'banner' => $this->model->parseEntity($data),
             ));
         }
     }
@@ -135,27 +145,23 @@ class VSBannerBackendController extends VSControllerBackend
 
     public function delete()
     {
-
         $id = $this->request->vs(2);
 
         try {
-
             $item = $this->model->getItem($id);
 
+            $this->model->start();
             $this->model->remove($id);
+            $this->model->end();
 
             $msg = sprintf($this->lang->t('delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
 
             VSAlert::setSuccess($msg);
-
         } catch (VSException $e) {
-
+            $this->model->back();
             VSAlert::setError($e->message());
-
         }
 
         VSRedirect::to('Banner');
-
     }
-
 }
