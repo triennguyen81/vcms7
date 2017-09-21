@@ -49,9 +49,9 @@
                     {% endperm %}
                     <td>{{ row.getId }}</td>
                     <td>
-                        {% if articleImgs[key].getImageUrl %}
-                            <a href="{{ articleImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ articleImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ articleImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ articleImgs[key].getName }}" />
+                        {% if FILE.getFeatured(row) is defined %}
+                            <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
                             </a>
                         {% endif %}
                     </td>
@@ -119,7 +119,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related articles
 $vsAdmin.initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
-initVSSelect();
+// initVSSelect();
 
 // Add selected related articles
 $('#frm-add-articles').submit(function(e){

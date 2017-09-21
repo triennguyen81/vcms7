@@ -6,7 +6,7 @@
     border: 1px solid #ccc;
     padding: 5px 20px 5px 5px;
     background-color: #f7f7f7;
-    height: 103px;
+    height: 113px;
 }
 .article-item-title {
     display: block;

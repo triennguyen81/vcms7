@@ -135,12 +135,11 @@ class VSArticleBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
-            'items'       => $items,
-            'articleImgs' => $articleImgs,
-            'ajax'        => true,
+            'items' => $items,
+            'ajax'  => true,
         ));
     }
 
@@ -156,9 +155,12 @@ class VSArticleBackendController extends VSControllerBackend
         $filters['paging']     = true;
 
         try {
-            // Flag to get all article, no virtual module filter
-            $this->model->virtualFilter = false;
-            $articles                   = $this->model->getAll($filters);
+            if (!isset($filters['module']) || empty($filters['module'])) {
+                // Flag to get all article, no virtual module filter
+                $this->model->virtualFilter = false;
+            }
+
+            $articles = $this->model->getAll($filters);
             // $categories = $this->modelCategory->getByModule('Article');
         } catch (VSException $e) {
             VSAlert::setError($e->message());

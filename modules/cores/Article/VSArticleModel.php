@@ -149,7 +149,7 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
-        && !empty($data['article_ids'])) {
+            && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
         }
 
@@ -487,13 +487,13 @@ class VSArticleModel extends VSModelBackend
                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             }
 
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting.' DESC';
+            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY '.$this->_buildSortQuery($filters['sort']);
+                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -530,7 +530,7 @@ class VSArticleModel extends VSModelBackend
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_categoryObjectTable . ' co
-            ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey .'
+            ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . '
             AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . '
             WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($id) . '
             ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
