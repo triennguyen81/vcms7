@@ -51,6 +51,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->model->setfeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
 
+            $result['model']   = $this->model;
             $result['message'] = $this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công');
 
             return $result;

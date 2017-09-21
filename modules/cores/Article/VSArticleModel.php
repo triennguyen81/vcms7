@@ -162,14 +162,16 @@ class VSArticleModel extends VSModelBackend
      */
     protected function _editHookProcess($itemId, $data = array())
     {
-        $this->__addTags($itemId, $data['article_tags']);
+        if (isset($data['article_tags'])) {
+            $this->__addTags($itemId, $data['article_tags']);
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {
             $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
-
+        ddd($data);
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
@@ -563,11 +565,15 @@ class VSArticleModel extends VSModelBackend
             $modelProduct = VSModel::load('Product');
             $products     = $modelProduct->getRelatedProducts('Article', $article->getId());
             $article->addProducts($products);
+            // Get product images
+            VSFileHandler::requestFeatured('Article', VSArray::keys($article->products()));
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $articles = $this->getRelatedArticles('Article', $article->getId());
             $article->addArticles($articles);
+            // Get article images
+            VSFileHandler::requestFeatured('Article', VSArray::keys($article->articles()));
         }
 
         return $article;

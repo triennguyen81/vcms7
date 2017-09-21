@@ -101,23 +101,20 @@ class VSArticleBackendController extends VSControllerBackend
     /**
      * Delete a related article from an object.
      */
-    public function deleteRelated()
+    public function postDeleteRelated()
     {
-        $objectId   = $this->request->vs(2);
-        $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('article_id');
+        VSJson::process(function () {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('article_id');
 
-        $result = array('status' => true, 'message' => '');
+            $result = array('status' => true, 'message' => '');
 
-        try {
+            $this->model->start();
             $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
-        } catch (VSException $e) {
-            $response['status']  = false;
-            $response['message'] = $e->message();
-        }
-
-        VSJson::response($response);
+            $this->model->end();
+            // $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
+        });
     }
 
     /**
@@ -343,11 +340,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'article'    => $article,
             );
 
-            if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
-                && VSModule::checkInstall('Product')) {
-                // Get product images
-                VSFileHandler::requestFeatured('Article', VSArray::keys($article->products()));
-            }
+            VSFileHandler::request('Article', $article->getId());
 
             $this->view->render('Article/form', $arrData, $articleId);
         } catch (VSException $e) {
@@ -369,6 +362,8 @@ class VSArticleBackendController extends VSControllerBackend
             'title' => 'required',
             'slug'  => 'required',
         ), false);
+
+        VSFileHandler::request('Article', $this->request->post('id'));
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
