@@ -22,7 +22,7 @@
         <a target="_blank" href="{{ ROOT_URL }}{{ langPath }}{{ item.getAlias }}"><i class="fa fa-external-link"></i></a>
     </td>
     <td>
-        <a data-objact="delete" data-objname="{{ item.getAlias }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+        <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getAlias }}" data-toggle="modal" data-target="#modal-confirm" href="#">
             <i class="text-red fa-2x fa fa-close">&nbsp;</i>
         </a>
     </td>
