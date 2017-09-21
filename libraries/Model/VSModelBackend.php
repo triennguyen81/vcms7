@@ -80,13 +80,16 @@ class VSModelBackend extends VSModel
         }
 
         // Check if slug existed
-        if($this->_entity->hasField('slug')) {
-            if(VSSetting::s('seo_disable_slug',0) == 0) {
-                $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
-                if($result > 0) {
-                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+        if ($this->_entity->hasField('slug')) {
+            if (VSSetting::s('seo_disable_slug', 0) == 0) {
+                $result = $this->count($this->_fieldPrefix . "slug=" . $this->doQuote($data['slug']));
+                if ($result > 0) {
+                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác", 'global_slug_duplicated');
                 }
-            } else $data['slug'] .= '-'.VSString::random(32);
+            } else {
+                $data['slug'] .= '-' . VSString::random(32);
+            }
+
         }
 
         $this->_entity->init($data, $this->_fieldPrefix);
@@ -206,7 +209,7 @@ class VSModelBackend extends VSModel
 
         if (!empty($data['files'])) {
             $modelFile = VSModel::load('File');
-            $modelFile->addData($this->_entity, $data['files']);
+            $modelFile->addData($item, $data['files']);
         }
 
         if ($this->_entity->hasField('slug')

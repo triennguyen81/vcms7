@@ -12,6 +12,8 @@
 </style>
 {% endblock custom_css %}
 {% block body %}
+{# set browserUrl = '&return=list&object=' ~ browserSetting.object ~ '&group=' ~ browserSetting.group #}
+{% set browserUrl = '&' ~ STRING.removeFirst(REQUEST.getQueryUri(), '&') %}
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
@@ -27,13 +29,14 @@
 			</div><!-- .box-header -->
 			<div class="box-body table-responsive">
 				{% include 'partials/ajax.messagebox.tpl' %}
+
 				{% include 'File/breadcrumb.tpl' %}
 				<table class="table table-hover table-striped">
 					<thead>
 						<tr>
 							<th style="width: 40px;">{% if browserSetting.limit(1) > 1 %}<input id="chk-all-file" name="chkAll" class="minimal" type="checkbox">{% endif %}</th>
 							<th style="width: 120px; ">
-								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}{{ action }}/{{ currentFolder.getParentId }}" title="{% lang global_back = 'Về thư mục cha' %}">
+								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}{{ action }}/{{ currentFolder.getParentId ~ browserUrl }}" title="{% lang global_back = 'Về thư mục cha' %}">
 								<i class="fa fa-long-arrow-left fa-2x"></i></a>{% endif %}
 							</th>
 							<th>{% lang file_name = 'Tên file' %}</th>
@@ -48,24 +51,24 @@
 						<tr>
 							<td>&nbsp;</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ browserUrl }}" title="{{ folder.getTitle }}">
 									<i class="fa fa-folder fa-2x icon-folder"></i>
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ browserUrl }}" title="{{ folder.getTitle }}">
 									{{ folder.getTitle }}
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ browserUrl }}" title="{{ folder.getTitle }}">
 									{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
 								</a>
 							</td>
-							<td><a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
+							<td><a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ browserUrl }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
 								({{ folder.numberOfChildren|number_format }})</a></td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ browserUrl }}" title="{{ folder.getTitle }}">
 									{{ folder.getCreatedAt|date('d/m/Y') }}
 								</a>
 							</td>
@@ -84,7 +87,6 @@
 								<input data-url="{{ file.getURL }}" name="chk_file_ids[]" class="chk-file minimal" type="{{ selectType }}" value="{{ file.getId }}" />
 							</td>
 							<td class="file_image">
-
 								{% if file.getExtension in fileIcon|keys %}
 								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
 								{% else %}
