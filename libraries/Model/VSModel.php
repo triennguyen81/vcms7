@@ -335,6 +335,10 @@ class VSModel
             // Reset entity
             $this->_entity->setId(null);
 
+            if (empty($fieldPrefix)) {
+                $fieldPrefix = $this->_fieldPrefix;
+            }
+
             $item                         = clone $this->_entity->init($data, $fieldPrefix);
             $this->_items[$item->getId()] = $item;
 
@@ -901,9 +905,9 @@ class VSModel
 
         if (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
-        }elseif (VSModule::checkInstall($parsedClassName)) {
+        } elseif (VSModule::checkInstall($parsedClassName)) {
             $customClass = VS . $customName;
-        }  else {
+        } else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
             $customClass  = VS . $splitedNames[1] . $customName;
         }
