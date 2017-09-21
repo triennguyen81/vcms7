@@ -335,10 +335,6 @@ class VSModel
             // Reset entity
             $this->_entity->setId(null);
 
-            if (empty($fieldPrefix)) {
-                $fieldPrefix = $this->_fieldPrefix;
-            }
-
             $item                         = clone $this->_entity->init($data, $fieldPrefix);
             $this->_items[$item->getId()] = $item;
 

@@ -106,11 +106,15 @@ class VSFileHandler
             $this->add($itemId, $fileData);
         }
 
-        if (null === $fileId) {
+        if (null === $fileId && isset($this->__files[$objectType][$group][$itemId])) {
             return $this->__files[$objectType][$group][$itemId];
         }
 
-        return $this->__files[$objectType][$group][$itemId][$fileId];
+        if (isset($this->__files[$objectType][$group][$itemId][$fileId])) {
+            return $this->__files[$objectType][$group][$itemId][$fileId];
+        }
+
+        return null;
     }
 
     /**

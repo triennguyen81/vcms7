@@ -122,7 +122,7 @@ class VSContactPublicController extends VSControllerPublic
 
             $this->view->render('Contact/index', array(
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
-                'contact'        => $this->model->parseEntity($this->request->post()),
+                'contact'        => $this->model->parseEntity($this->request->post(), $this->model->getFieldPrefix()),
                 'captcha'        => $captcha->imageURL(),
             ));
         }
