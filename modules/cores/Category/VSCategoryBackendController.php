@@ -400,8 +400,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 'list'          => $list,
                 'edit'          => true,
                 'module'        => $moduleName,
-                'listFiles'     => $fileModel->getDataByListIds('category', intval(VSRequest::post('id'))),
-                'listFilesIcon' => $fileModel->getDataByListIds('category_icon', intval(VSRequest::post('id'))),
             ));
             return;
         }
@@ -410,29 +408,24 @@ class VSCategoryBackendController extends VSControllerBackend
         $title = $data['title'];
 
         try {
+            $this->model->start();
             $this->model->edit($id, $data);
-
-            // Insert images categories to file data
-            $listFileIds = $this->request->post('hd_file_category_ids');
-            $listIconIds = $this->request->post('hd_file_category_icon_ids');
-            $fileModel->addData($listFileIds, 'category', $id);
-            $fileModel->addData($listIconIds, 'category_icon', $id);
+            $this->model->end();
 
             $msg = sprintf($this->lang->t('edit_success', 'Danh mục %s (#%d) được cập nhật thành công!'), $title, $id);
             VSAlert::setSuccess($msg);
 
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
+            $this->model->back();
+            
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
             VSAlert::setError($e->message());
             $this->view->render('category/index', array(
                 'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
-                'edit'          => true,
                 'module'        => $moduleName,
-                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
-                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ));
         }
     }

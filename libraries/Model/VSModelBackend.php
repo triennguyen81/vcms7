@@ -192,7 +192,6 @@ class VSModelBackend extends VSModel
         $item   = $this->parseEntity($data, $this->_fieldPrefix);
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
-            $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 

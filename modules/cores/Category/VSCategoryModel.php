@@ -85,10 +85,10 @@ class VSCategoryModel extends VSCategory
         } catch (VSException $e) {return array();}
 
         $categories = array();
-        foreach ($levels as $id => $level) {
-            $node = $this->_items[$id];
+        foreach ($levels as $categoryId => $level) {
+            $node = $this->_items[$categoryId];
             $node->setLevel($level - 1);
-            $categories[$id] = $node;
+            $categories[$categoryId] = $node;
         }
 
         return $categories;
@@ -141,51 +141,50 @@ class VSCategoryModel extends VSCategory
         return $category;
     }
 
-    public function edit($id = 0, $data = array())
+    /**
+     * Edit a category.
+     * @param  integer $categoryId
+     * @param  array   $data [description]
+     * @return VSCategoryEntity
+     */
+    public function edit($categoryId = 0, $data = array())
     {
-        $oldItem = $this->getNode($id);
-        $item    = clone $this->_entity->init($data, $this->_fieldPrefix);
+        $parentId = intval($data['parent_id']);
+        if (empty($parentId)) {
+            throw new VSException(
+                'Id danh mục cha rỗng', 'category_edit_parent_id_empty'
+            );
+        }
+
+        $oldItem = $this->getNode($categoryId);
 
         // Check if admin choose itself as parent category
-        if ($oldItem->getId() == $item->getParentId()) {
+        if ($oldItem->getId() == $parentId) {
             throw new VSException(
                 'Không thể chọn danh mục đang chỉnh sửa là danh mục cha',
                 'category_update_self_parent'
             );
         }
 
-        // Begin transaction
-        $this->start();
         // Check if parent id has changed
-        if ($oldItem->getParentId() != $item->getParentId()) {
-            $parentNode = $this->getNode($item->getParentId());
-            $result     = $this->moveNodeAtIndex($oldItem, $parentNode);
-            if ($result === false) {
-                $this->back();
-                throw new VSException('Có lỗi xảy ra trong quá trình chuyển vị trí danh mục', 'category_update_move_error');
-            }
+        if ($oldItem->getParentId() != $parentId) {
+            $parent = $this->getNode($parentId);
+            $result = $this->moveNodeAtIndex($oldItem, $parentNode);
         }
 
-        $result = $this->updateNode($id, $item->getMappingData());
-        if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục', 'category_update_error');
-        }
-
-        $this->__saveAttribute($id, $data);
-
-        $this->end();
+        $item = $this->updateNode($categoryId, $data);
+        $this->__saveAttribute($categoryId, $data);
         VSModel::load('Path')->editPath($oldItem, $item);
 
-        return true;
+        return $category;
     }
 
-    // public function remove($id = 0)
+    // public function remove($categoryId = 0)
     // {
     //     $this->start();
     //     try {
-    //         $this->deleteNode($id);
-    //         unset($this->_items[$id]);
+    //         $this->deleteNode($categoryId);
+    //         unset($this->_items[$categoryId]);
     //     } catch (VSException $e) {
     //         $this->back();
     //         throw $e;
