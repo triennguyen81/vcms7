@@ -3,7 +3,6 @@
     {{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Banner") }}
 {% endblock %}
 {% block body %}
-{% hasperm 'banner/add' 'banner/edit' %}
 <div class="col-md-12">
     <hasperm>
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ banner.getId }}" method="post" enctype="multipart/form-data">
@@ -105,7 +104,7 @@
     </form>
     </hasperm>
 </div>
-{% endperm %}
+
 {% endblock %}
 {% block custom_js %}
 {% include 'File/Input/container.js.tpl' %}
