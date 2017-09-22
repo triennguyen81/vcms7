@@ -360,6 +360,7 @@ class VSString implements VSInterfaceLibrary
         return $arr;
     }
 
+
     /**
      * Converts the string into an URL slug. This includes replacing non-ASCII
      * characters with their closest ASCII equivalents, removing remaining

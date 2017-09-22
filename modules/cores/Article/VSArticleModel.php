@@ -236,7 +236,9 @@ class VSArticleModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
-        $this->__addTags($itemId, $data['article_tags']);
+        if(!empty($data['article_tags'])) {
+            $this->__addTags($itemId, $data['article_tags']);
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {

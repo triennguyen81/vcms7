@@ -373,7 +373,7 @@ class VSPath extends VSModelBackend
      * @return integer       - Duplicated number.
      */
     protected function _getDuplicatedCount($slug = "")
-    {
+    {if(empty($slug)) ddd($this->_entity);
         return $this->max(
             $this->_fieldPrefix . 'duplicated_count',
             array(
@@ -419,6 +419,8 @@ class VSPath extends VSModelBackend
 
         $itemSlug         = VSString::slugify($text);
         $itemSlug         = $this->_getOriginalSlug($itemSlug);
+        if(empty($itemSlug)) $itemSlug = $text;
+
         $duplicatedNumber = $this->_getDuplicatedCount($itemSlug);
         if ($duplicatedNumber > 0) {
             $itemSlug .= "-" . $duplicatedNumber;

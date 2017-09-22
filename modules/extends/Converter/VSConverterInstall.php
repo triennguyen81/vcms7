@@ -1,13 +1,13 @@
 <?php
 /**
- * Class VSImporterInstall
+ * Class VSConverterInstall
  * @category Module
  * @package Importer
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-class VSImporterInstall extends VSInstaller implements VSInstallerInterface
+class VSConverterInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -40,7 +40,7 @@ class VSImporterInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Chuyển đổi dữ liệu', 'importer')->setIcon('database');
+        $this->addMenu('Chuyển đổi dữ liệu', 'converter')->setIcon('database');
         // Adding settings
         // Table schema
 

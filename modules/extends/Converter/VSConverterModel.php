@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSImporterModel
+ * Class VSConverterModel
  * @category Module
  * @package Importer
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-class VSImporterModel extends VSModelBackend
+class VSConverterModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName   = '';

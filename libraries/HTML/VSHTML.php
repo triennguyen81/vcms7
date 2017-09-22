@@ -25,11 +25,11 @@ class VSHTML
 
     public static function encode($str)
     {
-        $str = htmlentities($str, ENT_QUOTES);
+        return htmlentities($str, ENT_QUOTES);
     }
 
     public static function decode($str)
     {
-        $str = html_entity_decode($str, ENT_QUOTES);
+        return html_entity_decode($str, ENT_QUOTES);
     }
 }

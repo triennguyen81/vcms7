@@ -17,6 +17,8 @@ class VSFileType extends VSModelBackend
     protected $_fieldPrefix    = "file_types_";
     private static $__instance = null;
 
+    private $__extensions = [];
+
     /**
      * GetInstance
      * @return $__instance
@@ -60,18 +62,24 @@ class VSFileType extends VSModelBackend
      * @return VSFileTypeEntity
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getByExtension($extension = '')
+    public static function getByExtension($extension = '')
     {
         if (empty($extension)) {
             return false;
         }
 
-        $data = $this->first(array(),
-            array($this->_fieldPrefix.'extension' => $extension)
+        $type = self::getInstance();
+        if(isset($type->__extensions[$extension])) return $type->__extensions[$extension];
+
+        $data = $type->first(array(),
+            array($type->_fieldPrefix.'extension' => $extension)
         );
 
         if(empty($data)) return false;
 
-        return $this->parseEntity($data);
+        $fileType = $type->parseEntity($data);
+        $type->__extensions[$extension] = $fileType;
+
+        return $fileType;
     }
 }

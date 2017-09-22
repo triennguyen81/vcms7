@@ -75,7 +75,7 @@ class VSModelBackend extends VSModel
      */
     public function add($data = array())
     {
-        if ($this->_entity->hasField('virtual')) {
+        if ($this->_entity->hasField('virtual') && empty($data['virtual'])) {
             $data['virtual'] = VSRequest::vs(0);
         }
 

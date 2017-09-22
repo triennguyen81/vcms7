@@ -43,6 +43,9 @@ class VSBinaryTree extends VSModelBackend
         }
     }
 
+    public function setCurrentLanguage($languageCode = '') {
+        $this->_currentLang = $languageCode;
+    }
     /**
      * Get root item in Binary Tree, considered as language node if $this->_useLanguageRoot is true.
      * @return VSBinaryTreeEntity or its inherited entity.

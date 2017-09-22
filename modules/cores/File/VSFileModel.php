@@ -22,6 +22,25 @@ class VSFileModel extends VSFile
     public $modelType = null;
     public $modelData = null;
 
+    public function getByName($name = '') {
+        $data = $this->first(array(),array(
+            $this->_fieldPrefix.'name' => $name
+        ));
+
+        if(empty($data)) return false;
+
+        return $this->parseEntity($data);
+    }
+
+    /**
+     * Check if a file name existed.
+     * @param  string  $name
+     * @return boolean
+     */
+    public function hasName($name = '') {
+        return $this->count($this->_fieldPrefix.'name = '.$this->doQuote($name)) > 0;
+    }
+
     public function updateData(VSEntity $file, $objectType, $itemId, $group, $data = array())
     {
         $updateData = array();

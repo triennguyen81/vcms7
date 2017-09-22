@@ -1,0 +1,175 @@
+<?php
+/**
+ * Class VSConverterBackendController
+ * @category Module
+ * @package Importer
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+require_once __DIR__.DS.'Tools'.DS.'VSConverterMapObject'.PHP_EXT;
+require_once __DIR__.DS.'Tools'.DS.'VCMS5.x'.DS.'VSModules'.PHP_EXT;
+
+class VSConverterBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+
+    const TOOL_PATH = __DIR__.DS.'Tools'.DS;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model = VSModel::load($this);
+    }
+
+    public function custom() {
+        $customToolPath = __DIR__.DS."CustomTools".DS;
+        $toolName = ucfirst(VSString::removeLast($this->request->vs(2),"?"));
+        $toolClass = VS.$toolName."Converter";
+        $toolFilename = VS.$toolName.PHP_EXT;
+        $toolPath = $customToolPath.$toolFilename;
+
+        try {
+            if(!VSFile::exists($toolPath)) {
+                throw new VSException(__METHOD__." - File not found: ".$toolPath);
+            }
+
+            require_once $toolPath;
+            if(!class_exists($toolClass)) {
+                throw new VSException(__METHOD__." - Class not found: ".$toolClass);
+            }
+
+            $converter = new $toolClass;
+            if(!method_exists($converter,'run')) {
+                throw new VSException(__METHOD__." - Method not found: ".$toolClass."::run");
+            }
+
+            $converter->run($this);
+            VSAlert::setSuccess("Converting by custom tool [".$toolName."] successfully!");
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to("importer");
+    }
+
+    public function postMap() {
+        $convertModule = $this->request->vs(2);
+        $data = $this->request->post();
+
+        foreach($data['maps'] as $sourceId => $destinationId) {
+            if(empty($destinationId)) {
+                unset($data['maps'][$sourceId]);
+            }
+        }
+
+        VSSession::set('converter_map_data', $data['maps']);
+        VSRedirect::to('converter/convert/'.$convertModule.'&page=1');
+    }
+
+    public function convert() {
+        $convertModule = $this->request->vs(2);
+        $listModules = VSConverterModule::LIST;
+
+        if(empty($convertModule)) {
+            $data = VSSession::get('converter_modules');
+
+            foreach($data as $sourceModule => $destinationModule) {
+                $sourceModule = ucfirst($sourceModule);
+                $converterPath = self::TOOL_PATH.'VCMS5.x'.DS.'VS'.$sourceModule.'Converter'.PHP_EXT;
+                if(VSFile::isValid($converterPath)) {
+                    unset($data[$sourceModule]);
+                    VSSession::set('converter_modules', $data);
+                    VSSession::set('converter_destination_module', $destinationModule);
+                    VSRedirect::to('converter/convert/'.$sourceModule);
+                }
+
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('converter_not_exists', 'Bộ chuyển đổi dữ liệu cho module <b>%s (%s)</b> không tồn tại!'),
+                    $sourceModule, $listModules[$sourceModule]
+                ));
+            }
+
+            $this->view->render('Converter/index',array(
+                'modules' => $listModules
+            ));
+
+            return;
+        }
+
+        $convertModule  = ucfirst($convertModule);
+
+        $converterPath = self::TOOL_PATH.'VCMS5.x'.DS.'VS'.$convertModule.'Converter'.PHP_EXT;
+        require_once $converterPath;
+
+        $converterClass = 'VS'.$convertModule.'Converter';
+        $converter = new $converterClass;
+    }
+
+    public function postConvert() {
+        $data = $this->request->post();
+        foreach($data['modules'] as $module => $destination) {
+            if(empty($destination)) unset($data['modules'][$module]);
+        }
+
+        VSSession::set('converter_modules', $data['modules']);
+        VSRedirect::to('converter/convert');
+    }
+
+    // /**
+    //  * Process selected columns and redirect to start converting.
+    //  */
+    // public function postColumns() {
+    //     $data = $this->request->post();
+    //
+    //     VSSession::set('import_data', $data);
+    //     VSRedirect::to("importer/convert");
+    // }
+    //
+    // public function getColumns() {
+    //     try {
+    //         $srcTableName = $this->request->vs(2);
+    //         $desTableName = $this->request->vs(3);
+    //
+    //         $this->model->setTableName($srcTableName);
+    //         $srcColumns = $this->model->getColumns();
+    //
+    //         $this->model->setTableName($desTableName);
+    //         $desColumns = $this->model->getColumns();
+    //
+    //         $this->view->render('Importer/columns',array(
+    //             'srcTableName' => $srcTableName,
+    //             'desTableName' => $desTableName,
+    //             'srcColumns' => $srcColumns,
+    //             'desColumns' => $desColumns
+    //         ));
+    //     }
+    //     catch(PDOException $e) {
+    //         echo $e->getMessage();
+    //     }
+    //     catch(VSException $e) {
+    //         echo $e->message();
+    //     }
+    // }
+
+    public function index() {
+        $this->view->make(array(
+            'modules' => VSConverterModule::LIST
+        ));
+    }
+}

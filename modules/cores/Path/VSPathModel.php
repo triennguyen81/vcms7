@@ -345,9 +345,10 @@ class VSPathModel extends VSPath
             return;
         }
 
-        // Begin transaction
-        $this->start();
-
+        if(empty($entity->getSlug())) {
+            throw new VSException(__METHOD__.' - Slug is empty');
+        }
+        
         $ignorePath = VSJson::decodeFile($this->__jsonName);
         $moduleName = $entity->getModuleName();
         if (in_array($moduleName, $ignorePath)) {
@@ -429,7 +430,10 @@ class VSPathModel extends VSPath
         $slug  = trim($slug, '/');
         $parts = explode('/', $slug);
         foreach ($parts as $k => $v) {
-            $parts[$k] = VSString::slugify($v);
+            $slugged = VSString::slugify($v);
+            if(empty($slugged) && !empty($v)) {
+                $parts[$k] = $v;
+            } else $parts[$k] = $slugged;
         }
 
         $slug = implode('/', $parts);
