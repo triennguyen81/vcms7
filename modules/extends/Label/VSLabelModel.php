@@ -25,7 +25,7 @@ class VSLabelModel extends VSBinaryTree
     protected $_rootModules = array();
 
     use VSLabelModelTrait;
-    
+
     /**
      * GetInstance
      * @return $__instance
@@ -398,37 +398,29 @@ class VSLabelModel extends VSBinaryTree
 
     public function edit($id = 0, $data = array())
     {
+        $parentId = intval($data['parent_id']);
+        if (empty($parentId)) {
+            throw new VSException(
+                'Id mục cha rỗng', 'label_edit_parent_id_empty'
+            );
+        }
+
         $oldItem = $this->getNode($id);
-        $item    = $this->_entity->init($data);
 
         // Check if admin choose itself as parent label
-        if ($oldItem->getId() == $item->getParentId()) {
+        if ($oldItem->getId() == $parentId) {
             throw new VSException(
                 'Không thể chọn danh mục đang chỉnh sửa là danh mục cha',
                 'label_update_self_parent'
             );
         }
 
-        // Begin transaction
-        $this->start();
-
         // Check if parent id has changed
-        if ($oldItem->getParentId() != $item->getParentId()) {
-            $result = $this->moveNodeAtIndex($id, $item->getParentId());
-            if ($result === false) {
-                $this->back();
-                throw new VSException('Có lỗi xảy ra trong quá trình chuyển vị trí danh mục', 'label_update_move_error');
-            }
+        if ($oldItem->getParentId() != $parentId) {
+            $this->moveNodeAtIndex($id, $$parentId);
         }
 
-        $result = $this->moveNodeAtIndex($id, $item->getMappingData());
-        if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục', 'label_update_error');
-        }
-
-        $this->end();
-        return true;
+        return $this->updateNode($id, $data);
     }
 
     public function remove($id = 0)

@@ -57,16 +57,16 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $arrValidate = array('labels_title' => 'required');
+        $arrValidate = array('title' => 'required');
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
+            $arrValidate['parent_id'] = 'required';
         }
         $data = $this->validate->run($this->request->post(), $arrValidate);
 
         $moduleName = trim($this->request->vs(0), "/");
         $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
+        $list       = $this->model->getByModule($moduleName);
         $listErrors = $this->validate->getErrors($this);
 
         if ($this->model->checkExistKey($this->request->post('key'))) {
@@ -111,15 +111,13 @@ class VSLabelBackendController extends VSControllerBackend
 
         try {
             $data = $this->model->getItem($id);
-            $list = $this->model->getModuleLabels($moduleName);
+            $list = $this->model->getByModule($moduleName);
 
-            $files = VSFile::getInstance()->getDataByListIds('Label', $id);
             $this->view->render('Label/index', array(
                 'list'   => $list,
                 'data'   => $data,
                 'module' => $module,
                 'edit'   => true,
-                'listFiles' => $files
             ),$id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -136,15 +134,15 @@ class VSLabelBackendController extends VSControllerBackend
     {
         $moduleName = $this->__getModuleName();
         $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
+        $list       = $this->model->getByModule($moduleName);
 
         $arrValidate = array(
-            'labels_id'    => 'required',
-            'labels_title' => 'required',
+            'id'    => 'required',
+            'title' => 'required',
         );
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
+            $arrValidate['parent_id'] = 'required';
         }
 
         $data       = $this->validate->run(VSRequest::post(), $arrValidate);
@@ -152,11 +150,11 @@ class VSLabelBackendController extends VSControllerBackend
         if (empty($listErrors)) {
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
                 $labelRoot                = reset($list);
-                $data['labels_parent_id'] = $labelRoot->getId();
+                $data['parent_id'] = $labelRoot->getId();
             }
 
             try {
-                $label = $this->model->getItem($data['labels_id']);
+                $label = $this->model->getItem($data['id']);
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -169,13 +167,12 @@ class VSLabelBackendController extends VSControllerBackend
         }
 
         if (empty($listErrors)) {
-            $title = $data['labels_title'];
+            $title = $data['title'];
 
             try {
+                $this->model->start();
                 $this->model->edit($label->getId(), $data);
-                // Insert images categories to file data
-                $fileIds = $this->request->post('hd_file_label_ids');
-                VSFile::getInstance()->addData($fileIds, 'Label', $label->getId());
+                $this->model->end();
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }

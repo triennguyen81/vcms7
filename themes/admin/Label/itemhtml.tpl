@@ -1,5 +1,5 @@
 {{ item.getTitle }}
-<div class="btn-group btn-group-xs pull-right">
+<div class="btn-group pull-right">
 	{% hasperm 'nolock' 'label/edit' %}
 	<hasperm>
     <a data-id="{{ item.getId }}" class="btn-edit-open btn btn-info" href="#"><i class="clickable fa fa-pencil"></i></a>
@@ -14,6 +14,7 @@
         {% endperm %}
     {% endif %}
 </div>
+<div class="clearfix"></div>
 {% if ajax %}
 {% include 'Label/itemhtml_js.tpl' %}
 {% endif %}

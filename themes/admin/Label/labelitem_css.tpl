@@ -1,7 +1,7 @@
 <style>
 .label-items {
     list-style: none;
-    padding: 0 30px;
+    padding: 0px 20px 0 35px
 }
 
 .label-items ul {
@@ -15,7 +15,7 @@
     border: 1px solid #ddd !important;
     display: block;
     width: 100%;
-    padding: 6px 12px;
+    padding: 3px 12px;
     margin-bottom: 2px;
     font-size: 14px;
     font-weight: 400;
@@ -25,6 +25,7 @@
     border: 1px solid transparent;
 }
 
+.label-item .label-title { display: inline-block; padding-top: 3px; }
 .label-item-placeholder {
     border: 1px dashed #ccc;
     margin-bottom:2px;
@@ -42,6 +43,7 @@
     margin-left: -35px;
     margin-right: 5px;
     font-size: 1.1em;
+    cursor: pointer;
 }
 
 .check-list {
