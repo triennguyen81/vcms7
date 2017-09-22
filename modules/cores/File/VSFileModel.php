@@ -253,7 +253,8 @@ class VSFileModel extends VSFile
         }
 
         foreach ($dataFiles['object'] as $object => $dataObject) {
-            $object = VSVirtual::translateModule($object);
+            $virtualObject = $object;
+            $object        = VSVirtual::translateModule($object);
             foreach ($dataObject as $group => $data) {
                 // Load existing data to ignore adding
                 $listFileData = $this->loadData($object, $item->getId(), $group);
@@ -289,11 +290,11 @@ class VSFileModel extends VSFile
                 }
 
                 // Set featured file
-                if (!isset($dataFiles['featured'][$object][$group])) {
+                if (!isset($dataFiles['featured'][$virtualObject][$group])) {
                     continue;
                 }
 
-                $this->setfeatured($dataFiles['featured'][$object][$group], $group, $object, $item->getId());
+                $this->setfeatured($dataFiles['featured'][$virtualObject][$group], $group, $object, $item->getId());
             }
         }
     }

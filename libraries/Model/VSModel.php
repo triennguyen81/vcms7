@@ -901,9 +901,9 @@ class VSModel
 
         if (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
-        }elseif (VSModule::checkInstall($parsedClassName)) {
+        } elseif (VSModule::checkInstall($parsedClassName)) {
             $customClass = VS . $customName;
-        }  else {
+        } else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
             $customClass  = VS . $splitedNames[1] . $customName;
         }

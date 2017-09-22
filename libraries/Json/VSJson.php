@@ -32,18 +32,26 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
-    public static function process($callback) {
+    public static function process($callback)
+    {
         $result = array('status' => true, 'message' => '');
 
         try {
             $data = $callback($result);
-            if(null !== $data) {
-                if(is_array($data)) $result = VSArray::merge($result, $data);
-                else throw new VSException(__METHOD__.' - Return data is not valid');
+            if (null !== $data) {
+                if (is_array($data)) {
+                    $result = VSArray::merge($result, $data);
+                } else {
+                    throw new VSException(__METHOD__ . ' - Return data is not valid');
+                }
+
             }
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            if (isset($result['model']) && $result['model'] instanceof VSModel) {
+                $result['model']->back();
+            }
+
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 

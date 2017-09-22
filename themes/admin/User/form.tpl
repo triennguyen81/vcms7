@@ -113,7 +113,7 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label>{% lang user_district = "Phường/Xã" %}</label>
+                            <label>{% lang user_ward = "Phường/Xã" %}</label>
                             <select id="ward" name="ward" class="form-control vs-select"{{ data.getWard?'':' disabled' }}>
                                 <option value="">--{% lang user_ward_choose = "Chọn Phường/Xã" %}--</option>
                                 {% for ward in wards %}

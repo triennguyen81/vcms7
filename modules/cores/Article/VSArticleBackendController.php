@@ -101,23 +101,20 @@ class VSArticleBackendController extends VSControllerBackend
     /**
      * Delete a related article from an object.
      */
-    public function deleteRelated()
+    public function postDeleteRelated()
     {
-        $objectId   = $this->request->vs(2);
-        $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('article_id');
+        VSJson::process(function () {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('article_id');
 
-        $result = array('status' => true, 'message' => '');
+            $result = array('status' => true, 'message' => '');
 
-        try {
+            $this->model->start();
             $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
-        } catch (VSException $e) {
-            $response['status']  = false;
-            $response['message'] = $e->message();
-        }
-
-        VSJson::response($response);
+            $this->model->end();
+            // $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
+        });
     }
 
     /**
@@ -135,12 +132,11 @@ class VSArticleBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
-            'items'       => $items,
-            'articleImgs' => $articleImgs,
-            'ajax'        => true,
+            'items' => $items,
+            'ajax'  => true,
         ));
     }
 
@@ -156,9 +152,12 @@ class VSArticleBackendController extends VSControllerBackend
         $filters['paging']     = true;
 
         try {
-            // Flag to get all article, no virtual module filter
-            $this->model->virtualFilter = false;
-            $articles                   = $this->model->getAll($filters);
+            if (!isset($filters['module']) || empty($filters['module'])) {
+                // Flag to get all article, no virtual module filter
+                $this->model->virtualFilter = false;
+            }
+
+            $articles = $this->model->getAll($filters);
             // $categories = $this->modelCategory->getByModule('Article');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -266,6 +265,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
             $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),
@@ -340,11 +340,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'article'    => $article,
             );
 
-            if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
-                && VSModule::checkInstall('Product')) {
-                // Get product images
-                VSFileHandler::requestFeatured('Article', VSArray::keys($article->products()));
-            }
+            VSFileHandler::request('Article', $article->getId());
 
             $this->view->render('Article/form', $arrData, $articleId);
         } catch (VSException $e) {
@@ -367,6 +363,8 @@ class VSArticleBackendController extends VSControllerBackend
             'slug'  => 'required',
         ), false);
 
+        VSFileHandler::request('Article', $this->request->post('id'));
+
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Article/form', array(
@@ -387,7 +385,9 @@ class VSArticleBackendController extends VSControllerBackend
         $title = $this->request->post('title');
 
         try {
+            $this->model->start();
             $this->model->edit($id, $data);
+            $this->model->end();
 
             $publicURL = $this->request->vs(0) . '/detail/' . $id;
             $msg       = sprintf(
@@ -396,6 +396,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setSuccess($msg);
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
             $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data, 'articles_'),

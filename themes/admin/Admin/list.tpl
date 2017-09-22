@@ -46,7 +46,13 @@
                             <td>{{ row.getLastLogin }}</td>
                             {% event 'admin/list/row' row %}
                             {% hasperm 'admin/edit' %}
-                                <td><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>
+                                <td>
+                                    <hasperm>
+                                    {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
+                                        <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                                    {% endif %}
+                                    </hasperm>
+                                </td>
                                 <td>
                                     <hasperm>
                                         <a href="{{ MODULE_URL }}edit/{{ row.getId }}">

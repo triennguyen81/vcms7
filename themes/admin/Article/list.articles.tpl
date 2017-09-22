@@ -6,7 +6,9 @@
     <div class="article-item-border">
         <div class="row">
             <div class="col-md-5">
-                <img src="{{ articleImgs[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+            {% if FILE.getFeatured(item) is defined %}
+                <img src="{{ FILE.getFeatured(item).getThumbURL(150,100,2) }}" class="img-responsive" />
+            {% endif %}
             </div>
             <div class="col-md-7">
                 <div class="row">

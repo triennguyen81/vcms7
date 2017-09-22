@@ -209,13 +209,20 @@ class VSControllerBackend extends VSController
 
     private function __addProcess()
     {
-        $this->__addInitAttribute();
+        if (VSModule::checkInstall('Attribute')) {
+            $this->__addInitAttribute();
+        }
+
     }
 
     private function __editProcess()
     {
         $item = $this->_checkRequestId();
-        $this->__editInitAttribute($item);
+
+        if (VSModule::checkInstall('Attribute')) {
+            $this->__editInitAttribute($item);
+        }
+
     }
 
     public function init()
@@ -251,11 +258,15 @@ class VSControllerBackend extends VSController
 
         if (VSString::has($this->request->vs(1), 'post')) {
             $item = $this->_checkRequestId();
-            if ($item === false) {
-                $this->__addInitAttribute();
-            } else {
-                $this->__editInitAttribute($item);
+
+            if (VSModule::checkInstall('Attribute')) {
+                if ($item === false) {
+                    $this->__addInitAttribute();
+                } else {
+                    $this->__editInitAttribute($item);
+                }
             }
+
         }
 
         // Load all requested files

@@ -142,16 +142,16 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
-        if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
-            && !empty($data['product_ids'])) {
-            $modelProduct = VSModel::load('Product');
-            $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
+        /*if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
+        && !empty($data['product_ids'])) {
+        $modelProduct = VSModel::load('Product');
+        $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
         && !empty($data['article_ids'])) {
-            $this->addToObject('Article', $itemId, $data['article_ids']);
-        }
+        $this->addToObject('Article', $itemId, $data['article_ids']);
+        }*/
 
         return true;
     }
@@ -162,14 +162,16 @@ class VSArticleModel extends VSModelBackend
      */
     protected function _editHookProcess($itemId, $data = array())
     {
-        $this->__addTags($itemId, $data['article_tags']);
+        if (isset($data['article_tags'])) {
+            $this->__addTags($itemId, $data['article_tags']);
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
             && !empty($data['product_ids'])) {
             $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
-
+        ddd($data);
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
@@ -489,13 +491,13 @@ class VSArticleModel extends VSModelBackend
                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             }
 
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting.' DESC';
+            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY '.$this->_buildSortQuery($filters['sort']);
+                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -532,7 +534,7 @@ class VSArticleModel extends VSModelBackend
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_categoryObjectTable . ' co
-            ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey .'
+            ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . '
             AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . '
             WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($id) . '
             ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
@@ -565,11 +567,15 @@ class VSArticleModel extends VSModelBackend
             $modelProduct = VSModel::load('Product');
             $products     = $modelProduct->getRelatedProducts('Article', $article->getId());
             $article->addProducts($products);
+            // Get product images
+            VSFileHandler::requestFeatured('Article', VSArray::keys($article->products()));
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $articles = $this->getRelatedArticles('Article', $article->getId());
             $article->addArticles($articles);
+            // Get article images
+            VSFileHandler::requestFeatured('Article', VSArray::keys($article->articles()));
         }
 
         return $article;
