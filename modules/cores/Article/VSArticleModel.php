@@ -171,7 +171,7 @@ class VSArticleModel extends VSModelBackend
             $modelProduct = VSModel::load('Product');
             $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
         }
-        ddd($data);
+
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
@@ -238,7 +238,7 @@ class VSArticleModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
-        if(!empty($data['article_tags'])) {
+        if (!empty($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
         }
 
