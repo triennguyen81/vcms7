@@ -129,7 +129,6 @@ class VSNewsConverter extends VSModelBackend
         VSDir::make($directory);
 
         foreach ($data as $row) {
-            $modelArticle->start();
             $fileName = ltrim($row[$this->_prefixFile . 'Name'], '~');
             // Process moving file
             $fileId      = null;
@@ -175,10 +174,12 @@ class VSNewsConverter extends VSModelBackend
                 $langCode = $languageMap[$categoryId];
             }
 
-            $content = VSHTML::decode($row[$this->_sourcePrefix.'Content']);
-            $title = $row[$this->_sourcePrefix . 'Title'];
-            $slug = VSString::slugify($title);
-            if(empty($slug) && !empty(trim($title))) $slug = $title;
+            $content = VSHTML::decode($row[$this->_sourcePrefix . 'Content']);
+            $title   = $row[$this->_sourcePrefix . 'Title'];
+            $slug    = VSString::slugify($title);
+            if (empty($slug) && !empty(trim($title))) {
+                $slug = $title;
+            }
 
             $publishedAt = VSDateTime::createFromFormat('U', $row[$this->_sourcePrefix . 'PostDate']);
             $dataArticle = array(
@@ -192,14 +193,14 @@ class VSNewsConverter extends VSModelBackend
                 'publish'    => true,
                 'start_date' => $publishedAt->format('d/m/Y'),
                 'hour'       => $publishedAt->format('H'),
-                'minute'   => $publishedAt->format('i'),
+                'minute'     => $publishedAt->format('i'),
                 'lang'       => $langCode,
             );
 
             try {
                 $articleId = $modelArticle->add($dataArticle);
             } catch (VSException $e) {
-                $modelArticle->back();
+                VSAlert::setError($e->message());
                 continue;
             }
 
@@ -212,7 +213,7 @@ class VSNewsConverter extends VSModelBackend
                                 array(
                                     'file_id' => $fileId,
                                     'link'    => $row[$this->_prefixFile . 'Url'],
-                                )
+                                ),
                             ),
                         ),
                     ),
@@ -227,8 +228,6 @@ class VSNewsConverter extends VSModelBackend
             if (!empty($categoryId)) {
                 $modelCategoryObject->addToItem(array($categoryId), $article);
             }
-
-            $modelArticle->end();
         }
 
         $totalRows = count($data);
@@ -237,10 +236,10 @@ class VSNewsConverter extends VSModelBackend
             $totalRows
         ));
 
-        if($totalRows < $pageSize) {
+        if ($totalRows < $pageSize) {
             VSAlert::setSuccess(VSString::format(
                 'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
-                'News','Article'
+                'News', 'Article'
             ));
 
             VSSession::forget('converter_is_first_time');

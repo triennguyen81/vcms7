@@ -160,7 +160,9 @@ class VSPageConverter extends VSModelBackend
                             'description' => $row[$this->_prefixFile . 'Intro'],
                             'created_at'  => $time->format(VSDateTime::DB_DATETIME),
                         );
-                        if(empty($dataFile['type_id'])) ddd($dataFile);
+
+                        if(empty($dataFile['type_id'])) $dataFile['type_id'] = 1;
+                        
                         $fileId = $modelFile->add($dataFile);
                     }
                 }
