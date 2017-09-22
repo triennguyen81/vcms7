@@ -63,7 +63,7 @@ class VSPageConverter extends VSModelBackend
             $rootCategory = $modelCategory->getRoot();
             $children     = $modelCategory->getChildren($rootCategory->getId());
             foreach ($children as $child) {
-                if ($child->getKey() == 'news') {
+                if ($child->getKey() == 'article') {
                     $languageCategories = $modelCategory->getLevels($child->getId());
                     VSArray::shift($languageCategories);
                     foreach ($languageCategories as $languageCategory) {
@@ -95,7 +95,7 @@ class VSPageConverter extends VSModelBackend
         }
 
         $dataMap     = VSSession::get('converter_map_data');
-        $languageMap = VSSession::get('converter_news_language_data');
+        $languageMap = VSSession::get('converter_article_language_data');
         $pageSize    = 30;
         $startRow    = $pageSize * ($page - 1);
 
@@ -186,7 +186,7 @@ class VSPageConverter extends VSModelBackend
 
             $publishedAt = VSDateTime::createFromFormat('U', $row[$this->_sourcePrefix . 'PostDate']);
             $dataArticle = array(
-                'virtual'    => 'News',
+                'virtual'    => 'Article',
                 'title'      => $row[$this->_sourcePrefix . 'Title'],
                 'slug'       => $slug,
                 'intro'      => $row[$this->_sourcePrefix . 'Intro'],
