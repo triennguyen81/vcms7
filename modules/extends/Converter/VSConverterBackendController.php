@@ -90,7 +90,7 @@ class VSConverterBackendController extends VSControllerBackend
             $data = VSSession::get('converter_modules');
 
             foreach($data as $sourceModule => $destinationModule) {
-                $sourceModule = ucfirst($sourceModule);
+                $converterClass = ucfirst($sourceModule);
                 $converterPath = self::TOOL_PATH.'VCMS5.x'.DS.'VS'.$sourceModule.'Converter'.PHP_EXT;
                 if(VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);

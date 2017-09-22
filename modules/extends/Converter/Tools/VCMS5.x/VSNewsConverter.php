@@ -231,10 +231,21 @@ class VSNewsConverter extends VSModelBackend
             $modelArticle->end();
         }
 
+        $totalRows = count($data);
         VSAlert::setSuccess(VSString::format(
             'Chuyển đổi dữ liệu cho %d records thành công!',
-            count($data)
+            $totalRows
         ));
+
+        if($totalRows < $pageSize) {
+            VSAlert::setSuccess(VSString::format(
+                'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
+                'News','Article'
+            ));
+
+            VSSession::forget('converter_is_first_time');
+            VSRedirect::to('converter/convert');
+        }
 
         $view = VSView::getInstance();
         $view->render('Converter/result', array(
