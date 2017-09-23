@@ -11,7 +11,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not article.getId %}new{%else%}edit{% endif %}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not article.getId %}new{%else%}edit{% endif %}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
             {% if not article.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -24,7 +24,7 @@
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ paramsReturn is defined ? STRING.replace(MODULE_URL, REQUEST.vs(0) ~ '/', '') ~ STRING.replace(paramsReturn, 'return=', '') : MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
                 </div>
             </div>
         </div><!-- .box-header -->

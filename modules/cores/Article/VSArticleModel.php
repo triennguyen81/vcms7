@@ -31,16 +31,16 @@ class VSArticleModel extends VSModelBackend
      */
     public $virtualFilter = true;
 
-    public function migrate($moduleName = '', $articleIds = array())
+    public function migrate($moduleClass = '', $articleIds = array())
     {
-        if (empty($moduleName) || empty($articleIds)) {
+        if (empty($moduleClass) || empty($articleIds)) {
             throw new VSException('Module rỗng hoặc không có danh sách bài viết để di chuyển', 'article_migrate_empty');
         }
 
         $count = 0;
         foreach ($articleIds as $id) {
             $result = $this->update(
-                array($this->_fieldPrefix . 'virtual' => $moduleName),
+                array($this->_fieldPrefix . 'virtual' => $moduleClass),
                 array($this->_primaryKey => $id)
             );
 
@@ -501,7 +501,7 @@ class VSArticleModel extends VSModelBackend
             }
         }
 
-        $limit = VSSetting::s('article_admin_limit', 15);
+        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
         }

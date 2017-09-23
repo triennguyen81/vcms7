@@ -27,7 +27,7 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             {% include 'Article/search.form.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
@@ -167,7 +167,7 @@
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
                                 <hasperm>
-                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}

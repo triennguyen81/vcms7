@@ -273,7 +273,7 @@ class VSString implements VSInterfaceLibrary
      */
     public static function filterDataKey($key)
     {
-        return preg_replace("/[^a-zA-Z0-9_]+/", '_', $key);
+        return self::toLower(preg_replace("/[^a-zA-Z0-9_]+/", '_', $key));
     }
 
     /**
@@ -359,7 +359,6 @@ class VSString implements VSInterfaceLibrary
 
         return $arr;
     }
-
 
     /**
      * Converts the string into an URL slug. This includes replacing non-ASCII

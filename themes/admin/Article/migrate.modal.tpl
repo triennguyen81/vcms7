@@ -12,7 +12,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Module</label>
-                    <select style="width: 100%;" name="to_module" id="modules" class="select2 form-control">
+                    <select style="width: 100%;" name="to_module" id="modules" class="vsselect form-control">
                     </select>
                 </div>
             </div>

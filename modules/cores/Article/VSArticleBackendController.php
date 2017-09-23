@@ -39,7 +39,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postMigrate()
     {
-        $moduleClass = VSString::toUpper($this->request->post('to_module'));
+        $moduleClass = $this->request->post('to_module');
         $articleIds  = $this->request->get('chkId');
 
         try {
@@ -313,10 +313,13 @@ class VSArticleBackendController extends VSControllerBackend
                 'paging' => false,
             ));
 
+            VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+
             $this->view->render('article/index', array(
-                'list'    => $list,
-                'authors' => $authors,
-                'users'   => $users,
+                'list'         => $list,
+                'authors'      => $authors,
+                'users'        => $users,
+                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -339,6 +342,10 @@ class VSArticleBackendController extends VSControllerBackend
                 'categories' => $categories,
                 'article'    => $article,
             );
+
+            if (!empty(VSRequest::get('return'))) {
+                $arrData['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
+            }
 
             VSFileHandler::request('Article', $article->getId());
 
@@ -394,6 +401,11 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->lang->t('article_edit_success', 'Bài viết %s (#%d) được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                 $title, $id, $publicURL);
             VSAlert::setSuccess($msg);
+
+            if (!empty(VSRequest::get('return'))) {
+                VSRedirect::to(VSURL::baseAdmin . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+            }
+
             VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->model->back();

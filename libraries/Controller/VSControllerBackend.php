@@ -350,6 +350,10 @@ class VSControllerBackend extends VSController
             }
         }
 
+        if (!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+        }
+
         VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
     }
 
