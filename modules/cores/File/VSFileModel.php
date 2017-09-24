@@ -161,8 +161,7 @@ class VSFileModel extends VSFile
         }
     }
 
-    public function setfeatured($fileId, $group, $objectType, $objectId)
-    {
+    public function removeFeatured($group, $objectType, $objectId) {
         $objectType = VSVirtual::translateModule($objectType);
         // Update all to non-featured first
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
@@ -174,7 +173,13 @@ class VSFileModel extends VSFile
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
         }
+    }
 
+    public function setFeatured($fileId, $group, $objectType, $objectId)
+    {
+        $objectType = VSVirtual::translateModule($objectType);
+        // Update all to non-featured first
+        $this->removeFeatured($group, $objectType, $objectId);
         // Update selected file to featured
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
             WHERE ' . $this->_prefixData . 'group = ?
@@ -186,27 +191,6 @@ class VSFileModel extends VSFile
 
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
-        }
-    }
-
-    /**
-     * Delete file data.
-     * @param  integer  $fileId
-     * @param  string   $objectType
-     * @param  integer  $objectId
-     * @return boolean
-     * @throws VSException
-     */
-    public function deleteData($fileId, $objectType, $objectId)
-    {
-        $result = $this->massDelete(array(
-            $this->_prefixData . 'file_id'     => $fileId,
-            $this->_prefixData . 'object_type' => $objectType,
-            $this->_prefixData . 'object_id'   => $objectId,
-        ), $this->_tableData);
-
-        if (false === $result) {
-            throw new VSException('Có lỗi xảy ra trong quá trình xoá dữ liệu file', 'file_delete_data_erorr');
         }
     }
 
@@ -294,7 +278,7 @@ class VSFileModel extends VSFile
                     continue;
                 }
 
-                $this->setfeatured($dataFiles['featured'][$virtualObject][$group], $group, $object, $item->getId());
+                $this->setFeatured($dataFiles['featured'][$virtualObject][$group], $group, $object, $item->getId());
             }
         }
     }

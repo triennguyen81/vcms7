@@ -52,7 +52,10 @@ class VSFileData {
     }
 
     public function __construct(VSFileEntity $file, $data = array()) {
-        $this->setId($file->getId());
+        if(!empty($data['file_data_id'])) {
+            $this->__id = $data['file_data_id'];
+        }
+
         $this->setFile($file);
         $this->setData($data);
     }
@@ -69,7 +72,7 @@ class VSFileData {
     }
 
     private function __processCall($method, $args)
-    {if($method=='url')ddd($method);
+    {
         // Identify the declared property in child class
         $methodType = substr($method, 0, 3);
 

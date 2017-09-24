@@ -31,11 +31,8 @@ class VSFileBackendController extends VSControllerBackend
     private function __deleteFileData()
     {
         VSJson::process(function () {
-            $fileId     = $this->request->post('file_id');
-            $objectType = $this->request->post('object_type');
-            $objectId   = $this->request->post('object_id');
-
-            $this->model->deleteData($fileId, $objectType, $objectId);
+            $fileDataId     = $this->request->post('file_data_id');
+            $this->modelData->remove($fileDataId);
         });
     }
 
@@ -48,7 +45,7 @@ class VSFileBackendController extends VSControllerBackend
             $objectId   = $this->request->post('object_id');
 
             $this->model->start();
-            $this->model->setfeatured($fileId, $group, $objectType, $objectId);
+            $this->model->setFeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
 
             $result['model']   = $this->model;
@@ -58,14 +55,33 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
+    private function __removeFeaturedFile() {
+        VSJson::process(function () {
+            $group      = $this->request->post('group');
+            $objectType = $this->request->post('object_type');
+            $objectId   = $this->request->post('object_id');
+
+            $this->model->start();
+            $this->model->removeFeatured($group, $objectType, $objectId);
+            $this->model->end();
+
+            $result['model']   = $this->model;
+            $result['message'] = $this->lang->t('file_data_remove_featured_success', 'Gỡ bỏ file đại diện thành công');
+
+            return $result;
+        });
+    }
+
     public function postData()
     {
-        $action = $this->request->vs(2);
+        $action = VSString::toLower($this->request->vs(2));
 
         switch ($action) {
             case 'delete':$this->__deleteFileData();
                 break;
             case 'setfeatured':$this->__setFeaturedFile();
+                break;
+            case 'removefeatured': $this->__removeFeaturedFile();
                 break;
             case 'update':$this->__updateFileData();
         }
@@ -593,6 +609,7 @@ class VSFileBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model       = VSModel::load($this);
+        $this->modelData = VSModel::load($this->model,'Data');
         $this->modelType   = VSModel::load($this->model, 'Type');
         $this->modelFolder = VSModel::load($this->model, 'Folder');
 
@@ -687,8 +704,8 @@ class VSFileBackendController extends VSControllerBackend
 
             $listFileData = array();
             foreach ($files as $file) {
-                $fileData                      = new VSFileData($file);
-                $listFileData[$fileData->id()] = $fileData;
+                $fileData       = new VSFileData($file);
+                $listFileData[] = $fileData;
             }
 
             $options = array(
@@ -1047,120 +1064,10 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $id         = $this->request->post('id');
-            $objectType = $this->request->post('objectType');
-            $group      = $this->request->post('group');
-            $itemId     = $this->request->post('itemId');
-            $key        = $this->request->post('key');
-            $value      = $this->request->post('value');
-            $data       = array();
+            $field      = $this->request->post('field');
+            $value = $this->request->post('value');
 
-            if ($key == 'title') {
-                $data['title'] = $value;
-            }
-
-            if ($key == 'desc') {
-                $data['description'] = $value;
-            }
-
-            if ($key == 'alt') {
-                $data['alt'] = $value;
-            }
-
-            if ($key == 'url') {
-                $data['url'] = $value;
-            }
-
-            if ($key == 'order') {
-                $data['order'] = $value;
-            }
-
-            $file = $this->model->getItem($id);
-            $this->model->updateData($file, $objectType, $itemId, $group, $data);
+            $this->modelData->updateField($id, $field, $value);
         });
-    }
-
-    public function getList()
-    {
-        $listFileIds        = $this->request->get('listFileIds');
-        $objectType         = $this->request->get('objectType');
-        $itemId             = $this->request->get('itemId');
-        $settingGroup       = $this->request->get('settingGroup');
-        $fileType           = $this->request->get('fileType');
-        $showFileResponsive = $this->request->get('showFileResponsive');
-        $listFids           = $this->model->getFileIdByData($objectType, $itemId);
-        $settingFileLimit   = VSSetting::s('{$settingGroup}_file_{$fileType}_limit', 1);
-        $result             = array(
-            'error_msg'   => '',
-            'success_msg' => '',
-            'data_return' => '',
-        );
-
-        if (empty($objectType)) {
-            echo $this->lang->t('file_data_object_type_empty', 'Loại đối tượng cần thêm file không được rỗng');
-            return;
-        }
-
-        if (empty($listFids)) {
-            $listDataFile = array();
-        } else {
-            $listDataFile = $this->model->getDataByListIds($objectType, $itemId, $listFids);
-        }
-
-        foreach ($listFileIds as $k => $v) {
-            if (array_key_exists($v, $listDataFile)) {
-                unset($listFileIds[$k]);
-            }
-        }
-
-        if ($settingFileLimit > count($listDataFile)) {
-            $listFileGetNew = $this->model->getByListIds($listFileIds);
-
-            if ($settingFileLimit < (count($listDataFile)) + count($listFileGetNew)) {
-                $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
-                echo json_encode($result);
-                return;
-            }
-
-            if (!empty($itemId)) {
-                try {
-                    if ($settingFileLimit == 1 && count($listFileIds) == 1) {
-
-                        $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
-                    } else {
-                        $this->model->addData($listFileIds, $objectType, $itemId);
-                    }
-                } catch (VSException $e) {
-                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng <b>%s (#%d)</b> không thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
-                }
-
-                if (empty($result['error_msg'])) {
-                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng [%s #%d] thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
-                    $listFileGetNew        = $this->model->getDataByListIds($objectType, $itemId, $listFileIds);
-                }
-            }
-
-            foreach ($listFileGetNew as $k => $v) {
-                $listDataFile[$k] = $v;
-            }
-        }
-
-        $tmpl = 'File/list';
-        if (strtolower($objectType) == 'banner') {
-            $tmpl = 'Banner/images';
-        }
-
-        $result['data_return'] = $this->view->render($tmpl,
-            array(
-                'listFiles'          => $listDataFile,
-                'fileObjectType'     => $objectType,
-                'fileItemId'         => $itemId,
-                'fileSettingGroup'   => $settingGroup,
-                'fileType'           => $fileType,
-                'listFileTypes'      => VSFileType::getInstance()->getAllIcon(),
-                'showFileResponsive' => $showFileResponsive,
-            ), false
-        );
-
-        echo json_encode($result);
     }
 }

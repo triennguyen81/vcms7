@@ -823,6 +823,9 @@ class VSInstallerData
 
                 if (!empty($sqlCol)) {
                     $columnStrings[] = 'ADD COLUMN ' . $sqlCol;
+                    if(in_array($column, $this->__primaries)) {
+                        $columnStrings[] = 'ADD PRIMARY KEY(`'.$column.'`)';
+                    }
                 }
             }
 

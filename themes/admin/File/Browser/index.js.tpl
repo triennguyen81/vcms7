@@ -7,7 +7,10 @@ $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
 
 var $quantity = {{ REQUEST.get('quantity')?REQUEST.get('quantity'):0 }};
 var $limit = {{ browserSetting.limit(1) }};
-
+/**
+ * Unselect selected files from top.
+ * @param  {Object} $event - Event object.
+ */
 $('body').on('click', '.file-unselect-top', function($event) {
     var $unselectQuantity = $('.chk-file:checked').length+$quantity-$limit;
     var $count = 1;
@@ -21,7 +24,10 @@ $('body').on('click', '.file-unselect-top', function($event) {
     $vsAdmin.hideMessage();
     $event.preventDefault();
 });
-
+/**
+ * Unselect selected files from bottom.
+ * @param  {Object} $event - Event object.
+ */
 $('body').on('click', '.file-unselect-bottom', function($event) {
     var $unselectQuantity = $('.chk-file:checked').length+$quantity-$limit;
     var $count = 1;
@@ -35,7 +41,9 @@ $('body').on('click', '.file-unselect-bottom', function($event) {
     $vsAdmin.hideMessage();
     $event.preventDefault();
 });
-
+/**
+ * Process click select button.
+ */
 $('#file-btn-select').click(function(){
     var $return = '{{ return }}';
     var $callback = '{{ callback }}';
@@ -44,13 +52,13 @@ $('#file-btn-select').click(function(){
     var $target = '{{ REQUEST.get('target') }}';
     var $targetImage = '{{ REQUEST.get('target_image') }}';
 
-    if($return == 'url') {
+    if($return == 'url') { // If return type is url
         var $data = $('.chk-file:checked').data('url');
         if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
         if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
         if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
     }
-    else {
+    else { // For other return type
         var $selectedQuantity = $('.chk-file:checked').length;
         if($selectedQuantity > ($limit-$quantity)) {
             $vsAdmin.showError('{% lang file_selected_over_limit = 'Bạn đã chọn file quá số lượng cho phép.' %}');

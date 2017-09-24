@@ -27,10 +27,6 @@
     .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
         font-size: 15px
     }
-    .file_representative{
-        background: #E6C736;
-        box-shadow: 5px 1px 10px 0 #343434
-    }
 
     #list_files{
         margin: 10px 0 5px
@@ -46,7 +42,7 @@
     .file_image img{
         margin-bottom: 5px
     }
-    
+
     #sidebar-menu .treeview-menu > li > a{
         white-space: normal
     }

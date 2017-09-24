@@ -4,9 +4,9 @@
  * @category Library
  * @package Json
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.0
- * @since 7.1
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0.1
+ * @since VCMS 7.1
  */
 
 class VSJson

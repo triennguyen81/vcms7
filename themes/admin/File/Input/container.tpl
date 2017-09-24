@@ -9,6 +9,6 @@
 	</p>
 </div>
 {% include 'partials/ajax.messagebox.tpl' %}
-<div id="file-list-{{ browserSetting.object|lower }}-{{ browserSetting.group }}" class="list-files">
+<div id="file-list-{{ browserSetting.object|lower }}-{{ browserSetting.group }}" class="list-files row">
 	{% file browserSetting.object = browserSetting.objectId browserSetting = browserSetting  %}
 </div>

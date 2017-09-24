@@ -19,6 +19,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
 
 /** CSS for File **/
 .icon-folder { color: #EAD946 }
+
+.list-files .featured { background: #E6C736; box-shadow: 5px 1px 10px 0 #343434; }
 .list-files .file-featured, .list-files .file-remove { position: absolute; top: -8px; }
 .list-files .file-featured { left: -8px; }
 .list-files .file-featured .iradio_minimal-blue { box-shadow: 2px 2px 5px #888; border-radius: 10px; background-color: #fff; }

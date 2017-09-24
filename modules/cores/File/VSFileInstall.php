@@ -33,7 +33,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('File');
         $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion('2.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('2.0.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin', 'Category'));
         parent::__construct();
@@ -90,13 +90,24 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('url')->setVarchar(255)->addComment('Url khi click vào file')
             ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
             ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addVersion('2.0')
+        /**
+         * Version 2.0
+         * In this version, folder won't use categories table anymore to avoid language root
+         * Add sharing folder and file data schema
+         */
+        ->addVersion('2.0')
+        /**
+         * File types
+         */
             ->addTable('file_types')
             ->dropColumn('order') // No need, just sort by name
             ->addColumn('object')->setVarchar(32)->notNull()->defaultValue('Object')->addComment('Class vận hành')
             ->addColumn('upload_type')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Kiểu cho phép upload: None,Admin,Both')
             ->addIndex('name')->fullText()
             ->addIndex('upload_type')
+        /**
+         * Folders
+         */
             ->addTable('file_folders')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của folder')
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Folder trái')
@@ -116,6 +127,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('share_type')
         // ->addForeignKey('owner_id', 'id', 'admin')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
             ->copyTable('categories', 'file_folders', array('owner_id', 'is_deleted', 'share_type'))
+        /**
+         * Files
+         */
             ->addTable('files')
         // For modifying to new version
             ->dropColumn('real_folder') // No need, just determine from created time
@@ -132,13 +146,19 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('share_type')
             ->addIndex('is_deleted')
         // ->addForeignKey('owner_id', 'id', 'admin')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+        /**
+         * File data
+         */
             ->addTable('file_data')
-                ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
-                ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
-                ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
-                ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
-                ->update('file_data', array('featured' => 0), array('featured' => 1))
-                ->update('file_data', array('featured' => 1), array('featured' => 2))
+            ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
+            ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+            ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
+            ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
+            ->update('file_data', array('featured' => 0), array('featured' => 1))
+            ->update('file_data', array('featured' => 1), array('featured' => 2))
+        /**
+         * File sharing
+         */
             ->addTable('file_shares')
             ->addColumn('file_id')->setInt(11)->unsigned()->addComment('Id file')
             ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
@@ -152,6 +172,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('file_id')
             ->addIndex(array('object_type', 'object_id'))
             ->addForeignKey('file_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        /**
+         * Folder sharing
+         */
             ->addTable('file_folder_shares')
             ->addColumn('folder_id')->setInt(11)->unsigned()->addComment('Id folder')
             ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
@@ -164,9 +187,15 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('upload')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền tải lên')
             ->addCreatedAt()->addUpdatedAt()
             ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addVersion('2.0.1')
-                ->addTable('file_data')
-                    ->renameColumn('url','link')->setVarchar(255)->addComment('Url khi click vào file')
+        /**
+         * Version 2.0.1
+         * Change file data url to link to avoid magic method of getURL
+         */
+        ->addVersion('2.0.1')
+            ->addTable('file_data')
+            ->renameColumn('url', 'link')->setVarchar(255)->addComment('Url khi click vào file')
+        ->addVersion('2.0.2')
+            ->addTable('file_data')->setPrimaryKey('id')->setBigInt(20)->unsigned()
         ;
         parent::_init();
     }
