@@ -14,7 +14,6 @@
     {% include 'Language/form.import.tpl' %}
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 <script type="text/javascript">
 $('#modal-import').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal

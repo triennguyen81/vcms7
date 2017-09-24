@@ -12,13 +12,14 @@ var $warehouseProductSearchData = {
     url: '{{ BASE_URL }}product/suggest',
     language: {
         errorLoading: function() {
-            return '{% lang warehouse_product_search_not_found_message = 'Không tìm thấy nguyên vật liệu. Bạn muốn thêm nguyên vật liệu mới, <a class="create-product-link" href="#" data-toggle="modal" data-target="#modal-product" data-callback="warehouseCreateProduct">bấm vào đây</a>.' %}';
+            return '{% lang warehouse_product_search_not_found_message = 'Không tìm thấy nguyên vật liệu. Bạn muốn thêm nguyên vật liệu mới, <a class="warehouse-create-product-link" href="#">bấm vào đây</a>.' %}';
         }
     }
 }
 
-$('body').on('click','.create-product-link', function(){
+$('body').on('click','.warehouse-create-product-link', function(){
     $('.warehouse-tracking').select2('close');
+    $('.warehouse-product-btn-create').trigger('click');
 });
 
 // Select2 remote search config for product unit

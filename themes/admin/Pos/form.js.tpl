@@ -30,7 +30,7 @@ var $productSearchData = {
     selectedMessage: '{% lang product_suggestion_selected = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}',
     language: {
         errorLoading: function() {
-            return '{% lang product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="create-product-link" href="#">bấm vào đây</a>.' %}';
+            return '{% lang pos_product_search_not_found_message = 'Không tìm thấy sản phẩm. Bạn muốn thêm sản phẩm mới, <a class="pos-create-product-link" href="#">bấm vào đây</a>.' %}';
         }
     }
 }
@@ -57,9 +57,9 @@ $('.target-type').on('ifChecked', function(e) {
     $('#'+$(this).val()).show();
 });
 
-$('body').on('click','.create-product-link', function(){
+$('body').on('click','.pos-create-product-link', function(){
     $('.pos-select-product').select2('close');
-    $('.product-btn-add').trigger('click');
+    $('.pos-product-btn-add').trigger('click');
 });
 
 var targetCreateProduct = function(data) {
