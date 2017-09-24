@@ -314,10 +314,15 @@ class VSAdminBackendController extends VSControllerBackend
         if (empty($errors)) {
             $email    = $data['email'];
             $password = $data['password'];
+            $remember = false;
+            if(!empty($data['remember'])) $remember = true;
 
             try {
                 // If login successfully
-                $admin = $this->model->login($email, $password);
+                $this->model->start();
+                $admin = $this->model->login($email, $password, $remember);
+                $this->model->end();
+
                 if ($admin instanceof VSAdminEntity) {
                     // Set the admin language
                     VSSession::set('admin_language_id', $admin->getLanguagesId());
@@ -326,6 +331,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $currentURL = VSSessionFlash::get('current_url');
                 VSRedirect::to($currentURL);
             } catch (VSException $e) {
+                $this->model->back();
                 $errors = $e->message();
             }
         }

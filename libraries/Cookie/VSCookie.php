@@ -77,7 +77,7 @@ class VSCookie
         // Check if value is array
         if(is_array($cookieValue)) {
             $cookieValue = serialize($cookieValue);
-            $cookieName = "VSA_".$cookieName;
+            $cookieName = self::ARRAY_PREFIX.$cookieName;
         }
 
         return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME']);

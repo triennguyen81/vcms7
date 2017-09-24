@@ -10,10 +10,10 @@
  */
 class VSAdminModel extends VSAdmin
 {
-    protected $_tableGroup = TABLE_PREFIX.'groups';
+    protected $_tableGroup  = TABLE_PREFIX . 'groups';
     protected $_prefixGroup = 'groups_';
 
-    protected $_tableRole = TABLE_PREFIX.'roles';
+    protected $_tableRole  = TABLE_PREFIX . 'roles';
     protected $_prefixRole = 'roles_';
 
     public $modelPermission;
@@ -25,22 +25,24 @@ class VSAdminModel extends VSAdmin
      * @param  string $keyword
      * @return integer
      */
-    public function countByKeyword($keyword = '') {
-        return $this->count($this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')');
+    public function countByKeyword($keyword = '')
+    {
+        return $this->count($this->_fieldPrefix . 'first_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'last_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'email LIKE(' . $this->doQuote('%' . $keyword . '%') . ')');
     }
 
-    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
-        $condition = $this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'last_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
-        OR '.$this->_fieldPrefix.'email LIKE('.$this->doQuote('%'.$keyword.'%').')';
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
+    {
+        $condition = $this->_fieldPrefix . 'first_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'last_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'email LIKE(' . $this->doQuote('%' . $keyword . '%') . ')';
 
-        if(!empty($ignoreIds)) {
-            $condition = '('.$condition.') AND '.$this->_primaryKey.' NOT IN('.$ignoreIds.')';
+        if (!empty($ignoreIds)) {
+            $condition = '(' . $condition . ') AND ' . $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
         }
 
-        $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.$condition.' LIMIT 0,'.$limit;
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . $condition . ' LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
@@ -50,7 +52,7 @@ class VSAdminModel extends VSAdmin
     {
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'WHERE a.' . $this->_fieldPrefix . 'id IN (SELECT ag.' . $this->_prefixAdminGroup . 'admin_id FROM ' . $this->_tableAdminGroup . ' ag ' .
-        'LEFT JOIN ' . $this->_tableGroupPermission. ' gp ON gp.' . $this->_groupPermissionPrefix . 'groups_id=ag.' . $this->_prefixAdminGroup . 'groups_id ' .
+        'LEFT JOIN ' . $this->_tableGroupPermission . ' gp ON gp.' . $this->_groupPermissionPrefix . 'groups_id=ag.' . $this->_prefixAdminGroup . 'groups_id ' .
         'LEFT JOIN ' . $this->_permissionTable . ' p on p.' . $this->_permissionPrefix . 'id=gp.' . $this->_groupPermissionPrefix . 'permissions_id ' .
         'WHERE p.' . $this->_permissionPrefix . 'path=' . $this->doQuote($path) . ')';
 
@@ -65,21 +67,29 @@ class VSAdminModel extends VSAdmin
         return $admins;
     }
 
-    public function getListUserByGroup(){
-        $sql ='SELECT a.* , g.*  FROM ' . $this->_tableName . ' a ' .
-        'INNER JOIN ' . $this->_tableAdminGroup . ' ag ON a.' . $this->_fieldPrefix . 'id=ag.' . $this->_prefixAdminGroup .'admin_id ' .
-        'INNER JOIN ' . $this->_tableGroup . ' g ON g.' . $this->_groupPrefix . 'id=ag.' . $this->_prefixAdminGroup .'groups_id';
+    public function getListUserByGroup()
+    {
+        $sql = 'SELECT a.* , g.*  FROM ' . $this->_tableName . ' a ' .
+        'INNER JOIN ' . $this->_tableAdminGroup . ' ag ON a.' . $this->_fieldPrefix . 'id=ag.' . $this->_prefixAdminGroup . 'admin_id ' .
+        'INNER JOIN ' . $this->_tableGroup . ' g ON g.' . $this->_groupPrefix . 'id=ag.' . $this->_prefixAdminGroup . 'groups_id';
 
-        $data   = $this->query($sql);
+        $data = $this->query($sql);
         return $data;
     }
 
     public function logout()
     {
-        $adminId = VSSession::get('admin_id');
+        $adminId = VSCookie::get('admin_id');
+        if(empty($adminId)) VSSession::get('admin_id');
 
+        // Remove session
         VSSession::forget('admin_id');
         VSSession::forget('admin_login_token');
+        VSSession::forget('admin_profile');
+        // Remove cookies
+        VSCookie::destroy('admin_id');
+        VSCookie::destroy('admin_login_token');
+        VSCookie::destroy('admin_profile');
 
         $this->modelLogin->removeLogin($adminId);
     }
@@ -87,15 +97,49 @@ class VSAdminModel extends VSAdmin
     /**
      * Create admin session.
      * @param  integer $adminId
+     * @return boolean
      */
-    private function __createSession($adminId = 0)
+    private function __createSession(VSAdminEntity $admin, $remember = false)
     {
         // Generate admin token
         $token = VSString::randomText();
-        $this->modelLogin->addLogin($adminId, $token);
+        $this->modelLogin->addLogin($admin->getId(), $token);
 
-        VSSession::set('admin_id', $adminId);
-        VSSession::set('admin_login_token', $token);
+        if (false === $remember) {
+            VSSession::set('admin_id', $admin->getId());
+            VSSession::set('admin_login_token', $token);
+            VSCookie::destroy('admin_login_remember');
+            
+            if ($admin->getId() > 0) {
+                return true;
+            }
+
+            VSSession::set('admin_profile', array(
+                'email'      => $admin->getEmail(),
+                'first_name' => $admin->getFirstName(),
+                'last_name'  => $admin->getLastName(),
+                'avatar'     => $admin->getAvatar()
+            ));
+
+            return true;
+        }
+
+        VSCookie::set('admin_id', $admin->getId(), 60 * 24 * 30); // One month
+        VSCookie::set('admin_login_token', $token, 60 * 24 * 30); // One month
+        VSCookie::set('admin_login_remember', true, 60 * 24 * 30); // One month
+
+        if ($admin->getId() > 0) {
+            return true;
+        }
+
+        VSCookie::set('admin_profile', array(
+            'email'      => $admin->getEmail(),
+            'first_name' => $admin->getFirstName(),
+            'last_name'  => $admin->getLastName(),
+            'avatar'     => $admin->getAvatar()
+        ));
+
+        return true;
     }
 
     /**
@@ -104,17 +148,14 @@ class VSAdminModel extends VSAdmin
      * @param  string $password - Raw input password. Not encrypted.
      * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
      */
-    public function login($email, $password)
+    public function login($email, $password, $remember = false)
     {
         // Root login
         $root = VSAuth::getInstance()->checkRoot($email, $password);
-        if($root !== false) {
-            VSSession::set('admin_email', $root['email']);
-            VSSession::set('admin_first_name', $root['first_name']);
-            VSSession::set('admin_last_name', $root['last_name']);
-            VSSession::set('admin_avatar', $root['avatar']);
-            $adminId = -intval($root['id']);
-            $this->__createSession($adminId);
+        if ($root !== false) {
+            $root['id'] = -$root['id'];
+            $admin      = $this->parseInput($root);
+            $this->__createSession($admin, $remember);
             return true;
         }
 
@@ -151,7 +192,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Mật khẩu không đúng. Vui lòng thử lại!', 'admin_password_incorrect');
         }
 
-        $this->__createSession($admin->getId());
+        $this->__createSession($admin);
         $failedLoginModel->removeByAdminId($admin->getId());
         $this->__updateLastLogin($admin->getId());
 
@@ -178,18 +219,17 @@ class VSAdminModel extends VSAdmin
         }
 
         $paging = true;
-        if(isset($filters['paging']) && false === $filters['paging']) {
+        if (isset($filters['paging']) && false === $filters['paging']) {
             $paging = false;
         }
 
-        if(false === $paging) {
-            $data = $this->get(array(), $conditions, 'ORDER BY '.$this->_primaryKey.' DESC');
-        }
-        else {
+        if (false === $paging) {
+            $data = $this->get(array(), $conditions, 'ORDER BY ' . $this->_primaryKey . ' DESC');
+        } else {
             $elms = array(
                 'columns' => array(),
-                'where' => $conditions,
-                'order' => $this->_primaryKey.' DESC'
+                'where'   => $conditions,
+                'order'   => $this->_primaryKey . ' DESC',
             );
 
             $data = $this->getPaging($elms);
@@ -216,7 +256,7 @@ class VSAdminModel extends VSAdmin
 
         $sql = 'SELECT g.* FROM ' . $this->_tableAdminGroup . ' ag
             LEFT JOIN ' . $this->_tableGroup . ' g
-                ON g.'.$this->_prefixGroup.'id = ag.' . $this->_prefixAdminGroup . 'group_id
+                ON g.' . $this->_prefixGroup . 'id = ag.' . $this->_prefixAdminGroup . 'group_id
             WHERE ag.' . $this->_prefixAdminGroup . 'admin_id = ' . $itemId;
         $dataGroup = $this->query($sql);
         foreach ($dataGroup as $data) {
@@ -226,8 +266,8 @@ class VSAdminModel extends VSAdmin
 
         $sql = 'SELECT r.* FROM ' . $this->_tableAdminRole . ' ar
             LEFT JOIN ' . $this->_tableRole . ' r
-            ON r.'.$this->_prefixRole.'id = ar.'.$this->_prefixAdminRole.'id
-            WHERE ar.'.$this->_prefixAdminRole.'admin_id  =' . $itemId;
+            ON r.' . $this->_prefixRole . 'id = ar.' . $this->_prefixAdminRole . 'id
+            WHERE ar.' . $this->_prefixAdminRole . 'admin_id  =' . $itemId;
         $dataRole = $this->query($sql);
         foreach ($dataRole as $data) {
             $role = $this->modelRole->parseEntity($data);
@@ -310,15 +350,20 @@ class VSAdminModel extends VSAdmin
 
         // Encrypt password
         $data['password'] = VSPassword::hash($data['password']);
-        $adminId = parent::add($data);
+        $adminId          = parent::add($data);
 
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return $adminId;
         }
 
-        if(!empty($data['group_ids'])) $this->__addGroups($adminId, $data['group_ids']);
-        if(!empty($data['role_ids'])) $this->__addRoles($adminId, $data['role_ids']);
+        if (!empty($data['group_ids'])) {
+            $this->__addGroups($adminId, $data['group_ids']);
+        }
+
+        if (!empty($data['role_ids'])) {
+            $this->__addRoles($adminId, $data['role_ids']);
+        }
 
         return $adminId;
     }
@@ -373,7 +418,7 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' . $this->_tableAdminGroup . '
+        $sql = 'INSERT INTO ' . $this->_tableAdminGroup . '
             (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'group_id) VALUES ';
 
         $values = array();
@@ -461,7 +506,7 @@ class VSAdminModel extends VSAdmin
         }
 
         // Starting transaction
-        parent::edit($id,$data);
+        parent::edit($id, $data);
 
         if (!VSModule::checkInstall('Permission')) {
             return true;
@@ -499,8 +544,8 @@ class VSAdminModel extends VSAdmin
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelLogin  = VSModel::load($this, 'Login');
+        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->modelLogin = VSModel::load($this, 'Login');
 
         if (VSModule::checkInstall('Permission')) {
             $this->modelPermission = VSModel::load('Permission');

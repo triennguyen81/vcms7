@@ -5,7 +5,7 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.1
+ * @version 1.2
  * @since VCMS 7.0, Admin 1.0
  */
 class VSAdmin extends VSModelBackend
@@ -104,19 +104,17 @@ class VSAdmin extends VSModelBackend
      * Load current authenticated login admin data.
      * Loaded admin will be stored in $this->_authenticated.
      */
-    private function __loadAdmin()
+    private function __loadAdmin($adminId)
     {
-        $adminId = intval(VSSession::get('admin_id'));
-
         if ($adminId < 0) {
-            $adminData = array(
-                'admin_id'         => $adminId,
-                'admin_email'      => VSSession::get('admin_email'),
-                'admin_first_name' => VSSession::get('admin_first_name'),
-                'admin_last_name' => VSSession::get('admin_last_name'),
-                'admin_avatar' => VSSession::get('admin_avatar')
-            );
-            $this->_authenticated = $this->parseEntity($adminData);
+            $dataProfile = VSCookie::get('admin_profile');
+            if(empty($dataProfile)) {
+                $dataProfile = VSSession::get('admin_profile');
+            }
+
+            $dataProfile['id'] = $adminId;
+            $this->_authenticated = $this->parseInput($dataProfile);
+
             return;
         }
 
@@ -131,18 +129,23 @@ class VSAdmin extends VSModelBackend
      */
     public function authenticate()
     {
-        $adminId = VSSession::get('admin_id');
-        if(null === $adminId) return false;
-
-        $token   = VSSession::get('admin_login_token');
-        if(null === $token) return false;
+        $remember = VSCookie::get('admin_login_remember');
+        if(!empty($remember)) {
+            $adminId = VSCookie::get('admin_id');
+            $token = VSCookie::get('admin_login_token');
+        }
+        else {
+            $adminId = VSSession::get('admin_id');
+            $token = VSSession::get('admin_login_token');
+        }
 
         $result = $this->login->validate($adminId, $token);
         if (false === $result) {
             return false;
         }
 
-        $this->__loadAdmin();
+        $this->__loadAdmin($adminId);
+
         return true;
     }
 
