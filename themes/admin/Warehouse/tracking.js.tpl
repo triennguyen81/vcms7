@@ -38,22 +38,27 @@ $('#warehouse-tracking-view-warehouse').change(function(){
 $('.tracking-item-btn-save').click(function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-deposit-'+$id+' input').val();
+    var $withdraw = $('#tracking-item-withdraw-'+$id+' input').val();
     var $quantity = $('#tracking-item-quantity-'+$id+' input').val();
+    var $inventory = $('#tracking-item-inventory-'+$id+' input').val();
     var $button = $(this);
     var $url = '{{ MODULE_URL }}trackingitem/edit';
 
     $vsAdmin.post($url, {
-        data: { item_id: $id, deposit: $deposit, quantity: $quantity },
+        data: { item_id: $id, deposit: $deposit, withdraw: $withdraw, quantity: $quantity, inventory: $inventory },
         success: function($response) {
             $('#tracking-item-deposit-'+$id).html($.number($deposit));
+            $('#tracking-item-withdraw-'+$id).html($.number($withdraw));
             $('#tracking-item-quantity-'+$id).html($.number($quantity));
+            $('#tracking-item-inventory-'+$id).html($.number($inventory));
 
             $('#tracking-item-message-'+$id)
             .removeClass('text-red').addClass('text-green')
             .html('<i class="fa fa-check"></i> '+$response.message);
 
             $('#tracking-item-btn-edit-'+$id).show()
-            .data('deposit', $deposit).data('quantity', $quantity);
+            .data('deposit', $deposit).data('withdraw', $withdraw)
+            .data('quantity', $quantity).data('inventory', $inventory);
             $('#tracking-item-btn-delete-'+$id).show()
             $('#tracking-item-btn-save-'+$id).hide();
             $('#tracking-item-btn-cancel-'+$id).hide();
@@ -70,10 +75,14 @@ $('.tracking-item-btn-save').click(function(){
 $('.tracking-item-btn-cancel').click(function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-btn-edit-'+$id).data('deposit');
+    var $withdraw = $('#tracking-item-btn-edit-'+$id).data('withdraw');
     var $quantity = $('#tracking-item-btn-edit-'+$id).data('quantity');
+    var $inventory = $('#tracking-item-btn-edit-'+$id).data('inventory');
 
     $('#tracking-item-deposit-'+$id).html($.number($deposit));
+    $('#tracking-item-withdraw-'+$id).html($.number($withdraw));
     $('#tracking-item-quantity-'+$id).html($.number($quantity));
+    $('#tracking-item-inventory-'+$id).html($.number($inventory));
 
     $('#tracking-item-btn-edit-'+$id).show();
     $('#tracking-item-btn-delete-'+$id).show();
@@ -84,12 +93,18 @@ $('.tracking-item-btn-cancel').click(function(){
 $('.tracking-item-btn-edit').click(function(){
     var $id = $(this).data('id');
     var $deposit = $(this).data('deposit');
+    var $withdraw = $(this).data('withdraw');
     var $quantity = $(this).data('quantity');
+    var $inventory = $(this).data('inventory');
 
     $('#tracking-item-deposit-'+$id)
     .html('<input value="'+$deposit+'" name="deposit" type="number" class="form-control" />');
+    $('#tracking-item-withdraw-'+$id)
+    .html('<input value="'+$withdraw+'" name="withdraw" type="number" class="form-control" />');
     $('#tracking-item-quantity-'+$id)
     .html('<input value="'+$quantity+'" name="quantity" type="number" class="form-control" />');
+    $('#tracking-item-inventory-'+$id)
+    .html('<input value="'+$inventory+'" name="quantity" type="number" class="form-control" />');
 
     $('#tracking-item-btn-save-'+$id).show();
     $('#tracking-item-btn-cancel-'+$id).show();

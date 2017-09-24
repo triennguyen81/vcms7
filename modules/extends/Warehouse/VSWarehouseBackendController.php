@@ -71,14 +71,10 @@ class VSWarehouseBackendController extends VSControllerERP
     private function __editTrackingItem() {
         VSJson::process(function(){
             $trackingItemId = $this->request->post('item_id');
-            $deposit = $this->request->post('deposit');
-            $quantity = $this->request->post('quantity');
+            $data = $this->request->post();
 
             $this->modelTrackingItem->start();
-            $this->modelTrackingItem->edit($trackingItemId, array(
-                'deposit' => $deposit,
-                'quantity' => $quantity
-            ));
+            $this->modelTrackingItem->edit($trackingItemId, $data);
             $this->modelTrackingItem->end();
 
             $result['message'] = $this->lang->t('global_saved','Đã lưu');

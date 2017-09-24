@@ -5,7 +5,9 @@
             <th style="width: 50px">{% lang warehouse_tracking_date = 'Ngày' %}</th>
             <th>{% lang warehouse_tracking_title = 'Ghi chú/Nguyên vật liệu' %}</th>
             <th style="width: 80px">{% lang warehouse_deposit = 'Nhập kho' %}</th>
-            <th style="width: 80px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
+            <th style="width: 80px">{% lang warehouse_withdraw = 'Xuất kho' %}</th>
+            <th style="width: 80px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
+            <th style="width: 80px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
             <th style="width: 80px">{% lang warehouse_product_unit = 'Đơn vị' %}</th>
             <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
             <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
@@ -17,7 +19,7 @@
             <td style="width: 50px">{{ trackingTime.getId }}</td>
             <td>{{ trackingTime.getDate|date('d/m/Y') }}</td>
             <td id="tracking-time-note-{{ trackingTime.getId }}">{{ trackingTime.getNote }}</td>
-            <td colspan=3>
+            <td colspan=5>
                 <button data-id="{{ trackingTime.getId }}" id="tracking-time-btn-save-{{ trackingTime.getId }}" type="button" class="tracking-time-btn-save btn btn-info" style="display: none"><i class="fa fa-save"></i></button>
                 <span id="tracking-time-message-{{ trackingTime.getId }}"></span>
             </td>
@@ -34,10 +36,12 @@
                 <p id="tracking-item-message-{{ trackingItem.getId }}"></p>
             </td>
             <td align="right" id="tracking-item-deposit-{{ trackingItem.getId }}">{{ trackingItem.getDeposit|number_format }}</td>
+            <td align="right" id="tracking-item-withdraw-{{ trackingItem.getId }}">{{ trackingItem.getWithdraw|number_format }}</td>
             <td align="right" id="tracking-item-quantity-{{ trackingItem.getId }}">{{ trackingItem.getQuantity|number_format }}</td>
+            <td align="right" id="tracking-item-inventory-{{ trackingItem.getId }}">{{ trackingItem.getInventory|number_format }}</td>
             <td>{{ trackingItem.tracking.unit.getTitle }}</td>
             <td>
-                <button id="tracking-item-btn-edit-{{ trackingItem.getId }}" data-id="{{ trackingItem.getId }}" data-quantity="{{ trackingItem.getQuantity }}" data-deposit="{{ trackingItem.getDeposit }}" type="button" class="tracking-item-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
+                <button id="tracking-item-btn-edit-{{ trackingItem.getId }}" data-id="{{ trackingItem.getId }}" data-inventory="{{ trackingItem.getInventory }}" data-quantity="{{ trackingItem.getQuantity }}" data-withdraw="{{ trackingItem.getWithdraw }}" data-deposit="{{ trackingItem.getDeposit }}" type="button" class="tracking-item-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
                 <button id="tracking-item-btn-save-{{ trackingItem.getId }}" data-id="{{ trackingItem.getId }}" type="button" class="tracking-item-btn-save btn btn-info" style="display: none;"><i class="fa fa-save"></i></button>
             </td>
             <td>

@@ -4,7 +4,7 @@
 {% endblock %}
 {% block header %}{% lang warehouse_tracking_header = 'Thống kê kho hàng' %}{% endblock %}
 {% block body %}
-<div class="col-lg-12" style="max-width: 800px">
+<div class="col-lg-12" style="max-width: 1200px">
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right">
