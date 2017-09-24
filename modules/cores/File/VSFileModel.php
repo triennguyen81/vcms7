@@ -62,6 +62,10 @@ class VSFileModel extends VSFile
         );
     }
 
+    /**
+     * Remove file data of an object.
+     * @param  VSEntity $item
+     */
     public function removeData(VSEntity $item)
     {
         $sql = 'DELETE FROM ' . $this->_tableData . '

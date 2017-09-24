@@ -1058,56 +1058,6 @@ class VSBinaryTree extends VSModelBackend
         return $node;
     }
 
-    /**
-     * Update right and left values of each node to ensure there are no gaps in the tree.
-     */
-    protected function _resetTree()
-    {
-        $data = $this->get(array(), array(),
-            'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'left');
-
-        $left      = 1;
-        $childLeft = $left;
-
-        foreach ($data as $row) {
-            $childData = $this->get(array(), array(
-                $this->_fieldPrefix . 'parent_id' => $row[$this->_fieldPrefix . 'parent_id'],
-            ), 'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'left');
-
-            foreach ($childData as $childRow) {
-                $this->update(array(
-                    $this->_fieldPrefix . 'left'  => ++$childLeft,
-                    $this->_fieldPrefix . 'right' => ++$childLeft,
-                ), array(
-                    $this->_primaryKey => $childRow[$this->_fieldPrefix . 'id'],
-                ));
-            }
-
-            $this->update(array(
-                $this->_fieldPrefix . 'left'  => $parentLeft,
-                $this->_fieldPrefix . 'right' => ++$left,
-            ), array(
-                $this->_primaryKey => $row[$this->_fieldPrefix . 'id'],
-            ));
-        }
-        $currentNode = $mainNode;
-        $currentNode->setLeft($mainNode->getLeft() - 1);
-        foreach ($nodesData as $key => $value) {
-            $node = clone $this->_entity->init($value);
-            $node->setLeft($currentNode->getLeft() + 2);
-            $node->setParentId($mainNode->getId());
-
-            $this->update(array(
-                $this->_fieldPrefix . 'left'      => $node->getLeft(),
-                $this->_fieldPrefix . 'right'     => $node->getLeft() + 1,
-                $this->_fieldPrefix . 'parent_id' => $node->getParentId(),
-            ),
-                array($this->_primaryKey => $node->getId()));
-
-            $currentNode = $node;
-        }
-    }
-
     private function __resetChildren($processedCount = 0)
     {
         $maxRight                 = VSSession::get('reset_tree_max_right');

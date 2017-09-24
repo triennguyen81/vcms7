@@ -9,8 +9,10 @@
 					<i class="fa fa-upload"></i> {% lang file_upload = 'Tải file' %}
 					<input id="file-upload" type="file" name="files[]" multiple="">
 				</div>
-				{% if REQUEST.vs(1) != 'browser' %}<button type="button" class="btn btn-default" title="{% lang noedit file_import_folder = 'Đồng bộ file từ thư mục' %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}import" data-title="{% lang noedit file_import_folder = 'Đồng bộ file từ thư mục' %}">
-				<i class="fa fa-download"></i></button>{% endif %}
+				{% if REQUEST.vs(1) != 'browser' %}
+				<button type="button" class="btn btn-default" title="{% lang noedit file_import_folder = 'Đồng bộ file từ thư mục' %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}import" data-title="{% lang noedit file_import_folder = 'Đồng bộ file từ thư mục' %}"><i class="fa fa-download"></i></button>
+				{% if ADMIN.isRoot %}<button type="button" class="btn btn-default" title="{% lang noedit file_folder_reset = 'Thiết lập lại cấu trúc thư mục' %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/resetform" data-title="{% lang noedit file_folder_reset = 'Thiết lập lại cấu trúc thư mục' %}"><i class="fa fa-refresh"></i></button>{% endif %}
+				{% endif %}
 			</div>
 		</div>
 	</div>

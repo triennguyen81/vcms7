@@ -6,9 +6,8 @@
 {% block header %}{% lang file_type_header = "Loại file" %} {% endblock %}
 {% block body %}
 <div class="col-md-4">
-    {% include 'File/type.form.tpl' %}
+    {% include 'File/Type/form.tpl' %}
 </div>
-
 <div class="col-md-8">
     <form id="form_multi_update_type" role="form" action="{{ MODULE_URL }}UpdateMultiTypes" method="post">
     <div class="box box-info">
@@ -55,10 +54,10 @@
                         </td>
                         <td><a class="vs-status" data-id="{{ type.getId }}" data-extend="type" data-status={{ type.getStatus?'true':'false' }} href="#" title="{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-{{ type.getStatus?'on':'off' }}"></i></a></td>
                         <td>
-                            <a href="{{ MODULE_URL }}type/{{ type.getId }}" title="{{ type.getName }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            <a href="{{ MODULE_URL }}type/edit/{{ type.getId }}" title="{{ type.getName }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
-                            <a data-objact="delete" data-objname="{{ type.getName }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a data-url="{{ MODULE_URL }}type/delete/{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}

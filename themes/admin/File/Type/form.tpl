@@ -1,4 +1,4 @@
-<form action="{{ MODULE_URL }}types/{{ type.getId?type.getId }}" method="post">
+<form action="{{ MODULE_URL }}type/save/{{ type.getId?type.getId }}" method="post">
 <div class="box box-info">
     <div class="box-header with-border">
         {% if not type.getId %}<i class="fa fa-plus-circle text-light-blue"></i>

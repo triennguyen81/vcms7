@@ -418,7 +418,7 @@ class VSCategoryBackendController extends VSControllerBackend
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
             $this->model->back();
-            
+
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
             VSAlert::setError($e->message());

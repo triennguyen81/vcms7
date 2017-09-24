@@ -28,10 +28,23 @@ class VSFileBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model       = VSModel::load($this);
+        $this->modelData   = VSModel::load($this->model, 'Data');
+        $this->modelType   = VSModel::load($this->model, 'Type');
+        $this->modelFolder = VSModel::load($this->model, 'Folder');
+
+        $link = VSRequest::vs(0);
+        $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
+    }
+
     private function __deleteFileData()
     {
         VSJson::process(function () {
-            $fileDataId     = $this->request->post('file_data_id');
+            $fileDataId = $this->request->post('file_data_id');
             $this->modelData->remove($fileDataId);
         });
     }
@@ -55,7 +68,8 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
-    private function __removeFeaturedFile() {
+    private function __removeFeaturedFile()
+    {
         VSJson::process(function () {
             $group      = $this->request->post('group');
             $objectType = $this->request->post('object_type');
@@ -81,7 +95,7 @@ class VSFileBackendController extends VSControllerBackend
                 break;
             case 'setfeatured':$this->__setFeaturedFile();
                 break;
-            case 'removefeatured': $this->__removeFeaturedFile();
+            case 'removefeatured':$this->__removeFeaturedFile();
                 break;
             case 'update':$this->__updateFileData();
         }
@@ -98,7 +112,7 @@ class VSFileBackendController extends VSControllerBackend
                 throw new VSException('Tên thư mục không được để trống', 'file_folder_name_required');
             }
 
-            $this->model->start();
+            $this->modelFolder->start();
             if (!empty($folderId)) {
                 $folder = $this->modelFolder->getNode($folderId);
                 $this->modelFolder->edit($folderId, array(
@@ -110,7 +124,7 @@ class VSFileBackendController extends VSControllerBackend
                     $folder->getTitle(), $folder->getId()
                 ));
 
-                $this->model->end();
+                $this->modelFolder->end();
 
                 return;
             }
@@ -121,7 +135,7 @@ class VSFileBackendController extends VSControllerBackend
                 'parent_id' => $parentFolder->getId(),
             ));
 
-            $this->model->end();
+            $this->modelFolder->end();
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('file_folder_add_success', 'Thêm thư mục <b>%s (#%d)</b> đã được thêm vào <b>%s</b> thành công'),
@@ -257,6 +271,13 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to('file/index/' . $currentFolder->getId());
     }
 
+    private function __postResetFolderStructure() {
+        $max = $this->request->post('max');
+        $refresh = ceil($max/50);
+
+        VSRedirect::to('file/folder/reset&max='.$max.'&refresh='.$refresh);
+    }
+
     public function postFolder()
     {
         $action = $this->request->vs(2);
@@ -265,6 +286,8 @@ class VSFileBackendController extends VSControllerBackend
             case 'save':$this->__saveFolder();
                 break;
             case 'confirmdelete':$this->__postConfirmDeleteFolder();
+                break;
+            case 'reset': $this->__postResetFolderStructure();
                 break;
         }
     }
@@ -395,30 +418,66 @@ class VSFileBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
+    private function __resetFolderStructure() {
+        $result = true;
+        try {
+            $processedCount = $this->modelFolder->resetTree();
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('folder_reset_success', '%d folder được thiết lập lại thành công!'),
+                $processedCount
+            ));
+
+            if (false === $processedCount) {
+                VSRedirect::to('file');
+            }
+
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            $result = false;
+        }
+
+        $this->view->render('File/Folder/reset', array(
+            'processedCount' => $processedCount,
+            'result'         => $result,
+        ));
+    }
+
+    private function __resetFolderStructureForm() {
+        $this->view->render('File/Folder/reset.form');
+    }
+
     public function folder()
     {
         $action = $this->request->vs(2);
 
         switch ($action) {
-            case 'create':$this->__createFolder();
+            case 'create':
+                $this->__createFolder();
                 break;
-            case 'edit':$this->__editFolder();
+            case 'edit':
+                $this->__editFolder();
                 break;
-            case 'delete':$this->__deleteFolder();
+            case 'delete':
+                $this->__deleteFolder();
                 break;
-            case 'confirmdelete':$this->__confirmDeleteFolder();
+            case 'confirmdelete':
+                $this->__confirmDeleteFolder();
                 break;
-            case 'suggest':$this->__suggestFolder();
+            case 'suggest':
+                $this->__suggestFolder();
+                break;
+            case 'resetform':
+                $this->__resetFolderStructureForm();
+                break;
+            case 'reset':
+                $this->__resetFolderStructure();
                 break;
         }
     }
 
-    /**
-     * Post file type form process.
-     */
-    public function postTypes()
+    public function __saveType()
     {
-        $type = $this->_checkRequestId($this->modelType);
+        $typeId = $this->request->vs(3);
 
         $this->validate->filterRules(array(
             'mime_type' => 'sanitize_string',
@@ -438,10 +497,11 @@ class VSFileBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                if (false === $type) {
+                if (empty($typeId)) {
                     $this->modelType->add($postData);
                     $msg = $this->lang->t('file_type_add_success', 'Thêm loại file thành công!');
                 } else {
+                    $type = $this->modelType->getItem($typeId);
                     $this->modelType->edit($type->getId(), $postData);
                     $msg = $this->lang->t('file_type_edit_success', 'Sửa loại file thành công!');
                 }
@@ -459,9 +519,59 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->view->render('File/types', array(
                 'types' => $types,
-                'type'  => $type,
+                'type'  => $this->modelType->parseInput($this->request->post()),
             ));
         }
+    }
+
+    /**
+     * Post file type form process.
+     */
+    public function postType()
+    {
+        $action = VSString::toLower($this->request->vs(2));
+
+        switch ($action) {
+            case 'save':
+                $this->__saveType();
+                break;
+        }
+    }
+
+    private function __typeIndex()
+    {
+        $typeId = $this->request->vs(3);
+
+        $types = $this->modelType->getAll();
+        $type  = null;
+        if (!empty($typeId)) {
+            $type = $this->modelType->getItem($typeId);
+        }
+
+        $this->view->render('File/Type/index', array(
+            'types' => $types,
+            'type'  => $type,
+        ));
+    }
+
+    private function __deleteType()
+    {
+        $typeId = $this->request->vs(3);
+
+        try {
+            $type = $this->modelType->getItem($typeId);
+
+            $this->modelType->start();
+            $this->modelType->remove($typeId);
+            $this->modelType->end();
+
+            VSAlert::setSuccess($this->lang->t('file_type_delete_success', 'Xóa loại file thành công.'));
+        } catch (VSException $e) {
+            $this->modelType->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
     }
 
     /**
@@ -469,13 +579,16 @@ class VSFileBackendController extends VSControllerBackend
      */
     public function type()
     {
-        $type  = $this->_checkRequestId($this->modelType);
-        $types = $this->modelType->getAll();
+        $action = VSString::toLower($this->request->vs(2));
 
-        $this->view->render('File/types', array(
-            'types' => $types,
-            'type'  => $type,
-        ));
+        switch ($action) {
+            case 'delete':
+                $this->__deleteType();
+                break;
+            default:
+                $this->__typeIndex();
+                break;
+        }
     }
 
     private function __importFile($folderId = 0, VSFileObject $object)
@@ -604,41 +717,11 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to('file/' . $path);
     }
 
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->model       = VSModel::load($this);
-        $this->modelData = VSModel::load($this->model,'Data');
-        $this->modelType   = VSModel::load($this->model, 'Type');
-        $this->modelFolder = VSModel::load($this->model, 'Folder');
-
-        $link = VSRequest::vs(0);
-        $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
-    }
-
     public function postUpdateMultiTypes()
     {
         $this->model = $this->modelType;
 
         $this->postMultiUpdate('/types');
-    }
-
-    public function deleteTypes()
-    {
-        $id = $this->request->vs(3);
-
-        try {
-            $item = $this->modelType->getItem($itemId);
-
-            $this->modelType->remove($itemId);
-
-            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        VSRedirect::to(VSRequest::vs(0) . '/' . VSRequest::vs(1));
     }
 
     /**
@@ -744,7 +827,7 @@ class VSFileBackendController extends VSControllerBackend
         $data['action']         = 'browser';
         $data['callback']       = $this->request->get('callback');
         $data['return']         = $return;
-        // ddd($data, $return, VSRequest::get());
+
         $this->view->render('File/Browser/index', $data);
     }
 
@@ -942,68 +1025,8 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to('file/' . $return . '/' . $currentFolder->getId());
     }
 
-    private function __deleteFile($fileId, $folderId, $callFromMultiDelete = false)
-    {
-        $folder = $this->modelFolder->getItem($folderId);
-
-        if (!$folder->getId()) {
-            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
-            VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
-        }
-
-        $file = $this->model->getItem($fileId);
-
-        if (!$file->getId()) {
-            if ($callFromMultiDelete) {
-                VSDebug::logError(sprintf('File cần xóa <b>%s</b> không tồn tại', $file->getFileName()));
-            } else {
-                VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
-            }
-
-            return;
-        }
-
-        if ($this->model->remove($file->getId())) {
-            $fileName   = $file->getFileName();
-            $folderPath = str_replace('-', DS, $file->getRealFolder());
-            $imgPath    = VS_UPLOAD_PATH . $folderPath . DS . $fileName;
-            $thumbPath  = VS_UPLOAD_PATH . $folderPath . DS . IMAGE_THUMBS . DS;
-
-            if (is_file($imgPath) && file_exists($imgPath)) {
-                if (!unlink($imgPath)) {
-                    VSDebug::logError(sprintf('Xóa file <b>%s</b> không thành công', $fileName));
-                }
-
-                $listThumbFiles = array_slice(scandir($thumbPath), 2);
-
-                foreach ($listThumbFiles as $v) {
-                    // [0-9]+ : width (required)
-                    // [0-9]+ : height (required)
-                    // [-0-9]* : mode (optional)
-                    // [-a-zA-Z0-9]* : background color -fff (optional, - replaced for # because test link image with # not active)
-                    $pattern = '/^' . $file->getName() . '-[0-9]+x[0-9]+[-0-9]*[-a-zA-Z0-9]*\.' . $file->getExtension() . '$/';
-                    if (preg_match($pattern, $v)) {
-                        if (!unlink($thumbPath . $v)) {
-                            VSDebug::logError(sprintf('Xóa file image thumb <b>%s</b> không thành công', $v));
-                        }
-                    }
-                }
-            }
-
-            VSAlert::setSuccess(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file <b>%s</b> thành công'), $fileName));
-        } else {
-            $msgDeleteFail = sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_fail', 'Xóa file <b>%s</b> không thành công.'), $file->getFileName());
-
-            if ($callFromMultiDelete) {
-                VSDebug::logError($msgDeleteFail);
-            } else {
-                VSAlert::setError($msgDeleteFail);
-            }
-        }
-    }
-
     /**
-     * Delete a sigle file.
+     * Delete a single file.
      */
     public function delete()
     {
@@ -1027,44 +1050,11 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to('file/index/' . $currentFolder->getId());
     }
 
-    public function postMultiUpdateFile()
-    {
-        $folderId = intval(VSRequest::vs(3));
-        $postData = $this->request->post();
-
-        if (isset($postData['action_multi_change_order'])) {
-            if (isset($postData['hdId']) && !empty($postData['hdId'])) {
-                foreach ($postData['hdId'] as $k => $v) {
-                    $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
-                }
-
-                VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
-            } else {
-                VSAlert::setError($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
-            }
-        }
-
-        if (isset($postData['action_multi_delete'])) {
-            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
-
-                foreach ($postData['chkId'] as $k => $v) {
-                    $this->__deleteFile($v, $folderId);
-                }
-
-                VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
-            } else {
-                VSAlert::setError($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
-            }
-        }
-
-        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__paramUrl);
-    }
-
     private function __updateFileData()
     {
         VSJson::process(function () {
-            $id         = $this->request->post('id');
-            $field      = $this->request->post('field');
+            $id    = $this->request->post('id');
+            $field = $this->request->post('field');
             $value = $this->request->post('value');
 
             $this->modelData->updateField($id, $field, $value);
