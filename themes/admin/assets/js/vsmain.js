@@ -58,6 +58,13 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    initCheck: function() {
+        //iCheck for checkbox and radio inputs
+        $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+            checkboxClass: 'icheckbox_minimal-blue',
+            radioClass: 'iradio_minimal-blue'
+        });
+    },
     /**
      * Initialize iCheck check all for a form.
      * @param  {String} $formId       - Id of form.
@@ -384,3 +391,5 @@ $vsAdmin = {
         });
     }
 }
+// Initialize
+$vsAdmin.initCheck();

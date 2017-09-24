@@ -286,7 +286,7 @@
 <script type="text/javascript">
 $(document).ready(function() {
 	initVSBox();
-	initVSCheck();
+	$vsAdmin.initCheck();
 	initVSSelect();
 
 	if(typeof rteHeight === 'undefined') { var rteHeight = 300; }

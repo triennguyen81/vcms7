@@ -271,11 +271,12 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to('file/index/' . $currentFolder->getId());
     }
 
-    private function __postResetFolderStructure() {
-        $max = $this->request->post('max');
-        $refresh = ceil($max/50);
+    private function __postResetFolderStructure()
+    {
+        $max     = $this->request->post('max');
+        $refresh = ceil($max / 50);
 
-        VSRedirect::to('file/folder/reset&max='.$max.'&refresh='.$refresh);
+        VSRedirect::to('file/folder/reset&max=' . $max . '&refresh=' . $refresh);
     }
 
     public function postFolder()
@@ -287,7 +288,7 @@ class VSFileBackendController extends VSControllerBackend
                 break;
             case 'confirmdelete':$this->__postConfirmDeleteFolder();
                 break;
-            case 'reset': $this->__postResetFolderStructure();
+            case 'reset':$this->__postResetFolderStructure();
                 break;
         }
     }
@@ -418,7 +419,8 @@ class VSFileBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    private function __resetFolderStructure() {
+    private function __resetFolderStructure()
+    {
         $result = true;
         try {
             $processedCount = $this->modelFolder->resetTree();
@@ -442,7 +444,8 @@ class VSFileBackendController extends VSControllerBackend
         ));
     }
 
-    private function __resetFolderStructureForm() {
+    private function __resetFolderStructureForm()
+    {
         $this->view->render('File/Folder/reset.form');
     }
 
@@ -802,6 +805,7 @@ class VSFileBackendController extends VSControllerBackend
             $result['html'] = $this->view->render('File/Browser/return.list', array(
                 'browserSetting' => $browserSetting,
                 'listFileData'   => $listFileData,
+                'isReload'       => true,
             ), false);
 
             return $result;

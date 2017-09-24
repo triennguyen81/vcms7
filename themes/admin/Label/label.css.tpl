@@ -6,6 +6,7 @@
 
 .label-items ul {
     padding-left: 20px;
+    display: none;
 }
 
 .label-item {

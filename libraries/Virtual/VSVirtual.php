@@ -184,18 +184,19 @@ class VSVirtual extends VSModelBackend
         return $moduleName;
     }
 
-    public function getByClass($className = '')
+    public static function getByClass($className = '')
     {
         if (empty($className)) {
             throw new VSException(__METHOD__ . ' - Class name cannot be empty');
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        $virtual = static::getInstance();
+        $data = $virtual->get(array(), array($virtual->_fieldPrefix . 'class' => $className));
         if (empty($data)) {
             return false;
         }
 
-        $item = $this->parseEntity(current($data));
+        $item = $virtual->parseEntity(current($data));
 
         return $item;
     }

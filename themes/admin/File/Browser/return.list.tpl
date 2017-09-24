@@ -67,6 +67,9 @@
 	{{ loop.index % 2 ? '' : '<div class="clearfix visible-sm"></div>' }}
 {% endif %}
 {% endfor %}
-{% if browserSetting.objectId is empty %}
+{% if isReload %}
+<script type="text/javascript">
+$vsAdmin.initCheck();
+</script>
 {% include 'File/Input/container.js.tpl' %}
 {% endif %}

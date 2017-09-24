@@ -109,17 +109,8 @@ function initVSBox() {
     });
 }
 
-function initVSCheck() {
-    //iCheck for checkbox and radio inputs
-    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
-        checkboxClass: 'icheckbox_minimal-blue',
-        radioClass: 'iradio_minimal-blue'
-    });
-}
-
 $(document).ready(function() {
     initVSBox();
-	initVSCheck();
 });
 
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {

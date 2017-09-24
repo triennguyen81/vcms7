@@ -5,7 +5,8 @@
  * @package Label
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.0
+ * @version 1.0.1
+ * @since VCMS 7.0, Label 1.0
  */
 
 require_once __DIR__.DS.'Trait'.DS.'VSModel'.PHP_EXT;
@@ -331,17 +332,6 @@ class VSLabelModel extends VSBinaryTree
         return true;
     }
 
-    public function getPath($id)
-    {
-        try {
-            $path = self::getInstance()->_getPath($id);
-        } catch (VSException $e) {
-            return null;
-        }
-
-        return $path;
-    }
-
     public function getLabelChildren($parentId = 0)
     {
         $childrenIds = $this->_getChildren($parentId);
@@ -372,28 +362,19 @@ class VSLabelModel extends VSBinaryTree
         return $labels;
     }
 
+    /**
+     * Overwrite method of VSModelBackend::add().
+     * @param  array $data
+     * @return VSLabelEntity
+     */
     public function add($data = array())
     {
-        $item = clone $this->_entity->init($data);
-
-        // Begin transaction
-        $this->start();
-
-        $id = $this->appendChild($item->getParentId(), $item->getMappingData());
-
-        if (!$id) {
-            $this->back(); // Rollback
-            throw new VSException('Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục', 'labels_insert_error');
+        $parentId = intval($data['parent_id']);
+        if(empty($parentId)) {
+            throw new VSException(__METHOD__.' - Parent id is empty');
         }
 
-        $this->_entity->setId($id);
-
-        VSModel::load('Path')->addPath($this->_entity);
-
-        // Commit transaction
-        $this->end();
-
-        return $id;
+        return $this->appendChild($parentId, $data);
     }
 
     public function edit($id = 0, $data = array())
@@ -423,11 +404,13 @@ class VSLabelModel extends VSBinaryTree
         return $this->updateNode($id, $data);
     }
 
-    public function remove($id = 0)
+    /**
+     * Overwrite method of parent.
+     * @param  integer $labelId - Id of label to delete.
+     */
+    public function remove($labelId = 0)
     {
-        $this->_deleteNode($id);
-        unset($this->_items[$id]);
-        return true;
+        return $this->deleteNode($labelId);
     }
 
     /**
@@ -462,16 +445,16 @@ class VSLabelModel extends VSBinaryTree
      * @param  string $except check any key except this key
      * @return int return amount of key in database
      */
-    public function checkExistKey($key = '', $except = '')
+    public function checkExistKey($key = '', $ignoreId = 0)
     {
         if (empty($key)) {
             return 0;
         }
 
-        $where = $this->_fieldPrefix . 'key = '.$key;
+        $where = $this->_fieldPrefix . 'key = '.$this->doQuote($key);
 
-        if (!empty($except)) {
-            $where .= 'AND ' . $this->_fieldPrefix . 'key != '.$except;
+        if (!empty($ignoreId)) {
+            $where .= 'AND ' . $this->_primaryKey . ' != '.$ignoreId;
         }
 
         return $this->count($where);

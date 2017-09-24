@@ -10,6 +10,8 @@
 
 class VSVirtualModel extends VSVirtual
 {
+    private static $__instance = null;
+    
     /**
      * GetInstance
      * @return $__instance

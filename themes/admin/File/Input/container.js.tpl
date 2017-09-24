@@ -1,5 +1,4 @@
 <script type="text/javascript">
-initVSCheck();
 /**
  * Process checking featured file.
  * @param  {Object} $event - Event object.
