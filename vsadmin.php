@@ -11,6 +11,7 @@
 define('VS_ADMIN', true);
 // Load main
 require_once 'vsmain.php';
+
 // Initialize event listener
 VSEvent::init();
 // Set sytem default timezone

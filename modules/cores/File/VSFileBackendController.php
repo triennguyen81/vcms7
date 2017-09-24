@@ -634,6 +634,7 @@ class VSFileBackendController extends VSControllerBackend
         $currentFolder   = $this->modelFolder->getNode($currentFolderId);
 
         if (false === $currentFolder) {
+            // If false, get root folder
             $currentFolder = $this->modelFolder->getNode();
             VSSession::set('file_folder_id', $currentFolder->getId());
         }
@@ -1159,48 +1160,6 @@ class VSFileBackendController extends VSControllerBackend
                 'showFileResponsive' => $showFileResponsive,
             ), false
         );
-
-        echo json_encode($result);
-    }
-
-    public function postRemoveRepresentative()
-    {
-        $dataId     = $this->request->post('dataId');
-        $objectType = $this->request->post('objectType');
-        $itemId     = $this->request->post('itemId');
-        $result     = array(
-            'error_msg'   => '',
-            'success_msg' => '',
-        );
-
-        try {
-            $this->model->removeRepresentative($dataId, $objectType, $itemId);
-        } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
-        }
-
-        $result['success_msg'] = $this->lang->t('file_data_change_representative_success', 'Thay đổi file đại diện thành công');
-
-        echo json_encode($result);
-    }
-
-    public function postChangeRepresentative()
-    {
-        $dataId     = $this->request->post('dataId');
-        $objectType = $this->request->post('objectType');
-        $itemId     = $this->request->post('itemId');
-        $result     = array(
-            'error_msg'   => '',
-            'success_msg' => '',
-        );
-
-        try {
-            $this->model->setRepresentative($dataId, $objectType, $itemId);
-        } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
-        }
-
-        $result['success_msg'] = $this->lang->t('file_data_change_representative_success', 'Thay đổi file đại diện thành công');
 
         echo json_encode($result);
     }
