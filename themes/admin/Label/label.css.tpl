@@ -17,7 +17,7 @@
     display: block;
     width: 100%;
     padding: 3px 12px;
-    margin-bottom: 2px;
+    margin-top: 2px;
     font-size: 14px;
     font-weight: 400;
     line-height: 2;

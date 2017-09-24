@@ -85,6 +85,5 @@
 </div>
 {% endblock body %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% endblock custom_js %}
