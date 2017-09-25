@@ -95,7 +95,7 @@
 							</td>
 							<td>
 								<p style="word-wrap: break-word; width: 300px;">{{ file.getTitle }}</p>
-								<input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
+								<input type="text" class="form-control" name="urlImage" value="{{ file.getURL }}"></td>
 							<td>{{ file.getExtension }}</td>
 							<td>{{ file.getSizeFormatBytes }}</td>
 							<td>{{ file.createdAt.format('d/m/Y') }}</td>

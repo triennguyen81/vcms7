@@ -17,6 +17,7 @@ $('body').on('click','#file-folder-unselect-inempty',function($event) {
 
 $('.btn-file-multi-update').click(function() {
     if($(this).data('type') == 'delete') {
+        // Deleting type
         var $isError = false;
         var $html = '';
         $('.folder:checked').each(function(){
