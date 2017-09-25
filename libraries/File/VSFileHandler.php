@@ -265,6 +265,7 @@ class VSFileHandler
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $objectType,
+                'file_data_group' => $group
             ));
             $this->addFeatured($itemId, $fileData);
         }

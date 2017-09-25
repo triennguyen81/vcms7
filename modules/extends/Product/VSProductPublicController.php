@@ -117,7 +117,7 @@ class VSProductPublicController extends VSControllerPublic
         if(VSSetting::s('product_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
         }
-        
+
         $filters = array(
             'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
             'limit'      => VSSetting::s(VSRequest::vs(0) . "_public_limit", 12),

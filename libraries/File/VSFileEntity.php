@@ -142,6 +142,7 @@ class VSFileEntity extends VSEntity
     public function __construct()
     {
         parent::__construct();
+        $this->__createdAt = VSDateTime::create();
     }
 
     public function init($data = array(), $fieldPrefix = '')
