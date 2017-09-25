@@ -146,12 +146,11 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         $categories   = $this->modelCategory->getChildren($parentCategory->getId());
-        $categoryImgs = $this->modelFile->getRepresentative('Category', VSArray::keys($categories));
+        VSFileHandler::requestFeatured('Category',VSArray::keys($categories));
 
         $this->view->make(array(
             'parentCategory' => $parentCategory,
             'categories'     => $categories,
-            'categoryImgs'   => $categoryImgs,
         ));
     }
 
