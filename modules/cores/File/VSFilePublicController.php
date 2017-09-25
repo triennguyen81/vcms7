@@ -30,9 +30,26 @@ class VSFilePublicController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model         = VSFile::getInstance();
-        $this->modelTypes    = VSFileType::getInstance();
-        $this->modelCategory = VSModel::load('VSCategoryModel');
+        $this->model         = VSModel::load($this);
+    }
+
+    public function download() {
+        $fileId = $this->request->vs(2);
+
+        try {
+            $file = $this->model->getItem($fileId);
+
+            if(empty($file->getPath())) {
+                throw new VSException('File cần download đã bị xoá trên server','file_download_physical_not_found');
+            }
+            // Increasing download time
+            $this->model->increaseDownload($file);
+            VSFile::download($file->getPath());
+        }
+        catch(VSException $e) {
+            VSDebug::logError($e->message());
+            $this->error404($this->lang->t('file_download_not_found', 'Không tìm thấy file bạn cần download. Vui lòng liên hệ với Ban quản trị website.'));
+        }
     }
 
     private function __processUpload($folderId)

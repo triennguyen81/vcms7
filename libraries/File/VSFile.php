@@ -25,6 +25,22 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     protected $_prefixData = 'file_data_';
 
     /**
+     * Sending file to download.
+     * @param  string $path - Path to file to download.
+     * @return boolean
+     */
+    public static function download($path = '') {
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="'.basename($path).'"');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+    /**
      * Move file to new destination.
      * @param  string $source      - Path to source file.
      * @param  string $destination - Path to new destination.

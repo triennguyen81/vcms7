@@ -22,6 +22,16 @@ class VSFileModel extends VSFile
     public $modelType = null;
     public $modelData = null;
 
+    /**
+     * Increase download time of a file.
+     * @param  VSFileEntity $file
+     */
+    public function increaseDownload(VSFileEntity $file) {
+        $downloaded = $file->getDownloaded()+1;
+
+        $this->updateField($file->getId(), 'downloaded', $downloaded);
+    }
+
     public function getByName($name = '') {
         $data = $this->first(array(),array(
             $this->_fieldPrefix.'name' => $name
