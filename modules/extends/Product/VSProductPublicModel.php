@@ -19,7 +19,7 @@ class VSProductPublicModel extends VSModelPublic
     protected $_fieldPrefix      = 'products_';
     protected $_useCategory = true;
     protected $_tableCategory    = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryPrefix   = 'categories_objects_';
+    protected $_prefixCategory   = 'categories_objects_';
 
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
@@ -394,8 +394,8 @@ class VSProductPublicModel extends VSModelPublic
             $categoryIds = VSArray::removeEmpty($categoryIds);
             if (!empty($categoryIds)) {
                 $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-                'ON co.' . $this->_categoryPrefix . 'object_id=p.' . $this->_primaryKey . ' ';
-                $condition[] = 'co.' . $this->_categoryPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ') ';
+                'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
+                $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ') ';
             }
 
             unset($filters['categories']);
@@ -594,6 +594,38 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
+     * Load products by list of categories.
+     * The passed categories also added products as their children.
+     * @param  array  $categories - List of VSCategoryEntity.
+     * @return array - List of VSProductEntity.
+     */
+    public function loadByCategories($categories = array(), $limit = 10) {
+        $sql = array();
+        foreach ($categories as $categoryId => $category) {
+            $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p
+                LEFT JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey .'
+                WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id = '.$categoryId.'
+                GROUP BY p.' . $this->_primaryKey .'
+                ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC
+                LIMIT 0,' . intval($limit);
+        }
+
+        $productSQL = 'SELECT a.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS a';
+        $data       = $this->query($productSQL);
+
+        $products = [];
+        foreach($data as $row) {
+            $product = $this->parseEntity($row);
+            $categories[$row['category_id']]->addChild($product);
+
+            $products[$product->getId()] = $product;
+        }
+
+        return $products;
+    }
+
+    /**
      * Get products and partialy them by top level categories.
      * @param array - List of VSCategoryEntity.
      * @return array - List of VSProductEntity stored in top level categories's id.
@@ -620,8 +652,8 @@ class VSProductPublicModel extends VSModelPublic
         foreach ($levels as $categoryId => $categoryIds) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-            'ON co.' . $this->_categoryPrefix . 'object_id=p.' . $this->_primaryKey .
-            ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_categoryPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')' .
+            'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey .
+            ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')' .
             ' GROUP BY p.' . $this->_primaryKey .
             ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC ' .
                 ' LIMIT 0,' . $limit;
@@ -667,11 +699,11 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p' .
         ' LEFT JOIN ' . $this->_tableCategory . ' co' .
-        ' ON co.' . $this->_categoryPrefix . 'object_id = p.' . $this->_primaryKey;
+        ' ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
         $condition   = array();
-        $condition[] = 'p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Product') .
-        ' AND co.' . $this->_categoryPrefix . 'category_id IN (' . VSString::implode(',', $ids) . ')' .
+        $condition[] = 'p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') .
+        ' AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' .
         ' AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
 
         if (!empty($filters['ignore_ids'])) {
