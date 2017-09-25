@@ -38,7 +38,6 @@
 {% endif %}
 {% include 'partials/rte.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% if ADMIN.isRoot %}

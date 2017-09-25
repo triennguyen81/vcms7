@@ -109,7 +109,6 @@ $(document).ready(function(){
 </div>
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% endblock custom_js %}

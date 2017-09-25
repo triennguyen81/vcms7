@@ -38,7 +38,7 @@
                         <th>{% lang topics_cate_post = 'Ngày đăng' %}</th>
                         <th style="width: 80px">{% lang topics_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang topics_comment = 'comment' %}</th>
-                       
+
                         <th style="width: 40px">{% lang topics_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang topics_delete = 'Xoá' %}</th>
                     </tr>
@@ -60,7 +60,7 @@
                                 </a><br>
                             {% endfor %}
                         </td>
-                        
+
                         <td>{{row.getLike}}</td>
                         <td>
                             {{row.getCreatedAt | date('d/m/Y - h:m')}}
@@ -80,7 +80,7 @@
                             <i class="fa fa-comment-o" aria-hidden="true"></i>
                             {% endif %}
                         </td>
-                        
+
                         <td><a title="{% lang topics_btn_edit_hint = "Sửa chủ đề này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang lesson_btn_delete_hint = "Xoá chủ đề này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
@@ -97,7 +97,6 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
@@ -117,4 +116,3 @@ jQuery(function ($) {
 
 </script>
 {% endblock custom_js %}
-

@@ -108,7 +108,6 @@
 {% include 'partials/rte.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 {% if not edit %}

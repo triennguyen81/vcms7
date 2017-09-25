@@ -87,5 +87,4 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}

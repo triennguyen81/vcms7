@@ -75,7 +75,6 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">

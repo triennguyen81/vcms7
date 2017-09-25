@@ -140,7 +140,6 @@
 {% include 'partials/rte.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}

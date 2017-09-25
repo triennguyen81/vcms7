@@ -44,5 +44,4 @@ $('#website-container').on('click','.remove-btn',function(){
     $(this).parent().remove();
 });
 </script>
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}

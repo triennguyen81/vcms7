@@ -62,5 +62,4 @@
 <script type="text/javascript">
 $vsAdmin.initCheckAll();
 </script>
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}

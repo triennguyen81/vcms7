@@ -197,7 +197,6 @@
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}

@@ -89,5 +89,4 @@ $("#frm").validate({
     }
 });
 </script>
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}
