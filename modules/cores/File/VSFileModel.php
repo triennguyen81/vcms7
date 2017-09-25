@@ -83,6 +83,7 @@ class VSFileModel extends VSFile
 
     public function getFeatured($types = array(), $object = '', $objectIds = array())
     {
+        $objectIds = VSArray::removeNull($objectIds);
         if (empty($object) || empty($objectIds)) {
             return array();
         }

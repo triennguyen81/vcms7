@@ -103,7 +103,7 @@ class VSArray
      * @return mixed
      * @see http://php.net/manual/en/function.reset.php
      */
-    public static function first(&$array) {
+    public static function first($array) {
         return reset($array);
     }
 
@@ -338,6 +338,7 @@ class VSArray
      * @return array        - List of keys.
      */
     public static function keys($array = array()) {
+        if(!is_array($array)) ddd($array);
         return array_keys($array);
     }
 
