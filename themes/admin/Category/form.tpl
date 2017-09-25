@@ -1,4 +1,4 @@
-{% hasperm 'category/edit' 'category/add' %}
+{% if ((ADMIN.hasPermission('category/edit') and REQUEST.vs(1) == 'edit') or ADMIN.hasPermission('category/add')) %}
 <!-- Default box -->
 <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not category.getId %}index{%else%}edit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
 {% if category.getId %}<input type="hidden" id="id" name="id" value="{{ category.getId }}" />{% endif %}
@@ -83,4 +83,4 @@
 </div>
 </form>
 <!-- /.box -->
-{% endperm %}
+{% endif %}
