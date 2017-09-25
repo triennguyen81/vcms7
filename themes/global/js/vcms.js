@@ -46,9 +46,11 @@ var $vs = {
      */
     activateMenu: function($container, $path) {
         if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
+
         var $item = $($container+" a").filter(function(){
             return this.href == $path;
         }).parent();
+
         $item.addClass('active');
         $item.parentsUntil($container,$item.prop('tagName')).addClass('active')
     },

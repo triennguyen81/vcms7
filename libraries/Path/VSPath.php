@@ -321,10 +321,10 @@ class VSPath extends VSModelBackend
         // Custom link special case
         if ($entity instanceof VSMenuCustomLinkEntity) {
             $path = $this->getByReal($entity->getUrl(), self::NON_REDIRECT);
-            if ($path !== false) {
-                $itemSlug = $path->getAlias();
-            } else {
+            if (false === $path) {
                 $itemSlug = $entity->getUrl();
+            } else {
+                $itemSlug = $path->getAlias();
             }
 
             $this->__itemSlugs[$uniqueIndex] = $itemSlug;
