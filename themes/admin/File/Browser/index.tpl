@@ -12,7 +12,6 @@
 </style>
 {% endblock custom_css %}
 {% block body %}
-{# set browserUrl = '&return=list&object=' ~ browserSetting.object ~ '&group=' ~ browserSetting.group #}
 {% set browserUrl = '&' ~ STRING.removeFirst(REQUEST.getQueryUri(), '&') %}
 <div class="col-md-12">
 	<div class="box">
@@ -110,7 +109,7 @@
 										<i class="fa fa-check"></i>
 									</a>
 								{% endif %}
-								{% hasperm 'file/delete' %}<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-url="{{ MODULE_URL }}delete/{{ file.getId }}" title="{% lang file_delete_title = 'Xoá file này' %}" data-confirm-title="{% lang file_delete_confirm_title = 'Bạn có chắc muốn xoá file này' %}">
+								{% hasperm 'file/delete' %}<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-url="{{ MODULE_URL }}delete/{{ file.getId ~ browserUrl}}" title="{% lang file_delete_title = 'Xoá file này' %}" data-confirm-title="{% lang file_delete_confirm_title = 'Bạn có chắc muốn xoá file này' %}">
 								<i class="fa fa-close"></i></a>{% endperm %}
 							</td>
 						</tr>

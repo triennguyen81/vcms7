@@ -1026,7 +1026,8 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $return = empty($this->request->vs(2)) ? 'index' : $this->request->vs(2);
-        VSRedirect::to('file/' . $return . '/' . $currentFolder->getId());
+
+        VSRedirect::to('file/' . $return . '/' . $currentFolder->getId() . '&' . VSString::removeFirst(VSRequest::getQueryUri(), '&'));
     }
 
     /**
@@ -1051,6 +1052,12 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $currentFolder = $this->__getCurrentFolder();
+        $return        = empty($this->request->vs(1)) ? 'index' : $this->request->vs(1);
+
+        if (!empty(VSRequest::get('back'))) {
+            VSRedirect::to(VSRequest::get('back') . '&' . VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'back'))));
+        }
+
         VSRedirect::to('file/index/' . $currentFolder->getId());
     }
 
