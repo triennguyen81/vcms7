@@ -38,11 +38,12 @@ class VSUserBackendController extends VSControllerBackend
     /**
      * View user detail in admin.
      */
-    public function detail() {
+    public function detail()
+    {
         $user = $this->_checkRequestId();
 
         $this->view->make(array(
-            'user' => $user
+            'user' => $user,
         ));
     }
 
@@ -79,10 +80,10 @@ class VSUserBackendController extends VSControllerBackend
 
     public function selectList()
     {
-        $containerId              = $this->request->get('containerId');
+        $containerId           = $this->request->get('containerId');
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
-        $filters['paging'] = true;
+        $filters['paging']     = true;
 
         try {
             $users = $this->model->getAll($filters);
@@ -221,18 +222,18 @@ class VSUserBackendController extends VSControllerBackend
     public function add()
     {
         $provinces = array();
-        if(VSModule::checkInstall('Location')) {
+        if (VSModule::checkInstall('Location')) {
             // Get location
             $modelLocation = VSModel::load("Location");
             $locController = $modelLocation->getAPIController();
-            $provinces = $locController->getProvinces();
+            $provinces     = $locController->getProvinces();
             // $districts = $locController->getAreas($user->getProvince(), 'district');
             // $wards = $locController->getAreas($user->getDistrict(), 'ward');
         }
 
         $this->view->render('User/form', array(
-            'groups' => $this->modelGroup->getAll(),
-            'provinces' => $provinces
+            'groups'    => $this->modelGroup->getAll(),
+            'provinces' => $provinces,
         ));
     }
 
@@ -242,20 +243,25 @@ class VSUserBackendController extends VSControllerBackend
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
             $this->modelGroup->loadForUsers(array($user->getId() => $user));
 
-            // Get location
-            $modelLocation = VSModel::load("Location");
-            $locController = $modelLocation->getAPIController();
-            $provinces = $locController->getProvinces();
-            $districts = $locController->getAreas($user->getProvince(), 'district');
-            $wards = $locController->getAreas($user->getDistrict(), 'ward');
-
-            $this->view->render('User/form', array(
+            $viewData = array(
                 'data'   => $user,
                 'groups' => $this->modelGroup->getAll(),
-                'provinces' => $provinces,
-                'districts' => $districts,
-                'wards' => $wards
-            ));
+            );
+
+            if (VSModule::checkInstall('Location')) {
+                // Get location
+                $modelLocation = VSModel::load("Location");
+                $locController = $modelLocation->getAPIController();
+                $provinces     = $locController->getProvinces();
+                $districts     = $locController->getAreas($user->getProvince(), 'district');
+                $wards         = $locController->getAreas($user->getDistrict(), 'ward');
+
+                $viewData['provinces'] = $provinces;
+                $viewData['districts'] = $districts;
+                $viewData['wards']     = $wards;
+            }
+
+            $this->view->render('User/form', $viewData);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to("user");
@@ -302,13 +308,15 @@ class VSUserBackendController extends VSControllerBackend
             'birthday'   => 'date',
         );
 
-        if ($user) { // Editing account
+        if ($user) {
+            // Editing account
             // Just check when user input password
             if (!empty(VSRequest::post('password'))) {
                 $condValid['password']         = 'min_len,6';
                 $condValid['confirm_password'] = 'equalsfield,password';
             }
-        } else { // Creating new account
+        } else {
+            // Creating new account
             $condValid['password']         = 'required|min_len,6';
             $condValid['confirm_password'] = 'equalsfield,password';
         }
@@ -360,7 +368,7 @@ class VSUserBackendController extends VSControllerBackend
         } else {
             try {
                 $postData['user_groups'] = $this->request->post('user_groups');
-                $userId = $this->model->add($postData);
+                $userId                  = $this->model->add($postData);
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
                 $this->view->render('User/form', array(
@@ -369,8 +377,8 @@ class VSUserBackendController extends VSControllerBackend
                 return;
             }
 
-            if(VSModule::checkInstall("Coin")) {
-                $user = $this->model->getItem($userId);
+            if (VSModule::checkInstall("Coin")) {
+                $user      = $this->model->getItem($userId);
                 $modelCoin = VSModel::load("Coin");
                 $modelCoin->addAccount($user);
             }
@@ -381,49 +389,54 @@ class VSUserBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
-    public function export() {
-        if(VSSetting::s('user_allow_excel_export', 0) == 0) {
-            VSAlert::setError($this->lang->t('user_not_allow_export',"Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
+    public function export()
+    {
+        if (VSSetting::s('user_allow_excel_export', 0) == 0) {
+            VSAlert::setError($this->lang->t('user_not_allow_export', "Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
             VSRedirect::to('user');
         }
 
-        $filters = $this->request->get();
-        $filters['all'] = true;
+        $filters            = $this->request->get();
+        $filters['all']     = true;
         $filters['unlimit'] = true;
 
         $data = $this->model->getAll($filters);
-        if(!empty($data)) {
-            $first = current($data);
+        if (!empty($data)) {
+            $first   = current($data);
             $columns = VSArray::keys($first);
 
-            VSFile::getInstance()->exportUsers($columns,$data);
+            VSFile::getInstance()->exportUsers($columns, $data);
         }
 
-        VSAlert::setError($this->lang->t('user_export_empty',"Không có dữ liệu để tải về"));
+        VSAlert::setError($this->lang->t('user_export_empty', "Không có dữ liệu để tải về"));
         VSRedirect::to('user');
     }
 
-    public function postIndex() {
+    public function postIndex()
+    {
         $filters = VSArray::removeEmpty($this->request->post());
-        VSRedirect::to("user&".VSURL::serialize($filters));
+        VSRedirect::to("user&" . VSURL::serialize($filters));
     }
 
     /**
      * Rendering index page.
      */
-    public function index() {
-        $filters = $this->request->get();
+    public function index()
+    {
+        $filters           = $this->request->get();
         $filters['paging'] = true;
         // Get list of users
         $users = $this->model->getAll($filters);
 
         $hasCoinFilters = false;
-        if(VSModule::checkInstall("Coin")) $hasCoinFilters = true;
+        if (VSModule::checkInstall("Coin")) {
+            $hasCoinFilters = true;
+        }
 
         $this->view->make(array(
-            'items' => $users,
+            'items'          => $users,
             'hasCoinFilters' => $hasCoinFilters,
-            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters,array('vs','page')))
+            'exportVars'     => VSURL::serialize(VSArray::removeKeys($filters, array('vs', 'page'))),
         ));
     }
 }

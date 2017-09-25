@@ -92,6 +92,7 @@
             	</div>
                 <div class="col-md-12 form-group">
                     <div class="row">
+                    {% if provinces is not empty %}
                         <div class="col-md-3">
                             <label>{% lang user_province = "Tỉnh/Thành" %}</label>
                             <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vs-select">
@@ -103,6 +104,8 @@
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
+                    {% if districts is not empty %}
                         <div class="col-md-3">
                             <label>{% lang user_district = "Quận/Huyện" %}</label>
                             <select id="district" name="district" class="form-control vs-select"{{ data.getDistrict?'':' disabled'}}>
@@ -112,6 +115,8 @@
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
+                    {% if wards is not empty %}
                         <div class="col-md-3">
                             <label>{% lang user_ward = "Phường/Xã" %}</label>
                             <select id="ward" name="ward" class="form-control vs-select"{{ data.getWard?'':' disabled' }}>
@@ -121,6 +126,7 @@
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
                     </div>
                 </div>
                 {% if SETTING.s('user_use_group', 0) %}
