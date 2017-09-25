@@ -154,7 +154,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $categories   = $this->modelCategory->getLevels($parentCategory->getId());
             VSFileHandler::requestFeatured('Category',VSArray::keys($categories));
-
+// $fileHandler = VSFileHandler::load();ddd($fileHandler->getFeatured($categories[61])->getURL());
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,

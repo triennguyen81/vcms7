@@ -268,6 +268,8 @@ class VSFileHandler
                 'file_data_group' => $group
             ));
             $this->addFeatured($itemId, $fileData);
+            // For singleton of No image
+            $objectType = $fileData->objectType();
         }
 
         if (isset($this->__featuredFiles[$objectType][$group][$itemId])) {
