@@ -184,7 +184,13 @@ class VSBinaryTree extends VSModelBackend
             ' AND ' . $this->_fieldPrefix . 'left < ' . $node->getRight() .
             ' ORDER BY ' . $this->_fieldPrefix . 'left');
 
-        $descendants = $this->parseEntities($data);
+        $descendants = [];
+        foreach($data as $row) {
+            // Need to use entity init to prevent caching with level 0
+            $descendant = clone $this->_entity->init($row);
+            $descendants[$descendant->getId()] = $descendant;
+        }
+
         if (count($descendants) > 0) {
             $this->_descendants[$nodeId] = $descendants;
         }

@@ -56,7 +56,6 @@ trait VSCategoryModelTrait {
                 continue;
             }
 
-            $category->setLevel($category->getLevel());
             $categories[$categoryId] = $category;
         }
 

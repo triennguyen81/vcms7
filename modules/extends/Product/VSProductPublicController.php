@@ -112,6 +112,12 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
+        $vars = [];
+
+        if(VSSetting::s('product_index_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+        }
+        
         $filters = array(
             'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
             'limit'      => VSSetting::s(VSRequest::vs(0) . "_public_limit", 12),
@@ -137,21 +143,27 @@ class VSProductPublicController extends VSControllerPublic
      */
     public function categories()
     {
-        $id = intval($this->request->vs(2));
+        try {
+            $categoryId = intval($this->request->vs(2));
 
-        if (empty($id)) {
-            $parentCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
-        } else {
-            $parentCategory = $this->modelCategory->getItem($id);
+            if (empty($categoryId)) {
+                $parentCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
+            } else {
+                $parentCategory = $this->modelCategory->getItem($categoryId);
+            }
+
+            $categories   = $this->modelCategory->getLevels($parentCategory->getId());
+            VSFileHandler::requestFeatured('Category',VSArray::keys($categories));
+
+            $this->view->make(array(
+                'parentCategory' => $parentCategory,
+                'categories'     => $categories,
+            ));
         }
-
-        $categories   = $this->modelCategory->getChildren($parentCategory->getId());
-        VSFileHandler::requestFeatured('Category',VSArray::keys($categories));
-
-        $this->view->make(array(
-            'parentCategory' => $parentCategory,
-            'categories'     => $categories,
-        ));
+        catch(VSException $e) {
+            VSDebug::logError($e->message());
+            $this->error404($this->lang->t('product_category_not_found','Danh mục mà bạn cần xem không tồn tại'));
+        }
     }
 
     /**
