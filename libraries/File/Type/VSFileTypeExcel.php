@@ -9,7 +9,7 @@
  */
 require_once VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT;
 
-class VSFileExcel {
+class VSFileTypeExcel {
     private $__excel = null;
 
     /**
