@@ -9,6 +9,7 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_list', 'Danh sách Banner') }}</h3>
+            {% if SETTING.s('banner_add_button', 1) %}
             <div class="pull-right">
             {% hasperm 'banner/add' %}
                 <hasperm>
@@ -16,13 +17,17 @@
                 </hasperm>
             {% endperm %}
             </div>
+        {% endif %}
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
+                    {% if SETTING.s('banner_id_button', 1) %}
+                       
                         <th style="width:20px"><input id="chkAllBanners" name="chkAll" class="minimal" type="checkbox"></th>
+                    {% endif %}
                     {% endif %}
                     <th style="width:50px;">ID</th>
                     <th style="width:150px;">{% lang banner_photo = "Hình ảnh" %}</th>
@@ -31,22 +36,31 @@
                     {% hasperm 'banner/changeorder' %}
                         <th style="width:100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
                     {% endperm %}
+                     {% if SETTING.s('banner_status_button', 1) %}
                     {% hasperm 'banner/changestatus' %}
                         <th style="width:80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
                     {% endperm %}
+                    {% endif %}
+                     {% if SETTING.s('banner_edit_button', 1) %}
                     {% hasperm 'banner/edit' %}
                         <th style="width:40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
+                    {% endif %}
+                     {% if SETTING.s('banner_delete_button', 1) %}
                     {% hasperm 'banner/delete' %}
                         <th style="width:40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                     {% endperm %}
+                     {% endif %}
                 </tr>
                 {% for key, row in list %}
                     <tr>
                         {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
+                    {% if SETTING.s('banner_id_button', 1) %}
+
                             <td>
                                 <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ row.getId }}">
                             </td>
+                        {% endif %}
                         {% endif %}
                         <td>{{ row.getId }}</td>
                         <td>
@@ -66,6 +80,7 @@
                                 </hasperm>
                             </td>
                         {% endperm %}
+                         {% if SETTING.s('banner_status_button', 1) %}
                         {% hasperm 'banner/changeorder' %}
                             <td id="td-{{ row.getId }}">
                                 <hasperm>
@@ -76,18 +91,25 @@
                                 {% endif %}
                                 </hasperm>
                             </td>
+                          
                         {% endperm %}
+                    {% endif %}  
+                         {% if SETTING.s('banner_edit_button', 1) %}
                         {% hasperm 'nolock' 'banner/edit' %}
                             <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}
+                    {% endif %}
+                        {% if SETTING.s('banner_delete_button', 1) %}
                         {% hasperm 'nolock' 'banner/delete' %}
-                            <td><a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                            <td><a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endperm %}
+                    {% endif %}
                     </tr>
                 {% endfor %}
             </table>
         </div>
         <!-- /.box-body -->
+        {% if SETTING.s('banner_sort_button', 1) %}
         <div class="box-footer">
             <div class="btn-group">
                 {% hasperm 'nolock' 'banner/changeorder' %}
@@ -99,6 +121,7 @@
             </div>
             {% include 'partials/paging.tpl' %}
         </div>
+    {% endif %}
     </div>
     <!-- /.box -->
     </form>
