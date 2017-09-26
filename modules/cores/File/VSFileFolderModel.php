@@ -21,6 +21,25 @@ class VSFileFolderModel extends VSBinaryTree {
 	protected $_prefixFile = 'files_';
 
 	/**
+     * Check if a folder name existed.
+     * @param  string  $name
+     * @return boolean
+     */
+	public function hasName($name) {
+		return $this->count($this->_fieldPrefix.'title = '.$this->doQuote($name)) > 0;
+	}
+
+	public function getByName($name = '') {
+		$data = $this->first(array(),array(
+            $this->_fieldPrefix.'title' => $name
+        ));
+
+        if(empty($data)) return false;
+
+        return $this->parseEntity($data);
+	}
+
+	/**
 	 * Overwrite method of VSModelBackend::add().
 	 * @param  array   $data
 	 * @return VSFileFolderEntity

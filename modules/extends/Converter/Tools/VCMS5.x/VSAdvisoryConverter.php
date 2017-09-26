@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSContactConverter
+ * Class VSAdvisoryConverter
  * @category Module
  * @package Converter
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>

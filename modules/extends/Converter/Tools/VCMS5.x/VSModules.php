@@ -18,6 +18,7 @@ class VSConverterModule
         'contact'  => array('Contact'),
         'news'     => array('Article'),
         'product'  => array('Article', 'Product'),
-        'page'     => array('Article')
+        'page'     => array('Article'),
+        'file'     => array('File')
     );
 }

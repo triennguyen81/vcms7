@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSContactConverter
+ * Class VSPageConverter
  * @category Module
  * @package Converter
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -162,7 +162,7 @@ class VSPageConverter extends VSModelBackend
                         );
 
                         if(empty($dataFile['type_id'])) $dataFile['type_id'] = 1;
-                        
+
                         $fileId = $modelFile->add($dataFile);
                     }
                 }
