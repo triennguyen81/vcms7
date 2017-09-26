@@ -27,7 +27,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% if SETTING.s(REQUEST.vs(2) ~ '_allow_select_attribute', 0) %}
+{% if SETTING.s(REQUEST.vs(2) ~ '_category_allow_select_attribute', 0) %}
 <div id="product_attributes" class="tab-pane">
     {% include 'Category/attribute.js.tpl' %}
 </div><!-- #product_attributes -->

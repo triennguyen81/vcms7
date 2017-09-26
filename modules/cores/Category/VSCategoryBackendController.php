@@ -328,8 +328,13 @@ class VSCategoryBackendController extends VSControllerBackend
         $data            = $this->request->post();
         $groupSelectedId = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
 
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(2)));
-
+        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(2));
+        $this->view->addGlobal('attributeSets', $attributeGroups);
+        if (empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup  = current($attributeGroups);
+            $groupSelectedId = $attributeGroup->getId();
+        }
+        
         // In case add form submited
         if ($groupSelectedId) {
             try {

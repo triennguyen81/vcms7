@@ -229,6 +229,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         if(empty($errors)) {
             try {
+                $this->model->start();
                 if ($attribute) {
                     $this->model->edit($attribute->getId(), $data);
                     VSAlert::setSuccess($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
@@ -236,15 +237,10 @@ class VSAttributeBackendController extends VSControllerBackend
                     $attributeId = $this->model->add($data);
                     VSAlert::setSuccess($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
                 }
+                $this->model->end();
 
-                if (!$attribute && $attributeId && $listFileIds = VSRequest::post('hd_file_attribute_ids')) {
-                    try {
-                        $this->modelFile->addData($listFileIds, 'attribute', $attributeId);
-                    } catch (VSException $e) {
-                        VSDebug::logError($e->message());
-                    }
-                }
             } catch (VSException $e) {
+                $this->model->back();
                 $errors[] = $e->message();
             }
         }

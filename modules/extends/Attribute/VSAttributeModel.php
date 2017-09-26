@@ -166,14 +166,10 @@ class VSAttributeModel extends VSModelBackend
      * @param  array $data - Attribute data.
      */
     public function add($data = array()) {
-        $this->start();
-        parent::setNoCommit();
-
         $attributeId = parent::add($data);
 
         $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
-        $this->_modelItem->setNoCommit();
         $this->_modelItem->add($attributeId, $data);
 
         $this->end();

@@ -172,9 +172,9 @@ class VSCategoryModel extends VSCategory
             $result = $this->moveNodeAtIndex($oldItem, $parentNode);
         }
 
-        $item = $this->updateNode($categoryId, $data);
+        $category = $this->updateNode($categoryId, $data);
         $this->__saveAttribute($categoryId, $data);
-        VSModel::load('Path')->editPath($oldItem, $item);
+        VSModel::load('Path')->editPath($oldItem, $category);
 
         return $category;
     }
