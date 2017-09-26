@@ -114,14 +114,14 @@ class VSFileEntity extends VSEntity
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
         if (null === $this->__type) {
-            return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+            return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
         }
 
         $fileClass = $this->__type->object();
         $thumbURL  = $fileClass->getThumbURL($this, $width, $height, $cropMethod, $backgroundColor);
 
         if (empty($thumbURL)) {
-            $thumbURL = VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+            $thumbURL = VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
         }
 
         return $thumbURL;
