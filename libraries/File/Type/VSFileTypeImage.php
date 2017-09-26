@@ -11,18 +11,38 @@
 
 class VSFileTypeImage implements VSFileTypeInterface
 {
+    public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    {
+        $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), BASE_URL);
+        $noImagePath = VS_ROOT_PATH . VSString::replace($noImagePath, '/', DS);
+
+        $noImageFile      = VSString::getLast($noImagePath, '/');
+        $thumbFolder      = self::generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
+        $thumbFolderPath  = VS_UPLOAD_FILE_PATH . IMAGE_THUMBS . DS . $thumbFolder;
+        $noImageThumbPath = $thumbFolderPath . DS . $noImageFile;
+
+        VSDir::make($thumbFolderPath);
+        $result = VSImage::getInstance()->createThumb($noImagePath, $noImageThumbPath, $width, $height, $cropMethod, $backgroundColor);
+        
+        if (true === $result) {
+            $noImageThumbURL = VS_UPLOAD_FILE_URL . IMAGE_THUMBS . '/' . $thumbFolder . '/' . $noImageFile;
+            return $noImageThumbURL;
+        }
+
+        return '';
+    }
+
     /**
      * Gernerate thumbnail path from file and specified options.
-     * @param  VSFileEntity $file
      * @param  integer      $width
      * @param  integer      $height
      * @param  integer      $cropMethod
      * @param  string       $backgroundColor
      * @return string - Path to thumbnail.
      */
-    public function generateThumbPathName(VSFileEntity $file, $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    public static function generateThumbPathName($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
-        $thumbPathName = IMAGE_THUMBS . DS . $width . '-' . $height . '-' . $cropMethod . '-' . $backgroundColor;
+        $thumbPathName = $width . '-' . $height . '-' . $cropMethod . '-' . $backgroundColor;
         return trim($thumbPathName, '-');
     }
 
@@ -30,9 +50,9 @@ class VSFileTypeImage implements VSFileTypeInterface
     {
         $fileName = $file->getName() . '.' . $file->getExtension();
 
-        $thumbPathName = $this->generateThumbPathName($file, $width, $height, $cropMethod, $backgroundColor);
-        $thumbPath     = $file->getFolderPath() . DS . $thumbPathName;
-        $thumbURL      = $file->getFolderURL() . '/' . $thumbPathName;
+        $thumbPathName = $this->generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
+        $thumbPath     = $file->getFolderPath() . DS . IMAGE_THUMBS . $thumbPathName;
+        $thumbURL      = $file->getFolderURL() . '/' . IMAGE_THUMBS . $thumbPathName;
 
         $imgThumbPath = $thumbPath . DS . $fileName;
 
@@ -45,7 +65,7 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         VSDir::make($thumbPath);
         $result = VSImage::getInstance()->createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
-        
+
         if (true === $result) {
             return $imgThumbURL;
         }

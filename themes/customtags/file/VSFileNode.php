@@ -27,8 +27,11 @@ class VSFileNode extends \Twig_Node
             // Writing key value
             $compiler->write('$_params[] = ');
 
-            if($i > 0) $compiler->write('"' . $this->getAttribute('name')->getNode($i) . '"');
-            else $compiler->subcompile($this->getAttribute('name')->getNode($i));
+            if ($i > 0) {
+                $compiler->write('"' . $this->getAttribute('name')->getNode($i) . '"');
+            } else {
+                $compiler->subcompile($this->getAttribute('name')->getNode($i));
+            }
 
             $compiler->raw(';')
                 ->raw(PHP_EOL);
@@ -64,10 +67,10 @@ class VSFileNode extends \Twig_Node
         $object   = VSArray::shift($params);
         $objectId = VSArray::shift($values);
 
-        $filters = array();
+        $filters        = array();
         $browserSetting = null;
-        foreach($params as $key => $param) {
-            if($param == 'browserSetting') {
+        foreach ($params as $key => $param) {
+            if ($param == 'browserSetting') {
                 $browserSetting = $values[$key];
                 continue;
             }
@@ -76,21 +79,21 @@ class VSFileNode extends \Twig_Node
         }
 
         $template = 'File/list';
-        if(defined('VS_ADMIN')) {
+        if (defined('VS_ADMIN')) {
             $template = 'File/Browser/return.list';
-        } elseif(isset($filters['template'])) {
+        } elseif (isset($filters['template'])) {
             $template = $filters['template'];
         }
 
         $modelFile = VSModel::load('File');
         // Convert object to main class
-        $object = VSVirtual::translateModule($object);
+        $object       = VSVirtual::translateModule($object);
         $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
 
         $view = VSView::getInstance();
         $view->render($template, array(
             'browserSetting' => $browserSetting,
-            'listFileData' => $listFileData
+            'listFileData'   => $listFileData,
         ));
     }
 }
