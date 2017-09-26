@@ -394,17 +394,17 @@ class VSCategoryBackendController extends VSControllerBackend
             'title'     => 'required',
             'slug'      => 'required',
             'parent_id' => 'required',
-        ), true);
+        ), false);
 
         if ($data === false) {
             $category = $this->getItem($data['id']);
             $this->__editInitAttribute($category);
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('category/index', array(
-                'data'          => $this->model->parseEntity($this->request->post()),
-                'list'          => $list,
-                'edit'          => true,
-                'module'        => $moduleName,
+                'data'   => $this->model->parseEntity($this->request->post()),
+                'list'   => $list,
+                'edit'   => true,
+                'module' => $moduleName,
             ));
             return;
         }
@@ -428,9 +428,9 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->__editInitAttribute($category);
             VSAlert::setError($e->message());
             $this->view->render('category/index', array(
-                'data'          => $this->model->parseEntity($this->request->post()),
-                'list'          => $list,
-                'module'        => $moduleName,
+                'data'   => $this->model->parseEntity($this->request->post()),
+                'list'   => $list,
+                'module' => $moduleName,
             ));
         }
     }
