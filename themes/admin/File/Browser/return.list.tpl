@@ -1,4 +1,5 @@
 {% set isReponsive = (browserSetting.limit(1) > 1) and browserSetting.responsive %}
+{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 {% set browserObject = browserSetting.object|lower %}
 {% for fid,fileData in listFileData %}
 {% if isReponsive %}
@@ -9,13 +10,13 @@
 		<div class="thumbnail{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' featured' }}">
 			<input data-file-id="{{ fileData.file.getId }}" class="file-selected"{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][file_id]" value="{{ fileData.file.getId }}"{% endif %} type="hidden" />
 	        <div class="file_image">
-				{#{% if fileData.getExtension in fileIcon|keys %}
-							<a target="_blank" href="https://docs.google.com/viewer?url={{ROOT_URL}}{{fileData.getURL }}&embedded=true"><i class="fa fa-file-{{ fileIcon[fileData.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
-							{% else %}#}
-								<a href="{{ fileData.file.getURL }}" data-toggle="lightbox" title="{% lang file_view_full_image = 'Xem đầy đủ' %}">
-									<img src="{{ fileData.file.getURL }}" alt="{{ fileData.file.getName }}" class="thumbnail" />
-								</a>
-							{#{% endif %}#}
+				{% if fileData.file.getExtension in fileIcon|keys %}
+					<a target="_blank" href="{{ fileData.getURL }}"><i class="fa fa-file-{{ fileIcon[fileData.file.getExtension] }}-o fa-5x" aria-hidden="true" ></i> {{ fileData.file.getFileName }}</a>
+				{% else %}
+					<a href="{{ fileData.file.getURL }}" data-toggle="lightbox" title="{% lang file_view_full_image = 'Xem đầy đủ' %}">
+						<img src="{{ fileData.file.getURL }}" alt="{{ fileData.file.getName }}" class="thumbnail" />
+					</a>
+				{% endif %}
 				<div class="file-featured">
 					<input name="files[featured][{{ browserObject }}][{{ browserSetting.group }}]" type="radio" class="file-featured-check form-control minimal" title="{% lang file_select_featured = 'Chọn file đại diện' %}"{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' checked="checked"' }} {% if browserSetting.objectId is empty %}value="{{ fileData.file.getId }}"{% else %} data-file-id="{{ fileData.file.getId }}" data-object="{{ fileData.objectType }}" data-object-id="{{ fileData.objectId }}" data-group="{{ browserSetting.group }}"{% endif %} />
 				</div>
