@@ -26,18 +26,22 @@ class VSFileModel extends VSFile
      * Increase download time of a file.
      * @param  VSFileEntity $file
      */
-    public function increaseDownload(VSFileEntity $file) {
-        $downloaded = $file->getDownloaded()+1;
+    public function increaseDownload(VSFileEntity $file)
+    {
+        $downloaded = $file->getDownloaded() + 1;
 
         $this->updateField($file->getId(), 'downloaded', $downloaded);
     }
 
-    public function getByName($name = '') {
-        $data = $this->first(array(),array(
-            $this->_fieldPrefix.'name' => $name
+    public function getByName($name = '')
+    {
+        $data = $this->first(array(), array(
+            $this->_fieldPrefix . 'name' => $name,
         ));
 
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         return $this->parseEntity($data);
     }
@@ -47,8 +51,9 @@ class VSFileModel extends VSFile
      * @param  string  $name
      * @return boolean
      */
-    public function hasName($name = '') {
-        return $this->count($this->_fieldPrefix.'name = '.$this->doQuote($name)) > 0;
+    public function hasName($name = '')
+    {
+        return $this->count($this->_fieldPrefix . 'name = ' . $this->doQuote($name)) > 0;
     }
 
     public function updateData(VSEntity $file, $objectType, $itemId, $group, $data = array())
@@ -176,7 +181,8 @@ class VSFileModel extends VSFile
         }
     }
 
-    public function removeFeatured($group, $objectType, $objectId) {
+    public function removeFeatured($group, $objectType, $objectId)
+    {
         $objectType = VSVirtual::translateModule($objectType);
         // Update all to non-featured first
         $sql = 'UPDATE ' . $this->_tableData . ' SET ' . $this->_prefixData . 'featured = ?
@@ -234,7 +240,8 @@ class VSFileModel extends VSFile
             $sql .= ' LIMIT 0,' . intval($filters['limit']);
         }
 
-        $data         = $this->query($sql);
+        $data = $this->query($sql);
+
         $listFileData = array();
         foreach ($data as $row) {
             $file                          = $this->parseEntity($row);

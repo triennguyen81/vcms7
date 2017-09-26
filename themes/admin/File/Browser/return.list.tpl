@@ -11,7 +11,14 @@
 			<input data-file-id="{{ fileData.file.getId }}" class="file-selected"{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][file_id]" value="{{ fileData.file.getId }}"{% endif %} type="hidden" />
 	        <div class="file_image">
 				{% if fileData.file.getExtension in fileIcon|keys %}
-					<a target="_blank" href="{{ fileData.getURL }}"><i class="fa fa-file-{{ fileIcon[fileData.file.getExtension] }}-o fa-5x" aria-hidden="true" ></i> {{ fileData.file.getFileName }}</a>
+					<div class="media">
+						<div class="media-left">
+							<a target="_blank" href="{{ fileData.getURL }}"><i class="fa fa-file-{{ fileIcon[fileData.file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+						</div>
+						<div class="media-body text-left">
+							<a target="_blank" href="{{ fileData.getURL }}">{{ fileData.file.getFileName }}</a>
+						</div>
+					</div>
 				{% else %}
 					<a href="{{ fileData.file.getURL }}" data-toggle="lightbox" title="{% lang file_view_full_image = 'Xem đầy đủ' %}">
 						<img src="{{ fileData.file.getURL }}" alt="{{ fileData.file.getName }}" class="thumbnail" />
