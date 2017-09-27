@@ -21,15 +21,14 @@
 	</div><!-- .box -->
 <div class="row">
 	<div class="col-md-12">
-		<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
 		<div id="file-folder-list" class="box box-info">
 	        <div class="box-header with-border">
 				{% include 'File/Browser/index.toolbar.tpl' %}
 			</div><!-- .box-header -->
 			<div class="box-body table-responsive">
 				{% include 'partials/ajax.messagebox.tpl' %}
-
 				{% include 'File/breadcrumb.tpl' %}
+				<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
 				<table class="table table-hover table-striped">
 					<thead>
 						<tr>
@@ -95,7 +94,7 @@
 								{% endif %}
 							</td>
 							<td>
-								<p style="word-wrap: break-word; width: 300px;">{{ file.getTitle }}</p>
+								<p style="word-wrap: break-word; width: 300px;"><a href="#" title="{% lang noedit file_title_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ file.getId }}" data-value="{{ file.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ file.getTitle }}</a></p>
 								<input type="text" class="form-control" name="urlImage" value="{{ file.getURL }}"></td>
 							<td>{{ file.getExtension }}</td>
 							<td>{{ file.getSizeFormatBytes }}</td>
@@ -116,15 +115,16 @@
 					{% endfor %}
 					</tbody>
 				</table>
+				</form>
 			</div><!-- .box-body -->
 			<div class="box-footer"></div><!-- .box-footer -->
 		</div><!-- .box-info -->
-		</form>
 	</div>
 </div>
 {% endblock body %}
 
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'partials/editable.tpl' %}
 {% include 'File/Browser/index.js.tpl' %}
 {% endblock custom_js %}

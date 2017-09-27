@@ -750,37 +750,64 @@ class VSFileBackendController extends VSControllerBackend
     {
         $keyword = $this->request->post('keyword');
         $type = $this->request->post('type');
-        VSRedirect::to('file/search&keyword='.$keyword.'&type='.$type);
+        $container = $this->request->post('container');
+        $browser = $this->request->get('browser');
+        $return = $this->request->post('return');
+        $callback = $this->request->post('callback');
+
+        VSRedirect::to('file/search&keyword='.$keyword.'&type='.$type.'&container='.$container.
+            '&'.VSURL::serialize($browser).'&return='.$return.'&callback='.$callback
+        );
     }
 
     public function search() {
         $keyword = $this->request->get('keyword');
         $type = $this->request->get('type');
+        $container = $this->request->get('container');
+
+        $theme = 'File/index';
+        $data = [];
+        if($container == 'browser') {
+            $theme = 'File/Browser/index';
+            $return = $this->request->get('return');
+
+            $options = array(
+                'object' => $this->request->get('object'),
+                'group'  => $this->request->get('group'),
+                'responsive' => $this->request->has('responsive')?$this->request->get('responsive'):false
+            );
+            if ($return == 'url') {
+                $options['limit'] = 1;
+            }
+
+            $browserSetting = new VSFileBrowserSetting($options);
+
+            $data['browserSetting'] = $browserSetting;
+            $data['action']         = 'browser';
+            $data['callback']       = $this->request->get('callback');
+            $data['return']         = $return;
+        }
+
         // Folder searching
-        $folders = [];
         if($type == VSFileSearch::FOLDER || $type == VSFileSearch::ALL) {
-            $folders = $this->modelFolder->getAll(array(
+            $data['folders'] = $this->modelFolder->getAll(array(
                 'search' => $keyword
             ));
         }
         // File searching
         if($type == VSFileSearch::FILE || $type == VSFileSearch::ALL) {
-            $files = $this->model->getAll(array(
+            $data['files'] = $this->model->getAll(array(
                 'search' => $keyword
             ));
         }
 
-        $path[] = $this->modelFolder->parseInput(array(
+        $data['path'][] = $this->modelFolder->parseInput(array(
             'title' => $this->lang->t('file_folder_search_path','Tìm kiếm')
         ));
 
-        $this->view->render('File/index', array(
-            'path' => $path,
-            'folders' => $folders,
-            'files' => $files,
-            'keyword' => $keyword,
-            'searchType' => $type
-        ));
+        $data['keyword'] = $keyword;
+        $data['searchType'] =  $type;
+        $this->view->render($theme, $data);
     }
 
     private function __getFolderData()
@@ -835,7 +862,7 @@ class VSFileBackendController extends VSControllerBackend
             $options = array(
                 'object'     => $this->request->get('object'),
                 'group'      => $this->request->get('group'),
-                'responsive' => $this->request->has('reponsive') ? $this->request->get('responsive') : true,
+                'responsive' => $this->request->has('reponsive') ? $this->request->get('responsive') : false,
             );
 
             $browserSetting = new VSFileBrowserSetting($options);
@@ -857,6 +884,7 @@ class VSFileBackendController extends VSControllerBackend
         $options = array(
             'object' => $this->request->get('object'),
             'group'  => $this->request->get('group'),
+            'responsive' => $this->request->has('responsive')?$this->request->get('responsive'):false
         );
         if ($return == 'url') {
             $options['limit'] = 1;

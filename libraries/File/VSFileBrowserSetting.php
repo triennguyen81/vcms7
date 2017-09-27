@@ -17,6 +17,11 @@ class VSFileBrowserSetting {
     private $limit = null;
     private $responsive = true;
 
+    public function toURL() {
+        return 'browser[object]='.$this->__object.'&browser[object_id]='.$this->__objectId.
+            '&browser[group]='.$this->__group.'&browser[responsive]='.$this->responsive;
+    }
+
     public function group() {
         return $this->__group;
     }

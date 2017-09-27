@@ -94,7 +94,7 @@
 								</a>
 							</td>
 							<td>
-								<p style="word-wrap: break-word; width: 300px;">{{ file.getTitle }}</p>
+								<p style="word-wrap: break-word; width: 300px;"><a href="#" title="{% lang noedit file_title_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ file.getId }}" data-value="{{ file.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ file.getTitle }}</a></p>
 								<input type="text" class="form-control" name="urlImage" value="{{ file.getURL }}"></td>
 							<td>{{ file.getExtension }}</td>
 							<td>{{ file.getSizeFormatBytes }}</td>
@@ -124,5 +124,6 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'partials/editable.tpl' %}
 {% include 'File/index.js.tpl' %}
 {% endblock custom_js %}

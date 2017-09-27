@@ -18,17 +18,18 @@
         <div class="col-md-5 pull-right">
             <div class="pull-right">
                 <form action="{{ MODULE_URL }}search" method="post">
-                <div class="input-group">
-                    <select name="type" class="vs-select form-control" style="width: 80px">
-                        {% for type, text in constant('VSFileSearch::TYPE') %}
-                        <option value="{{ type }}"{{ type == searchType?' selected'}}>{{ LANG.t('file_search_type_'~type, text) }}</option>
-                        {% endfor %}
-                    </select>
-                    <input style="width: 235px; float: none; display: inline; vertical-align: top" name="keyword" class="inline form-control" placeholder="{% lang noedit file_search_placeholder = "Nhập vào tên folder hoặc file cần tìm" %}" value="{{ keyword }}" />
-                    <span class="input-group-btn inline">
-                        <button class="btn btn-default"><i class="fa fa-search"></i></button>
-                    </span>
-                </div>
+                    <input type="hidden" name="container" value="index" />
+                    <div class="input-group">
+                        <select name="type" class="vs-select form-control" style="width: 80px">
+                            {% for type, text in constant('VSFileSearch::TYPE') %}
+                            <option value="{{ type }}"{{ type == searchType?' selected'}}>{{ LANG.t('file_search_type_'~type, text) }}</option>
+                            {% endfor %}
+                        </select>
+                        <input style="width: 235px; float: none; display: inline; vertical-align: top" name="keyword" class="inline form-control" placeholder="{% lang noedit file_search_placeholder = "Nhập vào tên folder hoặc file cần tìm" %}" value="{{ keyword }}" />
+                        <span class="input-group-btn inline">
+                            <button class="btn btn-default"><i class="fa fa-search"></i></button>
+                        </span>
+                    </div>
                 </form>
             </div>
         </div>

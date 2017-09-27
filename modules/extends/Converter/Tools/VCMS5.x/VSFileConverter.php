@@ -12,7 +12,7 @@
 class VSFileConverter extends VSModelBackend
 {
     const TABLE_PREFIX          = 'vsf_';
-    protected $_sourceTableName = self::TABLE_PREFIX . 'file';
+    protected $_sourceTableName = self::TABLE_PREFIX . 'files';
     protected $_sourcePrefix    = 'file';
 
     protected $_tableName   = TABLE_PREFIX . 'files';

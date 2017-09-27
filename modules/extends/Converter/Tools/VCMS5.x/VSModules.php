@@ -9,8 +9,6 @@
  * @since VCMS 7.5, Converter 1.0
  */
 
-require_once __DIR__ . DS . 'VSConverterDB' . PHP_EXT;
-
 class VSConverterModule
 {
     const LIST = array(
