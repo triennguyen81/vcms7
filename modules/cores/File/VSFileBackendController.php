@@ -520,7 +520,7 @@ class VSFileBackendController extends VSControllerBackend
             VSAlert::setError($errors);
             $types = $this->modelType->getAll();
 
-            $this->view->render('File/types', array(
+            $this->view->render('File/Type/index', array(
                 'types' => $types,
                 'type'  => $this->modelType->parseInput($this->request->post()),
             ));
