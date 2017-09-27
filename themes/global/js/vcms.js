@@ -156,6 +156,4 @@ var $vs = {
 /**
  * VS global function call.
  */
-$(window).load(function(){
-    $vs.autoActivateMenu();
-});
+$vs.autoActivateMenu();
