@@ -10,6 +10,7 @@
  */
 
 require_once __DIR__ . DS . 'Type' . DS . 'VSFileTypeUpload' . PHP_EXT;
+require_once __DIR__ . DS . 'Type' . DS . 'VSFileSearch' . PHP_EXT;
 
 class VSFileBackendController extends VSControllerBackend
 {
@@ -745,6 +746,43 @@ class VSFileBackendController extends VSControllerBackend
         return $currentFolder;
     }
 
+    public function postSearch()
+    {
+        $keyword = $this->request->post('keyword');
+        $type = $this->request->post('type');
+        VSRedirect::to('file/search&keyword='.$keyword.'&type='.$type);
+    }
+
+    public function search() {
+        $keyword = $this->request->get('keyword');
+        $type = $this->request->get('type');
+        // Folder searching
+        $folders = [];
+        if($type == VSFileSearch::FOLDER || $type == VSFileSearch::ALL) {
+            $folders = $this->modelFolder->getAll(array(
+                'search' => $keyword
+            ));
+        }
+        // File searching
+        if($type == VSFileSearch::FILE || $type == VSFileSearch::ALL) {
+            $files = $this->model->getAll(array(
+                'search' => $keyword
+            ));
+        }
+
+        $path[] = $this->modelFolder->parseInput(array(
+            'title' => $this->lang->t('file_folder_search_path','Tìm kiếm')
+        ));
+
+        $this->view->render('File/index', array(
+            'path' => $path,
+            'folders' => $folders,
+            'files' => $files,
+            'keyword' => $keyword,
+            'searchType' => $type
+        ));
+    }
+
     private function __getFolderData()
     {
         $requestFolderId = $this->request->vs(2);
@@ -974,43 +1012,6 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         VSAlert::setSuccess($this->lang->t('file_upload_success', 'Tải file lên thành công.'));
-    }
-
-    public function postSearch()
-    {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__paramUrl);
-
-        $kw        = VSRequest::post('kw');
-        $listFiles = array();
-
-        if (empty($kw)) {
-            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
-        } else {
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_search_title', 'Tìm file'));
-            $this->view->addNav($kw);
-
-            try {
-                if (VSRequest::get('call-from') == 'rte') {
-                    $listFiles = $this->model->searchByExt($kw, explode(',', VSSetting::s('file_image_extension_allow', 'jpeg,jpg,gif,png')));
-                } else {
-                    $listFiles = $this->model->searchByAll($kw);
-                }
-
-                if (empty($listFiles)) {
-                    VSAlert::setSuccess($this->lang->t('global_search_empty', 'Không có kết quả tìm kiếm phù hợp'));
-                } else {
-                    VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
-                }
-            } catch (VSException $e) {
-                VSAlert::setError($e->message());
-            }
-        }
-
-        $this->view->render('File/index', array(
-            'items'       => $listFiles,
-            'indexFolder' => $this->modelCategory->getModuleRoot(VSRequest::vs(0)),
-            'searching'   => 1,
-        ));
     }
 
     /**

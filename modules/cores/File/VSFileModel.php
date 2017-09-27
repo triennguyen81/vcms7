@@ -445,25 +445,54 @@ class VSFileModel extends VSFile
         $this->modelData = VSModel::load($this, 'Data');
     }
 
-    public function getAll($active = false)
+    /**
+     * Get all files with specified filters.
+     * This function just temporary for search currently. It maybe upgrade for more filters later.
+     * @param  array  $filters
+     * @return array - List of VSFileEntity
+     */
+    public function getAll($filters = array())
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
-        //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
-        //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
-        //  foreach ($data as $k => $v) {
-        //      $item                     = clone $this->_entity->init($v);
-        //      $items[$item->getId()] = $item;
-        //  }
-        //
-        //  $this->_items = array_merge($items, $this->_items);
-        //
-        //  return $items;
+        $sql = 'SELECT f.*, t.* FROM '.$this->_tableName.' f
+            LEFT JOIN ' . $this->_tableType . ' t
+            ON t.' . $this->_prefixType . 'id = f.' . $this->_fieldPrefix . 'type_id';
+
+        $conditions = [];
+        $isSearch = false;
+        if(!empty($filters['search'])) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+
+            if(strlen($noSpace) < 3) {
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('file_search_keyword_length', 'Số ký tự cho từ khoá <b>%s</b> không hợp lệ. Số ký tự tối thiểu là 4 sau khi loại bỏ khoảng trắng và ký tự đặc biệt. Kết quả tìm kiếm không được áp dụng đối với từ khoá mà bạn nhập vào.'),
+                    $keyword
+                ));
+            }
+            else {
+                $conditions[] = '(f.' . $this->_fieldPrefix . 'name LIKE '.$this->doQuote('%'.$cleanKeyword.'%').'
+                    OR f.' . $this->_fieldPrefix . 'title LIKE '.$this->doQuote('%'.$cleanKeyword.'%').'
+                    OR f.'.$this->_fieldPrefix.'description  LIKE '.$this->doQuote('%'.$cleanKeyword.'%').')';
+            }
+
+            $isSearch = true;
+        }
+
+        if(true === $isSearch && empty($conditions)) return array();
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+
+        $data = $this->query($sql);
+
+        $files = array();
+        foreach ($data as $row) {
+            $file = $this->parseEntity($row);
+            $type = $this->modelType->parseEntity($row);
+            $file->setType($type);
+
+            $files[$file->getId()] = $file;
+        }
+
+        return $files;
     }
 }

@@ -13,12 +13,11 @@
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
-			{% include 'File/form.upload.tpl' %}
+			{% include 'File/Folder/toolbar.tpl' %}
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 <div class="row">
 	<div class="col-md-12">
-		<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
 		<div id="file-folder-list" class="box box-info">
 	        <div class="box-header with-border">
 				{% include 'File/index.toolbar.tpl' %}
@@ -26,6 +25,7 @@
 			<div class="box-body table-responsive">
 				{% include 'partials/ajax.messagebox.tpl' %}
 				{% include 'File/breadcrumb.tpl' %}
+				<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
 				<table class="table table-hover table-striped">
 					<thead>
 						<tr>
@@ -115,10 +115,10 @@
 					{% endfor %}
 					</tbody>
 				</table>
+				</form>
 			</div><!-- .box-body -->
 			<div class="box-footer"></div><!-- .box-footer -->
 		</div><!-- .box-info -->
-		</form>
 	</div>
 </div>
 {% endblock body %}
