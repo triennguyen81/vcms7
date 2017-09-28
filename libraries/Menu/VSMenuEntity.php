@@ -80,7 +80,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $object = $this->getObject();
             if (null !== $object) {
                 $path = $object->getItemSlug();
-                if (VSString::has($path, 'http://')) {
+                if (VSString::has($path, 'http://') or VSString::has($path, 'https://')) {
                     return $path;
                 }
 
