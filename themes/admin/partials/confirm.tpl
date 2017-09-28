@@ -40,9 +40,8 @@ $('#modal-confirm').on('show.bs.modal', function (e) {
 
             var $buttonData = $button.data();
             $buttonData.object = $button;
-            if($vsSystem.call($callback, $buttonData)) {
-                $modal.modal('hide');
-            }
+            $vsSystem.call($callback, $buttonData);
+            $modal.modal('hide');
         });
     }
     else if($vsSystem.isDefined($url)) {

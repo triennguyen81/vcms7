@@ -44,6 +44,7 @@ var deleteWarehouseTracking = function($data) {
             var $row = $data.object.parents('tr');
             $row.remove();
             $vsAdmin.resetNumber('.warehouse-tracking-no');
+            $result = true;
         },
         fail: function($response) {
             var $message = $('<span class="text-red"/>');

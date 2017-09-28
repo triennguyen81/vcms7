@@ -269,7 +269,9 @@ class VSWarehouseBackendController extends VSControllerERP
         $result = array('status' => true, 'message' => '');
 
         try {
+            $this->modelTracking->start();
             $this->modelTracking->remove($trackingId);
+            $this->modelTracking->end();
         }
         catch(VSException $e) {
             $result['status'] = false;
