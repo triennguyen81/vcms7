@@ -118,6 +118,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
             $cateParents = $this->modelCategory->getPath($category->getId());
+            VSArray::shift($cateParents); // remove category parent
 
             foreach ($cateParents as $c) {
                 if (!$c->isRoot()) {
