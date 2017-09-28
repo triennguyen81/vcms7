@@ -88,16 +88,17 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend
              LEFT JOIN ' . $this->_tableName . ' tt
                  ON tt.' . $this->_primaryKey . ' = ti.' . $this->_prefixTrackingItem . 'tracking_time_id
              WHERE ti.' . $this->_prefixTrackingItem . 'tracking_id = ' . $tracking->getId() . '
-             AND (tt.' . $this->_fieldPrefix . 'created_at
-                 BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATETIME)) . '
-                 AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATETIME)) . ')
-             ORDER BY tt.' . $this->_fieldPrefix . 'created_at';
+             AND (tt.' . $this->_fieldPrefix . 'date
+                 BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
+                 AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)) . ')
+             ORDER BY tt.' . $this->_fieldPrefix . 'date, tt.' . $this->_fieldPrefix . 'created_at';
         $data = $this->query($sql);
 
         $trackingTimes = array();
         foreach ($data as $row) {
             $trackingTime = $this->parseEntity($row);
             $trackingItem = $this->modelTrackingItem->parseEntity($row);
+            $trackingItem->setTracking($tracking);
             $trackingTime->addTrackingItem($trackingItem);
             $trackingTimes[$trackingTime->getId()] = $trackingTime;
         }

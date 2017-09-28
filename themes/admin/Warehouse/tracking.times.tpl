@@ -6,8 +6,8 @@
             <th>{% lang warehouse_tracking_title = 'Ghi chú/Nguyên vật liệu' %}</th>
             <th style="width: 80px">{% lang warehouse_deposit = 'Nhập kho' %}</th>
             <th style="width: 80px">{% lang warehouse_withdraw = 'Xuất kho' %}</th>
-            <th style="width: 80px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
             <th style="width: 80px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
+            <th style="width: 80px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
             <th style="width: 80px">{% lang warehouse_product_unit = 'Đơn vị' %}</th>
             <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
             <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
@@ -37,8 +37,8 @@
             </td>
             <td align="right" id="tracking-item-deposit-{{ trackingItem.getId }}">{{ trackingItem.getDeposit|number_format }}</td>
             <td align="right" id="tracking-item-withdraw-{{ trackingItem.getId }}">{{ trackingItem.getWithdraw|number_format }}</td>
-            <td align="right" id="tracking-item-quantity-{{ trackingItem.getId }}">{{ trackingItem.getQuantity|number_format }}</td>
             <td align="right" id="tracking-item-inventory-{{ trackingItem.getId }}">{{ trackingItem.getInventory|number_format }}</td>
+            <td align="right" id="tracking-item-quantity-{{ trackingItem.getId }}">{{ trackingItem.getQuantity|number_format }}</td>
             <td>{{ trackingItem.tracking.unit.getTitle }}</td>
             <td>
                 <button id="tracking-item-btn-edit-{{ trackingItem.getId }}" data-id="{{ trackingItem.getId }}" data-inventory="{{ trackingItem.getInventory }}" data-quantity="{{ trackingItem.getQuantity }}" data-withdraw="{{ trackingItem.getWithdraw }}" data-deposit="{{ trackingItem.getDeposit }}" type="button" class="tracking-item-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
