@@ -28,27 +28,36 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
         return $item;
     }
 
-    private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit') {
+    private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit', VSDateTimeRange $dateRange = null) {
+        $dateRangeCondition = '';
+        if(null !== $dateRange) {
+            $dateRangeCondition = 'AND tt.'.$this->_prefixTrackingTime.'date
+            BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
+            AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE));
+        }
+
         $sql = [];
+        $count = 0;
         foreach($trackings as $tracking) {
             $sql[] = 'SELECT * FROM '.$this->_tableName.' ti
                 LEFT JOIN '.$this->_tableTrackingTime.' tt
                     ON tt.'.$this->_prefixTrackingTime.'id = ti.'.$this->_fieldPrefix.'tracking_time_id
-                WHERE '.$this->_fieldPrefix.'tracking_id = '.$tracking->getId().'
-                AND '.$this->_fieldPrefix.$type.' IS NOT NULL
+                WHERE ti.'.$this->_fieldPrefix.'tracking_id = '.$tracking->getId().'
+                AND ti.'.$this->_fieldPrefix.$type.' IS NOT NULL '.$dateRangeCondition.'
                 ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, '.
                     $this->_prefixTrackingTime.'created_at DESC
                 LIMIT 0,1
                 ';
+            $count++;
         }
 
         return 'SELECT t.* FROM ('.VSString::implode(' UNION ', $sql, '(%s)').') t';
     }
 
-    public function loadLastWithdraw($trackings = array()) {
+    public function loadLastWithdraw($trackings = array(), VSDateTimeRange $dateRange = null) {
         if(empty($trackings)) return array();
 
-        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'withdraw');
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'withdraw', $dateRange);
         $data = $this->query($sql);
 
         if(empty($data)) return array();
@@ -68,10 +77,33 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
         return $trackingItems;
     }
 
-    public function loadLastQuantity($trackings = array()) {
+    public function loadLastInventory($trackings = array(), VSDateTimeRange $dateRange = null) {
         if(empty($trackings)) return array();
 
-        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'quantity');
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'inventory', $dateRange);
+        $data = $this->query($sql);
+
+        if(empty($data)) return array();
+
+        $modelTrackingTime = VSModel::load($this,'TrackingTime');
+        $trackingItems = array();
+        foreach($data as $row) {
+            $trackingTime = $modelTrackingTime->parseEntity($row);
+            $trackingItem = $this->parseEntity($row);
+            $trackingItem->setTrackingTime($trackingTime);
+
+            $trackingItems[$trackingItem->getId()] = $trackingItem;
+
+            $trackings[$trackingItem->getTrackingId()]->addInventoryTrackingItem($trackingItem);
+        }
+
+        return $trackingItems;
+    }
+
+    public function loadLastQuantity($trackings = array(), VSDateTimeRange $dateRange = null) {
+        if(empty($trackings)) return array();
+
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'quantity', $dateRange);
         $data = $this->query($sql);
 
         if(empty($data)) return array();
@@ -91,10 +123,10 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
         return $trackingItems;
     }
 
-    public function loadLastDeposit($trackings = array()) {
+    public function loadLastDeposit($trackings = array(), VSDateTimeRange $dateRange = null) {
         if(empty($trackings)) return array();
 
-        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings);
+        $sql = $this->__getLastRecordByTrackingTypeSQL($trackings, 'deposit', $dateRange);
         $data = $this->query($sql);
 
         $modelTrackingTime = VSModel::load($this,'TrackingTime');

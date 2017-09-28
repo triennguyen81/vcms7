@@ -86,12 +86,12 @@ class VSWarehouseTrackingModel extends VSModelERP
             $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id = ' . $warehouse->getId();
         }
 
-        $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.quantity) AS quantity
+        $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.withdraw) AS withdraw
             FROM ' . $this->_tableName . ' t
             RIGHT JOIN (
             	SELECT
             		SUM(' . $this->_prefixTrackingItem . 'deposit) AS deposit,
-            		SUM(' . $this->_prefixTrackingItem . 'quantity) AS quantity,
+                    SUM(' . $this->_prefixTrackingItem . 'withdraw) AS withdraw,
             		' . $this->_prefixTrackingItem . 'tracking_id AS tracking_id
             	FROM ' . $this->_tableTrackingTime . ' tt
             	RIGHT JOIN ' . $this->_tableTrackingItem . ' ti
@@ -107,12 +107,18 @@ class VSWarehouseTrackingModel extends VSModelERP
 
         $unitIds   = array();
         $trackings = array();
+        $trackingEntities = array();
         foreach ($data as $row) {
             $trackingEntity = $this->parseEntity($row);
+            $trackingEntities[$trackingEntity->getId()] = $trackingEntity;
+
             $tracking       = new VSWarehouseTracking($trackingEntity, $row);
             $trackings[]    = $tracking;
             $unitIds[]      = $trackingEntity->getUnitId();
         }
+
+        $this->modelTrackingItem->loadLastQuantity($trackingEntities, $dateRange);
+        $this->modelTrackingItem->loadLastInventory($trackingEntities, $dateRange);
 
         $statistic->addTrackings($trackings);
 

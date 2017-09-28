@@ -14,6 +14,15 @@ class VSWarehouseTrackingEntity extends VSEntity {
     private $__depositTrackingItems = array();
     private $__quantityTrackingItems = array();
     private $__withdrawTrackingItems = array();
+    private $__inventoryTrackingItems = array();
+
+    public function inventoryTrackingItems() {
+        return $this->__inventoryTrackingItems;
+    }
+
+    public function addInventoryTrackingItem($trackingItem) {
+        $this->__inventoryTrackingItems[$trackingItem->getId()] = $trackingItem;
+    }
 
     public function withdrawTrackingItems() {
         return $this->__withdrawTrackingItems;

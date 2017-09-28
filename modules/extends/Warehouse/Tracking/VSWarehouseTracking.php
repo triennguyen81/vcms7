@@ -12,12 +12,13 @@
 class VSWarehouseTracking {
     protected $_tracking = null;
     protected $_deposit = null;
+    protected $_withdraw = null;
     protected $_quantity = null;
 
     public function quantity() {
         return $this->_quantity;
     }
-    
+
     public function deposit() {
         return $this->_deposit;
     }
@@ -25,6 +26,7 @@ class VSWarehouseTracking {
     public function __construct(VSWarehouseTrackingEntity $tracking, $data = array()) {
         $this->_tracking = $tracking;
         $this->_deposit = empty($data['deposit'])?0:$data['deposit'];
+        $this->_withdraw = empty($data['withdraw'])?0:$data['withdraw'];
         $this->_quantity = empty($data['quantity'])?0:$data['quantity'];
     }
 
