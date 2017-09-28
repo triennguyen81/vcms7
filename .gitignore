@@ -25,3 +25,4 @@
 exchange-detail.php
 /modules/rest*
 *.zip
+/*.ico
