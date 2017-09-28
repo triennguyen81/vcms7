@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}
     {% if pos.getId %}{% lang pos_edit_header = 'Chỉnh sửa cửa hàng' %}
     {% else %}{% lang pos_setup_header = 'Thiết lập cửa hàng' %}{% endif %}

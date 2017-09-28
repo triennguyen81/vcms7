@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang warehouse_index_header = 'Quản lý kho hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 1200px">

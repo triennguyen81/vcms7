@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang accounting_index_header = 'Kế toán' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 800px;">

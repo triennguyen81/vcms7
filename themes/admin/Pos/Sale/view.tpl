@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 {% endblock %}
 {% block header %}{% lang pos_sale_view_header = 'Hoạt động bán hàng' %}{% endblock %}
 {% block body %}

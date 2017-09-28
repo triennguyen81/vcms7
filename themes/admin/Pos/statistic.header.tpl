@@ -75,7 +75,7 @@
         </span>
         <div class="info-box-content">
             <span class="info-box-text">
-            {% if pos.getId %}<a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">{% lang pos_sale_balance = 'Kết tiền' %}</a>
+            {% if pos.getId %}<a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">{% lang pos_sale_balance = 'Sổ quỹ' %}</a>
             {% else %}{% lang pos_sale_balance = 'Kết tiền' %}{% endif %}
             </span>
             <span class="info-box-number">

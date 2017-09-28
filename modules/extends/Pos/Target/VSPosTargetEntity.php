@@ -32,7 +32,7 @@ class VSPosTargetEntity extends VSEntity {
 		return $this->_product;
 	}
 
-	public function setProduct(VSProductEntity $product) {
+	public function setProduct(VSProductEntity $product = null) {
 		$this->_product = $product;
 	}
 

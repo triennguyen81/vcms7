@@ -25,7 +25,12 @@ $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('.accounting-transaction-category'),
         url: '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
-        tags: true
+        tags: true,
+        language: {
+            errorLoading: function() {
+                return '{% lang accounting_search_category_not_found = 'Không tìm thấy hạng mục, nhấm phím ENTER để tạo mới hạng mục mà bạn nhập.' %}';
+            }
+        }
     });
 });
 

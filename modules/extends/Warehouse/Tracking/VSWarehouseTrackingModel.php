@@ -24,6 +24,18 @@ class VSWarehouseTrackingModel extends VSModelERP
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
 
+
+    public function getItem($trackingId = 0, $reload = false) {
+        $tracking = parent::getItem($trackingId, $reload);
+
+        $modelProduct = VSModel::load('Product');
+        $modelProductUnit = VSModel::load($modelProduct,'Unit');
+
+        $unit = $modelProductUnit->getItem($tracking->getUnitId());
+        $tracking->setUnit($unit);
+
+        return $tracking;
+    }
     /**
      * Update product data like title and sku to target product.
      * @param  VSProductEntity $product

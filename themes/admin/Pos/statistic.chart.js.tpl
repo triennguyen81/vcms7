@@ -3,8 +3,9 @@
 // Get context with jQuery - using jQuery's .get() method.
 var salesChartCanvas = $('#salesChart').get(0).getContext('2d');
 // This will get the first returned node in the jQuery collection.
+{% set settingChartTotalDays = SETTING.s('pos_chart_days_total_view',31) %}
 {% set sales = saleStatistic.sales %}
-{% set arrayDateRange = dateRange.toArray(30) %}
+{% set arrayDateRange = dateRange.toArray(settingChartTotalDays) %}
 var salesChart       = new Chart(salesChartCanvas, {
     type: 'bar',
     data: {

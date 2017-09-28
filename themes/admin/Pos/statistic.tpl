@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <style type="text/css">
 #pos-header-options { z-index: 999; position: absolute; left: 200px; top: 10px; }
 @media (max-width: 991px) {
@@ -82,7 +83,8 @@
             </div>
         </div><!-- .box-body -->
         <div class="box-footer text-red">
-            {% if dateRange.getTotalDays > 30 %}<i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng 30 ngày kể từ ngày bắt đầu.</b>' %}{% endif %}
+            {% set settingChartTotalDays = SETTING.s('pos_chart_days_total_view',31) %}
+            {% if dateRange.getTotalDays > settingChartTotalDays %}<i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng %d ngày kể từ ngày bắt đầu.</b>' settingChartTotalDays %}{% endif %}
             {% if pos.getId %}<div class="pull-right">
                 <a title='{% lang pos_view_sale_detail_title = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
                 &gt; {% lang pos_view_sale_detail = 'Xem hoạt động bán hàng' %}</a>
