@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang warehouse_deposit_header = 'Nhập hàng vào kho' %}{% endblock %}
 {% block body %}
 <form id="frm-warehouse-deposit" action="{{ MODULE_URL }}deposit" method="post">

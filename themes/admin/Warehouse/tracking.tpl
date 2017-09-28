@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 {% endblock %}
 {% block header %}{% lang warehouse_tracking_header = 'Thống kê kho hàng' %}{% endblock %}
 {% block body %}

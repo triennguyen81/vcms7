@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang warehouse_quantity_header = 'Cập nhật tồn kho' %}{% endblock %}
 {% block body %}
 <form id="frm-warehouse-quantity" action="{{ MODULE_URL }}quantity" method="post">
