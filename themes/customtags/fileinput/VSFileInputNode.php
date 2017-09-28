@@ -71,8 +71,10 @@ class VSFileInputNode extends \Twig_Node
 
         $groupValue = VSArray::shift($values);
 
+        $moduleSettingKey = $object;
+        if(strtolower($object) == 'category') $moduleSettingKey = VSRequest::(2).'_category';
         // Check setting if allow to render this. If not, just return.
-        if(empty(VSSetting::s($object.'_fileinput_show_'.$groupValue, 0))) return;
+        if(empty(VSSetting::s($moduleSettingKey.'_fileinput_show_'.$groupValue, 0))) return;
 
         $dataBrowserSettings = array(
             'object' => $object,

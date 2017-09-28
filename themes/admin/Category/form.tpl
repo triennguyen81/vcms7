@@ -39,7 +39,7 @@
             <label for="intro">{% lang category_intro = 'Intro' %}</label>
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
-        {% fileinput 'category' = category.getId group='image' responsive=false %}
+        {% fileinput REQUEST.vs(2)~'_category' = category.getId group='image' responsive=false %}
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_allow_select_attribute', 0) %}
         <div id="product_attributes" class="tab-pane">
             {% include 'Category/attribute.tpl' %}
