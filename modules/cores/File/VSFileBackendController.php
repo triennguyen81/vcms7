@@ -15,6 +15,7 @@ require_once __DIR__ . DS . 'Type' . DS . 'VSFileSearch' . PHP_EXT;
 class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    private $__returnURL       = '';
 
     /**
      * getInstance
@@ -40,6 +41,24 @@ class VSFileBackendController extends VSControllerBackend
 
         $link = VSRequest::vs(0);
         $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
+
+        if (!empty(VSRequest::get('return'))) {
+            $this->__returnURL = '&' . VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'back')));
+            $this->view->addGlobal('returnURL', $this->__returnURL);
+        }
+    }
+
+    private function __redirect($url)
+    {
+        if (empty($url)) {
+            $url = VSRequest::vs(0);
+        }
+
+        if (!empty(VSRequest::get('back'))) {
+            VSRedirect::to(VSRequest::get('back') . $this->__returnURL);
+        }
+
+        VSRedirect::to($url . $this->__returnURL);
     }
 
     private function __deleteFileData()
@@ -198,17 +217,17 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->model->end();
             // If all successfully, redirect to destination folder
-            VSRedirect::to('file/index/' . $currentFolder->getId());
+            $this->__redirect('file/index/' . $currentFolder->getId());
         } catch (VSException $e) {
             $this->model->back();
             VSAlert::reset(); // Flush all set success message
             VSAlert::setError($e->message());
 
             if (false === $folder) {
-                VSRedirect::to('file/index/' . $currentFolder->getId());
+                $this->__redirect('file/index/' . $currentFolder->getId());
             }
 
-            VSRedirect::to('file/folder/confirmdelete/' . $folder->getId());
+            $this->__redirect('file/folder/confirmdelete/' . $folder->getId());
         }
     }
 
@@ -269,7 +288,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $currentFolder = $this->__getCurrentFolder();
-        VSRedirect::to('file/index/' . $currentFolder->getId());
+        $this->__redirect('file/index/' . $currentFolder->getId());
     }
 
     private function __postResetFolderStructure()
@@ -277,7 +296,7 @@ class VSFileBackendController extends VSControllerBackend
         $max     = $this->request->post('max');
         $refresh = ceil($max / 50);
 
-        VSRedirect::to('file/folder/reset&max=' . $max . '&refresh=' . $refresh);
+        $this->__redirect('file/folder/reset&max=' . $max . '&refresh=' . $refresh);
     }
 
     public function postFolder()
@@ -319,7 +338,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->__checkDeleteFolder($folder);
 
             if (!$folder->isEmpty()) {
-                VSRedirect::to('file/folder/confirmdelete/' . $folder->getId() . '/' . $currentFolder->getId());
+                $this->__redirect('file/folder/confirmdelete/' . $folder->getId() . '/' . $currentFolder->getId());
             }
 
             $folder = $this->modelFolder->deleteNode($folderId);
@@ -333,7 +352,7 @@ class VSFileBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('file/index/' . $currentFolder->getId());
+        $this->__redirect('file/index/' . $currentFolder->getId());
     }
 
     private function __editFolder()
@@ -364,7 +383,7 @@ class VSFileBackendController extends VSControllerBackend
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('file/index/' . $currentFolder->getId());
+            $this->__redirect('file/index/' . $currentFolder->getId());
         }
     }
 
@@ -748,33 +767,34 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $keyword = $this->request->post('keyword');
-        $type = $this->request->post('type');
+        $keyword   = $this->request->post('keyword');
+        $type      = $this->request->post('type');
         $container = $this->request->post('container');
-        $browser = $this->request->get('browser');
-        $return = $this->request->post('return');
-        $callback = $this->request->post('callback');
+        $browser   = $this->request->get('browser');
+        $return    = $this->request->post('return');
+        $callback  = $this->request->post('callback');
 
-        VSRedirect::to('file/search&keyword='.$keyword.'&type='.$type.'&container='.$container.
-            '&'.VSURL::serialize($browser).'&return='.$return.'&callback='.$callback
+        VSRedirect::to('file/search&keyword=' . $keyword . '&type=' . $type . '&container=' . $container .
+            '&' . VSURL::serialize($browser) . '&return=' . $return . '&callback=' . $callback
         );
     }
 
-    public function search() {
-        $keyword = $this->request->get('keyword');
-        $type = $this->request->get('type');
+    public function search()
+    {
+        $keyword   = $this->request->get('keyword');
+        $type      = $this->request->get('type');
         $container = $this->request->get('container');
 
         $theme = 'File/index';
-        $data = [];
-        if($container == 'browser') {
-            $theme = 'File/Browser/index';
+        $data  = [];
+        if ($container == 'browser') {
+            $theme  = 'File/Browser/index';
             $return = $this->request->get('return');
 
             $options = array(
-                'object' => $this->request->get('object'),
-                'group'  => $this->request->get('group'),
-                'responsive' => $this->request->has('responsive')?$this->request->get('responsive'):false
+                'object'     => $this->request->get('object'),
+                'group'      => $this->request->get('group'),
+                'responsive' => $this->request->has('responsive') ? $this->request->get('responsive') : false,
             );
             if ($return == 'url') {
                 $options['limit'] = 1;
@@ -789,24 +809,24 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         // Folder searching
-        if($type == VSFileSearch::FOLDER || $type == VSFileSearch::ALL) {
+        if ($type == VSFileSearch::FOLDER || $type == VSFileSearch::ALL) {
             $data['folders'] = $this->modelFolder->getAll(array(
-                'search' => $keyword
+                'search' => $keyword,
             ));
         }
         // File searching
-        if($type == VSFileSearch::FILE || $type == VSFileSearch::ALL) {
+        if ($type == VSFileSearch::FILE || $type == VSFileSearch::ALL) {
             $data['files'] = $this->model->getAll(array(
-                'search' => $keyword
+                'search' => $keyword,
             ));
         }
 
         $data['path'][] = $this->modelFolder->parseInput(array(
-            'title' => $this->lang->t('file_folder_search_path','Tìm kiếm')
+            'title' => $this->lang->t('file_folder_search_path', 'Tìm kiếm'),
         ));
 
-        $data['keyword'] = $keyword;
-        $data['searchType'] =  $type;
+        $data['keyword']    = $keyword;
+        $data['searchType'] = $type;
         $this->view->render($theme, $data);
     }
 
@@ -839,6 +859,7 @@ class VSFileBackendController extends VSControllerBackend
         foreach ($files as $v) {
             $v->getThumbURL(100, 90);
         }
+
         return array(
             'path'          => $path,
             'currentFolder' => $currentFolder,
@@ -882,9 +903,9 @@ class VSFileBackendController extends VSControllerBackend
         $return = $this->request->get('return');
 
         $options = array(
-            'object' => $this->request->get('object'),
-            'group'  => $this->request->get('group'),
-            'responsive' => $this->request->has('responsive')?$this->request->get('responsive'):false
+            'object'     => $this->request->get('object'),
+            'group'      => $this->request->get('group'),
+            'responsive' => $this->request->has('responsive') ? $this->request->get('responsive') : false,
         );
         if ($return == 'url') {
             $options['limit'] = 1;
@@ -1056,7 +1077,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $return = empty($this->request->vs(2)) ? 'index' : $this->request->vs(2);
 
-        VSRedirect::to('file/' . $return . '/' . $currentFolder->getId() . '&' . VSString::removeFirst(VSRequest::getQueryUri(), '&'));
+        $this->__redirect('file/' . $return . '/' . $currentFolder->getId());
     }
 
     /**
@@ -1081,13 +1102,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $currentFolder = $this->__getCurrentFolder();
-        $return        = empty($this->request->vs(1)) ? 'index' : $this->request->vs(1);
-
-        if (!empty(VSRequest::get('back'))) {
-            VSRedirect::to(VSRequest::get('back') . '&' . VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'back'))));
-        }
-
-        VSRedirect::to('file/index/' . $currentFolder->getId());
+        $this->__redirect('file/index/' . $currentFolder->getId());
     }
 
     private function __updateFileData()
