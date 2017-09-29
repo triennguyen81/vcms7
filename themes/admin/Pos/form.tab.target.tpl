@@ -19,7 +19,7 @@
                 <tr>
                     <td class="pos-target-no">{{ loop.index }}</td>
                     <td>
-                        <select data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="pos-product-autosave pos-select-product">
+                        <select data-closing-callback="initProductName" data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="pos-product-autosave pos-select-product">
                             <option value="{{ target.getProductId }}" selected>{{ target.getProductTitle }}</option>
                         </select>
                     </td>
@@ -36,7 +36,7 @@
                 <tr>
                     <td class="pos-target-no">{{ targetRowCount+1 }}</td>
                     <td>
-                        <select data-placeholder="{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="targets[product_ids][]" style="width: 100%;" class="pos-select-product">
+                        <select data-closing-callback="initProductName" data-placeholder="{% lang pos_target_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="targets[product_ids][]" style="width: 100%;" class="pos-select-product">
                             <option></option>
                         </select>
                     </td>

@@ -37,7 +37,7 @@
                     <div class="col-lg-4 col-md-7 col-sm-8 col-xs-6" style="min-width: 400px">
                         <label>{% lang warehouse_deposit_deliver = 'Người giao hàng' %}</label>
                         <div class="input-group">
-                            <select name="deliver_id" style="width: 200px;" class="warehouse-deliver">
+                            <select data-closing-callback="initProfileName" name="deliver_id" style="width: 200px;" class="warehouse-deliver">
                             </select>
                             <span class="input-group-btn inline">
                                 <button data-toggle="modal" data-target="#modal-profile" data-callback="warehouseCreateProfile"  type="button" class="btn-add-profile btn btn-info">{% lang profile_btn_quick_create = 'Thêm người giao hàng' %}</button>
@@ -87,7 +87,7 @@
                                 <tr>
                                     <td><span class="warehouse-no">{{ rowCount+1 }}</span></td>
                                     <td>
-                                        <select data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
+                                        <select data-closing-callback="initProductName" data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã nguyên vật liệu' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
                                             <option></option>
                                         </select>
                                     </td>

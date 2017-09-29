@@ -6,7 +6,7 @@
 */
 $vsSystem = {
     isFunction: function($functionName) {
-        return typeof $functionName === 'function';
+        return typeof window[$functionName] === 'function';
     },
     /**
      * Call a function by its name.

@@ -29,6 +29,12 @@ $('body').on('select2:open','select', function (e) {
     // select2 is opened, handle event
     $openingSelect2 = $(this);
 });
+$('body').on('select2:closing','select', function (e) {
+    // select2 is opened, handle event
+    if($vsSystem.isFunction($(this).data('closing-callback'))) {
+        $vsSystem.call($(this).data('closing-callback'));
+    }
+});
 $('body').on('keyup', '.select2-search__field', function(e) {
     if(e.keyCode !== 13) return;
     // Get its option
@@ -287,7 +293,7 @@ $vsAdmin = {
             };
         }
 
-        if(!$vsSystem.isDefined($data.tags)) $data.placeholder = '';
+        if(!$vsSystem.isDefined($data.placeholder)) $data.placeholder = '';
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;

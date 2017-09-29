@@ -33,7 +33,11 @@ $(document).ready(function(){
     $vsAdmin.selectSearch($warehouseProductSearchData);
     $vsAdmin.selectSearch($warehouseUnitSearchData);
 });
-
+// Auto add product name
+var initProductName = function() {
+    var $searchValue = $('.select2-search__field').val();
+    $('#frm-product #product-title').val($searchValue).trigger('change');
+}
 // Process call when delete a tracking product in warehouse
 var deleteWarehouseTracking = function($data) {
     $vsAdmin.post($data.url, {

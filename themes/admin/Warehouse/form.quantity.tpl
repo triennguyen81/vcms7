@@ -79,7 +79,7 @@
                                         <input type="hidden" name="tracking_ids[]" />
                                     </td>
                                     <td>
-                                        <select data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
+                                        <select data-closing-callback="initProductName" data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
                                             <option></option>
                                         </select>
                                     </td>

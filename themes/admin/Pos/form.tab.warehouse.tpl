@@ -15,7 +15,7 @@
             <div class="col-md-8 col-sm-12 col-xs-8">
                 <label>{% lang warehouse_deposit_deliver = 'Người giao hàng' %}</label>
                 <div class="input-group">
-                    <select data-placeholder="{% lang warehouse_select_deliver = 'Nhập tên người giao hàng' %}" name="warehouse[deliver_id]" style="width: 200px;" class="warehouse-deliver">
+                    <select data-closing-callback="initProfileName" data-placeholder="{% lang warehouse_select_deliver = 'Nhập tên người giao hàng' %}" name="warehouse[deliver_id]" style="width: 200px;" class="warehouse-deliver">
                         <option></option>
                     </select>
                     <span class="input-group-btn inline">
@@ -75,7 +75,7 @@
                 <tr>
                     <td><span class="warehouse-tracking-no">{{ warehouseRowCount+1 }}</span></td>
                     <td>
-                        <select data-placeholder="{% lang pos_warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-tracking">
+                        <select data-closing-callback="initProductName" data-placeholder="{% lang pos_warehouse_choose_product = 'Nhập tên hoặc mã nguyên vật liệu' %}" name="warehouse[product_ids][]" style="width: 100%;" class="warehouse-tracking">
                             <option></option>
                         </select>
                     </td>
