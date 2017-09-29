@@ -17,8 +17,72 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
     protected $_tableTrackingTime = TABLE_PREFIX.'warehouse_tracking_times';
     protected $_prefixTrackingTime = 'warehouse_tracking_times_';
 
+    /**
+     * Update a tracking item.
+     * This will also update all inventory of later item have same tracking.
+     * @param  integer $trackingItemId
+     * @param  array   $data
+     * @return VSWarehouseTrackingItemEntity
+     */
+    public function edit($trackingItemId = 0, $data = array()) {
+        // Get item for history
+        $item = $this->getItem($trackingItemId);
+        $inventorySurplus = (intval($data['deposit'])-$item->getDeposit())
+            -(intval($data['withdraw'])-$item->getWithdraw());
+        $data['inventory'] = $item->getInventory()+$inventorySurplus;
+        // Updating specified record
+        parent::edit($trackingItemId, $data);
+        // Now synchronize the inventory of later record with same tracking
+        $sqlUpdate = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'inventory = '.$this->_fieldPrefix.'inventory + (?)
+            WHERE '.$this->_fieldPrefix.'tracking_id = ?
+            AND '.$this->_fieldPrefix.'date > ?
+            AND '.$this->_fieldPrefix.'created_at > ?';
+
+        $result = $this->query($sqlUpdate, array(
+            $inventorySurplus, $item->getTrackingId(), $item->getDate(), $item->getCreatedAt()
+        ));
+
+        if(false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình cập nhật dữ liệu', 'warehouse_tracking_item_edit_error'
+            );
+        }
+
+        $item = $this->parseEntity($data, $this->_fieldPrefix);
+
+        return $item;
+    }
+
+    /**
+     * Get a tracking item. This will also load tracking time for the item.
+     * @param  integer $trackingItemId
+     * @param  boolean $reload
+     * @return VSWarehouseTrackingItemEntity
+     */
+    public function getItem($trackingItemId = 0, $reload = false) {
+        $item = parent::getItem($trackingItemId, $reload);
+        // Delete tracking time if it's has no item
+        $modelTrackingTime = VSModel::load($this, 'TrackingTime');
+        $trackingTime = $modelTrackingTime->getItem($item->getTrackingTimeId());
+        $item->setTrackingTime($trackingTime);
+
+        return $item;
+    }
+
+    /**
+     * Remove a tracking item.
+     * @param  integer $itemId
+     * @return VSWarehouseTrackingItemEntity
+     */
     public function remove($itemId = 0) {
         $item = parent::remove($itemId);
+
+        // Delete tracking time if it's has no item
+        $modelTrackingTime = VSModel::load($this, 'TrackingTime');
+        if(!$modelTrackingTime->hasItemById($item->getTrackingTimeId())) {
+            $modelTrackingTime->remove($item->getTrackingTimeId());
+        }
 
         $modelTracking = VSModel::load($this,'Tracking');
         $tracking = $modelTracking->getItem($item->getTrackingId());

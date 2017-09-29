@@ -23,6 +23,17 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend
 
     public $modelTrackingItem = null;
 
+    /**
+     * Check if a tracking time has item by tracking time id.
+     * @param  integer $trackingTimeId
+     * @return boolean
+     */
+    public function hasItemById($trackingTimeId = 0) {
+        return $this->count(
+            $this->_prefixTrackingItem.'tracking_time_id = '.intval($trackingTimeId), $this->_tableTrackingItem
+        ) > 0;
+    }
+
     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null)
     {
         $subConditions = [];
