@@ -6,6 +6,8 @@
 #pos-header-options { z-index: 999; position: absolute; left: 200px; top: 10px; }
 #pos-target-message { margin: 20px 0 -35px; }
 #pos-target-message p { font-size: 16px; }
+a .info-box-text, .info-box-text a { color: #333; font-weight: bold; }
+a .info-box-number, .info-box-number a { color: #3c8dbc; font-weight: bold; }
 @media (max-width: 991px) {
     #pos-header-options { top: 44px; left: 15px; }
     .content-header>.breadcrumb { display: none; }
