@@ -23,7 +23,7 @@ var salesChart       = new Chart(salesChartCanvas, {
               data                : [{% for date in arrayDateRange %}{{ (sales.saleOnDay(date)-posStatistic.totalCostOnDay(date)) }}{% if not loop.last %},{% endif %}{% endfor %}]
             },
             {
-              label               : '{% lang pos_sale_target = 'Chỉ tiêu doanh số' %}',
+              label               : '{% lang pos_sale_target = 'Chỉ tiêu' %}',
               backgroundColor     : 'rgba(0,166,90,0.9)',
               borderColor         : 'rgba(0,166,90,0.8)',
               pointColor          : '#3b8bba',

@@ -154,7 +154,10 @@ class VSPosBackendController extends VSControllerERP
 
         $poss = $this->model->getItems();
 
-        $result = array();
+        $result = array(array(
+            'id' => 0,
+            'text' => $this->lang->t('pos_view_all', 'Tất cả')
+        ));
         foreach ($poss as $pos) {
             $a['id']   = $pos->getId();
             $a['text'] = $pos->getTitle();

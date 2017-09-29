@@ -6,7 +6,7 @@
                     {% lang pos_title = 'Cửa hàng' %}:
                 </div>
                 <select data-placeholder="{% lang pos_view_all = 'Tất cả' %}" id='pos-view-pos' class="form-control vs-select">
-                    <option></option>
+                    <option value="0">{% lang pos_view_all = 'Tất cả' %}</option>
                     {% if pos.getId %}<option value="{{ pos.getId }}" selected>{{ pos.getTitle }}</option>{% endif %}
                 </select>
             </div>
