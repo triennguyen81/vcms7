@@ -1,4 +1,4 @@
-<div class="col-md-3 col-sm-6 col-xs-12">
+<div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
     <a title="{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
         <div class="info-box">
             <span class="info-box-icon bg-aqua">
@@ -19,7 +19,7 @@
     </a>
     <!-- /.info-box -->
 </div>
-<div class="col-md-3 col-sm-6 col-xs-12">
+<div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
     <a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}&transaction_type={{ constant('VSAccountingTransactionType::WITHDRAW') }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">
         <div class="info-box">
             <span class="info-box-icon bg-yellow"><i class="fa fa-play"></i></span>
@@ -35,7 +35,7 @@
     </a>
     <!-- /.info-box -->
 </div>
-<div class="col-md-3 col-sm-6 col-xs-12">
+<div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
     <a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">
         <div class="info-box">
             <span class="info-box-icon bg-red"><i class="fa fa-tachometer"></i></span>
@@ -52,7 +52,7 @@
     </a>
     <!-- /.info-box -->
 </div>
-<div class="col-md-3 col-sm-6 col-xs-12">
+<div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
     <a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">
         <div class="info-box">
             <span class="info-box-icon bg-green"><i class="fa fa-retweet"></i></span>

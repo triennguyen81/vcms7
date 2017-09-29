@@ -15,40 +15,40 @@
             </div>
         </div>
         <!-- /.box-header -->
-        <div class="box-body no-padding">
-            {% include 'Pos/list.filter.tpl' %}
-            <div class="col-md-12">
-                <div id="pos-list" class="nav-tabs-custom">
-                    <ul class="nav nav-tabs">
-                        <li{{ REQUEST.vs(2)==''?' class="active"' }}>
-                            <a{{ REQUEST.vs(2)==''?' data-loaded=true' }} href="{{ MODULE_URL }}tab" data-target="#pos-enable" data-toggle="tab">{% lang pos_enable = 'Đang hoạt động' %} ({{ totalPoss['enable'] }})</a>
-                        </li>
-                        {% hasperm 'pos/list/disable' %}<li{{ REQUEST.vs(2)=='disable'?' class="active"' }}>
-                            <a{{ REQUEST.vs(2)=='disable'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/disable" data-target="#pos-disable" data-toggle="tab">{% lang pos_disable = 'Ngừng hoạt động' %} ({{ totalPoss['disable'] }})</a>
-                        </li>{% endperm %}
-                        {% hasperm 'pos/list/trash' %}<li{{ REQUEST.vs(2)=='trash'?' class="active"' }}>
-                            <a{{ REQUEST.vs(2)=='trash'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/trash" data-target="#pos-trash" data-toggle="tab">{% lang pos_trash = 'Đã xoá' %} ({{ totalPoss['trash'] }})</a>
-                        </li>{% endperm %}
-                        {% hasperm 'pos/list/all' %}<li{{ REQUEST.vs(2)=='all'?' class="active"' }}>
-                            <a{{ REQUEST.vs(2)=='all'?' data-loaded=true' }} href="{{ MODULE_URL}}tab/all" data-target="#pos-all" data-toggle="tab">{% lang pos_all = 'Tất cả' %} ({{ totalPoss['all'] }})</a>
-                        </li>{% endperm %}
-                    </ul><!-- .nav nav-tabs -->
-                    <div class="tab-content">
-                        <div id="pos-enable" class="tab-pane{{ REQUEST.vs(2)==''?' active' }}">
-                            {% if REQUEST.vs(2) == '' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
-                        </div>
-                        {% hasperm 'pos/list/disable' %}<div id="pos-disable" class="tab-pane{{ REQUEST.vs(2)=='disable'?' active' }}">
-                            {% if REQUEST.vs(2) == 'disable' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
-                        </div>{% endperm %}
-                        {% hasperm 'pos/list/trash' %}<div id="pos-trash" class="tab-pane{{ REQUEST.vs(2)=='trash'?' active' }}">
-                            {% if REQUEST.vs(2) == 'trash' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
-                        </div>{% endperm %}
-                        {% hasperm 'pos/list/all' %}<div id="pos-all" class="tab-pane{{ REQUEST.vs(2)=='all'?' active' }}">
-                            {% if REQUEST.vs(2) == 'all' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
-                        </div>{% endperm %}
-                    </div><!-- .tab-content -->
-                </div><!-- .nav-tabs-custom -->
+        <div class="box-body">
+            <div class="row form-group">
+                {% include 'Pos/list.filter.tpl' %}
             </div>
+            <div id="pos-list" class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li{{ REQUEST.vs(2)==''?' class="active"' }}>
+                        <a{{ REQUEST.vs(2)==''?' data-loaded=true' }} href="{{ MODULE_URL }}tab" data-target="#pos-enable" data-toggle="tab">{% lang pos_enable = 'Đang hoạt động' %} ({{ totalPoss['enable'] }})</a>
+                    </li>
+                    {% hasperm 'pos/list/disable' %}<li{{ REQUEST.vs(2)=='disable'?' class="active"' }}>
+                        <a{{ REQUEST.vs(2)=='disable'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/disable" data-target="#pos-disable" data-toggle="tab">{% lang pos_disable = 'Ngừng hoạt động' %} ({{ totalPoss['disable'] }})</a>
+                    </li>{% endperm %}
+                    {% hasperm 'pos/list/trash' %}<li{{ REQUEST.vs(2)=='trash'?' class="active"' }}>
+                        <a{{ REQUEST.vs(2)=='trash'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/trash" data-target="#pos-trash" data-toggle="tab">{% lang pos_trash = 'Đã xoá' %} ({{ totalPoss['trash'] }})</a>
+                    </li>{% endperm %}
+                    {% hasperm 'pos/list/all' %}<li{{ REQUEST.vs(2)=='all'?' class="active"' }}>
+                        <a{{ REQUEST.vs(2)=='all'?' data-loaded=true' }} href="{{ MODULE_URL}}tab/all" data-target="#pos-all" data-toggle="tab">{% lang pos_all = 'Tất cả' %} ({{ totalPoss['all'] }})</a>
+                    </li>{% endperm %}
+                </ul><!-- .nav nav-tabs -->
+                <div class="tab-content">
+                    <div id="pos-enable" class="tab-pane{{ REQUEST.vs(2)==''?' active' }}">
+                        {% if REQUEST.vs(2) == '' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
+                    </div>
+                    {% hasperm 'pos/list/disable' %}<div id="pos-disable" class="tab-pane{{ REQUEST.vs(2)=='disable'?' active' }}">
+                        {% if REQUEST.vs(2) == 'disable' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
+                    </div>{% endperm %}
+                    {% hasperm 'pos/list/trash' %}<div id="pos-trash" class="tab-pane{{ REQUEST.vs(2)=='trash'?' active' }}">
+                        {% if REQUEST.vs(2) == 'trash' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
+                    </div>{% endperm %}
+                    {% hasperm 'pos/list/all' %}<div id="pos-all" class="tab-pane{{ REQUEST.vs(2)=='all'?' active' }}">
+                        {% if REQUEST.vs(2) == 'all' %}{% include 'Pos/list.poss.tpl' %}{% endif %}
+                    </div>{% endperm %}
+                </div><!-- .tab-content -->
+            </div><!-- .nav-tabs-custom -->
         </div><!-- .box-body -->
     </div><!-- .box -->
 </div>

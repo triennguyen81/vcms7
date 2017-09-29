@@ -1,6 +1,6 @@
 <div id="pos-header-options">
     <div class="row">
-        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
+        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-6 form-group">
             <div class="input-group">
                 <div class="input-group-addon">
                     {% lang pos_title = 'Cửa hàng' %}:
@@ -11,7 +11,7 @@
                 </select>
             </div>
         </div>
-        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
+        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-6 form-group">
             <div class="input-group">
                 <div class="input-group-addon">
                      <i class="fa fa-calendar"></i>

@@ -2,29 +2,7 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
-<style type="text/css">
-#pos-header-options { z-index: 999; position: absolute; left: 200px; top: 10px; }
-#pos-target-message { margin: 20px 0 -35px; }
-#pos-target-message p { font-size: 16px; }
-a .info-box-text { color: #333; font-weight: bold; }
-a .info-box-number { color: #3c8dbc; font-weight: bold; }
-@media (max-width: 991px) {
-    #pos-header-options { top: 44px; left: 15px; }
-    .content-header>.breadcrumb { display: none; }
-    .content { margin-top: 20px; }
-}
-@media (max-width: 720px) {
-    #pos-header-options .form-group { max-width: 300px; }
-}
-@media (max-width: 420px) {
-    .content { margin-top: 65px; }
-}
-#sales-chart-legend { text-align: center; }
-#sales-chart-legend ul { display: inline-block; padding-top: 20px; list-style: none; }
-#sales-chart-legend ul li { width: 140px; text-align: left; float: left; margin-bottom: 10px; padding-right: 10px; }
-#sales-chart-legend ul li span { display: inline-block; width: 40px; margin-right: 5px; }
-#sales-chart-legend ul li:first-child span { vertical-align: middle; height: 3px; }
-</style>
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Pos/assets/css/statistic.css">
 {% endblock %}
 {% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block header_extends %}
@@ -32,7 +10,7 @@ a .info-box-number { color: #3c8dbc; font-weight: bold; }
 {% endblock %}
 {% block body %}
 <div style="padding-top: 0px;">&nbsp;</div>
-<div class="row">
+<div id="pos-summary" class="row">
     <div class="col-md-12">
         {% include 'Pos/statistic.header.tpl' %}
     </div>
