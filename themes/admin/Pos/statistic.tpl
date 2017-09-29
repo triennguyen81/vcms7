@@ -71,48 +71,7 @@
             </div>{% endif %}
         </div>
     </div><!-- .box -->
-    <div class="box box-info">
-        <div class="box-header">
-            <i class="fa fa-archive text-light-blue"></i>
-            <h3 class="box-title">{% lang pos_warehouse = 'Kho hàng' %}</h3>
-            <div class="box-tools pull-right">
-                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
-            </div>
-        </div>
-        <!-- /.box-header -->
-        <div class="box-body">
-            <table class="table table-bordered table-responsive table-hover table-striped">
-                <thead>
-                    <tr>
-                        <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
-                        <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
-                        <th style="width: 120px">{% lang warehouse_deposit = 'Nhập kho' %}</th>
-                        <th style="width: 120px">{% lang warehouse_current_quantity = 'Kiểm kê tồn kho' %}</th>
-                        <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% for trackingRecord in warehouseStatistic.trackings %}
-                    <tr>
-                        <td>{{ loop.index }}</td>
-                        <td>{{ trackingRecord.tracking.getProductTitle }}</td>
-                        <td align="right">{{ trackingRecord.deposit|number_format }}</td>
-                        <td align="right">{{ trackingRecord.quantity|number_format }}</td>
-                        <td align="center">{{ trackingRecord.tracking.unit.getTitle }}</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div><!-- .box-body -->
-        {% set warehouse = warehouseStatistic.warehouses|first %}
-        {% if warehouse.getId %}
-        <div class="box-footer">
-            <div class="pull-right">
-                <a title='{% lang warehouse_view_tracking_detail_title = 'Xem chi tiết thông tin kho hàng' %}: {{ warehouse.getTitle }}' href="{{ BASE_URL }}warehouse/tracking/{{ warehouse.getId }}">&gt; {% lang warehouse_view_tracking_detail = 'Xem chi tiết' %}</a>
-            </div>
-        </div>
-        {% endif %}
-    </div><!-- .box -->
+    {% include 'Pos/statistic.warehouse.tpl' %}
 </div>
 <div class="col-lg-4">
     <div class="box box-info">

@@ -14,9 +14,18 @@ class VSWarehouseTracking {
     protected $_deposit = null;
     protected $_withdraw = null;
     protected $_quantity = null;
+    protected $_inventory = null;
+
+    public function inventory() {
+        return $this->_inventory;
+    }
 
     public function quantity() {
         return $this->_quantity;
+    }
+
+    public function withdraw() {
+        return $this->_withdraw;
     }
 
     public function deposit() {
@@ -28,6 +37,7 @@ class VSWarehouseTracking {
         $this->_deposit = empty($data['deposit'])?0:$data['deposit'];
         $this->_withdraw = empty($data['withdraw'])?0:$data['withdraw'];
         $this->_quantity = empty($data['quantity'])?0:$data['quantity'];
+        $this->_inventory = empty($data['inventory'])?0:$data['inventory'];
     }
 
     public function tracking() {
