@@ -95,7 +95,8 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('withdraw')->setInt(11)->unsigned()->addComment('Số hàng xuất')
                 ->addColumn('quantity')->setInt(11)->unsigned()->addComment('Số hàng tồn kiểm kê')
                 ->addColumn('inventory')->setInt(11)->unsigned()->addComment('Số hàng tồn theo hệ thống')
-                // These fill is for later updating series of record 
+                ->addColumn('note')->setText()->addComment('Ghi chú')
+                // These fill is for later updating series of record
                 ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
                 ->addCreatedAt()->addUpdatedat()
                 ->addIndex('tracking_id')

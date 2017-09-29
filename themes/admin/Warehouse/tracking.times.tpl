@@ -31,9 +31,11 @@
         </tr>
         {% for trackingItem in trackingTime.trackingItems %}
         <tr>
-            <td colspan="2"></td>
-            <td><i>{{ trackingItem.tracking.getProductTitle }}</i>
-                <p id="tracking-item-message-{{ trackingItem.getId }}"></p>
+            <td colspan="2"><p id="tracking-item-message-{{ trackingItem.getId }}" align="right"></p></td>
+            <td>
+                <input placeholder="{% lang warehouse_tracking_item_note_placeholder = 'Nhập vào ghi chú' %}" id="tracking-item-note-input-{{ trackingItem.getId }}" type="text" class="form-control" value="{{ trackingItem.getNote }}" style="display: none" />
+                <i>{{ trackingItem.tracking.getProductTitle }}</i>
+                <p id="tracking-item-note-{{ trackingItem.getId }}" class="help-block">{{ trackingItem.getNote }}</p>
             </td>
             <td align="right" id="tracking-item-deposit-{{ trackingItem.getId }}">{{ trackingItem.getDeposit|number_format }}</td>
             <td align="right" id="tracking-item-withdraw-{{ trackingItem.getId }}">{{ trackingItem.getWithdraw|number_format }}</td>
