@@ -35,22 +35,25 @@ $('#warehouse-tracking-view-warehouse').change(function(){
 /**
  * TRACKING VIEW BY TIME FUNCTIONS
  */
-$('.tracking-item-btn-save').click(function(){
+$('body').on('click', '.tracking-item-btn-save', function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-deposit-'+$id+' input').val();
     var $withdraw = $('#tracking-item-withdraw-'+$id+' input').val();
     var $quantity = $('#tracking-item-quantity-'+$id+' input').val();
-    var $inventory = $('#tracking-item-inventory-'+$id+' input').val();
+    // var $inventory = $('#tracking-item-inventory-'+$id+' input').val();
+    var $note = $('#tracking-item-note-input-'+$id).val();
     var $button = $(this);
     var $url = '{{ MODULE_URL }}trackingitem/edit';
 
     $vsAdmin.post($url, {
-        data: { item_id: $id, deposit: $deposit, withdraw: $withdraw, quantity: $quantity, inventory: $inventory },
+        data: { item_id: $id, deposit: $deposit, withdraw: $withdraw, quantity: $quantity, note: $note },// inventory: $inventory },
         success: function($response) {
+            var $inventory = $response.trackingItem.inventory;
             $('#tracking-item-deposit-'+$id).html($.number($deposit));
             $('#tracking-item-withdraw-'+$id).html($.number($withdraw));
             $('#tracking-item-quantity-'+$id).html($.number($quantity));
             $('#tracking-item-inventory-'+$id).html($.number($inventory));
+            $('#tracking-item-note-'+$id).html($note);
 
             $('#tracking-item-message-'+$id)
             .removeClass('text-red').addClass('text-green')
@@ -58,7 +61,9 @@ $('.tracking-item-btn-save').click(function(){
 
             $('#tracking-item-btn-edit-'+$id).show()
             .data('deposit', $deposit).data('withdraw', $withdraw)
-            .data('quantity', $quantity).data('inventory', $inventory);
+            .data('quantity', $quantity);//.data('inventory', $inventory);
+            $('#tracking-item-note-'+$id).show();
+            $('#tracking-item-note-input-'+$id).hide();
             $('#tracking-item-btn-delete-'+$id).show()
             $('#tracking-item-btn-save-'+$id).hide();
             $('#tracking-item-btn-cancel-'+$id).hide();
@@ -72,30 +77,32 @@ $('.tracking-item-btn-save').click(function(){
     });
 });
 
-$('.tracking-item-btn-cancel').click(function(){
+$('body').on('click', '.tracking-item-btn-cancel', function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-btn-edit-'+$id).data('deposit');
     var $withdraw = $('#tracking-item-btn-edit-'+$id).data('withdraw');
     var $quantity = $('#tracking-item-btn-edit-'+$id).data('quantity');
-    var $inventory = $('#tracking-item-btn-edit-'+$id).data('inventory');
+    // var $inventory = $('#tracking-item-btn-edit-'+$id).data('inventory');
 
     $('#tracking-item-deposit-'+$id).html($.number($deposit));
     $('#tracking-item-withdraw-'+$id).html($.number($withdraw));
     $('#tracking-item-quantity-'+$id).html($.number($quantity));
-    $('#tracking-item-inventory-'+$id).html($.number($inventory));
+    // $('#tracking-item-inventory-'+$id).html($.number($inventory));
 
+    $('#tracking-item-note-'+$id).show();
+    $('#tracking-item-note-input-'+$id).hide();
     $('#tracking-item-btn-edit-'+$id).show();
     $('#tracking-item-btn-delete-'+$id).show();
     $('#tracking-item-btn-save-'+$id).hide();
     $(this).hide();
 });
 
-$('.tracking-item-btn-edit').click(function(){
+$('body').on('click', '.tracking-item-btn-edit', function(){
     var $id = $(this).data('id');
     var $deposit = $(this).data('deposit');
     var $withdraw = $(this).data('withdraw');
     var $quantity = $(this).data('quantity');
-    var $inventory = $(this).data('inventory');
+    // var $inventory = $(this).data('inventory');
 
     $('#tracking-item-deposit-'+$id)
     .html('<input value="'+$deposit+'" name="deposit" type="number" class="form-control" />');
@@ -103,9 +110,10 @@ $('.tracking-item-btn-edit').click(function(){
     .html('<input value="'+$withdraw+'" name="withdraw" type="number" class="form-control" />');
     $('#tracking-item-quantity-'+$id)
     .html('<input value="'+$quantity+'" name="quantity" type="number" class="form-control" />');
-    $('#tracking-item-inventory-'+$id)
-    .html('<input value="'+$inventory+'" name="quantity" type="number" class="form-control" />');
-
+    // $('#tracking-item-inventory-'+$id)
+    // .html('<input value="'+$inventory+'" name="quantity" type="number" class="form-control" />');
+    $('#tracking-item-note-'+$id).hide();
+    $('#tracking-item-note-input-'+$id).show();
     $('#tracking-item-btn-save-'+$id).show();
     $('#tracking-item-btn-cancel-'+$id).show();
     $('#tracking-item-btn-delete-'+$id).hide();
@@ -179,7 +187,8 @@ $('.btn-tracking-detail').click(function(){
             success: function($response) {
                 $input.parents('tr').after($response.html);
                 $('.warehouse-tracking-item-row').hide();
-                $('.warehouse-tracking-item-row-'+$input.data('id')).show('slow');
+                $('.warehouse-tracking-item-row-'+$input.data('id'))
+                .show('slow').data('show', true);
             },
             fail: function($response) {
                 var $message = $('<p class="text-red"/>');
@@ -191,8 +200,10 @@ $('.btn-tracking-detail').click(function(){
         $input.data('expand',true);
     }
     else {
+        var $target = $('.warehouse-tracking-item-row-'+$input.data('id'));
         $('.warehouse-tracking-item-row').hide();
-        $('.warehouse-tracking-item-row-'+$input.data('id')).show('slow');
+        if($target.data('show') == false) $target.show('slow').data('show', true);
+        else $target.data('show', false);
     }
 });
 </script>

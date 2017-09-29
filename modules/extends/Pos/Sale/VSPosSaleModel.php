@@ -144,10 +144,9 @@ class VSPosSaleModel extends VSModelERP {
              $user = $modelAdmin->parseEntity($row);
 
              $row['date'] = $row[$this->_fieldPrefix.'date'];
+             $row['pos_id'] = $row[$this->_fieldPrefix.'pos_id'];
              $posSale = new VSPosSale($row);
-             $posSale->setOrder($order);
-             $posSale->setUser($user);
-
+             $posSale->setOrder($order)->setUser($user);
              $posSales->addRecord($posSale);
 
              $userIds[] = $row[$this->_fieldPrefix.'user_id'];

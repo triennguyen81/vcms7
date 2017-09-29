@@ -154,7 +154,20 @@ class VSProductPublicController extends VSControllerPublic
 
             $categories   = $this->modelCategory->getLevels($parentCategory->getId());
             VSFileHandler::requestFeatured('Category',VSArray::keys($categories));
-// $fileHandler = VSFileHandler::load();ddd($fileHandler->getFeatured($categories[61])->getURL());
+            // Get category path to build breadcrumb
+        $categoryPath = $this->modelCategory->getPath($categoryId);
+        // if(!empty($categoryPath)) VSArray::shift($categoryPath);
+        if (!empty($categoryPath)) {
+            VSArray::pop($categoryPath);
+        }
+
+        // Build breadcrumb
+        foreach ($categoryPath as $pathItem) {
+            $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
+        }
+        if (!VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1) && empty($categoryPath)) {
+            $this->view->clearNav();
+        }
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,
@@ -263,6 +276,9 @@ class VSProductPublicController extends VSControllerPublic
             // Loading children images
             if ($product->isConfigurable()) {
                 $productIds = VSArray::merge($productIds,$product->configurableProducts());
+            }
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_item_breadcrumb', 1)) {
+                $this->view->addNav($product->getTitle());
             }
 
             VSFileHandler::request('Product', $productIds);

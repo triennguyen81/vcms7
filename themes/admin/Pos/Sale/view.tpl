@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 {% endblock %}
 {% block header %}{% lang pos_sale_view_header = 'Hoạt động bán hàng' %}{% endblock %}
 {% block body %}
@@ -11,7 +12,10 @@
                 <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
             </div>
             <i class="fa fa-list text-light-blue"></i>
-            <h3 class="box-title">{% lang pos_title = 'Cửa hàng' %}: {{ pos.getTitle }}</h3>
+            <h3 class="box-title">
+                {% if pos.getId %}{% lang pos_title = 'Cửa hàng' %}: {{ pos.getTitle }}
+                {% else %}{% lang pos_sale_view_all = 'Toàn bộ cửa hàng' %}{% endif %}
+            </h3>
             <p class="help-block">
                 {% if pos.getPhone is not empty %}<u>{% lang pos_phone = 'Điện thoại' %}</u>: {{ pos.getPhone }}{% endif %}
                 {% if pos.getAddress is not empty %}- <u>{% lang pos_address = 'Địa chỉ' %}</u>: {{ pos.getAddress }}{% endif %}
@@ -26,7 +30,8 @@
                         <div class="input-group-addon">
                             {% lang pos_title = 'Cửa hàng' %}:
                         </div>
-                        <select id='pos-sale-view-pos' class="form-control vs-select">
+                        <select data-placeholder="{% lang pos_view_all = 'Tất cả' %}" id='pos-sale-view-pos' class="form-control vs-select">
+                            <option></option>
                             {% for row in poss %}
                             <option value="{{ row.getId }}"{{ row.getId==pos.getId?' selected':'' }}>{{ row.getTitle }}</option>
                             {% endfor %}

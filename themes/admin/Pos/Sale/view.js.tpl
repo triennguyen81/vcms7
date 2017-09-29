@@ -94,7 +94,8 @@ $('.record-btn-sale-detail').click(function(){
          success: function($response) {
              $input.parents('tr').after($response.html);
              $('.pos-sale-item-row').hide();
-             $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+             $('.pos-sale-item-row-'+$input.data('id'))
+             .show('slow').data('show', true);
          },
          fail: function($response) {
              var $message = $('<p class="text-red"/>');
@@ -106,8 +107,10 @@ $('.record-btn-sale-detail').click(function(){
      $input.data('expand',true);
  }
  else {
+     var $target = $('.pos-sale-item-row-'+$input.data('id'));
      $('.pos-sale-item-row').hide();
-     $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+     if($target.data('show') == false) $target.show('slow').data('show', true);
+     else $target.data('show', false);
  }
 });
 /**
@@ -131,7 +134,8 @@ $('.target-btn-sale-detail').click(function(){
             success: function($response) {
                 $input.parents('tr').after($response.html);
                 $('.pos-sale-item-row').hide();
-                $('.pos-sale-item-row-'+$input.data('id')).show('slow');
+                $('.pos-sale-item-row-'+$input.data('id'))
+                .show('slow').data('show',true);
             },
             fail: function($response) {
                 var $message = $('<p class="text-red"/>');
@@ -143,8 +147,10 @@ $('.target-btn-sale-detail').click(function(){
         $input.data('expand',true);
     }
     else {
+        var $target = $('.pos-sale-item-row-'+$input.data('id'));
         $('.pos-sale-item-row').hide();
-        $('#pos-sale-item-row-'+$input.data('id')).show('slow');
+        if($target.data('show') == false) $target.show('slow').data('show', true);
+        else $target.data('show', false);
     }
 });
 </script>

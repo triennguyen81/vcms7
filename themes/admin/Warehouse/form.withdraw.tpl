@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang warehouse_withdraw_header = 'Xuất hàng từ kho' %}{% endblock %}
 {% block body %}
 <form id="frm-warehouse-withdraw" action="{{ MODULE_URL }}withdraw" method="post">

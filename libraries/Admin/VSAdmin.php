@@ -153,9 +153,9 @@ class VSAdmin extends VSModelBackend
         VSException::deprecated(__METHOD__, 'VSAdmin::getAuthenticated()');
     }
 
-    public function getAuthenticated()
+    public static function getAuthenticated()
     {
-        return $this->_authenticated;
+        return self::getInstance()->_authenticated;
     }
 
     /**

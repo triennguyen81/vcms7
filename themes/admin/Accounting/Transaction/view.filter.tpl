@@ -2,7 +2,8 @@
 <div class="row">
     <div class="col-lg-2 form-group">
         <label>{% lang accounting_account = 'Tài khoản' %}</label>
-        <select id="accounting-account" class="vs-select form-control">
+        <select data-placeholder="{% lang accounting_view_all = 'Tất cả' %}" id="accounting-account" class="vs-select form-control">
+            <option></option>
             {% for account in accountings %}
             <option value="{{ account.getId }}" {{ account.getId==accounting.getId?' selected':'' }}>{{ account.getTitle }}</option>
             {% endfor %}

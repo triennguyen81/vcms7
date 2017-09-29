@@ -20,8 +20,8 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="first_name">{% lang profile_firstname = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                                    <input type="text" class="form-control" id="first_name" name="first_name" placeholder="" required>
+                                    <label for="first-name">{% lang profile_firstname = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                    <input type="text" class="form-control" id="first-name" name="first_name" placeholder="" required>
                                     <p class="help-block">{% lang profile_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
                                 </div>
                             </div>

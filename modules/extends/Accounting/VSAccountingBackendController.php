@@ -248,19 +248,19 @@ class VSAccountingBackendController extends VSControllerERP
             $dateRange = $this->getDateRange();
 
             $accountings = $this->model->getAll();
-            if(!isset($accountings[$accountingId])) {
-                throw new VSException(
-                    'Không tìm thấy tài khoản mà bạn yêu cầu: #%d',
-                    'accounting_not_found', $accountingId
-                );
+            $accounting = null;
+            if(!empty($accountingId)) $accounting = $accountings[$accountingId];
+
+            // Get transaction in date range
+            if(null === $accounting) {
+                $transactions = $this->modelTransaction->getAll();
+            } else {
+                $transactions = $this->modelTransaction->getByAccounting($accounting, $dateRange, $filters);
             }
 
-            $accounting = $accountings[$accountingId];
-            // Get transaction in date range
-            $transactions = $this->modelTransaction->getByAccounting($accounting, $dateRange, $filters);
             // Categories
             $categories = array();
-            if(!empty($filters['transaction_type'])) {
+            if(!empty($filters['transaction_type']) && null !== $accounting) {
                 $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
             }
 
