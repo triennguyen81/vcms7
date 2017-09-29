@@ -42,7 +42,7 @@
                 </div>
                 <div class="col-md-2 btn-group">
                     <a href="{{ MODULE_URL }}tracking/{{ warehouse.getId }}" title="{% lang noedit warehouse_tracking_view_by_time = 'Xem theo hoạt động' %}" class="btn btn-default{{ REQUEST.get('view') is empty?' active' }}"><i class="fa fa-list"></i></a>
-                    <a href="{{ MODULE_URL }}tracking/{{ warehouse.getId }}&view=time" title="{% lang noedit warehouse_tracking_view_by_product = 'Xem theo nguyên vật liệu' %}" class="btn btn-default{{ REQUEST.get('view') is not empty?' active' }}"><i class="fa fa-archive"></i></a>
+                    <a href="{{ MODULE_URL }}tracking/{{ warehouse.getId }}&view=tracking" title="{% lang noedit warehouse_tracking_view_by_product = 'Xem theo nguyên vật liệu' %}" class="btn btn-default{{ REQUEST.get('view') is not empty?' active' }}"><i class="fa fa-archive"></i></a>
                 </div>
             </div>
             {% if REQUEST.get('view') is empty %}

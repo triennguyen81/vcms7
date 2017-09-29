@@ -3,6 +3,8 @@
     {% if loop.first %}<td rowspan="{{ trackingTimes|length }}">&nbsp;</td>{% endif %}
     <td align="right">{{ trackingTime.getDate|date('d/m/Y') }}</td>
     <td align="right">{{ (trackingTime.trackingItems)|first.getDeposit }}</td>
+    <td align="right">{{ (trackingTime.trackingItems)|first.getWithdraw }}</td>
+    <td align="right">{{ (trackingTime.trackingItems)|first.getInventory }}</td>
     <td align="right">{{ (trackingTime.trackingItems)|first.getQuantity }}</td>
     <td align="center">{{ (trackingTime.trackingItems)|first.tracking.unit.getTitle }}</td>
     <td>&nbsp;</td>

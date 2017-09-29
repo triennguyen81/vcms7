@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <style type="text/css">
 #pos-header-options { z-index: 999; position: absolute; left: 200px; top: 10px; }
+#pos-target-message { margin: 20px 0 -35px; }
+#pos-target-message p { font-size: 16px; }
 @media (max-width: 991px) {
     #pos-header-options { top: 44px; left: 15px; }
     .content-header>.breadcrumb { display: none; }
@@ -24,29 +26,7 @@
 {% endblock %}
 {% block header %}{% lang pos_index_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block header_extends %}
-<div id="pos-header-options">
-    <div class="row">
-        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
-            <div class="input-group">
-                <div class="input-group-addon">
-                    {% lang pos_title = 'Cửa hàng' %}:
-                </div>
-                <select data-placeholder="{% lang pos_view_all = 'Tất cả' %}" id='pos-view-pos' class="form-control vs-select">
-                    <option></option>
-                    {% if pos.getId %}<option value="{{ pos.getId }}" selected>{{ pos.getTitle }}</option>{% endif %}
-                </select>
-            </div>
-        </div>
-        <div class="col-lg-4 col-md-5 col-sm-5 col-xs-12 form-group">
-            <div class="input-group">
-                <div class="input-group-addon">
-                     <i class="fa fa-calendar"></i>
-                </div>
-               <input id="pos-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
-            </div>
-        </div>
-    </div>
-</div>
+{% include 'Pos/statistic.header.extend.tpl' %}
 {% endblock %}
 {% block body %}
 <div style="padding-top: 0px;">&nbsp;</div>

@@ -24,6 +24,37 @@ class VSWarehouseTrackingModel extends VSModelERP
     public $modelTrackingItem = null;
     public $modelTrackingTime = null;
 
+    /**
+     * Remove a tracking by its id.
+     * @param  integer $trackingId
+     */
+    public function remove($trackingId = 0) {
+        parent::remove($trackingId);
+        $sqlSelect = 'SELECT * FROM (
+            SELECT tt.'.$this->_prefixTrackingTime.'id FROM '.$this->_tableTrackingTime.' tt
+            LEFT JOIN '.$this->_tableTrackingItem.' ti
+                ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_prefixTrackingTime.'id
+            WHERE ti.'.$this->_prefixTrackingItem.'id IS NULL
+        ) AS tti';
+
+        $data = $this->query($sqlSelect);
+        $trackingTimeIds = [];
+        foreach($data as $row) {
+            $trackingTimeIds[] = $row[$this->_prefixTrackingTime.'id'];
+        }
+
+        // Then need to delete all tracking times that have no tracking items
+        $sql = 'DELETE FROM '.$this->_tableTrackingTime.'
+            WHERE '.$this->_prefixTrackingTime.'id IN (?)';
+        $result = $this->query($sql,array(VSString::implode(',', $trackingTimeIds)));
+
+        if(false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình xoá theo dõi nguyên vật liệu',
+                'warehouse_delete_tracking_error'
+            );
+        }
+    }
 
     public function getItem($trackingId = 0, $reload = false) {
         $tracking = parent::getItem($trackingId, $reload);
