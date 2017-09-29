@@ -24,6 +24,8 @@ class VSPosTargetModel extends VSModelBackend
     public $modelTargetPrice    = null;
     public $modelProduct        = null;
 
+    public $admin = null;
+
     /**
      * Update product data like title and sku to target product.
      * @param  VSProductEntity $product
@@ -191,7 +193,13 @@ class VSPosTargetModel extends VSModelBackend
                 $status = 1;
             }
 
-            $conditions['status'] = $status;
+            $conditions[$this->_fieldPrefix.'status'] = $status;
+        }
+
+        if(!$this->admin->hasPermission('pos/owner')) {
+            $modelPos = VSModel::load('Pos');
+            $posIds = $modelPos->getIdsByUser($this->admin);
+            $conditions[] = $this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
         }
 
         $sql = '';
@@ -298,5 +306,6 @@ class VSPosTargetModel extends VSModelBackend
         $this->modelTargetDay      = VSModel::load($this, 'TargetDay');
         $this->modelTargetPrice    = VSModel::load($this, 'TargetPrice');
         $this->modelProduct        = VSModel::load('Product');
+        $this->admin = VSAdmin::getAuthenticated();
     }
 }

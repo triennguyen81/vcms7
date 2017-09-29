@@ -70,7 +70,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('product_title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
                 ->addColumn('product_sku')->setVarchar(50)->addComment('Mã sản phẩm')
-                ->addCreatedAt()->addUpdatedAt()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('pos_id')
                 ->addIndex('product_id')
                 ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')

@@ -342,33 +342,33 @@ class VSPosBackendController extends VSControllerERP
         });
     }
 
-    private function __saveSaleDetail() {
-        VSJson::process(function(){
-            $itemId = $this->request->post('item_id');
+    private function __saveSaleDetail()
+    {
+        VSJson::process(function () {
+            $itemId   = $this->request->post('item_id');
             $quantity = intval($this->request->post('quantity'));
 
-            $modelOrder = VSModel::load('Order');
+            $modelOrder     = VSModel::load('Order');
             $modelOrderItem = VSModel::load($modelOrder, 'Item');
 
-            $item = $modelOrderItem->getItem($itemId);
-            $total = $item->getSellPrice()*$quantity;
+            $item  = $modelOrderItem->getItem($itemId);
+            $total = $item->getSellPrice() * $quantity;
 
             $modelOrderItem->start();
             $modelOrderItem->edit($item->getId(), array(
                 'quantity' => $quantity,
-                'total' => $total
+                'total'    => $total,
             ));
 
             $modelOrderItem->end();
             // Reload item
-            $item = $modelOrderItem->getItem($itemId, true);
-            $result['message'] = $this->lang->t('global_saved','Đã lưu');
-            $result['item'] = $item->toArray();
+            $item              = $modelOrderItem->getItem($itemId, true);
+            $result['message'] = $this->lang->t('global_saved', 'Đã lưu');
+            $result['item']    = $item->toArray();
 
             return $result;
         });
     }
-
 
     public function postSale()
     {
@@ -425,7 +425,10 @@ class VSPosBackendController extends VSControllerERP
             $poss = $this->model->getAll();
 
             $pos = null;
-            if(!empty($posId)) $pos  = $this->model->getItem($posId);
+            if (!empty($posId)) {
+                $pos = $this->model->getItem($posId);
+            }
+
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get sale record
@@ -434,8 +437,14 @@ class VSPosBackendController extends VSControllerERP
                 $saleStatistic = $this->modelSale->getRecordsByDateRange($dateRange, $pos);
             } else {
                 // Get sale by target
-                $targets = $this->modelTarget->loadByPos($pos, true);
-                $target  = VSArray::first($targets);
+                if (null !== $pos) {
+                    $targets = $this->modelTarget->loadByPos($pos, true);
+                } else {
+                    $targets = $this->modelTarget->getAll(array(
+                        'status' => true,
+                    ));
+                }
+
                 $this->modelTarget->loadTargetDays($targets, $dateRange);
                 $this->modelTargetPrice->loadByTargets($targets, $dateRange);
                 $saleStatistic = $this->modelSale->getStatisticByPosTargets($pos, $dateRange);
@@ -457,7 +466,8 @@ class VSPosBackendController extends VSControllerERP
         ));
     }
 
-    private function __deleteSale() {
+    private function __deleteSale()
+    {
         $recordId = $this->request->vs(3);
 
         try {
@@ -471,22 +481,22 @@ class VSPosBackendController extends VSControllerERP
                 $this->lang->t('pos_sale_order_delete_success', 'Ghi nhận bán hàng với mã <b>%s</b> đã được xoá thành công'),
                 $sale->order()->getCode()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to($this->request->get('back'));
     }
 
-    private function __deleteSaleDetail() {
+    private function __deleteSaleDetail()
+    {
         $itemId = $this->request->vs(3);
 
         try {
-            $modelOrder = VSModel::load('Order');
-            $modelOrderItem = VSModel::load($modelOrder,'Item');
+            $modelOrder     = VSModel::load('Order');
+            $modelOrderItem = VSModel::load($modelOrder, 'Item');
 
-            $item = $modelOrderItem->getItem($itemId);
+            $item  = $modelOrderItem->getItem($itemId);
             $order = $modelOrder->getItem($item->getOrderId());
 
             $modelOrderItem->start();
@@ -497,8 +507,7 @@ class VSPosBackendController extends VSControllerERP
                 $this->lang->t('pos_order_detail_delete_success', 'Sản phẩm <b>%s</b> đã bị xoá khỏi ghi nhận bán hàng với mã <b>%s</b>'),
                 $item->getProductTitle(), $order->getCode()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
