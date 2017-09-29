@@ -1,27 +1,22 @@
 <div class="col-md-3 col-sm-6 col-xs-12">
-    <div class="info-box">
-        <span class="info-box-icon bg-aqua">
-            {% if pos.getId %}<a title='{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' class="text-white" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}"><i class="fa fa-usd"></i></a>
-            {% else %}<i class="fa fa-usd"></i></a>{% endif %}
-        </span>
-        <div class="info-box-content">
-            <span class="info-box-text">
-                {% if pos.getId %}<a title='{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">{% lang pos_sale = 'Doanh số' %}</a>
-                {% else %}{% lang pos_sale = 'Doanh số' %}</span>{% endif %}
+    <a title="{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
+        <div class="info-box">
+            <span class="info-box-icon bg-aqua">
+                <i class="fa fa-usd"></i>
             </span>
-            <span class="info-box-number">
-                {% set saleTotal = saleStatistic.sales.total %}
-                {% set saleTarget = saleStatistic.totalSaleTargetByDateRange(dateRange) %}
-                {% if pos.getId %}<a title='{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}"><small>$</small> {{ saleTotal|number_format(2) }}</a>
-                {% else %}<small>$</small> {{ saleTotal|number_format(2) }}{% endif %}
-                <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span>)</small>
-            </span>
-            <span class="help-block">
-                {% if pos.getId %}<a title='{% lang pos_view_target = 'Xem chi tiết chỉ tiêu thiết lập của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}target/{{ pos.getId }}">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span></a>
-                {% else %}{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>{% endif %}
+            <div class="info-box-content">
+                <span class="info-box-text">{% lang pos_sale = 'Doanh số' %}</span>
+                <span class="info-box-number">
+                    {% set saleTotal = saleStatistic.sales.total %}
+                    {% set saleTarget = saleStatistic.totalSaleTargetByDateRange(dateRange) %}
+                    <small>$</small> {{ saleTotal|number_format(2) }}
+                    <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span>)</small>
+                </span>
+                <span class="help-block">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>
+            </div>
+        <!-- /.info-box-content -->
         </div>
-    <!-- /.info-box-content -->
-    </div>
+    </a>
     <!-- /.info-box -->
 </div>
 <div class="col-md-3 col-sm-6 col-xs-12">

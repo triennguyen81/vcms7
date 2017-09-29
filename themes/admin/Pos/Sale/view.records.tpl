@@ -2,6 +2,7 @@
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
+            {% if not pos.getId %}<th>{% lang pos_title = 'Cửa hàng' %}</th>{% endif %}
             <th>{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
             <th>{% lang pos_sale_order_price = 'Giá' %}</th>
             <th>{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
@@ -16,6 +17,7 @@
     {% for record in saleStatistic.sales.records %}
         <tr>
             <td>{{ record.date.format('d/m/Y') }}</td>
+            {% if not pos.getId %}<td><a href="{{ MODULE_URL }}sale/view/{{ record.posId }}">{{ poss[record.posId].getTitle }}</a></td>{% endif %}
             <td colspan="3"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
             <td align="right">$ {{ record.order.getTotal|number_format(2) }}</td>
             <td>{{ record.user.getFirstName }} {{ record.user.getLastName }}</td>

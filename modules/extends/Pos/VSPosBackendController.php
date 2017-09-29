@@ -423,7 +423,9 @@ class VSPosBackendController extends VSControllerERP
 
         try {
             $poss = $this->model->getAll();
-            $pos  = $this->model->getItem($posId);
+
+            $pos = null;
+            if(!empty($posId)) $pos  = $this->model->getItem($posId);
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Get sale record
