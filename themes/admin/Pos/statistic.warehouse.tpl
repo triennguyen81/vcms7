@@ -36,11 +36,10 @@
         </table>
     </div><!-- .box-body -->
     {% set warehouse = warehouseStatistic.warehouses|first %}
-    {% if warehouse.getId %}
     <div class="box-footer">
         <div class="pull-right">
-            <a title='{% lang warehouse_view_tracking_detail_title = 'Xem chi tiết thông tin kho hàng' %}: {{ warehouse.getTitle }}' href="{{ BASE_URL }}warehouse/tracking/{{ warehouse.getId }}">&gt; {% lang warehouse_view_tracking_detail = 'Xem chi tiết' %}</a>
+            {% if warehouse.getId %}<a title='{% lang warehouse_view_tracking_detail_title = 'Xem chi tiết thông tin kho hàng' %}: {{ warehouse.getTitle }}' href="{{ BASE_URL }}warehouse/tracking/{{ warehouse.getId }}">&gt; {% lang warehouse_view_tracking_detail = 'Xem chi tiết' %}</a>
+            {% else %}<a title='{% lang warehouse_view_list = 'Xem chi danh sách kho hàng' %}' href="{{ BASE_URL }}warehouse">&gt; {% lang warehouse_view_list = 'Xem danh sách kho hàng' %}{% endif %}
         </div>
     </div>
-    {% endif %}
 </div><!-- .box -->
