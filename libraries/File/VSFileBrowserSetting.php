@@ -13,6 +13,7 @@ class VSFileBrowserSetting {
     private $__object = 'File';
     private $__objectId = null;
     private $__group = 'image';
+    private $__alternate = null;
 
     private $limit = null;
     private $responsive = true;
@@ -20,6 +21,15 @@ class VSFileBrowserSetting {
     public function toURL() {
         return 'browser[object]='.$this->__object.'&browser[object_id]='.$this->__objectId.
             '&browser[group]='.$this->__group.'&browser[responsive]='.$this->responsive;
+    }
+
+    public function alternate() {
+        return $this->__alternate;
+    }
+
+    public function setAlternate($alternate = '') {
+        $this->__alternate = $alternate;
+        return $this;
     }
 
     public function group() {
@@ -77,8 +87,14 @@ class VSFileBrowserSetting {
         }
 
         if(!isset($this->$method)) {
-            $settingPrefix = $this->__object == 'File'?'':'_file';
-            $settingKey = strtolower($this->__object.$settingPrefix.'_'.$this->__group.'_'.$method);
+            $moduleSettingKey = $this->__object.'_file';
+            $settingPrefix = '';
+            if(!empty($this->__alternate)) {
+                $moduleSettingKey = $this->__alternate.'_file';
+                $settingPrefix = '_'.$this->__object;
+            }
+
+            $settingKey = strtolower($moduleSettingKey.$settingPrefix.'_'.$this->__group.'_'.$method);
             $this->$method = VSSetting::s($settingKey, $args[0]);
         }
 
@@ -89,6 +105,7 @@ class VSFileBrowserSetting {
         if(isset($properties['object'])) $this->setObject($properties['object']);
         if(isset($properties['object_id'])) $this->setObjectId($properties['object_id']);
         if(isset($properties['group'])) $this->setGroup($properties['group']);
+        if(isset($properties['alternate'])) $this->setAlternate($properties['alternate']);
         if(isset($properties['limit'])) $this->limit = $properties['limit'];
         if(isset($properties['responsive'])) $this->responsive = $properties['responsive'];
     }

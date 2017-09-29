@@ -862,6 +862,7 @@ class VSFileBackendController extends VSControllerBackend
             $options = array(
                 'object'     => $this->request->get('object'),
                 'group'      => $this->request->get('group'),
+                'alternate'      => $this->request->get('alternate'),
                 'responsive' => $this->request->has('reponsive') ? $this->request->get('responsive') : false,
             );
 
@@ -884,6 +885,7 @@ class VSFileBackendController extends VSControllerBackend
         $options = array(
             'object' => $this->request->get('object'),
             'group'  => $this->request->get('group'),
+            'alternate' => $this->request->get('alternate'),
             'responsive' => $this->request->has('responsive')?$this->request->get('responsive'):false
         );
         if ($return == 'url') {

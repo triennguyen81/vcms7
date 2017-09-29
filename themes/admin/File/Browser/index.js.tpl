@@ -73,7 +73,7 @@ $('#file-btn-select').click(function(){
             return false;
         }
 
-        $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}',{
+        $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}',{
             data: $('.chk-file:checked').serialize(),
             success: function($response) {
                 parent.$('#file-list-'+$object+'-'+$group).append($response.html);

@@ -71,11 +71,6 @@ class VSFileInputNode extends \Twig_Node
 
         $groupValue = VSArray::shift($values);
 
-        $moduleSettingKey = $object;
-        if(strtolower($object) == 'category') $moduleSettingKey = VSRequest::vs(2).'_category';
-        // Check setting if allow to render this. If not, just return.
-        if(empty(VSSetting::s($moduleSettingKey.'_fileinput_show_'.$groupValue, 0))) return;
-
         $dataBrowserSettings = array(
             'object' => $object,
             'object_id' => $objectId,
@@ -85,6 +80,11 @@ class VSFileInputNode extends \Twig_Node
         foreach($params as $key => $param) {
             $dataBrowserSettings[$param] = $values[$key];
         }
+
+        $moduleSettingKey = $object;
+        if(!empty($dataBrowserSettings['alternate'])) $moduleSettingKey = $dataBrowserSettings['alternate'].'_category';
+        // Check setting if allow to render this. If not, just return.
+        if(empty(VSSetting::s($moduleSettingKey.'_fileinput_show_'.$groupValue, 0))) return;
 
         $view = VSView::getInstance();
         $browserSetting = new VSFileBrowserSetting($dataBrowserSettings);

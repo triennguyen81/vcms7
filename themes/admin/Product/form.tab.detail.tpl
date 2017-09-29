@@ -1,4 +1,4 @@
-<div id="product-info" class="tab-pane active">
+<div id="product-info" class="tab-pane">
     <div class="row">
         <div class="form-group col-md-6">
             <label for="product-title">{% lang product_title = 'Tên sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
