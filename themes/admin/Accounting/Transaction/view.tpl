@@ -27,6 +27,7 @@
                     <thead>
                         <tr>
                             <th style="width: 80px">{% lang accounting_transaction_header_date = 'Ngày' %}</th>
+                            {% if not accounting.getId %}<th style="width: 120px">{% lang accounting_transaction_account = 'Tài khoản' %}</th>{% endif %}
                             <th style="width: 100px">{% lang accounting_transaction_header_number = 'Số giao dịch' %}</th>
                             <th>{% lang accounting_transaction_header_category = 'Hạng mục' %}</th>
                             <th>{% lang accounting_transaction_header_description = 'Diễn giải' %}</th>
@@ -41,6 +42,9 @@
                     {% for key, row in transactions %}
                         <tr>
                             <td>{{ row.getDate|date('d/m/Y') }}</td>
+                            {% if not accounting.getId %}<td>
+                                <a href="{{ MODULE_URL }}transaction/view/{{ row.getAccountingId }}">{{ accountings[row.getAccountingId].getTitle }}</a>
+                            </td>{% endif %}
                             <td align="right">{{ row.getNumber }}</td>
                             <td>{% if row.category.getTitle is not empty %}
                                     {% if row.getDeposit is not empty %}<small class='label bg-green'>

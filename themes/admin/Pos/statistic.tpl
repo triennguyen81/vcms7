@@ -67,10 +67,10 @@ a .info-box-number, .info-box-number a { color: #3c8dbc; font-weight: bold; }
         <div class="box-footer text-red">
             {% set settingChartTotalDays = SETTING.s('pos_chart_days_total_view',31) %}
             {% if dateRange.getTotalDays > settingChartTotalDays %}<i class="fa fa-warning"></i> {% lang pos_chart_out_of_range_message = 'Khoảng thời gian bạn chọn chứa dữ liệu quá lớn để hiển thị biểu đồ. <b>Hệ thống hiển thị dữ liệu trong vòng %d ngày kể từ ngày bắt đầu.</b>' settingChartTotalDays %}{% endif %}
-            {% if pos.getId %}<div class="pull-right">
+            <div class="pull-right">
                 <a title='{% lang pos_view_sale_detail_title = 'Xem hoạt động bán hàng của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
                 &gt; {% lang pos_view_sale_detail = 'Xem hoạt động bán hàng' %}</a>
-            </div>{% endif %}
+            </div>
         </div>
     </div><!-- .box -->
     {% include 'Pos/statistic.warehouse.tpl' %}

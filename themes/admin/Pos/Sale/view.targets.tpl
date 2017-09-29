@@ -8,10 +8,10 @@
             <th rowspan="2" style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
         </tr>
         <tr>
-            <th style="width: 80px">Thực tế</th>
-            <th style="width: 80px">Chỉ tiêu</th>
-            <th style="width: 120px">Thực tế</th>
-            <th style="width: 120px">Chỉ tiêu</th>
+            <th style="width: 80px">{% lang pos_real = 'Thực tế' %}</th>
+            <th style="width: 80px">{% lang pos_target = 'Chỉ tiêu' %}</th>
+            <th style="width: 120px">{% lang pos_real = 'Thực tế' %}</th>
+            <th style="width: 120px">{% lang pos_target = 'Chỉ tiêu' %}</th>
         </tr>
     </thead>
     <tbody>

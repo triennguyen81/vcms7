@@ -2,15 +2,18 @@
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
-            {% if not pos.getId %}<th>{% lang pos_title = 'Cửa hàng' %}</th>{% endif %}
-            <th>{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
-            <th>{% lang pos_sale_order_price = 'Giá' %}</th>
-            <th>{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
+            {% if not pos.getId %}<th rowspan="2">{% lang pos_title = 'Cửa hàng' %}</th>{% endif %}
+            <th rowspan="2">{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
+            <th rowspan="2">{% lang pos_sale_order_price = 'Giá' %}</th>
+            <th rowspan="2">{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
             <th>{% lang pos_sale_total = 'Thành tiền' %}</th>
-            <th>{% lang pos_sale_user = 'Người nhập' %}</th>
-            <th>{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
-            <th style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
-            <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+            <th rowspan="2">{% lang pos_sale_user = 'Người nhập' %}</th>
+            <th rowspan="2">{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
+            <th rowspan="2" style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
+            <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+        </tr>
+        <tr>
+            <td align="right" class="text-red"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
         </tr>
     </thead>
     <tbody>
@@ -27,11 +30,4 @@
         </tr>
     {% endfor %}
     </tbody>
-    <tfoot>
-        <tr>
-            <td colspan=4 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
-            <td align="right"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
-            <td colspan="4">&nbsp;</td>
-        </tr>
-    </tfoot>
 </table>
