@@ -101,13 +101,11 @@ a .info-box-number { color: #3c8dbc; font-weight: bold; }
             <!-- /.progress-group -->
             {% endfor %}
         </div>
-        {% if pos.getId %}
         <div class="box-footer">
             <div class="pull-right">
-                <a title='{% lang pos_view_target = 'Xem chi tiết chỉ tiêu thiết lập của cửa hàng' %}: {{ pos.getTitle }}' href="{{ MODULE_URL }}target/{{ pos.getId }}">&gt; {% lang pos_view_target_detail = 'Xem chỉ tiêu cửa hàng' %}</a>
+                <a title="{% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}&view=target">&gt; {% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}</a>
             </div>
         </div>
-        {% endif %}
     </div>
 </div>
 {% endblock %}

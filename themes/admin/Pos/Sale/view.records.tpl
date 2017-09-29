@@ -13,7 +13,7 @@
             <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
         </tr>
         <tr>
-            <td align="right" class="text-red"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
+            <td align="right" class="text-red"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>
         </tr>
     </thead>
     <tbody>
