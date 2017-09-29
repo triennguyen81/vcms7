@@ -176,6 +176,7 @@ class VSPosTargetModel extends VSModelBackend
         if (!empty($filters['load_product']) && $filters['load_product'] === true) {
             $products = $this->modelProduct->getByIds($productIds);
             foreach ($targets as $target) {
+                if(empty($target->getProductId())) continue;
                 $target->setProduct($products[$target->getProductId()]);
             }
         }

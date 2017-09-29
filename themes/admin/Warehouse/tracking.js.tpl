@@ -35,7 +35,7 @@ $('#warehouse-tracking-view-warehouse').change(function(){
 /**
  * TRACKING VIEW BY TIME FUNCTIONS
  */
-$('.tracking-item-btn-save').click(function(){
+$('body').on('click', '.tracking-item-btn-save', function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-deposit-'+$id+' input').val();
     var $withdraw = $('#tracking-item-withdraw-'+$id+' input').val();
@@ -77,7 +77,7 @@ $('.tracking-item-btn-save').click(function(){
     });
 });
 
-$('.tracking-item-btn-cancel').click(function(){
+$('body').on('click', '.tracking-item-btn-cancel', function(){
     var $id = $(this).data('id');
     var $deposit = $('#tracking-item-btn-edit-'+$id).data('deposit');
     var $withdraw = $('#tracking-item-btn-edit-'+$id).data('withdraw');
@@ -97,7 +97,7 @@ $('.tracking-item-btn-cancel').click(function(){
     $(this).hide();
 });
 
-$('.tracking-item-btn-edit').click(function(){
+$('body').on('click', '.tracking-item-btn-edit', function(){
     var $id = $(this).data('id');
     var $deposit = $(this).data('deposit');
     var $withdraw = $(this).data('withdraw');
