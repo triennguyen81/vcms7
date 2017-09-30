@@ -195,12 +195,13 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('file_data')
             ->renameColumn('url', 'link')->setVarchar(255)->addComment('Url khi click vào file')
         ->addVersion('2.0.2')
-            ->addTable('file_data')->setPrimaryKey('id')->setBigInt(20)->unsigned()
+            ->addTable('file_data')->setPrimaryKey('id')->setBigInt(0)->unsigned()
         ->addVersion('2.0.3')
             ->addTable('files')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addTable('file_data')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+                ->addIndex(array('file_id','object_type','object_id','group'))->unique()
         ;
         parent::_init();
     }
