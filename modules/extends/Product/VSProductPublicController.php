@@ -291,7 +291,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $products = $this->model->getItems();
             if (!empty($products)) {
-                VSFileHandler::requestFeatured(VSArray::keys($products));
+                VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
         } catch (VSException $e) {
