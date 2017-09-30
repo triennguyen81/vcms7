@@ -6,7 +6,7 @@
 {% block body %}
 <form id="frm-warehouse-deposit" action="{{ MODULE_URL }}sale/add" method="post">
 <input type="hidden" name="pos_id" value="{{ pos.getId }}" />
-<div class="col-lg-12" style="width: 1040px">
+<div class="col-lg-12" style="max-width: 1040px">
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
@@ -22,8 +22,7 @@
             </p>
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
-            <div class="col-lg-12">
+        <div class="box-body">
                 <div class="row form-group">
                     <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
                         <label>{% lang pos_sale_date = 'Ngày ghi nhận' %}</label>
@@ -41,11 +40,11 @@
                             <thead>
                                 <tr>
                                     <th style="width: 30px;">{% lang pos_no = "STT" %}
-                                    <th rowspan=2>{% lang pos_product = 'Sản phẩm' %}</th>
-                                    <th style="width: 120px;">{% lang pos_quantity = 'Số lượng' %}</th>
-                                    <th style="width: 120px;">{% lang pos_price = 'Giá' %}</th>
-                                    <th style="width: 180px;">{% lang pos_unit = 'Đơn vị tính' %}</th>
-                                    <th style="width: 180px;">{% lang pos_sub_total = 'Thành tiền' %}</th>
+                                    <th>{% lang pos_product = 'Sản phẩm' %}</th>
+                                    <th style="width: 80px;">{% lang pos_quantity = 'Số lượng' %}</th>
+                                    <th style="width: 100px;">{% lang pos_price = 'Giá' %}</th>
+                                    <th style="width: 100px;">{% lang pos_unit = 'Đơn vị tính' %}</th>
+                                    <th style="width: 100px;">{% lang pos_sub_total = 'Thành tiền' %}</th>
                                     <th style="width: 50px;">&nbsp;</th>
                                 </tr>
                             </thead>
@@ -73,16 +72,15 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan=5 align="right">{% lang pos_sale_total = 'Tổng cộng' %}:</td>
-                                    <td align="right" id="pos-sale-total">$ 0.00</td>
+                                    <td colspan=5 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
+                                    <td align="right"><b id="pos-sale-total">$ 0.00</b></td>
                                     <td>&nbsp;</td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-6 form-group">
+            <div class="form-group">
                 <label>{% lang pos_note = "Ghi chú" %}</label>
                 <textarea rows=5 name="note" class="form-control" placeholder="{% lang pos_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>
             </div>

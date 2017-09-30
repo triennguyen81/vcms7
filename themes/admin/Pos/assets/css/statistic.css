@@ -1,5 +1,5 @@
-.table-bordered>thead>tr>th, .table-bordered>tbody>tr>th, .table-bordered>tfoot>tr>th, .table-bordered>thead>tr>td, .table-bordered>tbody>tr>td, .table-bordered>tfoot>tr>td { border: 1px solid #ddd; }
-.table>thead>tr:last-child>th { border-bottom: 2px solid #ddd; }
+.vs-table-bordered>thead>tr>th, .vs-table-bordered>tbody>tr>th, .vs-table-bordered>tfoot>tr>th, .vs-table-bordered>thead>tr>td, .vs-table-bordered>tbody>tr>td, .vs-table-bordered>tfoot>tr>td { border: 1px solid #ddd; }
+.vs-table>thead>tr:last-child>th { border-bottom: 2px solid #ddd; }
 
 #pos-header-options { margin: 15px 0 0; }
 #pos-target-message p { font-size: 16px; }

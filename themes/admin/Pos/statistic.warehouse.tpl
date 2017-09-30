@@ -8,7 +8,7 @@
     </div>
     <!-- /.box-header -->
     <div class="box-body">
-        <table class="table table-bordered table-responsive table-hover table-striped">
+        <table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
             <thead>
                 <tr>
                     <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
