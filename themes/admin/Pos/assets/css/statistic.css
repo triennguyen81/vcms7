@@ -1,3 +1,6 @@
+.table-bordered>thead>tr>th, .table-bordered>tbody>tr>th, .table-bordered>tfoot>tr>th, .table-bordered>thead>tr>td, .table-bordered>tbody>tr>td, .table-bordered>tfoot>tr>td { border: 1px solid #ddd; }
+.table>thead>tr>th { border-bottom: 1px solid #ddd; }
+
 #pos-header-options { margin: 15px 0 0; }
 #pos-target-message p { font-size: 16px; }
 a .info-box-text { color: #333; font-weight: bold; }
