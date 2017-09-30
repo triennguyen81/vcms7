@@ -270,14 +270,8 @@ class VSProductPublicController extends VSControllerPublic
         try {
             $product         = $this->model->getItem($productId, true);
             $vars['product'] = $product;
-
-            $productIds[] = $productId;
-            // Loading children images
-            if ($product->isConfigurable()) {
-                $productIds = VSArray::merge($productIds, $product->configurableProducts());
-            }
-
-            VSFileHandler::request('Product', $productIds);
+            // Request image for product
+            VSFileHandler::request('Product', $productId);
             // Loading documents
             // VSFileHandler::request('Product',$productId,'doc');
 
@@ -296,7 +290,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $products = $this->model->getItems();
-            if (count($products) > 1) {
+            if (!empty($products)) {
                 VSFileHandler::requestFeatured(VSArray::keys($products));
             }
 
