@@ -8,15 +8,15 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS.'Tools'.DS.'VSConverterMapObject'.PHP_EXT;
-require_once __DIR__ . DS .'Tools'.DS. 'VSConverterDB' . PHP_EXT;
-require_once __DIR__.DS.'Tools'.DS.'VCMS2.x'.DS.'VSModules'.PHP_EXT;
+require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterMapObject' . PHP_EXT;
+require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterDB' . PHP_EXT;
+require_once __DIR__ . DS . 'Tools' . DS . 'VCMS2.x' . DS . 'VSModules' . PHP_EXT;
 
 class VSConverterBackendController extends VSControllerBackend
 {
     private static $__instance = null;
 
-    const TOOL_PATH = __DIR__.DS.'Tools'.DS;
+    const TOOL_PATH = __DIR__ . DS . 'Tools' . DS;
 
     /**
      * getInstance
@@ -37,67 +37,69 @@ class VSConverterBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
-    public function custom() {
-        $customToolPath = __DIR__.DS."CustomTools".DS;
-        $toolName = ucfirst(VSString::removeLast($this->request->vs(2),"?"));
-        $toolClass = VS.$toolName."Converter";
-        $toolFilename = VS.$toolName.PHP_EXT;
-        $toolPath = $customToolPath.$toolFilename;
+    public function custom()
+    {
+        $customToolPath = __DIR__ . DS . "CustomTools" . DS;
+        $toolName       = ucfirst(VSString::removeLast($this->request->vs(2), "?"));
+        $toolClass      = VS . $toolName . "Converter";
+        $toolFilename   = VS . $toolName . PHP_EXT;
+        $toolPath       = $customToolPath . $toolFilename;
 
         try {
-            if(!VSFile::exists($toolPath)) {
-                throw new VSException(__METHOD__." - File not found: ".$toolPath);
+            if (!VSFile::exists($toolPath)) {
+                throw new VSException(__METHOD__ . " - File not found: " . $toolPath);
             }
 
             require_once $toolPath;
-            if(!class_exists($toolClass)) {
-                throw new VSException(__METHOD__." - Class not found: ".$toolClass);
+            if (!class_exists($toolClass)) {
+                throw new VSException(__METHOD__ . " - Class not found: " . $toolClass);
             }
 
             $converter = new $toolClass;
-            if(!method_exists($converter,'run')) {
-                throw new VSException(__METHOD__." - Method not found: ".$toolClass."::run");
+            if (!method_exists($converter, 'run')) {
+                throw new VSException(__METHOD__ . " - Method not found: " . $toolClass . "::run");
             }
 
             $converter->run($this);
-            VSAlert::setSuccess("Converting by custom tool [".$toolName."] successfully!");
-        }
-        catch(VSException $e) {
+            VSAlert::setSuccess("Converting by custom tool [" . $toolName . "] successfully!");
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to("importer");
     }
 
-    public function postMap() {
+    public function postMap()
+    {
         $convertModule = $this->request->vs(2);
-        $data = $this->request->post();
+        $data          = $this->request->post();
 
-        foreach($data['maps'] as $sourceId => $destinationId) {
-            if(empty($destinationId)) {
+        foreach ($data['maps'] as $sourceId => $destinationId) {
+            if (empty($destinationId)) {
                 unset($data['maps'][$sourceId]);
             }
         }
 
         VSSession::set('converter_map_data', $data['maps']);
-        VSRedirect::to('converter/convert/'.$convertModule.'&page=1');
+        VSRedirect::to('converter/convert/' . $convertModule . '&page=1');
     }
 
-    public function convert() {
+    public function convert()
+    {
         $convertModule = $this->request->vs(2);
-        $listModules = VSConverterModule::LIST;
+        $listModules   = VSConverterModule::list;
 
-        if(empty($convertModule)) {
+        if (empty($convertModule)) {
             $data = VSSession::get('converter_modules');
 
-            foreach($data as $sourceModule => $destinationModule) {
+            foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath = self::TOOL_PATH.'VCMS2.x'.DS.'VS'.$sourceModule.'Converter'.PHP_EXT;
-                if(VSFile::isValid($converterPath)) {
+                $converterPath  = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);
                     VSSession::set('converter_modules', $data);
                     VSSession::set('converter_destination_module', $destinationModule);
-                    VSRedirect::to('converter/convert/'.$sourceModule);
+                    VSRedirect::to('converter/convert/' . $sourceModule);
                 }
 
                 VSAlert::setWarning(VSString::format(
@@ -106,26 +108,30 @@ class VSConverterBackendController extends VSControllerBackend
                 ));
             }
 
-            $this->view->render('Converter/index',array(
-                'modules' => $listModules
+            $this->view->render('Converter/index', array(
+                'modules' => $listModules,
             ));
 
             return;
         }
 
-        $convertModule  = ucfirst($convertModule);
+        $convertModule = ucfirst($convertModule);
 
-        $converterPath = self::TOOL_PATH.'VCMS2.x'.DS.'VS'.$convertModule.'Converter'.PHP_EXT;
+        $converterPath = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
         require_once $converterPath;
 
-        $converterClass = 'VS'.$convertModule.'Converter';
-        $converter = new $converterClass;
+        $converterClass = 'VS' . $convertModule . 'Converter';
+        $converter      = new $converterClass;
     }
 
-    public function postConvert() {
+    public function postConvert()
+    {
         $data = $this->request->post();
-        foreach($data['modules'] as $module => $destination) {
-            if(empty($destination)) unset($data['modules'][$module]);
+        foreach ($data['modules'] as $module => $destination) {
+            if (empty($destination)) {
+                unset($data['modules'][$module]);
+            }
+
         }
 
         VSSession::set('converter_modules', $data['modules']);
@@ -168,9 +174,36 @@ class VSConverterBackendController extends VSControllerBackend
     //     }
     // }
 
-    public function index() {
+    public function index()
+    {
         $this->view->make(array(
-            'modules' => VSConverterModule::LIST
+            'modules' => VSConverterModule::list,
         ));
+    }
+
+    public function multiUpdateFile()
+    {
+        $module   = VSRequest::get('module');
+        $objectId = VSRequest::get('objectid');
+
+        if (empty($module) || empty($objectId)) {
+            return;
+        }
+
+        $realModule = VSVirtual::translateModule($module);
+        $db         = new VSConverterDB();
+
+        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
+            'WHERE file_data_object_type="' . $realModule . '" AND file_data_item_id=' . $objectId;
+
+        $dataTemplate = $db->query($sql);
+
+        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
+            'WHERE file_data_object_type="' . $realModule . '" AND file_data_item_id!=' . $objectId . ' ORDER BY file_data_item_id';
+        $listData = $db->query($sql);
+        ddd($dataTemplate, $listData);
+
+        $db = null; // Close connection
+
     }
 }
