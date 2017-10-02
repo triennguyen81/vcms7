@@ -1,4 +1,20 @@
 <script type="text/javascript">
+$(document).click(function(e){
+    if($(e.target).closest('.dropdown-menu-items').length != 0
+    || $(e.target).closest('.menu-dropdown').length != 0) return;
+    if($(e.target).closest('.dropdown-menu-items').length == 0) {
+        $('.dropdown-menu-items').hide();
+        $('.dropdown-menu-items').data('show',false);
+    }
+});
+$('body').on('click', '.menu-dropdown', function() {
+    $('.dropdown-menu-items').hide();
+
+    var $target = $($(this).data('target'));
+    if($target.data('show') != true) $target.show().data('show', true);
+    else $target.data('show', false);
+});
+
 // Menu content double click action
 $('body').on('dblclick','.menu-content',function() {
     editItem($(this));
@@ -46,6 +62,25 @@ $('body').on('click','.btn-cancel-menu-title', function() {
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+
+$('body').on('click', '.menu-visible', function(){
+    var $url = '{{ MODULE_URL }}visible';
+    var $menuId = $(this).data('id');
+    var $visible = $(this).data('visible');
+    var $target = $(this);
+
+    $vsAdmin.post($url, {
+        data: { menu_id: $menuId, visible: $visible },
+        success: function($response) {
+            $target.parents('.dropdown-menu-items').find('i').removeClass('text-green').addClass('text-white');
+            $target.find('i').addClass('text-green');
+            notie.alert(1, $response.message, 3);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 });
 

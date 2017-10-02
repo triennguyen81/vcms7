@@ -71,6 +71,26 @@ class VSMenuBackendController extends VSControllerBackend
         call_user_func_array(array($this, $fname), $args);
     }
 
+    private function postVisible() {
+        VSJson::process(function() {
+            $menuId = $this->request->post('menu_id');
+            $visible = $this->request->post('visible');
+
+            $menu = $this->model->getItem($menuId);
+
+            $this->model->start();
+            $this->model->updateField($menuId, 'visible', $visible);
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('menu_update_visible_success', 'Menu <b>%s</b> được chuyển sang chế độ hiển thị <b>%s</b> thành công'),
+                $menu->getTitle(), $this->lang->t('menu_visible_'.$visible, VSMenuVisible::TYPE[$visible])
+            );
+
+            return $result;
+        });
+    }
+
     /**
      * Set menu item target. This function is private to trigger recaching.
      */
@@ -143,7 +163,7 @@ class VSMenuBackendController extends VSControllerBackend
                 $this->lang->t('menu_item_edit_success', 'Menu <b>%s (#%d)</b> đã được chỉnh sửa thành công'),
                 $menu->getTitle(), $menu->getId()
             );
-            
+
             $result['html'] = $this->view->render('Menu/menuitem.html', array(
                 'item' => $menu,
             ), false);

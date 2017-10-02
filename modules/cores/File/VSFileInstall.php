@@ -6,7 +6,7 @@
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 2.0
+ * @version 2.0.2
  * @since VCMS 7.0, File 1.0
  */
 
