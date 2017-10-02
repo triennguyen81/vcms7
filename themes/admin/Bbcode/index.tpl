@@ -2,7 +2,7 @@
 {% block header %}{% lang bbcode_index_header = "Mã BBcode" %} {% endblock %}
 {% block body %}
 <div class="col-md-4">
-    {% include 'BBcode/form.tpl' %}
+    {% include 'Bbcode/form.tpl' %}
 </div>
 <div class="col-md-8">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
@@ -38,23 +38,6 @@
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-url="{{ MODULE_URL }}delete/{{ row.getId() }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
-                    {% if row.hasChild() %}
-                        {% for childmenu in row.getChildren() %}
-                        <tr>
-                            <td>
-                                <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ childrow.getId }}">
-                            </td>
-                            <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childrow.getTitle() }}</td>
-                            <td>
-                                <input name="chkOrder[]" type="text" class="form-control" value="{{ childrow.getOrder }}" />
-                                <input name="hdId[]" type="hidden" class="form-control" value="{{ childrow.getId }}" />
-                            </td>
-                            <td id="td-{{ childrow.getId }}">{% if childrow.getStatus %}<a href="javascript:setStatus({{ childrow.getId }},'disable')" title="{% lang noedit adminmenu_btn_enable = "Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa" %}"><i class="fa fa-2x fa-toggle-on">
-                                {% else %}<a href="javascript:setStatus({{ childrow.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                            <td><a href="{{ MODULE_URL }}edit/{{ childrow.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-url="{{ MODULE_URL }}delete/{{ childrow.getId() }}" data-title="{{ childrow.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                        </tr>{% endfor %}
-                    {% endif %}
                 {% endfor %}
             </table>
         </div><!-- .box-body -->
