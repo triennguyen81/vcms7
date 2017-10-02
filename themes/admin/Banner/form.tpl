@@ -70,8 +70,6 @@
                     </div>
                 </div>
             </div>
-            {% set fileSettingDimension = banner.getKey|lower %}
-            {% set showFileResponsive = SETTING.s(REQUEST.vs(0) ~ '_show_file_image_responsive' , '1') %}
             {% fileinput REQUEST.vs(0) = banner.getId group = 'image' %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                 <div class="form-group">

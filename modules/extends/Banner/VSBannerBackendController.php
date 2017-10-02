@@ -132,11 +132,11 @@ class VSBannerBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
 
+            VSFileHandler::request('Banner', $data->getId());
+
             $this->view->render('Banner/form', array(
                 'banner' => $data,
             ));
-
-            VSFileHandler::request('Banner', $data->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('Banner');
