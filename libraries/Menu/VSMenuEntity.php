@@ -129,7 +129,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         $path = VSPath::getInstance()->getByAlias($menuPath);
 
         if ($path) {
-            $menuPath = $path->getReal();
+            $menuPath = VSString::getFirst($path->getReal());
         }
 
         return $menuPath;
