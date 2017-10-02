@@ -34,9 +34,14 @@ class VSSeoservicePublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model             = VSModel::load($this);
+        // Module breadcrumb
+        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        }
     }
 
     public function achieve() {
+        $this->view->addNav($this->lang->t('seoservice_achieve_nav', 'Thành tích SEO'), 'seoservice/achieve');
         // Get achievements
         $modelCategory = VSModel::load($this->model,'SeoserviceCategory');
         $categories = $modelCategory->getChildren();

@@ -229,7 +229,7 @@ class VSEntity
     public function getRealPath()
     {
         $path       = VSPath::getInstance();
-        $actionName = $path->getActionName();
+        $actionName = $path->getDetailActionName();
         // Identify module name
         $moduleName = '';
         if (defined('VS_ADMIN')) {
