@@ -1,10 +1,10 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang bbcode_index_header = "Mã BBcode" %} {% endblock %}
 {% block body %}
-<div class="col-md-4">
+<div class="col-md-5">
     {% include 'Bbcode/form.tpl' %}
 </div>
-<div class="col-md-8">
+<div class="col-md-7">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
@@ -51,17 +51,12 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/rte.tpl' %}
-<!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
-<!-- Bootstrap-Iconpicker -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 $vsAdmin.initCheckAll();
 $(document).ready(function(){
-$("#sticker").sticky({ topSpacing: 60, zIndex: 999});
+    $("#sticker").sticky({ topSpacing: 60, zIndex: 999});
 });
-$('#icon').iconpicker('setIcon', '{{ adminrow.getIcon }}');
 $("#frm").validate({
     rules: {
         title: {

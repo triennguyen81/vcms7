@@ -34,12 +34,12 @@
                     <label>{% lang bbcode_type = "Thời điểm chuyển đổi" %}</label>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="type" value="0"{{ bbcode.getStatus is not defined and bbcode.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> Khi hiển thị
+                            <input type="radio" name="type" value="0"{{ bbcode.getType is not defined or bbcode.getType == 0 ? 'checked="checked"' }} class="minimal" /> Khi hiển thị
                         </label>
                     </div>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="type" value="1"{{ bbcode.getStatus or bbcode.getStatus is defined ? 'checked="checked"' }} class="minimal" /> Khi cập nhật
+                            <input type="radio" name="type" value="1"{{ bbcode.getType and bbcode.getType is defined ? 'checked="checked"' }} class="minimal" /> Khi cập nhật
                         </label>
                     </div>
                 </div>
