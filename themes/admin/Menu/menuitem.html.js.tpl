@@ -10,32 +10,33 @@ $('body').on('click','.btn-edit-menu',function() {
 // Get edit item form
 function editItem($obj) {
     var $url = "{{ MODULE_URL }}edititem";
-    var $id = $obj.data('id');
-    $.get($url,{ item_id: $id },function(result) {
-        if(result.status == true) $('#menu-content-'+$id).html(result.html);
-        else notie.alert(3, result.message, 3);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    var $menuId = $obj.data('id');
+    $vsAdmin.get($url, {
+        data: { menu_id: $menuId },
+        success: function($response){
+            $('#menu-content-'+$menuId).html($response.html);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 }
 // Click event for save menu title button
 $('body').on('click','.btn-save-menu-title', function() {
-    var $id = $(this).data('id');
-    var $title = $('#input-'+$id).val();
+    var $menuId = $(this).data('id');
     var $url = "{{ MODULE_URL }}edititem";
-    $.post( $url, { id: $id, title: $title }, function(result) {
-        if(result.status == true) {
-            $('#menu-content-'+$id).html(result.html);
-            notie.alert(1,result.message,3);
+    $vsAdmin.post($url, {
+        data: $('#frm-menu-item-'+$menuId).serialize(),
+        success: function($response) {
+            $('#menu-content-'+$menuId).html($response.html);
+            notie.alert(1, $response.message, 3);
+        },
+        fail: function($response) {
+            notie.alert(3,$response.message,3);
         }
-        else {
-            notie.alert(3,result.message,3);
-        }
-    }).fail(function(jqXHR, textStatus) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+
 $('body').on('click','.btn-cancel-menu-title', function() {
     var $id = $(this).data('id');
     var $url = "{{ MODULE_URL }}menuitem";

@@ -37,6 +37,26 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
+    public function suggest() {
+        $keyword   = $this->request->get('keyword');
+        $page      = $this->request->get('page');
+
+        if (strlen($keyword) < 3) {
+            return VSJson::response(array());
+        }
+
+        $articles = $this->model->suggest($keyword);
+
+        $result = array();
+        foreach ($articles as $article) {
+            $a['id']   = $article->getId();
+            $a['text'] = $article->getTitle();
+            $result[]  = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postMigrate()
     {
         $moduleClass = $this->request->post('to_module');
