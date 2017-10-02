@@ -11,12 +11,9 @@
 <div class="col-lg-4">
     {% include 'Seoservice/Achieve/categories.tpl' %}
 </div>
-<div class="col-lg-6">
-    {% if category is not empty %}{% include 'Seoservice/Achieve/keywords.tpl' %}{% endif %}
-</div>
 {% endblock %}
 {% block custom_js %}
 {% include 'Seoservice/Achieve/index.js.tpl' %}
 {% include 'partials/rte.tpl' %}
-{% include 'Seoservice/Achieve/keywords.js.tpl' %}
+{% include 'partials/confirm.tpl' %}
 {% endblock %}

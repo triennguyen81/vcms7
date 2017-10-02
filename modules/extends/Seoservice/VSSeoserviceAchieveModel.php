@@ -25,6 +25,10 @@ class VSSeoserviceAchieveModel extends VSModelBackend
     public $modelKeyword  = null;
     public $modelCategory = null;
 
+    public function remove($achieveId = 0) {
+        parent::remove($achieveId);
+        // $this->modelCategory->
+    }
     /**
      * Load SEO achieve by list of categories.
      * @param  array  $categories
@@ -114,6 +118,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
             $this->modelCategory->addToItem(array($category->getId()), 'achieve', $achieveId);
         }
     }
+
     /**
      * Get instance of object for Singleton.
      * @return $__instance - Instance of object.

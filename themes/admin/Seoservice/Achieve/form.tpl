@@ -12,7 +12,7 @@
         </div>
     </div>
     <div class="box-body table-responsive">
-        <div class="col-lg-4">
+        <div class="col-lg-5">
             <div class="form-group">
                 <label>Lĩnh vực <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input value="{{ category.getTitle }}" name="title" type="text" class="form-control" />
@@ -23,8 +23,39 @@
                 <input value="{{ category.getSeDomain }}" name="se_domain" type="text" class="form-control" />
                 <p class="help-block">Ví dụ: google.com, google.com.vn...</p>
             </div>
+            <table class="table table-responsive table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Từ khoá</th>
+                        <th style="width: 80px">Thứ hạng</th>
+                        <th style="width: 90px">Tác vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set totalRows = achieves|length %}
+                    {% for achieve in achieves %}
+                    <tr>
+                        <td class="seo-achieve-no">{{ loop.index }}</td>
+                        <td><input data-id="{{ achieve.keyword.getId }}" value="{{ achieve.keyword.getKeyword }}" type="text" class="seo-keyword-autosave form-control" /></td>
+                        <td><input data-id="{{ achieve.getId }}" value="{{ achieve.getPosition }}" type="number" class="seo-position-autosave form-control" /></td>
+                        <td>
+                            <button data-url="{{ MODULE_URL }}achieve/delete" data-id="{{ achieve.getId }}" data-callback="deleteAchieve" data-title="{{ achieve.keyword.getKeyword }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit seoservice_btn_delete_row_title = 'Xoá hạng từ khoá này' %}" type="button" class="btn btn-danger" data-message="{% lang seoservice_achieve_delete_message = 'Từ khoá <b>%s</b> sẽ bị xoá khỏi lĩnh vực <b>%s</b>.' achieve.keyword.getKeyword category.getTitle %}"><i class="fa fa-close"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td class="seo-achieve-no">{{ totalRows+1 }}</td>
+                        <td><input name="keywords[name][]" type="text" class="form-control" /></td>
+                        <td><input name="keywords[position][]" type="number" class="form-control" /></td>
+                        <td>
+                            <button type="button" class="seo-achieve-btn-add btn btn-info"><i class="fa fa-plus"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
-        <div class="col-lg-8">
+        <div class="col-lg-7">
             <div class="form-group">
                 <label>Mô tả</label>
                 <textarea name="intro" class="vcms-rte">{{ category.getIntro }}</textarea>
