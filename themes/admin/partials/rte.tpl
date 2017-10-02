@@ -3,6 +3,7 @@
 <script type="text/javascript">
 if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
+    menubar: {{ SETTING.s(REQUEST.vs(0)~'_rte_use_menubar', 1)?'true':'false' }},
     selector: 'textarea.vcms-rte',
     height: rteHeight,
     plugins: [
