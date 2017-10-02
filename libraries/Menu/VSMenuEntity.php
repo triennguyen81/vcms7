@@ -84,6 +84,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
                     return $path;
                 }
 
+                if ($path == '#') {
+                    return '';
+                }
+
                 return VSURL::base() . $path;
             }
 
