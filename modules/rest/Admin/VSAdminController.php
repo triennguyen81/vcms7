@@ -62,56 +62,54 @@ class VSAdminController extends VSControllerPublic
         return $admin;
     }
 
-    public function login()
-    {
-        $result = array(
-            'status'  => false,
-            'code'    => 201, // Basic validation fail
-            'log'     => "Basic validation fail",
-            'message' => "Validation fail",
-        );
-
-        $data = $this->validate->run($this->request->get(), array(
-            'email'    => 'required|valid_email',
-            'password' => 'required|max_len,100|min_len,6',
-            'secure'   => 'required',
-        ));
-
-        if ($data === false) {
-            return $result;
-        }
-
-        $secure = sha1(md5($PASS . 'vs@2014(^!^)'));
-        if ($secure !== $this->request->get('secure')) {
-            $result['code'] = 202; // Invalid secure
-            $result['log']  = "Wrong secure code";
-            return $result;
-        }
-
-        $email    = $this->request->get('email');
-        $password = $this->request->get('password');
-
-        try {
-            // If login successfully
-            $admin = $this->__login($email, $password);
-
-            $result['status']  = true;
-            $result['code']    = 200;
-            $result['message'] = $result['log'] = "Login successfully";
-             $result['data']    = array(
-                'id'         => $admin->getId(),
-                'first_name' => $admin->getFirstName(),
-                'last_name'  => $admin->getLastName(),
-                'user_avatar' => $admin->getUserAvatar(),
-                'email'      => $admin->getEmail(),
-            );
-        } catch (VSException $e) {
-            $result['code'] = 203; // Login fail
-            $result['log']  = $e->message();
-        }
-
-        return $result;
-    }
+    // public function login()
+    // {
+    //     $result = array(
+    //         'status'  => false,
+    //         'code'    => 201, // Basic validation fail
+    //         'log'     => "Basic validation fail",
+    //         'message' => "Validation fail",
+    //     );
+    //
+    //     $data = $this->validate->run($this->request->get(), array(
+    //         'email'    => 'required|valid_email',
+    //         'password' => 'required|max_len,100|min_len,6',
+    //         'secure'   => 'required',
+    //     ));
+    //
+    //     if ($data === false) {
+    //         return $result;
+    //     }
+    //
+    //     $secure = sha1(md5($PASS . 'vs@2014(^!^)'));
+    //     if ($secure !== $this->request->get('secure')) {
+    //         $result['code'] = 202; // Invalid secure
+    //         $result['log']  = "Wrong secure code";
+    //         return $result;
+    //     }
+    //
+    //     $email    = $this->request->get('email');
+    //     $password = $this->request->get('password');
+    //
+    //     try {
+    //         // If login successfully
+    //         $admin = $this->__login($email, $password);
+    //
+    //         $result['status']  = true;
+    //         $result['code']    = 200;
+    //         $result['message'] = $result['log'] = "Login successfully";
+    //
+    //         $adminData = $admin->toArray();
+    //         unset($adminData['password']);
+    //
+    //         $result['data']    = $adminData;
+    //     } catch (VSException $e) {
+    //         $result['code'] = 203; // Login fail
+    //         $result['log']  = $e->message();
+    //     }
+    //
+    //     return $result;
+    // }
 
     public function postLogin()
     {
@@ -149,15 +147,11 @@ class VSAdminController extends VSControllerPublic
             $result['status']  = true;
             $result['code']    = 200;
             $result['message'] = $result['log'] = "Login successfully";
-            $result['data']    = array(
-                'id'         => $admin->getId(),
-                'first_name' => $admin->getFirstName(),
-                'last_name'  => $admin->getLastName(),
-                'avatar'     => $admin->getAvatar(),
-                'email'      => $admin->getEmail(),
-            );
 
-            // ddd($admin->getUserAvatar());
+            $adminData = $admin->toArray();
+            unset($adminData['password']);
+
+            $result['data']    = $adminData;
         } catch (VSException $e) {
             $result['code'] = 203; // Login fail
             $result['log']  = $e->message();

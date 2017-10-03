@@ -876,15 +876,12 @@ class VSInstallerData
                 // Getting current foreign keys
                 $resultKeys = $this->__getCurrentForeignKeys($table);
                 // Getting new foreign key
-                $intersectFK = array_intersect(VSArray::keys($this->__foreignKeys[$table]), $resultKeys);
-                foreach ($intersectFK as $keyFK => $v) {
-                    unset($this->__foreignKeys[$table]['key'][$keyFK]);
-                    unset($this->__foreignKeys[$table]['table'][$keyFK]);
-                    unset($this->__foreignKeys[$table]['column'][$keyFK]);
-                    unset($this->__foreignKeys[$table]['delete'][$keyFK]);
-                    unset($this->__foreignKeys[$table]['update'][$keyFK]);
+                foreach ($this->__foreignKeys[$table] as $foreignKey => $keyName) {
+                    if(!isset($resultKeys[$foreignKey])) continue;
+                    unset($this->__foreignKeys[$table][$foreignKey]);
                 }
-                if (VSArray::count($this->__foreignKeys[$table])) {
+
+                if (!empty($this->__foreignKeys[$table])) {
                     $fkResult = $this->__buildForeignKey($table);
                     if ($fkResult !== false) {
                         $fkStrings     = 'ADD ' . implode(', ADD ', $fkResult);
@@ -892,7 +889,6 @@ class VSInstallerData
                     } else {
                         $result = $fkResult;
                     }
-
                 }
             }
             $sqlTable          = $this->__getQuery('alter_table');

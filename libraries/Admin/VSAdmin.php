@@ -106,19 +106,9 @@ class VSAdmin extends VSModelBackend
      */
     private function __loadAdmin($adminId)
     {
-        if ($adminId < 0) {
-            $dataProfile = VSCookie::get('admin_profile');
-            if(empty($dataProfile)) {
-                $dataProfile = VSSession::get('admin_profile');
-            }
-
-            $dataProfile['id'] = $adminId;
-            $this->_authenticated = $this->parseInput($dataProfile);
-
-            return;
-        }
-
         $this->_authenticated = $this->getItem($adminId);
+        if(!empty($this->_authenticated->getRestId())) return;
+
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
     }
@@ -144,7 +134,12 @@ class VSAdmin extends VSModelBackend
             return false;
         }
 
-        $this->__loadAdmin($adminId);
+        try {
+            $this->__loadAdmin($adminId);
+        }
+        catch(VSException $e) {
+            return false;
+        }
 
         return true;
     }
