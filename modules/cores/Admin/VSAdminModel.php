@@ -80,7 +80,9 @@ class VSAdminModel extends VSAdmin
     public function logout()
     {
         $adminId = VSCookie::get('admin_id');
-        if(empty($adminId)) VSSession::get('admin_id');
+        if (empty($adminId)) {
+            VSSession::get('admin_id');
+        }
 
         // Remove session
         VSSession::forget('admin_id');
@@ -110,34 +112,12 @@ class VSAdminModel extends VSAdmin
             VSSession::set('admin_login_token', $token);
             VSCookie::destroy('admin_login_remember');
 
-            if ($admin->getId() > 0) {
-                return true;
-            }
-
-            VSSession::set('admin_profile', array(
-                'email'      => $admin->getEmail(),
-                'first_name' => $admin->getFirstName(),
-                'last_name'  => $admin->getLastName(),
-                'avatar'     => $admin->getAvatar()
-            ));
-
             return true;
         }
 
         VSCookie::set('admin_id', $admin->getId(), 60 * 24 * 30); // One month
         VSCookie::set('admin_login_token', $token, 60 * 24 * 30); // One month
         VSCookie::set('admin_login_remember', true, 60 * 24 * 30); // One month
-
-        if ($admin->getId() > 0) {
-            return true;
-        }
-
-        VSCookie::set('admin_profile', array(
-            'email'      => $admin->getEmail(),
-            'first_name' => $admin->getFirstName(),
-            'last_name'  => $admin->getLastName(),
-            'avatar'     => $admin->getAvatar()
-        ));
 
         return true;
     }
@@ -147,14 +127,52 @@ class VSAdminModel extends VSAdmin
      * @param  integer $restId
      * @return VSAdminEntity
      */
-    private function __getByRestId($restId = 0) {
+    private function __getByRestId($restId = 0)
+    {
         $data = $this->first(array(), array(
-            $this->_fieldPrefix.'rest_id'
+            $this->_fieldPrefix . 'rest_id' => $restId,
         ));
 
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         return $this->parseEntity($data);
+    }
+
+    /**
+     * Create a REST account from authorized REST account.
+     * @param  array  $data
+     * @return VSAdminEntity
+     */
+    private function __createRestAccount($data = array())
+    {
+        if (empty($data['email']) || empty($data['id'])) {
+            return false;
+        }
+
+        $admin = $this->getByEmail($data['email']);
+
+        if (false === $admin) {
+            // Creating account from REST
+            $adminId = $this->add(array(
+                'email'       => $data['email'],
+                'password'    => '@vs' . VSString::randomText(64) . '!?',
+                'first_name'  => $data['firstName'],
+                'last_name'   => $data['last_name'],
+                'avatar'      => $data['avatar'],
+                'language_id' => $data['languageId'],
+                'phone'       => $data['phone'],
+                'address'     => $data['address'],
+                'rest_id'     => $data['id'],
+            ));
+
+            $admin = $this->getItem($adminId);
+        } else {
+            $this->updateField($admin->getId(), 'rest_id', $data['id']);
+        }
+
+        return $admin;
     }
 
     /**
@@ -167,21 +185,18 @@ class VSAdminModel extends VSAdmin
     public function login($email, $password, $remember = false)
     {
         // Root login
-        $root = VSAuth::getInstance()->checkRoot($email, $password);
-        if ($root !== false) {
+        $dataRoot = VSAuth::getInstance()->checkRoot($email, $password);
+        if ($dataRoot !== false && $this->_entity->hasField('rest_id')) {
             // Check if account existed
-            $admin = $this->__getByRestId($root['id']);
-            if(false === $admin) {
-                // Creating account from REST
-                $this->add(array(
-                    'email' => $root['email']
-                ));
+            $admin = $this->__getByRestId($dataRoot['id']);
+            if (false === $admin) {
+                $admin = $this->__createRestAccount($dataRoot);
             }
 
-            $root['id'] = -$root['id'];
-            $admin      = $this->parseInput($root);
-            $this->__createSession($admin, $remember);
-            return true;
+            if (false !== $admin) {
+                $this->__createSession($admin, $remember);
+                return true;
+            }
         }
 
         // Admin login

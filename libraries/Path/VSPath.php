@@ -220,7 +220,7 @@ class VSPath extends VSModelBackend
 
         return $this->count(
             $this->_fieldPrefix . 'alias = ' . $this->doQuote($path) .
-            ' AND ' . $this->_fieldPrefix . 'languages_id = ' . $this->_language->getId()
+            ' AND ' . $this->_fieldPrefix . 'language_id = ' . $this->_language->getId()
         ) > 0;
     }
 
@@ -235,7 +235,7 @@ class VSPath extends VSModelBackend
 
         return $this->count(
             $this->_fieldPrefix . 'real = ' . $this->doQuote($path) .
-            ' AND ' . $this->_fieldPrefix . 'languages_id = ' . $this->_language->getId()
+            ' AND ' . $this->_fieldPrefix . 'language_id = ' . $this->_language->getId()
         ) > 0;
     }
 
@@ -253,7 +253,7 @@ class VSPath extends VSModelBackend
 
         $data = $this->first(array(), array(
             $this->_fieldPrefix . 'alias'        => $alias,
-            $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
         ));
 
         if (empty($data)) {
@@ -289,7 +289,7 @@ class VSPath extends VSModelBackend
         }
 
         $conditions = array(
-            $this->_fieldPrefix . 'languages_id' => $languageId,
+            $this->_fieldPrefix . 'language_id' => $languageId,
             $this->_fieldPrefix . 'real'         => $realPath,
         );
 
@@ -384,7 +384,7 @@ class VSPath extends VSModelBackend
             $this->_fieldPrefix . 'duplicated_count',
             array(
                 $this->_fieldPrefix . 'item_slug'    => $slug,
-                $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+                $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
             )
         );
     }
