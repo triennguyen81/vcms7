@@ -48,7 +48,7 @@ class VSAdminEntity extends VSEntity
     public function lastFailedLogin() {
         return end($this->__failedLogins);
     }
-    
+
     /**
      * Check if admin has failed login.
      * @return boolean
@@ -187,7 +187,7 @@ class VSAdminEntity extends VSEntity
     {
         if(false === VS_REST_URL) return $this->getId() == 1;
 
-        return $this->getId() < 0;
+        return $this->getRestId() > 0;
     }
 
     /**
