@@ -109,7 +109,7 @@ class VSAdminModel extends VSAdmin
             VSSession::set('admin_id', $admin->getId());
             VSSession::set('admin_login_token', $token);
             VSCookie::destroy('admin_login_remember');
-            
+
             if ($admin->getId() > 0) {
                 return true;
             }
@@ -147,6 +147,7 @@ class VSAdminModel extends VSAdmin
      * @param  string $email
      * @param  string $password - Raw input password. Not encrypted.
      * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
+     * @throws VSException
      */
     public function login($email, $password, $remember = false)
     {
@@ -162,10 +163,11 @@ class VSAdminModel extends VSAdmin
         // Admin login
         $admin = $this->getByEmail($email);
         if (empty($admin)) {
-            throw new VSException('Admin với email mà bạn cung cấp không tồn tại!', 'admin_email_not_exist');
+            throw new VSException('Tài khoản với email mà bạn cung cấp không tồn tại!', 'admin_email_not_exist');
         }
+
         if (empty($admin->getStatus())) {
-            throw new VSException('Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!', 'admin_has_block');
+            throw new VSException('Tài này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!', 'admin_is_blocked');
         }
 
         // Failed login tracking
@@ -181,8 +183,7 @@ class VSAdminModel extends VSAdmin
                 $timeLeft = ceil(($lockUntil - $currentTime) / 60); // in minute
                 throw new VSException(
                     'Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút',
-                    'admin_locked',
-                    $timeLeft
+                    'admin_locked', $timeLeft
                 );
             }
         }
@@ -468,12 +469,7 @@ class VSAdminModel extends VSAdmin
         ' WHERE ' . $this->_fieldPrefix . 'id IN (' . implode(',', $ids) . ')';
         $data = $this->query($sql);
 
-        $admins = array();
-        foreach ($data as $v) {
-            $item                         = $this->parseEntity($v);
-            $admins[$item->getId()]       = $item;
-            $this->_items[$item->getId()] = $item;
-        }
+        $admins = $this->parseEntities($data);
 
         $rootData = array(
             'admin_id'         => 0,

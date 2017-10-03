@@ -68,7 +68,7 @@
                             <th>{% lang article_category = "Danh mục " %}</th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <th>
+                            <th style="width: 120px">
                                 <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
                                     {% lang article_published = 'Thời gian đăng' %}
                                 </a>
@@ -123,10 +123,9 @@
                             </td>
                         {% endif %}
                         <td>
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
-                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
-                            {% endif %}
-                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                            <a href="{{ ROOT_URL }}{{ languageBase }}{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a>
+                        </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
                                 <a title="{% lang noedit article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">

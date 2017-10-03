@@ -25,6 +25,13 @@ class VSAdminEntity extends VSEntity
      * @var array
      */
     private $__permissions     = array();
+
+    /**
+     * Store failed login entity.
+     * @var array
+     */
+    private $__failedLogins = array();
+
     /**
      * Path to ignore when checking for permission
      * @var array
@@ -33,6 +40,32 @@ class VSAdminEntity extends VSEntity
         'admin/login', 'admin/forgotpass', 'admin/existed', 'admin/resetpath',
         'admin/logout', 'admin/forcechangepassword'
     );
+
+    /**
+     * Get last time of failed login.
+     * @return VSAdminFailedLoginEntity
+     */
+    public function lastFailedLogin() {
+        return end($this->__failedLogins);
+    }
+    
+    /**
+     * Check if admin has failed login.
+     * @return boolean
+     */
+    public function hasFailedLogin() {
+        return !empty($this->__failedLogins);
+    }
+
+    /**
+     * Add failed login.
+     * @param  VSFailedLoginEntity $failedLogin [description]
+     * @return VSAdminEntity - The admin added failed login.
+     */
+    public function addFailedLogin(VSFailedLoginEntity $failedLogin) {
+        $this->__failedLogins[$failedLogin->getId()] = $failedLogin;
+        return $this;
+    }
 
     /**
      * Get last login information of this entity

@@ -614,15 +614,16 @@ class VSModel
     }
 
     /**
-     * First method
+     * Get first record order by descending id.
      * @param  array  $columns
      * @param  array  $where
-     * @return array
+     * @param  string $tableName - Name of specified table.
+     * @return array - Record data order by descending id.
      */
     protected function first($columns = array(), $where = array(), $tableName = '')
     {
         if (empty($tableName)) {
-            return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+            $tableName = $this->_tableName;
         }
 
         return $this->__db->first($tableName, $this->_primaryKey, $columns, $where);

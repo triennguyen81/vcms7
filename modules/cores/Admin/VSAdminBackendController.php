@@ -33,6 +33,29 @@ class VSAdminBackendController extends VSControllerBackend
         $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    /**
+     * Unlock an locked admin because of failed login.
+     */
+    public function unlock() {
+        $adminId = $this->request->vs(2);
+
+        try {
+            $admin = $this->model->getItem($adminId);
+
+            $modelFailedLogin = VSModel::load($this->model, 'failedLogin');
+            $modelFailedLogin->removeByAdminId($adminId);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('admin_unlock_success', 'Tài khoản <b>%s (#%d)</b> đã được mở khoá thành công!'),
+                $admin->getFirstName().' '.$admin->getLastName(), $admin->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('admin/all');
+    }
+
     public function suggest() {
         $keyword = $this->request->get('keyword');
         $page = $this->request->get('page');
@@ -511,6 +534,9 @@ class VSAdminBackendController extends VSControllerBackend
     public function all()
     {
         $admins = $this->model->getAll();
+        // Load failed login
+        $modelFailedLogin = VSModel::load($this->model, 'FailedLogin');
+        $modelFailedLogin->loadByAdmins($admins);
 
         $this->view->render('admin/list', array(
             'admins'      => $admins

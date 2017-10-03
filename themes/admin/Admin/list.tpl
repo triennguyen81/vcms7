@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang admin_header = 'Quản lý Tài khoản quản trị viên' %}{% endblock %}
+{% block header %}{% lang admin_header = 'Tài khoản quản trị viên' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
@@ -43,7 +43,7 @@
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>
                             <td>{{ row.getPhone }}</td>
-                            <td>{{ row.getLastLogin }}</td>
+                            <td>{% if row.hasFailedLogin %}<a href="{{ MODULE_URL }}unlock/{{ row.getId }}" title="{% lang noedit admin_is_locked_until = 'Tài khoản này bị khoá cho đến khi: %s' row.lastFailedLogin.lockUntil.format('d/m/Y') %}"><i class="fa fa-lock"></i></a>{% else %}<i class="fa fa-check-circle-o text-green"></i>{% endif %} {{ row.getLastLogin }}</td>
                             {% event 'admin/list/row' row %}
                             {% hasperm 'admin/edit' %}
                                 <td>
