@@ -158,8 +158,18 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setSlugFormat(VSSetting::s($moduleName.'_slug_format', '%detail%/%itemname%'));
             $this->model->setModuleName($moduleName);
             foreach($items as $item) {
-                $itemPath = $path->getByReal($moduleName.'/detail/'.$item->getId(), VSPath::NON_REDIRECT);
+                $detailPath = $moduleName.'/detail/'.$item->getId();
+                $itemPath = $path->getByReal($detailPath, VSPath::NON_REDIRECT);
                 $aliasPath = $this->model->buildSlug($item);
+                if(false === $itemPath) {
+                    $data = $this->model->validate($detailPath, $aliasPath);
+                    if ($data !== true) {
+                        $this->model->add($data);
+                    }
+
+                    continue;
+                }
+
                 $this->model->updateField($itemPath->getId(), 'alias', $aliasPath);
             }
         }
