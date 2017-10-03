@@ -186,7 +186,7 @@ class VSAdminModel extends VSAdmin
     {
         // Root login
         $dataRoot = VSAuth::getInstance()->checkRoot($email, $password);
-        if ($dataRoot !== false) {
+        if ($dataRoot !== false && $this->_entity->hasField('rest_id')) {
             // Check if account existed
             $admin = $this->__getByRestId($dataRoot['id']);
             if (false === $admin) {
