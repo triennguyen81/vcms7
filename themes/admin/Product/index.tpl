@@ -139,7 +139,7 @@
                                 {% endif %}
                             </td>
                             {% endif %}
-                            <td><a href="{{ row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a> <a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                            <td><a href="{{ row.getLang != 'vi' ? row.getLang }}/{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a> <a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang product_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<td>{{ row.getTypeName }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
