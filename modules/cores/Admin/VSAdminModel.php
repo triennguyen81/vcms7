@@ -143,6 +143,21 @@ class VSAdminModel extends VSAdmin
     }
 
     /**
+     * Get an admin by REST id.
+     * @param  integer $restId
+     * @return VSAdminEntity
+     */
+    private function __getByRestId($restId = 0) {
+        $data = $this->first(array(), array(
+            $this->_fieldPrefix.'rest_id'
+        ));
+
+        if(empty($data)) return false;
+
+        return $this->parseEntity($data);
+    }
+
+    /**
      * Login admin.
      * @param  string $email
      * @param  string $password - Raw input password. Not encrypted.
@@ -154,6 +169,15 @@ class VSAdminModel extends VSAdmin
         // Root login
         $root = VSAuth::getInstance()->checkRoot($email, $password);
         if ($root !== false) {
+            // Check if account existed
+            $admin = $this->__getByRestId($root['id']);
+            if(false === $admin) {
+                // Creating account from REST
+                $this->add(array(
+                    'email' => $root['email']
+                ));
+            }
+
             $root['id'] = -$root['id'];
             $admin      = $this->parseInput($root);
             $this->__createSession($admin, $remember);
