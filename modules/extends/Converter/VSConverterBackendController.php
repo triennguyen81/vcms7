@@ -193,15 +193,39 @@ class VSConverterBackendController extends VSControllerBackend
         $realModule = VSVirtual::translateModule($module);
         $db         = new VSConverterDB();
 
-        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
-            'WHERE file_data_object_type="' . $realModule . '" AND file_data_item_id=' . $objectId;
+        $sql = 'SELECT modules_version FROM ' . TABLE_PREFIX . 'modules ' .
+            'WHERE modules_class="File" LIMIT 0,1';
+        $fileModule = $db->query($sql);
 
+        $fieldObjectId = 'file_data_item_id';
+        $fieldFileId   = 'file_data_files_id';
+        if (isset($fileModule[0]['modules_version']) && version_compare($fileModule[0]['modules_version'], '2.0') >= 0) {
+            $fieldObjectId = 'file_data_object_id';
+            $fieldFileId   = 'file_data_file_id';
+        }
+
+        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
+            'WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '=' . $objectId;
         $dataTemplate = $db->query($sql);
 
         $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
-            'WHERE file_data_object_type="' . $realModule . '" AND file_data_item_id!=' . $objectId . ' ORDER BY file_data_item_id';
+            'WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '!=' . $objectId . ' ORDER BY ' . $fieldObjectId;
         $listData = $db->query($sql);
-        ddd($dataTemplate, $listData);
+
+        $listFileByObject = array();
+
+        foreach ($listData as $v) {
+            $listFileByObject[$v[$fieldObjectId]][] = $v[$fieldFileId];
+        }
+
+        foreach ($listFileByObject as $objId => $listFiles) {
+            foreach ($dataTemplate as $k => $fileData) {
+                if (isset($listFiles[$k])) {
+                    $sql = 'UPDATE ' . TABLE_PREFIX . 'file_data SET ' . $fieldFileId . '=' . $fileData[$fieldFileId] . ' WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '=' . $objId . ' AND ' . $fieldFileId . '=' . $listFiles[$k];
+                    $db->query($sql);
+                }
+            }
+        }
 
         $db = null; // Close connection
 
