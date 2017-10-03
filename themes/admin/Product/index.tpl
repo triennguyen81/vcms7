@@ -5,6 +5,7 @@
 #search_title{
     width: 300px
 }
+.more-categories { display: none; }
 </style>
 {% endblock custom_css %}
 {% block header %}
@@ -109,7 +110,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang product_price = "Giá bán" %}</th>{% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<th>{% lang product_type = "Loại" %}</th>{% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <th>{% lang global_category = 'Danh mục' %}</th>
+                            <th style="width: 250px">{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}<th style="width: 100px"><hasperm><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>{% endif %}
@@ -145,9 +146,11 @@
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                                 <td>
                                     {% for category in row.getParents %}
+                                    {% if loop.index == 5 %}<a title="{% lang product_categories_view_more = 'Xem thêm danh mục' %}" data-target="#more-categories-{{ row.getId }}" class="btn-more-categories label label-default"><i class="fa fa-plus"></i></a> <div id="more-categories-{{ row.getId }}" class="more-categories">{% endif %}
                                         <a href="{{ MODULE_URL }}&categories[]={{ category.getId }}">
                                             <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
                                         </a>
+                                    {% if loop.last and row.getParents|length > 4 %}</div>{% endif %}
                                     {% endfor %}
                                 </td>
                             {% endif %}
@@ -208,6 +211,15 @@ var callbackProductMultiDelete = function() {
 };
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 60, zIndex: 999, wrapperClassName: 'product-index-sticky'});
+    $('.btn-more-categories').click(function() {
+        var $i = $(this).find('i');
+
+        $('.more-categories').hide();
+        if($i.hasClass('fa-plus')) {
+            $($(this).data('target')).show('slow');
+            $i.addClass('fa-minus').removeClass('fa-plus');
+        } else $i.addClass('fa-plus').removeClass('fa-minus');
+    });
 });
 </script>
 {% endblock custom_js %}

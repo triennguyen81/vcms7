@@ -17,6 +17,8 @@ class VSMenu extends VSBinaryTree
     protected $_fieldPrefix    = 'menus_';
     protected $_keyField       = 'key';
     private static $__instance = null;
+
+    public $admin = null;
     /**
      * Cache path for menus
      * @var constant
@@ -96,6 +98,9 @@ class VSMenu extends VSBinaryTree
         foreach ($cacheContent as $row) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->init($row);
+
+            if(null === $this->admin && $jsonCacheEntity->getVisible() == VSMenuVisible::ADMIN) continue;
+
             $menuItems[$jsonCacheEntity->getId()] = $jsonCacheEntity;
         }
 
@@ -140,15 +145,22 @@ class VSMenu extends VSBinaryTree
         try {
             $menu      = $this->getByKey($menuKey, true, $menuName);
             $menuItems = $this->getLevels($menu->getId());
-            
+
             // Remove first item, it's the root of menu.
             VSArray::shift($menuItems);
+            foreach($menuItems as $menuItem) {
+                if($menuItem->getVisible() == VSMenuVisible::NONE
+                || ($menuItem->getVisible() == VSMenuVisible::ADMIN
+                && null === $this->admin)) {
+                    unset($menuItems[$menuItem->getId()]);
+                }
+            }
+
             // If menu is empty, mean no item created,
             // appear the instruction message if current user has logged in admin
             $view = VSView::getInstance();
             if (empty($menuItems)) {
-                $admin = VSAdmin::getInstance()->getAuthenticated();
-                if (null !== $admin) {
+                if (null !== $this->admin) {
                     echo $view->render('Menu/message', array(
                         'menu' => $menu,
                     ));
@@ -197,5 +209,6 @@ class VSMenu extends VSBinaryTree
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 }

@@ -27,8 +27,11 @@ class VSFileInputNode extends \Twig_Node
             // Writing key value
             $compiler->write('$_params[] = ');
 
-            if($i > 0) $compiler->write('"' . $this->getAttribute('name')->getNode($i) . '"');
-            else $compiler->subcompile($this->getAttribute('name')->getNode($i));
+            if ($i > 0) {
+                $compiler->write('"' . $this->getAttribute('name')->getNode($i) . '"');
+            } else {
+                $compiler->subcompile($this->getAttribute('name')->getNode($i));
+            }
 
             $compiler->raw(';')
                 ->raw(PHP_EOL);
@@ -65,32 +68,37 @@ class VSFileInputNode extends \Twig_Node
         $objectId = VSArray::shift($values);
 
         $groupName = VSArray::shift($params);
-        if($groupName !== 'group') {
-            throw new VSException(__METHOD__.' - No type defined');
+        if ($groupName !== 'group') {
+            throw new VSException(__METHOD__ . ' - No type defined');
         }
 
         $groupValue = VSArray::shift($values);
 
-        $moduleSettingKey = $object;
-        if(strtolower($object) == 'category') $moduleSettingKey = VSRequest::vs(2).'_category';
-        // Check setting if allow to render this. If not, just return.
-        if(empty(VSSetting::s($moduleSettingKey.'_fileinput_show_'.$groupValue, 0))) return;
-
         $dataBrowserSettings = array(
-            'object' => $object,
+            'object'    => $object,
             'object_id' => $objectId,
-            'group' => $groupValue
+            'group'     => $groupValue,
         );
 
-        foreach($params as $key => $param) {
+        foreach ($params as $key => $param) {
             $dataBrowserSettings[$param] = $values[$key];
         }
 
-        $view = VSView::getInstance();
+        $moduleSettingKey = $object;
+        if (!empty($dataBrowserSettings['alternate'])) {
+            $moduleSettingKey = $dataBrowserSettings['alternate'] . '_category';
+        }
+
+        // Check setting if allow to render this. If not, just return.
+        if (empty(VSSetting::s($moduleSettingKey . '_fileinput_show_' . $groupValue, 0))) {
+            return;
+        }
+
+        $view           = VSView::getInstance();
         $browserSetting = new VSFileBrowserSetting($dataBrowserSettings);
 
         $view->render('File/Input/container', array(
-            'browserSetting' => $browserSetting
+            'browserSetting' => $browserSetting,
         ));
     }
 }

@@ -60,7 +60,7 @@ $('body').on('ifChecked ifUnchecked', '.file-featured-check', function($event) {
  */
 $('body').on('click', '.file-data-btn-delete', function(){
     var $fileDataId = $(this).data('id');
-    var $btnDelete = $(this);
+    var $btnDelete = $(this);console.log('called');
     // If file data id is not empty, process ajax call for delete
     if(!$vsSystem.isEmpty($fileDataId)) {
         $vsAdmin.post('{{ BASE_URL }}file/data/delete', {

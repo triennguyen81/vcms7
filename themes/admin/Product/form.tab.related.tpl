@@ -1,3 +1,4 @@
+{% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
 {% include 'Product/list.products.css.tpl' %}
 <div id="product_related" class="tab-pane">
     <div class="row">
@@ -19,3 +20,4 @@
         </div>
     </div>
 </div>
+{% endif %}

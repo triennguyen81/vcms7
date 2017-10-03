@@ -1,11 +1,14 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang accounting_index_header = 'Kế toán' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 800px;">
     <div class="box box-info">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue text-light-red"></i>
-            <h3 class="box-title">{% lang accounting_list = 'List of accounts' %}</h3>
+            <h3 class="box-title">{% lang accounting_list = 'Danh sách tài khoản' %}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">

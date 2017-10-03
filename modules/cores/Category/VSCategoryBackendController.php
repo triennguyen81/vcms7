@@ -31,6 +31,29 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    public function suggest() {
+        $keyword   = $this->request->get('keyword');
+        $page      = $this->request->get('page');
+
+        if (strlen($keyword) < 3) {
+            return VSJson::response(array());
+        }
+
+        $rootCategory = $this->model->getRoot();
+        $categories = $this->model->suggest($keyword);
+
+        $result = array();
+        foreach ($categories as $category) {
+            if($category->getParentId() == $rootCategory->getId()) continue;
+            
+            $a['id']   = $category->getId();
+            $a['text'] = $category->getTitle();
+            $result[]  = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     /**
      * Migrate a category and its children to another module.
      */
@@ -334,7 +357,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
         }
-        
+
         // In case add form submited
         if ($groupSelectedId) {
             try {

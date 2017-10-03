@@ -74,10 +74,11 @@ class VSWarehouseBackendController extends VSControllerERP
             $data = $this->request->post();
 
             $this->modelTrackingItem->start();
-            $this->modelTrackingItem->edit($trackingItemId, $data);
+            $trackingItem = $this->modelTrackingItem->edit($trackingItemId, $data);
             $this->modelTrackingItem->end();
 
             $result['message'] = $this->lang->t('global_saved','Đã lưu');
+            $result['trackingItem'] = $trackingItem->toArray();
             return $result;
         });
     }
@@ -269,7 +270,9 @@ class VSWarehouseBackendController extends VSControllerERP
         $result = array('status' => true, 'message' => '');
 
         try {
+            $this->modelTracking->start();
             $this->modelTracking->remove($trackingId);
+            $this->modelTracking->end();
         }
         catch(VSException $e) {
             $result['status'] = false;

@@ -71,6 +71,26 @@ class VSMenuBackendController extends VSControllerBackend
         call_user_func_array(array($this, $fname), $args);
     }
 
+    private function postVisible() {
+        VSJson::process(function() {
+            $menuId = $this->request->post('menu_id');
+            $visible = $this->request->post('visible');
+
+            $menu = $this->model->getItem($menuId);
+
+            $this->model->start();
+            $this->model->updateField($menuId, 'visible', $visible);
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('menu_update_visible_success', 'Menu <b>%s</b> được chuyển sang chế độ hiển thị <b>%s</b> thành công'),
+                $menu->getTitle(), $this->lang->t('menu_visible_'.$visible, VSMenuVisible::TYPE[$visible])
+            );
+
+            return $result;
+        });
+    }
+
     /**
      * Set menu item target. This function is private to trigger recaching.
      */
@@ -115,46 +135,53 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postEditItem()
     {
-        $id     = $this->request->post('id');
-        $title  = $this->request->post('title');
-        $result = array(
-            'status'  => true,
-            'message' => $this->lang->t('menu_title_save', 'Tiêu đề đã được lưu'),
-        );
+        VSJson::process(function(){
+            $menuId     = $this->request->post('menu_id');
+            $title  = $this->request->post('title');
+            $objectId = $this->request->post('object_id');
 
-        try {
             if (empty($title)) {
                 throw new VSException('Tiêu đề menu không được rỗng', 'menu_edit_title_empty');
             }
 
-            $this->model->updateField($id, 'title', $title);
-            // Reload the menu content html
-            $item           = $this->model->getItem($id);
-            $result['html'] = $this->view->render('Menu/menuitem.html', array(
-                'item' => $item,
-            ), false);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
+            $menu = $this->model->getItem($menuId);
 
-        VSJson::response($result);
+            $this->model->start();
+            $this->model->edit($menuId, array(
+                'title' => $title,
+                'object_id' => $objectId
+            ));
+
+            if($menu->getObjectType() == 'CustomLink') {
+                $modelCustomLink = VSModel::load($this->model, 'CustomLink');
+                $url = $this->request->post('url');
+                $modelCustomLink->updateField($menu->getObjectId(),'Url',$url);
+            }
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('menu_item_edit_success', 'Menu <b>%s (#%d)</b> đã được chỉnh sửa thành công'),
+                $menu->getTitle(), $menu->getId()
+            );
+
+            $result['html'] = $this->view->render('Menu/menuitem.html', array(
+                'item' => $menu,
+            ), false);
+
+            return $result;
+        });
     }
 
     public function editItem()
     {
-        $result = array('status' => true);
-        $id     = $this->request->get('item_id');
+        VSJson::process(function() {
+            $menuId     = $this->request->get('menu_id');
 
-        try {
-            $item           = $this->model->getItem($id);
-            $result['html'] = $this->view->render('Menu/menuitem.form', array('menuitem' => $item), false);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
+            $menu           = $this->model->getItem($menuId);
+            $result['html'] = $this->view->render('Menu/menuitem.form', array('menuItem' => $menu), false);
 
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     /**

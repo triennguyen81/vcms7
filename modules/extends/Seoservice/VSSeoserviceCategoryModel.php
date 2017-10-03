@@ -20,6 +20,65 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
      protected $_prefixObject = 'seo_categories_objects_';
 
      /**
+      * Check if a category has object.
+      * @param  integer $categoryId - Id of category to check.
+      * @return boolean
+      */
+     public function hasObject($categoryId = 0) {
+         return $this->count(
+             $this->_prefixObject.'category_id = '.intval($categoryId),
+             $this->_tableObject
+             ) > 0;
+     }
+
+     /**
+      * Remove a category.
+      * @param  integer $categoryId
+      * @return VSSeoserviceCategoryEntity
+      */
+     public function remove($categoryId = 0) {
+         if($this->hasObject($categoryId)) {
+             throw new VSException(
+                 'Bạn không thể xoá lĩnh vực có chứa dữ liệu. Vui lòng xoá dữ liệu hiện đang tồn tại trong lĩnh vực trước khi xoá.',
+                 'seoservice_category_delete_not_empty'
+             );
+         }
+
+         $category = parent::remove($categoryId);
+
+         return $category;
+     }
+
+     /**
+      * Edit a category.
+      * @param  integer $categoryId
+      * @param  array   $data
+      * @return VSSeoserviceCategoryEntity
+      */
+     public function edit($categoryId = 0, $data = array()) {
+         $category = parent::edit($categoryId, $data);
+
+         $modelAchieve = VSModel::load($this,'Achieve');
+         $modelAchieve->addToCategory($category, $data['keywords']);
+
+         return $category;
+     }
+     /**
+      * Add a category.
+      * @param  array $data.
+      * @return VSSeoserviceCategoryEntity
+      */
+     public function add($data = array()) {
+         $rootCategory = $this->getRoot();
+         $category = parent::appendChild($rootCategory->getId(), $data);
+
+         $modelAchieve = VSModel::load($this,'Achieve');
+         $modelAchieve->addToCategory($category, $data['keywords']);
+
+         return $category;
+     }
+
+     /**
       * Add multiple labels to an object.
       * @param $ids (array) - array of labels' id.
       * @param $object (mixed) - object to add labels.

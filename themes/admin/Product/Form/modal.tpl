@@ -6,7 +6,7 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title">
                 <i class="fa fa-plus-circle text-light-blue"></i>
-                {% lang product_modal_create_title = "Tạo nhanh sản phẩm mới" %}
+                {{ LANG.t(REQUEST.vs(0)~'_modal_create_title','Tạo nhanh sản phẩm mới') }}
                 </h4>
             </div>
             <div class="modal-body">
@@ -19,23 +19,23 @@
                     <div class="box-body">
                         <div class="row">
                             <div class="form-group col-md-6">
-                                <label for="product-title">{% lang product_title = 'Tên sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                <label for="product-title">{{ LANG.t(REQUEST.vs(0)~'_title', 'Tên sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control inputSlug" id="product-title" name="title" placeholder="">
-                                <p class="help-block">{% lang product_title_help = "Ví dụ: Macbook Pro Retina - Mid 2016" %}.</p>
+                                <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_title_help', 'Ví dụ: Macbook Pro Retina - Mid 2016') }}.</p>
                             </div>
                             <div class="form-group col-md-6">
-                                <label for="product-sku">{% lang product_code = 'Mã sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                <label for="product-sku">{{ LANG.t(REQUEST.vs(0)~'_code', 'Mã sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control" id="product-sku" name="sku" placeholder="">
-                                <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>
+                                <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_code_help', 'Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016') }}.</p>
                             </div>
                         </div>
                         <div class="row">
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_product_price', 0) %}
                             <div class="form-group col-md-6">
-                                <label for="product-price">{% lang product_price = 'Giá bán' %}</label>
+                                <label for="product-price">{{ LANG.t(REQUEST.vs(0)~'_price', 'Giá bán') }}</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control vsnumber" id="product-price" name="price" placeholder="" style="text-align: right;" />
-                                    <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                                    <span class="input-group-addon">{% lang global_currency_default = 'đ' %}</span>
                                 </div>
                             </div>
                             {% endif %}

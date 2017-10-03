@@ -25,7 +25,6 @@
                 <tr>
                     {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
                     {% if SETTING.s('banner_id_button', 1) %}
-                       
                         <th style="width:20px"><input id="chkAllBanners" name="chkAll" class="minimal" type="checkbox"></th>
                     {% endif %}
                     {% endif %}
@@ -65,6 +64,7 @@
                         <td>{{ row.getId }}</td>
                         <td>
                             {% if FILE.getFeatured(row) is not empty %}
+                                {{ FILE.getFeatured(row).getThumbURL(100, 90) }}
                                 <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
                                     <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
                                 </a>

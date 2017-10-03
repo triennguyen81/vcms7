@@ -21,4 +21,10 @@ $('body').on('click','.create-profile-link', function(){
 $(document).ready(function(){
     $vsAdmin.selectSearch($deliverSearchData);
 });
+
+// Auto add product name
+var initProfileName = function() {
+    var $searchValue = $('.select2-search__field').val();
+    $('#frm-profile #first-name').val($searchValue).trigger('change');
+}
 </script>

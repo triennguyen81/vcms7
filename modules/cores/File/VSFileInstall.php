@@ -6,7 +6,7 @@
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 2.0
+ * @version 2.0.2
  * @since VCMS 7.0, File 1.0
  */
 
@@ -195,7 +195,8 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('file_data')
             ->renameColumn('url', 'link')->setVarchar(255)->addComment('Url khi click vào file')
         ->addVersion('2.0.2')
-            ->addTable('file_data')->setPrimaryKey('id')->setBigInt(20)->unsigned()
+            ->addTable('file_data')->setPrimaryKey('id')->setBigInt(0)->unsigned()
+            ->addIndex(array('file_id','object_type','object_id','group'))->unique()
         ->addVersion('2.0.3')
             ->addTable('files')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')

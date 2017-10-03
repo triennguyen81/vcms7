@@ -79,5 +79,4 @@
 <script type="text/javascript">
 $vsAdmin.initCheck();
 </script>
-{% include 'File/Input/container.js.tpl' %}
 {% endif %}

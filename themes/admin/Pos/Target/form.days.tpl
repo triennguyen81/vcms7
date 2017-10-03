@@ -3,7 +3,6 @@
 {% if totalDays > settingTotalDays %}
 <div class="alert alert-warning alert-dismissible">
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-	<h4><i class="icon fa fa-warning"></i> {% lang global_warning = 'Lưu ý' %}</h4>
 	<p>{% lang pos_target_overdays_warning = 'Hệ thống chỉ hiển thị tối đa %d ngày để thiết lập chỉ tiêu theo ngày.' settingTotalDays %}</p>
 </div>
 {% endif %}

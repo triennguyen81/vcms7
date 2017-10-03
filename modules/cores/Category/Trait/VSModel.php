@@ -11,6 +11,28 @@
 
 trait VSCategoryModelTrait {
     /**
+     * For product suggestion.
+     * @param  string  $keyword
+     * @param  string  $ignoreIds
+     * @param  integer $limit
+     * @return array - List of VSCategoryEntity
+     */
+    public function suggest($keyword = '', $ingoreIds = '', $limit = 30) {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%');
+        $conditions[] = $this->_fieldPrefix.'status = 1';
+
+        if (!empty($ignoreIds)) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
+
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
+    /**
      * Getting all categories of a module.
      * @return array - all categories entity of module
      */

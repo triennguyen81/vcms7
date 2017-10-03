@@ -31,6 +31,29 @@ class VSArticleModel extends VSModelBackend
      */
     public $virtualFilter = true;
 
+    /**
+     * For product suggestion.
+     * @param  string  $keyword
+     * @param  string  $ignoreIds
+     * @param  integer $limit
+     * @return array - List of VSArticleEntity
+     */
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
+    {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%');
+        $conditions[] = $this->_fieldPrefix.'status = 1';
+
+        if (!empty($ignoreIds)) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
+
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     public function migrate($moduleClass = '', $articleIds = array())
     {
         if (empty($moduleClass) || empty($articleIds)) {

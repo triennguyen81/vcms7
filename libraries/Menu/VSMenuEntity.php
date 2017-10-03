@@ -43,7 +43,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.
      */
-    public function getObject()
+    public function object()
     {
         if ($this->_object instanceof VSEntity) {
             return $this->_object;
@@ -77,10 +77,10 @@ class VSMenuEntity extends VSBinaryTreeEntity
     public function getPath()
     {
         try {
-            $object = $this->getObject();
+            $object = $this->object();
             if (null !== $object) {
                 $path = $object->getItemSlug();
-                if (VSString::has($path, 'http://')) {
+                if (VSString::has($path, 'http://') or VSString::has($path, 'https://')) {
                     return $path;
                 }
 
@@ -129,7 +129,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         $path = VSPath::getInstance()->getByAlias($menuPath);
 
         if ($path) {
-            $menuPath = $path->getReal();
+            $menuPath = VSString::getFirst($path->getReal());
         }
 
         return $menuPath;

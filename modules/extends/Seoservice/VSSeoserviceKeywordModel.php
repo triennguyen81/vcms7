@@ -15,6 +15,11 @@
       protected $_fieldPrefix    = 'seo_keywords_';
       //protected $_multipleCategory = true;
 
+      /**
+       * Get a keyword by specified name. If it does not existed, create it.
+       * @param  string $name
+       * @return VSSeoserviceKeywordEntity
+       */
       public function getByName($name = '') {
           $keyword = $this->has($name);
           if (false === $keyword) {

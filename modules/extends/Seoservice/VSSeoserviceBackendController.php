@@ -71,7 +71,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), array(
             'title'     => 'required',
             'se_domain' => 'required',
-        ));
+        ), false);
 
         $errors        = $this->validate->getErrors($this);
         $modelCategory = VSModel::load($this->model, 'Category');
@@ -88,15 +88,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 $modelCategory->start();
                 if (false !== $category) {
                     // Edit code here
-                    $modelCategory->updateNode($category->getId(), $data);
+                    $modelCategory->edit($category->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('seoservice_edit_category_success', 'Chỉnh sửa lĩnh vực <b>%s</b> (%s) thành công'),
                         $category->getTitle(), $category->getIntro()
                     ));
                 } else {
-                    $rootCategory = $modelCategory->getRoot();
-
-                    $category = $modelCategory->appendChild($rootCategory->getId(), $data);
+                    $category = $modelCategory->add($data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('seoservice_add_category_success', 'Thêm lĩnh vực <b>%s</b> (%s) thành công'),
                         $category->getTitle(), $category->getIntro()
@@ -121,6 +119,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * All post action related to category.
+     */
     public function postCategory()
     {
         $action = $this->request->vs(2);
@@ -145,37 +146,39 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Delete a category. Category want to delete must not have any item in it.
+     */
+    public function __deleteCategory() {
+        $categoryId = $this->request->vs(3);
+
+        try {
+            $modelCategory = VSModel::load($this->model, 'Category');
+            $modelCategory->start();
+            $category = $modelCategory->remove($categoryId);
+            $modelCategory->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('seoservice_category_delete_success', 'Lĩnh vực <b>%s</b> đã được xoá thành công'),
+                $category->getTitle()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->get('back'));
+    }
+
     public function category()
     {
         $action = $this->request->vs(2);
 
         switch ($action) {
+            case 'delete': $this->__deleteCategory();
+            break;
             case 'edit':$this->__editCategory();
                 break;
-        }
-    }
-
-    private function __saveAchieveKeyword()
-    {
-        $data = $this->request->post();
-
-        try {
-            if (empty($data['category_id'])) {
-                throw new VSException('Không xác định được lĩnh vực để thêm từ khoá', 'seoservice_category_empty');
-            }
-
-            $modelCategory = VSModel::load($this->model, 'Category');
-            $category      = $modelCategory->getItem($data['category_id']);
-            $modelAchieve               = VSModel::load($this->model, 'Achieve');
-
-            $modelAchieve->start();
-            $modelAchieve->addToCategory($category, $data);
-            $modelAchieve->end();
-
-            VSRedirect::to('seoservice/category/edit/' . $category->getId());
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('seoservice/achieve');
         }
     }
 
@@ -186,12 +189,24 @@ class VSSeoserviceBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $achieveId = $this->request->post('achieve_id');
-            $position      = $this->request->post('position');
+            $position  = $this->request->post('position');
 
             $modelAchieve = VSModel::load($this->model, 'Achieve');
-            $achieve = $modelAchieve->getItem($achieveId);
+            $achieve      = $modelAchieve->getItem($achieveId);
 
             $modelAchieve->updateField($achieve->getId(), 'position', $position);
+        });
+    }
+
+    /**
+     * Delete an achieve from category.
+     */
+    private function __deleteAchieve()
+    {
+        VSJson::process(function () {
+            $achieveId = $this->request->post('achieve_id');
+            $modelAchieve = VSModel::load($this->model, 'Achieve');
+            $modelAchieve->remove($achieveId);
         });
     }
 
@@ -200,6 +215,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $action = $this->request->vs(2);
 
         switch ($action) {
+            case 'delete':$this->__deleteAchieve();
+                break;
             case 'savekeyword':$this->__saveAchieveKeyword();
                 break;
             case 'saveposition':$this->__saveAchievePosition();
@@ -219,8 +236,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         $achieves = array();
         if (null !== $category) {
-            $modelAchieve               = VSModel::load($this->model, 'Achieve');
-            $achieves = $modelAchieve->getByCategory($category);
+            $modelAchieve = VSModel::load($this->model, 'Achieve');
+            $achieves     = $modelAchieve->getByCategory($category);
         }
 
         return array(

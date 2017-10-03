@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang warehouse_quantity_header = 'Cập nhật tồn kho' %}{% endblock %}
 {% block body %}
 <form id="frm-warehouse-quantity" action="{{ MODULE_URL }}quantity" method="post">
@@ -42,14 +45,14 @@
                                     <th style="width: 120px;" rowspan=2>{% lang warehouse_title_quantity = 'Số lượng' %}</th>
                                     <th style="width: 180px;" rowspan=2>{% lang warehouse_unit = 'Đơn vị tính' %}</th>
                                     <th style="width: 50px;" rowspan=2>&nbsp;</th>
-                                    <th colspan=2>{% lang warehouse_latest_input_quantity = 'Ghi nhận tồn gần nhất' %}</th>
-                                    <th colspan=2>{% lang warehouse_latest_input_deposit = 'Lần nhập hàng gần nhất' %}</th>
+                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_quantity = 'Ghi nhận tồn gần nhất' %}</th>
+                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_deposit = 'Lần nhập hàng gần nhất' %}</th>
                                 </tr>
                                 <tr>
-                                    <th style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
-                                    <th style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
-                                    <th style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
-                                    <th style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
+                                    <th class="hidden-xs" style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
+                                    <th class="hidden-xs" style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
+                                    <th class="hidden-xs" style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
+                                    <th class="hidden-xs" style="width: 100px;">{% lang warehouse_title_date = 'Ngày' %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -62,11 +65,11 @@
                                     <td>{{ tracking.unit.getTitle }}</td>
                                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
-                                    <td>{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
-                                    <td>{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.trackingTime.getDate)|date('d/m/Y') }}</td>
+                                    <td class="hidden-xs">{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
+                                    <td class="hidden-xs">{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.trackingTime.getDate)|date('d/m/Y') }}</td>
                                     {% set depositTrackingItem = tracking.depositTrackingItems|first %}
-                                    <td>{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
-                                    <td>{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
+                                    <td class="hidden-xs">{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
+                                    <td class="hidden-xs">{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                 </tr>
                                 {% endfor %}
                                 {# New tracking #}
@@ -76,7 +79,7 @@
                                         <input type="hidden" name="tracking_ids[]" />
                                     </td>
                                     <td>
-                                        <select data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
+                                        <select data-closing-callback="initProductName" data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã sản phẩm' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
                                             <option></option>
                                         </select>
                                     </td>

@@ -61,7 +61,7 @@ $('#frm-product').submit(function(){
 {% include 'Product/form.tab.related.js.tpl' %}
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
-{% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) and SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) or SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
 {% include 'partials/rte.tpl' %}
 {% endif %}
 {% include 'File/Input/container.js.tpl' %}

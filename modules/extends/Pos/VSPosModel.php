@@ -99,7 +99,7 @@ class VSPosModel extends VSModelERP
         // Load accounting model
         $modelAccounting = VSModel::load('Accounting');
         // No need to create account if this POS has already have account
-        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $pos->getId(), true);
+        $accounting = $modelAccounting->hasDefaultOfObject('Pos', $posId, true);
         // If default accounting does not exist, create it
         if (false !== $accounting) {
             $modelAccounting->remove($accounting->getId());

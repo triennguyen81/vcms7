@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <style type="text/css">
 #pos-target-days { overflow-x: scroll; }
 td input.form-control { padding: 6px 5px; text-align: right; }
@@ -69,18 +70,18 @@ input[type=number] {
                 <div class="nav-tabs-custom">
                     <ul class="nav nav-tabs">
                         <li class="active">
-                            <a href="#pos-target-days" data-toggle="tab">{% lang pos_tab_target_days = 'Ngày trong tháng' %}</a>
+                            <a href="#pos-target-weekdays" data-toggle="tab">{% lang pos_tab_target_weekdays = 'Ngày trong tuần' %}</a>
                         </li>
                         <li>
-                            <a href="#pos-target-weekdays" data-toggle="tab">{% lang pos_tab_target_weekdays = 'Ngày trong tuần' %}</a>
+                            <a href="#pos-target-days" data-toggle="tab">{% lang pos_tab_target_days = 'Ngày trong tháng' %}</a>
                         </li>
                     </ul><!-- .nav nav-tabs -->
                     <div class="tab-content">
-                        <div id="pos-target-days" class="tab-pane active">
-                            {% include 'Pos/Target/form.days.tpl' %}
-                        </div>
-                        <div id="pos-target-weekdays" class="tab-pane">
+                        <div id="pos-target-weekdays" class="tab-pane active">
                             {% include 'Pos/Target/form.weekdays.tpl' %}
+                        </div>
+                        <div id="pos-target-days" class="tab-pane">
+                            {% include 'Pos/Target/form.days.tpl' %}
                         </div>
                     </div><!-- .tab-content -->
                 </div><!-- .nav-tabs-custom -->

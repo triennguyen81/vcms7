@@ -283,8 +283,7 @@ class VSModel
 
         if ($this->_useCategory) {
             $modelCategory = VSModel::load('Category');
-            $categories    = $modelCategory->getByItem($item);
-
+            $categories    = $modelCategory->getByItem($item, $itemId);
             $item->addParents($categories);
         }
 

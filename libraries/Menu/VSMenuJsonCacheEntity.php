@@ -32,7 +32,7 @@ class VSMenuJsonCacheEntity {
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.
      */
-    public function getObject()
+    public function object()
     {
         if ($this->_object instanceof VSEntity) {
             return $this->_object;

@@ -45,7 +45,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $product = $this->model->getItem($productId);
             $unit    = null;
-            if (!empty($product->getUnitId)) {
+            if (!empty($product->getUnitId())) {
                 $modelUnit = VSModel::load($this->model, 'Unit');
                 $unit      = $modelUnit->getItem($product->getUnitId());
             }

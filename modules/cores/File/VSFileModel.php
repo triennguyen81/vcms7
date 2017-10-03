@@ -296,7 +296,8 @@ class VSFileModel extends VSFile
                 }
 
                 // Set featured file
-                if (!isset($dataFiles['featured'][$virtualObject][$group])) {
+                if (!isset($dataFiles['featured'][$virtualObject][$group])
+                || intval($dataFiles['featured'][$virtualObject][$group]) == 0) {
                     continue;
                 }
 

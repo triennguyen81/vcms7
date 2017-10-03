@@ -23,11 +23,11 @@ class VSFileInputTokenParser extends Twig_TokenParser
 
         $params = array();
         $values = array();
-
+        // Get object
         $params[] = $this->parser->getExpressionParser()->parseExpression();
         if($stream->test(Twig_Token::OPERATOR_TYPE)) $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
         $values[] = $this->parser->getExpressionParser()->parseExpression();
-
+        // Get group
         $params[] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
         if($stream->test(Twig_Token::OPERATOR_TYPE)) $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
         $values[] = $this->parser->getExpressionParser()->parseExpression();
@@ -56,13 +56,14 @@ class VSFileInputTokenParser extends Twig_TokenParser
        while (!$stream->test(\Twig_Token::BLOCK_END_TYPE))
        {
           $count++;
-          if($count%2 == 0) {
+          if($count == 2) {
               $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
               continue;
           }
 
-          if($count%3 == 0) {
+          if($count == 3) {
               $result['values'][] = $this->parser->getExpressionParser()->parseExpression();
+              $count = 0;
               continue;
           }
 

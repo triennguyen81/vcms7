@@ -83,7 +83,7 @@ $('body').on('change','.pos-sale-product', function() {
     var $productId = $(this).val();
     var $url = '{{ BASE_URL }}product/product';
     var $input = $(this);
-
+    
     $vsAdmin.post($url, {
         data: {
             product_id: $productId

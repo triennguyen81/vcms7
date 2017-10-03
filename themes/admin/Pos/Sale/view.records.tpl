@@ -2,20 +2,25 @@
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
-            <th>{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
-            <th>{% lang pos_sale_order_price = 'Giá' %}</th>
-            <th>{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
+            {% if not pos.getId %}<th rowspan="2">{% lang pos_title = 'Cửa hàng' %}</th>{% endif %}
+            <th rowspan="2">{% lang pos_sale_order_code = 'Mã đơn hàng' %}</th>
+            <th rowspan="2">{% lang pos_sale_order_price = 'Giá' %}</th>
+            <th rowspan="2">{% lang pos_sale_order_quantity = 'Số lượng' %}</th>
             <th>{% lang pos_sale_total = 'Thành tiền' %}</th>
-            <th>{% lang pos_sale_user = 'Người nhập' %}</th>
-            <th>{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
-            <th style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
-            <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+            <th rowspan="2">{% lang pos_sale_user = 'Người nhập' %}</th>
+            <th rowspan="2">{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
+            <th rowspan="2" style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
+            <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+        </tr>
+        <tr>
+            <td align="right" class="text-red"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>
         </tr>
     </thead>
     <tbody>
     {% for record in saleStatistic.sales.records %}
         <tr>
             <td>{{ record.date.format('d/m/Y') }}</td>
+            {% if not pos.getId %}<td><a href="{{ MODULE_URL }}sale/view/{{ record.posId }}">{{ poss[record.posId].getTitle }}</a></td>{% endif %}
             <td colspan="3"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
             <td align="right">$ {{ record.order.getTotal|number_format(2) }}</td>
             <td>{{ record.user.getFirstName }} {{ record.user.getLastName }}</td>
@@ -25,11 +30,4 @@
         </tr>
     {% endfor %}
     </tbody>
-    <tfoot>
-        <tr>
-            <td colspan=4 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
-            <td align="right"><b>$ {{ saleStatistic.sales.total|number_format(2) }}</b></td>
-            <td colspan="4">&nbsp;</td>
-        </tr>
-    </tfoot>
 </table>

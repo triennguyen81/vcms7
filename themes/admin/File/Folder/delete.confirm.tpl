@@ -9,7 +9,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <form id="frm-folder-delete" action="{{ MODULE_URL }}folder/confirmdelete" method="post">
+            <form id="frm-folder-delete" action="{{ MODULE_URL }}folder/confirmdelete{{ returnURL }}" method="post">
             <input type="hidden" name="folder_id" value="{{ folder.getId }}" />
             <input type="hidden" name="parent_id" value="{{ folder.getParentId }}" />
             <p class="help-block">{% lang file_folder_delete_help = 'Bạn đang yêu cầu xoá thư mục <b>%s (#%d)</b>. Thư mục này hiện đang có chứa file và các thư mục con.
@@ -20,7 +20,7 @@
                 </select>
                 <div class="input-group-btn">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> {% lang global_confirm = 'Xác nhận' %}</button>
-                    <a href="{{ MODULE_URL }}index/{{ folder.getParentId }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</a>
+                    <a href="{{ MODULE_URL }}index/{{ folder.getParentId ~ returnURL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</a>
                 </div>
             </div>
             </form>
@@ -36,7 +36,7 @@
 $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('#folder-destination'),
-        url: '{{ MODULE_URL }}folder/suggest',
+        url: '{{ MODULE_URL }}folder/suggest{{ returnURL }}',
     });
 });
 $("#frm-folder-delete").validate({

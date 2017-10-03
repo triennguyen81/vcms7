@@ -2,7 +2,7 @@
 <div class="row">
     <div class="col-md-12">
         {% include 'partials/paging.tpl' %}
-        <table class="table dataTable table-responsive table-hover table-striped">
+        <table id="pos-list" class="table dataTable table-responsive table-hover table-striped">
             <thead>
                 <tr>
                     <th style="width: 50px">
@@ -12,9 +12,9 @@
                         <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_name = 'Tên cửa hàng' %}</a>
                     </th>
                     <th style="min-width: 135px">{% lang pos_action = "Tác vụ" %}</th>
-                    <th class="hidden-xs" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
-                    <th class="hidden-xs" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
-                    <th class="hidden-xs"><a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = "Ngày tạo" %}</a></th>
+                    <th class="hidden-xs hidden-sm" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
+                    <th class="hidden-xs hidden-sm hidden-md" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
+                    <th class="hidden-xs hidden-sm"><a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = "Ngày tạo" %}</a></th>
                     {% hasperm 'pos/edit' %}<th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
                     {% if ADMIN.hasPermission('pos/edit') or ADMIN.hasPermission('pos/recover') or ADMIN.hasPermission('pos/trash') or ADMIN.hasPermission('pos/delete') %}<th style="width: 100px">{% lang pos_function = 'Điều chỉnh' %}</th>{% endif %}
                 </tr>
@@ -33,9 +33,9 @@
                         <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_sale_target_day_title = 'Thiết lập chỉ tiêu theo ngày' %}"><i class="fa fa-calendar"></i></a>
                         {% endperm %}
                     </td>
-                    <td class="hidden-xs">{{ row.getPhone }}</td>
-                    <td class="hidden-xs">{{ row.getAddress }}</td>
-                    <td class="hidden-xs">{{ row.getCreatedAt|date('d/m/Y') }}</td>
+                    <td class="hidden-xs hidden-sm">{{ row.getPhone }}</td>
+                    <td class="hidden-xs hidden-sm hidden-md">{{ row.getAddress }}</td>
+                    <td class="hidden-xs hidden-sm">{{ row.getCreatedAt|date('d/m/Y') }}</td>
                     {% hasperm 'pos/edit' %}<td><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>{% endperm %}
                     <td class="btn-group">
                     {% if REQUEST.vs(2) != 'trash' %}{% hasperm 'pos/edit' %}<a href="{{ MODULE_URL }}edit/{{ row.getId }}" class="btn btn-info"><i class="fa fa-edit"></i></a>{% endperm %}{% endif %}

@@ -48,7 +48,7 @@
                     {% if productType == constant('VSProductType::BUNDLE') %}
                     <li><a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a></li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_fileinput_show_image', 1) %}
                     <li><a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a></li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_document', 0) %}
