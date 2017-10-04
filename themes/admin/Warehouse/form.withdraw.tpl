@@ -37,7 +37,7 @@
                 </div>
                 <div class="row">
                     <div class="col-lg-12">
-                        <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
+                        <table class="vs-table vs-table-bordered table table-responsive table-hover table-striped" style="max-width: 1000px;">
                             <thead>
                                 <tr>
                                     <th style="width: 30px;" rowspan=2>{% lang warehouse_no = "STT" %}
@@ -98,6 +98,6 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Warehouse/form.input.js.tpl' %}
-{% include 'Product/Form/modal.tpl' %}
-{% include 'Product/Form/modal.js.tpl' %}
+{% include 'Warehouse/product.modal.tpl' %}
+{% include 'Warehouse/product.modal.js.tpl' %}
 {% endblock custom_js %}

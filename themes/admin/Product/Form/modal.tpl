@@ -30,7 +30,6 @@
                             </div>
                         </div>
                         <div class="row">
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_product_price', 0) %}
                             <div class="form-group col-md-6">
                                 <label for="product-price">{{ LANG.t(REQUEST.vs(0)~'_product_price', 'Giá bán') }}</label>
                                 <div class="input-group">
@@ -38,7 +37,6 @@
                                     <span class="input-group-addon">{% lang global_currency_default = 'đ' %}</span>
                                 </div>
                             </div>
-                            {% endif %}
                             <div class="form-group col-md-6">
                                 <label for="product-unit">{% lang product_unit = 'Đơn vị tính' %}</label>
                                 <select data-placeholder="{% lang product_input_unit = 'Nhập đơn vị' %}" name="unit" id="product-unit" style="width: 100%" class="product-unit">

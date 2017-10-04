@@ -53,7 +53,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id chủ tài khoản')
                 ->addAbstractRelationship() // Account can be also belong to an object like store, business, etc.
                 ->addColumn('is_default')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Tài khoản mặc định hoặc tài khoản chính')
-                ->addColumn('balance')->setDecimal()->defaultValue(0)->addComment('Số dư tài khoản')
+                ->addColumn('balance')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment('Số dư tài khoản')
                 ->addColumn('currency_id')->setTinyInt(3)->unsigned()->addComment('Id tiền tệ chính sử dụng cho tài khoản')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
                 ->addIndex('owner_id')
@@ -66,7 +66,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
                 ->addColumn('key')->setVarchar(32)->addComment('Khoá để truy xuất hạng mục')
                 ->addColumn('is_operating')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hạng mục thuộc giao dịch vận hành')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addIndex('key')
             ->addTable('accountings_transaction_categories')

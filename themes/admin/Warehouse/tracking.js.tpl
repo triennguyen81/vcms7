@@ -21,7 +21,10 @@ $('#warehouse-tracking-view-date').daterangepicker({
        '{% lang datetime_last_month = 'Tháng trước' %}': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
    },
    alwaysShowCalendars: true,
-   opens: 'left'
+   opens: 'left',
+   locale: {
+      format: 'DD-MM-YYYY'
+   }
 });
 $('#warehouse-tracking-view-date').on('apply.daterangepicker', function($e, $picker){
     var $startDate = $picker.startDate.format('YYYY-MM-DD');
@@ -201,8 +204,9 @@ $('.btn-tracking-detail').click(function(){
     }
     else {
         var $target = $('.warehouse-tracking-item-row-'+$input.data('id'));
-        $('.warehouse-tracking-item-row').hide();
-        if($target.data('show') == false) $target.show('slow').data('show', true);
+        $('.warehouse-tracking-item-row').hide()
+        .filter('.warehouse-tracking-item-row-'+$input.data('id')).data('show',false);
+        if($target.data('show') != true) $target.show('slow').data('show', true);
         else $target.data('show', false);
     }
 });

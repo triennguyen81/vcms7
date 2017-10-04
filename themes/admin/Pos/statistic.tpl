@@ -81,7 +81,7 @@
         </div>
         <div class="box-footer">
             <div class="pull-right">
-                <a title="{% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}&view=target">&gt; {% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}</a>
+                <a title="{% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ BASE_URL }}pos/sale/view/{{ pos.getId }}&view=target">&gt; {% lang pos_sale_view_target = 'Xem chi tiết bán hàng theo chỉ tiêu' %}</a>
             </div>
         </div>
     </div>

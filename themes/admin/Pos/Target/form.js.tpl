@@ -18,7 +18,10 @@ $('#pos-view-date').daterangepicker({
        '{% lang datetime_last_month = 'Tháng trước' %}': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
    },
    alwaysShowCalendars: true,
-   opens: 'left'
+   opens: 'left',
+   locale: {
+      format: 'DD-MM-YYYY'
+   }
 });
 
 $('#pos-view-date').on('apply.daterangepicker', function($e, $picker){

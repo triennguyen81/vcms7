@@ -71,8 +71,12 @@
 {% include 'Pos/form.js.tpl' %}
 {% include 'Admin/form.modal.tpl' %}
 {% include 'Admin/form.modal.js.tpl' %}
+{% include 'partials/slug.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 {% include 'Warehouse/form.input.js.tpl' %}
 {% include 'Warehouse/form.deposit.js.tpl' %}
+{% include 'Warehouse/product.modal.tpl' %}
+{% include 'Warehouse/product.modal.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock %}

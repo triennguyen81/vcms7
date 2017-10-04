@@ -1,2 +1,2 @@
-{% include 'Product/Form/modal.tpl' %}
-{% include 'Product/Form/modal.js.tpl' %}
+{% include 'Warehouse/product.modal.tpl' %}
+{% include 'Warehouse/product.modal.js.tpl' %}

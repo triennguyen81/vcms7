@@ -35,7 +35,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
          $category = $this->getByTitle($value);
          if (false === $category) {
              $category = $this->appendChild(null, array(
-                 'title' => $value,
+                 'title' => $value
              ));
          }
 
@@ -107,7 +107,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
       */
      public function suggest($keyword = '', $limit = 30) {
          if(empty(trim($keyword))) return array();
-         
+
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
             LIMIT 0,'.intval($limit);

@@ -166,7 +166,7 @@ var warehouseCreateProduct = function(data) {
         $lastSelect.val($product.id).trigger('change');
     }
     // Hide modal and reset form after finished
-    $('#modal-product').modal('hide');
-    $('#frm-product').trigger('reset');
+    $('#modal-warehouse-product').modal('hide');
+    $('#frm-warehouse-product').trigger('reset');
 }
 </script>

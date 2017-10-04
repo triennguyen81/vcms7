@@ -1,5 +1,3 @@
-{% include 'partials/slug.tpl' %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 // Reset form when modal hide
 $('#modal-product').on('hide.bs.modal', function ($event) {
@@ -69,12 +67,12 @@ $('#frm-product').validate({
                 $('#modal-product').modal('hide');
                 $('#frm-product').trigger('reset');
                 $("#product-unit").val('').trigger('change');
-                $('#admin-modal-error').hide();
+                $('#product-modal-error').hide();
             }
         })
         .fail(function( jqXHR, textStatus ) {
-            $('#admin-modal-error-message').html(data.message);
-            $('#admin-modal-error').show('slow');
+            $('#product-modal-error-message').html(data.message);
+            $('#product-modal-error').show('slow');
         });
     }
 });

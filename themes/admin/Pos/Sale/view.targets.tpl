@@ -1,4 +1,4 @@
-<table class="table table-bordered table-responsive table-hover table-striped">
+<table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang global_header_number = 'STT' %}</th>

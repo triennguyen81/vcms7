@@ -39,7 +39,7 @@
         {% endif %}
         <div class="form-group">
             <label for="description">{% lang accounting_category_description = 'Mô tả' %}</label>
-            <textarea id="description" name="description" rows="3" class="form-control">{{ category.getIntro }}</textarea>
+            <textarea id="description" name="description" rows="3" class="form-control">{{ category.getDescription }}</textarea>
         </div>
         <div class="form-group">
             <label>{% lang accounting_category_is_operating = 'Giao dịch vận hành' %}</label>
@@ -57,25 +57,10 @@
             </div>
             <p class="help-block">{% lang accounting_category_is_operating_help = 'Nhằm xác định các giao dịch trong hạng mục được tính vào giao dịch vận hành kinh doanh để tính toán lợi nhuận' %}.</p>
         </div>
-        <div class="form-group">
-            <label>{% lang category_status = 'Trạng thái' %}</label>
-            <div class="checkbox">
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="1"{{ category.getStatus or category.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                    </label>
-                </div>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="0"{{ category.getStatus is defined and category.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                    </label>
-                </div>
-            </div>
-        </div>
     </div><!-- .box-body -->
     <div class="box-footer">
         <div class="btn-group pull-right">
-            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}categories }}'"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+            <a class="btn btn-default" href="{{ MODULE_URL }}categories"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
             <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
         </div>
     </div>
