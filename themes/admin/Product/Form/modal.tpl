@@ -26,7 +26,7 @@
                             <div class="form-group col-md-6">
                                 <label for="product-sku">{{ LANG.t(REQUEST.vs(0)~'_product_code', 'Mã sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control" id="product-sku" name="sku" placeholder="">
-                                <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_code_help', 'Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016') }}.</p>
+                                <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_product_code_help', 'Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016') }}.</p>
                             </div>
                         </div>
                         <div class="row">
