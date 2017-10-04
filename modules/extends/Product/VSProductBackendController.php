@@ -730,10 +730,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
 
-        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
-
         $productIds   = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
@@ -856,11 +853,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->__editInitAttribute($product);
 
-        // $listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
-        // $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
-
         $productIds = array_keys($product->getRelatedProducts());
-        // $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
