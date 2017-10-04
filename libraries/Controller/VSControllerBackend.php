@@ -228,6 +228,8 @@ class VSControllerBackend extends VSController
     public function init()
     {
         $action = $this->request->vs(1);
+        $id = $this->request->vs(2);
+
         switch ($action) {
             case 'create':
             case 'new':
@@ -236,6 +238,9 @@ class VSControllerBackend extends VSController
                 break;
             case 'edit':
                 $this->__editProcess();
+                break;
+            case 'save':
+                empty($id)?$this->__addProcess():$this->__editProcess();
                 break;
         }
     }

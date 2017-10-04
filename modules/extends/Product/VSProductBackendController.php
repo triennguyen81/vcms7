@@ -1166,20 +1166,16 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             if ($product) {
-                // $this->__editInitAttribute();
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
-                // $this->__addInitAttribute();
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
             VSAlert::setError($errors);
             $this->view->render('Product/form', array(
-                'product'         => $this->model->parseEntity($this->request->post()),
+                'product'         => $this->model->parseInput($this->request->post()),
                 'categories'      => $categories,
-                'categorySize'    => $rootCategory->size(),
-                'listFiles'       => $files,
-                'listProductDocs' => $fileDocs,
+                'categorySize'    => $rootCategory->size()
             ));
             return;
         }
