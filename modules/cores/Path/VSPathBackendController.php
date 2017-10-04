@@ -99,7 +99,7 @@ class VSPathBackendController extends VSControllerBackend
             }
         }
 
-        $this->view->render('path/reset', array(
+        $this->view->render('path/clean', array(
             'page' => $page
         ));
     }
@@ -169,17 +169,29 @@ class VSPathBackendController extends VSControllerBackend
                         $this->model->add($data);
                     }
 
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('path_reset_add_success', 'Đường dẫn <b>%s (#%d)</b> đã được thêm thành công!'),
+                        $item->getTitle(), $item->getId()
+                    ));
+
                     continue;
                 }
 
                 $this->model->updateField($itemPath->getId(), 'alias', $aliasPath);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('path_reset_item_success', 'Đường dẫn <b>%s (#%d)</b> đã được thiết lập thành công!'),
+                    $item->getTitle(), $item->getId()
+                ));
             }
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('path/reset&module='.$moduleName.'&page='.($page+1));
+        $this->view->render('path/reset', array(
+            'module' => $moduleName,
+            'page' => $page
+        ));
     }
 
     public function switchView()
@@ -415,7 +427,7 @@ class VSPathBackendController extends VSControllerBackend
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'        => $this->model->parseEntity($this->request->post()),
+                'data'        => $this->model->parseInput($this->request->post()),
                 'list'        => $list,
                 'edit'        => true,
                 'nonredirect' => VSPath::NON_REDIRECT,
