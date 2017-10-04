@@ -34,7 +34,7 @@ class VSConverterBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::load($this);
+        // $this->model = VSModel::load($this);
     }
 
     public function custom()
@@ -190,7 +190,7 @@ class VSConverterBackendController extends VSControllerBackend
             return;
         }
 
-        $realModule = VSVirtual::translateModule($module);
+        $realModule = $module;
         $db         = new VSConverterDB();
 
         $sql = 'SELECT modules_version FROM ' . TABLE_PREFIX . 'modules ' .

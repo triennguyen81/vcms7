@@ -52,4 +52,8 @@ class VSConverterInstall extends VSInstaller implements VSInstallerInterface
 
     }
 
+    public function createData()
+    {
+
+    }
 }
