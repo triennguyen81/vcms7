@@ -19,12 +19,12 @@
                     <div class="box-body">
                         <div class="row">
                             <div class="form-group col-md-6">
-                                <label for="product-title">{{ LANG.t(REQUEST.vs(0)~'_title', 'Tên sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                <label for="product-title">{{ LANG.t(REQUEST.vs(0)~'_product_title', 'Tên sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control inputSlug" id="product-title" name="title" placeholder="">
                                 <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_title_help', 'Ví dụ: Macbook Pro Retina - Mid 2016') }}.</p>
                             </div>
                             <div class="form-group col-md-6">
-                                <label for="product-sku">{{ LANG.t(REQUEST.vs(0)~'_code', 'Mã sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                <label for="product-sku">{{ LANG.t(REQUEST.vs(0)~'_product_code', 'Mã sản phẩm') }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control" id="product-sku" name="sku" placeholder="">
                                 <p class="help-block">{{ LANG.t(REQUEST.vs(0)~'_code_help', 'Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016') }}.</p>
                             </div>
@@ -32,7 +32,7 @@
                         <div class="row">
                             {% if SETTING.s(REQUEST.vs(0) ~ '_product_price', 0) %}
                             <div class="form-group col-md-6">
-                                <label for="product-price">{{ LANG.t(REQUEST.vs(0)~'_price', 'Giá bán') }}</label>
+                                <label for="product-price">{{ LANG.t(REQUEST.vs(0)~'_product_price', 'Giá bán') }}</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control vsnumber" id="product-price" name="price" placeholder="" style="text-align: right;" />
                                     <span class="input-group-addon">{% lang global_currency_default = 'đ' %}</span>
