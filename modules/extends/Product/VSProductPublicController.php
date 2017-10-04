@@ -154,6 +154,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $categories = $this->modelCategory->getLevels($parentCategory->getId());
+            VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
 
             $products = [];
@@ -179,9 +180,7 @@ class VSProductPublicController extends VSControllerPublic
             foreach ($categoryPath as $pathItem) {
                 $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
             }
-            if (!VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1) && empty($categoryPath)) {
-                $this->view->clearNav();
-            }
+
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,
