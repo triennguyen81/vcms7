@@ -172,9 +172,9 @@ class VSProductPublicController extends VSControllerPublic
 
             // Get category path to build breadcrumb
             $categoryPath = $this->modelCategory->getPath($categoryId);
-            if (!empty($categoryPath)) {
-                VSArray::pop($categoryPath);
-            }
+            /*if (!empty($categoryPath)) {
+            VSArray::pop($categoryPath);
+            }*/
 
             // Build breadcrumb
             foreach ($categoryPath as $pathItem) {
@@ -184,7 +184,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,
-                'products' => $products
+                'products'       => $products,
             ));
         } catch (VSException $e) {
             VSDebug::logError($e->message());
