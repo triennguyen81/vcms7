@@ -99,7 +99,9 @@ class VSPathBackendController extends VSControllerBackend
             }
         }
 
-        VSRedirect::to('path/clean&page='.($page+1));
+        $this->view->render('path/reset', array(
+            'page' => $page
+        ));
     }
 
     /**
@@ -299,8 +301,11 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
+            $this->model->start();
             $this->model->setValidate();
             $this->model->addByReal($real, $alias);
+            $this->model->end();
+
             $msg = $this->lang->t('path_update_success', 'Hệ thống đường dẫn được cập nhật thành công');
             VSAlert::setSuccess($msg);
             VSRedirect::to('path');
@@ -419,7 +424,8 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
-            $data['alias'] = trim($data['alias'],'/ \t\n\r\0\x0B');
+            $data['alias'] = trim($data['alias']);
+            $data['alias'] = trim($data['alias'],'/');
             if(empty($data['alias'])) $data['alias'] = 'home';
 
             $data = $this->model->validate($data['real'], $data['alias']);

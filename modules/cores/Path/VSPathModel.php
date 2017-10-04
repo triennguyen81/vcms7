@@ -787,7 +787,6 @@ class VSPathModel extends VSPath
         }
 
         // Begining transaction
-        $this->start();
         $result = $this->update(
             array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
             array($this->_fieldPrefix . 'real' => $real)
@@ -815,7 +814,6 @@ class VSPathModel extends VSPath
                     'path_update_nonredirect_error'
                 );
             }
-            $this->end();
             return;
         }
 
@@ -832,10 +830,7 @@ class VSPathModel extends VSPath
             $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
         );
 
-        parent::setNoCommit();
         parent::add($data);
-
-        $this->end();
     }
 
     /**

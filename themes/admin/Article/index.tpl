@@ -169,7 +169,7 @@
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
                                 <hasperm>
-                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}

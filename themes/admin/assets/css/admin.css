@@ -25,3 +25,5 @@ body { margin-top: 35px !important;}
 #new-panel ul li:not(:last-child) { border-bottom: 1px dashed #ccc; }
 #new-panel ul li a { color: #666; }
 #new-panel ul li a:hover { color: #20abe2; }
+
+#seo-panel input[type='text'], #seo-panel textarea { color: #000; }
