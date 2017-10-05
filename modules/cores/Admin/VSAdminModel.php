@@ -156,16 +156,17 @@ class VSAdminModel extends VSAdmin
         if (false === $admin) {
             // Creating account from REST
             $adminId = $this->add(array(
-                'email'       => $data['email'],
-                'password'    => '@vs' . VSString::randomText(64) . '!?',
-                'first_name'  => $data['firstName'],
-                'last_name'   => $data['last_name'],
-                'avatar'      => $data['avatar'],
-                'language_id' => $data['languageId'],
-                'phone'       => $data['phone'],
-                'address'     => $data['address'],
-                'rest_id'     => $data['id'],
-                'status'      => 1
+                'email'                 => $data['email'],
+                'password'              => '@vs' . VSString::randomText(64) . '!?',
+                'first_name'            => $data['firstName'],
+                'last_name'             => $data['last_name'],
+                'avatar'                => $data['avatar'],
+                'language_id'           => $data['languageId'],
+                'phone'                 => $data['phone'],
+                'address'               => $data['address'],
+                'rest_id'               => $data['id'],
+                'status'                => 1,
+                'force_change_password' => 0,
             ));
 
             $admin = $this->getItem($adminId);
