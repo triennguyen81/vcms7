@@ -1,4 +1,4 @@
-<form id="frm-file-upload" method="post" action="{{ MODULE_URL }}upload/{{ REQUEST.vs(1) ~ browserUrl }}" enctype="multipart/form-data">
+<form id="frm-file-upload" method="post" action="{{ MODULE_URL }}upload/{{ REQUEST.vs(1) ~ returnURL }}" enctype="multipart/form-data">
 	<div class="row">
 		<div class="col-md-12">
 			<div class="form-group btn-group">

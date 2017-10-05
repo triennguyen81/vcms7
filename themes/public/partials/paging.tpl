@@ -1,32 +1,32 @@
 {% set pagingURL = BASE_URL ~ REQUEST.get('vs') %}
+{% if paramString is not empty %}
+    {% set pagingURL = pagingURL ~ '&' ~ paramString|join('&') %}
+{% endif %}
 {% if paging %}
-<nav class="pull-right">
-    <ul class="pagination">
-        {% set currentpage = REQUEST.get('page') %}
+    <div class="paginations">
+        <ul class="pager">
+        {% set currentpage = REQUEST.get('page') ? REQUEST.get('page') : 1 %}
+        {% if paging|length > 1 and currentpage != 1 %}
+            <li class="previous">
+                <a href="{{ pagingURL ~ ((currentpage - 1 > 1) ? '?page=' ~ (currentpage - 1)) }}" title="{{ LANG.t('global_paging_previous',"Trang trước") }}">&larr;</a>
+            </li>
+        {% endif %}
         {% for key,page in paging %}
-            {% if key == 'first' %}
-                <li{{ currentpage == 1 ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page=1" title="{{ LANG.t('global_paging_first', 'Trang đầu') }}">
-                        <i class="fa fa-angle-left" aria-hidden="true"></i>
-                    </a>
-                </li>
-            {% elseif key =='last' %}
-                <li{{ currentpage == page ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page={{ page }}" title="{{ LANG.t('global_paging_last', 'Trang cuối') }}">
-                        <i class="fa fa-angle-right" aria-hidden="true">
-                    </a>
-                </li>
-            {% elseif page == '...' %}
-                <li><a href="#">...</a></li>
+            {% if page == '...' %}
+                <li><a>...</a></li>
+            {% elseif (currentpage == page) %}
+                <li class="active"><a>{{ page }}</a></li>
             {% else %}
-                <li{{ currentpage == page ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page={{ page }}" title="{{ LANG.t('global_paging_no', 'Trang') }} {{ page }}">
-                        {{ page }}
-                    </a>
+                <li>
+                    <a href="{{ pagingURL ~ (page > 1 ? '?page=' ~ page) }}" title="{{ LANG.t('global_paging_no', 'Trang') }} {{ page }}">{{ page }}</a>
                 </li>
             {% endif %}
         {% endfor %}
-    </ul>
-</nav>
-<div class="clearfix"></div>
+        {% if paging|length > 1 and currentpage != paging|last %}
+            <li class="next">
+                <a href="{{ pagingURL }}&page={{ currentpage + 1 }}" title="{{ LANG.t('global_paging_next',"Trang sau") }}">&rarr;</a>
+            </li>
+        {% endif %}
+        </ul>
+    </div>
 {% endif %}

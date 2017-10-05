@@ -34,8 +34,10 @@ class VSAdminFailedLoginEntity extends VSEntity
     public function init($data = array(), $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
-        $this->__lockUntil = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $data[$fieldPrefix.'lock_until']);
-
+        if(!empty($data[$fieldPrefix.'lock_until'])) {
+            $this->__lockUntil = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $data[$fieldPrefix.'lock_until']);
+        }
+        
         return $this;
     }
 

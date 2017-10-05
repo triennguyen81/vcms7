@@ -1,5 +1,5 @@
 <div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
-    <a title="{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ MODULE_URL }}sale/view/{{ pos.getId }}">
+    <a title="{% lang pos_view_sale_activity = 'Xem hoạt động bán hàng của cửa hàng' %}{{ pos.getId?': '~pos.getTitle }}" href="{{ BASE_URL }}pos/sale/view/{{ pos.getId }}">
         <div class="info-box">
             <span class="info-box-icon bg-aqua">
                 <i class="fa fa-usd"></i>
@@ -10,7 +10,7 @@
                     {% set saleTotal = saleStatistic.sales.total %}
                     {% set saleTarget = saleStatistic.totalSaleTargetByDateRange(dateRange) %}
                     <small>$</small> {{ saleTotal|number_format(2) }}
-                    <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span>)</small>
+                    <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span> {% lang pos_target_lower = 'Chỉ tiêu' %})</small>
                 </span>
                 <span class="help-block">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>
             </div>

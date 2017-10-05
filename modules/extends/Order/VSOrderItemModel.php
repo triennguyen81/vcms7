@@ -8,41 +8,64 @@
  * @version 1.0
  */
 
- class VSOrderItemModel extends VSModelBackend
- {
-     protected $_tableName          = TABLE_PREFIX . 'orders_products';
-     protected $_primaryKey         = 'orders_products_id';
-     protected $_fieldPrefix        = 'orders_products_';
+class VSOrderItemModel extends VSModelBackend
+{
+    protected $_tableName   = TABLE_PREFIX . 'orders_products';
+    protected $_primaryKey  = 'orders_products_id';
+    protected $_fieldPrefix = 'orders_products_';
 
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
+    /**
+     * Edit an order item. The new total of order should be edited too.
+     * @param  integer $orderItemId
+     * @param  array   $data
+     * @return VSOrderItemEntity
+     */
+    public function edit($orderItemId = 0, $data = array()) {
+        $item = parent::getItem($orderItemId);
+        // Calculate balance for order
+        $balance = $data['total']-$item->getTotal();
+        $modelOrder = VSModel::load('Order');
+        $order = $modelOrder->getItem($item->getOrderId());
+        $orderTotal = $order->getTotal()+$balance;
 
-     public function getByOrderId($orderId = 0) {
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix."order_id" => $orderId
-         ));
+        parent::edit($item->getId(), $data);
+        $modelOrder->edit($order->getId(), array(
+            'total' => $orderTotal
+        ));
 
-         $items = array();
+        return $item;
+    }
+
+    public function getByOrderId($orderId = 0)
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . "order_id" => $orderId,
+        ));
+
+        $items = array();
         //  $productIds = array();
-         foreach($data as $row) {
-             $item = $this->parseEntity($row);
-             $items[$item->getId()] = $item;
+        foreach ($data as $row) {
+            $item                  = $this->parseEntity($row);
+            $items[$item->getId()] = $item;
             //  $productIds[] = $item->getProductId();
-         }
+        }
 
         //  $modelProduct = VSModel::load("Product");
         //  $products = $modelProduct->getByIds($productIds);
         //  foreach($items as $item) {
         //      if(!isset($products[$item->getProductId()])) continue;
-         //
+        //
         //     $item->setProduct($products[$item->getProductId()]);
         //  }
 
-         $this->_items += $items;
+        $this->_items += $items;
 
-         return $items;
-     }
- }
+        return $items;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+}

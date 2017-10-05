@@ -839,9 +839,9 @@ class VSProductModel extends VSModelBackend
 
         $sql = 'SELECT count(p.' . $this->_primaryKey . ') FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
-        'ON co.' . $this->_categoryObjectPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'ON co.' . $this->_categoryObjectPrefix . 'object_id = p.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_categoryObjectPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_categoryObjectPrefix . 'categories_id=' . intval($categoryId);
+        'WHERE co.' . $this->_categoryObjectPrefix . 'category_id=' . intval($categoryId);
 
         $result = $this->query($sql);
 
@@ -860,9 +860,9 @@ class VSProductModel extends VSModelBackend
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
-        'ON co.' . $this->_categoryObjectPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'ON co.' . $this->_categoryObjectPrefix . 'object_id = p.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_categoryObjectPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_categoryObjectPrefix . 'categories_id=' . intval($categoryId);
+        'WHERE co.' . $this->_categoryObjectPrefix . 'category_id=' . intval($categoryId);
 
         if ($pageSize === '') {
             $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
@@ -1000,8 +1000,8 @@ class VSProductModel extends VSModelBackend
             $categoryIds = VSArray::removeEmpty($filters['categories']);
             if (!empty($categoryIds)) {
                 $joinSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
-                'ON co.' . $this->_categoryObjectPrefix . 'item_id=p.' . $this->_primaryKey;
-                $condition[] = 'co.' . $this->_categoryObjectPrefix . 'categories_id IN (' . VSString::implode(',', $categoryIds) . ')';
+                'ON co.' . $this->_categoryObjectPrefix . 'object_id=p.' . $this->_primaryKey;
+                $condition[] = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')';
             }
         }
 
@@ -1082,13 +1082,13 @@ class VSProductModel extends VSModelBackend
             $countSql    = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
             $searchSql   = $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
-            'ON co.' . $this->_categoryObjectPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+            'ON co.' . $this->_categoryObjectPrefix . 'object_id = p.' . $this->_primaryKey . ' ' .
             'AND co.' . $this->_categoryObjectPrefix . 'object_type = ? ' .
             'WHERE p.' . $this->_fieldPrefix . 'lang = ? ';
 
             if (empty($title)) {
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND co.' . $this->_categoryObjectPrefix . 'categories_id = ? ';
+                $searchSql .= 'AND co.' . $this->_categoryObjectPrefix . 'category_id = ? ';
             } else {
                 $arrayBind[] = '%{$title}%';
                 $arrayBind[] = '%{$title}%';
@@ -1100,7 +1100,7 @@ class VSProductModel extends VSModelBackend
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'sku LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ' .
-                'AND co.' . $this->_categoryObjectPrefix . 'categories_id = ? ';
+                'AND co.' . $this->_categoryObjectPrefix . 'category_id = ? ';
             }
         } else {
             $arrayBind[] = 'Product';
@@ -1111,7 +1111,7 @@ class VSProductModel extends VSModelBackend
             if (!empty($cate)) {
                 $arrayBind[] = 'Product';
                 $searchSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
-                'ON co.' . $this->_categoryObjectPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+                'ON co.' . $this->_categoryObjectPrefix . 'object_id = p.' . $this->_primaryKey . ' ' .
                 'AND co.' . $this->_categoryObjectPrefix . 'object_type = ? ';
             }
 
@@ -1134,7 +1134,7 @@ class VSProductModel extends VSModelBackend
 
             if (!empty($cate)) {
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND co.' . $this->_categoryObjectPrefix . 'categories_id = ? ';
+                $searchSql .= 'AND co.' . $this->_categoryObjectPrefix . 'category_id = ? ';
             }
         }
 

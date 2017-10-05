@@ -23,7 +23,7 @@
         <div class="box-body table-responsive no-padding">
             <div class="col-md-12">
                 {% include 'Accounting/Transaction/view.filter.tpl' %}
-                <table class="table dataTable table-responsive table-hover table-striped">
+                <table class="vs-table vs-table-bordered table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
                             <th style="width: 80px">{% lang accounting_transaction_header_date = 'Ngày' %}</th>
@@ -70,6 +70,7 @@
                             <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalDeposit|number_format(2) }}</b></td>
                             <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalWithdraw|number_format(2) }}</b></td>
                             <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></td>
+                            <td colspan=2>&nbsp;</td>
                         </tr>
                     </tfoot>
                 </table>

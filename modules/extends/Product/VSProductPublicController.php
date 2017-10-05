@@ -38,9 +38,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
 
         // Module breadcrumb
-        if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
-            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+        if (VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
         }
     }
 
@@ -116,6 +115,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (VSSetting::s('product_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
         $filters = array(
@@ -134,7 +134,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'products' => $products,
+            'products'   => $products,
+            'categories' => $categories,
         ));
     }
 
@@ -153,24 +154,37 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $categories = $this->modelCategory->getLevels($parentCategory->getId());
+            VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+
+            $products = [];
+            if (VSSetting::s('product_public_categories_load_products_for_leaves', 0)) {
+                $leaves = [];
+                foreach ($categories as $category) {
+                    if ($category->isLeaf()) {
+                        $leaves[$category->getId()] = $category;
+                    }
+                }
+
+                $products = $this->model->loadByCategories($leaves);
+                VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+            }
+
             // Get category path to build breadcrumb
             $categoryPath = $this->modelCategory->getPath($categoryId);
-            // if(!empty($categoryPath)) VSArray::shift($categoryPath);
-            if (!empty($categoryPath)) {
-                VSArray::pop($categoryPath);
-            }
+            /*if (!empty($categoryPath)) {
+            VSArray::pop($categoryPath);
+            }*/
 
             // Build breadcrumb
             foreach ($categoryPath as $pathItem) {
                 $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
             }
-            if (!VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1) && empty($categoryPath)) {
-                $this->view->clearNav();
-            }
+
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,
+                'products'       => $products,
             ));
         } catch (VSException $e) {
             VSDebug::logError($e->message());
@@ -194,16 +208,12 @@ class VSProductPublicController extends VSControllerPublic
         // Get category path to build breadcrumb
         $categoryPath = $this->modelCategory->getPath($id);
         // if(!empty($categoryPath)) VSArray::shift($categoryPath);
-        if (!empty($categoryPath)) {
+        if (empty($categoryPath)) {
             VSArray::pop($categoryPath);
         }
-
         // Build breadcrumb
         foreach ($categoryPath as $pathItem) {
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
-        }
-        if (!VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1) && empty($categoryPath)) {
-            $this->view->clearNav();
         }
 
         // Set meta information
@@ -278,7 +288,6 @@ class VSProductPublicController extends VSControllerPublic
             // Get products in same categories
             if (VSSetting::s('product_public_detail_show_same_categories', 0)) {
                 $sameCategories = $product->parents();
-                VSArray::shift($sameCategories);
 
                 $sameCategoryProducts = $this->model->getByCategoryIds(VSArray::keys($sameCategories), array(
                     'limit'         => VSSetting::s('product_public_detail_same_categories_limit', 12),

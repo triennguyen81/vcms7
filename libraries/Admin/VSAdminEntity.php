@@ -62,7 +62,7 @@ class VSAdminEntity extends VSEntity
      * @param  VSFailedLoginEntity $failedLogin [description]
      * @return VSAdminEntity - The admin added failed login.
      */
-    public function addFailedLogin(VSFailedLoginEntity $failedLogin) {
+    public function addFailedLogin(VSAdminFailedLoginEntity $failedLogin) {
         $this->__failedLogins[$failedLogin->getId()] = $failedLogin;
         return $this;
     }

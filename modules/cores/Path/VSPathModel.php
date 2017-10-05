@@ -537,8 +537,8 @@ class VSPathModel extends VSPath
             );
         }
         // Remove base URL
-        $real = VSString::replace($real,VSURL::base());
-        $alias = VSString::replace($alias,VSURL::base());
+        $real = VSString::replace($real,BASE_URL);
+        $alias = VSString::replace($alias,BASE_URL);
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
@@ -632,6 +632,7 @@ class VSPathModel extends VSPath
             'real'  => $real,
             'alias' => $alias,
         );
+
         return $data;
     }
 
@@ -787,7 +788,6 @@ class VSPathModel extends VSPath
         }
 
         // Begining transaction
-        $this->start();
         $result = $this->update(
             array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
             array($this->_fieldPrefix . 'real' => $real)
@@ -815,7 +815,6 @@ class VSPathModel extends VSPath
                     'path_update_nonredirect_error'
                 );
             }
-            $this->end();
             return;
         }
 
@@ -832,10 +831,7 @@ class VSPathModel extends VSPath
             $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
         );
 
-        parent::setNoCommit();
         parent::add($data);
-
-        $this->end();
     }
 
     /**

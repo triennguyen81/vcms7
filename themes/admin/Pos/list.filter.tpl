@@ -22,7 +22,7 @@
             <input name="date_range" type="hidden" id="pos-list-date-range" />
         </div>
     </div>
-    <div class="col-md-2 col-xs-6 form-group">
+    <div class="col-md-3 col-xs-6 form-group">
         <label>&nbsp;</label>
         <div class="btn-group" style="display: block">
             <button type="submit" class="btn btn-info"><i class="fa fa-filter"></i> {% lang pos_btn_filter = 'Xem' %}</button>

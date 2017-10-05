@@ -1,4 +1,4 @@
-<table class="table table-bordered table-responsive table-hover table-striped">
+<table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
@@ -13,7 +13,7 @@
             <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
         </tr>
         <tr>
-            <td align="right" class="text-red"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>
+            <td align="right" class="text-blue"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>
         </tr>
     </thead>
     <tbody>

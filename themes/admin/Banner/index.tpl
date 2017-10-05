@@ -54,21 +54,19 @@
                 {% for key, row in list %}
                     <tr>
                         {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
-                    {% if SETTING.s('banner_id_button', 1) %}
-
-                            <td>
-                                <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ row.getId }}">
-                            </td>
-                        {% endif %}
+                            {% if SETTING.s('banner_id_button', 1) %}
+                                <td>
+                                    <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ row.getId }}">
+                                </td>
+                            {% endif %}
                         {% endif %}
                         <td>{{ row.getId }}</td>
                         <td>
-                            {% if FILE.getFeatured(row) is not empty %}
-                                {{ FILE.getFeatured(row).getThumbURL(100, 90) }}
-                                <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
-                                </a>
-                            {% endif %}
+                        {% if FILE.getFeatured(row) is not empty %}
+                            <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
+                            </a>
+                        {% endif %}
                         </td>
                         <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         <td>{{ row.getDescription }}</td>

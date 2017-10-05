@@ -56,7 +56,7 @@
 				{% if browserSetting.url(0) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][link]"{% else %} data-id="{{ fileData.id }}" data-field="link"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.url }}" />
+				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][link]"{% else %} data-id="{{ fileData.id }}" data-field="link"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.link }}" />
 				</div>
 				{% endif %}
 				{% if browserSetting.order(0) %}

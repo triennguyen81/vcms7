@@ -151,6 +151,13 @@ class VSAccountingModel extends VSModelERP
             $data['deposit'] = $data['amount'];
             $data['balance'] = $accounting->getBalance() + $data['amount'];
         } else {
+            if($accounting->getBalance() < $data['amount']) {
+                throw new VSException(
+                    'Số dư trong quỹ không đủ để chi, vui lòng nhập thêm tiền vào sổ quỹ',
+                    'accounting_balance_not_enough'
+                );
+            }
+            
             $data['withdraw'] = $data['amount'];
             $data['balance']  = $accounting->getBalance() - $data['amount'];
         }

@@ -77,17 +77,16 @@ class VSMenuPublicModel extends VSMenu
 
     public function getForSitemap() {
         try {
-            $rootId = $this->getRoot();
-            $levels = $this->getLevels($rootId);
+            $root = $this->getRoot();
+            $levels = $this->getLevels($root->getId());
         }
         catch(VSException $e) { return array(); }
 
         $menuItems = array();
-        foreach($levels as $id => $level) {
-            if($id == $rootId || $level < 2) continue;
-            $node = $this->_items[$id];
-            $node->setLevel($level-1);
-            $menuItems[$id] = $node;
+        foreach($levels as $item) {
+            if($item->getLevel() < 2) continue;
+            $item->setLevel($item->getLevel()-1);
+            $menuItems[$item->getId()] = $item;
         }
 
         return $menuItems;

@@ -730,10 +730,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
 
-        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
-
         $productIds   = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
@@ -856,11 +853,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->__editInitAttribute($product);
 
-        // $listFiles       = $this->modelFile->getDataByListIds('product', $product->getId());
-        // $listProductDocs = $this->modelFile->getDataByListIds('product_doc', $product->getId());
-
         $productIds = array_keys($product->getRelatedProducts());
-        // $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
@@ -1166,20 +1159,16 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             if ($product) {
-                // $this->__editInitAttribute();
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
-                // $this->__addInitAttribute();
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
             VSAlert::setError($errors);
             $this->view->render('Product/form', array(
-                'product'         => $this->model->parseEntity($this->request->post()),
+                'product'         => $this->model->parseInput($this->request->post()),
                 'categories'      => $categories,
-                'categorySize'    => $rootCategory->size(),
-                'listFiles'       => $files,
-                'listProductDocs' => $fileDocs,
+                'categorySize'    => $rootCategory->size()
             ));
             return;
         }

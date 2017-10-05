@@ -22,7 +22,6 @@ class VSArticleModel extends VSModelBackend
     protected $_tableObject  = TABLE_PREFIX . 'articles_objects';
     protected $_objectPrefix = 'articles_objects_';
 
-    private $__lang;
     protected $_useCategory = true;
 
     /**
@@ -420,12 +419,12 @@ class VSArticleModel extends VSModelBackend
             }
 
             // Get categories
-            $categoryModel       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
             $requestModule       = VSRequest::vs(0);
             $categories          = array();
             if (!empty($requestModule)) {
-                $categories = $categoryModel->getByModule($requestModule);
+                $categories = $modelCategory->getByModule($requestModule);
             }
             $modelCategoryObject->mapItems($items, $categories);
         }
@@ -457,8 +456,8 @@ class VSArticleModel extends VSModelBackend
         $isSearch = false;
         $sql      = 'SELECT a.* FROM ' . $this->_tableName . ' a ';
         // Get categories
-        $categoryModel       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         /**
          * Determine condition
@@ -474,7 +473,7 @@ class VSArticleModel extends VSModelBackend
 
         $categories = array();
         if (!empty($requestModule)) {
-            $categories = $categoryModel->getByModule($requestModule);
+            $categories = $modelCategory->getByModule($requestModule);
         }
 
         // Virtual filter
@@ -532,25 +531,25 @@ class VSArticleModel extends VSModelBackend
         return $articles;
     }
 
-    public function getByCategory($id = 0)
+    public function getByCategory($categoryId = 0, $paging = true)
     {
-        $categoryModel       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $requestModule = VSRequest::vs(0);
         $categories    = array();
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $categories = $categoryModel->getByModule($requestModule);
+            $categories = $modelCategory->getByModule($requestModule);
         }
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_categoryObjectTable . ' co
             ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . '
             AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . '
-            WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($id) . '
+            WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($categoryId) . '
             ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
-        $data     = $this->getPagingByCustomSQL($sql);
+        $data     = $this->getPagingByCustomSQL($sql, null, $paging);
         $articles = array();
 
         foreach ($data as $k => $v) {

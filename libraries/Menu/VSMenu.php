@@ -99,7 +99,9 @@ class VSMenu extends VSBinaryTree
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->init($row);
 
-            if(null === $this->admin && $jsonCacheEntity->getVisible() == VSMenuVisible::ADMIN) continue;
+            if (null === $this->admin && $jsonCacheEntity->getVisible() == VSMenuVisible::ADMIN) {
+                continue;
+            }
 
             $menuItems[$jsonCacheEntity->getId()] = $jsonCacheEntity;
         }
@@ -148,10 +150,10 @@ class VSMenu extends VSBinaryTree
 
             // Remove first item, it's the root of menu.
             VSArray::shift($menuItems);
-            foreach($menuItems as $menuItem) {
-                if($menuItem->getVisible() == VSMenuVisible::NONE
-                || ($menuItem->getVisible() == VSMenuVisible::ADMIN
-                && null === $this->admin)) {
+            foreach ($menuItems as $menuItem) {
+                if ($menuItem->getVisible() == VSMenuVisible::NONE
+                    || ($menuItem->getVisible() == VSMenuVisible::ADMIN
+                        && null === $this->admin)) {
                     unset($menuItems[$menuItem->getId()]);
                 }
             }
@@ -209,6 +211,6 @@ class VSMenu extends VSBinaryTree
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin   = VSAdmin::getInstance()->getAuthenticated();
     }
 }

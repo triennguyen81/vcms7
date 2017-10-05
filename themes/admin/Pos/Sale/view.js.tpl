@@ -16,7 +16,10 @@ $('#pos-sale-view-date').daterangepicker({
        '{% lang datetime_last_month = 'Tháng trước' %}': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
    },
    alwaysShowCalendars: true,
-   opens: 'left'
+   opens: 'left',
+   locale: {
+      format: 'DD-MM-YYYY'
+   }
 });
 $('#pos-sale-view-date').on('apply.daterangepicker', function($e, $picker){
     var $startDate = $picker.startDate.format('YYYY-MM-DD');
@@ -108,8 +111,9 @@ $('.record-btn-sale-detail').click(function(){
  }
  else {
      var $target = $('.pos-sale-item-row-'+$input.data('id'));
-     $('.pos-sale-item-row').hide();
-     if($target.data('show') == false) $target.show('slow').data('show', true);
+     $('.pos-sale-item-row').hide()
+     .filter('.pos-sale-item-row-'+$input.data('id')).data('show',false);
+     if($target.data('show') != true) $target.show('slow').data('show', true);
      else $target.data('show', false);
  }
 });
