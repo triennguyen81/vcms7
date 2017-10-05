@@ -29,12 +29,12 @@ class VSEmailPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được đăng ký.');
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $this->model->add($data);
 
                 $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
-                VSAlert::setSuccess($message);
+                VSAlert::setSuccess($message, $this->lang->t('email_success_title', 'Xin cảm ơn'));
                 VSSessionFlash::set('email_subscribe_success_message', $message);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
