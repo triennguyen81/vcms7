@@ -29,7 +29,7 @@ VSCookie::start();
 VSPath::getInstance()->check();
 
 // Log access
-if (VSModule::checkInstall('Log')) {
+if (VSModule::checkInstall('Log') && !VSSetting::s('log_disable', 1)) {
     VSLog::getInstance()->logAccess();
 }
 
