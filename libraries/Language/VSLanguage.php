@@ -195,7 +195,14 @@ class VSLanguage extends VSModelBackend
         if (empty($this->_itemModel)) {
             throw new VSException(__METHOD__ . ' - Language item model isn\'t loaded');
         }
-        return $this->_itemModel->getText($key, $defaultValue);
+
+        $text = $this->_itemModel->getText($key, $defaultValue);
+
+        $admin = VSAdmin::getInstance()->getAuthenticated();
+        if(null !== $admin && $admin->mode() == 'language'
+        && VSSetting::s('admin_language_mode_listing_item', 1) == 1) $this->addPageLanguageItem($key, $text);
+
+        return $text;
     }
 
     public function set($key, $value = '')

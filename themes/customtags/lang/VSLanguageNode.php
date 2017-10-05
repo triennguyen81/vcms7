@@ -73,8 +73,6 @@ class VSLanguageNode extends \Twig_Node
 
         if($admin instanceof VSAdminEntity
         && $admin->mode() == 'language') {
-            if(VSSetting::s('admin_language_mode_listing_item', 1) == 1) $lang->addPageLanguageItem($key, $text);
-            
             if (!$noEdit) {
                 echo '<a href="#" id="lang_key" class="editable-text" data-type="text" data-pk="' .
                     $key . '" data-value="' . $text . '" data-url="' . BASE_URL . BASE_ADMIN . '?vs=language/quickedit">' .

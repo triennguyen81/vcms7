@@ -1,10 +1,10 @@
 {% if ADMIN.getId and ADMIN.mode == 'language' %}
 <style type="text/css">
-#admin-language-mode { position: absolute; top: 40px; right: 5px; background: #20abe2; z-index: 10001; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 20px; }
+#admin-language-mode { position: fixed; top: 40px; right: 5px; background: #20abe2; z-index: 10001; border: 1px solid #ccc; width: 40px; height: 40px; border-radius: 20px; }
 #admin-language-mode a { display: block; padding: 10px; }
 #admin-language-mode a:visited, #admin-language-mode a:link { color: white; }
 #admin-language-mode a:hover { color: black; }
-#admin-language-items { position: absolute; top: 40px; right: 50px; background: white; z-index: 10001; border: 1px solid #ccc; }
+#admin-language-items { position: fixed; top: 40px; right: 50px; background: white; z-index: 10001; border: 1px solid #ccc; }
 #admin-language-items .text-green { color: #00a65a; }
 #admin-language-items .text-red { color: red; }
 #admin-language-items-container { max-height: 600px; overflow: scroll; }
