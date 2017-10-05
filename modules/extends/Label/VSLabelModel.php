@@ -398,7 +398,8 @@ class VSLabelModel extends VSBinaryTree
 
         // Check if parent id has changed
         if ($oldItem->getParentId() != $parentId) {
-            $this->moveNodeAtIndex($id, $$parentId);
+            $parent = $this->getNode($parentId);
+            $result = $this->moveNodeAtIndex($oldItem, $parentNode);
         }
 
         return $this->updateNode($id, $data);
