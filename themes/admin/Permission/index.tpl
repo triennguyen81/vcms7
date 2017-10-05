@@ -68,8 +68,9 @@
                     <p class="help-block">{{ permission.getDescription }}</p>
                 </td>
                 <td>{{ permission.getPath }}</td>
-                <td id="td-{{ permission.getId }}">{% if permission.getStatus %}<a href="javascript:setStatus({{ permission.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ permission.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                <td id="td-{{ permission.getId }}">
+                    <a class="vs-status" data-id="{{ permission.getId }}" data-status={{ permission.getStatus?'true':'false' }} href="#" title="{% if permission.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ permission.getStatus?'on':'off' }}"></i></a>
+                </td>
                 <td><a href="{{ MODULE_URL }}edit/{{ permission.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                 <td><a href="{{ MODULE_URL }}delete/{{ permission.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
