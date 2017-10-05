@@ -11,7 +11,7 @@
 class VSVirtualModel extends VSVirtual
 {
     private static $__instance = null;
-    
+
     /**
      * GetInstance
      * @return $__instance
@@ -40,8 +40,6 @@ class VSVirtualModel extends VSVirtual
     public function remove($moduleId = 0) {
         $module = $this->getItem($moduleId);
 
-        $this->start();
-        parent::setNoCommit();
         parent::remove($moduleId);
 
         $model = VSModel::load($module->getParentClass());
@@ -50,14 +48,11 @@ class VSVirtualModel extends VSVirtual
         ));
 
         if($result === false) {
-            $this->back();
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình xoá nội dung module %s thất bại',
                 'virtual_delete_content_error', $module->getName()
             );
         }
-
-        $this->end();
 
         return true;
     }

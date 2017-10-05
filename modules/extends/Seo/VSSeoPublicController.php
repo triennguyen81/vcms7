@@ -8,9 +8,10 @@
  * @version 1.0
  */
 
-class VSSeoPublicController extends VSControllerPublic {
-    private $__instance = null;
-    private $__cachePath = VS_CACHE_PATH."sitemap/";
+class VSSeoPublicController extends VSControllerPublic
+{
+    private $__instance      = null;
+    private $__cachePath     = VS_CACHE_PATH . "sitemap/";
     private $__cacheLiveTime = 86400; // One day, in second
 
     /**
@@ -30,34 +31,39 @@ class VSSeoPublicController extends VSControllerPublic {
     {
         parent::__construct();
 
-        $this->model         = VSModel::load($this);
+        $this->model = VSModel::load($this);
     }
 
-    public function sitemap() {
-        $sitemapFile = $this->request->vs(2);
-        $fileExtension = VSString::getLast($sitemapFile,".");
+    public function sitemap()
+    {
+        $sitemapFile   = $this->request->vs(2);
+        $fileExtension = VSString::getLast($sitemapFile, ".");
 
-        $methodName = "__".$fileExtension."Sitemap";
-        if(!method_exists($this, $methodName)) {
+        $methodName = "__" . $fileExtension . "Sitemap";
+        if (!method_exists($this, $methodName)) {
             $this->__sitemapError();
         }
 
-        $fileName = VSString::getFirst($sitemapFile,".");
+        $fileName = VSString::getFirst($sitemapFile, ".");
         $this->$methodName($fileName);
     }
 
-    private function __sitemapError() {
+    private function __sitemapError()
+    {
         VSResponse::headerCode(415);
-        VSAlert::setError($this->lang->t('seo_sitemap_type_unsupported',"Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu"));
+        VSAlert::setError($this->lang->t('seo_sitemap_type_unsupported', "Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu"));
         $this->view->render('Seo/sitemap.error');
         exit();
     }
 
-    private function __loadCache($path = "") {
-        if(!VSFile::exists($path)) return;
+    private function __loadCache($path = "")
+    {
+        if (!VSFile::exists($path)) {
+            return;
+        }
 
         $fileTime = filemtime($path);
-        if($fileTime < time()-$this->__cacheLiveTime) {
+        if ($fileTime < time() - $this->__cacheLiveTime) {
             unlink($path);
             return;
         }
@@ -67,32 +73,36 @@ class VSSeoPublicController extends VSControllerPublic {
         exit();
     }
 
-    private function __xmlSitemap($fileName = "") {
-        $sitemapCachePath = $this->__cachePath.VSString::toLower($fileName).".xml";
+    private function __xmlSitemap($fileName = "")
+    {
+        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName) . ".xml";
         $this->__loadCache($sitemapCachePath);
 
         $moduleName = ucfirst($fileName);
-        if(!VSModule::checkInstall($moduleName)) {
+        if (!VSModule::checkInstall($moduleName)) {
             $this->__sitemapError();
         }
 
         $model = VSModel::load($moduleName);
 
-        if(!method_exists($model, 'getForSitemap')) {
+        if (!method_exists($model, 'getForSitemap')) {
             $this->__sitemapError();
         }
 
         $items = $model->getForSitemap();
 
         $setPriority = false;
-        if($fileName == 'menu') $setPriority = true;
+        if ($fileName == 'menu') {
+            $setPriority = true;
+        }
 
         $xml = $this->view->render('Seo/sitemap.xml', array(
-            'items' => $items,
-            'setPriority' => $setPriority
+            'fileName'    => $fileName,
+            'items'       => $items,
+            'setPriority' => $setPriority,
         ), false);
 
-        $dir = VSString::removeLast($sitemapCachePath,"/");
+        $dir = VSString::removeLast($sitemapCachePath, "/");
         if (!VSDir::exists($dir)) {
             VSDir::create($dir);
         }
