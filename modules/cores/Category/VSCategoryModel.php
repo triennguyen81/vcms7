@@ -169,7 +169,7 @@ class VSCategoryModel extends VSCategory
         // Check if parent id has changed
         if ($oldItem->getParentId() != $parentId) {
             $parent = $this->getNode($parentId);
-            $result = $this->moveNodeAtIndex($oldItem, $parentNode);
+            $result = $this->moveNodeAtIndex($oldItem, $parent);
         }
 
         $category = $this->updateNode($categoryId, $data);
