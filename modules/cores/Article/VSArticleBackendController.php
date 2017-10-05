@@ -381,10 +381,6 @@ class VSArticleBackendController extends VSControllerBackend
         $list       = $this->model->getAll();
         $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
-        // $this->validate->filterRules(array(
-        //     'content' => 'basic_tags',
-        // ));
-
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'slug'  => 'required',

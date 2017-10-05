@@ -144,7 +144,6 @@ class VSArticleModel extends VSModelBackend
      * @param  integer $itemId - Item id to edit.
      * @param  array   $data   - Data to update.
      * @return boolean
-     * @author BabyWolf (Tony Nguyen)
      */
     public function edit($itemId = 0, $data = array())
     {
@@ -164,17 +163,6 @@ class VSArticleModel extends VSModelBackend
         }
 
         parent::edit($itemId, $data);
-
-        /*if (VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0) && VSModule::checkInstall('Product')
-        && !empty($data['product_ids'])) {
-        $modelProduct = VSModel::load('Product');
-        $modelProduct->addToObject('Article', $itemId, $data['product_ids']);
-        }
-
-        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)
-        && !empty($data['article_ids'])) {
-        $this->addToObject('Article', $itemId, $data['article_ids']);
-        }*/
 
         return true;
     }
