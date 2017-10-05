@@ -67,6 +67,10 @@ class VSArticleEntity extends VSEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
+    public function hasArticles() {
+        return !empty($this->__articles);
+    }
+
     public function articles() {
         return $this->__articles;
     }
