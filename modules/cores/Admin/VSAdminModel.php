@@ -165,6 +165,7 @@ class VSAdminModel extends VSAdmin
                 'phone'       => $data['phone'],
                 'address'     => $data['address'],
                 'rest_id'     => $data['id'],
+                'status'      => 1
             ));
 
             $admin = $this->getItem($adminId);
