@@ -377,7 +377,7 @@ class VSPathModel extends VSPath
                 'language_id'      => $languageId,
                 'real'             => $realPath,
                 'alias'            => $data['alias'],
-                'item_slug'        => $this->__doInputSlug($itemSlug),
+                'item_slug'        => $this->doInputSlug($itemSlug),
                 'duplicated_count' => ($duplicatedCount + 1),
                 'redirect'         => self::NON_REDIRECT,
             );
@@ -408,7 +408,7 @@ class VSPathModel extends VSPath
             );
         }
         $itemId = intval($itemId);
-        $this->__doInputSlug($value);
+        $this->doInputSlug($value);
         if ($this->__realExist($value, $itemId) || $this->__aliasExist($value, $itemId)) {
             throw new VSException(
                 'Đường dẫn bạn nhập vào trùng lặp với đường dẫn khác. Vui lòng tìm kiếm và chỉnh sửa!',
@@ -543,7 +543,7 @@ class VSPathModel extends VSPath
         $alias = VSString::replace($alias, BASE_URL);
 
         // Slugify real & alias
-        $alias = $this->__doInputSlug($alias);
+        $alias = $this->doInputSlug($alias);
         if ($real == $alias) {
             throw new VSException(
                 'Đường dẫn nguồn và đích trùng nhau',
@@ -952,7 +952,7 @@ class VSPathModel extends VSPath
         $data['alias'] = VSString::replace($data['alias'], BASE_URL);
 
         // Slugify real & alias
-        $data['alias'] = $this->__doInputSlug($data['alias']);
+        $data['alias'] = $this->doInputSlug($data['alias']);
         if ($data['real'] == $data['alias']) {
             throw new VSException(
                 'Đường dẫn nguồn và đích trùng nhau',
