@@ -431,7 +431,7 @@ class VSPathModel extends VSPath
      * @param  string $slug - Path to slugify.
      * @return string       - Slugified path.
      */
-    private function __doInputSlug(&$slug = '')
+    public function doInputSlug(&$slug = '')
     {
         $slug  = trim($slug, '/');
         $parts = explode('/', $slug);
