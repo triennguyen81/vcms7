@@ -6,12 +6,12 @@
 <tr>
     <td>{{ item.getId }}</td>
     <td>{{ item.getReal }}</td>
-    {% if item.getRedirect == nonredirect %}
+    {% if item.getRedirect == constant('VSPath::NON_REDIRECT') %}
     <td><a href="#" data-name="alias" class="editable-text" data-type="textarea" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
     {% else %}
     <td>{{ item.getAlias }}</td>
     {% endif %}
-    <td>{% if item.getRedirect == nonredirect %}
+    <td>{% if item.getRedirect == constant('VSPath::NON_REDIRECT') %}
         <a title="{% lang noedit path_type_noredirect = "Đích" %}" href="javascript:void();"><i class="fa text-green fa-crosshairs"></i></a>
         {% else %}
         <a title="{% lang noedit path_type_redirect = "Chuyển hướng" %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>

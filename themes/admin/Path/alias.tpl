@@ -25,11 +25,10 @@
             <ul>
                 <li{% if alias == inputalias %} class="text-green"{% endif %}>{{ alias }} <span class="text-muted">({% lang path_original_path = "Đường dẫn gốc" %})</li>
                 {% for item in list %}
-                {% if item.getRedirect == redirect %}
-                    <li>{{ item.getAlias }}</li>
-                {% else %}
+                {% if item.getRedirect != constant('VSPath::NON_REDIRECT') %}
                     {% set destination = ''~item.getAlias %}
                 {% endif %}
+                <li>{{ item.getAlias }}</li>
                 {% endfor %}
             </ul>
             <p>{% lang path_transfer_to = "Đang được chuyển hướng đến" %}: <b class="text-blue">{{ destination }}</b>.</p>

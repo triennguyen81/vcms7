@@ -43,11 +43,10 @@
                 <th style="width: 40px;">{% lang path_view = "Xem" %}</th>
                 <th style="width: 40px">{% lang path_delete_action = "Xoá" %}</th>
             </tr>
-
             {% if SESSION.get('path_view_type') == 'content' %}
-                {% include 'Path/content.tpl' %}
+                {% include 'Path/list.content.tpl' %}
             {% else %}
-                {% include 'Path/redirect.tpl' %}
+                {% include 'Path/list.redirect.tpl' %}
             {% endif %}
             </table>
         </div>
