@@ -170,7 +170,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $nodeId (int or NULL) - id of the node whose descendants we’re searching for, or NULL to start from the tree root.
      * @return array -  ids of descendants
      */
-    protected function getDescendants($nodeId = null)
+    public function getDescendants($nodeId = null)
     {
         $node = $this->getNode($nodeId);
         // Getting from descendants cache

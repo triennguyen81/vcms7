@@ -207,7 +207,6 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get category path to build breadcrumb
         $categoryPath = $this->modelCategory->getPath($id);
-        // if(!empty($categoryPath)) VSArray::shift($categoryPath);
         if (empty($categoryPath)) {
             VSArray::pop($categoryPath);
         }
@@ -249,8 +248,16 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setTitleTag($category->getTitleTag() ? $category->getTitleTag() : $category->getTitle());
         $this->view->setMetaDescription($description);
         $this->view->setMetaKeyword($category->getKeyword());
+
+        $categoryIds = [];
+        if(VSSetting::s('product_public_category_get_product_in_descendants', 0)) {
+            $descendants = $this->modelCategory->getDescendants($category->getId());
+            $categoryIds = VSArray::keys($descendants);
+        }
+        $categoryIds[] = $id;
+
         // Get products
-        $products = $this->model->getByCategoryIds(array($id), array(
+        $products = $this->model->getByCategoryIds($categoryIds, array(
             'limit'  => VSSetting::s($this->request->vs(0) . '_category_limit', 24),
             'paging' => true,
         ));
