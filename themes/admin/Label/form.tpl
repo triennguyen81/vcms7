@@ -36,9 +36,7 @@
                 <label for="intro">{{ LANG.t(REQUEST.vs(0) ~ '_intro', 'Mô tả') }}</label>
                 <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ label.getIntro }}</textarea>
             </div>
-            {% if SETTING.s(REQUEST.vs(0) ~ '_label_file_image' , '0') %}
-                {% fileinput REQUEST.vs(0) = label.getId group = 'image'  %}
-            {% endif %}
+            {% fileinput REQUEST.vs(0) = label.getId group = 'image'  %}
             <div class="row">
                 <div class="col-xs-4"><label>{% lang global_status = 'Trạng thái' %}</label>
                     <div class="checkbox">

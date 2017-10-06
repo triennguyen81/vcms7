@@ -74,7 +74,7 @@ class VSLabelBackendController extends VSControllerBackend
             $valid['parent_id'] = 'required';
         }
 
-        $data   = $this->validate->run($this->request->post(), $valid);
+        $data   = $this->validate->run($this->request->post(), $valid, false);
         $errors = $this->validate->getErrors($this);
 
         $labelId = 0;
