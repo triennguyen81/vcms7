@@ -87,7 +87,7 @@
 								{% if file.getExtension in fileIcon|keys %}
 								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
 								{% else %}
-									<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+									<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 									</a>
 								{% endif %}
