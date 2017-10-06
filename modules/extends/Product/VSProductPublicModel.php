@@ -600,6 +600,8 @@ class VSProductPublicModel extends VSModelPublic
      * @return array - List of VSProductEntity.
      */
     public function loadByCategories($categories = array(), $limit = 10) {
+        if(empty($categories)) return array();
+        
         $sql = array();
         foreach ($categories as $categoryId => $category) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p
