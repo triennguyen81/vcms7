@@ -35,7 +35,7 @@ class VSConverterBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $methodChecker = new ReflectionMethod(VSModel, load);
+        $methodChecker = new ReflectionMethod('VSModel', 'load');
         if ($methodChecker->isStatic()) {
             $this->model = VSModel::load($this);
         } else {
