@@ -6,6 +6,7 @@ $(".datepicker").datepicker({
     endDate: 'now'
 });
 // Select2 remote search config for product
+// Here no old record, so the init ignore product id will be empty string
 var $productIgnoreIds = '';
 var $posProductSearchData = {
     container: $('.pos-sale-product'),
@@ -13,12 +14,11 @@ var $posProductSearchData = {
     ignoreIds: function() {
         return $productIgnoreIds;
     },
+    displaySelectedMessage: true,
+    selectedMessage: '{% lang product_suggestion_selected = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}',
     language: {
         errorLoading: function() {
-            return '{% lang pos_sale_product_search_not_found_message = 'Không tìm thấy sản phẩm.' %}'
-        },
-        selectedMessage: function() {
-            return '{% lang pos_sale_product_suggestion_seleted = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}';
+            return '{% lang pos_sale_product_search_not_found_message = 'Không tìm thấy sản phẩm.' %}';
         }
     }
 }
@@ -31,6 +31,10 @@ $('#pos-sale-total').autoNumeric('init', { aSign: '$ ' });
 // This button created when called .warehouse-tracking-btn-add.
 $('body').on('click','.pos-sale-product-btn-delete', function(){
      var $row = $(this).parents('tr');
+     $row.find('.pos-sale-product').each(function(){
+         $productIgnoreIds = $vsString.remove($(this).data('id'), $productIgnoreIds, ',');
+     });
+
      $row.remove();
      $vsAdmin.resetNumber('.pos-sale-product-no');
 });
@@ -50,6 +54,7 @@ $('body').on('click','.btn-pos-sale-product-add',function(){
              $select.attr('aria-hidden',false);
              $(this).parent().html($select);
              $selectProduct = $select;
+             $selectProduct.attr('data-product-id','');
          });
          $selector.parents('tbody').append($newRow);
          $newRow.find('.pos-sale-product-quantity').val(1);
@@ -59,10 +64,8 @@ $('body').on('click','.btn-pos-sale-product-add',function(){
          $newRow.find('.pos-sale-product-total').text('');
          $newRow.find('.pos-sale-hidden-product-total').val(0);
      }).done(function(){
-         $vsAdmin.selectSearch({
-             container: $selectProduct,
-             url: '{{ BASE_URL }}product/suggest'
-         });
+         $posProductSearchData.container = $selectProduct;
+         $vsAdmin.selectSearch($posProductSearchData);
      });
 
      $differ.resolve();
@@ -96,6 +99,7 @@ $('body').on('change','.pos-sale-product', function() {
     var $url = '{{ BASE_URL }}product/product';
     var $input = $(this);
 
+    // Load product to init product info
     $vsAdmin.post($url, {
         data: {
             product_id: $productId
@@ -114,6 +118,24 @@ $('body').on('change','.pos-sale-product', function() {
             .text($product.price).autoNumeric('init', { aSign: '$ ' });
             $row.find('.pos-sale-hidden-product-total').val($product.price);
             resetTotal();
+
+            // Setting for later search
+            if($vsSystem.isEmpty($productIgnoreIds)) {
+                $productIgnoreIds = $productId;
+            }
+            else {
+                 // If product not ever set id before
+                 if($vsSystem.isEmpty($input.data('product-id'))) {
+                     // Add product id to ingore ids
+                     $productIgnoreIds += ',' + $productId;
+                 }
+                 else {
+                     // Replace old ignore id with new one
+                     $productIgnoreIds = $vsString.replace($input.data('product-id'), $productId, $productIgnoreIds, ',');
+                 }
+            }
+
+            $input.attr('data-product-id', $productId);
         },
         fail: function($response) {
             var $message = $('<span class="text-red"/>');
