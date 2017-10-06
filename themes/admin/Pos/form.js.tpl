@@ -229,6 +229,7 @@ $('body').on('change','.pos-user-autosave', function() {
  */
 $('body').on('click','.create-admin-link', function(){
     $('.pos-select-user').select2('close');
+    $('#pos-btn-create-admin').trigger('click');
 });
 
 /**

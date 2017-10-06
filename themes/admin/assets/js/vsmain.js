@@ -397,5 +397,8 @@ $vsAdmin = {
         });
     }
 }
+
 // Initialize
-$vsAdmin.initCheck();
+$(document).ready(function() {
+    $vsAdmin.initCheck();
+});

@@ -105,7 +105,7 @@
                 <tr>
                     <td colspan=4 align="right">
                         <p class="inline help-block">{% lang admin_quick_create_help = "Không tìm thấy người dùng trong danh sách lựa chọn ở trên?" %}</p>
-                        <button data-toggle="modal" data-target="#modal-admin" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang admin_btn_quick_create = "Thêm người dùng mới" %}</button>
+                        <button id="pos-btn-create-admin" data-toggle="modal" data-target="#modal-admin" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang admin_btn_quick_create = "Thêm người dùng mới" %}</button>
                     </td>
                 </tr>
             </tfoot>

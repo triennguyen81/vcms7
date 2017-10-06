@@ -42,8 +42,11 @@ class VSAccountingTransactionEntity extends VSEntity {
     public function init($data = array(), $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
-        if(!empty($this->getDate())) $this->__date = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $this->getDate());
-        
+        try {
+            $this->__date = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $this->getDate());
+        }
+        catch(Exception $e) {}
+
         return $this;
     }
 

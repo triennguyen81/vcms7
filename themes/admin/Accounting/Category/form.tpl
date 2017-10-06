@@ -60,7 +60,7 @@
     </div><!-- .box-body -->
     <div class="box-footer">
         <div class="btn-group pull-right">
-            <a class="btn btn-default" href="{{ MODULE_URL }}categories"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+            <a class="btn btn-default" href="{{ MODULE_URL }}categories"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
             <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
         </div>
     </div>

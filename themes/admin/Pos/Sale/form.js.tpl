@@ -6,9 +6,21 @@ $(".datepicker").datepicker({
     endDate: 'now'
 });
 // Select2 remote search config for product
+var $productIgnoreIds = '';
 var $posProductSearchData = {
     container: $('.pos-sale-product'),
     url: '{{ BASE_URL }}product/suggest',
+    ignoreIds: function() {
+        return $productIgnoreIds;
+    },
+    language: {
+        errorLoading: function() {
+            return '{% lang pos_sale_product_search_not_found_message = 'Không tìm thấy sản phẩm.' %}'
+        },
+        selectedMessage: function() {
+            return '{% lang pos_sale_product_suggestion_seleted = 'Sản phẩm mà bạn nhập đã được thêm trước đây. Vui lòng kiểm tra danh sách đã nhập.' %}';
+        }
+    }
 }
 // Apply select2 remote search
 $(document).ready(function(){
@@ -17,7 +29,7 @@ $(document).ready(function(){
 // Initialize for auto numeric
 $('#pos-sale-total').autoNumeric('init', { aSign: '$ ' });
 // This button created when called .warehouse-tracking-btn-add.
-$('body').on('click','.btn-pos-sale-product-delete', function(){
+$('body').on('click','.pos-sale-product-btn-delete', function(){
      var $row = $(this).parents('tr');
      $row.remove();
      $vsAdmin.resetNumber('.pos-sale-product-no');
@@ -55,7 +67,7 @@ $('body').on('click','.btn-pos-sale-product-add',function(){
 
      $differ.resolve();
      // Change plus button to delete button
-     $(this).replaceWith($('<button title="{% lang pos_btn_delete_product_title = 'Xoá sản phẩm này' %}" type="button" class="btn-pos-sale-product-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
+     $(this).replaceWith($('<button title="{% lang pos_btn_delete_product_title = 'Xoá sản phẩm này' %}" type="button" class="pos-sale-product-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
      $vsAdmin.resetNumber('.pos-sale-product-no');
  });
 // Process call when product quantity changed
@@ -78,12 +90,12 @@ $('body').on('change','.pos-sale-product-quantity', function(){
     resetTotal();
 });
 
-// Process call when product changed on warehouse tracking record
+// Process call when product changed on sale record
 $('body').on('change','.pos-sale-product', function() {
     var $productId = $(this).val();
     var $url = '{{ BASE_URL }}product/product';
     var $input = $(this);
-    
+
     $vsAdmin.post($url, {
         data: {
             product_id: $productId

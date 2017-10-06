@@ -28,7 +28,7 @@ class VSWarehouseTrackingTimeEntity extends VSEntity {
         if(!empty($data['withdraw'])) $this->setWithdraw($data['withdraw']);
         if(!empty($data['quantity'])) $this->setQuantity($data['quantity']);
 
-        $this->__date = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $this->getDate());
+        if(!empty($this->getDate())) $this->__date = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $this->getDate());
 
         return $this;
     }

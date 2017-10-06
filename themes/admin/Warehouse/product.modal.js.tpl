@@ -12,7 +12,7 @@ $('#modal-warehouse-product').on('show.bs.modal', function (event) {
     }
 });
 
-var $warehouseUnitSearchData = {
+var $warehouseModalUnitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',
     tags: true,
@@ -25,7 +25,7 @@ var $warehouseUnitSearchData = {
 }
 
 $(document).ready(function(){
-    $vsAdmin.selectSearch($warehouseUnitSearchData);
+    $vsAdmin.selectSearch($warehouseModalUnitSearchData);
 });
 // For numeric
 $('#frm-warehouse-product').submit(function(e) {

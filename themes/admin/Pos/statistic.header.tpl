@@ -10,7 +10,7 @@
                     {% set saleTotal = saleStatistic.sales.total %}
                     {% set saleTarget = saleStatistic.totalSaleTargetByDateRange(dateRange) %}
                     <small>$</small> {{ saleTotal|number_format(2) }}
-                    <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span> {% lang pos_target_lower = 'Chỉ tiêu' %})</small>
+                    <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span>)</small>
                 </span>
                 <span class="help-block">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>
             </div>
