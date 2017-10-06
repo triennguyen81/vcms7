@@ -49,29 +49,29 @@ class VCMSInstallController
         VSSessionFlash::set('message', $storedMsgs);
     }
 
-    /**
-     * Set error message to session.
-     * @param  mixed $errorMsgs - array or string of message want to set.
-     */
-    public function setErrors($errorMsgs = null)
-    {
-        if (empty($errorMsgs)) {
-            return;
-        }
-
-        $storedMsgs = VSSessionFlash::get('errors');
-        if (empty($storedMsgs)) {
-            $storedMsgs = array();
-        }
-
-        if (is_array($errorMsgs)) {
-            $storedMsgs = array_merge($storedMsgs, $errorMsgs);
-        } else {
-            $storedMsgs[] = (string) addslashes($errorMsgs);
-        }
-
-        VSSessionFlash::set('errors', $storedMsgs);
-    }
+    // /**
+    //  * Set error message to session.
+    //  * @param  mixed $errorMsgs - array or string of message want to set.
+    //  */
+    // public function setErrors($errorMsgs = null)
+    // {
+    //     if (empty($errorMsgs)) {
+    //         return;
+    //     }
+    //
+    //     $storedMsgs = VSSessionFlash::get('errors');
+    //     if (empty($storedMsgs)) {
+    //         $storedMsgs = array();
+    //     }
+    //
+    //     if (is_array($errorMsgs)) {
+    //         $storedMsgs = array_merge($storedMsgs, $errorMsgs);
+    //     } else {
+    //         $storedMsgs[] = (string) addslashes($errorMsgs);
+    //     }
+    //
+    //     VSSessionFlash::set('errors', $storedMsgs);
+    // }
 
     public function __construct()
     {
@@ -136,7 +136,7 @@ class VCMSInstallController
             $moduleModel = VSModel::load('VSModuleModel');
             foreach ($extendModules as $moduleName) {
                 $moduleModel->install($moduleName);
-                $this->setMessage("Đăng ký module " . $moduleName . " thành công...");
+                VSAlert::setSuccess("Đăng ký module " . $moduleName . " thành công...");
             }
 
             // Creating admin user
@@ -150,11 +150,11 @@ class VCMSInstallController
 
             $adminModel->add($adminData);
 
-            $this->setMessage('Tạo tài khoản admin thành công...');
+            VSAlert::setSuccess('Tạo tài khoản admin thành công...');
 
             $this->view->render('Themes/install', array('next' => 'complete'));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Themes/install');
         }
     }
@@ -167,7 +167,7 @@ class VCMSInstallController
         VSSetting::s('global_website_name', $webName);
         VSSetting::s('global_base_url', $webAddress);
 
-        $this->setMessage("Cài đặt setting thành công...");
+        VSAlert::setSuccess("Cài đặt setting thành công...");
 
         $this->view->render('Themes/install', array('next' => 'registermodule'));
     }
@@ -208,13 +208,13 @@ class VCMSInstallController
     private function __validateInstaller($installer = null)
     {
         if (!$installer instanceof VSInstallerInterface) {
-            $this->setErrors("Installer phải là class thừa kế VSIntallerInterface");
+            VSAlert::setError("Installer phải là class thừa kế VSIntallerInterface");
             return false;
         }
 
         // Check if this module is compatible to VCMS version
         if ($installer->isCompatible() === false) {
-            $this->setErrors(sprintf("Module %s không tương thích với version của VCMS", $installer->getTitle()));
+            VSAlert::setError(sprintf("Module %s không tương thích với version của VCMS", $installer->getTitle()));
             return false;
         }
 
@@ -222,8 +222,8 @@ class VCMSInstallController
         $installer->init();
 
         if (!$installer->validateInstall()) {
-            $this->setErrors("LỖI " . $installer->getTitle() . " INSTALLER:");
-            $this->setErrors($installer->getErrors());
+            VSAlert::setError("LỖI " . $installer->getTitle() . " INSTALLER:");
+            VSAlert::setError($installer->getErrors());
             return false;
         }
 
@@ -237,7 +237,7 @@ class VCMSInstallController
         if (!$installer->install()) {
             $installer->back();
             $errors = array_merge(array("MODULE BỊ LỖI: ".$installer->getClass()),$installer->getErrors());
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             return false;
         }
 
@@ -250,13 +250,13 @@ class VCMSInstallController
                     "MODULE BỊ LỖI: ".$installer->getClass(),
                     $e->getMessage()
                 );
-                $this->setErrors($errors);
+                VSAlert::setError($errors);
                 return false;
             }
         }
 
         $installer->end();
-        $this->setMessage("Tạo schema và data cho module " . $installer->getClass() . " thành công...");
+        VSAlert::setSuccess("Tạo schema và data cho module " . $installer->getClass() . " thành công...");
     }
 
     private function __addModuleDependencies($installer)
@@ -321,7 +321,7 @@ class VCMSInstallController
 
         $menuId = $menuModel->add($menuData);
         if (!$menuId) {
-            $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu");
+            VSAlert::setError("Có lỗi xảy ra trong quá trình thêm menu");
             return false;
         }
 
@@ -336,7 +336,7 @@ class VCMSInstallController
             );
 
             if (!$menuModel->add($menuData)) {
-                $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu item");
+                VSAlert::setError("Có lỗi xảy ra trong quá trình thêm menu item");
                 return false;
             }
         }
@@ -361,7 +361,7 @@ class VCMSInstallController
         $moduleId = $moduleModel->insertModule($module->getMappingData());
 
         if (empty($moduleId)) {
-            $this->setErrors("Có lỗi xảy ra trong quá trình insert module");
+            VSAlert::setError("Có lỗi xảy ra trong quá trình insert module");
             $module->removeTitle();
             $module->removeDescription();
             return false;
@@ -472,9 +472,9 @@ class VCMSInstallController
 
         if ($coreValid === false) {
             $nextStep = false;
-            $this->setErrors("MODULE CORE HOẶC INSTALLER SAU KHÔNG TỒN TẠI:");
-            $this->setErrors(implode(", ", $noInstaller));
-            $this->setErrors("Vui lòng kiểm tra lại để tiến hành bước tiếp theo hoặc liên hệ nhà phát triển để khắc phục.");
+            VSAlert::setError("MODULE CORE HOẶC INSTALLER SAU KHÔNG TỒN TẠI:");
+            VSAlert::setError(implode(", ", $noInstaller));
+            VSAlert::setError("Vui lòng kiểm tra lại để tiến hành bước tiếp theo hoặc liên hệ nhà phát triển để khắc phục.");
         }
 
         // Getting extends modules
@@ -536,8 +536,8 @@ class VCMSInstallController
             $this->__testConnection($dbbHost, $dbbName, $dbbUser, $dbbPass);
         } catch (Exception $e) {
             $testDB = false;
-            $this->setErrors("LỖI KẾT NỐI DATABASE BACKEND:");
-            $this->setErrors($e->getMessage());
+            VSAlert::setError("LỖI KẾT NỐI DATABASE BACKEND:");
+            VSAlert::setError($e->getMessage());
         }
 
         if (!empty($dbpUser) || !empty($dbpPass)) {
@@ -546,8 +546,8 @@ class VCMSInstallController
                 $this->__testConnection($dbbHost, $dbbName, $dbpUser, $dbbPass);
             } catch (Exception $e) {
                 $testDB = false;
-                $this->setErrors("LỖI KẾT NỐI DATABASE PUBLIC:");
-                $this->setErrors($e->getMessage());
+                VSAlert::setError("LỖI KẾT NỐI DATABASE PUBLIC:");
+                VSAlert::setError($e->getMessage());
             }
         }
 
@@ -632,19 +632,19 @@ class VCMSInstallController
         $valid = true;
         if (strlen($webName) < 3) {
             $valid = false;
-            $this->setErrors("Tên website phải có tối thiểu 3 ký tự");
+            VSAlert::setError("Tên website phải có tối thiểu 3 ký tự");
         }
         if (empty($webAddress)) {
             $valid = false;
-            $this->setErrors("Bạn phải nhập vào địa chỉ website");
+            VSAlert::setError("Bạn phải nhập vào địa chỉ website");
         }
         if (!filter_var($webAddress, FILTER_VALIDATE_URL)) {
             $valid = false;
-            $this->setErrors("Địa chỉ website không hợp lệ");
+            VSAlert::setError("Địa chỉ website không hợp lệ");
         }
         if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
             $valid = false;
-            $this->setErrors("Địa chỉ email không hợp lệ");
+            VSAlert::setError("Địa chỉ email không hợp lệ");
         }
 
         // All valid? Just store to session for using later

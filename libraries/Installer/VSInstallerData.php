@@ -1258,10 +1258,10 @@ class VSInstallerData
             }
         }
         // Default value string
-        if (!empty($this->__columnProperties[$column]['default'])) {
+        if (isset($this->__columnProperties[$column]['default'])) {
             // Text type cannot have default value
             if (strpos($this->__columnProperties[$column]['type'], 'TEXT') !== false) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_column_default_invalid', 'Cột (Column) %s với kiểu BLOB/TEXT không phù hợp với thuộc tính DEFAULT', $column);
+                $this->__errorMsgs[] = $this->__buildMessage('install_column_default_invalid', 'Cột %s với kiểu BLOB/TEXT không phù hợp với thuộc tính DEFAULT', $column);
                 return false;
             }
 
@@ -1273,6 +1273,7 @@ class VSInstallerData
             }
 
         }
+
         // On update string
         if (!empty($this->__columnProperties[$column]['onupdate'])) {
             $colDefinition .= ' ON UPDATE ' . $this->__columnProperties[$column]['onupdate'];
@@ -1391,17 +1392,19 @@ class VSInstallerData
         }
 
         // Change in index
-        foreach($this->__indexs[$tableKey]['index'] as $key => $value) {
-            if(in_array($oldName,$value)) {
-                // Index of one column
-                if(VSArray::count($value) < 2) {
-                    $this->__indexs[$tableKey]['index'][$key] = array($newName);
-                    $this->__indexs[$tableKey]['name'][$key] = $new;
-                }
-                else {
-                    $k = array_search($oldName,$this->__indexs[$tableKey]['index'][$key]);
-                    if($k !== false)
-                        $this->__indexs[$tableKey]['index'][$key][$k] = $newName;
+        if(isset($this->__indexs[$tableKey])) {
+            foreach($this->__indexs[$tableKey]['index'] as $key => $value) {
+                if(in_array($oldName,$value)) {
+                    // Index of one column
+                    if(VSArray::count($value) < 2) {
+                        $this->__indexs[$tableKey]['index'][$key] = array($newName);
+                        $this->__indexs[$tableKey]['name'][$key] = $new;
+                    }
+                    else {
+                        $k = array_search($oldName,$this->__indexs[$tableKey]['index'][$key]);
+                        if($k !== false)
+                            $this->__indexs[$tableKey]['index'][$key][$k] = $newName;
+                    }
                 }
             }
         }
@@ -2006,7 +2009,7 @@ class VSInstallerData
     public function addStatus()
     {
         return $this->addColumn('status')
-            ->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
+            ->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Bật | Tắt)');
     }
 
     /**

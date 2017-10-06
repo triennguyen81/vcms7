@@ -61,6 +61,8 @@ class VSAlertGroup {
         $this->_label = VSAlert::LABEL[$groupId];
         $this->_icon = VSAlert::ICON[$groupId];
 
+        if(defined('VS_INSTALL')) return;
+
         $language = VSLanguage::loadLanguage();
         $this->_title = $language->t(
             'alert_default_title_'.VSAlert::LABEL[$groupId],

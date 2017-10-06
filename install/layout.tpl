@@ -49,21 +49,17 @@
                         {% endfor %}
                     </ol></td>
                     <td>
-                        {% if MESSAGE %}
-                            <div class="callout callout-success">
-                                {% for msg in MESSAGE %}
-                                <p>{{ msg }}</p>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        {% if ERRORS %}
-                            <div class="callout callout-danger">
-                                <h4>Vui lòng kiểm tra lại dữ liệu!</h4>
-                                {% for error in ERRORS %}
-                                <p>{{ error }}</p>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
+                        {% for alertGroup in ALERT.groups(true) %}
+                        <div class="alert alert-{{ alertGroup.label }} alert-dismissible">
+                        	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                        	{% if alertGroup.title is not empty %}
+                        	<h4><i class="icon fa fa-{{ alertGroup.icon }}"></i>{{ alertGroup.title }}</h4>
+                        	{% endif %}
+                        	{% for message in alertGroup.messages %}
+                        	<p>{% if alertGroup.title is empty %}<i class="icon fa fa-{{ alertGroup.icon }}"></i> {% endif %}{{ message|raw }}</p>
+                        	{% endfor %}
+                        </div>
+                        {% endfor %}
                         {% block body %}Body content{% endblock %}
                     </td>
                 </tr>
