@@ -846,10 +846,10 @@ class VSPathModel extends VSPath
         $viewPath      = $this->getItem($data['view']);
         $sqlUpdateReal = 'UPDATE ' . $this->_tableName . ' SET ' . $this->_fieldPrefix . 'real = ?,
             ' . $this->_fieldPrefix . 'redirect = ?
-            WHERE ' . $this->_primaryKey . ' IN ('.VSString::implode(',',$data['process']).')';
+            WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $data['process']) . ')';
 
         $result = $this->query($sqlUpdateReal, array(
-            $viewPath->getReal(), self::REDIRECT
+            $viewPath->getReal(), self::REDIRECT,
         ));
 
         if (false === $result) {
@@ -867,15 +867,19 @@ class VSPathModel extends VSPath
         }
 
         $duplicatedCount = $this->_getDuplicatedCount($data['inputAlias']);
-
-        $pathId = parent::add(array(
+        $dataPath        = array(
+            'language_id' => $this->_language->getId(),
             'real'             => $viewPath->getReal(),
             'alias'            => $data['inputAlias'],
             'item_slug'        => VSString::getLast($data['inputAlias']),
-            'duplicated_count' => $duplicatedCount
-        ));
+            'duplicated_count' => $duplicatedCount,
+            'redirect'         => self::NON_REDIRECT,
+        );
 
-        return $this->getItem($pathId);
+        $pathId = parent::add($dataPath);
+        $path   = $this->getItem($pathId);
+
+        return $path;
     }
 
     public function getConflictPaths($real = '', $alias = '')

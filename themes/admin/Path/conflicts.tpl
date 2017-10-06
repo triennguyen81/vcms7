@@ -58,7 +58,7 @@ table .destination { font-weight: bold; color: #00a65a !important; }
                             {{ path.getReal }}
                         </td>
                         <td class="alias {{ styles[path.getRedirect] }}">{{ path.getAlias }}</td>
-                        <td class="destination">{{ PATH.getByReal(path.getReal,constant('VSPath::NON_REDIRECT')).getAlias }}</td>
+                        <td class="destination">{{ PATH.getByReal(path.getReal, constant('VSPath::NON_REDIRECT')).getAlias }}</td>
                         <td><input name="view" value="{{ path.getId }}" type="radio" class="minimal" /></td>
                         <td><input name="process[]" value="{{ path.getId }}" type="checkbox" class="minimal" /></td>
                     </tr>
