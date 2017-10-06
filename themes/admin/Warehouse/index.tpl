@@ -34,7 +34,7 @@
                         <td class="btn-group">
                             <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
                             <a href="{{ MODULE_URL }}withdraw/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_withdraw_this = 'Xuất hàng trong kho này' %}"><i class="fa fa-sign-out"></i></a>
-                            <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Điều chỉnh hàng tồn' %}"><i class="fa fa-tasks"></i></a>
+                            <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Kiểm kê kho hàng' %}"><i class="fa fa-tasks"></i></a>
                             <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
                         </td>
                         <td class="hidden-xs">{{ row.getPhone }}</td>

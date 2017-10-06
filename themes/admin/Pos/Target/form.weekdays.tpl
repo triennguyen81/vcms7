@@ -1,4 +1,4 @@
-<table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
+<table class="vs-table vs-table-bordered table table-responsive table-hover table-striped" style="max-width: 1000px;">
     <thead>
         <tr>
             <th style="width: 30px;">{% lang pos_no = "STT" %}

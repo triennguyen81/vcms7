@@ -6,7 +6,7 @@
 	<p>{% lang pos_target_overdays_warning = 'Hệ thống chỉ hiển thị tối đa %d ngày để thiết lập chỉ tiêu theo ngày.' settingTotalDays %}</p>
 </div>
 {% endif %}
-<table class="table table-responsive table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
+<table class="vs-table vs-table-bordered table table-responsive table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
     <thead>
         <tr>
             <th style="width: 30px;">{% lang global_number = "STT" %}
@@ -53,7 +53,7 @@
                 <p class="inline help-block">{% lang product_quick_create_help = "Không tìm thấy trong danh sách lựa chọn ở trên?" %}</p>
                 <button data-toggle="modal" data-target="#modal-product" data-callback="targetDayCreateProduct" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = "Thêm sản phẩm mới" %}</button>
             </td>
-            <td colspan=8>&nbsp;</td>
+            <td colspan={{ dates|length-5 }}>&nbsp;</td>
         </tr>
     </tfoot>
 </table>

@@ -30,7 +30,7 @@
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
                         <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                        <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% if admin.getId %}{% lang global_btn_edit = "Chỉnh sửa" %}{% else %}{% lang global_btn_add = "Thêm" %}{% endif %}</button>
+                        <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
                     </div>
                 </div>
             </div>
@@ -114,7 +114,7 @@
         <div class="box-footer">
             <div class="pull-right btn-group">
                 <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% if admin.getId %}{% lang global_btn_edit = "Chỉnh sửa" %}{% else %}{% lang global_btn_add = "Thêm" %}{% endif %}</button>
+                <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Sửa" %}</button>
             </div>
         </div>
         <!-- /.box-footer-->
