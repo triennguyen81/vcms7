@@ -5,6 +5,9 @@
                 <button id="file-btn-select" type="button" class="btn btn-warning">
                     <i class="fa fa-check"></i> {% lang file_btn_select = 'Chọn file' %}
                 </button>
+                <button id="btn-multi-move" class="btn btn-primary" type="button" title="{% lang file_folder_move_selected = 'Di chuyển file & folder đã chọn' %}">
+                    <i class="fa fa-mail-forward"></i> {% lang file_folder_move = 'Di chuyển' %}
+                </button>
                 <!-- <button name="action_multi_copy" class="btn btn-info" type="button" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
                     <i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
                 </button>
@@ -32,6 +35,16 @@
                     </span>
                 </div>
             </form>
+        </div>
+    </div>
+    <div id="toolbar-extend" style="display: none;">
+        <div class="input-group">
+        <select id="select-destination" data-placeholder="{% lang noedit file_select_folder_placeholder = 'Nhập vào tên thư mục' %}" class="form-control" style="width: 400px">
+            <option></option>
+        </select>
+        <span class="input-group-btn inline">
+            <button data-url="{{ MODULE_URL }}multimove" class="btn btn-default btn-file-multi-update"><i class="fa fa-search"></i></button>
+        </span>
         </div>
     </div>
 </div>

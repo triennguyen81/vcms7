@@ -323,6 +323,26 @@ class VSFileModel extends VSFile
     }
 
     /**
+     * Move list of files to folder by their id.
+     * @param  VSFileFolderEntity $folder - Destination folder.
+     * @param  array  $fileIds
+     * @return boolean
+     */
+    public function moveToFolder(VSFileFolderEntity $folder, $fileIds = array()) {
+        $sqlUpdate = 'UPDATE '.$this->_tableName.' SET '.$this->_fieldPrefix.'folder_id = ?
+            WHERE '.$this->_primaryKey.' IN ('.VSString::implode(',', $fileIds).')';
+
+        $result = $this->query($sqlUpdate, array($folder->getId()));
+        if(false === $result) {
+            throw new VSException(
+                'Lỗi xảy ra trong quá trình di chuyển file', 'file_multi_move_error'
+            );
+        }
+
+        return true;
+    }
+
+    /**
      * Remove file. Overwrite method of VSModelBackend::remove().
      * @param  integer $fileId
      * @return VSFileEntity - Removed file.

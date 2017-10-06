@@ -4,6 +4,19 @@
 <script type="text/javascript">
 $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+// Apply select2 remote search
+$vsAdmin.selectSearch({
+    container: $('#select-destination'),
+    url: '{{ MODULE_URL }}folder/suggest{{ returnURL }}',
+});
+
+$('#btn-multi-move').click(function(){
+    $('#toolbar-extend').toggle('slow');
+});
+
+$('#select-destination').change(function(){
+    $('#folder-destination').val($(this).val());
+});
 
 var $quantity = {{ REQUEST.get('quantity')?REQUEST.get('quantity'):0 }};
 var $limit = {{ browserSetting.limit(1) }};

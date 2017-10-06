@@ -6,7 +6,7 @@
                     <!-- <button name="action_multi_copy" class="btn btn-info" type="button" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
                         <i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
                     </button> -->
-                    <button data-type="move" class="btn btn-primary btn-file-multi-update" type="button" title="{% lang file_folder_move_selected = 'Di chuyển file & folder đã chọn' %}">
+                    <button id="btn-multi-move" class="btn btn-primary" type="button" title="{% lang file_folder_move_selected = 'Di chuyển file & folder đã chọn' %}">
                         <i class="fa fa-mail-forward"></i> {% lang file_folder_move = 'Di chuyển' %}
                     </button>
                     <button data-type="delete" data-url="{{ MODULE_URL }}multidelete" class="btn btn-danger btn-file-multi-update" type="button" title="{% lang file_folder_delete_selected = 'Xoá file & folder đã chọn' %}">
@@ -31,6 +31,18 @@
                         </span>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+    <div id="toolbar-extend" class="row" style="display: none;">
+        <div class="col-md-12">
+            <div class="input-group">
+            <select id="select-destination" data-placeholder="{% lang noedit file_select_folder_placeholder = 'Nhập vào tên thư mục' %}" class="form-control" style="width: 400px">
+                <option></option>
+            </select>
+            <span class="input-group-btn inline">
+                <button data-url="{{ MODULE_URL }}multimove" class="btn btn-default btn-file-multi-update"><i class="fa fa-search"></i></button>
+            </span>
             </div>
         </div>
     </div>

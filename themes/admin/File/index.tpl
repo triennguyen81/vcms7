@@ -2,12 +2,7 @@
 {% block header %}{% lang file_header = 'Quản lý file' %}{% endblock %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
-{% include 'File/css.tpl' %}
-<style type="text/css">
-.sticky-wrapper { float: left; }
-#file-folder-list .breadcrumb { margin-bottom: 5px; }
-.file_image img { max-width: 100px; }
-</style>
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}File/assets/css/main.css">
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
@@ -26,6 +21,7 @@
 				{% include 'partials/ajax.messagebox.tpl' %}
 				{% include 'File/breadcrumb.tpl' %}
 				<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
+				<input id="folder-destination" type="hidden" name="destination" />
 				<table class="table table-hover table-striped">
 					<thead>
 						<tr>
@@ -95,7 +91,7 @@
 							</td>
 							<td>
 								<p style="word-wrap: break-word; width: 300px;"><a href="#" title="{% lang noedit file_title_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ file.getId }}" data-value="{{ file.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ file.getTitle }}</a></p>
-								<input type="text" class="form-control" name="urlImage" value="{{ file.getURL }}"></td>
+								<input type="text" class="form-control" value="{{ file.getURL }}"></td>
 							<td>{{ file.getExtension }}</td>
 							<td>{{ file.getSizeFormatBytes }}</td>
 							<td>{{ file.createdAt.format('d/m/Y') }}</td>

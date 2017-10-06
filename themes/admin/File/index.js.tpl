@@ -1,7 +1,23 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
-$vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+$(document).ready(function() {
+    $("#sticker").sticky({topSpacing: 50, zIndex: 999});
+    $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
+    // Apply select2 remote search
+    $vsAdmin.selectSearch({
+        container: $('#select-destination'),
+        url: '{{ MODULE_URL }}folder/suggest{{ returnURL }}',
+    });
+});
+
+$('#btn-multi-move').click(function(){
+    $('#toolbar-extend').toggle('slow');
+});
+
+$('#select-destination').change(function(){
+    $('#folder-destination').val($(this).val());
+});
 
 $('body').on('click','#file-folder-unselect-inempty',function($event) {
     $event.preventDefault();

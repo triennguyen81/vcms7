@@ -48,7 +48,11 @@ class VSFileBackendController extends VSControllerBackend
         }
     }
 
-    private function __redirect($url)
+    /**
+     * Redirection within file module.
+     * @param  string $url - URL to redirect after file/
+     */
+    private function __redirect($url = '')
     {
         if (empty($url)) {
             $url = VSRequest::vs(0);
@@ -244,6 +248,59 @@ class VSFileBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Move selected files & folders.
+     */
+    public function postMultiMove() {
+        $destinationId = $this->request->post('destination');
+        $folderIds = $this->request->post('chk_folder_ids');
+        // First moving folders
+        $parentFolder = $this->modelFolder->getNode($destinationId);
+        $folders = $this->modelFolder->getByIds($folderIds);
+        foreach ($folders as $folderId => $folder) {
+            try {
+                $this->modelFolder->start();
+                $this->modelFolder->moveNodeAtIndex($folder, $parentFolder);
+                $this->modelFolder->end();
+
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('file_folder_multi_move_success', 'Thư mục <b>%s</b> đã được chuyển đến <b>%s</b> thành công!'),
+                    $folder->getTitle(), $parentFolder->getTitle()
+                ));
+            } catch (VSException $e) {
+                $this->modelFolder->back();
+                VSAlert::setError($e->message());
+            }
+        }
+
+        // Then moving files
+        $fileIds = $this->request->post('chk_file_ids');
+        if(!empty($fileIds)) {
+            try {
+                $this->model->start();
+                $this->model->moveToFolder($parentFolder, $fileIds);
+                $this->model->end();
+
+                $files = $this->model->getByIds($fileIds);
+                foreach($files as $file) {
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('file_multi_move_success', 'File <b>%s</b> đã được chuyển đến <b>%s</b> thành công!'),
+                        $file->getTitle(), $parentFolder->getTitle()
+                    ));
+                }
+            } catch (VSException $e) {
+                $this->model->back();
+                VSAlert::setError($e->message());
+            }
+        }
+
+        $currentFolder = $this->__getCurrentFolder();
+        $this->__redirect('file/index/' . $currentFolder->getId());
+    }
+
+    /**
+     * Multi delete files & folders action.
+     */
     public function postMultiDelete()
     {
         $folderIds = $this->request->post('chk_folder_ids');
