@@ -55,6 +55,7 @@
     <div id="path-panel" class="admin-bar-panel">
         <form id="frm-path" action="{{ ADMIN_URL }}path/index" method="post">
             <div class="col-md-4">
+                <p class="help-block">{% lang admin_bar_path_help = 'Chức năng này được sử dụng để chuyển hướng đường dẫn đến đường dẫn mới. Nhập vào đường dẫn mà bạn muốn chuyển hướng đến đường dẫn đích mới.' %}</p>
                 <div class="form-group">
                     <label>{% lang path_real = 'Đường dẫn nguồn' %}</label>
                     <input id="path-real" name="real" value="{{ path }}" type="text" class="form-control" />

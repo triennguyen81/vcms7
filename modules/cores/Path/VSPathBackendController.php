@@ -409,7 +409,7 @@ class VSPathBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('path_nav_search', 'Tìm đường dẫn'));
         $this->view->render('Path/index', array(
-            'list'          => $list,
+            'paths'          => $list,
             'searchKeyword' => $keyword,
         ));
     }
@@ -438,7 +438,7 @@ class VSPathBackendController extends VSControllerBackend
             ));
 
             if(!empty($data['back'])) VSRedirect::to($data['back']);
-            
+
             VSRedirect::to('path');
         }
         catch(VSExeption $e) {
