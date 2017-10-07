@@ -27,11 +27,15 @@
                 <button data-id="{{ trackingTime.getId }}" id="tracking-time-btn-save-{{ trackingTime.getId }}" type="button" class="tracking-time-btn-save btn btn-info" style="display: none"><i class="fa fa-save"></i></button>
                 <span id="tracking-time-message-{{ trackingTime.getId }}"></span>
             </td>
+            {% hasperm 'warehouse/tracking/edit' %}
             <td>
                 <button id="tracking-time-btn-edit-{{ trackingTime.getId }}" data-id="{{ trackingTime.getId }}" data-note="{{ trackingTime.getNote }}" type="button" class="tracking-time-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
                 <button id="tracking-time-btn-cancel-{{ trackingTime.getId }}" data-id="{{ trackingTime.getId }}" type="button" class="tracking-time-btn-cancel btn btn-default" title="{% lang global_cancel = 'Bỏ qua' %}" style="display: none;"><i class="fa fa-reply"></i></button>
             </td>
+            {% endperm %}
+            {% hasperm 'warehouse/tracking/delete' %}
             <td><button type="button" class="btn btn-danger" title="{% lang noedit warehouse_tracking_time_delete_title = 'Xoá toàn bộ lần ghi nhận này' %}" data-title="{% lang noedit global_date  = 'Ngày' %} {{ trackingTime.getDate|date('d/m/Y') }} (#{{ trackingTime.getId }})" data-url="{{ MODULE_URL }}trackingtime/delete/{{ trackingTime.getId }}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit warehouse_tracking_time_delete_confirm_title = 'Bạn có chắc muốn xoá ghi nhận này' %}" data-message="{% lang noedit warehouse_tracking_time_delete_message = 'Toàn bộ các ghi nhận này bao gồm sản phẩm liên quan sẽ bị xoá khỏi hệ thống' %}"><i class="fa fa-close"></i></button></td>
+            {% endperm %}
         </tr>
         {% for trackingItem in trackingTime.trackingItems %}
         <tr>
