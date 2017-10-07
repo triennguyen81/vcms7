@@ -13,12 +13,13 @@
             </div>
         </li>
         {% if paths[1] == 'detail' %}
-        <li><a href="{{ ADMIN_URL }}{{ paths[0] }}/edit/{{ paths[2] }}"><i class="fa fa-edit"></i> {% lang admin_panel_edit_detail = "Chỉnh sửa nội dung này" %}</a></li>
+        <li><a href="{{ ADMIN_URL }}{{ paths[0] }}/edit/{{ paths[2] }}"><i class="fa fa-edit"></i> {% lang admin_panel_edit_detail = "Sửa nội dung này" %}</a></li>
         {% endif %}
         {% if hasSEO %}<li><a id="seo-link" href="#"><i class="fa fa-search"></i> SEO</a></li>{% endif %}
+        <li><a id="path-link" href="#"><i class="fa fa-code-fork"></i> Đường dẫn</a></li>
     </ul>
     {% if hasSEO %}
-    <div id="seo-panel">
+    <div id="seo-panel" class="admin-bar-panel">
         <form id="frm-seo" action="{{ ADMIN_URL }}seo/publicsave">
             <input type="hidden" name="path" value="{{ path }}" />
             <input type="hidden" name="from" value="{{ realPath }}" />
@@ -42,13 +43,33 @@
             <div class="col-md-8">
                 <div class="pull-right">
                     <span id="seo-message"></span>
-                    <button id="seo-cancel" type="button" class="btn btn-danger"><i class="fa fa-close"></i> {% lang admin_panel_cancel = "Bỏ qua" %}</button>
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang admin_panel_save = "Lưu" %}</button>
+                    <div class="btn-group">
+                        <button type="button" class="admin-bar-panel-btn-cancel btn btn-danger"><i class="fa fa-close"></i> {% lang admin_panel_cancel = "Bỏ qua" %}</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang admin_panel_save = "Lưu" %}</button>
+                    </div>
                 </div>
             </div>
         </form>
     </div>
     {% endif %}
+    <div id="path-panel" class="admin-bar-panel">
+        <form id="frm-path" action="{{ ADMIN_URL }}path/index" method="post">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>{% lang path_real = 'Đường dẫn nguồn' %}</label>
+                    <input id="path-real" name="real" value="{{ path }}" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>{% lang path_alias = 'Đường dẫn đích'%}</label>
+                    <input name="alias" type="text" class="form-control" />
+                </div>
+                <div class="pull-right btn-group">
+                    <button type="button" class="admin-bar-panel-btn-cancel btn btn-danger"><i class="fa fa-close"></i> {% lang admin_panel_cancel = "Bỏ qua" %}</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang admin_panel_save = "Lưu" %}</button>
+                </div>
+            </div>
+        </form>
+    </div>
     <div class="pull-right admin-user">
         <ul>
             <li><a class="admin-bar-toggle" href="#" title="{% lang admin_bar_collapse_title = 'Thu hẹp admin bar' %}"><i class="fa fa-bars"></i></a></li>
@@ -93,6 +114,7 @@ $('#new-panel').hover(function(){
 }, function(){
     $('#new-panel').hide();
 });
+{# SEO panel #}
 {% if hasSEO %}
 $('#seo-link').click(function(e){
     $('#seo-panel').toggle('slow');
@@ -126,9 +148,6 @@ $(document).click(function(e){
         if($('#seo-panel').is(':visible')) $('#seo-panel').hide('slow');
     }
 });
-$('#seo-cancel').click(function(){
-    $('#seo-panel').hide('slow');
-});
 $('.ch-count').keyup(function(){
     var $id = $(this).attr('id');
     var $maxLength = $(this).data('max-length');
@@ -145,4 +164,12 @@ $('.ch-count').keyup(function(){
     }
 });
 {% endif %}
+{# End SEO panel #}
+$('#path-link').click(function(e){
+    $('#path-panel').toggle('slow');
+    e.preventDefault();
+});
+$('.admin-bar-panel-btn-cancel').click(function(){
+    $(this).parents('.admin-bar-panel').hide('slow');
+});
 </script>

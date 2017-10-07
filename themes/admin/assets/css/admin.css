@@ -18,7 +18,6 @@ body { margin-top: 35px !important;}
 .admin-panel ul { float: left; margin: 3px 0px; }
 .admin-panel ul li { position: relative; float: left; list-style: none; padding-right: 30px; }
 
-#seo-panel { padding: 15px 0px; display: none; position: absolute; top: 35px; left: 0; background: #fff; color: #000; width: 100%; border: 1px solid #ccc; }
 #new-panel { display: none; position: absolute; top: 15px; left: 0; width: 200px; }
 #new-panel ul { margin-top: 15px; border: 1px solid #ccc; padding: 5px 10px; background: #fff; }
 #new-panel ul li { float: none; padding: 5px 10px; }
@@ -26,7 +25,9 @@ body { margin-top: 35px !important;}
 #new-panel ul li a { color: #666; }
 #new-panel ul li a:hover { color: #20abe2; }
 
-#seo-panel input[type='text'], #seo-panel textarea { color: #000; }
+.admin-bar-panel { padding: 15px 0px; display: none; position: absolute; top: 35px; left: 0; background: #fff; color: #000; width: 100%; border: 1px solid #ccc; }
+#seo-panel input[type='text'], #seo-panel textarea,
+#path-panel input[type='text'], #path-panel textarea { color: #000; }
 
 #admin-bar-collapse { position: fixed; top: 5px; right: 5px; background: #20abe2; padding: 5px 10px; border-radius: 30px; }
 #admin-bar-collapse a { color: #fff; }
