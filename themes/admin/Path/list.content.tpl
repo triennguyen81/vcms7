@@ -2,7 +2,7 @@
 {% if not LANG.getContentLanguage.isDefault %}
 {% set langPath = LANG.getContentLanguage.getCode~"/" %}
 {% endif %}
-{% for item in list %}
+{% for item in paths %}
 <tr>
     <td>{{ item.getId }}</td>
     {% if item.getRedirect == constant('VSPath::NON_REDIRECT') %}
