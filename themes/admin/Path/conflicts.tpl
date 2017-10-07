@@ -9,8 +9,9 @@ table .destination { font-weight: bold; color: #00a65a !important; }
 {% block body %}
 <div class="col-lg-8 col-md-10">
     <form method="post" action="{{ MODULE_URL }}conflict">
-    <input type="hidden" name="inputReal" value="{{ inputReal }}" />
-    <input type="hidden" name="inputAlias" value="{{ inputAlias }}" />
+    <input type="hidden" name="input_real" value="{{ inputReal }}" />
+    <input type="hidden" name="input_alias" value="{{ inputAlias }}" />
+    <input type="hidden" name="back" value="{{ back }}" />
     <div class="box box-info">
         <div class="box-header with-border">
             <i class="fa fa-check-circle text-green"></i>

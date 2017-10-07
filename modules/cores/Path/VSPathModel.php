@@ -838,8 +838,8 @@ class VSPathModel extends VSPath
             throw new VSException(__METHOD__ . ' - Data is empty to process conflict paths');
         }
 
-        if (empty($data['inputAlias']) || empty($data['view']) && empty($data['process'])) {
-            throw new VSException(__METHOD__ . ' - Input alias or view path, paths need to process is empty');
+        if (empty($data['input_real']) || empty($data['input_alias']) || empty($data['view']) || empty($data['process'])) {
+            throw new VSException(__METHOD__ . ' - Input real or alias, view path, paths need to process is empty');
         }
 
         // Get all path in list need to process
@@ -865,15 +865,15 @@ class VSPathModel extends VSPath
             );
         }
         // Update order path that their real path not equal to view path to redirect
-        $duplicatedCount = $this->_getDuplicatedCount($data['inputAlias'])+1;
+        $duplicatedCount = $this->_getDuplicatedCount($data['input_alias'])+1;
         $addPaths = [];
         foreach($processPaths as $path) {
-            if($path->getAlias() != $data['inputAlias']) $addPaths[] = $path->getAlias();
+            if($path->getAlias() != $data['input_alias']) $addPaths[] = $path->getAlias();
 
             parent::edit($path->getId(), array(
                 'real' => $viewPath->getReal(),
                 'alias' => $path->getReal(),
-                'item_slug' => $data['inputAlias'],
+                'item_slug' => $data['input_alias'],
                 'duplicated_count' => $duplicatedCount,
                 'redirect'         => self::REDIRECT,
             ));
@@ -881,7 +881,7 @@ class VSPathModel extends VSPath
             $duplicatedCount++;
         }
 
-        if(empty($addPaths) && $data['inputReal'] != $viewPath->getReal()) $addPaths[] = $data['inputReal'];
+        if(empty($addPaths) && $data['input_real'] != $viewPath->getReal()) $addPaths[] = $data['input_real'];
         // Add redirect for unsed aliases
         foreach($addPaths as $addPath) {
             // Add destination path
@@ -889,7 +889,7 @@ class VSPathModel extends VSPath
                 'language_id'      => $this->_language->getId(),
                 'real'             => $viewPath->getReal(),
                 'alias'            => $addPath,
-                'item_slug'        => VSString::getLast($data['inputAlias']),
+                'item_slug'        => VSString::getLast($data['input_alias']),
                 'duplicated_count' => $duplicatedCount,
                 'redirect'         => self::REDIRECT,
             );
@@ -898,7 +898,7 @@ class VSPathModel extends VSPath
             $duplicatedCount++;
         }
 
-        $destinationPath = $this->getByAlias($data['inputAlias']);
+        $destinationPath = $this->getByAlias($data['input_alias']);
         if (false !== $destinationPath) {
             // ddd($destinationPath);
             $this->updateField($destinationPath->getId(), 'redirect', self::NON_REDIRECT);
@@ -909,8 +909,8 @@ class VSPathModel extends VSPath
         $dataPath        = array(
             'language_id' => $this->_language->getId(),
             'real'             => $viewPath->getReal(),
-            'alias'            => $data['inputAlias'],
-            'item_slug'        => VSString::getLast($data['inputAlias']),
+            'alias'            => $data['input_alias'],
+            'item_slug'        => VSString::getLast($data['input_alias']),
             'duplicated_count' => $duplicatedCount,
             'redirect'         => self::NON_REDIRECT,
         );

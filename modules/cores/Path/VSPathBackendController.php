@@ -434,15 +434,17 @@ class VSPathBackendController extends VSControllerBackend
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('path_proccess_conflict_success','Đường dẫn <b>%s</b> được chuyển hướng thành công đến <b>%s</b> và xử lý hoàn tất các xung đột đường dẫn theo yêu cầu.'),
-                $data['inputReal'], $data['inputAlias']
+                $data['input_real'], $data['input_alias']
             ));
 
+            if(!empty($data['back'])) VSRedirect::to($data['back']);
+            
             VSRedirect::to('path');
         }
         catch(VSExeption $e) {
             $this->model->back();
             VSAlert::setError($e->message());
-            $this->__checkConflict($data['inputReal'], $data['inputAlias']);
+            $this->__checkConflict($data['input_real'], $data['input_alias']);
         }
     }
 
@@ -483,6 +485,7 @@ class VSPathBackendController extends VSControllerBackend
                 'inputReal'  => $inputReal,
                 'inputAlias' => $inputAlias,
                 'paths'      => $paths,
+                'back'       => VSRequest::referrer()
             ));
             exit();
         }
