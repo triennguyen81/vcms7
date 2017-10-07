@@ -27,3 +27,6 @@ body { margin-top: 35px !important;}
 #new-panel ul li a:hover { color: #20abe2; }
 
 #seo-panel input[type='text'], #seo-panel textarea { color: #000; }
+
+#admin-bar-collapse { position: fixed; top: 5px; right: 5px; background: #20abe2; padding: 5px 10px; border-radius: 30px; }
+#admin-bar-collapse a { color: #fff; }

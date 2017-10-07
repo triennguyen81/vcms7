@@ -50,11 +50,39 @@
     </div>
     {% endif %}
     <div class="pull-right admin-user">
-        <ul><li><a target="_blank" href="{% if ADMIN.getId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getId|abs }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a></li>
-        <li><a href="{{ ADMIN_URL }}admin/logout"><i class="fa fa-sign-out"></i> {% lang admin_logout = "Thoát" %}</a></ul>
+        <ul>
+            <li><a class="admin-bar-toggle" href="#"><i class="fa fa-bars"></i></a></li>
+            <li><a target="_blank" href="{% if ADMIN.getId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getId|abs }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a></li>
+            <li><a href="{{ ADMIN_URL }}admin/logout"><i class="fa fa-sign-out"></i> {% lang admin_logout = "Thoát" %}</a>
+        </ul>
     </div>
 </div>
+<div id="admin-bar-collapse" style="display: none;">
+    <a class="admin-bar-toggle" href="#"><i class="fa fa-bars"></i></a>
+</div>
 <script type="text/javascript">
+$(document).ready(function(){
+    adminBarInit();
+});
+
+var adminBarInit = function() {
+    if(typeof localStorage.adminBarDisplay == 'undefined') localStorage.adminBarDisplay = 1;
+    if(localStorage.adminBarDisplay == 1) {
+        $('.admin-panel').show();
+        $('#admin-bar-collapse').hide();
+    } else {
+        $('.admin-panel').hide();
+        $('#admin-bar-collapse').show();
+    }
+}
+$('.admin-bar-toggle').click(function(){
+    if(localStorage.adminBarDisplay == 1) {
+        localStorage.adminBarDisplay = 0;
+    } else localStorage.adminBarDisplay = 1;
+
+    $('.admin-panel').toggle('slow');
+    $('#admin-bar-collapse').toggle();
+});
 $('#new-link').hover(function(){
     $('#new-panel').show()
 }, function(){
