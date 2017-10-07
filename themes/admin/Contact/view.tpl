@@ -7,17 +7,17 @@
 	                {% lang contact_view_title = 'Thông tin liên hệ' %}
 	            </h4>
             </div>
-             <div class="box-body">
-             	<h3> {% lang contact_view_name = 'Tên: ' %}{{ data.getName}} </h3>
-             	<p> {% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone}} </p>
-             	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
-             	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
-             	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
-                <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
-                <p> {{ data.getContent|raw}} </p>
-
+            <div class="box-body">
                 <div class="col-md-12">
-
+                 	<h3> {% lang contact_view_name = 'Tên: ' %}{{ data.getName}} </h3>
+                 	<p> {% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone}} </p>
+                 	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
+                 	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
+                 	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
+                    <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
+                    <p> {{ data.getContent|raw}} </p>
+                </div>
+                <div class="col-md-12">
                     {% if data.getReply %}
                         <h3>{% lang contact_reply_content_title = 'Nội dung trả lời' %}</h3>
                         <div class="editor">

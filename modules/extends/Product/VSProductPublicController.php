@@ -250,7 +250,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($category->getKeyword());
 
         $categoryIds = [];
-        if(VSSetting::s('product_public_category_get_product_in_descendants', 0)) {
+        if (VSSetting::s('product_public_category_get_product_in_descendants', 0)) {
             $descendants = $this->modelCategory->getDescendants($category->getId());
             $categoryIds = VSArray::keys($descendants);
         }
