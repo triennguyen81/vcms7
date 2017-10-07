@@ -62,27 +62,29 @@
     <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header">
+            {% hasperm 'product/edit' %}
             <div id="sticker" class="input-group pull-left">
                 <span class="input-group-addon">
                     <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
                 </span>
-                {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
                     <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
                     <input id="product-multi-delete" type="hidden" name="action_multi_delete" value="0"/>
                     <button data-callback='callbackProductMultiDelete' data-title="{% lang noedit product_selected = 'Sản phẩm đã chọn' %}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit product_multi_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm đã chọn' %}" data-message="{% lang noedit product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên và mã, lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}" class="btn btn-danger" type="button" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </span>
-                {% endperm %}
             </div>
+            {% endperm %}
             <div class="btn-group pull-right">
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <a href="{{ MODULE_URL }}quantity" class="btn btn-info">
                     <i class="fa fa-plus"></i> {% lang product_btn_quantity = 'Cập nhật số lượng' %}
                 </a>
                 {% endif %}
+                {% hasperm 'product/add' %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
+                {% endperm %}
                 {% if SETTING.s('product_enable_type', 0) %}
                 <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                 <ul class="dropdown-menu">
@@ -101,7 +103,9 @@
             <table id="treetable" class="table table-hover table-striped">
                 <thead>
                     <tr>
+                        {% hasperm 'product/edit' %}
                         <th>&nbsp;</th>
+                        {% endperm %}
                         <th><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th>{% lang global_image = 'Hình ảnh' %}</th>
@@ -140,7 +144,10 @@
                                 {% endif %}
                             </td>
                             {% endif %}
-                            <td><a href="{{ row.getLang != 'vi' ? row.getLang }}/{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a> <a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                            <td><a href="{{ row.getLang != 'vi' ? row.getLang }}/{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                                {% hasperm %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a>{% noperm %}
+                                {{ row.getTitle }}{% endperm %}
+                            </td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang product_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<td>{{ row.getTypeName }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}

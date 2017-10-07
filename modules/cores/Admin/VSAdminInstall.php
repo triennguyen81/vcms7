@@ -89,7 +89,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->renameColumn('languages_id', 'language_id')->setTinyInt(3)->unsigned()
         ->addVersion('1.2.1')
             ->addTable('admin')
-                ->addColumn('rest_id')->setInt(11)->unsigned()->addComment('Id REST account')
+                ->addColumn('rest_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Id REST account')
                 ->addIndex('rest_id')
             ->addTable('admin_logs')->setPrimaryKey('id')->setBigInt()->unsigned()
                 ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Admin Id')

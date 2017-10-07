@@ -255,9 +255,15 @@ class VSAdminModel extends VSAdmin
 
     public function getAll($filters = array())
     {
-        $conditions = array();
+        $sql = 'SELECT * FROM '.$this->_tableName;
+
+        $conditions = [];
         if (isset($filters['active']) && $filters['active'] === true) {
-            $conditions[$this->_fieldPrefix . 'status'] = 1;
+            $conditions[] = $this->_fieldPrefix . 'status = 1';
+        }
+
+        if(false !== VS_REST_URL) {
+            $conditions[] = $this->_fieldPrefix.'rest_id = 0';
         }
 
         $paging = true;
@@ -265,16 +271,17 @@ class VSAdminModel extends VSAdmin
             $paging = false;
         }
 
-        if (false === $paging) {
-            $data = $this->get(array(), $conditions, 'ORDER BY ' . $this->_primaryKey . ' DESC');
-        } else {
-            $elms = array(
-                'columns' => array(),
-                'where'   => $conditions,
-                'order'   => $this->_primaryKey . ' DESC',
-            );
+        $limit = 30;
+        if(!empty($filters['limit'])) $limit = $filters['limit'];
 
-            $data = $this->getPaging($elms);
+        // Default order
+        $order = ' ORDER BY '.$this->_fieldPrefix.'first_name, '.$this->_fieldPrefix.'last_name';
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).$order;
+
+        if (false === $paging) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
         }
 
         $admins = $this->parseEntities($data);
