@@ -34,8 +34,12 @@
                             <th style="width: 100px">{% lang accounting_transaction_header_deposit = 'Thu' %}</th>
                             <th style="width: 100px">{% lang accounting_transaction_header_withdraw = 'Chi' %}</th>
                             <th style="width: 100px">{% lang accounting_transaction_header_balance = 'Số dư' %}</th>
+                            {% hasperm 'accounting/transaction/edit' %}
                             <th style="width: 50px">{% lang global_header_edit = 'Sửa' %}</th>
+                            {% endperm %}
+                            {% hasperm 'accounting/transaction/delete' %}
                             <th style="width: 50px">{% lang global_header_delete = 'Xoá' %}</th>
+                            {% endperm %}
                         </tr>
                     </thead>
                     <tbody>
@@ -56,11 +60,13 @@
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getDeposit|number_format(2) }}</td>
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getWithdraw|number_format(2) }}</td>
                             <td align="right">{{ accounting.currency.getSymbol }} {{ row.getBalance|number_format(2) }}</td>
+                            {% hasperm 'accounting/transaction/edit' %}
                             <td><a href="{{ MODULE_URL }}transaction/edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-title="{{ row.category.getTitle }} - {{ row.getDescription }}" data-url="{{ MODULE_URL }}transaction/delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang accounting_transaction_delete_confirm_title = 'Bạn có chắc muốn xoá giao dịch này' %}" data-message="{% lang accounting_transaction_delete_message = 'Giao dịch bị xoá sẽ bị loại bỏ khỏi số liệu thống kê và <b>không thể phục hồi sau khi xoá</b>.' %}">
-                                    <i class="text-red fa fa-2x fa-close">&nbsp;</i>
-                                </a>
+                            {% endperm %}
+                            {% hasperm 'accounting/transaction/edit' %}
+                            <td><a data-title="{{ row.category.getTitle }} - {{ row.getDescription }}" data-url="{{ MODULE_URL }}transaction/delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang accounting_transaction_delete_confirm_title = 'Bạn có chắc muốn xoá giao dịch này' %}" data-message="{% lang accounting_transaction_delete_message = 'Giao dịch bị xoá sẽ bị loại bỏ khỏi số liệu thống kê và <b>không thể phục hồi sau khi xoá</b>.' %}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a>
                             </td>
+                            {% endperm %}
                         </tr>
                     {% endfor %}
                     </tbody>

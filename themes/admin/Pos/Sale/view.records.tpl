@@ -10,7 +10,9 @@
             <th rowspan="2">{% lang pos_sale_user = 'Người nhập' %}</th>
             <th rowspan="2">{% lang pos_sale_created_at = 'Thời gian ghi nhận' %}</th>
             <th rowspan="2" style="width: 50px">{% lang pos_sale_detail = 'Chi tiết' %}</th>
+            {% hasperm 'pos/sale/delete' %}
             <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+            {% endperm %}
         </tr>
         <tr>
             <td align="right" class="text-blue"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>

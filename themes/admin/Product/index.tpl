@@ -148,6 +148,7 @@
                             <td>{% if disablePublic == false %}<a href="{{ row.getLang != 'vi' ? row.getLang }}/{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
                                 {% hasperm 'nolock' 'product/edit' %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a>{% noperm %}
                                 {{ row.getTitle }}{% endperm %}
+                                <p class="help-block">{% lang product_sku = 'Mã' %}: {{ row.getSku }}</p>
                             </td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang product_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<td>{{ row.getTypeName }}</td>{% endif %}

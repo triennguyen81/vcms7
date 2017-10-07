@@ -393,13 +393,7 @@ class VSProductModel extends VSModelBackend
             $condition .= ' AND ' . $this->_primaryKey . '<>' . $ignoreId;
         }
 
-        $count = $this->count($condition);
-
-        if ($count > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->count($condition) > 0;
     }
 
     private function __validateSku($sku = '', $ignoreId = 0)

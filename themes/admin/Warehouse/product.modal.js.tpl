@@ -1,3 +1,4 @@
+{% include 'partials/slug.tpl' %}
 <script type="text/javascript">
 // Reset form when modal hide
 $('#modal-warehouse-product').on('hide.bs.modal', function ($event) {
@@ -63,7 +64,7 @@ $('#frm-warehouse-product').validate({
                 $('#warehouse-product-modal-error').show('slow');
             }
             else {
-                $vsSystem.call($productQuickCreateCallback, data);
+                $vsSystem.call($warehouseProductQuickCreateCallback, data);
                 $('#modal-warehouse-product').modal('hide');
                 $('#frm-warehouse-product').trigger('reset');
                 $("#warehouse-product-unit").val('').trigger('change');

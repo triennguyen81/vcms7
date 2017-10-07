@@ -9,8 +9,12 @@
             <th style="width: 80px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
             <th style="width: 80px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
             <th style="width: 80px">{% lang warehouse_product_unit = 'Đơn vị' %}</th>
+            {% hasperm 'warehouse/tracking/edit' %}
             <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
+            {% endperm %}
+            {% hasperm 'warehouse/tracking/delete' %}
             <th style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
+            {% endperm %}
         </tr>
     </thead>
     <tbody>

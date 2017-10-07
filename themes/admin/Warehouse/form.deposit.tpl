@@ -74,7 +74,9 @@
                                     <td>{{ tracking.getProductTitle }}</td>
                                     <td><input name="deposit[{{ tracking.getId }}][quantity]" type="number" class="form-control" /></td>
                                     <td>{{ tracking.unit.getTitle }}</td>
+                                    {% hasperm 'warehouse/tracking/delete' %}
                                     <td><button data-url="{{ BASE_URL }}warehouse/deletetracking" data-id="{{ tracking.getId }}" data-callback="deleteWarehouseTracking" data-title="{{ tracking.getProductTitle }}" data-toggle="modal" data-target="#modal-confirm" tabindex=-1 title="{% lang noedit warehouse_btn_delete_row_title = 'Xoá hạng mục sản phẩm này' %}" type="button" class="btn btn-danger" data-message="{% lang warehouse_deposit_delete_message = 'Hạng mục bị xoá cũng sẽ bị xoá khỏi báo cáo. Nếu bạn chỉ muốn ẩn hạng mục này khỏi danh sách quản lý trong kho hàng, hãy sử dụng chức năng <b>vô hiệu hoá</b>.' %}"><i class="fa fa-close"></i></button></td>
+                                    {% endperm %}
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td class="hidden-xs">{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
                                     <td class="hidden-xs">{{ quantityTrackingItem is empty?'':(quantityTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>

@@ -1057,7 +1057,8 @@ class VSProductBackendController extends VSControllerBackend
 
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
-        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'])) {
+        if (VSSetting::s('product_check_duplicate_sku', 0)
+        && $this->model->hasSKU($this->request->post('sku'))) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
         }
 
