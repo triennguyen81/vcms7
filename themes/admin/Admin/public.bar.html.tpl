@@ -73,14 +73,14 @@
     </div>
     <div class="pull-right admin-user">
         <ul>
-            <li><a class="admin-bar-toggle" href="#" title="{% lang admin_bar_collapse_title = 'Thu hẹp admin bar' %}"><i class="fa fa-bars"></i></a></li>
+            <li><a class="admin-bar-toggle" href="#" title="{% lang noedit admin_bar_collapse_title = 'Thu hẹp admin bar' %}"><i class="fa fa-bars"></i></a></li>
             <li><a target="_blank" href="{% if ADMIN.getRestId > 0 %}{{ ADMIN_URL }}admin/edit/{{ ADMIN.getId }}{% else %}http://rest.vietsol.net/vsadmin.php?vs=admin/edit/{{ ADMIN.getRestId }}{% endif %}"><i class="fa fa-user"></i> {% lang admin_panel_hi = "Hi" %} {{ ADMIN.getFirstName }}</a></li>
             <li><a href="{{ ADMIN_URL }}admin/logout"><i class="fa fa-sign-out"></i> {% lang admin_logout = "Thoát" %}</a>
         </ul>
     </div>
 </div>
 <div id="admin-bar-collapse" style="display: none;">
-    <a class="admin-bar-toggle" href="#" title="{% lang admin_bar_expand_title = 'Mở rộng admin bar' %}"><i class="fa fa-bars"></i></a>
+    <a class="admin-bar-toggle" href="#" title="{% lang noedit admin_bar_expand_title = 'Mở rộng admin bar' %}"><i class="fa fa-bars"></i></a>
 </div>
 <script type="text/javascript">
 $(document).ready(function(){
