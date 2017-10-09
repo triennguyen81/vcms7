@@ -12,8 +12,11 @@
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
-    protected $_lang;
-    protected $_multipleParents = true;
+    /**
+     * Store article author. This usually just used for SEO author.
+     * @var VSAdminEntity
+     */
+    private $__author = null;
     private $__tagNames         = array();
 
     protected $__products = array();
@@ -28,6 +31,15 @@ class VSArticleEntity extends VSEntity
      * @var array( key => value )
      */
     private $__attributes    = array();
+
+    public function author() {
+        return $this->__author;
+    }
+
+    public function setAuthor(VSAdminEntity $author = null) {
+        $this->__author = $author;
+        return $this;
+    }
 
     public function tracking() {
         return $this->__tracking;
@@ -117,17 +129,6 @@ class VSArticleEntity extends VSEntity
     public function unixTime()
     {
         return strtotime($this->getPublishedAt());
-    }
-
-    public function getLang()
-    {
-        if (defined('VS_ADMIN')) {
-            $lang = VSLanguageBackend::getInstance()->getContentLanguage();
-        } else {
-            $lang = VSLanguagePublic::getInstance()->getLanguage();
-        }
-
-        $this->_lang = $lang->getCode();
     }
 
     public function getTagsString()

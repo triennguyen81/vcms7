@@ -23,7 +23,7 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         VSDir::make($thumbFolderPath);
         $result = VSImage::getInstance()->createThumb($noImagePath, $noImageThumbPath, $width, $height, $cropMethod, $backgroundColor);
-        
+
         if (true === $result) {
             $noImageThumbURL = VS_UPLOAD_FILE_URL . IMAGE_THUMBS . '/' . $thumbFolder . '/' . $noImageFile;
             return $noImageThumbURL;
@@ -51,8 +51,8 @@ class VSFileTypeImage implements VSFileTypeInterface
         $fileName = $file->getName() . '.' . $file->getExtension();
 
         $thumbPathName = $this->generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
-        $thumbPath     = $file->getFolderPath() . DS . IMAGE_THUMBS . $thumbPathName;
-        $thumbURL      = $file->getFolderURL() . '/' . IMAGE_THUMBS . $thumbPathName;
+        $thumbPath     = $file->getFolderPath() . DS . IMAGE_THUMBS . '-' . $thumbPathName;
+        $thumbURL      = $file->getFolderURL() . '/' . IMAGE_THUMBS . '-' . $thumbPathName;
 
         $imgThumbPath = $thumbPath . DS . $fileName;
 

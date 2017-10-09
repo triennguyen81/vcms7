@@ -146,6 +146,12 @@ class VSArticlePublicController extends VSControllerPublic
             $article    = $this->model->getItem($id);
             $articleIds = array($article->getId());
 
+            if(!empty($article->getAuthorId()) && VSSetting::s($moduleName.'_detail_load_author', 0)) {
+                $modelAdmin = VSModel::load('Admin');
+                $author = $modelAdmin->getItem($article->getAuthorId());
+                $article->setAuthor($admin);
+            }
+
             if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 $modelProduct = VSModel::load('Product');
@@ -240,7 +246,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             if (VSSetting::s($this->request->vs(0) . '_detail_show_item_breadcrumb', 1)) {
-                $this->view->addNav($article->getTitle());
+                $this->view->addNav($article->getTitle(), $article->getItemSlug());
             }
 
             // Tracking article views
