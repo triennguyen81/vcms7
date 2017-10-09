@@ -31,21 +31,24 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
-    public function suggest() {
-        $keyword   = $this->request->get('keyword');
-        $page      = $this->request->get('page');
+    public function suggest()
+    {
+        $keyword = $this->request->get('keyword');
+        $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
             return VSJson::response(array());
         }
 
         $rootCategory = $this->model->getRoot();
-        $categories = $this->model->suggest($keyword);
+        $categories   = $this->model->suggest($keyword);
 
         $result = array();
         foreach ($categories as $category) {
-            if($category->getParentId() == $rootCategory->getId()) continue;
-            
+            if ($category->getParentId() == $rootCategory->getId()) {
+                continue;
+            }
+
             $a['id']   = $category->getId();
             $a['text'] = $category->getTitle();
             $result[]  = $a;
