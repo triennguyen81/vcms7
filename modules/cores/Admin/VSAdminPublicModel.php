@@ -8,12 +8,11 @@
  * @version 1.2.1
  * @since VCMS 7.5, Admin 1.2.1
  */
-class VSAdminPublicModel extends VSModelPublic {
+class VSAdminPublicModel extends VSAdmin {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'admin';
      protected $_primaryKey     = 'admin_id';
      protected $_fieldPrefix    = 'admin_';
-     protected $_multipleCategory = true;
 
      /**
       * Get admin account by id.
