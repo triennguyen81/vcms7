@@ -172,9 +172,9 @@ class VSProductPublicController extends VSControllerPublic
 
             // Get category path to build breadcrumb
             $categoryPath = $this->modelCategory->getPath($categoryId);
-            /*if (!empty($categoryPath)) {
-            VSArray::pop($categoryPath);
-            }*/
+            if (!empty($categoryPath)) {
+                VSArray::shift($categoryPath);
+            }
 
             // Build breadcrumb
             foreach ($categoryPath as $pathItem) {
@@ -207,9 +207,9 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get category path to build breadcrumb
         $categoryPath = $this->modelCategory->getPath($id);
-        if (empty($categoryPath)) {
-            VSArray::pop($categoryPath);
-        }
+        /*if (!empty($categoryPath)) {
+        VSArray::pop($categoryPath);
+        }*/
         // Build breadcrumb
         foreach ($categoryPath as $pathItem) {
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
@@ -258,15 +258,17 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get products
         $products = $this->model->getByCategoryIds($categoryIds, array(
-            'limit'  => VSSetting::s($this->request->vs(0) . '_category_limit', 24),
+            'limit'  => VSSetting::s($this->request->vs(0) . '_category_public_limit', 24),
             'paging' => true,
         ));
 
+        VSFileHandler::requestFeatured('Category', $category->getId());
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load("Attribute");
             $modelAttribute->loadForObjects($products);
+            $modelAttribute->loadForObjects(array($category->getId() => $category));
         }
 
         $this->view->make(array(

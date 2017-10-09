@@ -62,7 +62,15 @@ class VSControllerPublic extends VSController
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();
+        } else {
+            $vs = VSRequest::vs();
+            if (!empty(VSRequest::vs(2))) {
+                $aliasPath = VSString::removeLast($vs, '/') . '/' . intval(VSRequest::vs(2));
+            } else {
+                $aliasPath = $vs;
+            }
         }
+
         $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
         $this->view->addNav($this->lang->t('home_page_link_title', 'Trang chủ'), '');
