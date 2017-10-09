@@ -11,6 +11,30 @@ class VSTagModel extends VSTag
 {
     private static $__instance = null;
 
+    public function getBySlug($slug = '')
+    {
+        if (isset($this->_items[$slug])) {
+            return $this->_items[$slug];
+        }
+
+        if (!$this->__isSlugExisted($slug)) {
+            throw new VSException(
+                'Không tồn tại nội dung cho tag: %s',
+                'tag_slug_not_exist', str_replace('-', ' ', $slug)
+            );
+        }
+
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'slug' => $slug,
+        ));
+
+        $item = $this->parseEntity(current($data));
+
+        $this->_items[$slug] = $item;
+
+        return $item;
+    }
+    
     /**
      * Get suggest tags.
      * @param  string $keyword

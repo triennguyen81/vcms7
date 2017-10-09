@@ -60,14 +60,22 @@ class VSSeoBackendController extends VSControllerBackend {
             }
             else {
                 if($fromParts[1] == 'detail') {
-                    // Item id
-                    $itemId = $fromParts[2];
-                    // Make sure revert path to real module path
-                    $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($fromParts[0]));
-                    // Get model
-                    $model = VSModel::load($moduleName);
-                    // Get item
-                    $item = $model->getItem($itemId);
+                    if($fromParts[0] == 'tag') {
+                        $model = VSModel::load('Tag');
+                        $item = $model->getBySlug($fromParts[3]);
+                        $moduleName = 'Tag';
+                    }
+                    else {
+                        // Item id
+                        $itemId = $fromParts[2];
+                        // Make sure revert path to real module path
+                        $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($fromParts[0]));
+                        // Get model
+                        $model = VSModel::load($moduleName);
+                        // Get item
+                        $item = $model->getItem($itemId);
+                    }
+
                     // Set meta information
                     $model->updateField($item->getId(),'title_tag',$title);
                     if($item->hasField('keyword')) $model->updateField($item->getId(),'keyword',$keywords);

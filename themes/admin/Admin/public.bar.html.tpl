@@ -87,7 +87,7 @@ $(document).ready(function(){
     adminBarInit();
 });
 
-var adminBarInit = function() {
+function adminBarInit() {
     if(typeof localStorage.adminBarDisplay == 'undefined') localStorage.adminBarDisplay = 1;
     if(localStorage.adminBarDisplay == 1) {
         $('.admin-panel').show();

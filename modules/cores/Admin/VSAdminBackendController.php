@@ -168,14 +168,21 @@ class VSAdminBackendController extends VSControllerBackend
             );
         } else {
             if ($pathParts[1] == 'detail') {
-                // Item id
-                $itemId = $pathParts[2];
-                // Make sure revert path to real module path
-                $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
-                // Get model
-                $model = VSModel::load($moduleName);
-                // Get item
-                $item = $model->getItem($itemId);
+                if($pathParts[0] == 'tag') {
+                    $modelTag = VSModel::load('Tag');
+                    $item = $modelTag->getBySlug($pathParts[3]);
+                    $pathParts[2] = $item->getId();
+                }
+                else {
+                    // Item id
+                    $itemId = $pathParts[2];
+                    // Make sure revert path to real module path
+                    $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
+                    // Get model
+                    $model = VSModel::load($moduleName);
+                    // Get item
+                    $item = $model->getItem($itemId);
+                }
                 $seo  = array('title' => $item->getTitleTag());
                 // Set meta information
                 if ($item->hasField('keyword')) {
@@ -193,7 +200,6 @@ class VSAdminBackendController extends VSControllerBackend
                 if ($item->hasField('meta_description')) {
                     $seo['description'] = $item->getMetaDescription();
                 }
-
             }
         }
 

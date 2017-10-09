@@ -5,7 +5,8 @@
  * @package Tag
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.0
+ * @version 1.0.1
+ * @since VCMS 7.0, Tag 1.0
  */
 
 class VSTagInstall extends VSInstaller implements VSInstallerInterface
@@ -31,7 +32,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Thẻ nội dung');
         $this->_setDescription('Chức năng gắn thẻ để phân loại nội dung linh hoạt.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.0'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -50,7 +51,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('tags')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(64)->notNull()->addComment('Tên thẻ')
                 ->addColumn('slug')->setVarchar(64)->notNull()->addComment('Slug')
-                ->addColumn('description')->setVarchar(512)->notNull()->addComment('Mô tả thẻ')
+                ->addColumn('description')->setVarchar(512)->addComment('Mô tả thẻ')
                 ->addColumn('meta_title')->setVarchar(64)->addComment('HTML title tag')
                 ->addColumn('meta_description')->setVarchar(200)->addComment('Meta description')
                 ->addIndex(array('name'))->fullText()
@@ -65,6 +66,9 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
                 ->addIndex(array('object_type','item_id'))
                 ->addForeignKey('tags_id', 'id', 'tags')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('tags')
+                ->renameColumn('meta_title','title_tag')->setVarchar(64)->addComment('HTML title tag')
         ;
         parent::_init();
     }
