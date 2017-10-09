@@ -120,13 +120,8 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Id is empty");
         }
 
-        $this->start();
-        parent::setNoCommit();
-
         parent::edit($id, $data);
         $this->__addChildGroups($id, $data);
-
-        $this->end();
     }
 
     private function __addChildGroups($groupId = 0, $data = array())
