@@ -8,7 +8,7 @@ table .destination { font-weight: bold; color: #00a65a !important; }
 {% block header %}{% lang path_index_header = "Quản lý đường dẫn hệ thống" %} {% endblock %}
 {% block body %}
 <div class="col-lg-8 col-md-10">
-    <form method="post" action="{{ MODULE_URL }}conflict">
+    <form id="frm-conflict" method="post" action="{{ MODULE_URL }}conflict">
     <input type="hidden" name="input_real" value="{{ inputReal }}" />
     <input type="hidden" name="input_alias" value="{{ inputAlias }}" />
     <input type="hidden" name="back" value="{{ back }}" />
@@ -61,19 +61,25 @@ table .destination { font-weight: bold; color: #00a65a !important; }
                         <td class="alias {{ styles[path.getRedirect] }}">{{ path.getAlias }}</td>
                         <td class="destination">{{ PATH.getByReal(path.getReal, constant('VSPath::NON_REDIRECT')).getAlias }}</td>
                         <td><input name="view" value="{{ path.getId }}" type="radio" class="minimal" /></td>
-                        <td><input name="process[]" value="{{ path.getId }}" type="checkbox" class="minimal" /></td>
+                        <td><input name="process[]" value="{{ path.getId }}" type="checkbox" class="chkPath minimal" /></td>
                     </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot>
-                    <td colspan="6">
-                        <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi thực hiện giải pháp trên để tránh lỗi chuyển hướng không như ý muốn hoặc chuyển hướng vòng tròn. Chỉ chọn <b>Xử lý</b> những đường dẫn mà bạn muốn cập nhật lại.</p>
-                        <p class="help-block">- <b class="text-blue">Alias:</b> Đường dẫn ảo được thiết lập. </p>
-                        <p class="help-block">- <b class="text-muted">Alias:</b> Đường dẫn bị chuyển hướng. </p>
-                        <p class="help-block">- <b class="text-green">Đích:</b> Đường dẫn nguồn và alias sẽ được chuyển đến. Trường hợp <b class="text-blue">Alias</b> và <b class="text-green">Đích</b> không trùng nhau, hệ thống đang có sự chuyển hướng sai.</p>
-                        <p class="help-block">- <b>Hiển thị:</b> Nội dung nguồn sẽ được chọn làm nội dung hiển thị.</p>
-                        <p class="help-block">- <b>Xử lý:</b> Những nội dung được chọn để xử lý và cập nhật.</p>
-                    </td>
+                    <tr>
+                        <td colspan="6" align="right">Chọn tất cả:</td>
+                        <td><input id="chkAllPaths" type="checkbox" class="minimal" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="7">
+                            <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi thực hiện giải pháp trên để tránh lỗi chuyển hướng không như ý muốn hoặc chuyển hướng vòng tròn. Chỉ chọn <b>Xử lý</b> những đường dẫn mà bạn muốn cập nhật lại.</p>
+                            <p class="help-block">- <b class="text-blue">Alias:</b> Đường dẫn ảo được thiết lập. </p>
+                            <p class="help-block">- <b class="text-muted">Alias:</b> Đường dẫn bị chuyển hướng. </p>
+                            <p class="help-block">- <b class="text-green">Đích:</b> Đường dẫn nguồn và alias sẽ được chuyển đến. Trường hợp <b class="text-blue">Alias</b> và <b class="text-green">Đích</b> không trùng nhau, hệ thống đang có sự chuyển hướng sai.</p>
+                            <p class="help-block">- <b>Hiển thị:</b> Nội dung nguồn sẽ được chọn làm nội dung hiển thị.</p>
+                            <p class="help-block">- <b>Xử lý:</b> Những nội dung được chọn để xử lý và cập nhật.</p>
+                        </td>
+                    </tr>
                 </tfoot>
             </table>
         </div>
@@ -85,4 +91,9 @@ table .destination { font-weight: bold; color: #00a65a !important; }
         </div>
     </form>
 </div>
+{% endblock %}
+{% block custom_js %}
+<script type="text/javascript">
+$vsAdmin.initCheckAll('#frm-conflict', '#chkAllPaths', '.chkPath');
+</script>
 {% endblock %}

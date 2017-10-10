@@ -508,7 +508,7 @@ class VSPathBackendController extends VSControllerBackend
                     $data['alias'] = 'home';
                 }
 
-                $this->__checkConflict($data['real'], $data['alias']);
+                if($data['alias'] != 'home') $this->__checkConflict($data['real'], $data['alias']);
 
                 $this->model->start();
                 $this->model->add($data);
