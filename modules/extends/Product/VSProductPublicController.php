@@ -39,7 +39,7 @@ class VSProductPublicController extends VSControllerPublic
 
         // Module breadcrumb
         if (VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
         }
     }
 

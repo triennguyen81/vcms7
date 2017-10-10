@@ -31,9 +31,12 @@ class VSCartPublicController extends VSControllerPublic
         $this->model        = VSModel::load($this);
         $this->modelProduct = VSModel::load('Product');
 
-        // Clear breadcrumbs in cart
-        $this->view->clearNav();
         $this->view->setTitle($this->lang->t('cart_page_title', 'Giỏ hàng'));
+
+        // Module breadcrumb
+        if (VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        }
     }
 
     public function index()
@@ -41,19 +44,16 @@ class VSCartPublicController extends VSControllerPublic
         $cart     = $this->model->get();
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
-        //get ProductImg show in page cart
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
         //add max value for quantity can edit in admin mode, default 20
         $maxQuantity = VSSetting::s('cart_quantity_product_limit', 20);
         $vars        = array(
             'cart'        => $cart,
-            'productImgs' => $productImgs,
             'maxQuantity' => $maxQuantity,
         );
         //check empty cart
         if (empty($cart->items())) {
-             VSAlert::setSuccess($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
-                    VSRedirect::to($this->request->vs(2));
+            VSAlert::setSuccess($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
+            VSRedirect::to($this->request->vs(2));
 
         }
 
@@ -110,13 +110,12 @@ class VSCartPublicController extends VSControllerPublic
                 $modelPromotion = VSModel::load('Promotion');
                 $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
                 $vars['promotionHandler'] = VSPromotionHandler::getInstance();
-                // ddd($vars['promotionHandler']);
             }
 
             $allProducts = $boughtProducts + $products;
             // Load user group price
             if ($user instanceof VSUserEntity && !empty($allProducts)) {
-                $modelUserGroupPrice = VSModel::load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice = VSModel::load($this->modelProduct, 'UserGroupPrice');
                 $modelUserGroupPrice->loadForProducts($allProducts);
             }
 
@@ -125,6 +124,9 @@ class VSCartPublicController extends VSControllerPublic
                 $attributeModel = VSModel::load('Attribute');
                 $attributeModel->loadForObjects($allProducts);
             }
+
+            // Request file image featured for all products
+            VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -291,7 +293,7 @@ class VSCartPublicController extends VSControllerPublic
                 $this->model->clear();
             }
 
-            if(!empty($errors)) {
+            if (!empty($errors)) {
                 VSAlert::setError($errors);
                 $this->model->save();
             }

@@ -328,7 +328,9 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildOrderItems(VSCartEntity $cart)
     {
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
+        // $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
+        VSFileHandler::requestFeatured('Product', $cart->productIds());
+        $fileHandler = VSFileHandler::load();
 
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
@@ -342,8 +344,8 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $orderImgName = "";
-            if (isset($productImgs[$productId])) {
-                $productImgPath = $productImgs[$productId]->getPath();
+            if ($fileHandler->getFeatured('Product', 'image', $productId)) {
+                $productImgPath = $fileHandler->getFeatured('Product', 'image', $productId)->file()->getPath();
                 $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
                 $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
 
@@ -501,13 +503,13 @@ class VSOrderPublicController extends VSControllerPublic
 
         $errors = array();
         if (empty($data['province'])) {
-            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_province', "Bạn chưa chọn Tỉnh thành cho thông tin %s", $typeText));
+            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_province', 'Bạn chưa chọn Tỉnh thành cho thông tin %s'), $typeText);
         }
         if (empty($data['district'])) {
-            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_district', "Bạn chưa chọn Quận/Huyện cho thông tin %s", $typeText));
+            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_district', 'Bạn chưa chọn Quận/Huyện cho thông tin %s'), $typeText);
         }
         if (empty($data['ward'])) {
-            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_ward', "Bạn chưa chọn Phường/Xã thông tin %s", $typeText));
+            $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_ward', 'Bạn chưa chọn Phường/Xã thông tin %s'), $typeText);
         }
 
         return $errors;
@@ -603,7 +605,10 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate receiver input info
         if (isset($data['receiver'])) {
-            $errors                    = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+            if (VSSetting::s('order_check_area', 1)) {
+                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+            }
+
             $valid['receiver_name']    = 'required';
             $valid['receiver_email']   = 'required|valid_email';
             $valid['receiver_phone']   = 'required';
@@ -612,7 +617,10 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate billing input info
         if (isset($data['billing'])) {
-            $errors                   = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+            if (VSSetting::s('order_check_area', 1)) {
+                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+            }
+
             $valid['billing_name']    = 'required';
             $valid['billing_email']   = 'required|valid_email';
             $valid['billing_phone']   = 'required';
@@ -923,7 +931,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             $message = $this->view->render('Order/email', array(
                 'order'            => $order,
-                'promotionHandler' => VSPromotionHandler::getInstance(),
+                'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
             ), false);
 
             $mail = VSMail::getInstance();
@@ -957,7 +965,7 @@ class VSOrderPublicController extends VSControllerPublic
             'order'            => $order,
             'userLoggedIn'     => $user,
             'cart'             => $cart,
-            'promotionHandler' => VSPromotionHandler::getInstance(),
+            'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
         ));
     }
 
