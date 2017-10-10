@@ -146,9 +146,9 @@ class VSArticlePublicController extends VSControllerPublic
             $article    = $this->model->getItem($id);
             $articleIds = array($article->getId());
 
-            if(!empty($article->getAuthorId()) && VSSetting::s($moduleName.'_detail_load_author', 0)) {
+            if (!empty($article->getAuthorId()) && VSSetting::s($moduleName . '_detail_load_author', 0)) {
                 $modelAdmin = VSModel::load('Admin');
-                $author = $modelAdmin->getItem($article->getAuthorId());
+                $author     = $modelAdmin->getItem($article->getAuthorId());
                 $article->setAuthor($author);
             }
 

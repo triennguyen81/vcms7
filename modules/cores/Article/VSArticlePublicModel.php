@@ -77,8 +77,13 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
 
+        $paging = true;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
-        $data  = $this->getPagingByCustomSQL($sql, $limit, true);
+        $data  = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = $this->parseEntities($data);
 
