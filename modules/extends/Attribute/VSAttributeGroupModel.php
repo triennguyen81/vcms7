@@ -493,7 +493,28 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function removeModules($groupId = 0, $moduleClasses = array())
     {
+        if (empty($groupId)) {
+            throw new VSException(__METHOD__ . " - Group id is empty.");
+        }
 
+        if (empty($moduleClasses)) {
+            return;
+        }
+
+        // Just make sure group exist
+        $group = $this->getItem($groupId);
+
+        if ($group instanceof VSAttributeGroupEntity) {
+            $data = array(
+                $this->_objectPrefix . 'object_id' => 0,
+                $this->_objectPrefix . 'group_id'  => $groupId,
+            );
+
+            foreach ($moduleClasses as $class) {
+                $data[$this->_objectPrefix . 'object_type'] = $class;
+                $this->massDelete($data, $this->_tableObject);
+            }
+        }
     }
 
     /**

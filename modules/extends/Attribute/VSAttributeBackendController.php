@@ -356,8 +356,8 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function postRemoveModule()
     {
-        $groupId     = $this->request->get('groupId');
-        $moduleClass = $this->request->get('moduleClass');
+        $groupId     = $this->request->post('groupId');
+        $moduleClass = $this->request->post('moduleClass');
 
         try {
             $this->modelGroup->removeModules($groupId, array($moduleClass));
