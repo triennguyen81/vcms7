@@ -156,6 +156,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
             ->update('file_data', array('featured' => 0), array('featured' => 1))
             ->update('file_data', array('featured' => 1), array('featured' => 2))
+            ->update('file_data', array('group' => '\'image\''))
         /**
          * File sharing
          */

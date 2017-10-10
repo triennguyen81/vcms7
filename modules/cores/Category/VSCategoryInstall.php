@@ -67,9 +67,9 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Category id')
                 ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.0.1')
-            // ->addTable('categories_objects')
-            //     ->renameColumn('categories_id','category_id')->setInt(11)->unsigned()->addComment('Category id')
-            //     ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Category id')
+            ->addTable('categories_objects')
+                ->renameColumn('categories_id','category_id')->setInt(11)->unsigned()->addComment('Category id')
+                ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Category id')
         ;
         parent::_init();
     }

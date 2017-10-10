@@ -572,7 +572,7 @@ class VSInstallerData
                         $dropForeignKeys[$table][] = $oldField;
                     }
                 }
-                $renameColumns[$table] = array();
+                if(empty($renameColumns[$table])) $renameColumns[$table] = array();
                 $renameColumns[$table] += $columns;
 
                 $currentForeignKeys = VSArray::merge($currentForeignKeys, $this->__getCurrentForeignKeys($table));
