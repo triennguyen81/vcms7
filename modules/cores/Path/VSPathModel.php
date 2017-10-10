@@ -838,13 +838,26 @@ class VSPathModel extends VSPath
             throw new VSException(__METHOD__ . ' - Data is empty to process conflict paths');
         }
 
-        if (empty($data['input_real']) || empty($data['input_alias']) || empty($data['view']) || empty($data['process'])) {
+        if (empty($data['input_real']) || empty($data['input_alias']) || empty($data['process'])) {
             throw new VSException(__METHOD__ . ' - Input real or alias, view path, paths need to process is empty');
         }
 
         // Get all path in list need to process
         $processPaths = $this->getByIds($data['process']);
         // Get view path
+        if(empty($data['view'])) {
+            $dataPath        = array(
+                'language_id' => $this->_language->getId(),
+                'real'             => $data['input_real'],
+                'alias'            => $data['input_alias'],
+                'item_slug'        => VSString::getLast($data['input_alias']),
+                'duplicated_count' => 1,
+                'redirect'         => self::NON_REDIRECT,
+            );
+
+            $data['view'] = parent::add($dataPath);
+        }
+
         $viewPath      = $this->getItem($data['view']);
         foreach($processPaths as $path) {
             if($path->getReal() == $viewPath->getReal()) unset($processPaths[$path->getId()]);
