@@ -32,6 +32,8 @@ class VSAdminFailedLoginModel extends VSModelBackend
      * @return array - List of VSFailedLoginEntity.
      */
     public function loadByAdmins($admins = array()) {
+        if(empty($admins)) return array();
+        
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')
             ORDER BY '.$this->_fieldPrefix.'lock_until DESC, '.$this->_primaryKey.' DESC';

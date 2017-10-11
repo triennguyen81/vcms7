@@ -25,12 +25,17 @@ $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('.accounting-transaction-category'),
         url: '{{ MODULE_URL }}suggestcategories/{{ accounting.getId }}/{{ constant('VSAccountingTransactionType::DEPOSIT') }}',
-        tags: true,
+        {% if ADMIN.hasPermission('accounting/category/add') %}tags: true,
         language: {
             errorLoading: function() {
-                return '{% lang accounting_search_category_not_found = 'Không tìm thấy hạng mục, nhấm phím ENTER để tạo mới hạng mục mà bạn nhập.' %}';
+                return '{% lang noedit accounting_search_category_not_found = 'Không tìm thấy hạng mục, nhấm phím ENTER để tạo mới hạng mục mà bạn nhập.' %}';
+            }
+        }{% else %}language: {
+            errorLoading: function() {
+                return '{% lang noedit accounting_search_category_not_found_no_add = 'Không tìm thấy hạng mục. Vui lòng liên hệ quản lý nếu bạn muốn thêm hạng mục này.' %}';
             }
         }
+        {% endif %}
     });
 });
 
