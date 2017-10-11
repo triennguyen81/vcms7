@@ -53,7 +53,7 @@ class VSCategoryObjectModel extends VSModelBackend
         if(empty($object) || (is_string($object) && empty($objectId))) {
             throw new VSException(__METHOD__.' - Object or object id is empty');
         }
-        
+
         // Identify class name
         $moduleName = VSModule::parseName($object);
         // If module name is category, no thing to do next
@@ -110,11 +110,12 @@ class VSCategoryObjectModel extends VSModelBackend
 
         $data = $this->query($sql);
         foreach ($data as $row) {
+            $category = null;
             if (isset($categories[$row[$this->_fieldPrefix . 'category_id']])) {
                 $category = $categories[$row[$this->_fieldPrefix . 'category_id']];
             }
 
-            if (empty($category)) {
+            if (null == $category) {
                 continue;
             }
 

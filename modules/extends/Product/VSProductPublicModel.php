@@ -352,8 +352,8 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = array();
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND p.' . $this->_fieldPrefix . 'status=1';
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
+        ' AND p.' . $this->_fieldPrefix . 'status = 1';
 
         // Sku & title search
         $isSearch = false;
@@ -601,7 +601,7 @@ class VSProductPublicModel extends VSModelPublic
      */
     public function loadByCategories($categories = array(), $limit = 10) {
         if(empty($categories)) return array();
-        
+
         $sql = array();
         foreach ($categories as $categoryId => $category) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p
@@ -632,7 +632,7 @@ class VSProductPublicModel extends VSModelPublic
      * @param array - List of VSCategoryEntity.
      * @return array - List of VSProductEntity stored in top level categories's id.
      */
-    public function getByTopLevelCategories($categories = array(), $limit = 10)
+    public function loadByTopLevelCategories($categories = array(), $limit = 10)
     {
         if (empty($categories)) {
             return array();
@@ -641,7 +641,12 @@ class VSProductPublicModel extends VSModelPublic
         $levels           = array();
         $previousParentId = 0;
         foreach ($categories as $category) {
-            if ($category->getLevel() == 0) {
+            if($category->isRoot()) {
+                unset($categories[$category->getId()]);
+                continue;
+            }
+
+            if ($category->getLevel() == 1) {
                 $levels[$category->getId()] = array($category->getId());
                 $previousParentId           = $category->getId();
             } else {
@@ -654,19 +659,19 @@ class VSProductPublicModel extends VSModelPublic
         foreach ($levels as $categoryId => $categoryIds) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->_tableCategory . ' co ' .
-            'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey .
-            ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')' .
-            ' GROUP BY p.' . $this->_primaryKey .
+            'ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey .
+            ' WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
+            AND p.'.$this->_fieldPrefix.'lang = '.$this->doQuote($this->lang->getLanguage()->getCode()).'
+            GROUP BY p.' . $this->_primaryKey .
             ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC ' .
                 ' LIMIT 0,' . $limit;
         }
         $productSQL = 'SELECT a.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS a';
         $data       = $this->query($productSQL);
 
-        $categories = array();
         foreach ($data as $row) {
             $product                           = $this->parseEntity($row);
-            $categories[$row['category_id']][] = $product;
+            $categories[$row['category_id']]->addChild($product);
         }
 
         return $categories;

@@ -112,31 +112,43 @@ class VSProductPublicController extends VSControllerPublic
     public function index()
     {
         $vars = [];
-
-        if (VSSetting::s('product_index_load_categories', 0)) {
+        $categories = [];
+        if (VSSetting::s(VSRequest::vs(0).'_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+            $vars['categories'] = $categories;
         }
 
-        $filters = array(
-            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-            'limit'      => VSSetting::s(VSRequest::vs(0) . "_public_limit", 12),
-            'paging'     => true,
-        );
+        if(VSSetting::s(VSRequest::vs(0).'_index_load_recent_products',1)) {
+            $filters = array(
+                'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+                'limit'      => VSSetting::s(VSRequest::vs(0) . "_index_recent_limit", 12),
+                'paging'     => true,
+            );
 
-        $products = $this->model->getAll($filters);
-        VSFileHandler::request('Product', VSArray::keys($products));
+            $products = $this->model->getAll($filters);
+            $vars['products'] = $products;
+        }
 
+        if(VSSetting::s(VSRequest::vs(0).'_index_load_products_by_categories',0) && !empty($categories)) {
+            $limit = VSSetting::s(VSRequest::vs(0).'_index_load_products_by_categories_limit', 10);
+            $categorizeProducts = $this->model->loadByTopLevelCategories($categories, $limit);
+            $vars['categorizeProducts'] = $categorizeProducts;
+        }
+
+        // Request images for products
+        $allProducts = $this->model->getItems();
+        VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
+
+        // For SEO and meta information
         $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . " " . $this->request->get('page') : '';
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Sản phẩm'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
-        $this->view->make(array(
-            'products'   => $products,
-            'categories' => $categories,
-        ));
+
+        $this->view->make($vars);
     }
 
     /**
@@ -198,6 +210,12 @@ class VSProductPublicController extends VSControllerPublic
     public function category()
     {
         $id = intval($this->request->vs(2));
+
+        $categories = [];
+        if(VSSetting::s(VSRequest::vs(0).'_category_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+        }
+
         // Get category
         try {
             $category = $this->modelCategory->getItem($id);
@@ -274,6 +292,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
+            'categories' => $categories
         ));
     }
 

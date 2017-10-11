@@ -132,7 +132,7 @@
                     {% if not LANG.getContentLanguage.isDefault %}
                         {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
                     {% endif %}
-                    {% for key, row in list %}
+                    {% for key, row in products %}
                         <tr>
                             {% hasperm 'nolock' 'product/edit' %}
                             <td>

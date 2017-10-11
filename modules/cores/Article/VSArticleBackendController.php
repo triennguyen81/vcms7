@@ -368,6 +368,7 @@ class VSArticleBackendController extends VSControllerBackend
             }
 
             VSFileHandler::request('Article', $article->getId());
+            VSFileHandler::requestFeatured('Product', VSArray::keys($article->products()));
 
             $this->view->render('Article/form', $arrData, $articleId);
         } catch (VSException $e) {
