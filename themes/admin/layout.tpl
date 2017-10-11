@@ -60,7 +60,7 @@
             <div class="pull-right hidden-xs">
                 <b>Version</b> {{ constant('VERSION') }}
             </div>
-            <strong>Copyright &copy; 2004-{{ now|date('Y') }} <a href="http://www.vietsol.net/" title="Công ty TNHH TMDT Giải Pháp Việt">Viet Solution</a></strong>. All rights reserved.
+            <strong>Copyright &copy; 2004-{{ now|date('Y') }} <a href="http://www.vietsol.net/" title="Công ty TNHH TMDT Giải Pháp Việt">Viet Solution</a></strong>. <span class="hidden-xs">All rights reserved.</span>
         </footer>
     </div>
     <!-- ./wrapper -->

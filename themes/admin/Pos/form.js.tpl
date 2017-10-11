@@ -338,7 +338,7 @@ var adminCreateCallback = function($data) {
         $lastSelect = $('.pos-select-user').last();
     }
 
-    $lastSelect.select2({ data: [{ id: $admin.id, text: $admin.first_name + ' ' + $admin.last_name }] });
+    $lastSelect.append('<option value="'+$admin.id+'">'+$admin.first_name + ' ' + $admin.last_name+'</option>');
     $lastSelect.val($admin.id).trigger('change');
     // Reset modal
     $('#modal-admin').modal('hide');

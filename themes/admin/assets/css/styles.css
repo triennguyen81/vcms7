@@ -2,6 +2,7 @@ body,
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
     font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
 }
+.skin-blue .main-header .navbar .dropdown-menu li a.btn-info { background-color: #00c0ef; }
 .mce-tinymce.mce-fullscreen{
     z-index: 9999
 }

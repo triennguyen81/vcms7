@@ -44,7 +44,9 @@
                                     <th rowspan=2>{% lang warehouse_product = 'Sản phẩm' %}</th>
                                     <th style="width: 120px;" rowspan=2>{% lang warehouse_title_quantity = 'Số lượng' %}</th>
                                     <th style="width: 180px;" rowspan=2>{% lang warehouse_unit = 'Đơn vị tính' %}</th>
+                                    {% hasperm 'warehouse/tracking/delete' %}
                                     <th style="width: 50px;" rowspan=2>&nbsp;</th>
+                                    {% endperm %}
                                     <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_quantity = 'Ghi nhận tồn gần nhất' %}</th>
                                     <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_deposit = 'Lần nhập hàng gần nhất' %}</th>
                                 </tr>

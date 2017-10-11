@@ -68,7 +68,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      }
 
      public function getByAccounting(VSAccountingEntity $accounting, $transactionType = null) {
-         if(!VSArray::hasKey($transactionType, VSAccountingTransactionType::TYPE)) {
+         if(!empty($transactionType) && !VSArray::hasKey($transactionType, VSAccountingTransactionType::TYPE)) {
              throw new VSException(__METHOD__.' - Transaction type is illegal to get categories');
          }
 
@@ -79,9 +79,15 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
 
          $sql = 'SELECT * FROM '.$this->_tableName.' tc
             LEFT JOIN '.$this->_tableAccountingCategory.' ac
-            ON ac.'.$this->_accountingCategoryPrefix.'category_id = tc.'.$this->_primaryKey.'
-            WHERE ac.'.$this->_accountingCategoryPrefix.'accounting_id = '.$accounting->getId().'
-            AND ac.'.$this->_accountingCategoryPrefix.$filterField.' = 1';
+            ON ac.'.$this->_accountingCategoryPrefix.'category_id = tc.'.$this->_primaryKey;
+
+        $conditions = [];
+        $conditions[] = 'ac.'.$this->_accountingCategoryPrefix.'accounting_id = '.$accounting->getId();
+        if(!empty($transactionType)) {
+            $conditions[] = 'ac.'.$this->_accountingCategoryPrefix.$filterField.' = 1';
+        }
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         $data = $this->query($sql);
 
         $categories = $this->parseEntities($data);

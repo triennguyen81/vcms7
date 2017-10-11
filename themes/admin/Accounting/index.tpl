@@ -11,17 +11,17 @@
             <h3 class="box-title">{% lang accounting_list = 'Danh sách tài khoản' %}</h3>
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
+        <div class="box-body">
             <div class="col-md-12">
                 <table class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
                             <th style="width: 50px">ID</th>
                             <th>{% lang accounting_name = 'Tên tài khoản' %}</th>
-                            <th>{% lang accounting_action = "Tác vụ" %}</th>
+                            <th style="width: 100px">{% lang accounting_action = "Tác vụ" %}</th>
                             {# <th>{% lang accounting_currency = "Tiền tệ" %}</th>
                             <th>{% lang accounting_owner = "Chủ tài khoản" %}</th> #}
-                            <th>{% lang accounting_created_at = "Ngày tạo" %}</th>
+                            <th class="hidden-xs">{% lang accounting_created_at = "Ngày tạo" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -39,7 +39,7 @@
                                 <p class="help-block">{{ row.currency.getTitle }}</p>
                             </td>
                             <td>{{ row.owner.getFirstName }} {{ row.owner.getLastName }}</td> #}
-                            <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>
+                            <td class="hidden-xs">{{ row.getCreatedAt|date('d/m/Y') }}</td>
                         </tr>
                     {% endfor %}
                     </tbody>

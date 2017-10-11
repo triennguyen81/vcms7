@@ -54,7 +54,15 @@
                         </div>
                     </div>
                     <div class="row">
-                        {% if admin.getRestId is empty %}
+                        {% if admin.getRestId > 0 %}
+                        <div class="col-md-12">
+                            <div class="alert alert-danger alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                                <h4><i class="icon fa fa-warning"></i> {% lang admin_mine_rest_account_title = 'Bạn đang đăng nhập bằng VS Account!' %}</h4>
+                                {% lang admin_mine_rest_password = 'Tại đây bạn <b>chỉ có thể thay đổi thông tin liên hệ cơ bản</b> và <b>không thể thay đổi mật khẩu</b>. Để thay đổi mật khẩu bạn cần phải đăng nhập vào hệ thống <b><u>Quản lý VS Account</u></b>.' %}
+                            </div>
+                        </div>
+                        {% else %}
                         <div class="col-lg-6 col-xs-6">
                             <div class="form-group">
                                 <label for="password">{% lang admin_new_password = 'Mật khẩu mới' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
@@ -67,14 +75,6 @@
                                 <label for="confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
                                 <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="">
                                 <p class="help-block">{% lang admin_confirmpass_help = "Nhập mật khẩu bạn đã nhập trước đó." %}</p>
-                            </div>
-                        </div>
-                        {% else %}
-                        <div class="col-md-12">
-                            <div class="alert alert-danger alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                                <h4><i class="icon fa fa-warning"></i> {% lang admin_mine_rest_account_title = 'Bạn đang đăng nhập bằng VS Account!' %}</h4>
-                                {% lang admin_mine_rest_password = 'Tại đây bạn <b>chỉ có thể thay đổi thông tin liên hệ cơ bản</b> và <b>không thể thay đổi mật khẩu</b>. Để thay đổi mật khẩu bạn cần phải đăng nhập vào hệ thống <b><u>Quản lý VS Account</u></b>.' %}
                             </div>
                         </div>
                         {% endif %}

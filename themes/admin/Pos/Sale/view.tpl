@@ -24,7 +24,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-md-4 col-sm-6 col-xs-5 form-group" style="min-width: 300px">
                     <div class="input-group">
                         <div class="input-group-addon">
@@ -51,11 +51,13 @@
                     <a href="{{ MODULE_URL }}sale/view/{{ pos.getId }}&view=target" title="{% lang noedit pos_sale_view_by_target = 'Xem theo chỉ tiêu' %}" class="btn btn-default{{ REQUEST.get('view') is not empty?' active' }}"><i class="fa fa-line-chart"></i></a>
                 </div>
             </div>
+            <div class="table-responsive">
             {% if REQUEST.get('view') is empty %}
                 {% include 'Pos/Sale/view.records.tpl' %}
             {% else %}
                 {% include 'Pos/Sale/view.targets.tpl' %}
             {% endif %}
+            </div>
         </div><!-- .box-body -->
     </div><!-- .box -->
 </div>

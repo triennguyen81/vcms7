@@ -1,4 +1,4 @@
-<table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
+<table class="vs-table vs-table-bordered table table-bordered table-hover table-striped">
     <thead>
         <tr>
             <th style="width: 50px">ID</th>

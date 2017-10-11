@@ -7,8 +7,8 @@
         </div>
     </div>
     <!-- /.box-header -->
-    <div class="box-body">
-        <table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
+    <div class="box-body table-responsive">
+        <table class="vs-table vs-table-bordered table table-bordered table-hover table-striped">
             <thead>
                 <tr>
                     <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
@@ -39,7 +39,7 @@
     <div class="box-footer">
         <div class="pull-right">
             {% if warehouse.getId %}<a title='{% lang warehouse_view_tracking_detail_title = 'Xem chi tiết thông tin kho hàng' %}: {{ warehouse.getTitle }}' href="{{ BASE_URL }}warehouse/tracking/{{ warehouse.getId }}">&gt; {% lang warehouse_view_tracking_detail = 'Xem chi tiết' %}</a>
-            {% else %}<a title='{% lang warehouse_view_list = 'Xem chi danh sách kho hàng' %}' href="{{ BASE_URL }}warehouse">&gt; {% lang warehouse_view_list = 'Xem danh sách kho hàng' %}</a>{% endif %}
+            {% else %}<a title='{% lang warehouse_view_list = 'Xem chi tiết kho hàng' %}' href="{{ BASE_URL }}warehouse">&gt; {% lang warehouse_view_list = 'Xem danh sách kho hàng' %}</a>{% endif %}
         </div>
     </div>
 </div><!-- .box -->

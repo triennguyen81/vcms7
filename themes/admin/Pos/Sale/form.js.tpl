@@ -28,6 +28,8 @@ $(document).ready(function(){
 });
 // Initialize for auto numeric
 $('#pos-sale-total').autoNumeric('init', { aSign: '$ ' });
+$('.pos-sale-product-price').autoNumeric('init', { aSign: '$ ' });
+$('.pos-sale-product-total').autoNumeric('init', { aSign: '$ ' });
 // This button created when called .warehouse-tracking-btn-add.
 $('body').on('click','.pos-sale-product-btn-delete', function(){
      var $row = $(this).parents('tr');
@@ -58,10 +60,12 @@ $('body').on('click','.btn-pos-sale-product-add',function(){
          });
          $selector.parents('tbody').append($newRow);
          $newRow.find('.pos-sale-product-quantity').val(1);
-         $newRow.find('.pos-sale-product-price').text('');
+         $newRow.find('.pos-sale-product-price')
+         .text('').autoNumeric('init', { aSign: '$ ' });
          $newRow.find('.pos-sale-hidden-product-price').val(0);
          $newRow.find('.pos-sale-product-unit').text('');
-         $newRow.find('.pos-sale-product-total').text('');
+         $newRow.find('.pos-sale-product-total')
+         .text('').autoNumeric('init', { aSign: '$ ' });
          $newRow.find('.pos-sale-hidden-product-total').val(0);
      }).done(function(){
          $posProductSearchData.container = $selectProduct;
@@ -111,11 +115,11 @@ $('body').on('change','.pos-sale-product', function() {
             if(!$vsSystem.isEmpty($product.unit)) $row.find('.pos-sale-product-unit').text($product.unit.title);
             // Price
             $row.find('.pos-sale-product-price')
-            .text($product.price).autoNumeric('init', { aSign: '$ ' });
+            .autoNumeric('set', $product.price);
             $row.find('.pos-sale-hidden-product-price').val($product.price);
             // Total
             $row.find('.pos-sale-product-total')
-            .text($product.price).autoNumeric('init', { aSign: '$ ' });
+            .autoNumeric('set', $product.price);
             $row.find('.pos-sale-hidden-product-total').val($product.price);
             resetTotal();
 

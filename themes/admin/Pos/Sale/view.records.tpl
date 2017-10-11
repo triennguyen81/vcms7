@@ -1,4 +1,4 @@
-<table class="vs-table vs-table-bordered table table-bordered table-responsive table-hover table-striped">
+<table class="vs-table vs-table-bordered table table-bordered table-hover table-striped">
     <thead>
         <tr>
             <th style="width: 50px" rowspan="2">{% lang pos_sale_date = 'Ngày' %}</th>
@@ -26,7 +26,7 @@
             <td colspan="3"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
             <td align="right">$ {{ record.order.getTotal|number_format(2) }}</td>
             <td>{{ record.user.getFirstName }} {{ record.user.getLastName }}</td>
-            <td>{{ record.getCreatedAt|date('d/m/Y H:i:s') }}</td>
+            <td>{{ record.order.getCreatedAt|date('d/m/Y H:i:s') }}</td>
             <td><button id="record-btn-sale-detail-{{ record.id }}" data-id="{{ record.id }}" data-expand=false type="button" class="record-btn-sale-detail btn btn-info"><i class="fa fa-list"></i></button></td>
             <td><button type="button" class="btn btn-danger" title="{% lang noedit pos_sale_order_delete_title = 'Xoá ghi nhận hoạt động bán hàng này' %}" data-title="{{ record.order.getCode }}" data-url="{{ MODULE_URL }}sale/delete/{{ record.id }}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit pos_sale_order_delete_confirm_title = 'Bạn có chắc muốn xoá hoạt động bán hàng này' %}" data-message="{% lang noedit pos_sale_order_delete_message = 'Doanh số thống kê bán hàng sẽ bị ảnh hưởng khi xoá hoạt động bán hàng' %}"><i class="fa fa-close"></i></button></td>
         </tr>

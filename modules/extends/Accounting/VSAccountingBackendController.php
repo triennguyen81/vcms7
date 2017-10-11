@@ -260,7 +260,7 @@ class VSAccountingBackendController extends VSControllerERP
 
             // Categories
             $categories = array();
-            if(!empty($filters['transaction_type']) && null !== $accounting) {
+            if(null !== $accounting) {
                 $categories = $this->modelCategory->getByAccounting($accounting, $filters['transaction_type']);
             }
 

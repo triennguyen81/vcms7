@@ -50,7 +50,6 @@ $('#transaction-type').change(function() {
             });
         },
         fail: function($response) {
-            console.log($response.message);
             var $categorySelect = $('#transaction-category');
             var $firstOption = $categorySelect.children().first();
             $categorySelect.html('').append($firstOption);

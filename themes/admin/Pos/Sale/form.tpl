@@ -23,63 +23,61 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-                <div class="row form-group">
-                    <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
-                        <label>{% lang pos_sale_date = 'Ngày ghi nhận' %}</label>
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                           <input type="text" placeholder="{% lang noedit pos_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+            <div class="row form-group">
+                <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
+                    <label>{% lang pos_sale_date = 'Ngày ghi nhận' %}</label>
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
                         </div>
+                       <input type="text" placeholder="{% lang noedit pos_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-lg-12">
-                        <table class="table table-bordered table-responsive table-hover table-striped" style="max-width: 800px;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 30px;">{% lang pos_no = "STT" %}
-                                    <th>{% lang pos_product = 'Sản phẩm' %}</th>
-                                    <th style="width: 80px;">{% lang pos_quantity = 'Số lượng' %}</th>
-                                    <th style="width: 100px;">{% lang pos_price = 'Giá' %}</th>
-                                    <th style="width: 100px;">{% lang pos_unit = 'Đơn vị tính' %}</th>
-                                    <th style="width: 100px;">{% lang pos_sub_total = 'Thành tiền' %}</th>
-                                    <th style="width: 50px;">&nbsp;</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {# New tracking #}
-                                <tr>
-                                    <td class="pos-sale-product-no">1</td>
-                                    <td>
-                                        <select name="product_ids[]" style="width: 100%;" class="pos-sale-product">
-                                            <option value="" selected>{% lang pos_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
-                                        </select>
-                                    </td>
-                                    <td><input name="quantities[]" type="number" class="pos-sale-product-quantity form-control" min="0" /></td>
-                                    <td align="right">
-                                        <span class="pos-sale-product-price">$ 0.00</span>
-                                        <input type="hidden" class="pos-sale-hidden-product-price" />
-                                    </td>
-                                    <td align="center"><span class="pos-sale-product-unit">N/A</span></td>
-                                    <td align="right">
-                                        <span class="pos-sale-product-total">$ 0.00</span>
-                                        <input type="hidden" class="pos-sale-hidden-product-total" />
-                                    </td>
-                                    <td><button type="button" class="btn-pos-sale-product-add btn btn-info" title="{% lang pos_sale_btn_add_product_title = 'Thêm sản phẩm bán' %}"><i class="fa fa-plus"></i></button></td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan=5 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
-                                    <td align="right"><b id="pos-sale-total">$ 0.00</b></td>
-                                    <td>&nbsp;</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
+            </div>
+            <div class="col-lg-12 table-responsive">
+                <table class="table table-bordered table-hover table-striped" style="max-width: 800px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30px;">{% lang pos_no = "STT" %}
+                            <th style="min-width: 150px;">{% lang pos_product = 'Sản phẩm' %}</th>
+                            <th style="width: 80px;">{% lang pos_quantity = 'Số lượng' %}</th>
+                            <th style="width: 100px;">{% lang pos_price = 'Giá' %}</th>
+                            <th style="width: 100px;">{% lang pos_unit = 'Đơn vị tính' %}</th>
+                            <th style="width: 100px;">{% lang pos_sub_total = 'Thành tiền' %}</th>
+                            <th style="width: 50px;">&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {# New tracking #}
+                        <tr>
+                            <td class="pos-sale-product-no">1</td>
+                            <td>
+                                <select name="product_ids[]" style="width: 100%;" class="pos-sale-product">
+                                    <option value="" selected>{% lang pos_choose_product = 'Nhập tên hoặc mã sản phẩm' %}</option>
+                                </select>
+                            </td>
+                            <td><input name="quantities[]" type="number" class="pos-sale-product-quantity form-control" min="0" /></td>
+                            <td align="right">
+                                <span class="pos-sale-product-price">$ 0.00</span>
+                                <input type="hidden" class="pos-sale-hidden-product-price" />
+                            </td>
+                            <td align="center"><span class="pos-sale-product-unit">N/A</span></td>
+                            <td align="right">
+                                <span class="pos-sale-product-total">$ 0.00</span>
+                                <input type="hidden" class="pos-sale-hidden-product-total" />
+                            </td>
+                            <td><button type="button" class="btn-pos-sale-product-add btn btn-info" title="{% lang pos_sale_btn_add_product_title = 'Thêm sản phẩm bán' %}"><i class="fa fa-plus"></i></button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan=5 align="right"><b>{% lang pos_sale_total = 'Tổng cộng' %}:</b></td>
+                            <td align="right"><b id="pos-sale-total">$ 0.00</b></td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
             <div class="form-group">
                 <label>{% lang pos_note = "Ghi chú" %}</label>
                 <textarea rows=5 name="note" class="form-control" placeholder="{% lang pos_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>

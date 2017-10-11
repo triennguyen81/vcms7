@@ -127,7 +127,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% set disablePublic = constant('VS_DISBALE_PUBLIC') %}
+                    {% set disablePublic = SETTING.s('global_disable_public', 0) %}
                     {% set languageBase = '' %}
                     {% if not LANG.getContentLanguage.isDefault %}
                         {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
@@ -149,7 +149,7 @@
                                 {% endif %}
                             </td>
                             {% endif %}
-                            <td>{% if disablePublic == false %}<a href="{{ ROOT_URL }}{{ languageBase }}{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                            <td>{% if disablePublic == 0 %}<a href="{{ ROOT_URL }}{{ languageBase }}{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
                                 {% hasperm 'nolock' 'product/edit' %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a>{% noperm %}
                                 {{ row.getTitle }}{% endperm %}
                                 <p class="help-block">{% lang product_sku = 'Mã' %}: {{ row.getSku }}</p>

@@ -40,10 +40,10 @@
             {% endif %}
             <div class="row">
                 <!-- /.col -->
-                <div class="col-xs-8">
+                <div class="col-sm-8 form-group">
                     <input name="remember" type="checkbox" class="minimal" checked value="1" /> {% lang admin_remember_login = "Ghi nhớ đăng nhập" %}
                 </div>
-                <div class="col-xs-4">
+                <div class="col-sm-4 form-group">
                     <button type="submit" class="btn btn-primary btn-block btn-flat">{% lang admin_login = "Đăng nhập" %}</button>
                 </div>
                 <!-- /.col -->

@@ -101,14 +101,14 @@ class VSAdminBackendController extends VSControllerBackend
             unset($data['password']);
         }
 
-        $data = $this->validate->run($this->request->post(), $valid);
+        $data = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
             try {
                 $this->model->edit($admin->getId(), $data);
                 $msg = $this->lang->t('admin_profile_edit_success', 'Thông tin của bạn đã được cập nhật!');
-                VSSession::set('admin_language_id', $data['languages_id']);
+                VSSession::set('admin_language_id', $data['language_id']);
 
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('admin');
@@ -120,7 +120,7 @@ class VSAdminBackendController extends VSControllerBackend
         if (!empty($errors)) {
             VSAlert::setError($errors);
             $this->view->render('admin/index', array(
-                'admin'   => $this->model->parseEntity($this->request->post()),
+                'admin'   => $this->model->parseInput($this->request->post()),
             ));
         }
     }
@@ -688,7 +688,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             VSAlert::setError($errors);
             $this->view->render('admin/form', array(
-                'admin'   => $this->model->parseEntity($this->request->post()),
+                'admin'   => $this->model->parseInput($this->request->post()),
                 'list'   => $admins,
                 'groups' => $groups,
                 'roles'  => $roles,

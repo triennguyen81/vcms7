@@ -6,7 +6,7 @@
 	<p>{% lang pos_target_overdays_warning = 'Hệ thống chỉ hiển thị tối đa %d ngày để thiết lập chỉ tiêu theo ngày.' settingTotalDays %}</p>
 </div>
 {% endif %}
-<table class="vs-table vs-table-bordered table table-responsive table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
+<table class="vs-table vs-table-bordered table table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
     <thead>
         <tr>
             <th style="width: 30px;">{% lang global_number = "STT" %}

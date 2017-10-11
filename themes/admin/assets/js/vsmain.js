@@ -190,7 +190,8 @@ $vsAdmin = {
         });
     },
     toggleStatus: function($data) {
-        $('body').on('click', $data.selector, function(){
+        $('body').on('click', $data.selector, function(e){
+            e.preventDefault();
             blockPage();
 
             var $selector = $(this);

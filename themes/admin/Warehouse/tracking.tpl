@@ -21,7 +21,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-md-4 col-sm-6 col-xs-5 form-group" style="min-width: 300px">
                     <div class="input-group">
                         <div class="input-group-addon">
@@ -45,11 +45,13 @@
                     <a href="{{ MODULE_URL }}tracking/{{ warehouse.getId }}&view=tracking" title="{% lang noedit warehouse_tracking_view_by_product = 'Xem theo nguyên vật liệu' %}" class="btn btn-default{{ REQUEST.get('view') is not empty?' active' }}"><i class="fa fa-archive"></i></a>
                 </div>
             </div>
-            {% if REQUEST.get('view') is empty %}
-                {% include 'Warehouse/tracking.times.tpl' %}
-            {% else %}
-                {% include 'Warehouse/tracking.trackings.tpl' %}
-            {% endif %}
+            <div class="table-responsive">
+                {% if REQUEST.get('view') is empty %}
+                    {% include 'Warehouse/tracking.times.tpl' %}
+                {% else %}
+                    {% include 'Warehouse/tracking.trackings.tpl' %}
+                {% endif %}
+            </div>
         </div><!-- .box-body -->
     </div><!-- .box -->
 </div>
