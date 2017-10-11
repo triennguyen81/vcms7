@@ -65,7 +65,7 @@ class VSContactPublicController extends VSControllerPublic
             $valid['phone'] = 'required';
         }
 
-        $postData = $this->validate->run($this->request->post(), $valid, false);
+        $postData = $this->validate->run($data, $valid, false);
 
         if ($postData === false) {
             $errors = $this->validate->getErrors($this);
