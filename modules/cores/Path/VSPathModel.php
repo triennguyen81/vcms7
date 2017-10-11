@@ -163,7 +163,8 @@ class VSPathModel extends VSPath
     private function __getCategorySlug($entity)
     {
         $categoryId = $entity->lastParentId();
-
+        if(empty($categoryId)) return '';
+        
         $categoryModel = VSModel::load('Category');
         $path          = $categoryModel->getPath($categoryId);
         if (empty($path)) {

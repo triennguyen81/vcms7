@@ -371,9 +371,10 @@ class VSProductBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+
         $this->view->render('Product/list.select', array(
             'products'    => $products,
-            'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'containerId' => $containerId,
             'categories'  => $categories,
             'filters'     => $dataFilter,
@@ -547,11 +548,10 @@ class VSProductBackendController extends VSControllerBackend
             $this->model->addToObject($this, $productId, $itemIds);
         }
 
-        $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
-
+        VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+        
         $this->view->render('Product/related.items', array(
             'items'        => $items,
-            'relatedFiles' => $listFiles,
             'ajax'         => true,
             'addType'      => $addType,
         ));
@@ -574,10 +574,11 @@ class VSProductBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+
         $this->view->make(array(
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
-            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'productId' => $productId,
             'addType'   => $addType,
         ));

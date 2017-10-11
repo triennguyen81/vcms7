@@ -56,11 +56,9 @@
                     {% endperm %}
                     <td>{{ row.getId }}</td>
                     <td>
-                        {% if productImgs[key].getImageUrl %}
-                            <a href="{{ productImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ productImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ productImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ productImgs[key].getName }}" />
-                            </a>
-                        {% endif %}
+                        <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ productImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                            <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getTitle }}" />
+                        </a>
                     </td>
                     <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getSku }}</td>

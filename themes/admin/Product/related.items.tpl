@@ -5,7 +5,7 @@
     <div class="product-item-border">
         <div class="row">
             <div class="col-md-5">
-                <img src="{{ relatedFiles[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+                <img src="{{ FILE.getFeatured(item).getThumbURL(200,150,2) }}" class="img-thumbnail img-responsive" />
             </div>
             <div class="col-md-7">
                 <div class="row">

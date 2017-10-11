@@ -276,7 +276,6 @@ class VSControllerBackend extends VSController
 
         // Load all requested files
         $fileHandler = VSFileHandler::load();
-        // ddd($fileHandler);
     }
 
     /**

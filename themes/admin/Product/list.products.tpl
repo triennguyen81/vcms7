@@ -6,7 +6,7 @@
     <div class="product-item-border{{ selectProduct is defined and selectProduct == item.getId ? ' selected' }}">
         <div class="row">
             <div class="col-md-5">
-                <img src="{{ productImgs[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+                <img src="{{ FILE.getFeatured(item).getThumbURL(200,150,2) }}" class="img-thumbnail img-responsive" />
             </div>
             <div class="col-md-7">
                 <div class="row">
