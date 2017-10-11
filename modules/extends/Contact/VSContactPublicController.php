@@ -17,13 +17,69 @@ class VSContactPublicController extends VSControllerPublic
 
         $this->model = VSModel::load($this);
 
-        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), $link);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+
+        $this->__initAttribute();
+    }
+
+    private function __initAttribute()
+    {
+        if (!VSModule::checkInstall('Attribute') || !VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            return;
+        }
+
+        $attributeModel      = VSModel::load('Attribute', '', true);
+        $attributeGroupModel = VSModel::load($attributeModel, 'Group');
+
+        // In case the add form submited
+        $data            = $this->request->post();
+        $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
+
+        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
+        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (in_array($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
+
+        }
+
+        $this->view->addGlobal('attributeSets', $attributeGroups);
+        if (empty($groupSelectedId) && count($attributeGroups) == 1) {
+            $attributeGroup  = current($attributeGroups);
+            $groupSelectedId = $attributeGroup->getId();
+        }
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
+                $keyAttributes = array();
+
+                foreach ($attributes as $attr) {
+                    $keyAttributes[$attr->getKey()] = $attr;
+                }
+
+                $attributeValues = array();
+                foreach ($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = isset($data['attribute_' . $attribute->getId()]) ? $data['attribute_' . $attribute->getId()] : '';
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('keyAttributes', $keyAttributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                VSAlert::setError($e->message());
+            }
+        }
     }
 
     public function index()
     {
-
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Liên hệ'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Liên hệ'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));

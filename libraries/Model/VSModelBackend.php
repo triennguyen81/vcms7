@@ -142,9 +142,9 @@ class VSModelBackend extends VSModel
         $item = $this->getItem($itemId);
 
         $attributeGroupId    = $data['attribute_group_select'];
-        $attributeModel      = VSModel::load('Attribute');
-        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
+        $attributeModel      = VSModel::load('Attribute', '', true);
+        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup', true);
+        // $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);

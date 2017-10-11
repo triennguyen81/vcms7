@@ -14,8 +14,15 @@
                  	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
                  	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
                  	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
-                    <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_content', 1) %}
+                        <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
+                    {% endif %}
                     <p> {{ data.getContent|raw}} </p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+                        {% for attr in attributes %}
+                            <p>{{ attr.getPublicTitle }}: {{ data.attribute(attr.getKey) }}</p>
+                        {% endfor %}
+                    {% endif %}
                 </div>
                 <div class="col-md-12">
                     {% if data.getReply %}
