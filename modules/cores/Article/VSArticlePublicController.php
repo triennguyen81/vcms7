@@ -55,6 +55,7 @@ class VSArticlePublicController extends VSControllerPublic
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
+            VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
