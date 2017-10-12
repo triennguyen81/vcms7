@@ -13,13 +13,25 @@
 {% if firstGroup %}
     {% set group = firstGroup %}
 
-    {% if group.list_settings %}
-        {% include 'Setting/form_update.tpl' %}
-    {% endif %}
+    <div class="col-md-6">
+        {% if group.list_settings %}
+            {% include 'Setting/form_update.tpl' %}
+        {% endif %}
 
-    {% for group in firstGroup.list_groups_lv2 %}
-        {% include 'Setting/form_update.tpl' %}
-    {% endfor %}
+        {% for group in firstGroup.list_groups_lv2 %}
+            {% if loop.index|odd %}
+                {% include 'Setting/form_update.tpl' %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        {% for group in firstGroup.list_groups_lv2 %}
+            {% if loop.index|even %}
+                {% include 'Setting/form_update.tpl' %}
+            {% endif %}
+        {% endfor %}
+    </div>
 {% endif %}
 
 {% endblock body %}

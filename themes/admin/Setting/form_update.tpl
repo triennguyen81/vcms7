@@ -1,4 +1,3 @@
-<div class="col-md-6">
 <form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}Update/{{ firstGroup.setting_groups_key }}" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
@@ -80,4 +79,3 @@
         </div><!-- .box-footer -->
     </div><!-- .box.box-info -->
 </form>
-</div>
