@@ -19,7 +19,7 @@
         {% endif %}
 
         {% for group in firstGroup.list_groups_lv2 %}
-            {% if loop.index is odd %}
+            {% if loop.index is even %}
                 {% include 'Setting/form_update.tpl' %}
             {% endif %}
         {% endfor %}
@@ -27,7 +27,7 @@
 
     <div class="col-md-6">
         {% for group in firstGroup.list_groups_lv2 %}
-            {% if loop.index is even %}
+            {% if loop.index is odd %}
                 {% include 'Setting/form_update.tpl' %}
             {% endif %}
         {% endfor %}
