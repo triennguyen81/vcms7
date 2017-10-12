@@ -133,8 +133,8 @@ $(document).ready(function(){
 	// Script map
 	$vs.GoogleMap({
 	    container: '.vs-google-map',
-	    latitude: {{ SETTING.s('contact_gmap_latitude','10.815731') }},
-	    longitude: {{ SETTING.s('contact_gmap_longitude','106.672115') }},
+	    latitude: {{ SETTING.s('contact_gmap_latitude','10.830064') }},
+	    longitude: {{ SETTING.s('contact_gmap_longitude','106.724764') }},
 	    title: '{{ SETTING.s('contact_gmap_title', 'Viet Solution') }}',
 	    address: '{{ SETTING.s('contact_gmap_address', '42/242 Hoàng Hoa Thám, Phường 7, Quận Bình Thạnh, TP.HCM') }}',
 	    geoCodeType: '{{ SETTING.s('contact_gmap_type', 'location') }}'

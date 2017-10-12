@@ -258,9 +258,10 @@ class VSFileHandler
             $objectType = strtolower($item);
         }
 
-        if (null === $item
+        if ((null === $item
             || !isset($this->__featuredFiles[$objectType])
-            || !isset($this->__featuredFiles[$objectType][$group][$itemId])) {
+            || !isset($this->__featuredFiles[$objectType][$group][$itemId]))
+            && $group == 'image') {
             // Create no available file
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(

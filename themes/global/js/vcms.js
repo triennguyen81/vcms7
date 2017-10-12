@@ -167,7 +167,7 @@ $.ctrl = function(key, callback, args) {
             callback.apply(this, args);
             return false;
         }
-    });        
+    });
 };
 
 /* Disable Control Click in Windows */

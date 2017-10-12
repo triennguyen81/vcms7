@@ -124,6 +124,10 @@ class VSControllerBackend extends VSController
 
                 $attributeValues = array();
                 foreach ($attributes as $attribute) {
+                    if (!isset($data['attribute_' . $attribute->getId()])) {
+                        continue;
+                    }
+
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
@@ -228,19 +232,20 @@ class VSControllerBackend extends VSController
     public function init()
     {
         $action = $this->request->vs(1);
-        $id = $this->request->vs(2);
+        $id     = $this->request->vs(2);
 
         switch ($action) {
             case 'create':
             case 'new':
             case 'add':
+            case 'view':
                 $this->__addProcess();
                 break;
             case 'edit':
                 $this->__editProcess();
                 break;
             case 'save':
-                empty($id)?$this->__addProcess():$this->__editProcess();
+                empty($id) ? $this->__addProcess() : $this->__editProcess();
                 break;
         }
     }

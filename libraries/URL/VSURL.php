@@ -31,8 +31,12 @@ class VSURL
     {
         $array        = VSArray::removeNull($array);
         $paramStrings = array();
-        foreach ($array as $value) {
-            $paramStrings[] = $param . '[]=' . $value;
+        foreach ($array as $key => $value) {
+            if (VSString::valid($key)) {
+                $paramStrings[] = $param . "[$key]=" . $value;
+            } else {
+                $paramStrings[] = $param . '[]=' . $value;
+            }
         }
 
         return VSString::implode('&', $paramStrings);
@@ -40,8 +44,7 @@ class VSURL
 
     public static function serialize($params = array())
     {
-        $params = VSArray::removeNull($params);
-
+        $params       = VSArray::removeNull($params);
         $paramStrings = array();
         foreach ($params as $param => $value) {
             if (is_array($value)) {

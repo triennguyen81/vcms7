@@ -55,6 +55,7 @@ class VSArticlePublicController extends VSControllerPublic
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
+            VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
@@ -117,13 +118,11 @@ class VSArticlePublicController extends VSControllerPublic
 
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
-            $cateParents = $this->modelCategory->getPath($category->getId());
-            // VSArray::shift($cateParents); // remove category parent
+            $categoryPath = $this->modelCategory->getPath($category->getId());
+            VSArray::shift($categoryPath);
 
-            foreach ($cateParents as $c) {
-                if (!$c->isRoot()) {
-                    $this->view->addNav($c->getTitle(), $c->getItemSlug());
-                }
+            foreach ($categoryPath as $c) {
+                $this->view->addNav($c->getTitle(), $c->getItemSlug());
             }
         }
 

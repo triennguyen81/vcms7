@@ -551,9 +551,9 @@ class VSProductBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Product', VSArray::keys($items));
 
         $this->view->render('Product/related.items', array(
-            'items'        => $items,
-            'ajax'         => true,
-            'addType'      => $addType,
+            'items'   => $items,
+            'ajax'    => true,
+            'addType' => $addType,
         ));
     }
 
@@ -627,16 +627,16 @@ class VSProductBackendController extends VSControllerBackend
                 $filters['simple'] = array('is_configuration' => 0);
             }
 
-            $list = $this->model->getAll($filters);
+            $products = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $list = array();
+            $products = array();
         }
 
-        VSFileHandler::requestFeatured('product', array_keys($list));
+        VSFileHandler::requestFeatured('product', VSArray::keys($products));
 
         $this->view->render('Product/index', array(
-            'list'       => $list,
+            'products'   => $products,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
         ));
@@ -731,18 +731,18 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
 
-        $productIds   = array_keys($product->getRelatedProducts());
-
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
         $product->setId('');
         $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
 
+        $products = $this->model->getItems();
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($product->articles()));
+
         $this->view->render('Product/form', array(
             'categories'      => $categories,
             'product'         => $product,
-            'listFiles'       => $listFiles,
-            'relatedFiles'    => $relatedFiles,
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -862,9 +862,6 @@ class VSProductBackendController extends VSControllerBackend
             'categories'      => $categories,
             'categorySize'    => $rootCategory->size(),
             'product'         => $product,
-            // 'listFiles'       => $listFiles,
-            // 'listProductDocs' => $listProductDocs,
-            // 'relatedFiles'    => $relatedFiles,
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -881,11 +878,10 @@ class VSProductBackendController extends VSControllerBackend
                 $vars['attributeGroupId'] = $attributeGroup->getId();
             }
         }
-        // Load article images
-        // $articleIds = VSArray::keys($product->articles());
-        // if (!empty($articleIds)) {
-        //     $vars['articleImgs'] = $this->modelFile->getRepresentative('article', $articleIds);
-        // }
+
+        $products = $this->model->getItems();
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($product->articles()));
 
         $this->view->render('Product/form', $vars, $product->getId());
     }
@@ -1059,7 +1055,7 @@ class VSProductBackendController extends VSControllerBackend
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
         if (VSSetting::s('product_check_duplicate_sku', 0)
-        && $this->model->hasSKU($this->request->post('sku'))) {
+            && $this->model->hasSKU($this->request->post('sku'))) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
         }
 
@@ -1168,9 +1164,9 @@ class VSProductBackendController extends VSControllerBackend
 
             VSAlert::setError($errors);
             $this->view->render('Product/form', array(
-                'product'         => $this->model->parseInput($this->request->post()),
-                'categories'      => $categories,
-                'categorySize'    => $rootCategory->size()
+                'product'      => $this->model->parseInput($this->request->post()),
+                'categories'   => $categories,
+                'categorySize' => $rootCategory->size(),
             ));
             return;
         }

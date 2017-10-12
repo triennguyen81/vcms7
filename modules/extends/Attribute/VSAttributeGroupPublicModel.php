@@ -14,10 +14,10 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     protected $_primaryKey  = 'attribute_groups_id';
     protected $_fieldPrefix = 'attribute_groups_';
 
-    protected $_tableAttributeGroup   = TABLE_PREFIX . 'attributes_groups';
+    protected $_tableAttributeGroup  = TABLE_PREFIX . 'attributes_groups';
     protected $_attributeGroupPrefix = 'attributes_groups_';
 
-    protected $_tableObject   = TABLE_PREFIX . 'attribute_groups_objects';
+    protected $_tableObject  = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_objectPrefix = 'attribute_groups_objects_';
 
     /**
@@ -43,17 +43,20 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * @param  array  $objects - List of objects.
      * @return array          - List of objects with loaded group.
      */
-    public function loadForObjects($objects = array()) {
-        if(empty($objects)) return;
+    public function loadForObjects($objects = array())
+    {
+        if (empty($objects)) {
+            return;
+        }
 
         $moduleName = VSModule::parseName(current($objects));
-        $sql = "SELECT g.*, gro.".$this->_objectPrefix."object_id AS id FROM ".$this->_tableName." g".
-            " LEFT JOIN ".$this->_tableObject." gro".
-            " ON gro.".$this->_objectPrefix."group_id=g.".$this->_primaryKey.
-            " WHERE gro.".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
-            " AND gro.".$this->_objectPrefix."object_id IN (".VSString::implode(", ", VSArray::keys($objects)).")";
+        $sql        = "SELECT g.*, gro." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " g" .
+        " LEFT JOIN " . $this->_tableObject . " gro" .
+        " ON gro." . $this->_objectPrefix . "group_id=g." . $this->_primaryKey .
+        " WHERE gro." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " AND gro." . $this->_objectPrefix . "object_id IN (" . VSString::implode(", ", VSArray::keys($objects)) . ")";
         $data = $this->query($sql);
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $group = clone $this->_entity->init($row);
             $objects[$row['id']]->setAttributeGroup($group);
         }
@@ -68,28 +71,31 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * @param  string  $value       - Value to filter.
      * @return array               - List of object id.
      */
-    public function getObjectIdsById($groupId = 0, $object = null, $limit = 12) {
-        if(empty($groupId) || empty($object)) return array();
+    public function getObjectIdsById($groupId = 0, $object = null, $limit = 12)
+    {
+        if (empty($groupId) || empty($object)) {
+            return array();
+        }
 
         $groupId = intval($groupId);
 
-        $elms['columns'] = array($this->_objectPrefix.'object_id');
+        $elms['columns']  = array($this->_objectPrefix . 'object_id');
         $elms['pagesize'] = $limit;
 
-        $moduleName = VSModule::parseName($object);
+        $moduleName    = VSModule::parseName($object);
         $elms['where'] = array(
-            $this->_objectPrefix.'group_id' => $groupId,
-            $this->_objectPrefix.'object_type' => $moduleName
+            $this->_objectPrefix . 'group_id'    => $groupId,
+            $this->_objectPrefix . 'object_type' => $moduleName,
         );
 
-        $elms['order'] = $this->_objectPrefix.'object_id DESC';
+        $elms['order'] = $this->_objectPrefix . 'object_id DESC';
         $elms['table'] = $this->_tableObject;
 
         $data = $this->getPaging($elms);
 
         $ids = array();
-        foreach($data as $row) {
-            $ids[] = $row[$this->_objectPrefix.'object_id'];
+        foreach ($data as $row) {
+            $ids[] = $row[$this->_objectPrefix . 'object_id'];
         }
 
         return $ids;
@@ -108,8 +114,8 @@ class VSAttributeGroupPublicModel extends VSModelPublic
 
         $groups = array();
         foreach ($result as $data) {
-            $group                       = clone $this->_entity->init($data);
-            $groups[$group->getId()] = $group;
+            $group                          = clone $this->_entity->init($data);
+            $groups[$group->getId()]        = $group;
             $this->__keys[$group->getKey()] = $group;
         }
 
@@ -124,7 +130,9 @@ class VSAttributeGroupPublicModel extends VSModelPublic
             return false;
         }
 
-        if(isset($this->__keys[$key])) return $this->__keys[$key];
+        if (isset($this->__keys[$key])) {
+            return $this->__keys[$key];
+        }
 
         $result = $this->first(array(),
             array(
@@ -134,11 +142,37 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         );
 
         if ($result) {
-            $item = clone $this->_entity->init($result);
+            $item                          = clone $this->_entity->init($result);
             $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
             return $item;
         }
 
         return false;
+    }
+
+    public function getByModule($object = '')
+    {
+        if (empty($object)) {
+            return false;
+        }
+
+        $moduleName = VSModule::parseName($object);
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->_tableObject . ' ON ' .
+        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableObject . '.' . $this->_objectPrefix . 'group_id ' .
+        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
+        'AND ' . $this->_objectPrefix . 'object_id = 0 ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
+        $list = $this->query($joinSql, array($moduleName));
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 }

@@ -7,9 +7,11 @@
         <div class="box-header with-border">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_title_header',"Danh sách thông tin liên hệ") }}</h3>
-            <div class="pull-right">
-                <a class="btn btn-primary" id="edit_info">{% lang contact_btinfo = "Thông tin công ty" %}</a>
-            </div>
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_company_info_button', 1) %}
+                <div class="pull-right">
+                    <a class="btn btn-primary" id="edit_info">{% lang contact_btinfo = "Thông tin công ty" %}</a>
+                </div>
+            {% endif %}
         </div><!-- .box-header -->
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
