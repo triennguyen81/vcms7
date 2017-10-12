@@ -549,7 +549,7 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($items));
-        
+
         $this->view->render('Product/related.items', array(
             'items'        => $items,
             'ajax'         => true,

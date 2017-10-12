@@ -3,7 +3,6 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <style type="text/css">
-#pos-target-days { overflow-x: scroll; }
 td input.form-control { padding: 6px 5px; text-align: right; }
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button {
@@ -78,10 +77,14 @@ input[type=number] {
                     </ul><!-- .nav nav-tabs -->
                     <div class="tab-content">
                         <div id="pos-target-weekdays" class="tab-pane active">
+                            <div class="table-responsive">
                             {% include 'Pos/Target/form.weekdays.tpl' %}
+                            </div>
                         </div>
                         <div id="pos-target-days" class="tab-pane">
+                            <div class="table-responsive">
                             {% include 'Pos/Target/form.days.tpl' %}
+                            </div>
                         </div>
                     </div><!-- .tab-content -->
                 </div><!-- .nav-tabs-custom -->

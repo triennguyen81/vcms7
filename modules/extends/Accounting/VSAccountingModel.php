@@ -53,13 +53,13 @@ class VSAccountingModel extends VSModelERP
      * @param  mixed             $value - Id of category or name.
      * @return VSAccountingTransactionCategoryEntity
      */
-    public function getCategoryByValue(VSAccountingEntity $accounting, $value = '') {
+    public function getCategoryByValue(VSAccountingEntity $accounting, $value = '', $isIncome = false, $isOutcome = false) {
         // Check if accounting has linked with input category id
         $transactionCategory = $this->modelCategory->getByValue($value);
         $hasCategoryId = $this->hasCategoryId($accounting, $transactionCategory->getId());
         if (!$hasCategoryId) {
             // Add it for later search
-            $this->modelCategory->addToAccounting($transactionCategory->getId(), $accounting->getId(), true);
+            $this->modelCategory->addToAccounting($transactionCategory->getId(), $accounting->getId(), $isIncome, $isOutcome);
         }
 
         return $transactionCategory;
@@ -129,8 +129,16 @@ class VSAccountingModel extends VSModelERP
     public function addTransaction(VSAccountingEntity $accounting, $data = array())
     {
         $data['accounting_id'] = $accounting->getId();
+        // Identify transaction type
+        $isIncome = true;
+        $isOutcome = false;
+        if($data['type'] == VSAccountingTransactionType::WITHDRAW) {
+            $isIncome = false;
+            $isOutcome = true;
+        }
+
         // Check if accounting has linked with input category id
-        $transactionCategory = $this->getCategoryByValue($accounting, $data['category']);
+        $transactionCategory = $this->getCategoryByValue($accounting, $data['category'], $isIncome, $isOutcome);
 
         $data['category_id'] = $transactionCategory->getId();
         $data['user_id']     = $this->_getCreatorId();
@@ -157,7 +165,7 @@ class VSAccountingModel extends VSModelERP
                     'accounting_balance_not_enough'
                 );
             }
-            
+
             $data['withdraw'] = $data['amount'];
             $data['balance']  = $accounting->getBalance() - $data['amount'];
         }

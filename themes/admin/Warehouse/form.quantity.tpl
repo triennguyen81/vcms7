@@ -70,7 +70,7 @@
                                     {% endperm %}
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td class="hidden-xs">{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
-                                    <td class="hidden-xs">{{ quantityTrackingItem is empty?'':(quantityTrackingDaty.trackingTime.getDate)|date('d/m/Y') }}</td>
+                                    <td class="hidden-xs">{{ quantityTrackingItem is empty?'':(quantityTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                     {% set depositTrackingItem = tracking.depositTrackingItems|first %}
                                     <td class="hidden-xs">{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
                                     <td class="hidden-xs">{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
