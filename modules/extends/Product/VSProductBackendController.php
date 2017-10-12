@@ -551,9 +551,9 @@ class VSProductBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Product', VSArray::keys($items));
 
         $this->view->render('Product/related.items', array(
-            'items'        => $items,
-            'ajax'         => true,
-            'addType'      => $addType,
+            'items'   => $items,
+            'ajax'    => true,
+            'addType' => $addType,
         ));
     }
 
@@ -636,7 +636,7 @@ class VSProductBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('product', VSArray::keys($products));
 
         $this->view->render('Product/index', array(
-            'products'       => $products,
+            'products'   => $products,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
         ));
@@ -1055,7 +1055,7 @@ class VSProductBackendController extends VSControllerBackend
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
         if (VSSetting::s('product_check_duplicate_sku', 0)
-        && $this->model->hasSKU($this->request->post('sku'))) {
+            && $this->model->hasSKU($this->request->post('sku'))) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm bị trùng lặp');
         }
 
@@ -1164,9 +1164,9 @@ class VSProductBackendController extends VSControllerBackend
 
             VSAlert::setError($errors);
             $this->view->render('Product/form', array(
-                'product'         => $this->model->parseInput($this->request->post()),
-                'categories'      => $categories,
-                'categorySize'    => $rootCategory->size()
+                'product'      => $this->model->parseInput($this->request->post()),
+                'categories'   => $categories,
+                'categorySize' => $rootCategory->size(),
             ));
             return;
         }
