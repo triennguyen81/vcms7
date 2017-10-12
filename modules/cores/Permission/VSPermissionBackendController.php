@@ -235,7 +235,7 @@ class VSPermissionBackendController extends VSControllerBackend
             return;
         }
 
-        $dataPermission['status'] = 'on';
+        $dataPermission['status'] = 1;
 
         try {
             $permissionId = $this->model->add($dataPermission);
