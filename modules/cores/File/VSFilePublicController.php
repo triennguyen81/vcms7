@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-class VSFilePublicController extends VSControllerBackend
+class VSFilePublicController extends VSControllerPublic
 {
     private static $__instance = null;
     private $__paramUrl        = '';
@@ -30,23 +30,23 @@ class VSFilePublicController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model         = VSModel::load($this);
+        $this->model = VSModel::load($this);
     }
 
-    public function download() {
+    public function download()
+    {
         $fileId = $this->request->vs(2);
 
         try {
             $file = $this->model->getItem($fileId);
 
-            if(empty($file->getPath())) {
-                throw new VSException('File cần download đã bị xoá trên server','file_download_physical_not_found');
+            if (empty($file->getPath())) {
+                throw new VSException('File cần download đã bị xoá trên server', 'file_download_physical_not_found');
             }
             // Increasing download time
             $this->model->increaseDownload($file);
             VSFile::download($file->getPath());
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSDebug::logError($e->message());
             $this->error404($this->lang->t('file_download_not_found', 'Không tìm thấy file bạn cần download. Vui lòng liên hệ với Ban quản trị website.'));
         }
@@ -55,9 +55,9 @@ class VSFilePublicController extends VSControllerBackend
     private function __processUpload($folderId)
     {
         $inputFiles = $this->request->files('files');
-        $isError   = true;
+        $isError    = true;
 
-        if(!is_array($inputFiles) && empty($inputFiles)) {
+        if (!is_array($inputFiles) && empty($inputFiles)) {
             throw new VSException('Bạn chưa chọn file để upload', 'file_upload_empty');
         }
 
@@ -96,7 +96,7 @@ class VSFilePublicController extends VSControllerBackend
                 }
 
                 if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                    if ($this->model->add($dataFiles,true)) {
+                    if ($this->model->add($dataFiles, true)) {
                         $isError = false;
                     } else {
                         @unlink($filesPath);
@@ -137,7 +137,7 @@ class VSFilePublicController extends VSControllerBackend
         } // end foreach
 
         if (true === $isError) {
-            throw new VSException('Tải file thất bại','file_upload_fail');
+            throw new VSException('Tải file thất bại', 'file_upload_fail');
         }
     }
 
@@ -145,20 +145,19 @@ class VSFilePublicController extends VSControllerBackend
     {
         $uploadFolerId = VSSetting::s(VSRequest::vs(0) . '_public_upload_folder_id', 0);
         // Check if current request is from ajax
-        $isAjax = empty($this->request->post('ajax'))?false:true;
+        $isAjax = empty($this->request->post('ajax')) ? false : true;
         if ($isAjax) {
             $result = array('status' => true, 'message' => '');
         }
 
         try {
-            if(empty($uploadFolderId)) {
+            if (empty($uploadFolderId)) {
                 throw new VSException('Không xác định được thư mục để upload file', 'file_upload_unidentify_folder');
             }
 
             try {
                 $indexFolder = $this->modelCategory->getItem($uploadFolderId);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 throw new VSException('Không tìm thấy thư mục chứa file tải lên.', 'file_upload_folder_not_found');
             }
             $this->__processUpload($indexFolder->getId());
@@ -167,8 +166,7 @@ class VSFilePublicController extends VSControllerBackend
             if ($isAjax) {
                 VSJson::response($result);
             }
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSDebug::logError($e->message());
             if ($isAjax) {
                 $result['status']  = false;

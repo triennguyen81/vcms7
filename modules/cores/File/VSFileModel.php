@@ -297,7 +297,7 @@ class VSFileModel extends VSFile
 
                 // Set featured file
                 if (!isset($dataFiles['featured'][$virtualObject][$group])
-                || intval($dataFiles['featured'][$virtualObject][$group]) == 0) {
+                    || intval($dataFiles['featured'][$virtualObject][$group]) == 0) {
                     continue;
                 }
 
@@ -328,12 +328,13 @@ class VSFileModel extends VSFile
      * @param  array  $fileIds
      * @return boolean
      */
-    public function moveToFolder(VSFileFolderEntity $folder, $fileIds = array()) {
-        $sqlUpdate = 'UPDATE '.$this->_tableName.' SET '.$this->_fieldPrefix.'folder_id = ?
-            WHERE '.$this->_primaryKey.' IN ('.VSString::implode(',', $fileIds).')';
+    public function moveToFolder(VSFileFolderEntity $folder, $fileIds = array())
+    {
+        $sqlUpdate = 'UPDATE ' . $this->_tableName . ' SET ' . $this->_fieldPrefix . 'folder_id = ?
+            WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $fileIds) . ')';
 
         $result = $this->query($sqlUpdate, array($folder->getId()));
-        if(false === $result) {
+        if (false === $result) {
             throw new VSException(
                 'Lỗi xảy ra trong quá trình di chuyển file', 'file_multi_move_error'
             );
@@ -474,34 +475,35 @@ class VSFileModel extends VSFile
      */
     public function getAll($filters = array())
     {
-        $sql = 'SELECT f.*, t.* FROM '.$this->_tableName.' f
+        $sql = 'SELECT f.*, t.* FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableType . ' t
             ON t.' . $this->_prefixType . 'id = f.' . $this->_fieldPrefix . 'type_id';
 
         $conditions = [];
-        $isSearch = false;
-        if(!empty($filters['search'])) {
+        $isSearch   = false;
+        if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
             $noSpace      = str_replace(' ', '', $cleanKeyword);
 
-            if(strlen($noSpace) < 3) {
+            if (strlen($noSpace) < 3) {
                 VSAlert::setWarning(VSString::format(
                     $this->lang->t('file_search_keyword_length', 'Số ký tự cho từ khoá <b>%s</b> không hợp lệ. Số ký tự tối thiểu là 4 sau khi loại bỏ khoảng trắng và ký tự đặc biệt. Kết quả tìm kiếm không được áp dụng đối với từ khoá mà bạn nhập vào.'),
                     $keyword
                 ));
-            }
-            else {
-                $conditions[] = '(f.' . $this->_fieldPrefix . 'name LIKE '.$this->doQuote('%'.$cleanKeyword.'%').'
-                    OR f.' . $this->_fieldPrefix . 'title LIKE '.$this->doQuote('%'.$cleanKeyword.'%').'
-                    OR f.'.$this->_fieldPrefix.'description  LIKE '.$this->doQuote('%'.$cleanKeyword.'%').')';
+            } else {
+                $conditions[] = '(f.' . $this->_fieldPrefix . 'name LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
+                    OR f.' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
+                    OR f.' . $this->_fieldPrefix . 'description  LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . ')';
             }
 
             $isSearch = true;
         }
 
-        if(true === $isSearch && empty($conditions)) return array();
+        if (true === $isSearch && empty($conditions)) {
+            return array();
+        }
 
-        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
 
         $data = $this->query($sql);
 
