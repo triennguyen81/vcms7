@@ -70,15 +70,18 @@ $("#frm-customlink").validate({
 // Get module categories
 $("#module-category").change(function() {
     var $url = '{{ MODULE_URL }}category';
-    $vsAdmin.get($url,{
-        data: { key: $(this).val() },
-        success: function($response) {
-            $("#categories").html($response.html);
-        },
-        fail: function($response) {
-            $('#categories').html('<span class="text-red">'+$response.message+'</span>');
-        }
-    });
+
+    if ($(this).val() != '') {
+        $vsAdmin.get($url,{
+            data: { key: $(this).val() },
+            success: function($response) {
+                $("#categories").html($response.html);
+            },
+            fail: function($response) {
+                $('#categories').html('<span class="text-red">'+$response.message+'</span>');
+            }
+        });
+    }
 });
 // If user are submit by press ENTER and focusing on search textbox
 // do search instead
