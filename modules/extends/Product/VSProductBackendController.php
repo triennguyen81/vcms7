@@ -31,7 +31,6 @@ class VSProductBackendController extends VSControllerBackend
         parent::__construct();
         $this->model         = VSModel::load($this);
         $this->modelCategory = VSModel::load('VSCategoryModel');
-        $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
@@ -200,6 +199,8 @@ class VSProductBackendController extends VSControllerBackend
             $filters['type'] = array(VSProductType::VIRTUAL, VSProductType::SIMPLE);
 
             $list = $this->model->getAll($filters);
+
+            VSFileHandler::requestFeatured('Product',VSArray::keys($list));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $list = array();
@@ -209,7 +210,6 @@ class VSProductBackendController extends VSControllerBackend
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
-            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
         ));
     }
 
@@ -345,12 +345,11 @@ class VSProductBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
+        VSFileHandler::requestFeatured('Product', VSArray::keys($items));
 
         $this->view->render($template, array(
-            'items'       => $items,
-            'productImgs' => $productImgs,
-            'ajax'        => true,
+            'items' => $items,
+            'ajax'  => true,
         ));
     }
 
@@ -600,6 +599,8 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $products = $this->model->getAll($dataFilter);
+
+            VSFileHandler::requestFeatured('Product',VSArray::keys($products));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -607,7 +608,6 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->render('Product/Bundle/bundle', array(
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
-            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'optionId'  => $optionId,
             'addType'   => $addType,
         ));
@@ -1212,7 +1212,9 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-            $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
+            VSFileHandler::requestFeatured('Product',VSArray::keys($listProducts['list']));
+            $fileHandler=VSFileHandler::load();
+
 
             foreach ($listProducts['list'] as $k => $v) {
                 $tmp = array(
@@ -1220,10 +1222,8 @@ class VSProductBackendController extends VSControllerBackend
                     'title' => $v->getTitle(),
                 );
 
-                if (isset($listFiles[$k])) {
-                    if ($listFiles[$k]->getImageUrl()) {
-                        $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
-                    }
+                if (isset($fileHandler->getFeatured($v))) {
+                    $tmp['image'] = $fileHandler->getFeatured($v)->getThumbURL(60, 60);
                 }
 
                 $data[] = $tmp;
