@@ -200,7 +200,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $list = $this->model->getAll($filters);
 
-            VSFileHandler::requestFeatured('Product',VSArray::keys($list));
+            VSFileHandler::requestFeatured('Product', VSArray::keys($list));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $list = array();
@@ -600,16 +600,16 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
 
-            VSFileHandler::requestFeatured('Product',VSArray::keys($products));
+            VSFileHandler::requestFeatured('Product', VSArray::keys($products));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         $this->view->render('Product/Bundle/bundle', array(
-            'products'  => $products,
-            'paging'    => $this->model->getPagingElements(),
-            'optionId'  => $optionId,
-            'addType'   => $addType,
+            'products' => $products,
+            'paging'   => $this->model->getPagingElements(),
+            'optionId' => $optionId,
+            'addType'  => $addType,
         ));
     }
 
@@ -1212,9 +1212,8 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-            VSFileHandler::requestFeatured('Product',VSArray::keys($listProducts['list']));
-            $fileHandler=VSFileHandler::load();
-
+            VSFileHandler::requestFeatured('Product', VSArray::keys($listProducts['list']));
+            $fileHandler = VSFileHandler::load();
 
             foreach ($listProducts['list'] as $k => $v) {
                 $tmp = array(
@@ -1222,7 +1221,7 @@ class VSProductBackendController extends VSControllerBackend
                     'title' => $v->getTitle(),
                 );
 
-                if (isset($fileHandler->getFeatured($v))) {
+                if (!empty($fileHandler->getFeatured($v))) {
                     $tmp['image'] = $fileHandler->getFeatured($v)->getThumbURL(60, 60);
                 }
 
