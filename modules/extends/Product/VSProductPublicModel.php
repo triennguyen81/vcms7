@@ -712,9 +712,11 @@ class VSProductPublicModel extends VSModelPublic
         ' ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
         $condition   = array();
-        $condition[] = 'p.' . $this->_fieldPrefix . 'status=1 AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') .
-        ' AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' .
-        ' AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
+        $condition[] = 'p.' . $this->_fieldPrefix . 'status = 1
+            AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .'
+            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') .'
+            AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' .'
+            AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
 
         if (!empty($filters['ignore_ids'])) {
             $condition[] = 'p.' . $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
