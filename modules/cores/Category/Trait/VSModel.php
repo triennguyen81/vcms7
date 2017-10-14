@@ -9,7 +9,8 @@
  * @since VCMS 7.4.1, Category 1.1
  */
 
-trait VSCategoryModelTrait {
+trait VSCategoryModelTrait
+{
     /**
      * For product suggestion.
      * @param  string  $keyword
@@ -17,10 +18,11 @@ trait VSCategoryModelTrait {
      * @param  integer $limit
      * @return array - List of VSCategoryEntity
      */
-    public function suggest($keyword = '', $ingoreIds = '', $limit = 30) {
-        $conditions = [];
+    public function suggest($keyword = '', $ingoreIds = '', $limit = 30)
+    {
+        $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%');
-        $conditions[] = $this->_fieldPrefix.'status = 1';
+        $conditions[] = $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreIds)) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
@@ -38,7 +40,7 @@ trait VSCategoryModelTrait {
      */
     public function getModuleCategories($arg = null, $getDisable = false)
     {
-        VSException::deprecated(__METHOD__,__CLASS__.'::getByModule()');
+        VSException::deprecated(__METHOD__, __CLASS__ . '::getByModule()');
     }
 
     /**
@@ -47,7 +49,7 @@ trait VSCategoryModelTrait {
      */
     public function getModuleRootCategory($moduleName = '')
     {
-        VSException::deprecated(__METHOD__,__CLASS__.'::getModuleRoot()');
+        VSException::deprecated(__METHOD__, __CLASS__ . '::getModuleRoot()');
     }
 
     /**
@@ -68,12 +70,13 @@ trait VSCategoryModelTrait {
         // First getting root module category
         $rootCategory = $this->getModuleRoot($moduleName);
         $rootCategory->setKey('@' . $moduleName);
+
         $levels = $this->getLevels($rootCategory->getId());
 
         $categories = array();
         foreach ($levels as $categoryId => $category) {
-            if(true === $getDisable && ($category->getStatus() == 0
-            || $this->_items[$category->getParentId()]->getStatus() == 0)) {
+            if (true === $getDisable && ($category->getStatus() == 0
+                || $this->_items[$category->getParentId()]->getStatus() == 0)) {
                 $category->setStatus(0);
                 continue;
             }
@@ -98,11 +101,11 @@ trait VSCategoryModelTrait {
             return $this->_rootModules[$moduleName];
         }
 
-        $key    = strtolower($moduleName);
+        $key  = strtolower($moduleName);
         $root = $this->getRoot();
-        $data   = $this->get(array(), array(
-            $this->_fieldPrefix .'parent_id' => $root->getId(),
-            $this->_fieldPrefix.'key'        => $key
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'parent_id' => $root->getId(),
+            $this->_fieldPrefix . 'key'       => $key,
         ));
         if (!empty($data)) {
             $node                            = $this->parseEntity(VSArray::first($data));
@@ -118,22 +121,26 @@ trait VSCategoryModelTrait {
         } else {
             $virtualModel = VSModel::load('Virtual');
             try {
-                $module      = $virtualModel->getByClass($moduleName);
-                if($module === false) $moduleTitle = $moduleName;
-                else $moduleTitle = $module->getName();
+                $module = $virtualModel->getByClass($moduleName);
+                if ($module === false) {
+                    $moduleTitle = $moduleName;
+                } else {
+                    $moduleTitle = $module->getName();
+                }
+
             } catch (VSException $e) {
                 $moduleTitle = $moduleName;
             }
         }
 
         $data = array(
-            'key'   => $key,
-            'title' => $moduleTitle,
-            'status' => 1
+            'key'    => $key,
+            'title'  => $moduleTitle,
+            'status' => 1,
         );
 
         $this->start();
-        $rootCategory                          = $this->appendChild($root->getId(), $data);
+        $rootCategory = $this->appendChild($root->getId(), $data);
         $this->end();
 
         $this->_rootModules[$moduleName] = $rootCategory;

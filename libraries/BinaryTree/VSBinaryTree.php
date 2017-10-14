@@ -43,7 +43,8 @@ class VSBinaryTree extends VSModelBackend
         }
     }
 
-    public function setCurrentLanguage($languageCode = '') {
+    public function setCurrentLanguage($languageCode = '')
+    {
         $this->_currentLang = $languageCode;
     }
     /**
@@ -185,9 +186,9 @@ class VSBinaryTree extends VSModelBackend
             ' ORDER BY ' . $this->_fieldPrefix . 'left');
 
         $descendants = [];
-        foreach($data as $row) {
+        foreach ($data as $row) {
             // Need to use entity init to prevent caching with level 0
-            $descendant = clone $this->_entity->init($row);
+            $descendant                        = clone $this->_entity->init($row);
             $descendants[$descendant->getId()] = $descendant;
         }
 
@@ -284,7 +285,9 @@ class VSBinaryTree extends VSModelBackend
 
         $pathItems = array();
         foreach ($data as $row) {
-            $item = $this->parseEntity($row);
+            $item = clone $this->_entity->init($row);
+            // $item = $this->parseEntity($row);
+
             if ($item->isRoot()) {
                 continue;
             }
