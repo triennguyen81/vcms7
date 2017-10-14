@@ -137,6 +137,7 @@ class VSWarehouseTrackingModel extends VSModelERP
 					WHERE ti.'.$this->_prefixTrackingItem.'quantity IS NOT NULL AND tt.'.$this->_prefixTrackingTime.'date
                         BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
                         AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)).'
+                    GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
 					ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, tt.'.$this->_prefixTrackingTime.'created_at DESC
                 ) ttilq ON ttilq.'.$this->_prefixTrackingItem.'tracking_id = ti.'.$this->_prefixTrackingItem.'tracking_id
                 LEFT JOIN (
@@ -146,6 +147,7 @@ class VSWarehouseTrackingModel extends VSModelERP
 					WHERE ti.'.$this->_prefixTrackingItem.'inventory IS NOT NULL AND tt.'.$this->_prefixTrackingTime.'date
                         BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
                         AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)).'
+                    GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
 					ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, tt.'.$this->_prefixTrackingTime.'created_at DESC
                 ) ttili ON ttili.'.$this->_prefixTrackingItem.'tracking_id = ti.'.$this->_prefixTrackingItem.'tracking_id
             	WHERE ' . VSString::implode(' AND ', $subConditions) . '
