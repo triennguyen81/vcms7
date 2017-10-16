@@ -8,8 +8,11 @@
 <div class="col-lg-12" style="max-width: 1200px">
     <div class="box box-info">
         <div class="box-header">
-            <div class="pull-right">
+            <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
+                {% hasperm 'warehouse/tracking/lock' %}
+                <a data-toggle="modal" data-target="#modal-warehouse-lock" href="#" title="{% lang warehouse_lock_title = 'Khoá dữ liệu kho hàng' %}" data-url="{{ MODULE_URL }}lock/{{ warehouse.getId }}" class="btn btn-primary"><i class="fa fa-lock"></i> {% lang warehouse_btn_lock = 'Khoá dữ liệu' %}</a>
+                {% endperm %}
             </div>
             <i class="fa fa-list text-light-blue"></i>
             <h3 class="box-title">{% lang warehouse_title = 'Kho hàng' %}: {{ warehouse.getTitle }}</h3>
@@ -58,5 +61,6 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'Warehouse/lock.modal.tpl' %}
 {% include 'Warehouse/tracking.js.tpl' %}
 {% endblock custom_js %}

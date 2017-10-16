@@ -23,6 +23,27 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend
 
     public $modelTrackingItem = null;
 
+    public function lock(VSWarehouseEntity $warehouse = null) {
+        $sql = 'UPDATE '.$this->_tableName.'
+           SET '.$this->_fieldPrefix.'locked = ?';
+
+        $params[] = 1;
+        $subText = $this->lang->t('warehouse_all_warehouse', 'Tất cả kho hàng');
+        if(null !== $warehouse) {
+            $sql .= ' WHERE '.$this->_fieldPrefix.'warehouse_id = ?';
+            $params[] = $warehouse->getId();
+            $subText = $this->lang->t('warehouse_title','Cửa hàng').' '.$warehouse->getTitle();
+        }
+
+        $result = $this->query($sql, $params);
+        if(false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình khoá dữ liệu <b>%s</b>',
+                'warehouse_lock_error', $subText
+            );
+        }
+    }
+
     /**
      * Check if a tracking time has item by tracking time id.
      * @param  integer $trackingTimeId

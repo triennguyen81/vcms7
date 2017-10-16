@@ -47,7 +47,7 @@ class VSPosSaleModel extends VSModelERP {
          $result = $this->query($sql, $params);
          if(false === $result) {
              throw new VSException(
-                 'Có lỗi xảy ra tron quá trình khoá dữ liệu <b>%s</b>',
+                 'Có lỗi xảy ra trong quá trình khoá dữ liệu <b>%s</b>',
                  'pos_sale_lock_error', $subText
              );
          }

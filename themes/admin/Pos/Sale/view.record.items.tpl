@@ -16,7 +16,7 @@
     </td>
     <td>
         {% hasperm 'pos/sale/edit' %}
-        {% if not sale.isLocked %}
+        {% if not sale.isLocked or ADMIN.hasPermission('pos/owner') %}
         <button id="detail-btn-edit-{{ item.getId }}" title="{% lang pos_sale_btn_save_detail_title = 'Lưu chỉnh sửa' %}" data-quantity="{{ item.getQuantity }}" data-id="{{ item.getId }}" class="sale-detail-btn-edit btn btn-info"><i class="fa fa-edit"></i></button>
         <button data-id="{{ item.getId }}" class="detail-btn-cancel btn btn-default" id="detail-btn-cancel-{{ item.getId }}" title="{% lang noedit global_cancel = 'Bỏ qua' %}" style="display: none;"><i class="fa fa-reply"></i></button>
         {% endif %}
@@ -24,7 +24,7 @@
     </td>
     {% hasperm 'pos/sale/delete' %}
     <td>
-        {% if not sale.isLocked %}
+        {% if not sale.isLocked or ADMIN.hasPermission('pos/owner') %}
         <button type="button" class="btn btn-danger" title="{% lang noedit pos_order_detail_delete_title = 'Xoá sản phẩm trong ghi nhận bán hàng này' %}" data-title="{{ item.getProductTitle }}" data-url="{{ MODULE_URL }}sale/deletedetail/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit pos_order_detail_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang noedit pos_order_detail_delete_message = 'Sản phẩm này sẽ bị xoá khỏi hoạt động bán hàng' %}"><i class="fa fa-close"></i></button>
         {% endif %}
     </td>

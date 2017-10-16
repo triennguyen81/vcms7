@@ -36,6 +36,33 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->modelTrackingItem = VSModel::load($this->model,'Tracking/TrackingItem');
     }
 
+    public function lock() {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouse = null;
+            $subText = $this->lang->t('warehouse_all_warehouse', 'Tất cả kho hàng');
+            if(!empty($warehouseId)) {
+                $warehouse = $this->model->getItem($warehouseId);
+                $subText = $this->lang->t('warehouse_title','Kho hàng').' '.$warehouse->getTitle();
+            }
+
+            $this->modelTrackingTime->start();
+            $this->modelTrackingTime->lock($warehouse);
+            $this->modelTrackingTime->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('warehouse_lock_success','Khoá dữ liệu cho <b>%s</b> thành công'),
+                $subText
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('warehouse/tracking/'.$warehouseId);
+    }
+
     private function __deleteTrackingItem() {
         $trackingItemId = $this->request->vs(3);
 
