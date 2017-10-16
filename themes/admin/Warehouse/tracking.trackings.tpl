@@ -8,8 +8,7 @@
             <th style="width: 120px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
             <th style="width: 120px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
             <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
-            <th style="width: 50px">{% lang warehouse_tracking_detail = 'Chi tiết' %}</th>
-            <th style="width: 100px" colspan="2">{% lang global_btn_action = 'Tác vụ' %}</th>
+            <th style="width: 100px">{% lang warehouse_tracking_detail = 'Chi tiết' %}</th>
         </tr>
     </thead>
     <tbody>
@@ -23,7 +22,6 @@
             <td align="right">{{ trackingRecord.quantity|number_format }}</td>
             <td align="center">{{ trackingRecord.tracking.unit.getTitle }}</td>
             <td><button id="btn-tracking-detail-{{ trackingRecord.tracking.getId }}" data-id="{{ trackingRecord.tracking.getId }}" data-expand=false type="button" class="btn-tracking-detail btn btn-info"><i class="fa fa-list"></i></button></td>
-            <td colspan="2"></td>
         </tr>
     {% endfor %}
     </tbody>
