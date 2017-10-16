@@ -134,7 +134,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related products
 $vsAdmin.initCheckAll('#frm-add-products','#chkAllProducts','.chkProduct');
-initVSSelect();
+$vsAdmin.initSelect();
 
 // Add selected related products
 $('#frm-add-products').submit(function(e){

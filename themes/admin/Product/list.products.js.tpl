@@ -20,7 +20,5 @@ function initSelectProduct() {
 		$('.product-item .selected').removeClass('selected');
 		$(this).parents('.product-item').find('.product-item-border').addClass('selected');
 	});
-
-	initPromotion();
 }
 </script>

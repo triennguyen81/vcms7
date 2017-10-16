@@ -21,8 +21,6 @@ window.onload = function() {
         });
     }
 }
-// Global loading before window onload
-$('.select2, .vs-select').select2({ language: 'vi' });
 // Just for saving which select2 is openning to create tag
 var $openingSelect2 = null;
 $('body').on('select2:open','select', function (e) {
@@ -64,6 +62,10 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    initSelect: function() {
+        // Global loading before window onload
+        $('.select2, .vs-select').select2({ language: 'vi' });
+    },
     initCheck: function() {
         //iCheck for checkbox and radio inputs
         $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
@@ -402,4 +404,5 @@ $vsAdmin = {
 // Initialize
 $(document).ready(function() {
     $vsAdmin.initCheck();
+    $vsAdmin.initSelect();
 });
