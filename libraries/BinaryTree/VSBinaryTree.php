@@ -563,9 +563,7 @@ class VSBinaryTree extends VSModelBackend
         $data         = $this->__protectFields($data);
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
 
-        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
-        $itemId = $this->insert($this->_entity->getMappingData());
-
+        $itemId = parent::add($dataTreeItem);
         if (false === $itemId) {
             throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }

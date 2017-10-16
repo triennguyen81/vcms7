@@ -136,10 +136,6 @@ class VSCategoryModel extends VSCategory
         // Begin transaction
         $category = $this->appendChild($data['parent_id'], $data);
 
-        if (!empty($data['files'])) {
-            VSModel::load('File')->addData($category, $data['files']);
-        }
-
         $this->__saveAttribute($category->getId(), $data);
 
         return $category;

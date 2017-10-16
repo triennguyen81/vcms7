@@ -289,14 +289,14 @@ class VSCategoryBackendController extends VSControllerBackend
             'title'     => 'required',
             'slug'      => 'required',
             'parent_id' => 'required',
-        ), true);
+        ), false);
 
         $list = $this->model->getByModule($moduleName);
 
         if ($data === false) {
             $this->__addInitAttribute();
             VSAlert::setError($this->validate->getErrors($this));
-            $item = $this->model->parseEntity($this->request->post());
+            $item = $this->model->parseInput($this->request->post());
             $this->view->render('Category/index', array(
                 'data'   => $item,
                 'list'   => $list,
@@ -320,7 +320,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->__addInitAttribute();
             VSAlert::setError($e->message());
             $this->view->render('Category/index', array(
-                'data'   => $this->model->parseEntity($data),
+                'data'   => $this->model->parseInput($data),
                 'list'   => $list,
                 'module' => $moduleName,
             ));
@@ -427,7 +427,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->__editInitAttribute($category);
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('category/index', array(
-                'data'   => $this->model->parseEntity($this->request->post()),
+                'data'   => $this->model->parseInput($this->request->post()),
                 'list'   => $list,
                 'edit'   => true,
                 'module' => $moduleName,
@@ -454,7 +454,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->__editInitAttribute($category);
             VSAlert::setError($e->message());
             $this->view->render('category/index', array(
-                'data'   => $this->model->parseEntity($this->request->post()),
+                'data'   => $this->model->parseInput($this->request->post()),
                 'list'   => $list,
                 'module' => $moduleName,
             ));
