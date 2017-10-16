@@ -61,7 +61,7 @@
                                 {% set rowCount = warehouse.trackings|length %}
                                 {% for tracking in warehouse.trackings %}
                                 <tr>
-                                    <td><span class="warehouse-no">{{ loop.index }}</span></td>
+                                    <td><span class="warehouse-tracking-no">{{ loop.index }}</span></td>
                                     <td>{{ tracking.getProductTitle }}</td>
                                     <td><input name="trackings[{{ tracking.getId }}][quantity]" type="number" class="form-control" /></td>
                                     <td>{{ tracking.unit.getTitle }}</td>
@@ -79,7 +79,7 @@
                                 {# New tracking #}
                                 <tr>
                                     <td>
-                                        <span class="warehouse-no">{{ rowCount+1 }}</span>
+                                        <span class="warehouse-tracking-no">{{ rowCount+1 }}</span>
                                         <input type="hidden" name="tracking_ids[]" />
                                     </td>
                                     <td>

@@ -70,7 +70,7 @@
                         {% set rowCount = warehouse.trackings|length %}
                         {% for tracking in warehouse.trackings %}
                         <tr>
-                            <td><span class="warehouse-no">{{ loop.index }}</span></td>
+                            <td><span class="warehouse-tracking-no">{{ loop.index }}</span></td>
                             <td>{{ tracking.getProductTitle }}</td>
                             <td><input name="deposit[{{ tracking.getId }}][quantity]" type="number" class="form-control" /></td>
                             <td>{{ tracking.unit.getTitle }}</td>
@@ -87,7 +87,7 @@
                         {% endfor %}
                         {# New tracking #}
                         <tr>
-                            <td><span class="warehouse-no">{{ rowCount+1 }}</span></td>
+                            <td><span class="warehouse-tracking-no">{{ rowCount+1 }}</span></td>
                             <td>
                                 <select data-closing-callback="initProductName" data-placeholder="{% lang warehouse_choose_product = 'Nhập tên hoặc mã nguyên vật liệu' %}" name="product_ids[]" style="width: 100%;" class="warehouse-tracking">
                                     <option></option>
