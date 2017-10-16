@@ -225,9 +225,7 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get category path to build breadcrumb
         $categoryPath = $this->modelCategory->getPath($id);
-        /*if (!empty($categoryPath)) {
-        VSArray::pop($categoryPath);
-        }*/
+        VSArray::shift($categoryPath);
         // Build breadcrumb
         foreach ($categoryPath as $pathItem) {
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
