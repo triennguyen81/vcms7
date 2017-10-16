@@ -9,12 +9,7 @@
             <th style="width: 120px">{% lang warehouse_quantity = 'Kiểm kê' %}</th>
             <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
             <th style="width: 50px">{% lang warehouse_tracking_detail = 'Chi tiết' %}</th>
-            {% hasperm 'warehouse/tracking/edit' %}
-            <th style="width: 50px">{% lang global_btn_edit = 'Sửa' %}</th>
-            {% endperm %}
-            {% hasperm 'warehouse/tracking/delete' %}
-            <th style="width: 50px">{% lang global_btn_delete = 'Xoá' %}</th>
-            {% endperm %}
+            <th style="width: 100px" colspan="2">{% lang global_btn_action = 'Tác vụ' %}</th>
         </tr>
     </thead>
     <tbody>
