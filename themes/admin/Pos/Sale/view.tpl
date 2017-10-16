@@ -8,8 +8,11 @@
 <div class="col-lg-12" style="max-width: 1000px">
     <div class="box box-info">
         <div class="box-header">
-            <div class="pull-right">
+            <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
+                {% hasperm 'pos/sale/lock' %}
+                <a data-toggle="modal" data-target="#modal-pos-lock" href="#" title="{% lang pos_sale_lock_title = 'Khoá dữ liệu hoạt động bán hàng' %}" data-url="{{ MODULE_URL }}sale/lock/{{ pos.getId }}" class="btn btn-primary"><i class="fa fa-lock"></i> {% lang pos_btn_lock = 'Khoá dữ liệu' %}</a>
+                {% endperm %}
             </div>
             <i class="fa fa-list text-light-blue"></i>
             <h3 class="box-title">
@@ -64,5 +67,6 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% include 'Pos/Sale/lock.modal.tpl' %}
 {% include 'Pos/Sale/view.js.tpl' %}
 {% endblock custom_js %}

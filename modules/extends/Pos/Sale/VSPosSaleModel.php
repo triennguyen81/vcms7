@@ -32,6 +32,40 @@ class VSPosSaleModel extends VSModelERP {
      public $modelOrder = null;
      public $admin = null;
 
+     public function lock(VSPosEntity $pos = null) {
+         $sql = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'locked = ?';
+
+         $params[] = 1;
+         $subText = $this->lang->t('pos_all_pos', 'Tất cả cửa hàng');
+         if(null !== $pos) {
+             $sql .= ' WHERE '.$this->_fieldPrefix.'pos_id = ?';
+             $params[] = $pos->getId();
+             $subText = $this->lang->t('pos_title','Cửa hàng').' '.$pos->getTitle();
+         }
+
+         $result = $this->query($sql, $params);
+         if(false === $result) {
+             throw new VSException(
+                 'Có lỗi xảy ra tron quá trình khoá dữ liệu <b>%s</b>',
+                 'pos_sale_lock_error', $subText
+             );
+         }
+     }
+
+     /**
+      * Clean all POS' sales with POS id is null.
+      */
+     public function clean() {
+         $sqlOrder = 'SELECT pos_sales_order_id AS order_id FROM '.$this->_tableName.'
+                WHERE '.$this->_fieldPrefix.'pos_id IS NULL';
+         $dataOrder = $this->query($sqlOrder);
+
+         foreach($dataOrder as $row) {
+             $this->modelOrder->remove($row['order_id']);
+             $this->massDelete(array($this->_fieldPrefix.'order_id' => $row['order_id']));
+         }
+     }
      /**
       * Remove a sale record (order).
       * Just delete order, sale link to order and order items will be deleted.
@@ -91,6 +125,7 @@ class VSPosSaleModel extends VSModelERP {
          $user = $modelAdmin->parseEntity($row);
 
          $row['date'] = $row[$this->_fieldPrefix.'date'];
+         $row['locked'] = $row[$this->_fieldPrefix.'locked'];
          $posSale = new VSPosSale($row);
          $posSale->setOrder($order);
          $posSale->setUser($user);
@@ -145,6 +180,7 @@ class VSPosSaleModel extends VSModelERP {
 
              $row['date'] = $row[$this->_fieldPrefix.'date'];
              $row['pos_id'] = $row[$this->_fieldPrefix.'pos_id'];
+             $row['locked'] = $row[$this->_fieldPrefix.'locked'];
              $posSale = new VSPosSale($row);
              $posSale->setOrder($order)->setUser($user);
              $posSales->addRecord($posSale);

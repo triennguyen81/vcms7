@@ -88,10 +88,12 @@ $('.record-btn-sale-detail').click(function(){
 
  if($(this).data('expand') == false) {
      var $url = '{{ MODULE_URL }}sale/recorddetail';
+     var $showPosColumn = {{ pos.getId?0:1 }};
      var $recordId = $(this).data('id');
 
      $vsAdmin.post($url, {
          data: {
+             show_pos_column: $showPosColumn,
              record_id: $recordId
          },
          success: function($response) {

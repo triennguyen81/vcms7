@@ -104,6 +104,9 @@ class VSPosModel extends VSModelERP
         if (false !== $accounting) {
             $modelAccounting->remove($accounting->getId());
         }
+        // Clean sales with empty pos id
+        $modelSale = VSModel::load($this,'Sale/');
+        $modelSale->clean();
     }
 
     /**

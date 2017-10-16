@@ -125,10 +125,11 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người bán hàng')
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
                 ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
+                ->addColumn('locked')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Khoá record')
                 ->addIndex(array('pos_id','user_id','order_id'))
                 ->addIndex('user_id')
                 ->addIndex('order_id')
-                ->addForeignKey('pos_id','id','poss')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id','id','admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('order_id','id','orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;

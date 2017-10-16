@@ -321,6 +321,7 @@ class VSPosBackendController extends VSControllerERP
     {
         VSJson::process(function () {
             $recordId = $this->request->post('record_id');
+            $showPosColumn = $this->request->post('show_pos_column');
 
             $sale = $this->modelSale->getByRecordId($recordId);
             if (false === $sale) {
@@ -338,7 +339,8 @@ class VSPosBackendController extends VSControllerERP
             }
 
             $result['html'] = $this->view->render('Pos/Sale/view.record.items', array(
-                'sale' => $sale,
+                'showPosColumn' => $showPosColumn,
+                'sale' => $sale
             ), false);
 
             return $result;
@@ -517,6 +519,33 @@ class VSPosBackendController extends VSControllerERP
         VSRedirect::to($this->request->get('back'));
     }
 
+    private function __lockSales() {
+        $posId = $this->request->vs(3);
+
+        try {
+            $pos = null;
+            $subText = $this->lang->t('pos_all_pos', 'Tất cả cửa hàng');
+            if(!empty($posId)) {
+                $pos = $this->model->getItem($posId);
+                $subText = $this->lang->t('pos_title','Cửa hàng').' '.$pos->getTitle();
+            }
+
+            $this->modelSale->start();
+            $this->modelSale->lock($pos);
+            $this->modelSale->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('pos_sale_lock_success','Khoá dữ liệu cho <b>%s</b> thành công'),
+                $subText
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('pos/sale/view/'.$posId);
+    }
+
     public function sale()
     {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
@@ -535,6 +564,9 @@ class VSPosBackendController extends VSControllerERP
                 break;
             case 'deletedetail':
                 $this->__deleteSaleDetail();
+                break;
+            case 'lock':
+                $this->__lockSales();
                 break;
         }
     }

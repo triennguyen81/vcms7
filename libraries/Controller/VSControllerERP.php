@@ -11,8 +11,11 @@
  */
 
 class VSControllerERP extends VSControllerBackend {
+    public $admin = null;
+
     public function __contruct() {
         parent::__construct();
+        $this->admin = VSAdmin::getInstance()->getAuthenticated();
     }
 
     /**
