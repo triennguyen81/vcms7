@@ -19,7 +19,7 @@
         <tr>
             <td>{{ loop.index }}</td>
             <td><a data-target="target-btn-sale-detail-{{ target.getId }}" href="#" class="target-sale-detail">{{ target.getProductTitle }}</a></td>
-            <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).quantity }}</td>
+            <td align="right">{{ saleStatistic.sales.saleByTarget(target.getId).quantity|number_format }}</td>
             <td align="right">{{ target.totalQuantityByDateRange(dateRange)|number_format }}</td>
             <td align="right">$ {{ saleStatistic.sales.saleByTarget(target.getId).total|number_format(2) }}</td>
             <td align="right">$ {{ target.totalSaleByDateRange(dateRange)|number_format(2) }}</td>

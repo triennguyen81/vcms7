@@ -32,9 +32,9 @@
                                 <th style="width: 100px">{% lang accounting_transaction_header_number = 'Số giao dịch' %}</th>
                                 <th>{% lang accounting_transaction_header_category = 'Hạng mục' %}</th>
                                 <th>{% lang accounting_transaction_header_description = 'Diễn giải' %}</th>
-                                <th style="width: 100px" nowrap>{% lang accounting_transaction_header_deposit = 'Thu' %}</th>
-                                <th style="width: 100px" nowrap>{% lang accounting_transaction_header_withdraw = 'Chi' %}</th>
-                                <th style="width: 100px" nowrap>{% lang accounting_transaction_header_balance = 'Số dư' %}</th>
+                                <th style="width: 110px" nowrap>{% lang accounting_transaction_header_deposit = 'Thu' %}</th>
+                                <th style="width: 110px" nowrap>{% lang accounting_transaction_header_withdraw = 'Chi' %}</th>
+                                <th style="width: 110px" nowrap>{% lang accounting_transaction_header_balance = 'Số dư' %}</th>
                                 {% hasperm 'accounting/transaction/edit' %}
                                 <th style="width: 50px">{% lang global_header_edit = 'Sửa' %}</th>
                                 {% endperm %}
@@ -64,7 +64,7 @@
                                 {% hasperm 'accounting/transaction/edit' %}
                                 <td><a href="{{ MODULE_URL }}transaction/edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                                 {% endperm %}
-                                {% hasperm 'accounting/transaction/edit' %}
+                                {% hasperm 'accounting/transaction/delete' %}
                                 <td><a data-title="{{ row.category.getTitle }} - {{ row.getDescription }}" data-url="{{ MODULE_URL }}transaction/delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang accounting_transaction_delete_confirm_title = 'Bạn có chắc muốn xoá giao dịch này' %}" data-message="{% lang accounting_transaction_delete_message = 'Giao dịch bị xoá sẽ bị loại bỏ khỏi số liệu thống kê và <b>không thể phục hồi sau khi xoá</b>.' %}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a>
                                 </td>
                                 {% endperm %}

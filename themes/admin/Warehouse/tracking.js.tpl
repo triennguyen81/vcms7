@@ -189,9 +189,9 @@ $('.btn-tracking-detail').click(function(){
             },
             success: function($response) {
                 $input.parents('tr').after($response.html);
-                $('.warehouse-tracking-item-row').hide();
-                $('.warehouse-tracking-item-row-'+$input.data('id'))
-                .show('slow').data('show', true);
+                var $target = $('.warehouse-tracking-item-row-'+$input.data('id'));
+                $('.warehouse-tracking-item-row').not($target).hide().data('show',false);
+                $target.show('slow').data('show', true);
             },
             fail: function($response) {
                 var $message = $('<p class="text-red"/>');
@@ -204,10 +204,9 @@ $('.btn-tracking-detail').click(function(){
     }
     else {
         var $target = $('.warehouse-tracking-item-row-'+$input.data('id'));
-        $('.warehouse-tracking-item-row').hide()
-        .filter('.warehouse-tracking-item-row-'+$input.data('id')).data('show',false);
+        $('.warehouse-tracking-item-row').not($target).hide().data('show',false);
         if($target.data('show') != true) $target.show('slow').data('show', true);
-        else $target.data('show', false);
+        else $target.hide().data('show', false);
     }
 });
 </script>

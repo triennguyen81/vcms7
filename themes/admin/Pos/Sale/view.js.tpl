@@ -96,9 +96,9 @@ $('.record-btn-sale-detail').click(function(){
          },
          success: function($response) {
              $input.parents('tr').after($response.html);
-             $('.pos-sale-item-row').hide();
-             $('.pos-sale-item-row-'+$input.data('id'))
-             .show('slow').data('show', true);
+             var $target = $('.pos-sale-item-row-'+$input.data('id'));
+             $('.pos-sale-item-row').not($target).hide().data('show',false);
+             $target.show('slow').data('show', true);
          },
          fail: function($response) {
              var $message = $('<p class="text-red"/>');
@@ -111,10 +111,9 @@ $('.record-btn-sale-detail').click(function(){
  }
  else {
      var $target = $('.pos-sale-item-row-'+$input.data('id'));
-     $('.pos-sale-item-row').hide()
-     .filter('.pos-sale-item-row-'+$input.data('id')).data('show',false);
+     $('.pos-sale-item-row').not($target).hide().data('show',false);
      if($target.data('show') != true) $target.show('slow').data('show', true);
-     else $target.data('show', false);
+     else $target.hide().data('show', false);
  }
 });
 /**
@@ -137,9 +136,9 @@ $('.target-btn-sale-detail').click(function(){
             },
             success: function($response) {
                 $input.parents('tr').after($response.html);
-                $('.pos-sale-item-row').hide();
-                $('.pos-sale-item-row-'+$input.data('id'))
-                .show('slow').data('show',true);
+                var $target = $('.pos-sale-item-row-'+$input.data('id'));
+                $('.pos-sale-item-row').not($target).hide().data('show', false);
+                $target.show('slow').data('show',true);
             },
             fail: function($response) {
                 var $message = $('<p class="text-red"/>');
@@ -152,9 +151,9 @@ $('.target-btn-sale-detail').click(function(){
     }
     else {
         var $target = $('.pos-sale-item-row-'+$input.data('id'));
-        $('.pos-sale-item-row').hide();
-        if($target.data('show') == false) $target.show('slow').data('show', true);
-        else $target.data('show', false);
+        $('.pos-sale-item-row').not($target).hide().data('show',false);
+        if($target.data('show') != true) $target.show('slow').data('show', true);
+        else $target.hide().data('show', false);
     }
 });
 </script>

@@ -708,10 +708,13 @@ class VSInstallerData
                         $whereStrings[] = $field.'='.$value;
                     }
 
-                    $this->__queries[] = sprintf(
-                        $sqlUpdate, $table, VSString::implode(',', $setStrings),
-                        VSString::implode(' AND ',  $whereStrings)
+                    $updateQuery = sprintf(
+                        $sqlUpdate, $table, VSString::implode(',', $setStrings)
                     );
+                    
+                    if(!empty($whereStrings)) {
+                        $updateQuery .= ' WHERE '.VSString::implode(' AND ',  $whereStrings);
+                    }
                 }
             }
         }
@@ -1313,7 +1316,7 @@ class VSInstallerData
         $sqlArray = array(
             'create_table'    => 'CREATE TABLE IF NOT EXISTS `' . TABLE_PREFIX . '%s` (%s) COLLATE=\'utf8_general_ci\' ENGINE=InnoDB AUTO_INCREMENT=1',
             'copy_table'      => 'INSERT INTO `'.TABLE_PREFIX.'%s` (%s) SELECT %s FROM `'.TABLE_PREFIX.'%s`',
-            'update_table'    => 'UPDATE `'.TABLE_PREFIX.'%s` SET %s WHERE %s',
+            'update_table'    => 'UPDATE `'.TABLE_PREFIX.'%s` SET %s',
             'alter_table'     => 'ALTER TABLE `' . TABLE_PREFIX . '%s` %s',
             'drop_table'      => 'DROP TABLE IF EXISTS %s',
             'add_foreign_key' => 'CONSTRAINT `%s` FOREIGN KEY (%s) REFERENCES `' . TABLE_PREFIX . '%s` (%s) ON DELETE %s ON UPDATE %s',

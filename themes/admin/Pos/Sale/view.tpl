@@ -30,8 +30,8 @@
                         <div class="input-group-addon">
                             {% lang pos_title = 'Cửa hàng' %}:
                         </div>
-                        <select data-placeholder="{% lang pos_view_all = 'Tất cả' %}" id='pos-sale-view-pos' class="form-control vs-select">
-                            <option></option>
+                        <select id='pos-sale-view-pos' class="form-control vs-select">
+                            <option value="">{% lang pos_view_all = 'Tất cả' %}</option>
                             {% for row in poss %}
                             <option value="{{ row.getId }}"{{ row.getId==pos.getId?' selected':'' }}>{{ row.getTitle }}</option>
                             {% endfor %}

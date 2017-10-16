@@ -1,7 +1,9 @@
 {% set items = sale.order.items %}
 {% for item in items %}
 <tr class="pos-sale-item-row-{{ sale.id }} pos-sale-item-row">
-    {% if loop.first %}<td rowspan="{{ items|length }}">&nbsp;</td>{% endif %}
+    {% if loop.first %}<td rowspan="{{ items|length }}">&nbsp;</td>
+    {% if not pos.getId %}<td rowspan="{{ items|length }}">&nbsp;</td>{% endif %}
+    {% endif %}
     <td>{{ item.getTitle }}
         <span class="text-muted">({{ item.getSku }})</span>
     </td>
