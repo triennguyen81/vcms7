@@ -28,9 +28,9 @@ class VSProductModel extends VSModelBackend
     public function countByKeyword($keyword = '')
     {
         return $this->count(
-            '('.$this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
+            '(' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
             OR ' . $this->_fieldPrefix . 'sku LIKE ' . $this->doQuote('%' . $keyword . '%') . ')
-            AND '.$this->_fieldPrefix.'status = 1'
+            AND ' . $this->_fieldPrefix . 'status = 1'
         );
     }
 
@@ -43,10 +43,10 @@ class VSProductModel extends VSModelBackend
      */
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
     {
-        $conditions = [];
-        $conditions[] = '('.$this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
-            OR ' . $this->_fieldPrefix . 'sku LIKE ' . $this->doQuote('%' . $keyword . '%') .')';
-        $conditions[] = $this->_fieldPrefix.'status = 1';
+        $conditions   = [];
+        $conditions[] = '(' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%') . '
+            OR ' . $this->_fieldPrefix . 'sku LIKE ' . $this->doQuote('%' . $keyword . '%') . ')';
+        $conditions[] = $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreIds)) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
