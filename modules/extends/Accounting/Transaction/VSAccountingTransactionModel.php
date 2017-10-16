@@ -33,6 +33,27 @@ class VSAccountingTransactionModel extends VSModelERP {
      public $modelProfile = null;
      public $admin = null;
 
+     public function lock(VSAccountingEntity $accounting = null) {
+         $sql = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'locked = ?';
+
+         $params[] = 1;
+         $subText = $this->lang->t('accounting_all_account', 'Tất cả sổ quỹ');
+         if(null !== $accounting) {
+             $sql .= ' WHERE '.$this->_fieldPrefix.'accounting_id = ?';
+             $params[] = $accounting->getId();
+             $subText = $this->lang->t('accounting_title','Sổ quỹ').' '.$accounting->getTitle();
+         }
+
+         $result = $this->query($sql, $params);
+         if(false === $result) {
+             throw new VSException(
+                 'Có lỗi xảy ra trong quá trình khoá dữ liệu <b>%s</b>',
+                 'accounting_lock_error', $subText
+             );
+         }
+     }
+
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
          $joins = array();
          $conditions = array();

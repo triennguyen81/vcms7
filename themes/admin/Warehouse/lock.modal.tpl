@@ -8,7 +8,7 @@
       <div class="modal-body">
           <div class="alert alert-warning alert-dismissible">
                 <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                <h4><i class="icon fa fa-warning"></i> Bạn có chắc muốn khoá dữ liệu {% if warehouse.getId %}Kho hàng {{ pos.getTitle }}{% else %}Toàn bộ kho hàng{% endif %}?</h4>
+                <h4><i class="icon fa fa-warning"></i> Bạn có chắc muốn khoá dữ liệu {% if warehouse.getId %}Kho hàng {{ warehouse.getTitle }}{% else %}Toàn bộ kho hàng{% endif %}?</h4>
                 <p id="help-message">Hệ thống sẽ khoá dữ liệu hoạt động của kho hàng từ thời điểm hiện tại trở về trước. Toàn bộ tài khoản không có quyền chủ sở hữu cửa hàng sẽ không thể xoá hay điều chỉnh chi tiết các hoạt động ghi nhận từ thời điểm hiện tại trở về trước. Các dữ liệu ghi nhận sau thời điểm hiện tại vẫn có thể thao tác.</p>
           </div>
       </div>

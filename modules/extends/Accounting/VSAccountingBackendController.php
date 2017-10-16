@@ -36,6 +36,33 @@ class VSAccountingBackendController extends VSControllerERP
         $this->modelCategory = VSModel::load($this->model,'Transaction/TransactionCategory');
     }
 
+    public function lock() {
+        $accountingId = $this->request->vs(2);
+
+        try {
+            $accounting = null;
+            $subText = $this->lang->t('accounting_all_account', 'Tất cả sổ quỹ');
+            if(!empty($accountingId)) {
+                $accounting = $this->model->getItem($accountingId);
+                $subText = $this->lang->t('accounting_title','Sổ quỹ').' '.$accounting->getTitle();
+            }
+
+            $this->modelTransaction->start();
+            $this->modelTransaction->lock($accounting);
+            $this->modelTransaction->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('accounting_lock_success','Khoá dữ liệu cho <b>%s</b> thành công'),
+                $subText
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('accounting/transaction/view/'.$accountingId);
+    }
+
     public function editCategory() {
         $categoryId = $this->request->vs(2);
 

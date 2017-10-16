@@ -95,6 +95,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('deposit')->setDecimal()->unsigned()->addComment('Nạp tiền, ghi có')
                 ->addColumn('withdraw')->setDecimal()->unsigned()->addComment('Rút tiền, ghi nợ')
                 ->addColumn('balance')->setDecimal()->addComment('Số dư tại thời điểm phát sinh giao dịch')
+                ->addColumn('locked')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Dữ liệu bị khoá')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('accounting_id','date'))
                 ->addForeignKey('accounting_id','id','accountings')->fkDelete('CASCADE')->fkUpdate('CASCADE')

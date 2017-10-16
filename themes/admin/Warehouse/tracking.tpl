@@ -10,7 +10,7 @@
         <div class="box-header">
             <div class="pull-right btn-group">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
-                {% hasperm 'warehouse/tracking/lock' %}
+                {% hasperm 'warehouse/lock' %}
                 <a data-toggle="modal" data-target="#modal-warehouse-lock" href="#" title="{% lang warehouse_lock_title = 'Khoá dữ liệu kho hàng' %}" data-url="{{ MODULE_URL }}lock/{{ warehouse.getId }}" class="btn btn-primary"><i class="fa fa-lock"></i> {% lang warehouse_btn_lock = 'Khoá dữ liệu' %}</a>
                 {% endperm %}
             </div>
