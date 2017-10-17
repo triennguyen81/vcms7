@@ -737,7 +737,10 @@ class VSOrderPublicController extends VSControllerPublic
                 }
 
                 $data['token'] = VSCookie::system();
-                $orderId       = $this->model->add($data);
+
+                $this->model->start();
+                $orderId = $this->model->add($data);
+                $this->model->end();
 
                 $order = $this->model->getItem($orderId);
 
