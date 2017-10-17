@@ -136,7 +136,7 @@ class VSCategoryModel extends VSCategory
         // Begin transaction
         $category = $this->appendChild($data['parent_id'], $data);
 
-        $this->__saveAttribute($category->getId(), $data);
+        // $this->__saveAttribute($category->getId(), $data);
 
         return $category;
     }
@@ -173,7 +173,7 @@ class VSCategoryModel extends VSCategory
         }
 
         $category = $this->updateNode($categoryId, $data);
-        $this->__saveAttribute($categoryId, $data);
+        // $this->__saveAttribute($categoryId, $data);
         VSModel::load('Path')->editPath($oldItem, $category);
 
         return $category;
