@@ -67,7 +67,7 @@ $('#frm-product').submit(function(){
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
     // Initialize for special price start and end date
@@ -84,7 +84,10 @@ $(document).ready(function() {
     });
 
     // autoNumeric with defaults
-    $('.vsnumber').autoNumeric('init');
+    // $('.vsnumber').autoNumeric('init');
+    AutoNumeric.multiple('.vsnumber', {
+        decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
+    });
 
     $('#has-weight').change(function(){
         if($(this).val()==0) {

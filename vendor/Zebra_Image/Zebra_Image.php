@@ -19,31 +19,18 @@ define('ZEBRA_IMAGE_CROP_BOTTOMRIGHT', 10);
 ini_set('gd.jpeg_ignore_warning', true);
 
 /**
- *  A compact, lightweight, object-oriented image manipulation library written in and for PHP, that provides methods
- *  for performing several types of image manipulation operations. It doesn't require any external libraries other than
- *  the GD2 extension (with which PHP usually comes precompiled with).
+ *  A compact (one-file only) and lightweight PHP library for image manipulation providing methods for performing several
+ *  types of image manipulation operations and applying filters to images.
  *
- *  The code is heavily commented and generates no warnings/errors/notices when PHP's error reporting level is set to
- *  E_ALL.
- *
- *  With this library you can rescale, flip, rotate and crop images. It supports loading and saving images in the GIF,
- *  JPEG and PNG formats and preserves transparency for GIF, PNG and PNG24.
- *
- *  The cool thing about it is that it can resize images to exact given width and height and still maintain aspect
- *  ratio.
- *
- *  Visit {@link http://stefangabos.ro/php-libraries/zebra-image/} for more information.
- *
- *  For more resources visit {@link http://stefangabos.ro/}
+ *  Read more {@link https://github.com/stefangabos/Zebra_Image/ here}
  *
  *  @author     Stefan Gabos <contact@stefangabos.ro>
- *  @version    2.2.3 (last revision: July 14, 2013)
- *  @copyright  (c) 2006 - 2013 Stefan Gabos
+ *  @version    2.2.7 (last revision: August 21, 2017)
+ *  @copyright  (c) 2006 - 2017 Stefan Gabos
  *  @license    http://www.gnu.org/licenses/lgpl-3.0.txt GNU LESSER GENERAL PUBLIC LICENSE
  *  @package    Zebra_Image
  */
-class Zebra_Image
-{
+class Zebra_Image {
 
     /**
      *  Indicates the file system permissions to be set for newly created images.
@@ -93,12 +80,29 @@ class Zebra_Image
      *  - 6:  GD library version does not support target file format
      *  - 7:  GD library is not installed!
      *  - 8:  "chmod" command is disabled via configuration
+     *  - 9:  "exif_read_data" function is not available
      *
      *  Default is 0 (no error).
      *
      *  @var integer
      */
     public $error;
+
+    /**
+     *  If set to TRUE, JPEG images will be auto-rotated according to the {@link http://keyj.emphy.de/exif-orientation-rant/ Exif Orientation Tag}
+     *  so that they are always shown correctly.
+     *
+     *  <samp>If you set this to TRUE you must also enable exif-support with --enable-exif. Windows users must enable both
+     *  the php_mbstring.dll and php_exif.dll DLL's in php.ini. The php_mbstring.dll DLL must be loaded before the
+     *  php_exif.dll DLL so adjust your php.ini accordingly. See {@link http://php.net/manual/en/exif.installation.php the PHP manual}</samp>
+     *
+     *  Default is FALSE
+     *
+     *  @since 2.2.4
+     *
+     *  @var boolean
+     */
+    public $auto_handle_exif_orientation;
 
     /**
      *  Indicates the quality of the output image (better quality means bigger file size).
@@ -193,8 +197,7 @@ class Zebra_Image
      *
      *  @return void
      */
-    function __construct()
-    {
+    public function __construct() {
 
         // set default values for properties
         $this->chmod_value = 0755;
@@ -207,7 +210,7 @@ class Zebra_Image
 
         $this->preserve_aspect_ratio = $this->preserve_time = $this->enlarge_smaller_images = true;
 
-        $this->sharpen_images = false;
+        $this->sharpen_images = $this->auto_handle_exif_orientation = false;
 
         $this->source_path = $this->target_path = '';
 
@@ -326,8 +329,7 @@ class Zebra_Image
      *                              {@link http://php.net/manual/en/function.imagefilter.php imagefilter} exists and that
      *                              the requested filter is valid, check the {@link error} property to see the error code.
      */
-    public function apply_filter($filter, $arg1 = '', $arg2 = '', $arg3 = '', $arg4 = '')
-    {
+    public function apply_filter($filter, $arg1 = '', $arg2 = '', $arg3 = '', $arg4 = '') {
 
         // if "imagefilter" function exists and the requested filter exists
         if (function_exists('imagefilter'))
@@ -435,8 +437,7 @@ class Zebra_Image
      *
      *                      If FALSE is returned, check the {@link error} property to see the error code.
      */
-    public function crop($start_x, $start_y, $end_x, $end_y)
-    {
+    public function crop($start_x, $start_y, $end_x, $end_y) {
 
         // this method might be also called internally
         // in this case, there's a fifth argument that points to an already existing image identifier
@@ -518,8 +519,7 @@ class Zebra_Image
      *
      *                      If FALSE is returned, check the {@link error} property to see the error code.
      */
-    public function flip_both()
-    {
+    public function flip_both() {
 
         return $this->_flip('both');
 
@@ -551,8 +551,7 @@ class Zebra_Image
      *
      *                      If FALSE is returned, check the {@link error} property to see the error code.
      */
-    public function flip_horizontal()
-    {
+    public function flip_horizontal() {
 
         return $this->_flip('horizontal');
 
@@ -584,8 +583,7 @@ class Zebra_Image
      *
      *                      If FALSE is returned, check the {@link error} property to see the error code.
      */
-    public function flip_vertical()
-    {
+    public function flip_vertical() {
 
         return $this->_flip('vertical');
 
@@ -670,14 +668,14 @@ class Zebra_Image
      *                                          the image will be resized to the exact given width and height and the
      *                                          aspect ratio will be preserved by using on of the following methods:
      *
-     *                                          -   <b>ZEBRA_IMAGE_BOXED</b> - the image will be scalled so that it will
+     *                                          -   <b>ZEBRA_IMAGE_BOXED</b> - the image will be scaled so that it will
      *                                              fit in a box with the given width and height (both width/height will
      *                                              be smaller or equal to the required width/height) and then it will
      *                                              be centered both horizontally and vertically. The blank area will be
      *                                              filled with the color specified by the <b>bgcolor</b> argument. (the
      *                                              blank area will be filled only if the image is not transparent!)
      *
-     *                                          -   <b>ZEBRA_IMAGE_NOT_BOXED</b> - the image will be scalled so that it
+     *                                          -   <b>ZEBRA_IMAGE_NOT_BOXED</b> - the image will be scaled so that it
      *                                              <i>could</i> fit in a box with the given width and height but will
      *                                              not be enclosed in a box with given width and height. The new width/
      *                                              height will be both smaller or equal to the required width/height
@@ -713,8 +711,7 @@ class Zebra_Image
      *                                          If FALSE is returned, check the {@link error} property to see what went
      *                                          wrong
      */
-    public function resize($width = 0, $height = 0, $method = ZEBRA_IMAGE_CROP_CENTER, $background_color = '#FFFFFF')
-    {
+    public function resize($width = 0, $height = 0, $method = ZEBRA_IMAGE_CROP_CENTER, $background_color = '#FFFFFF') {
 
         // if image resource was successfully created
         if ($this->_create_from_source()) {
@@ -1047,7 +1044,33 @@ class Zebra_Image
             // if we get here it means that
             // smaller images than the given width/height are to be left untouched
             // therefore, we save the image as it is
-            } else return $this->_write_image($this->source_identifier);
+            } else {
+
+                // prepare the target image
+                $target_identifier = $this->_prepare_image($this->source_width, $this->source_height, $background_color);
+
+                imagecopyresampled(
+
+                    $target_identifier,
+                    $this->source_identifier,
+                    0,
+                    0,
+                    0,
+                    0,
+                    $this->source_width,
+                    $this->source_height,
+                    $this->source_width,
+                    $this->source_height
+
+                );
+
+                // previously to 2.2.7 I was simply calling the _write_images() method without the code from above this
+                // comment and therefore, when resizing transparent images to a format which doesn't support transparency
+                // and the "enlarge_smaller_images" property being set to FALSE, the "background_color" argument was not
+                // applied and lead to unexpected background colors for the resulting images
+                return $this->_write_image($target_identifier);
+
+            }
 
         }
 
@@ -1098,11 +1121,16 @@ class Zebra_Image
      *                                          If FALSE is returned, check the {@link error} property to see the error
      *                                          code.
      */
-    public function rotate($angle, $background_color = -1)
-    {
+    public function rotate($angle, $background_color = -1) {
 
-        // if image resource was successfully created
-        if ($this->_create_from_source()) {
+        // get function arguments
+        $arguments = func_get_args();
+
+        // if a third argument exists
+        $use_existing_source = (isset($arguments[2]) && $arguments[2] === false);
+
+        // if we came here just to fix orientation or if image resource was successfully created
+        if ($use_existing_source || $this->_create_from_source()) {
 
             // angles are given clockwise but imagerotate works counterclockwise so we need to negate our value
             $angle = -$angle;
@@ -1175,8 +1203,22 @@ class Zebra_Image
 
             }
 
-            // write image
-            $this->_write_image($target_identifier);
+            // if we called this method from the _create_from_source() method
+            // because we are fixing orientation
+            if ($use_existing_source) {
+
+                // make any further method work on the rotated image
+                $this->source_identifier = $target_identifier;
+
+                // update the width and height of the image to the values
+                // of the rotated image
+                $this->source_width = imagesx($target_identifier);
+                $this->source_height = imagesy($target_identifier);
+
+                return true;
+
+            // write image otherwise
+            } else return $this->_write_image($target_identifier);
 
         }
 
@@ -1193,8 +1235,7 @@ class Zebra_Image
      *
      *  @access private
      */
-    private function _create_from_source()
-    {
+    private function _create_from_source() {
 
         // perform some error checking first
         // if the GD library is not installed
@@ -1304,59 +1345,46 @@ class Zebra_Image
         // make available the source image's identifier
         $this->source_identifier = $identifier;
 
+        // for JPEG files, if we need to handle exif orientation automatically
+        if ($this->auto_handle_exif_orientation && $this->source_type === IMAGETYPE_JPEG)
+
+            // if "exif_read_data" function is not available, return false
+            if (!function_exists('exif_read_data')) {
+
+                // save the error level and stop the execution of the script
+                $this->error = 9;
+
+                return false;
+
+            // if "exif_read_data" function is available, EXIF information is available, orientation information is available and orientation needs fixing
+            } elseif (($exif = exif_read_data($this->source_path)) && isset($exif['Orientation']) && in_array($exif['Orientation'], array(3, 6, 8))) {
+
+                // fix the orientation
+                switch ($exif['Orientation']) {
+
+                    case 3:
+
+                        // 180 rotate left
+                        $this->rotate(180, -1, false);
+                        break;
+
+                    case 6:
+
+                        // 90 rotate right
+                        $this->rotate(90, -1, false);
+                        break;
+
+                    case 8:
+
+                        // 90 rotate left
+                        $this->rotate(-90, -1, false);
+                        break;
+
+                }
+
+            }
+
         return true;
-
-    }
-
-    /**
-     *  Converts a hexadecimal representation of a color (i.e. #123456 or #AAA) to a RGB representation.
-     *
-     *  The RGB values will be a value between 0 and 255 each.
-     *
-     *  @param  string  $color              Hexadecimal representation of a color (i.e. #123456 or #AAA).
-     *
-     *  @param  string  $default_on_error   Hexadecimal representation of a color to be used in case $color is not
-     *                                      recognized as a hexadecimal color.
-     *
-     *  @return array                       Returns an associative array with the values of (R)ed, (G)reen and (B)lue
-     *
-     *  @access private
-     */
-    private function _hex2rgb($color, $default_on_error = '#FFFFFF')
-    {
-
-        // if color is not formatted correctly
-        // use the default color
-        if (preg_match('/^#?([a-f]|[0-9]){3}(([a-f]|[0-9]){3})?$/i', $color) == 0) $color = $default_on_error;
-
-        // trim off the "#" prefix from $background_color
-        $color = ltrim($color, '#');
-
-        // if color is given using the shorthand (i.e. "FFF" instead of "FFFFFF")
-        if (strlen($color) == 3) {
-
-            $tmp = '';
-
-            // take each value
-            // and duplicate it
-            for ($i = 0; $i < 3; $i++) $tmp .= str_repeat($color[$i], 2);
-
-            // the color in it's full, 6 characters length notation
-            $color = $tmp;
-
-        }
-
-        // decimal representation of the color
-        $int = hexdec($color);
-
-        // extract and return the RGB values
-        return array(
-
-            'r' =>  0xFF & ($int >> 0x10),
-            'g' =>  0xFF & ($int >> 0x8),
-            'b' =>  0xFF & $int
-
-        );
 
     }
 
@@ -1371,8 +1399,7 @@ class Zebra_Image
      *
      *                      If FALSE is returned, check the {@link error} property to see the error code.
      */
-    private function _flip($orientation)
-    {
+    private function _flip($orientation) {
 
         // if image resource was successfully created
         if ($this->_create_from_source()) {
@@ -1455,6 +1482,57 @@ class Zebra_Image
     }
 
     /**
+     *  Converts a hexadecimal representation of a color (i.e. #123456 or #AAA) to a RGB representation.
+     *
+     *  The RGB values will be a value between 0 and 255 each.
+     *
+     *  @param  string  $color              Hexadecimal representation of a color (i.e. #123456 or #AAA).
+     *
+     *  @param  string  $default_on_error   Hexadecimal representation of a color to be used in case $color is not
+     *                                      recognized as a hexadecimal color.
+     *
+     *  @return array                       Returns an associative array with the values of (R)ed, (G)reen and (B)lue
+     *
+     *  @access private
+     */
+    private function _hex2rgb($color, $default_on_error = '#FFFFFF') {
+
+        // if color is not formatted correctly
+        // use the default color
+        if (preg_match('/^#?([a-f]|[0-9]){3}(([a-f]|[0-9]){3})?$/i', $color) == 0) $color = $default_on_error;
+
+        // trim off the "#" prefix from $background_color
+        $color = ltrim($color, '#');
+
+        // if color is given using the shorthand (i.e. "FFF" instead of "FFFFFF")
+        if (strlen($color) == 3) {
+
+            $tmp = '';
+
+            // take each value
+            // and duplicate it
+            for ($i = 0; $i < 3; $i++) $tmp .= str_repeat($color[$i], 2);
+
+            // the color in it's full, 6 characters length notation
+            $color = $tmp;
+
+        }
+
+        // decimal representation of the color
+        $int = hexdec($color);
+
+        // extract and return the RGB values
+        return array(
+
+            'r' =>  0xFF & ($int >> 0x10),
+            'g' =>  0xFF & ($int >> 0x8),
+            'b' =>  0xFF & $int
+
+        );
+
+    }
+
+    /**
      *  Creates a blank image of given width, height and background color.
      *
      *  @param  integer     $width              Width of the new image.
@@ -1472,8 +1550,7 @@ class Zebra_Image
      *
      *  @access private
      */
-    private function _prepare_image($width, $height, $background_color = '#FFFFFF')
-    {
+    private function _prepare_image($width, $height, $background_color = '#FFFFFF') {
 
         // create a blank image
         $identifier = imagecreatetruecolor((int)$width <= 0 ? 1 : (int)$width, (int)$height <= 0 ? 1 : (int)$height);
@@ -1544,8 +1621,7 @@ class Zebra_Image
      *
      *  @access private
      */
-    private function _sharpen_image($image)
-    {
+    private function _sharpen_image($image) {
 
         // if the "sharpen_images" is set to true and we're running an appropriate version of PHP
         // (the "imageconvolution" is available only for PHP 5.1.0+)
@@ -1585,8 +1661,7 @@ class Zebra_Image
      *
      *  @access private
      */
-    private function _write_image($identifier)
-    {
+    private function _write_image($identifier) {
 
         // sharpen image if it's required
         $this->_sharpen_image($identifier);
