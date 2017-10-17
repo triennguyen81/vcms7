@@ -20,7 +20,9 @@
                     <p> {{ data.getContent|raw}} </p>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                         {% for attr in attributes %}
-                            <p>{{ attr.getPublicTitle }}: {{ data.attribute(attr.getKey) }}</p>
+                            {% if contact.attribute(attr.getKey) is not empty %}
+                                <p>{{ attr.getPublicTitle }}: {{ data.attribute(attr.getKey) }}</p>
+                            {% endif %}
                         {% endfor %}
                     {% endif %}
                 </div>
