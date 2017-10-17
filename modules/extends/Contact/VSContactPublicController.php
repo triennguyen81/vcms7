@@ -117,7 +117,7 @@ class VSContactPublicController extends VSControllerPublic
             'title' => 'required',
         );
 
-        if (VSSetting::s('contact_require_phone', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_require_phone', 0)) {
             $valid['phone'] = 'required';
         }
 
@@ -128,21 +128,28 @@ class VSContactPublicController extends VSControllerPublic
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) && !VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
         if (empty($errors)) {
             try {
                 $this->model->start();
-                $this->model->add($postData);
+                $contactId = $this->model->add($postData);
                 $this->model->end();
 
                 if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
+                    $contact = $this->model->getItem($contactId);
+
+                    if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+                        VSModel::load('Attribute')->loadForObjects(array($contact->getId() => $contact));
+                    }
                     // Send notification to admin email
                     $mail = VSMail::getInstance();
-                    $mail->setTo(VSSetting::s('contact_admin_email', 'tuananh@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
+                    $mail->setTo(VSSetting::s(VSRequest::vs(0) . '_admin_email', 'tuananh@vietsol.net'), VSSetting::s(VSRequest::vs(0) . '_admin_name', 'BQT Website'));
                     $mail->setSubject($postData['title']);
-                    $mail->setMessage($this->view->render('Contact/email.notify', $postData, false));
+                    $mail->setMessage($this->view->render('Contact/email.notify', array(
+                        'contact' => $contact
+                    ), false));
                     $mail->send();
                 }
 
