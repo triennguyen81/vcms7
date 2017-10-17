@@ -146,6 +146,7 @@ class VSContactPublicController extends VSControllerPublic
                     // Send notification to admin email
                     $mail = VSMail::getInstance();
                     $mail->setTo(VSSetting::s(VSRequest::vs(0) . '_admin_email', 'tuananh@vietsol.net'), VSSetting::s(VSRequest::vs(0) . '_admin_name', 'BQT Website'));
+                    $mail->setCC($contact->getEmail(), $contact->getName());
                     $mail->setSubject($postData['title']);
                     $mail->setMessage($this->view->render('Contact/email.notify', array(
                         'contact' => $contact
