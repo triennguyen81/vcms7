@@ -239,6 +239,7 @@ class VSControllerBackend extends VSController
             case 'new':
             case 'add':
             case 'view':
+            case 'duplicate':
                 $this->__addProcess();
                 break;
             case 'edit':

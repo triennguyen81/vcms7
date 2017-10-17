@@ -249,6 +249,10 @@ class VSCategoryBackendController extends VSControllerBackend
 
                 $attributeValues = array();
                 foreach ($attributes as $attribute) {
+                    if (!isset($data['attribute_' . $attribute->getId()])) {
+                        continue;
+                    }
+
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
