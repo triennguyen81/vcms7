@@ -127,7 +127,7 @@ class VSContactPublicController extends VSControllerPublic
             $errors = $this->validate->getErrors($this);
         }
 
-        if (VSSetting::s('contact_require_captcha', 1) && !VSCaptcha::verify($data['captcha'])) {
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) && !VSCaptcha::verify($data['captcha'])) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
 
@@ -137,22 +137,22 @@ class VSContactPublicController extends VSControllerPublic
                 $this->model->add($postData);
                 $this->model->end();
 
-                if (VSSetting::s('contact_notify_admin_by_email', 0)) {
+                if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
                     // Send notification to admin email
                     $mail = VSMail::getInstance();
-                    $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
+                    $mail->setTo(VSSetting::s('contact_admin_email', 'tuananh@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
                     $mail->setSubject($postData['title']);
                     $mail->setMessage($this->view->render('Contact/email.notify', $postData, false));
                     $mail->send();
                 }
 
-                $message = $this->lang->t($this->request->vs(0) . '_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
+                $message = $this->lang->t(VSRequest::vs(0) . '_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
                 if ($isAjax) {
                     $result['message'] = $message;
                     VSJson::response($result);
                 }
 
-                VSAlert::setSuccess($message, $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                VSAlert::setSuccess($message, $this->lang->t(VSRequest::vs(0) . '_success_title', 'Gửi thông tin thành công'));
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $this->model->back();
@@ -162,7 +162,7 @@ class VSContactPublicController extends VSControllerPublic
 
         if ($isAjax) {
             if (count($errors) > 1) {
-                $message = $this->lang->t($this->request->vs(0) . '_send_error', "Có lỗi xảy ra trong quá trình gửi yêu cầu");
+                $message = $this->lang->t(VSRequest::vs(0) . '_send_error', "Có lỗi xảy ra trong quá trình gửi yêu cầu");
             } else {
                 $message = VSArray::first($errors);
             }
