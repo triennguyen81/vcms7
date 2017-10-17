@@ -111,7 +111,8 @@ class VSMenuEntity extends VSBinaryTreeEntity
     {
         $menuPath = $this->getPath();
 
-        if (VSString::has($menuPath, 'http://')) {
+        if (VSString::has($menuPath, 'http://')
+        || VSString::has($menuPath, 'https://')) {
             $menuPath = VSString::replace($menuPath, VSURL::base(), '');
         }
 
