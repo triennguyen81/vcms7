@@ -26,7 +26,7 @@ class VSDebug
             Debugger::enable(Debugger::DEVELOPMENT, VS_LOGS_PATH);
         } else {
             error_reporting(0);
-            Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
+            if(USE_TRACY) Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
         }
     }
 

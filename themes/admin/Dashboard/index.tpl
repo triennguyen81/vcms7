@@ -3,7 +3,7 @@
   <!-- Date picker -->
   <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/datepicker3.css">
   <!-- Daterange picker -->
-  <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/daterangepicker-bs3.css">
+  <!-- <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/daterangepicker-bs3.css"> -->
 {% endblock %}
 {% block header %}
   {% lang frontpage_header = "Dashboard" %}

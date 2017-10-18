@@ -15,6 +15,7 @@ define('VS', 'VS');
  */
 define('DEBUG', true); // Kint debugging helper
 define('DEBUG_BAR', true); // Enable tracy debug bar
+define('USE_TRACY', true); // Enable tracy debug bar
 define('ERROR_LOG', true); // Error logging of VSException
 define('SQL_DEBUG', true); // SQL Debuging
 define('TEMPLATE_DEBUG', true); // Template debug
