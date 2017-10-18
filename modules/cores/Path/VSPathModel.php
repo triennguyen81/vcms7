@@ -388,10 +388,6 @@ class VSPathModel extends VSPath
             $this->back();
             throw $e;
         }
-
-        if ($this->_noCommit === false) {
-            $this->end();
-        }
     }
 
     /**
