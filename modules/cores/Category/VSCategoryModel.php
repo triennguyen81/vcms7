@@ -136,6 +136,11 @@ class VSCategoryModel extends VSCategory
         // Begin transaction
         $category = $this->appendChild($data['parent_id'], $data);
 
+        if (!empty($data['files'])) {
+            $modelFile = VSModel::load('File');
+            $modelFile->addData($category, $data['files']);
+        }
+
         // $this->__saveAttribute($category->getId(), $data);
 
         return $category;
@@ -173,6 +178,11 @@ class VSCategoryModel extends VSCategory
         }
 
         $category = $this->updateNode($categoryId, $data);
+        if (!empty($data['files'])) {
+            $modelFile = VSModel::load('File');
+            $modelFile->addData($category, $data['files']);
+        }
+
         // $this->__saveAttribute($categoryId, $data);
         VSModel::load('Path')->editPath($oldItem, $category);
 

@@ -282,11 +282,10 @@ class VSBinaryTree extends VSModelBackend
         ),
             'ORDER BY ' . $this->_fieldPrefix . 'left'
         );
-
+ddd($data);
         $pathItems = array();
         foreach ($data as $row) {
             $item = clone $this->_entity->init($row);
-            // $item = $this->parseEntity($row);
 
             if ($item->isRoot()) {
                 continue;
@@ -563,7 +562,8 @@ class VSBinaryTree extends VSModelBackend
         $data         = $this->__protectFields($data);
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
 
-        $itemId = parent::add($dataTreeItem);
+        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
+        $itemId = $this->insert($this->_entity->getMappingData());
         if (false === $itemId) {
             throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }
