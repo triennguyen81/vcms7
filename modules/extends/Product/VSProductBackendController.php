@@ -703,7 +703,16 @@ class VSProductBackendController extends VSControllerBackend
         $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
         $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
+        $attributeGroups           = $attributeGroupModel->getByModule(VSRequest::vs(0));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (in_array($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
+
+        }
+
+        $this->view->addGlobal('attributeSets', $attributeGroups);
         // On adding action, group have been selected
         if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
             $attributeGroup->setObject($product);

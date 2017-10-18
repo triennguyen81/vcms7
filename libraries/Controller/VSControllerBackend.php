@@ -101,7 +101,7 @@ class VSControllerBackend extends VSController
         $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
 
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        $attributeGroups           = $attributeGroupModel->getByModule(VSRequest::vs(0));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
