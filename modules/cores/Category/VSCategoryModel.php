@@ -141,7 +141,7 @@ class VSCategoryModel extends VSCategory
             $modelFile->addData($category, $data['files']);
         }
 
-        // $this->__saveAttribute($category->getId(), $data);
+        $this->__saveAttribute($category->getId(), $data);
 
         return $category;
     }
