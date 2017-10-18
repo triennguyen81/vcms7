@@ -763,6 +763,10 @@ class VSModel
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = '(MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+        foreach ($columns as $c) {
+            $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
+        }
+        $whereSql .= ' OR ' . VSString::implode(' OR ', $orSql);
         $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
