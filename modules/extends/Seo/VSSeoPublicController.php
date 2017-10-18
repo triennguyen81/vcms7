@@ -91,15 +91,22 @@ class VSSeoPublicController extends VSControllerPublic
 
         $items = $model->getForSitemap();
 
+        $extend      = '';
+        $priority    = 0.7; // Default for all other content
         $setPriority = false;
         if ($fileName == 'menu') {
             $setPriority = true;
+        } elseif ($fileName == 'tag') {
+            $priority = 0.8;
+            $extend = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
         }
 
         $xml = $this->view->render('Seo/sitemap.xml', array(
             'fileName'    => $fileName,
             'items'       => $items,
             'setPriority' => $setPriority,
+            'priority'    => $priority,
+            'extend'      => $extend,
         ), false);
 
         $dir = VSString::removeLast($sitemapCachePath, "/");

@@ -14,6 +14,12 @@ class VSTagPublicModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
+    public function getForSitemap() {
+        $data = $this->get();
+
+        return $this->parseEntities($data);
+    }
+
     /**
      * Get tags with filters.
      * @param  array  $filters
