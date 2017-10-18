@@ -762,7 +762,7 @@ class VSModel
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE) OR (' . $columnString . ') LIKE %' . $this->doQuote($cleanKeyword) . '%';
         $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
