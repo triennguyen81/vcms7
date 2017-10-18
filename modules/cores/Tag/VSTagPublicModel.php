@@ -109,7 +109,7 @@ class VSTagPublicModel extends VSTag
         'WHERE `to`.`' . $this->_objectPrefix . 'tags_id`=' . $tag->getId() . ' ' .
         'AND `to`.`' . $this->_objectPrefix . 'object_type`=' . $this->doQuote($moduleName);
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit, true);
+        $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $contents = array();
         foreach ($data as $k => $v) {
             $item                     = $objModel->parseEntity($v);

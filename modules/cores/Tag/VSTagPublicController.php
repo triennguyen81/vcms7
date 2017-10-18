@@ -58,6 +58,10 @@ class VSTagPublicController extends VSControllerPublic
 
             $templatePath = $this->__getTemplatePath($moduleName);
             VSFileHandler::requestFeatured($moduleName, VSArray::keys($contents));
+            // For breadcrumb
+            $tagPath    = VSString::toLower(VSPath::getInstance()->getAlias("tag/detail/" . $moduleName));
+            $this->view->addNav($tag->getName(), $tagPath.'/'.$tag->getSlug());
+
             $this->view->render($templatePath, array(
                 'tag'         => $tag,
                 'tagContents' => $contents,

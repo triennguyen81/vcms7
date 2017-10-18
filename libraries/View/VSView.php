@@ -77,12 +77,12 @@ class VSView
      * Set canonical URL. For Google SEO.
      * @param  string $url - URL to set as canonical.
      */
-    public function setCanonical($url = '')
+    public function setCanonical($url = '', $paging = true)
     {
         // For pagination
         $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
 
-        if (empty($urlPaging)) {
+        if (false === $paging || empty($urlPaging)) {
             self::$__canonical = $url;
             return;
         }
