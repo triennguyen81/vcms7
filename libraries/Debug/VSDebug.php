@@ -8,7 +8,9 @@
  * @version 1.0
  */
 
-require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
+if(TRACY_USE_PHAR) require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
+else require_once VS_VENDOR_PATH . 'tracy' . DS . 'src'.DS.'tracy'.PHP_EXT;
+
 use Tracy\Debugger;
 
 class VSDebug
@@ -26,7 +28,7 @@ class VSDebug
             Debugger::enable(Debugger::DEVELOPMENT, VS_LOGS_PATH);
         } else {
             error_reporting(0);
-            if(USE_TRACY) Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
+            Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
         }
     }
 
