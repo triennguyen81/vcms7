@@ -251,11 +251,18 @@ class VSFileBackendController extends VSControllerBackend
     /**
      * Move selected files & folders.
      */
-    public function postMultiMove() {
+    public function postMultiMove()
+    {
         $destinationId = $this->request->post('destination');
-        $folderIds = $this->request->post('chk_folder_ids');
-        // First moving folders
-        $parentFolder = $this->modelFolder->getNode($destinationId);
+        $folderIds     = $this->request->post('chk_folder_ids');
+
+        try {
+            $parentFolder = $this->modelFolder->getNode($destinationId);
+        } catch (VSException $e) {
+            VSAlert::setError($this->lang->t('file_folder_error_select_dest', 'Bạn chưa chọn thư mục đích cần chuyển đến hoặc thư mục đích không tồn tại'));
+            VSDebug::logError($e->message());
+        }
+
         $folders = $this->modelFolder->getByIds($folderIds);
         foreach ($folders as $folderId => $folder) {
             try {
@@ -275,14 +282,14 @@ class VSFileBackendController extends VSControllerBackend
 
         // Then moving files
         $fileIds = $this->request->post('chk_file_ids');
-        if(!empty($fileIds)) {
+        if (!empty($fileIds)) {
             try {
                 $this->model->start();
                 $this->model->moveToFolder($parentFolder, $fileIds);
                 $this->model->end();
 
                 $files = $this->model->getByIds($fileIds);
-                foreach($files as $file) {
+                foreach ($files as $file) {
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('file_multi_move_success', 'File <b>%s</b> đã được chuyển đến <b>%s</b> thành công!'),
                         $file->getTitle(), $parentFolder->getTitle()
