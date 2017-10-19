@@ -60,7 +60,7 @@ class VSPermissionRoleModel extends VSModelBackend
 
         if ($loadGroup) {
             $sql = 'SELECT g.* FROM ' . TABLE_PREFIX . 'groups_roles gr LEFT JOIN ' . TABLE_PREFIX . 'groups g ' .
-                'ON g.groups_id=gr.groups_roles_groups_id ' .
+                'ON g.groups_id=gr.groups_roles_group_id ' .
                 'WHERE gr.groups_roles_role_id=' . $roleId;
             $groupData = $this->query($sql);
             foreach ($groupData as $data) {
@@ -78,7 +78,7 @@ class VSPermissionRoleModel extends VSModelBackend
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' . TABLE_PREFIX . 'groups_roles (groups_roles_role_id,groups_roles_groups_id) VALUES ';
+        $sql    = 'INSERT INTO ' . TABLE_PREFIX . 'groups_roles (groups_roles_role_id,groups_roles_group_id) VALUES ';
         $values = array();
         foreach ($groupIds as $v) {
             $sql .= '(?,?),';
@@ -126,7 +126,7 @@ class VSPermissionRoleModel extends VSModelBackend
         // Loading group
         if (count($roleIds) > 0 && $loadGroup) {
             $sql = 'SELECT g.*,gr.groups_roles_role_id as role_id FROM ' . TABLE_PREFIX . 'groups g RIGHT JOIN ' . TABLE_PREFIX . 'groups_roles gr ' .
-            'ON g.groups_id=gr.groups_roles_groups_id ' .
+            'ON g.groups_id=gr.groups_roles_group_id ' .
             'WHERE gr.groups_roles_role_id IN (' . implode(',', $roleIds) . ')';
             $groupData = $this->query($sql);
 
