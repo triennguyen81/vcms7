@@ -79,7 +79,7 @@
 							</td>
 						</tr>
 					{% endfor %}
-					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel','ico':'image'} %}
+					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 					{% for file in files %}
 						<tr>
 							<td>
@@ -88,6 +88,8 @@
 							<td>
 								{% if file.getExtension in fileIcon|keys %}
 									<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
+								{% elseif file.getExtension in ['ico'] %}
+									<img src="{{ file.getURL }}" alt="{{ file.getName }}" class="thumbnail" />
 								{% else %}
 									<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
 										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" style="max-width:100px" />
