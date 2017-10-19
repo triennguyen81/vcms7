@@ -338,7 +338,8 @@ class VSArray
      * @return array        - List of keys.
      */
     public static function keys($array = array()) {
-        if(!is_array($array)) ddd($array);
+        if(!is_array($array)) return array();
+        
         return array_keys($array);
     }
 

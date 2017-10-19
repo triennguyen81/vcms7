@@ -52,8 +52,10 @@ class VSTaginputNode extends \Twig_Node
         if (VSRequest::isPOST()) {
             // For form submiting
             $tags = VSRequest::post($fieldName);
-            foreach ($tags as $tag) {
-                $html .= '<option value="' . $tag . '" selected>' . $tag . '</option>';
+            if(is_array($tags)) {
+                foreach ($tags as $tag) {
+                    $html .= '<option value="' . $tag . '" selected>' . $tag . '</option>';
+                }
             }
         } elseif(!empty($objectId)) {
             // For editing

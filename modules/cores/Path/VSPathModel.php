@@ -73,12 +73,8 @@ class VSPathModel extends VSPath
             return;
         }
 
-        // Begin transaction
-        $this->start();
-
         if ((!$oldItem instanceof VSEntity)
             || (!$newItem instanceof VSEntity)) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Old & new item must be instance of VSEntity');
         }
 
@@ -101,58 +97,48 @@ class VSPathModel extends VSPath
             return;
         }
 
-        try {
-            // Get real path of item
-            $itemRealPath = $newItem->getRealPath();
+        // Get real path of item
+        $itemRealPath = $newItem->getRealPath();
 
-            // Update all the same real to old redirect
-            $result = $this->update(
-                array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
-                array($this->_fieldPrefix . 'real' => $itemRealPath)
+        // Update all the same real to old redirect
+        $result = $this->update(
+            array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
+            array($this->_fieldPrefix . 'real' => $itemRealPath)
+        );
+
+        if ($result === false) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng',
+                'path_edit_error'
             );
+        }
+        // Build alias with new data
+        $alias = $this->buildSlug($newItem);
+        // Get if there is a real path of this alias
+        $real = $this->getReal($alias);
 
-            if ($result === false) {
+        // If the real is same as item real path
+        if ($real == $itemRealPath) {ddd('here');
+            // Just switch its redirection type
+            $result = $this->update(
+                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
+                array(
+                    $this->_fieldPrefix . 'real'  => $real,
+                    $this->_fieldPrefix . 'alias' => $alias,
+                )
+            );
+            if ($result == false) {
                 throw new VSException(
                     'Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng',
-                    'path_edit_error'
+                    'path edit_error'
                 );
             }
-            // Build alias with new data
-            $alias = $this->buildSlug($newItem);
-            // Get if there is a real path of this alias
-            $real = $this->getReal($alias);
 
-            // If the real is same as item real path
-            if ($real == $itemRealPath) {
-                // Just switch its redirection type
-                $result = $this->update(
-                    array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
-                    array(
-                        $this->_fieldPrefix . 'real'  => $real,
-                        $this->_fieldPrefix . 'alias' => $alias,
-                    )
-                );
-                if ($result == false) {
-                    throw new VSException(
-                        'Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng',
-                        'path edit_error'
-                    );
-                }
-
-                return;
-            }
-
-            // Check if alias is already exists
-            $this->addPath($newItem);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
+            return;
         }
 
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
-        }
+        // Check if alias is already exists
+        $this->addPath($newItem);
     }
 
     /**
@@ -164,7 +150,7 @@ class VSPathModel extends VSPath
     {
         $categoryId = $entity->lastParentId();
         if(empty($categoryId)) return '';
-        
+
         $categoryModel = VSModel::load('Category');
         $path          = $categoryModel->getPath($categoryId);
         if (empty($path)) {

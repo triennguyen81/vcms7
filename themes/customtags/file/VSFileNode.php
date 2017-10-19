@@ -88,8 +88,22 @@ class VSFileNode extends \Twig_Node
         $modelFile = VSModel::load('File');
         // Convert object to main class
         $object       = VSVirtual::translateModule($object);
-        $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
 
+        $listFileData = array();
+        $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
+        // Load file data by submit form with error
+        if(VSRequest::isPost()) {
+            $postFileData = VSRequest::post('files');
+            $postFileDataObject = $postFileData['object'][VSString::toLower($object)];
+
+            if(!empty($postFileDataObject[$browserSetting->group()])) {
+                $postFileDataGroup = $postFileDataObject[$browserSetting->group()];
+                $fileIds = VSArray::keys($postFileDataGroup);
+                $listFileData += $modelFile->loadDataByIds($fileIds, $postFileDataGroup);
+            }
+        }
+
+// ddd(VSRequest::isPost(),$listFileData, $object, $objectId,$browserSetting, $filters, VSRequest::post());
         $view = VSView::getInstance();
         $view->render($template, array(
             'browserSetting' => $browserSetting,

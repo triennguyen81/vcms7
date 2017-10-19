@@ -37,9 +37,10 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
-    public function suggest() {
-        $keyword   = $this->request->get('keyword');
-        $page      = $this->request->get('page');
+    public function suggest()
+    {
+        $keyword = $this->request->get('keyword');
+        $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
             return VSJson::response(array());
@@ -253,43 +254,63 @@ class VSArticleBackendController extends VSControllerBackend
         ));
     }
 
-    public function postNew()
+    /**
+     * Save article (add & edit).
+     */
+    public function postSave()
     {
+        $article = $this->_checkRequestId();
+
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'slug'  => 'required',
         ), false);
 
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $errors = $this->validate->getErrors($this);
 
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Article/form', array(
-                'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
-                'categories' => $categories,
-            ));
-            return;
+        if (empty($errors)) {
+            try {
+                $this->model->start();
+
+                if (false !== $article) {
+                    $this->model->edit($article->getId(), $data);
+
+                    $publicURL = $this->request->vs(0) . '/detail/' . $article->getId();
+                    $message   = VSString::format(
+                        $this->lang->t('article_edit_success', 'Bài viết <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $article->getTitle(), $article->getId(), $publicURL);
+                } else {
+                    $articleId = $this->model->add($data);
+
+                    $publicURL = $this->request->vs(0) . '/detail/' . $articleId;
+                    $message   = VSString::format(
+                        $this->lang->t('article_add_success', 'Thêm Bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $data['title'], $articleId, $publicURL
+                    );
+                }
+
+                $this->model->end();
+                VSAlert::setSuccess($message);
+
+                if (!empty(VSRequest::get('return'))) {
+                    VSRedirect::to(VSURL::base() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+                }
+
+                VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $this->model->back();
+                $errors[] = $e->message();
+            }
         }
 
-        $categoryIds = $this->request->post('categories');
-        if (!empty($categoryIds)) {
-            $data['categories'] = $categoryIds;
-        }
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
 
-        try {
-            $this->model->start();
-            $articleId = $this->model->add($data);
-            $this->model->end();
+            VSFileHandler::request('Article', $this->request->post('id'));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
-            $msg = $this->lang->t('article_add_success', 'Thêm Bài viết mới thành công!');
-            VSAlert::setSuccess($msg);
-            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->model->back();
-            VSAlert::setError($e->message());
             $this->view->render('Article/form', array(
-                'data'       => $this->model->parseEntity($data, 'articles_'),
-                'list'       => $list,
+                'article'    => $this->model->parseInput($this->request->post()),
                 'categories' => $categories,
             ));
         }
@@ -374,65 +395,6 @@ class VSArticleBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
-        }
-    }
-
-    public function postEdit()
-    {
-        $list       = $this->model->getAll();
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'slug'  => 'required',
-        ), false);
-
-        VSFileHandler::request('Article', $this->request->post('id'));
-
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Article/form', array(
-                'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
-                'list'       => $list,
-                'categories' => $categories,
-                'edit'       => true,
-            ));
-            return;
-        }
-
-        $categoryIds = $this->request->post('categories');
-        if (!empty($categoryIds)) {
-            $data['categories'] = $categoryIds;
-        }
-
-        $id    = $this->request->post('id');
-        $title = $this->request->post('title');
-
-        try {
-            $this->model->start();
-            $this->model->edit($id, $data);
-            $this->model->end();
-
-            $publicURL = $this->request->vs(0) . '/detail/' . $id;
-            $msg       = sprintf(
-                $this->lang->t('article_edit_success', 'Bài viết %s (#%d) được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
-                $title, $id, $publicURL);
-            VSAlert::setSuccess($msg);
-
-            if (!empty(VSRequest::get('return'))) {
-                VSRedirect::to(VSURL::base() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
-            }
-
-            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->model->back();
-            VSAlert::setError($e->message());
-            $this->view->render('Article/form', array(
-                'data'       => $this->model->parseEntity($data, 'articles_'),
-                'list'       => $list,
-                'categories' => $categories,
-                'edit'       => true,
-            ), $id);
         }
     }
 }
