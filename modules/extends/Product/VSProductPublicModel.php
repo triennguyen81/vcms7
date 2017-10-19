@@ -284,7 +284,7 @@ class VSProductPublicModel extends VSModelPublic
         // Get related products
         $this->loadRelatedProducts(array($item->getId() => $item));
         // Load file for related products
-        VSFileHandler::requestFeatured('Product', VSArray::keys($item->getRelatedProducts()));
+        // VSFileHandler::requestFeatured('Product', VSArray::keys($item->getRelatedProducts()));
 
         // Get related articles
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
