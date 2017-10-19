@@ -1055,11 +1055,16 @@ class VSProductBackendController extends VSControllerBackend
             'status'           => 'sanitize_numbers',
         ));
 
-        $data = $this->validate->run($this->request->post(), array(
+        $valid = array(
             'title' => 'required',
-            'sku'   => 'required',
-            'slug'  => 'required',
-        ), false);
+            'sku'   => 'required'
+        );
+
+        if(VSSetting::s(VSRequest::vs(0).'_use_slug', 1)) {
+            $valid['slug'] = 'required';
+        }
+
+        $data = $this->validate->run($this->request->post(), $valid, false);
 
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
@@ -1116,11 +1121,16 @@ class VSProductBackendController extends VSControllerBackend
             'status'           => 'sanitize_numbers',
         ));
 
-        $data = $this->validate->run($this->request->post(), array(
+        $valid = array(
             'title' => 'required',
-            'sku'   => 'required',
-            'slug'  => 'required',
-        ), false);
+            'sku'   => 'required'
+        );
+
+        if(VSSetting::s(VSRequest::vs(0).'_use_slug', 1)) {
+            $valid['slug'] = 'required';
+        }
+
+        $data = $this->validate->run($this->request->post(), $valid, false);
 
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
