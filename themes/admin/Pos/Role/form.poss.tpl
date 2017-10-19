@@ -1,3 +1,10 @@
+{% if poss is empty %}
+<div class="alert alert-danger alert-dismissible">
+    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+    <h4><i class="icon fa fa-warning"></i> {% lang pos_empty_title = 'Chưa có cửa hàng nào được tạo!' %}</h4>
+    {% lang pos_empty_message = 'Bạn cần phải tạo cửa hàng để sử dụng chức năng phân vai trò cho quản trị viên trong cửa hàng.' %}
+</div>
+{% else %}
 {% include 'partials/ajax.messagebox.tpl' %}
 <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
     <thead>
@@ -24,3 +31,4 @@
         {% endfor %}
     </tbody>
 </table>
+{% endif %}

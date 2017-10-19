@@ -992,6 +992,8 @@ class VSPosModel extends VSModelERP
 
     public function loadRoleByPoss($poss = array())
     {
+        if(empty($poss)) return null;
+        
         $sql = 'SELECT * FROM ' . $this->_tableRole . '
             WHERE ' . $this->_prefixRole . 'pos_id IN (' . VSString::implode(',', VSArray::keys($poss)) . ')';
         $data = $this->query($sql);
