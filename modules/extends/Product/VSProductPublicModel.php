@@ -713,9 +713,9 @@ class VSProductPublicModel extends VSModelPublic
 
         $condition   = array();
         $condition[] = 'p.' . $this->_fieldPrefix . 'status = 1
-            AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .'
-            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') .'
-            AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' .'
+            AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
+            AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' . '
             AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
 
         if (!empty($filters['ignore_ids'])) {
@@ -803,6 +803,15 @@ class VSProductPublicModel extends VSModelPublic
 
         $expireTime = 1 * 365 * 24 * 60; // One year
         VSCookie::set(self::VIEWED, $viewedProducts, $expireTime);
+    }
+
+    public function getForSiteMap()
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
     }
 
     use VSProductModelTrait;

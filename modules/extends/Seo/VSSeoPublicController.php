@@ -11,7 +11,7 @@
 class VSSeoPublicController extends VSControllerPublic
 {
     private $__instance      = null;
-    private $__cachePath     = VS_CACHE_PATH . "sitemap/";
+    private $__cachePath     = VS_CACHE_PATH . 'sitemap/';
     private $__cacheLiveTime = 86400; // One day, in second
 
     /**
@@ -37,26 +37,26 @@ class VSSeoPublicController extends VSControllerPublic
     public function sitemap()
     {
         $sitemapFile   = $this->request->vs(2);
-        $fileExtension = VSString::getLast($sitemapFile, ".");
+        $fileExtension = VSString::getLast($sitemapFile, '.');
 
-        $methodName = "__" . $fileExtension . "Sitemap";
+        $methodName = '__' . $fileExtension . 'Sitemap';
         if (!method_exists($this, $methodName)) {
             $this->__sitemapError();
         }
 
-        $fileName = VSString::getFirst($sitemapFile, ".");
+        $fileName = VSString::getFirst($sitemapFile, '.');
         $this->$methodName($fileName);
     }
 
     private function __sitemapError()
     {
         VSResponse::headerCode(415);
-        VSAlert::setError($this->lang->t('seo_sitemap_type_unsupported', "Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu"));
+        VSAlert::setError($this->lang->t('seo_sitemap_type_unsupported', 'Hệ thống không hỗ trợ loại sitemap mà bạn yêu cầu'));
         $this->view->render('Seo/sitemap.error');
         exit();
     }
 
-    private function __loadCache($path = "")
+    private function __loadCache($path = '')
     {
         if (!VSFile::exists($path)) {
             return;
@@ -73,9 +73,9 @@ class VSSeoPublicController extends VSControllerPublic
         exit();
     }
 
-    private function __xmlSitemap($fileName = "")
+    private function __xmlSitemap($fileName = '')
     {
-        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName) . ".xml";
+        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName) . '.xml';
         $this->__loadCache($sitemapCachePath);
 
         $moduleName = ucfirst($fileName);
@@ -98,7 +98,7 @@ class VSSeoPublicController extends VSControllerPublic
             $setPriority = true;
         } elseif ($fileName == 'tag') {
             $priority = 0.8;
-            $extend = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
+            $extend   = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
         }
 
         $xml = $this->view->render('Seo/sitemap.xml', array(
@@ -109,7 +109,7 @@ class VSSeoPublicController extends VSControllerPublic
             'extend'      => $extend,
         ), false);
 
-        $dir = VSString::removeLast($sitemapCachePath, "/");
+        $dir = VSString::removeLast($sitemapCachePath, '/');
         if (!VSDir::exists($dir)) {
             VSDir::create($dir);
         }
