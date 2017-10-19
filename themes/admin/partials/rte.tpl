@@ -15,7 +15,7 @@ tinymce.init({
     toolbar_items_size: 'small',
     image_advtab: true,
     relative_urls: true,
-    convert_urls : false,
+    convert_urls : true,
     image_dimensions: true,
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
     paste_retain_style_properties:"all",
