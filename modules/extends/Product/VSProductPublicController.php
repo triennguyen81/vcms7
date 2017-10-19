@@ -193,6 +193,11 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
             }
 
+            $this->view->setTitle($category->getTitle());
+            $this->view->setTitleTag($category->getTitleTag() ? $category->getTitleTag() : $category->getTitle());
+            $this->view->setMetaDescription($description);
+            $this->view->setMetaKeyword($category->getKeyword());
+
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
                 'categories'     => $categories,
