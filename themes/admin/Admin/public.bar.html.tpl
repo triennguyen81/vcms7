@@ -52,7 +52,6 @@
         </form>
     </div>
     {% endif %}
-    {% if SETTING.s('admin_panel_enable_path', 1) %}
     <div id="path-panel" class="admin-bar-panel">
         <form id="frm-path" action="{{ ADMIN_URL }}path/index" method="post">
             <div class="col-md-4">
@@ -72,7 +71,6 @@
             </div>
         </form>
     </div>
-    {% endif %}
     <div class="pull-right admin-user">
         <ul>
             <li><a class="admin-bar-toggle" href="#" title="{% lang noedit admin_bar_collapse_title = 'Thu hẹp admin bar' %}"><i class="fa fa-bars"></i></a></li>
