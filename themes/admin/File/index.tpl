@@ -79,7 +79,7 @@
 							</td>
 						</tr>
 					{% endfor %}
-					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel','ico':'image-o'} %}
+					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel','ico':'image'} %}
 					{% for file in files %}
 						<tr>
 							<td>
