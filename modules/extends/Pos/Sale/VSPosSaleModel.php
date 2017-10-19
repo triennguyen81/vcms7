@@ -129,6 +129,7 @@ class VSPosSaleModel extends VSModelERP {
          $posSale = new VSPosSale($row);
          $posSale->setOrder($order);
          $posSale->setUser($user);
+         
          // Load order item
          $modelOrderItem = VSModel::load($this->modelOrder, 'Item');
          $orderItems = $modelOrderItem->getByOrderId($order->getId());

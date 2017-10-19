@@ -69,7 +69,6 @@ class VSWarehouseBackendController extends VSControllerERP
         try {
             $this->modelTrackingItem->start();
             $trackingItem = $this->modelTrackingItem->remove($trackingItemId);
-
             $trackingTime = $this->modelTrackingTime->getItem($trackingItem->getTrackingTimeId());
             $this->modelTrackingItem->end();
 

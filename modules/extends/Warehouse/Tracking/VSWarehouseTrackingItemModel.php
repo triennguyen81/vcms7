@@ -80,6 +80,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend {
 
         // Delete tracking time if it's has no item
         $modelTrackingTime = VSModel::load($this, 'TrackingTime');
+
         if(!$modelTrackingTime->hasItemById($item->getTrackingTimeId())) {
             $modelTrackingTime->remove($item->getTrackingTimeId());
         }
