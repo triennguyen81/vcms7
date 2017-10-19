@@ -74,6 +74,6 @@ $(document).ready(function(){
 </script>
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
-{% if not edit %}
+{% if not article.getId %}
 {% include 'partials/slug.tpl' %}
 {% endif %}

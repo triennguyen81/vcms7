@@ -121,13 +121,6 @@ class VSModelBackend extends VSModel
 
         $this->__saveAttribute($itemId, $data);
 
-        // Check if this entity has slug field, insert to path
-        if ($this->_entity->hasField('slug')
-            && VSSetting::s('path_auto_add', 1)) {
-            $pathModel = VSModel::load('Path');
-            $pathModel->addPath($this->_entity);
-        }
-
         return $itemId;
     }
 
@@ -187,8 +180,6 @@ class VSModelBackend extends VSModel
             throw new VSException("Không nhận được dữ liệu để cập nhật", 'global_item_update_no_data');
         }
 
-        // Getting item with old data
-        $oldItem                  = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         // Create entity with new data
         unset($this->_items[$itemId]);
@@ -209,12 +200,6 @@ class VSModelBackend extends VSModel
         if (!empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($item, $data['files']);
-        }
-
-        if ($this->_entity->hasField('slug')
-            && VSSetting::s('path_auto_add', 1)) {
-            $pathModel = VSModel::load('Path');
-            $pathModel->editPath($oldItem, $item);
         }
 
         return $item;

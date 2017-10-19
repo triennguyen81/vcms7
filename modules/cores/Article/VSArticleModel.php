@@ -161,9 +161,9 @@ class VSArticleModel extends VSModelBackend
             $data['published_at'] = $datetime;
         }
 
-        parent::edit($itemId, $data);
+        $article = parent::edit($itemId, $data);
 
-        return true;
+        return $article;
     }
 
     /**

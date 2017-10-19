@@ -90,7 +90,7 @@
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                 <div class="form-group">
-                    <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                    <label>{% lang article_categories_id = 'Danh mục' %}</label>
                     {% set categoryPrefix = 'articles_' %}
                     {% set data = article %}
                     {% include 'Category/checklist.tpl' %}

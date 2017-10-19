@@ -11,7 +11,6 @@
 class VSPathModel extends VSPath
 {
     private $__validate   = false;
-    private $__jsonName   = 'path';
     private $__slugFormat = '';
     private $__moduleName = '';
 
@@ -66,18 +65,8 @@ class VSPathModel extends VSPath
      * @param  VSEntity $oldItem - Entity with old data to compare.
      * @param  VSEntity $newItem - Entity with new data.
      */
-    public function editPath($oldItem, $newItem)
+    public function editPath(VSEntity $oldItem, VSEntity $newItem)
     {
-        // Just make sure this function called with entity has slug field
-        if (!$oldItem->hasField('slug')) {
-            return;
-        }
-
-        if ((!$oldItem instanceof VSEntity)
-            || (!$newItem instanceof VSEntity)) {
-            throw new VSException(__METHOD__ . ' - Old & new item must be instance of VSEntity');
-        }
-
         // Get old slug, old item slug to compare and update later
         $oldSlug = $oldItem->getSlug();
         // Get path object with old item slug
@@ -118,7 +107,7 @@ class VSPathModel extends VSPath
         $real = $this->getReal($alias);
 
         // If the real is same as item real path
-        if ($real == $itemRealPath) {ddd('here');
+        if ($real == $itemRealPath) {
             // Just switch its redirection type
             $result = $this->update(
                 array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
@@ -332,48 +321,35 @@ class VSPathModel extends VSPath
      * Add path for an public entity.
      * @param  VSEntity $entity - Entity to add path, entity must be instance of VSEntity.
      */
-    public function addPath($entity)
+    public function addPath(VSEntity $entity = null)
     {
-        if (!$entity->hasField('slug') || !$entity instanceof VSEntity) {
-            return;
+        if(null === $entity) {
+            throw new VSException(__METHOD__.' - Entity is null');
         }
 
         if (empty($entity->getSlug())) {
             throw new VSException(__METHOD__ . ' - Slug is empty');
         }
 
-        $ignorePath = VSJson::decodeFile($this->__jsonName);
-        $moduleName = $entity->getModuleName();
-        if (in_array($moduleName, $ignorePath)) {
-            return;
-        }
+        // Make sure slug won't be duplicate even when user type it on slug field
+        $languageId = $this->_language->getId();
+        $realPath   = $entity->getRealPath();
 
-        try {
-            // Make sure slug won't be duplicate even when user type it on slug field
-            $languageId = $this->_language->getId();
-            $realPath   = $entity->getRealPath();
+        $aliasPath = trim($this->buildSlug($entity), '/');
 
-            $aliasPath = $this->buildSlug($entity);
+        $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
+        $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
-            $data = $this->validate($realPath, $aliasPath);
+        $pathData = array(
+            'language_id'      => $languageId,
+            'real'             => $realPath,
+            'alias'            => $aliasPath,
+            'item_slug'        => $this->doInputSlug($itemSlug),
+            'duplicated_count' => ($duplicatedCount + 1),
+            'redirect'         => self::NON_REDIRECT,
+        );
 
-            $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
-            $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
-
-            $pathData = array(
-                'language_id'      => $languageId,
-                'real'             => $realPath,
-                'alias'            => $data['alias'],
-                'item_slug'        => $this->doInputSlug($itemSlug),
-                'duplicated_count' => ($duplicatedCount + 1),
-                'redirect'         => self::NON_REDIRECT,
-            );
-
-            parent::add($pathData);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
+        parent::add($pathData);
     }
 
     /**
@@ -952,8 +928,11 @@ class VSPathModel extends VSPath
                 OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']);
         }
 
+        if(empty($sqls)) return $paths;
+
         $sql  = VSString::implode(' UNION ', $sqls) . $sqlOrder;
         $data = $this->query($sql);
+
         foreach ($data as $row) {
             $path                  = $this->parseEntity($row);
             $paths[$path->getId()] = $path;
