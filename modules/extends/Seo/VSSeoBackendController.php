@@ -8,7 +8,8 @@
  * @version 1.0
  */
 
-class VSSeoBackendController extends VSControllerBackend {
+class VSSeoBackendController extends VSControllerBackend
+{
     private $__instance = null;
 
     /**
@@ -28,44 +29,48 @@ class VSSeoBackendController extends VSControllerBackend {
     {
         parent::__construct();
 
-        $this->model         = VSModel::load($this);
+        $this->model = VSModel::load($this);
     }
 
-    public function postPublicSave() {
+    public function postPublicSave()
+    {
         $result = array(
-            'status' => true,
-            'message'=> $this->lang->t('seo_public_save_success',"Lưu thông tin SEO thành công")
+            'status'  => true,
+            'message' => $this->lang->t('seo_public_save_success', 'Lưu thông tin SEO thành công'),
         );
 
-        $from = $this->request->post('from');
+        $from     = $this->request->post('from');
         $langCode = $this->request->post('code');
 
         $fromParts = array();
-        if(!empty($from)) $fromParts = VSString::explode($from);
+        if (!empty($from)) {
+            $fromParts = VSString::explode($from);
+        }
 
-        $title = $this->request->post('title');
-        $keywords = $this->request->post('keywords');
+        $title       = $this->request->post('title');
+        $keywords    = $this->request->post('keywords');
         $description = $this->request->post('description');
 
         try {
             // For home
-            if(count($fromParts) < 2) {
-                if(empty($from)) $key = 'home';
-                else $key = $fromParts[0].'_public';
+            if (count($fromParts) < 2) {
+                if (empty($from)) {
+                    $key = 'home';
+                } else {
+                    $key = $fromParts[0] . '_public';
+                }
 
                 $lang = VSLanguagePublic::getInstance($langCode);
-                $lang->set($key.'_title_tag', $title);
-                $lang->set($key.'_meta_keyword', $keywords);
-                $lang->set($key.'_meta_description', $description);
-            }
-            else {
-                if($fromParts[1] == 'detail') {
-                    if($fromParts[0] == 'tag') {
-                        $model = VSModel::load('Tag');
-                        $item = $model->getBySlug($fromParts[3]);
+                $lang->set($key . '_title_tag', $title);
+                $lang->set($key . '_meta_keyword', $keywords);
+                $lang->set($key . '_meta_description', $description);
+            } else {
+                if ($fromParts[1] == 'detail') {
+                    if ($fromParts[0] == 'tag') {
+                        $model      = VSModel::load('Tag');
+                        $item       = $model->getBySlug($fromParts[3]);
                         $moduleName = 'Tag';
-                    }
-                    else {
+                    } else {
                         // Item id
                         $itemId = $fromParts[2];
                         // Make sure revert path to real module path
@@ -77,19 +82,30 @@ class VSSeoBackendController extends VSControllerBackend {
                     }
 
                     // Set meta information
-                    $model->updateField($item->getId(),'title_tag',$title);
-                    if($item->hasField('keyword')) $model->updateField($item->getId(),'keyword',$keywords);
-                    if($item->hasField('meta_keyword')) $model->updateField($item->getId(),'meta_keyword',$keywords);
-                    if($item->hasField('description')) $model->updateField($item->getId(),'description',$description);
-                    if($item->hasField('meta_description')) $model->updateField($item->getId(),'meta_description',$description);
+                    $model->updateField($item->getId(), 'title_tag', $title);
+                    if ($item->hasField('keyword')) {
+                        $model->updateField($item->getId(), 'keyword', $keywords);
+                    }
+
+                    if ($item->hasField('meta_keyword')) {
+                        $model->updateField($item->getId(), 'meta_keyword', $keywords);
+                    }
+
+                    if ($item->hasField('description')) {
+                        $model->updateField($item->getId(), 'description', $description);
+                    }
+
+                    if ($item->hasField('meta_description')) {
+                        $model->updateField($item->getId(), 'meta_description', $description);
+                    }
+
                 }
-                if($fromParts[1] == 'category') {
+                if ($fromParts[1] == 'category') {
 
                 }
             }
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 

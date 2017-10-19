@@ -14,11 +14,20 @@
             <meta name="google-site-verification" content="{{ SETTING.s('global_google_site_verification') }}"/>
         {% endif %}
         <meta http-equiv="Content-Language" content="{{ LANG.getLanguage.getCode }}" />
-        <meta name="title" content="{{ TITLE }}">
-        <meta name="description" content="{{ META_DESCRIPTION }}">
-        <meta name="keyword" content="{{ META_KEYWORD }}">
+        {% if TITLE is not empty %}
+            <meta name="title" content="{{ TITLE }}">
+        {% endif %}
+        {% if META_DESCRIPTION is not empty %}
+            <meta name="description" content="{{ META_DESCRIPTION }}">
+        {% endif %}
+        {% if META_KEYWORD is not empty %}
+            <meta name="keyword" content="{{ META_KEYWORD }}">
+        {% endif %}
         <base href="{{ ROOT_URL }}" >
         <link href="{{ CANONICAL }}" rel="canonical">
+        {% if SETTING.s('global_favicon_url') is not empty %}
+            <link rel="shortcut icon" href="{{ BASE_URL }}favicon.ico" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
+        {% endif %}
 
         {% include 'partials/header.css.tpl' %}
         {% block custom_css %}{% endblock %}

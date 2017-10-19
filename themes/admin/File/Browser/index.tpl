@@ -74,7 +74,7 @@
 					{% endfor %}
                     {% set selectType = 'radio' %}
                     {% if browserSetting.limit(1) > 1 %}{% set selectType = 'checkbox' %}{% endif %}
-	                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
+	                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel','ico':'image-o'} %}
 					{% for file in files %}
 						<tr>
 							<td>
@@ -82,7 +82,7 @@
 							</td>
 							<td class="file_image">
 								{% if file.getExtension in fileIcon|keys %}
-								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
+									<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
 								{% else %}
 									<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />

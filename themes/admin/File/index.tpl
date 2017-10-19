@@ -79,15 +79,20 @@
 							</td>
 						</tr>
 					{% endfor %}
+					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel','ico':'image-o'} %}
 					{% for file in files %}
 						<tr>
 							<td>
 								<input name="chk_file_ids[]" class="chk-file minimal" type="checkbox" value="{{ file.getId }}" />
 							</td>
 							<td>
-								<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-									<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" style="max-width:100px" />
-								</a>
+								{% if file.getExtension in fileIcon|keys %}
+									<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
+								{% else %}
+									<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" style="max-width:100px" />
+									</a>
+								{% endif %}
 							</td>
 							<td>
 								<p style="word-wrap: break-word; width: 300px;"><a href="#" title="{% lang noedit file_title_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ file.getId }}" data-value="{{ file.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ file.getTitle }}</a></p>
