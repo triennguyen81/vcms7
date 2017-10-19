@@ -14,7 +14,7 @@ tinymce.init({
     toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | print preview fullpage | forecolor backcolor | save',
     toolbar_items_size: 'small',
     image_advtab: true,
-    relative_urls: false,
+    relative_urls: true,
     convert_urls : false,
     image_dimensions: true,
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
@@ -44,7 +44,13 @@ tinymce.init({
                 rteChange(args.target);
             }
         });
-    }
+    },
+    link_list: function(success) {
+        success([
+           {title: 'My page 1', value: 'https://www.tinymce.com'},
+           {title: 'My page 2', value: 'https://www.ephox.com'}
+        ]);
+      }
 });
 /**
  * Callback when VS File Browser selected file.
