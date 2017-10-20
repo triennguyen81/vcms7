@@ -108,6 +108,7 @@ class VSAccountingModel extends VSModelERP
             $balanceValue = $transaction->getWithdraw() - $data['amount'];
         }
 
+        $data['balance'] = $transaction->getBalance() + $balanceValue;
         $this->modelTransaction->edit($transactionId, $data);
         // Update balance for this transaction and later one
         $this->modelTransaction->balanceTransactions($transaction, $balanceValue);
