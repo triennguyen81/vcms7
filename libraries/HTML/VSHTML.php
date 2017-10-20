@@ -11,6 +11,20 @@
 
 class VSHTML
 {
+    public static function minify($content = '') {
+        $search = array(
+            '/\>[^\S ]+/s',     // strip whitespaces after tags, except space
+            '/[^\S ]+\</s',     // strip whitespaces before tags, except space
+            '/(\s)+/s',         // shorten multiple whitespace sequences
+            '/<!--(.|\s)*?-->/' // Remove HTML comments
+        );
+
+        $replace = array('>','<','\\1','');
+
+        $result = preg_replace($search, $replace, $content);
+
+        return $result;
+    }
     /**
      * Convert special characters to HTML entities.
      * @param  string $string

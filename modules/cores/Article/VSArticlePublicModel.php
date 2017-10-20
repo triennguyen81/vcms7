@@ -185,9 +185,9 @@ class VSArticlePublicModel extends VSModelPublic
     /**
      * Load articles for each of categories.
      * @param  array  $categories - List of VSCategoryEntity.
-     * @return array             - List of VSArticleEntity.
+     * @return array             - List of loaded VSArticleEntity.
      */
-    public function loadForCategories($categories = array(), $limit = 5)
+    public function loadByCategories($categories = array(), $limit = 5)
     {
         if (empty($categories)) {
             return array();

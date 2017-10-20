@@ -17,7 +17,7 @@ class VSAlert
     const INFO = 4;
 
     const LABEL = array(
-        self::ERROR => 'error',
+        self::ERROR => 'danger',
         self::WARNING => 'warning',
         self::SUCCESS => 'success',
         self::INFO => 'info',

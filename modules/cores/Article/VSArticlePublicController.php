@@ -59,7 +59,7 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
-            $articles = $this->model->loadForCategories($categories, $limit);
+            $articles = $this->model->loadByCategories($categories, $limit);
         }
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {

@@ -111,11 +111,11 @@ class VSPath extends VSModelBackend
         }
 
         // Remove the first element of URL if its the language code
-        $vs = trim($_GET['vs'], '/');
+        $vs = trim(VSRequest::get('vs'), '/');
         // Compare if current language different from default
         if (!$this->_language->isDefault()) {
             // Remove the first element
-            $_GET['vs'] = VSString::removeFirst($_GET['vs'], '/');
+            $_GET['vs'] = VSString::removeFirst(VSRequest::get('vs'), '/');
             $vs         = $_GET['vs'];
         }
 
