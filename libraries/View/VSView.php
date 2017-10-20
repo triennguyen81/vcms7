@@ -309,7 +309,7 @@ class VSView
         $result = $template->render($viewData);
 
         if ($output) {
-            if (VSSetting::s('seo_minify_html', 0)) {
+            if (defined('VS_VCMS') && VSSetting::s('seo_minify_html', 0)) {
                 $result = VSHTML::minify($result);
             }
 
