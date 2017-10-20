@@ -3,12 +3,15 @@
 <script src="{{ VENDOR_THEME_URL }}Chart.js/Chart.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
-$vsAdmin.activateMenu('pos/statistic');
-$vsAdmin.selectSearch({
-    container: $('#pos-view-pos'),
-    url: '{{ BASE_URL }}pos/suggest',
-    minimumInputLength: 0
+$(document).ready(function(){
+    $vsAdmin.activateMenu('pos/statistic');
+    $vsAdmin.selectSearch({
+        container: $('#pos-view-pos'),
+        url: '{{ BASE_URL }}pos/suggest',
+        minimumInputLength: 0
+    });
 });
+
 // For date range
 $('#pos-view-date').daterangepicker({
     maxDate: new Date,

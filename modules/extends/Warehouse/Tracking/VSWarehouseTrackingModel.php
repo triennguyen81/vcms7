@@ -483,6 +483,7 @@ class VSWarehouseTrackingModel extends VSModelERP
             if (false === $tracking) {
                 // If there is no tracking recored in warehouse yet, create it
                 $product    = $modelProduct->getItem($productId);
+                $inventory = $deposit; // The intial quantity will be equal to deposit quantity
                 $trackingId = $this->add(array(
                     'creator_id'    => $userId,
                     'warehouse_id'  => $warehouse->getId(),
@@ -490,7 +491,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                     'product_title' => $product->getTitle(),
                     'product_sku'   => $product->getSku(),
                     'unit_id'       => $unitId,
-                    'inventory'     => $deposit, // The intial quantity will be equal to deposit quantity
+                    'inventory'     => $inventory,
                     'status'        => 1,
                 ));
             } else {
