@@ -28,27 +28,28 @@ class VSWarehouseTrackingModel extends VSModelERP
      * Remove a tracking by its id.
      * @param  integer $trackingId
      */
-    public function remove($trackingId = 0) {
+    public function remove($trackingId = 0)
+    {
         parent::remove($trackingId);
         $sqlSelect = 'SELECT * FROM (
-            SELECT tt.'.$this->_prefixTrackingTime.'id FROM '.$this->_tableTrackingTime.' tt
-            LEFT JOIN '.$this->_tableTrackingItem.' ti
-                ON ti.'.$this->_prefixTrackingItem.'tracking_time_id=tt.'.$this->_prefixTrackingTime.'id
-            WHERE ti.'.$this->_prefixTrackingItem.'id IS NULL
+            SELECT tt.' . $this->_prefixTrackingTime . 'id FROM ' . $this->_tableTrackingTime . ' tt
+            LEFT JOIN ' . $this->_tableTrackingItem . ' ti
+                ON ti.' . $this->_prefixTrackingItem . 'tracking_time_id=tt.' . $this->_prefixTrackingTime . 'id
+            WHERE ti.' . $this->_prefixTrackingItem . 'id IS NULL
         ) AS tti';
 
-        $data = $this->query($sqlSelect);
+        $data            = $this->query($sqlSelect);
         $trackingTimeIds = [];
-        foreach($data as $row) {
-            $trackingTimeIds[] = $row[$this->_prefixTrackingTime.'id'];
+        foreach ($data as $row) {
+            $trackingTimeIds[] = $row[$this->_prefixTrackingTime . 'id'];
         }
 
         // Then need to delete all tracking times that have no tracking items
-        $sql = 'DELETE FROM '.$this->_tableTrackingTime.'
-            WHERE '.$this->_prefixTrackingTime.'id IN (?)';
-        $result = $this->query($sql,array(VSString::implode(',', $trackingTimeIds)));
+        $sql = 'DELETE FROM ' . $this->_tableTrackingTime . '
+            WHERE ' . $this->_prefixTrackingTime . 'id IN (?)';
+        $result = $this->query($sql, array(VSString::implode(',', $trackingTimeIds)));
 
-        if(false === $result) {
+        if (false === $result) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình xoá theo dõi nguyên vật liệu',
                 'warehouse_delete_tracking_error'
@@ -56,11 +57,12 @@ class VSWarehouseTrackingModel extends VSModelERP
         }
     }
 
-    public function getItem($trackingId = 0, $reload = false) {
+    public function getItem($trackingId = 0, $reload = false)
+    {
         $tracking = parent::getItem($trackingId, $reload);
 
-        $modelProduct = VSModel::load('Product');
-        $modelProductUnit = VSModel::load($modelProduct,'Unit');
+        $modelProduct     = VSModel::load('Product');
+        $modelProductUnit = VSModel::load($modelProduct, 'Unit');
 
         $unit = $modelProductUnit->getItem($tracking->getUnitId());
         $tracking->setUnit($unit);
@@ -124,32 +126,32 @@ class VSWarehouseTrackingModel extends VSModelERP
             	SELECT
             		SUM(ti.' . $this->_prefixTrackingItem . 'deposit) AS deposit,
                     SUM(ti.' . $this->_prefixTrackingItem . 'withdraw) AS withdraw,
-                    ttilq.'.$this->_prefixTrackingItem.'quantity AS quantity,
-                    ttili.'.$this->_prefixTrackingItem.'inventory AS inventory,
+                    ttilq.' . $this->_prefixTrackingItem . 'quantity AS quantity,
+                    ttili.' . $this->_prefixTrackingItem . 'inventory AS inventory,
             		ti.' . $this->_prefixTrackingItem . 'tracking_id AS tracking_id
             	FROM ' . $this->_tableTrackingTime . ' tt
             	RIGHT JOIN ' . $this->_tableTrackingItem . ' ti
             		ON ti.' . $this->_prefixTrackingItem . 'tracking_time_id=tt.' . $this->_prefixTrackingTime . 'id
                 LEFT JOIN (
-					SELECT ti.'.$this->_prefixTrackingItem.'tracking_id, ti.'.$this->_prefixTrackingItem.'quantity FROM '.$this->_tableTrackingItem.' ti
-					LEFT JOIN '.$this->_tableTrackingTime.' tt
-						ON tt.'.$this->_prefixTrackingTime.'id = ti.'.$this->_prefixTrackingItem.'tracking_time_id
-					WHERE ti.'.$this->_prefixTrackingItem.'quantity IS NOT NULL AND tt.'.$this->_prefixTrackingTime.'date
+					SELECT ti.' . $this->_prefixTrackingItem . 'tracking_id, ti.' . $this->_prefixTrackingItem . 'quantity FROM ' . $this->_tableTrackingItem . ' ti
+					LEFT JOIN ' . $this->_tableTrackingTime . ' tt
+						ON tt.' . $this->_prefixTrackingTime . 'id = ti.' . $this->_prefixTrackingItem . 'tracking_time_id
+					WHERE ti.' . $this->_prefixTrackingItem . 'quantity IS NOT NULL AND tt.' . $this->_prefixTrackingTime . 'date
                         BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
-                        AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)).'
-                    GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
-					ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, tt.'.$this->_prefixTrackingTime.'created_at DESC
-                ) ttilq ON ttilq.'.$this->_prefixTrackingItem.'tracking_id = ti.'.$this->_prefixTrackingItem.'tracking_id
+                        AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)) . '
+                    GROUP BY ti.' . $this->_prefixTrackingItem . 'tracking_id
+					ORDER BY tt.' . $this->_prefixTrackingTime . 'date DESC, tt.' . $this->_prefixTrackingTime . 'created_at DESC
+                ) ttilq ON ttilq.' . $this->_prefixTrackingItem . 'tracking_id = ti.' . $this->_prefixTrackingItem . 'tracking_id
                 LEFT JOIN (
-					SELECT ti.'.$this->_prefixTrackingItem.'tracking_id, ti.'.$this->_prefixTrackingItem.'inventory FROM '.$this->_tableTrackingItem.' ti
-					LEFT JOIN '.$this->_tableTrackingTime.' tt
-						ON tt.'.$this->_prefixTrackingTime.'id = ti.'.$this->_prefixTrackingItem.'tracking_time_id
-					WHERE ti.'.$this->_prefixTrackingItem.'inventory IS NOT NULL AND tt.'.$this->_prefixTrackingTime.'date
+					SELECT ti.' . $this->_prefixTrackingItem . 'tracking_id, ti.' . $this->_prefixTrackingItem . 'inventory FROM ' . $this->_tableTrackingItem . ' ti
+					LEFT JOIN ' . $this->_tableTrackingTime . ' tt
+						ON tt.' . $this->_prefixTrackingTime . 'id = ti.' . $this->_prefixTrackingItem . 'tracking_time_id
+					WHERE ti.' . $this->_prefixTrackingItem . 'inventory IS NOT NULL AND tt.' . $this->_prefixTrackingTime . 'date
                         BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
-                        AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)).'
-                    GROUP BY ti.'.$this->_prefixTrackingItem.'tracking_id
-					ORDER BY tt.'.$this->_prefixTrackingTime.'date DESC, tt.'.$this->_prefixTrackingTime.'created_at DESC
-                ) ttili ON ttili.'.$this->_prefixTrackingItem.'tracking_id = ti.'.$this->_prefixTrackingItem.'tracking_id
+                        AND ' . $this->doQuote($dateRange->getEndDate()->format(VSDateTime::DB_DATE)) . '
+                    GROUP BY ti.' . $this->_prefixTrackingItem . 'tracking_id
+					ORDER BY tt.' . $this->_prefixTrackingTime . 'date DESC, tt.' . $this->_prefixTrackingTime . 'created_at DESC
+                ) ttili ON ttili.' . $this->_prefixTrackingItem . 'tracking_id = ti.' . $this->_prefixTrackingItem . 'tracking_id
             	WHERE ' . VSString::implode(' AND ', $subConditions) . '
             	GROUP BY ti.' . $this->_prefixTrackingItem . 'tracking_id
             ) tti ON tti.tracking_id=t.' . $this->_primaryKey . '
@@ -159,16 +161,16 @@ class VSWarehouseTrackingModel extends VSModelERP
         $statistic = VSWarehouseStatistic::getInstance();
         $statistic->addWarehouse($warehouse);
 
-        $unitIds   = array();
-        $trackings = array();
+        $unitIds          = array();
+        $trackings        = array();
         $trackingEntities = array();
         foreach ($data as $row) {
-            $trackingEntity = $this->parseEntity($row);
+            $trackingEntity                             = $this->parseEntity($row);
             $trackingEntities[$trackingEntity->getId()] = $trackingEntity;
 
-            $tracking       = new VSWarehouseTracking($trackingEntity, $row);
-            $trackings[]    = $tracking;
-            $unitIds[]      = $trackingEntity->getUnitId();
+            $tracking    = new VSWarehouseTracking($trackingEntity, $row);
+            $trackings[] = $tracking;
+            $unitIds[]   = $trackingEntity->getUnitId();
         }
 
         $statistic->addTrackings($trackings);
@@ -196,6 +198,8 @@ class VSWarehouseTrackingModel extends VSModelERP
      */
     public function updateQuantity(VSWarehouseEntity $warehouse, $data = array())
     {
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
         // Load product model
         $modelProduct = VSModel::load('Product');
         $userId       = $this->_getCreatorId();
@@ -240,6 +244,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'quantity'    => $quantity,
                 'inventory'   => $inventory,
+                'date' => $date->format(VSDateTime::DB_DATE)
             );
 
             $count++;
@@ -288,6 +293,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'quantity'    => $quantity,
                 'inventory'   => $inventory,
+                'date' => $date->format(VSDateTime::DB_DATE)
             );
 
             $count++;
@@ -296,9 +302,6 @@ class VSWarehouseTrackingModel extends VSModelERP
         if ($count === 0) {
             throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
         }
-
-        // Parsing date
-        $date = $this->parseInputDate($data['date']);
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
@@ -322,6 +325,9 @@ class VSWarehouseTrackingModel extends VSModelERP
      */
     public function withdraw(VSWarehouseEntity $warehouse, $data = array())
     {
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
+
         // Load product model
         $modelProduct = VSModel::load('Product');
         $userId       = $this->_getCreatorId();
@@ -386,6 +392,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'withdraw'    => $withdraw,
                 'inventory'   => $inventory,
+                'date'        => $date->format(VSDateTime::DB_DATE),
             );
 
             $count++;
@@ -394,9 +401,6 @@ class VSWarehouseTrackingModel extends VSModelERP
         if ($count === 0) {
             throw new VSException('Không có nguyên vật liệu nào được nhập để xuất hàng', 'warehouse_withdraw_empty');
         }
-
-        // Parsing date
-        $date = $this->parseInputDate($data['date']);
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
@@ -420,6 +424,9 @@ class VSWarehouseTrackingModel extends VSModelERP
      */
     public function deposit(VSWarehouseEntity $warehouse, $data = array())
     {
+        // Parsing date
+        $date = $this->parseInputDate($data['date']);
+
         // Load product model
         $modelProduct = VSModel::load('Product');
         $userId       = $this->_getCreatorId();
@@ -462,6 +469,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'deposit'     => $deposit,
                 'inventory'   => $inventory,
+                'date'        => $date->format(VSDateTime::DB_DATE),
             );
 
             $count++;
@@ -483,7 +491,7 @@ class VSWarehouseTrackingModel extends VSModelERP
             if (false === $tracking) {
                 // If there is no tracking recored in warehouse yet, create it
                 $product    = $modelProduct->getItem($productId);
-                $inventory = $deposit; // The intial quantity will be equal to deposit quantity
+                $inventory  = $deposit; // The intial quantity will be equal to deposit quantity
                 $trackingId = $this->add(array(
                     'creator_id'    => $userId,
                     'warehouse_id'  => $warehouse->getId(),
@@ -516,6 +524,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'deposit'     => $deposit,
                 'inventory'   => $inventory,
+                'date' => $date->format(VSDateTime::DB_DATE)
             );
 
             $count++;
@@ -524,9 +533,6 @@ class VSWarehouseTrackingModel extends VSModelERP
         if ($count === 0) {
             throw new VSException('Không có hạng mục sản phẩm nào được nhập vào kho hàng', 'warehouse_deposit_empty');
         }
-
-        // Parsing date
-        $date = $this->parseInputDate($data['date']);
 
         // Tracking time have to be placed here to prevent empty tracking items inserted
         $trackingTimeId = $this->modelTrackingTime->add(array(
