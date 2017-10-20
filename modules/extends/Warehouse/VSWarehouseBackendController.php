@@ -277,7 +277,7 @@ class VSWarehouseBackendController extends VSControllerERP
             // Load trackings of warehouse
             $trackings = $this->modelTracking->loadByWarehouse($warehouse);
             // Load last deposit tracking by list of product trackings
-            $this->modelTrackingItem->loadLastDeposit($trackings);
+            $this->modelTrackingItem->loadLastInventory($trackings);
             // Load last quantity tracking by list of product trackings
             $this->modelTrackingItem->loadLastQuantity($trackings);
 

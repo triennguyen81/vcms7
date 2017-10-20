@@ -2,7 +2,7 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 {% endblock %}
-{% block header %}{% lang warehouse_quantity_header = 'Cập nhật tồn kho' %}{% endblock %}
+{% block header %}{% lang warehouse_quantity_header = 'Kiểm kê tồn kho' %}{% endblock %}
 {% block body %}
 <form id="frm-warehouse-quantity" action="{{ MODULE_URL }}quantity" method="post">
 <input type="hidden" name="warehouse_id" value="{{ warehouse.getId }}" />
@@ -47,8 +47,8 @@
                                     {% hasperm 'warehouse/tracking/delete' %}
                                     <th style="width: 50px;" rowspan=2>&nbsp;</th>
                                     {% endperm %}
-                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_quantity = 'Ghi nhận tồn gần nhất' %}</th>
-                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_deposit = 'Lần nhập hàng gần nhất' %}</th>
+                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_input_quantity = 'Kiểm kê gần nhất' %}</th>
+                                    <th class="hidden-xs" colspan=2>{% lang warehouse_latest_inventory = 'Tồn kho hệ thống' %}</th>
                                 </tr>
                                 <tr>
                                     <th class="hidden-xs" style="width: 100px;">{% lang warehouse_title_quantity = 'Số lượng' %}</th>
@@ -71,9 +71,9 @@
                                     {% set quantityTrackingItem = tracking.quantityTrackingItems|first %}
                                     <td class="hidden-xs">{{ quantityTrackingItem is empty?'':quantityTrackingItem.getQuantity }}</td>
                                     <td class="hidden-xs">{{ quantityTrackingItem is empty?'':(quantityTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
-                                    {% set depositTrackingItem = tracking.depositTrackingItems|first %}
-                                    <td class="hidden-xs">{{ depositTrackingItem is empty?'':depositTrackingItem.getDeposit }}</td>
-                                    <td class="hidden-xs">{{ depositTrackingItem is empty?'':(depositTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
+                                    {% set inventoryTrackingItem = tracking.inventoryTrackingItems|first %}
+                                    <td class="hidden-xs">{{ inventoryTrackingItem is empty?'':inventoryTrackingItem.getInventory }}</td>
+                                    <td class="hidden-xs">{{ inventoryTrackingItem is empty?'':(inventoryTrackingItem.trackingTime.getDate)|date('d/m/Y') }}</td>
                                 </tr>
                                 {% endfor %}
                                 {# New tracking #}
