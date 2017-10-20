@@ -18,8 +18,8 @@
             <td><a data-target="btn-tracking-detail-{{ trackingRecord.tracking.getId }}" href="#" class="tracking-detail">{{ trackingRecord.tracking.getProductTitle }}</td>
             <td align="right">{{ trackingRecord.deposit|number_format }}</td>
             <td align="right">{{ trackingRecord.withdraw|number_format }}</td>
-            <td align="right">{{ trackingRecord.inventory|number_format }}</td>
-            <td align="right">{{ trackingRecord.quantity|number_format }}</td>
+            <td align="right">{{ (trackingRecord.tracking.inventoryTrackingItems|first).getInventory|number_format }}</td>
+            <td align="right">{{ (trackingRecord.tracking.quantityTrackingItems|first).getQuantity|number_format }}</td>
             <td align="center">{{ trackingRecord.tracking.unit.getTitle }}</td>
             <td><button id="btn-tracking-detail-{{ trackingRecord.tracking.getId }}" data-id="{{ trackingRecord.tracking.getId }}" data-expand=false type="button" class="btn-tracking-detail btn btn-info"><i class="fa fa-list"></i></button></td>
         </tr>

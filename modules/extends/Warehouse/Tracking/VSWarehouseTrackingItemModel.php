@@ -109,11 +109,13 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
 
         if (!$modelTrackingTime->hasItemById($item->getTrackingTimeId())) {
             $modelTrackingTime->remove($item->getTrackingTimeId());
+
             $modelTracking->updateField($tracking->getId(), 'inventory', 0);
+            $tracking = $modelTracking->getItem($tracking->getId(),true);
         } else {
             $trackingInventory = $tracking->getInventory() + $balance;
             if($trackingInventory < 0) $trackingInventory = 0;
-            
+
             $modelTracking->updateField($tracking->getId(), 'inventory', $trackingInventory);
 
             $tracking->setInventory($trackingInventory);
@@ -151,6 +153,12 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         return 'SELECT t.* FROM (' . VSString::implode(' UNION ', $sql, '(%s)') . ') t';
     }
 
+    /**
+     * Load last withdraw for each tracking.
+     * @param  array  $trackings - List of VSWarehouseTrackingEntity.
+     * @param  array $dateRange - Specified date range.
+     * @return array - List of loaded VSWarehouseTrackingItemEntity.
+     */
     public function loadLastWithdraw($trackings = array(), VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
@@ -179,6 +187,12 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         return $trackingItems;
     }
 
+    /**
+     * Load last inventory for each tracking.
+     * @param  array  $trackings - List of VSWarehouseTrackingEntity.
+     * @param  array $dateRange - Specified date range.
+     * @return array - List of loaded VSWarehouseTrackingItemEntity.
+     */
     public function loadLastInventory($trackings = array(), VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
@@ -207,6 +221,12 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         return $trackingItems;
     }
 
+    /**
+     * Load last quantity for each tracking.
+     * @param  array  $trackings - List of VSWarehouseTrackingEntity.
+     * @param  array $dateRange - Specified date range.
+     * @return array - List of loaded VSWarehouseTrackingItemEntity.
+     */
     public function loadLastQuantity($trackings = array(), VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
