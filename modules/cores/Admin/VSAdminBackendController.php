@@ -142,7 +142,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function publicBar()
     {
         $result   = array('status' => true);
-        $path     = $this->request->get('path');
+        $path     = trim($this->request->get('path'),'/');
         $langCode = $this->request->get('code');
 
         $realPath  = '';
