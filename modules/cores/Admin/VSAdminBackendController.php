@@ -201,6 +201,16 @@ class VSAdminBackendController extends VSControllerBackend
                     $seo['description'] = $item->getMetaDescription();
                 }
             }
+
+            if ($pathParts[1] == 'category') {
+                $modelCategory = VSModel::load('Category');
+                $category      = $modelCategory->getItem($pathParts[2]);
+
+                $seo = [];
+                $seo['title'] = empty($category->getTitleTag())?$category->getTitle():$category->getTitleTag();
+                $seo['keywords'] = $category->getKeyword();
+                $seo['description'] = empty($category->getDescription())?$category->getIntro():$category->getDescription();
+            }
         }
 
         // Get virtual modules
