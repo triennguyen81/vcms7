@@ -63,6 +63,32 @@ class VSEntity
     private $__properties = array();
 
     /**
+     * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
+     * Initialize in constructor will make error because of overload by recursion.
+     * This why we declare private property here without double low hyphen and use get magic method to initialize it.
+     * @var VSLanguage
+     */
+    private $lang = null;
+    /**
+     * Get magic method.
+     * @param  string $name - Name of inaccessible property.
+     * @return mixed
+     */
+    public function __get($name = '')
+    {
+        if ($name === 'lang') {
+            if (null === $this->lang) {
+                if (defined('VS_ADMIN')) {
+                    $this->lang = VSLanguageBackend::getInstance();
+                } else {
+                    $this->lang = VSLanguagePublic::getInstance();
+                }
+            }
+            return $this->lang;
+        }
+    }
+    
+    /**
      * Bind properties and their values to XML document.
      * @param  SimpleXMLElement $xml - XML node want to bind data.
      */
