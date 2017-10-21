@@ -10,17 +10,6 @@
 define('VERSION', '7.5');
 // VS prefix
 define('VS', 'VS');
-/**
- * Debuging flags
- */
-define('DEBUG', true); // Kint debugging helper
-define('DEBUG_BAR', true); // Enable tracy debug bar
-define('TRACY_USE_PHAR', true); // Enable tracy debug bar
-define('ERROR_LOG', true); // Error logging of VSException
-define('SQL_DEBUG', true); // SQL Debuging
-define('TEMPLATE_DEBUG', true); // Template debug
-define('DEBUG_TRACE', true); // Display trace of exception
-define('CAPTCHA', false); // Display trace of exception
 // PHP extension constant
 define('PHP_EXT', '.php');
 // Ini extension constant
@@ -95,4 +84,4 @@ define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS); // Upload path constant
 define('VS_UPLOAD_URL', BASE_URL . 'uploads/'); // Upload url
 define('VS_UPLOAD_FILE_PATH', VS_UPLOAD_PATH . 'files' . DS); // Upload files path constant
 define('VS_UPLOAD_FILE_URL', VS_UPLOAD_URL . 'files/'); // Upload files url
-define('VS_REST_URL', 'http://rest.vietsol.net/'); // Please do not change this value
+require_once __DIR__.DS.'site.constants'.PHP_EXT;
