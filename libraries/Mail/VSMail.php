@@ -489,14 +489,14 @@ class VSMail// implements VSInterfaceLibrary
         $mail = new PHPMailer();
         $mail->CharSet = "utf-8";
         $mail->isSMTP(); // Set mailer to use SMTP
-        $mail->Host       = VSSetting::s('global_public_email_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
+        $mail->Host       = VSSetting::s('email_public_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
         $mail->SMTPAuth   = true; // Enable SMTP authentication
-        $mail->Username   = VSSetting::s('global_public_email_username', 'cms@vietsol.net'); // SMTP username
-        $mail->Password   = VSSetting::s('global_public_email_password', 'csm@kt2015'); // SMTP password
-        $mail->SMTPSecure = VSSetting::s('global_public_email_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
-        $mail->Port       = VSSetting::s('global_public_email_port', '587'); // TCP port to connect to
+        $mail->Username   = VSSetting::s('email_public_username', 'cms@vietsol.net'); // SMTP username
+        $mail->Password   = VSSetting::s('email_public_password', 'csm@kt2015'); // SMTP password
+        $mail->SMTPSecure = VSSetting::s('email_public_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
+        $mail->Port       = VSSetting::s('email_public_port', '587'); // TCP port to connect to
 
-        if($this->_setFrom) $mail->setFrom(VSSetting::s('global_public_email_from_address', 'postmaster@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
+        if($this->_setFrom) $mail->setFrom(VSSetting::s('email_public_from_address', 'postmaster@vietsol.net'), VSSetting::s('email_public_from_name', 'Admin'));
 
         // Add to address from array to
         foreach ($this->_to as $v) {
