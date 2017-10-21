@@ -827,7 +827,7 @@ class VSModel
         if (!isset($extra['paging'])) {
             $extra['paging'] = true;
         }
-        if (true === $extra['paging']) {
+        if ($extra['paging'] === true) {
             // Setting start row and limit record set
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
