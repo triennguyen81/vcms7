@@ -491,38 +491,38 @@ class VSArticlePublicModel extends VSModelPublic
         /**
          * Determine condition
          */
-        $condition   = array();
+        $conditions   = [];
+        // Virtual filter
+        // Custom filter
+        if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $filters['modules'], '\'%s\'') . ')';
+        }
+
         $langCode    = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $condition[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode);
-        $condition[] = 'a.' . $this->_fieldPrefix . 'status > 0';
-        $condition[] = 'a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode);
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
 
         // Get request module
         $requestModule = VSRequest::vs(0);
 
-        // Virtual filter
-        // Custom filter
-        if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
-            $condition[] = 'a.' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $filters['modules'], '\'%s\'') . ')';
-        }
-
         if (!empty($filters['ignore_ids'])) {
-            $condition[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
+            $conditions[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
 
         if (!empty($filters['author'])) {
-            $condition[] = 'a.' . $this->_fieldPrefix . 'author_id=' . intval($filters['author']);
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'author_id=' . intval($filters['author']);
         }
 
         if (!empty($filters['other'])) {
             foreach ($filters['other'] as $field => $value) {
-                $condition[] = 'a.' . $this->_fieldPrefix . $field . $value;
+                $conditions[] = 'a.' . $this->_fieldPrefix . $field . $value;
             }
         }
 
         $needCategoryJoin = false;
         if (!empty($filters['category_ids'])) {
-            $condition[]      = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
+            $conditions[]      = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
             $needCategoryJoin = true;
         }
 
@@ -544,7 +544,7 @@ class VSArticlePublicModel extends VSModelPublic
             'AND co.' . $this->_prefixCategory . 'object_type=' . $this->doQuote('Article');
         }
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $condition) . ' ' . $order;
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . ' ' . $order;
         // Paging flag
         $paging = false;
         if (isset($filters['paging'])) {

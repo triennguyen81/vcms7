@@ -14,6 +14,26 @@ use Stringy\Stringy as S;
 class VSString implements VSInterfaceLibrary
 {
     private static $__instance = null;
+    private static $langCode = null;
+
+    /**
+     * Get magic method.
+     * @param  string $name - Name of inaccessible property.
+     * @return mixed
+     */
+    public function __get($name = '')
+    {
+        if ($name === 'lang') {
+            if (null === self::$langCode) {
+                if (defined('VS_ADMIN')) {
+                    self::$langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+                } else {
+                    self::$langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+                }
+            }
+            return self::$langCode;
+        }
+    }
 
     /**
      * Autoloader implement. @see VSInterfaceLibrary
@@ -375,7 +395,7 @@ class VSString implements VSInterfaceLibrary
     {
         // Don't do slugify for non-latin language
         $ignoreSlugify = explode(",", VSSetting::s('global_slugify_ignore_langcode', "zh,ko,ja"));
-        if (in_array(VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), $ignoreSlugify)) {
+        if (in_array(self::$langCode, $ignoreSlugify)) {
             return $string;
         }
 

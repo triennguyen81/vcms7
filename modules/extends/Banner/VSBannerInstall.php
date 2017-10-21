@@ -83,6 +83,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('banners')
                 ->addColumn('width')->setSmallInt(5)->unsigned()->addComment("Chiều rộng hiển thị")
                 ->addColumn('height')->setSmallInt(5)->unsigned()->addComment("Chiều cao hiển thị")
+                ->addIndex(array('lang','key'))->unique()
         ;
 
         parent::_init();

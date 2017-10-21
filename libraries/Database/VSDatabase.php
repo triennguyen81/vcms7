@@ -16,6 +16,7 @@ class VSDatabase
 {
     private static $__instance = null;
     private static $__db;
+    private static $__debug = false;
 
     /**
      * Get database instance.
@@ -37,6 +38,7 @@ class VSDatabase
             self::$__instance = new self();
             self::__getConnection($host, $database, $username, $password);
             self::$__db->query("SET time_zone = '+07:00'");
+            if(!empty(VSRequest::get('sqldebug'))) self::$__debug = true;
         }
         return self::$__instance;
     }
@@ -144,15 +146,19 @@ class VSDatabase
 
         switch ($operation) {
             case 'SELECT':
-                return self::$__db->pdoQuery($sql, $bindParams)->results();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->results();
                 break;
             case 'INSERT':
-                return self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
             case 'UPDATE':
             case 'DELETE':
-                return self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
                 break;
         }
+
+        if(self::$__debug) self::showDebug();
+        
+        return $result;
     }
 
     /**
@@ -177,7 +183,26 @@ class VSDatabase
      */
     public function get($table, $columns = array(), $where = array(), $sql = '')
     {
-        return self::$__db->select($table, $columns, $where, $sql)->results();
+        $result = self::$__db->select($table, $columns, $where, $sql)->results();
+
+        if(self::$__debug) self::showDebug();
+
+        return $result;
+    }
+
+    public static function showDebug() {
+        self::showQuery();
+
+        // Trace
+        echo "<pre>";
+        $count = 1;
+        foreach(debug_backtrace() as $k => $v) {
+            echo $v['class']."::".$v['function']." - ".$v['file'].":".$v['line']."<br />";
+            $count++;
+
+            if(!empty($trace = VSRequest::get('trace')) && $count > $trace) break;
+        }
+        echo "</pre>";
     }
 
     /**
@@ -390,7 +415,7 @@ class VSDatabase
      * Display the previous query. Just work when SQL_DEBUG is on.
      * @return string
      */
-    public function showQuery()
+    public static function showQuery()
     {
         // Just process this function when SQL_DEBUG is on
         if(!SQL_DEBUG) return;

@@ -203,6 +203,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addTable('file_data')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+        ->addVersion('2.0.4')
+            ->addTable('file_data')
+                ->addIndex(array('object_type','object_id','featured'))
         ;
         parent::_init();
     }

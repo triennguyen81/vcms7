@@ -70,6 +70,9 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('categories_objects')
                 ->renameColumn('categories_id','category_id')->setInt(11)->unsigned()->addComment('Category id')
                 ->renameColumn('item_id','object_id')->setInt(11)->unsigned()->addComment('Category id')
+        ->addVersion('1.0.2')
+            ->addTable('categories')
+                ->addIndex('left')
         ;
         parent::_init();
     }
