@@ -66,8 +66,8 @@ class VSFrontpageBackendController extends VSControllerBackend {
 			$members     = $admins->getAll();
 			$totalMember = count($members);
 			// Get news of vietsol.net
-			$rss   = simplexml_load_file('http://www.vietsol.net/tin-tuc/rss');
-			$vsnew = $rss->channel->item;
+			// $rss   = simplexml_load_file('http://www.vietsol.net/tin-tuc/rss');
+			// $vsnew = $rss->channel->item;
 			// End news
 			if (VSModule::checkInstall('Contact')) {
 				$contactModel = VSModel::load('Contact');
@@ -90,7 +90,7 @@ class VSFrontpageBackendController extends VSControllerBackend {
 				'totalMember' => $totalMember,
 				'members'     => $members,
 				'cpuload'     => $cpuload,
-				'vsnew'       => $vsnew,
+				// 'vsnew'       => $vsnew,
 				'freeRam'     => $freeRam,
 			);
 			if (VSModule::checkInstall('Module')) {
