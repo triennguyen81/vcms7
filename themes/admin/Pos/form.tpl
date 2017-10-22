@@ -35,9 +35,6 @@
                         <li>
                             <a href="#pos-target" data-toggle="tab">{% lang pos_tab_target = 'Thiết lập chỉ tiêu' %}</a>
                         </li>
-                        <li>
-                            <a href="#pos-warehouse" data-toggle="tab">{% lang pos_tab_warehouse = 'Kho hàng' %}</a>
-                        </li>
                     </ul><!-- .nav nav-tabs -->
                     <div class="tab-content">
                         <div id="pos-info" class="tab-pane active">
@@ -45,9 +42,6 @@
                         </div>
                         <div id="pos-target" class="tab-pane">
                             {% include 'Pos/form.tab.target.tpl' %}
-                        </div>
-                        <div id="pos-warehouse" class="tab-pane">
-                            {% include 'Pos/form.tab.warehouse.tpl' %}
                         </div>
                     </div><!-- .tab-content -->
                 </div><!-- .nav-tabs-custom -->
@@ -73,10 +67,6 @@
 {% include 'Admin/form.modal.js.tpl' %}
 {% include 'partials/slug.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-{% include 'Warehouse/form.input.js.tpl' %}
-{% include 'Warehouse/form.deposit.js.tpl' %}
-{% include 'Warehouse/product.modal.tpl' %}
-{% include 'Warehouse/product.modal.js.tpl' %}
 {% include 'Product/Form/modal.tpl' %}
 {% include 'Product/Form/modal.js.tpl' %}
 {% endblock %}

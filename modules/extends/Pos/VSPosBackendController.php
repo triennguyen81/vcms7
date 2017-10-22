@@ -493,24 +493,25 @@ class VSPosBackendController extends VSControllerERP
         VSRedirect::to($this->request->get('back'));
     }
 
+    /**
+     * Remove a sale detail (item in an order).
+     */
     private function __deleteSaleDetail()
     {
         $itemId = $this->request->vs(3);
 
         try {
-            $modelOrder     = VSModel::load('Order');
-            $modelOrderItem = VSModel::load($modelOrder, 'Item');
+            $this->modelSale->start();
+            $order = $this->modelSale->removeDetail($itemId);
+            $this->modelSale->end();
 
-            $item  = $modelOrderItem->getItem($itemId);
-            $order = $modelOrder->getItem($item->getOrderId());
-
-            $modelOrderItem->start();
-            $modelOrderItem->remove($item->getId());
-            $modelOrderItem->end();
+            $item = VSArray::first($order->items());
+            $productTitle = '';
+            if(!empty($item)) $productTitle = $item->getProductTitle();
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_order_detail_delete_success', 'Sản phẩm <b>%s</b> đã bị xoá khỏi ghi nhận bán hàng với mã <b>%s</b>'),
-                $item->getProductTitle(), $order->getCode()
+                $productTitle, $order->getCode()
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());

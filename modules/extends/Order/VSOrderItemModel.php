@@ -15,6 +15,24 @@ class VSOrderItemModel extends VSModelBackend
     protected $_fieldPrefix = 'orders_products_';
 
     /**
+     * Remove an order item. This function also update order total.
+     * @param  integer $itemId
+     * @return VSOrderItemEntity
+     */
+    public function remove($itemId = 0) {
+        $item = parent::remove($itemId);
+        // Load order
+        $modelOrder = VSModel::load('Order');
+        $order = $modelOrder->getItem($item->getOrderId());
+        // Subtract order total by item total
+        $orderTotal = $order->getTotal()-$item->getTotal();
+        // Update order total
+        $modelOrder->updateField($order->getId(), 'total', strval($orderTotal));
+
+        return $item;
+    }
+
+    /**
      * Edit an order item. The new total of order should be edited too.
      * @param  integer $orderItemId
      * @param  array   $data

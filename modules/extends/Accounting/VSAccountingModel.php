@@ -67,6 +67,7 @@ class VSAccountingModel extends VSModelERP
 
     /**
      * Remove a transaction from an accounting account.
+     * This function also update the balance of account.
      * @param  VSAccountingEntity $accounting
      * @param  integer            $transactionId
      * @return VSAccountingTransactionEntity - The deleted transaction.

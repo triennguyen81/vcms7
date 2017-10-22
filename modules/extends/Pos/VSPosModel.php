@@ -547,194 +547,61 @@ class VSPosModel extends VSModelERP
     }
 
     /**
+     * Add a warehouse associated to POS.
+     * @param  VSPosEntity $pos
+     * @return VSWarehouseEntity
+     */
+    private function __addWarehouse(VSPosEntity $pos) {
+        $modelWarehouse = VSModel::load('Warehouse');
+
+        // Creating internal warehouse with info same as POS
+        $warehouseId = $modelWarehouse->add(array(
+            'creator_id'  => $this->_getCreatorId(),
+            'title'       => $pos->getTitle(),
+            'description' => $pos->getDescription(),
+            'phone'       => $pos->getPhone(),
+            'email'       => $pos->getEmail(),
+            'address'     => $pos->getAddress(),
+            'status'      => 1,
+        ));
+
+        // Mapping created warehouse as POS' internal warehouse
+        $this->insert(array(
+            $this->_prefixPosWarehouse . 'pos_id'       => $pos->getId(),
+            $this->_prefixPosWarehouse . 'warehouse_id' => $warehouseId,
+            $this->_prefixPosWarehouse . 'is_internal'  => 1,
+        ), $this->_tablePosWarehouse);
+
+        $warehouse = $modelWarehouse->getItem($warehouseId);
+
+        return $warehouse;
+    }
+
+    /**
      * Update warehouse, add products and synchronize POS information.
      * @param  integer $posId - Id of pos.
      * @param  array   $data  - Data to add to warehouse.
      */
-    private function __updateWarehouse($posId = 0, $data = array())
+    private function __updateWarehouse($posId = 0)
     {
         // Checking pos id
         if (empty($posId)) {
             throw new VSException(__METHOD__ . ' - Pos id is empty to add products to warehouse');
-        }
-        // No need to do anything if data is empty
-        if (empty($data['product_ids'])) {
-            return;
         }
 
         // Check if POS has its internal warehouse yet
         $pos            = parent::getItem($posId);
         $warehouse      = $this->hasWarehouse($posId);
         $modelWarehouse = VSModel::load('Warehouse');
+        // If warehouse does not existed, create it
         if (false === $warehouse) {
-            // Creating internal warehouse with info same as POS
-            $warehouseId = $modelWarehouse->add(array(
-                'creator_id'  => $this->_getCreatorId(),
-                'title'       => $pos->getTitle(),
-                'description' => $pos->getDescription(),
-                'phone'       => $pos->getPhone(),
-                'email'       => $pos->getEmail(),
-                'address'     => $pos->getAddress(),
-                'status'      => 1,
-            ));
-
-            // Mapping created warehouse as POS' internal warehouse
-            $this->insert(array(
-                $this->_prefixPosWarehouse . 'pos_id'       => $posId,
-                $this->_prefixPosWarehouse . 'warehouse_id' => $warehouseId,
-                $this->_prefixPosWarehouse . 'is_internal'  => 1,
-            ), $this->_tablePosWarehouse);
-
-            $warehouse = $modelWarehouse->getItem($warehouseId);
-        } else {
-            // Synchronize internal warehouse info with POS if warehouse is existed
-            $modelWarehouse->edit($warehouse->getId(), $pos->toArray(true));
-            $warehouseId = $warehouse->getId();
+            $warehouse = $this->__addWarehouse($pos);
+            return $warehouse;
         }
 
-        // Loading neccessary model
-        $modelWarehouseTracking     = VSModel::load($modelWarehouse, 'Tracking/');
-        $modelWarehouseTrackingItem = VSModel::load($modelWarehouse, 'Tracking/TrackingItem');
-        $modelProduct               = VSModel::load('Product');
-
-        $count             = 0;
-        $dataTrackingItems = array();
-        // For old tracking
-        foreach ($data['trackings'] as $trackingId => $dataTracking) {
-            $deposit  = $dataTracking['deposit'];
-            $quantity = $dataTracking['quantity'];
-            if (empty($deposit) xor empty($quantity)) {
-                continue;
-            }
-
-            $trackingId = intval($trackingId);
-            try {
-                $tracking = $modelWarehouseTracking->getItem($trackingId);
-                // Ignore if tracking status is disabled
-                if ($tracking->getStatus() == 0) {
-                    VSAlert::setWarning(VSString::format(
-                        $this->lang->t('warehouse_tracking_disabled', 'Nguyên liệu <b>%s</b> đang ở trạng thái vô hiệu hoá nên không thể ghi nhận'),
-                        $tracking->getProductTitle()
-                    ));
-                    continue;
-                }
-
-                $inventory = $tracking->getInventory() + $deposit;
-                $modelWarehouseTracking->updateField($trackingId, 'inventory', $inventory);
-            } catch (VSException $e) {
-                // Notify errors
-                VSAlert::setErrors($e->message());
-                continue;
-            }
-
-            $dataTrackingItem = array(
-                'tracking_id'      => $trackingId,
-                'tracking_time_id' => $trackingTimeId,
-                'inventory'        => $inventory,
-            );
-
-            if (!empty($deposit)) {
-                $dataTrackingItem['deposit'] = $deposit;
-            }
-
-            if ($quantity != '') {
-                $dataTrackingItem['quantity'] = $quantity;
-            }
-
-            $dataTrackingItems[] = $dataTrackingItem;
-            $count++;
-        }
-
-        $userId = $this->_getCreatorId();
-        // For new trackings
-        foreach ($data['product_ids'] as $key => $productId) {
-            if (empty($productId)) {
-                continue;
-            }
-
-            $deposit   = $data['deposits'][$key];
-            $quantity  = $data['quantities'][$key];
-            $unitValue = $data['units'][$key];
-            if (empty($deposit) xor empty($quantity)) {
-                continue;
-            }
-
-            $unitId   = $modelProduct->getUnitId($unitValue);
-            $tracking = $modelWarehouseTracking->has($warehouseId, $productId, $unitId);
-            if (false === $tracking) {
-                // If there is no tracking recored in warehouse yet, create it
-                $product = $modelProduct->getItem($productId);
-                // This time inventory will be quantity if not empty, otherwise its deposit
-                $inventory  = empty($quantity) ? $deposit : $quantity;
-                $trackingId = $modelWarehouseTracking->add(array(
-                    'creator_id'    => $userId,
-                    'warehouse_id'  => $warehouse->getId(),
-                    'product_id'    => $product->getId(),
-                    'product_title' => $product->getTitle(),
-                    'product_sku'   => $product->getSku(),
-                    'unit_id'       => $unitId,
-                    'inventory'     => $inventory, // Initialize quantity
-                    'status'        => 1,
-                ));
-            } else {
-                $trackingId   = $tracking->getId();
-                $dataTracking = [];
-                // Update new quantity
-                if (!empty($deposit)) {
-                    $dataTracking['inventory'] = $inventory = $tracking->getInventory() + $deposit;
-                }
-
-                // Re-enable if status is disabled
-                if ($tracking->getStatus() == 0) {
-                    $dataTracking['status'] = 1;
-                }
-
-                // Edit if data is not empty
-                if (!empty($dataTracking)) {
-                    $modelWarehouseTracking->edit($trackingId, $dataTracking);
-                }
-            }
-
-            $dataTrackingItem = array(
-                'tracking_id'      => $trackingId,
-                'tracking_time_id' => $trackingTimeId,
-            );
-
-            if (empty($deposit)) {
-                $dataTrackingItem['deposit'] = $deposit;
-            }
-
-            if ($quantity != '') {
-                $dataTrackingItem['quantity'] = $quantity;
-            }
-
-            $dataTrackingItems[] = $dataTrackingItem;
-            $count++;
-        }
-
-        // If tracking item is empty, just return
-        if ($count == 0) {
-            return;
-        }
-
-        // Tracking time have to be placed here to prevent empty tracking items inserted
-        // Parsing date
-        $date = $this->parseInputDate($data['date']);
-
-        // Add tracking time
-        $modelWarehouseTrackingTime = VSModel::load($modelWarehouse, 'Tracking/TrackingTime');
-        $trackingTimeId             = $modelWarehouseTrackingTime->add(array(
-            'warehouse_id' => $warehouseId,
-            'user_id'      => $userId,
-            'deliver_id'   => $data['deliver_id'],
-            'date'         => $date->format(VSDateTime::DB_DATE),
-            'note'         => $data['note'],
-        ));
-        // Add tracking items now
-        foreach ($dataTrackingItems as $dataTrackingItem) {
-            $dataTrackingItem['tracking_time_id'] = $trackingTimeId;
-            $modelWarehouseTrackingItem->add($dataTrackingItem);
-        }
+        // Synchronize internal warehouse info with POS if warehouse is existed
+        $modelWarehouse->edit($warehouse->getId(), $pos->toArray(true));
+        return $warehouse;
     }
 
     /**
@@ -938,7 +805,7 @@ class VSPosModel extends VSModelERP
         // Add product targets to pos
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
-        $this->__updateWarehouse($posId, $data['warehouse']);
+        $this->__updateWarehouse($posId);
         // Add default accounting account if accounting module is installled
         if (VSModule::checkInstall('Accounting')) {
             $this->__addDefaultAccounting($posId);
@@ -983,7 +850,7 @@ class VSPosModel extends VSModelERP
         // Add product targets to pos
         $this->__addTargets($posId, $data['targets']);
         // Add initial products to warehouse
-        $this->__updateWarehouse($posId, $data['warehouse']);
+        $this->__updateWarehouse($posId);
         // Add default accounting account if accounting module is installled
         if (VSModule::checkInstall('Accounting')) {
             $this->__updateAccounting($posId);
@@ -993,7 +860,7 @@ class VSPosModel extends VSModelERP
     public function loadRoleByPoss($poss = array())
     {
         if(empty($poss)) return null;
-        
+
         $sql = 'SELECT * FROM ' . $this->_tableRole . '
             WHERE ' . $this->_prefixRole . 'pos_id IN (' . VSString::implode(',', VSArray::keys($poss)) . ')';
         $data = $this->query($sql);

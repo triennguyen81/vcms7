@@ -16,6 +16,33 @@ class VSAccountingTransactionReceiptModel extends VSModelERP
     protected $_primaryKey     = 'accounting_transaction_receipts_id';
     protected $_fieldPrefix    = 'accounting_transaction_receipts_';
 
+    /**
+     * Get receipt by object associated with receipt.
+     * @param  mixed  $object   - instance of VSEntity or string name of object.
+     * @param  integer $objectId - Optional. Must be specified when object param is string name.
+     * @return VSAccountingTransactionReceiptEntity
+     */
+    public function getByObject($object = null, $objectId = 0) {
+        if(empty($object)) {
+            throw new VSException(__METHOD__.' - Object is empty to get receipt');
+        }
+
+        $objectName = VSModule::parseName($object);
+        $objectId = intval($objectId);
+        if (!is_string($object)) {
+            $objectId = $object->getId();
+        }
+
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix.'object_type' => $objectName,
+            $this->_fieldPrefix.'object_id' => $objectId
+        ));
+
+        if(empty($data)) return false;
+        
+        return $this->parseEntity(VSArray::first($data));
+    }
+
     public function loadByTransaction(VSAccountingTransactionEntity $transaction)
     {
         $data = $this->get(array(), array(

@@ -14,7 +14,7 @@ class VSPosTargetEntity extends VSEntity {
 	protected $_dayTargets = array();
 
 	protected $_totalQuantityTarget = array();
-	protected $_totalSalesTarget = array();
+	protected $_totalSaleTarget = array();
 
 	protected $_product = null;
 
@@ -50,6 +50,7 @@ class VSPosTargetEntity extends VSEntity {
 			$date->addDay($i);
 			$dayQuantityTarget = $this->dayQuantity($date);
 			$totalQuantityTarget += $dayQuantityTarget;
+
 			$daySaleTarget = $dayQuantityTarget*$this->getPriceAt($date);
 			$totalSaleTarget += $daySaleTarget;
 		}

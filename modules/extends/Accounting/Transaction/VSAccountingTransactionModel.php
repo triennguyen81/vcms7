@@ -197,15 +197,14 @@ class VSAccountingTransactionModel extends VSModelERP {
      }
 
      public function balanceTransactions(VSAccountingTransactionEntity $transaction, $balanceValue = 0) {
-        //  ddd($balanceValue);
          $sql = 'UPDATE '.$this->_tableName.' SET
             '.$this->_fieldPrefix.'balance = '.$this->_fieldPrefix.'balance + (?)
             WHERE '.$this->_fieldPrefix.'date >= ?
-            AND '.$this->_fieldPrefix.'number >= ?
+            AND '.$this->_fieldPrefix.'number > ?
             AND '.$this->_fieldPrefix.'accounting_id = ?';
 
          $result = $this->query($sql, array(
-             $this->doQuote($balanceValue), $transaction->getDate(),
+             intval($balanceValue), $transaction->getDate(),
              $transaction->getNumber(), $transaction->getAccountingId()
          ));
 

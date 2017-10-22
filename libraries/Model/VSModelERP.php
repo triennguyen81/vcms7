@@ -20,6 +20,15 @@ class VSModelERP extends VSModelBackend {
     }
 
     /**
+     * Parse a VSDateTime object to string of output date.
+     * @param  VSDateTime $date [description]
+     * @return string - Parsed date string.
+     */
+    public function parseOutputDate(VSDateTime $date) {
+        return $date->format($this->lang->t('datetime_format_input_date','d/m/Y'));
+    }
+
+    /**
      * Parse date input data, if it's empty, make it's today.
      * @param  string $dateString
      * @return VSDateTime

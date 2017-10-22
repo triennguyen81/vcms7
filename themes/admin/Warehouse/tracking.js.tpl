@@ -2,11 +2,14 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
 <script type="text/javascript">
-$vsAdmin.selectSearch({
-    container: $('#warehouse-tracking-view-warehouse'),
-    url: '{{ BASE_URL }}warehouse/suggest',
-    minimumInputLength: 0
+$(document).ready(function(){
+    $vsAdmin.selectSearch({
+        container: $('#warehouse-tracking-view-warehouse'),
+        url: '{{ BASE_URL }}warehouse/suggest',
+        minimumInputLength: 0
+    });
 });
+
 // For date range
 $('#warehouse-tracking-view-date').daterangepicker({
     maxDate: new Date,
@@ -47,6 +50,13 @@ $('body').on('click', '.tracking-item-btn-save', function(){
     var $note = $('#tracking-item-note-input-'+$id).val();
     var $button = $(this);
     var $url = '{{ MODULE_URL }}trackingitem/edit';
+
+    if($deposit < 0 || $withdraw < 0 || $quantity < 0) {
+        $('#tracking-item-message-'+$id)
+        .removeClass('text-green').addClass('text-red')
+        .html('<i class="fa fa-ban"></i> {% lang warehouse_tracking_input_negative = 'Số liệu không được nhỏ hơn 0.' %}');
+        return;
+    }
 
     $vsAdmin.post($url, {
         data: { item_id: $id, deposit: $deposit, withdraw: $withdraw, quantity: $quantity, note: $note },// inventory: $inventory },
@@ -108,11 +118,11 @@ $('body').on('click', '.tracking-item-btn-edit', function(){
     // var $inventory = $(this).data('inventory');
 
     $('#tracking-item-deposit-'+$id)
-    .html('<input value="'+$deposit+'" name="deposit" type="number" class="form-control" />');
+    .html('<input value="'+$deposit+'" name="deposit" type="number" min="0" class="form-control" />');
     $('#tracking-item-withdraw-'+$id)
-    .html('<input value="'+$withdraw+'" name="withdraw" type="number" class="form-control" />');
+    .html('<input value="'+$withdraw+'" name="withdraw" type="number" min="0" class="form-control" />');
     $('#tracking-item-quantity-'+$id)
-    .html('<input value="'+$quantity+'" name="quantity" type="number" class="form-control" />');
+    .html('<input value="'+$quantity+'" name="quantity" type="number" min="0" class="form-control" />');
     // $('#tracking-item-inventory-'+$id)
     // .html('<input value="'+$inventory+'" name="quantity" type="number" class="form-control" />');
     $('#tracking-item-note-'+$id).hide();
