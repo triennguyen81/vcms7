@@ -71,6 +71,49 @@ class VSPosSaleModel extends VSModelERP
     }
 
     /**
+     * Edit a sale detail. This actually edit order item.
+     * But this function need to update the transaction for accounting as well.
+     * @param  integer $itemId   - Id of order item want to edit.
+     * @param  integer $quantity - Quantity of order item want to edit.
+     * @return VSOrderItemEntity - The edited item.
+     */
+    public function editDetail($itemId = 0, $quantity = 0) {
+        // Load order item model
+        $modelOrderItem = VSModel::load($this->modelOrder, 'Item');
+        // Load order item
+        $item  = $modelOrderItem->getItem($itemId);
+        $order = $this->modelOrder->getItem($item->getOrderId());
+        // Calculate new total
+        $total = $item->getSellPrice() * $quantity;
+        // Update order item, this already updated order as well
+        $modelOrderItem->edit($item->getId(), array(
+            'quantity' => $quantity,
+            'total'    => $total,
+        ));
+
+        // Update accounting transaction associated with the order.
+        $modelAccounting        = VSModel::load('Accounting');
+        $modelAccountingReceipt = VSModel::load($modelAccounting, 'Transaction/TransactionReceipt');
+        $receipt                = $modelAccountingReceipt->getByObject($order);
+
+        if (false !== $receipt && !empty($receipt->getTransactionId())) {
+            $modelAccountingTransaction = VSModel::load($modelAccounting, 'Transaction/');
+            $transaction                = $modelAccountingTransaction->getItem($receipt->getTransactionId());
+            $accounting                 = $modelAccounting->getItem($transaction->getAccountingId());
+
+            $amount = $transaction->getDeposit() + ($total - $item->getTotal());
+            $modelAccounting->editTransaction($accounting, $transaction->getId(), array(
+                'category' => $transaction->getCategoryId(),
+                'date'     => $this->parseOutputDate($transaction->date()),
+                'type'     => $transaction->getType(),
+                'amount'   => $amount
+            ));
+        }
+
+        return $item;
+    }
+
+    /**
      * Remove a sale detail. This actually remove order item.
      * But this function need to update the transaction for accounting as well.
      * @param  integer $itemId - Id of order item want to remove.
@@ -94,10 +137,8 @@ class VSPosSaleModel extends VSModelERP
             $modelAccountingTransaction = VSModel::load($modelAccounting, 'Transaction/');
             $transaction                = $modelAccountingTransaction->getItem($receipt->getTransactionId());
             $accounting                 = $modelAccounting->getItem($transaction->getAccountingId());
-
-            $amount = empty($transaction->getDeposit()) ? $transaction->getWithdraw() : $transaction->getDeposit();
-            $amount = $amount-$item->getTotal();
-
+            // New amount will be the deposit subtract the total of delete item
+            $amount = $transaction->getDeposit()-$item->getTotal();
             $modelAccounting->editTransaction($accounting, $transaction->getId(), array(
                 'category' => $transaction->getCategoryId(),
                 'date'     => $this->parseOutputDate($transaction->date()),

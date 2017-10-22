@@ -347,27 +347,20 @@ class VSPosBackendController extends VSControllerERP
         });
     }
 
+    /**
+     * Quick save for sale item detail.
+     */
     private function __saveSaleDetail()
     {
         VSJson::process(function () {
             $itemId   = $this->request->post('item_id');
             $quantity = intval($this->request->post('quantity'));
 
-            $modelOrder     = VSModel::load('Order');
-            $modelOrderItem = VSModel::load($modelOrder, 'Item');
+            $this->modelSale->start();
+            $item = $this->modelSale->editDetail($itemId, $quantity);
+            $this->modelSale->end();
 
-            $item  = $modelOrderItem->getItem($itemId);
-            $total = $item->getSellPrice() * $quantity;
-
-            $modelOrderItem->start();
-            $modelOrderItem->edit($item->getId(), array(
-                'quantity' => $quantity,
-                'total'    => $total,
-            ));
-
-            $modelOrderItem->end();
             // Reload item
-            $item              = $modelOrderItem->getItem($itemId, true);
             $result['message'] = $this->lang->t('global_saved', 'Đã lưu');
             $result['item']    = $item->toArray();
 
