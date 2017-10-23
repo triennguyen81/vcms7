@@ -422,10 +422,9 @@ class VSModel
             $pageSize = VSSetting::s('global_default_pagesize', 15);
         }
 
-        if(false === $paging) {
+        if (false === $paging) {
             $startRow = 0;
-        }
-        else {
+        } else {
             $currentPage = intval(VSRequest::get('page'));
             if ($currentPage < 1) {
                 $currentPage = 1;
@@ -782,6 +781,12 @@ class VSModel
             $pageSize = VSSetting::s('global_' . $type . '_default_pagesize', 15);
         }
 
+        $paging = true;
+        if (isset($extra['paging'])) {
+            $paging = $extra['paging'];
+            unset($extra['paging']);
+        }
+
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
@@ -824,10 +829,7 @@ class VSModel
             $startRow = 0;
         }
 
-        if (!isset($extra['paging'])) {
-            $extra['paging'] = true;
-        }
-        if ($extra['paging'] === true) {
+        if ($paging === true) {
             // Setting start row and limit record set
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
