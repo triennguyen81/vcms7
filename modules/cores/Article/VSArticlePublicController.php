@@ -129,6 +129,10 @@ class VSArticlePublicController extends VSControllerPublic
         // set page title
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
+        $this->view->setMetaDescription($category->getDescription());
+        $this->view->setMetaKeyword($category->getKeyword());
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
         $this->view->make($vars);
     }
 
