@@ -246,7 +246,7 @@ class VSPosTargetModel extends VSModelBackend
 
         $product = $this->modelProduct->getItem($target->getProductId());
         $target->setProduct($product);
-        $this->modelTargetWeekdays->getByTarget($target);
+        $this->modelTargetWeekdays->loadByTarget($target);
 
         return $target;
     }

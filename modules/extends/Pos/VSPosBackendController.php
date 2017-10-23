@@ -294,7 +294,10 @@ class VSPosBackendController extends VSControllerERP
         VSJson::process(function () {
             $targetId = $this->request->post('target_id');
 
+            $dateRange = $this->getDateRange();
             $target = $this->modelTarget->getItem($targetId);
+            $this->modelTargetDay->loadByTarget($target, $dateRange);
+            
             // Get saved date range
             $startDate   = $this->getStartDate();
             $endDate     = $this->getEndDate();

@@ -104,11 +104,11 @@ class VSAccountingModel extends VSModelERP
         if ($data['type'] == VSAccountingTransactionType::DEPOSIT) {
             $data['deposit'] = $data['amount'];
             $data['withdraw'] = 0;
-            $balanceValue = $data['amount'] - $transaction->getDeposit();
+            $balanceValue = $data['amount'] - $transaction->getDeposit() + $transaction->getWithdraw();
         } else {
             $data['deposit'] = 0;
             $data['withdraw'] = $data['amount'];
-            $balanceValue = $transaction->getWithdraw() - $data['amount'];
+            $balanceValue = $transaction->getWithdraw() - $data['amount'] - $transaction->getDeposit();
         }
 
         $data['balance'] = $transaction->getBalance() + $balanceValue;

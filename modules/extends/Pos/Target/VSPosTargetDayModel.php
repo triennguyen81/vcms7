@@ -46,6 +46,23 @@ class VSPosTargetDayModel extends VSModelBackend {
          return parent::edit($targetDay->getId(), $data);
      }
 
+     public function loadByTarget(VSPosTargetEntity $target, VSDateTimeRange $dateRange) {
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'target_id = '.$target->getId().'
+            AND ('.$this->_fieldPrefix.'date BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
+            AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
+         $data = $this->query($sql);
+
+         $dayTargets = array();
+         foreach($data as $row) {
+             $dayTarget = $this->parseEntity($row);
+             $target->addDayTarget($dayTarget);
+             $dayTargets[$dayTarget->getId()] = $dayTarget;
+         }
+
+         return $dayTargets;
+     }
+
      public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
          if(empty($targets) || null === $dateRange) return array();
 
