@@ -637,7 +637,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $admin = $this->_checkRequestId();
         $data  = $this->request->post();
-// ddd($data);
+
         $valid = array(
             'email'      => 'required|valid_email',
             'first_name' => 'required',
@@ -692,14 +692,12 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $admins = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 
             VSAlert::setError($errors);
             $this->view->render('admin/form', array(
                 'admin'   => $this->model->parseInput($this->request->post()),
-                'list'   => $admins,
                 'groups' => $groups,
                 'roles'  => $roles,
             ));

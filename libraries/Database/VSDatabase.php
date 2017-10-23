@@ -150,6 +150,7 @@ class VSDatabase
                 break;
             case 'INSERT':
                 $result = self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
+                break;
             case 'UPDATE':
             case 'DELETE':
                 $result = self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
@@ -157,7 +158,7 @@ class VSDatabase
         }
 
         if(self::$__debug) self::showDebug();
-        
+
         return $result;
     }
 
