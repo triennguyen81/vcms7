@@ -71,7 +71,7 @@ class VSPathModel extends VSPath
         $oldSlug = $oldItem->getSlug();
         // Get path object with old item slug
         $oldItemSlug = $oldItem->getItemSlug(false);
-
+        
         // If old item slug does not exist in path, just add it
         if (false === $oldItemSlug) {
             $this->addPath($newItem);
@@ -138,7 +138,9 @@ class VSPathModel extends VSPath
     private function __getCategorySlug($entity)
     {
         $categoryId = $entity->lastParentId();
-        if(empty($categoryId)) return '';
+        if (empty($categoryId)) {
+            return '';
+        }
 
         $categoryModel = VSModel::load('Category');
         $path          = $categoryModel->getPath($categoryId);
@@ -323,8 +325,8 @@ class VSPathModel extends VSPath
      */
     public function addPath(VSEntity $entity = null)
     {
-        if(null === $entity) {
-            throw new VSException(__METHOD__.' - Entity is null');
+        if (null === $entity) {
+            throw new VSException(__METHOD__ . ' - Entity is null');
         }
 
         if (empty($entity->getSlug())) {
@@ -804,9 +806,9 @@ class VSPathModel extends VSPath
         // Get all path in list need to process
         $processPaths = $this->getByIds($data['process']);
         // Get view path
-        if(empty($data['view'])) {
-            $dataPath        = array(
-                'language_id' => $this->_language->getId(),
+        if (empty($data['view'])) {
+            $dataPath = array(
+                'language_id'      => $this->_language->getId(),
                 'real'             => $data['input_real'],
                 'alias'            => $data['input_alias'],
                 'item_slug'        => VSString::getLast($data['input_alias']),
@@ -817,9 +819,12 @@ class VSPathModel extends VSPath
             $data['view'] = parent::add($dataPath);
         }
 
-        $viewPath      = $this->getItem($data['view']);
-        foreach($processPaths as $path) {
-            if($path->getReal() == $viewPath->getReal()) unset($processPaths[$path->getId()]);
+        $viewPath = $this->getItem($data['view']);
+        foreach ($processPaths as $path) {
+            if ($path->getReal() == $viewPath->getReal()) {
+                unset($processPaths[$path->getId()]);
+            }
+
         }
 
         $sqlUpdateReal = 'UPDATE ' . $this->_tableName . ' SET ' . $this->_fieldPrefix . 'real = ?,
@@ -837,15 +842,17 @@ class VSPathModel extends VSPath
             );
         }
         // Update order path that their real path not equal to view path to redirect
-        $duplicatedCount = $this->_getDuplicatedCount($data['input_alias'])+1;
-        $addPaths = [];
-        foreach($processPaths as $path) {
-            if($path->getAlias() != $data['input_alias']) $addPaths[] = $path->getAlias();
+        $duplicatedCount = $this->_getDuplicatedCount($data['input_alias']) + 1;
+        $addPaths        = [];
+        foreach ($processPaths as $path) {
+            if ($path->getAlias() != $data['input_alias']) {
+                $addPaths[] = $path->getAlias();
+            }
 
             parent::edit($path->getId(), array(
-                'real' => $viewPath->getReal(),
-                'alias' => $path->getReal(),
-                'item_slug' => $data['input_alias'],
+                'real'             => $viewPath->getReal(),
+                'alias'            => $path->getReal(),
+                'item_slug'        => $data['input_alias'],
                 'duplicated_count' => $duplicatedCount,
                 'redirect'         => self::REDIRECT,
             ));
@@ -853,11 +860,14 @@ class VSPathModel extends VSPath
             $duplicatedCount++;
         }
 
-        if(empty($addPaths) && $data['input_real'] != $viewPath->getReal()) $addPaths[] = $data['input_real'];
+        if (empty($addPaths) && $data['input_real'] != $viewPath->getReal()) {
+            $addPaths[] = $data['input_real'];
+        }
+
         // Add redirect for unsed aliases
-        foreach($addPaths as $addPath) {
+        foreach ($addPaths as $addPath) {
             // Add destination path
-            $dataPath        = array(
+            $dataPath = array(
                 'language_id'      => $this->_language->getId(),
                 'real'             => $viewPath->getReal(),
                 'alias'            => $addPath,
@@ -878,8 +888,8 @@ class VSPathModel extends VSPath
         }
 
         // Add destination path
-        $dataPath        = array(
-            'language_id' => $this->_language->getId(),
+        $dataPath = array(
+            'language_id'      => $this->_language->getId(),
             'real'             => $viewPath->getReal(),
             'alias'            => $data['input_alias'],
             'item_slug'        => VSString::getLast($data['input_alias']),
@@ -928,7 +938,9 @@ class VSPathModel extends VSPath
                 OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']);
         }
 
-        if(empty($sqls)) return $paths;
+        if (empty($sqls)) {
+            return $paths;
+        }
 
         $sql  = VSString::implode(' UNION ', $sqls) . $sqlOrder;
         $data = $this->query($sql);
