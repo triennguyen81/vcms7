@@ -84,6 +84,8 @@ class VSContactPublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Liên hệ'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'liên hệ, lien he'));
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0)));
 
         $captcha = VSCaptcha::create();
 
@@ -149,7 +151,7 @@ class VSContactPublicController extends VSControllerPublic
                     $mail->setCC($contact->getEmail(), $contact->getName());
                     $mail->setSubject($postData['title']);
                     $mail->setMessage($this->view->render('Contact/email.notify', array(
-                        'contact' => $contact
+                        'contact' => $contact,
                     ), false));
                     $mail->send();
                 }
