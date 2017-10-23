@@ -578,9 +578,17 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getForSiteMap()
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'published_at <= NOW()' .
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+        $conditions = [];
+        if(!empty(VSSetting::s('article_sitemap_ignore_modules',''))) {
+            $ignoreModules = explode(',', VSSetting::s('article_sitemap_ignore_modules',''));
+            $conditions[] .= $this->_fieldPrefix.'virtual NOT IN ('.VSString::implode(',', $ignoreModules, '\'%s\'').')';
+        }
+
+        $conditions[] = $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'published_at <= NOW()' .
         ' AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
