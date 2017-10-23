@@ -66,16 +66,20 @@
                                 <td align="right">{{ accounting.currency.getSymbol }} {{ row.getBalance|number_format(2) }}</td>
                                 {% hasperm 'accounting/transaction/edit' %}
                                 <td>
+                                {% if row.receipt.getObjectType != 'Order' %}
                                     {% if not row.getLocked or ADMIN.hasPermission('pos/owner') %}
                                     <a href="{{ MODULE_URL }}transaction/edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                                     {% endif %}
+                                {% endif %}
                                 </td>
                                 {% endperm %}
                                 {% hasperm 'accounting/transaction/delete' %}
                                 <td>
+                                {% if row.receipt.getObjectType != 'Order' %}
                                     {% if not row.getLocked or ADMIN.hasPermission('pos/owner') %}
                                     <a data-title="{{ row.category.getTitle }} - {{ row.getDescription }}" data-url="{{ MODULE_URL }}transaction/delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang accounting_transaction_delete_confirm_title = 'Bạn có chắc muốn xoá giao dịch này' %}" data-message="{% lang accounting_transaction_delete_message = 'Giao dịch bị xoá sẽ bị loại bỏ khỏi số liệu thống kê và <b>không thể phục hồi sau khi xoá</b>.' %}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a>
                                     {% endif %}
+                                {% endif %}
                                 </td>
                                 {% endperm %}
                             </tr>

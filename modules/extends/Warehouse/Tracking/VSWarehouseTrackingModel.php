@@ -119,6 +119,16 @@ class VSWarehouseTrackingModel extends VSModelERP
             $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id = ' . $warehouse->getId();
         }
 
+        $dataEvent = VSEvent::trigger('admin/warehouse/list');
+        $filters = array();
+        foreach($dataEvent as $data) {
+            $filters = VSArray::merge($data, $filters);
+        }
+
+        if(!empty($filters['ids'])) {
+            $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id IN('.VSString::implode(',', $filters['ids']).')';
+        }
+
         $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.withdraw) AS withdraw
             FROM ' . $this->_tableName . ' t
             RIGHT JOIN (

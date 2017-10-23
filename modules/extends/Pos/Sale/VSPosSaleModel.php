@@ -110,6 +110,9 @@ class VSPosSaleModel extends VSModelERP
             ));
         }
 
+        $item->setQuantity($quantity);
+        $item->setTotal($total);
+        
         return $item;
     }
 

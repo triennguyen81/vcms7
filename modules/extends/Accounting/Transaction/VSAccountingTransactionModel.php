@@ -399,9 +399,9 @@ class VSAccountingTransactionModel extends VSModelERP {
 
          $sql = 'SELECT * FROM '.$this->_tableName.' t
             LEFT JOIN '.$this->_tableReceipt.' tr
-            ON tr.'.$this->_receiptPrefix.'transaction_id=t.'.$this->_primaryKey.'
+            ON tr.'.$this->_receiptPrefix.'transaction_id = t.'.$this->_primaryKey.'
             LEFT JOIN '.$this->_tableCategory.' tc
-            ON tc.'.$this->_prefixCategory.'id=t.'.$this->_fieldPrefix.'category_id
+            ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id
             '.VSString::implode(' ', $joins).'
             WHERE '.VSString::implode(' AND ', $conditions).'
             ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';

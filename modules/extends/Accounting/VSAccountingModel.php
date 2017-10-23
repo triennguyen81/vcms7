@@ -103,8 +103,10 @@ class VSAccountingModel extends VSModelERP
         // Identify deposit or withdraw
         if ($data['type'] == VSAccountingTransactionType::DEPOSIT) {
             $data['deposit'] = $data['amount'];
+            $data['withdraw'] = 0;
             $balanceValue = $data['amount'] - $transaction->getDeposit();
         } else {
+            $data['deposit'] = 0;
             $data['withdraw'] = $data['amount'];
             $balanceValue = $transaction->getWithdraw() - $data['amount'];
         }

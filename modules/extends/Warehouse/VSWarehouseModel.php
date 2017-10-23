@@ -23,14 +23,21 @@ class VSWarehouseModel extends VSModelBackend {
      * @param  integer $limit
      * @return array - List of VSWarehouseEntity
      */
-    public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
+    public function suggest($keyword = '', $filters = array()) {
+        if(empty($keyword)) return array();
+        
         $conditions = [];
         $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
             AND '.$this->_fieldPrefix.'is_deleted = 0
             AND '.$this->_fieldPrefix.'status = 1';
 
-        if(!empty($ignoreIds))
-            $conditions[] = $this->_primaryKey.' NOT IN('.$ignoreIds.')';
+        if(!empty($filters['ignore_ids'])) {
+            $conditions[] = $this->_primaryKey.' NOT IN('.VSString::implode(',', $filters['ignore_ids']).')';
+        }
+
+        if(!empty($filters['ids'])) {
+            $conditions[] = $this->_primaryKey.' IN('.VSString::implode(',', $filters['ids']).')';
+        }
 
         $sql = 'SELECT * FROM '.$this->_tableName.' WHERE '.VSString::implode(' AND ', $conditions).' LIMIT 0,'.$limit;
         $data = $this->query($sql);

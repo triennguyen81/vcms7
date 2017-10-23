@@ -148,6 +148,13 @@ class VSPosTargetModel extends VSModelBackend
 
     public function getAllGroupByProducts($filters = array())
     {
+        $conditions = [];
+        if(!$this->admin->hasPermission('pos/owner')) {
+            $modelPos = VSModel::load('Pos');
+            $posIds = $modelPos->getIdsByUser($this->admin);
+            $conditions[] = 't.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
+        }
+
         $sql = 'SELECT t.*, SUM(tw.' . $this->_prefixTargetWeekdays . 'monday) AS ' . $this->_prefixTargetWeekdays . 'monday,
                  SUM(tw.' . $this->_prefixTargetWeekdays . 'tuesday) AS ' . $this->_prefixTargetWeekdays . 'tuesday,
                  SUM(tw.' . $this->_prefixTargetWeekdays . 'wednesday) AS ' . $this->_prefixTargetWeekdays . 'wednesday,
@@ -157,9 +164,12 @@ class VSPosTargetModel extends VSModelBackend
                  SUM(tw.' . $this->_prefixTargetWeekdays . 'sunday) AS ' . $this->_prefixTargetWeekdays . 'sunday
              FROM ' . $this->_tableTargetWeekdays . ' tw
              LEFT JOIN ' . $this->_tableName . ' t
-                ON t.' . $this->_fieldPrefix . 'id = tw.' . $this->_prefixTargetWeekdays . 'target_id
-            GROUP BY t.' . $this->_fieldPrefix . 'product_id
+                ON t.' . $this->_fieldPrefix . 'id = tw.' . $this->_prefixTargetWeekdays . 'target_id';
+
+        if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        $sql .= ' GROUP BY t.' . $this->_fieldPrefix . 'product_id
             ORDER BY t.' . $this->_fieldPrefix . 'product_title';
+
         $data = $this->query($sql);
 
         $targets    = array();

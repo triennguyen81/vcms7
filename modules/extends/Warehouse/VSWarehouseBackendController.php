@@ -179,11 +179,18 @@ class VSWarehouseBackendController extends VSControllerERP
         $page = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 
-        $this->model->suggest($keyword, $ignoreIds);
-        $this->model->getAll(array(
-            'status' => true,
-            'limit' => 30
-        ));
+        $dataEvent = VSEvent::trigger('admin/warehouse/list');
+        $filters = array();
+        foreach($dataEvent as $data) {
+            $filters = VSArray::merge($data, $filters);
+        }
+
+        $filters['status'] = true;
+        $filters['limit'] = 30;
+        $filters['ignore_ids'] = explode(',', $ignoreIds);
+        $this->model->suggest($keyword, $filters);
+
+        $this->model->getAll($filters);
 
         $warehouses = $this->model->getItems();
 
