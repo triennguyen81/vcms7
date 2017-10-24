@@ -37,8 +37,11 @@ if (VSModule::checkInstall('Log') && !VSSetting::s('log_disable', 1)) {
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'Frontpage';
-$actionName     = $actionName ? $actionName : 'home';
+// If null, set them to default controller & action
+$defaultModule = ucfirst(VSSetting::s('global_public_default_module','Frontpage'));
+$defaultAction = VSSetting::s('global_public_default_action','home');
+$controllerName = $controllerName ? $controllerName : $defaultModule;
+$actionName     = $actionName ? $actionName : $defaultAction;
 
 // Check admin login
 VSAdmin::getInstance()->authenticate();

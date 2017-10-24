@@ -49,32 +49,35 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $categories = array();
         $articles   = array();
-        $limit      = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_load_categories', 0)) {
-            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $moduleName = $this->request->vs(0);
+        if(empty($moduleName)) $moduleName = 'article';
+        $limit      = VSSetting::s($moduleName . '_public_index_limit', 10);
+
+        if (VSSetting::s($moduleName . '_public_view_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule($moduleName);
             // Remove root category
             VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
             $articles = $this->model->loadForCategories($categories, $limit);
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent articles
-            $loadCategory = VSSetting::s($this->request->vs(0) . '_public_view_index_recent_load_category', 0);
-            $articles     = $this->model->virtualFilters(array($this->request->vs(0)))
+            $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+            $articles     = $this->model->virtualFilters(array($moduleName))
                 ->getRecent($limit, $loadCategory, array(), true);
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-        $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
-        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
-        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
-        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
+        $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Bài viết'));
+        $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Bài viết'));
+        $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Bài viết'));
+        $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'bài viết, bai viet'));
 
         $this->view->render('Article/home', array(
             'articles'   => $articles,
