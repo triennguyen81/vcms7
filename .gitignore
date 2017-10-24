@@ -30,3 +30,4 @@ exchange-detail.php
 *.zip
 /*.ico
 /robots.txt
+/google*.html
