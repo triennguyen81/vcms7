@@ -42,6 +42,19 @@ class VSAdmin extends VSModelBackend
      */
     public $login;
 
+    public static function getPublicBarHTML() {
+        $admin = self::getInstance();
+
+        if(null === $admin->_authenticated) return '';
+
+        return '<script type="text/javascript">
+        var $baseURL = \''.BASE_URL.'\';
+        var $path = \''. VSRequest::get('vs').'\';
+        var $langCode = \''.VSLanguagePublic::getInstance()->getLanguage()->getCode().'\';
+        $vs.AdminPanel();
+        </script>';
+    }
+
     /**
      * Loading permission data for current logged in admin.
      */
