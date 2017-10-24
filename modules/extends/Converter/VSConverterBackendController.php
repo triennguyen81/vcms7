@@ -93,7 +93,7 @@ class VSConverterBackendController extends VSControllerBackend
     public function convert()
     {
         $convertModule = $this->request->vs(2);
-        $listModules   = VSConverterModule::LIST;
+        $listModules   = VSConverterModule::LIST_MODS;
 
         if (empty($convertModule)) {
             $data = VSSession::get('converter_modules');
@@ -183,7 +183,7 @@ class VSConverterBackendController extends VSControllerBackend
     public function index()
     {
         $this->view->make(array(
-            'modules' => VSConverterModule::list,
+            'modules' => VSConverterModule::LIST_MODS,
         ));
     }
 
