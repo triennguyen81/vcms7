@@ -57,8 +57,8 @@
                 <thead>
                     <tr>
                         <th style="width: 30px;">{% lang global_header_number = "STT" %}</th>
-                        <th>{% lang pos_roles_user = 'Người dùng' %}</th>
-                        <th style="width: 150px;">{% lang pos_roles_role = 'Vai trò' %}</th>
+                        <th class="pos-role-user">{% lang pos_roles_user = 'Người dùng' %}</th>
+                        <th class="pos-role-role">{% lang pos_roles_role = 'Vai trò' %}</th>
                         <th style="width: 50px;">&nbsp;</th>
                     </tr>
                 </thead>

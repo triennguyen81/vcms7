@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Pos/assets/css/pos.css">
 {% endblock %}
 {% block header %}
     {% if pos.getId %}{% lang pos_edit_header = 'Chỉnh sửa cửa hàng' %}

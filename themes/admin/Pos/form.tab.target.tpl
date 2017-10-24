@@ -5,8 +5,8 @@
             <table class="table table-hover table-striped" style="max-width: 1000px;">
                 <thead>
                     <tr>
-                        <th style="width: 30px;">{% lang pos_no = "STT" %}
-                        <th>{% lang pos_target_product = 'Sản phẩm' %}</th>
+                        <th class="pos-target-no-head">{% lang pos_no = "STT" %}</th>
+                        <th class="pos-target-product">{% lang pos_target_product = 'Sản phẩm' %}</th>
                         {% set weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
                         {% for d in weekdays %}
                         <th style="width: 80px;">{{ d|date('l') }}</th>
@@ -19,7 +19,7 @@
                     {% for target in pos.targets %}
                     <tr>
                         <td class="pos-target-no">{{ loop.index }}</td>
-                        <td>
+                        <td class="pos-target-product">
                             <select data-closing-callback="initProductName" data-id="{{ target.getId }}" data-product-id="{{ target.getProductId }}" style="width: 100%;" class="pos-product-autosave pos-select-product">
                                 <option value="{{ target.getProductId }}" selected>{{ target.getProductTitle }}</option>
                             </select>

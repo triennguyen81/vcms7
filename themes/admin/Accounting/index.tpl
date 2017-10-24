@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Accounting/assets/css/accounting.css">
 {% endblock %}
 {% block header %}{% lang accounting_index_header = 'Kế toán' %}{% endblock %}
 {% block body %}
@@ -18,7 +19,7 @@
                         <tr>
                             <th style="width: 50px">ID</th>
                             <th>{% lang accounting_name = 'Tên tài khoản' %}</th>
-                            <th style="width: 100px">{% lang accounting_action = "Tác vụ" %}</th>
+                            <th class="accounting-list-action" style="width: 100px">{% lang accounting_action = "Tác vụ" %}</th>
                             {# <th>{% lang accounting_currency = "Tiền tệ" %}</th>
                             <th>{% lang accounting_owner = "Chủ tài khoản" %}</th> #}
                             <th class="hidden-xs">{% lang accounting_created_at = "Ngày tạo" %}</th>
@@ -30,8 +31,12 @@
                             <td>{{ row.getId }}</td>
                             <td>{{ row.getTitle }}
                                 <p class="help-block">{{ row.getDescription }}</p>
+                                <div class="btn-group accounting-list-action-mobile">
+                                    <a href="{{ MODULE_URL }}transaction/create/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
+                                    <a href="{{ MODULE_URL }}transaction/view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
+                                </div>
                             </td>
-                            <td class="btn-group">
+                            <td class="accounting-list-action btn-group">
                                 <a href="{{ MODULE_URL }}transaction/create/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
                                 <a href="{{ MODULE_URL }}transaction/view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
                             </td>

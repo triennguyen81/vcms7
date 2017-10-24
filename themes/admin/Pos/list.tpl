@@ -2,6 +2,7 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Pos/assets/css/pos.css">
 {% endblock %}
 {% block header %}{% lang pos_list_header = 'Quản lý cửa hàng' %}{% endblock %}
 {% block body %}

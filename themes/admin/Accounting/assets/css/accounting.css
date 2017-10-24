@@ -1,0 +1,5 @@
+.accounting-list-action-mobile { display: none; }
+@media (max-width: 420px) {
+    .accounting-list-action { display: none; }
+    .accounting-list-action-mobile { display: block; }
+}

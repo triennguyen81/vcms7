@@ -63,7 +63,7 @@ var salesChart       = new Chart(salesChartCanvas, {
                         callback: function($label, $index, $labels) {
                             var $number = $label;
                             var $suffix = '';
-                            if($number > 1000) {
+                            if($number >= 1000 || $number <= -1000) {
                                 $number = $.number($number/1000);
                                 $suffix = 'k';
                             }

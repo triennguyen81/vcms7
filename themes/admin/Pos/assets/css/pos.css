@@ -1,0 +1,13 @@
+#pos-list .pos-list-action-mobile { display: none; }
+#pos-info table>thead>tr>th.pos-role-role { width: 150px; }
+#pos-target table>thead>tr>th.pos-target-no-head { width: 30px; }
+@media (max-width: 420px) {
+    .table-responsive>.table>tbody>tr>td, .table-responsive>.table>tbody>tr>th, .table-responsive>.table>tfoot>tr>td, .table-responsive>.table>tfoot>tr>th, .table-responsive>.table>thead>tr>td, .table-responsive>.table>thead>tr>th { white-space: normal; }
+    #pos-list>thead>tr>th.pos-title,#pos-list>tbody>tr>td.pos-title { min-width: 130px; }
+    #pos-list .pos-list-action { display:  none; }
+    #pos-list .pos-list-action-mobile { display: block; }
+    #pos-info table>thead>tr>th.pos-role-user, #pos-info table>thead>tr>th.pos-role-role { width: 100px; }
+    #pos-target table>thead>tr>th.pos-target-product { width: 100px; }
+    #pos-target table>tbody>tr>td.pos-target-no { width: 30px; }
+    #frm-pos-sale #pos-sale-date { width: 100%; }
+}
