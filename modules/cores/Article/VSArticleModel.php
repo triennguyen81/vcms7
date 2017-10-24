@@ -403,7 +403,7 @@ class VSArticleModel extends VSModelBackend
             if (isset($extra['author'])) {
                 $sql .= 'AND ' . $this->_fieldPrefix . 'author_id=' . $extra['author'] . ' ';
             }
-ddd($sql);
+
             $result = $this->getPagingByCustomSQL($sql);
         }
 
