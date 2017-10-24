@@ -93,7 +93,7 @@ class VSConverterBackendController extends VSControllerBackend
     public function convert()
     {
         $convertModule = $this->request->vs(2);
-        $listModules   = VSConverterModule::list;
+        $listModules   = VSConverterModule::LIST;
 
         if (empty($convertModule)) {
             $data = VSSession::get('converter_modules');
