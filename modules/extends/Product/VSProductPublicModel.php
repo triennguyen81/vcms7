@@ -291,7 +291,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Location
-        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+        if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
             $modelLocation->getByObject($item);
         }
