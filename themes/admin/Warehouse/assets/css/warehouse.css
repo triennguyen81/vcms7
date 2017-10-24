@@ -1,0 +1,5 @@
+.warehouse-list-action-mobile { display: none; }
+@media (max-width: 420px) {
+    .warehouse-list-action { display: none; }
+    .warehouse-list-action-mobile { display: block; }
+}

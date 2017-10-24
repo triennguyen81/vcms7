@@ -1,8 +1,14 @@
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vs.jquery.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}lazyload/lazyload.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
-$("#sticker").sticky({topSpacing: 0, zIndex: 999});
+$(document).ready(function() {
+    $("#sticker").sticky({topSpacing: 0, zIndex: 999});
+
+    lazyload();
+});
+
 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
 // Apply select2 remote search
 $vsAdmin.selectSearch({

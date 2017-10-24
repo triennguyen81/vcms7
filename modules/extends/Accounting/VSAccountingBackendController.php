@@ -412,7 +412,7 @@ class VSAccountingBackendController extends VSControllerERP
         try {
             $transaction = $this->modelTransaction->getItem($transactionId);
             $accounting = $this->model->getItem($transaction->getAccountingId());
-            // ddd($transaction);
+            
             $this->view->render('accounting/Transaction/form', array(
                 'accounting' => $accounting,
                 'transaction' => $transaction
@@ -452,6 +452,7 @@ class VSAccountingBackendController extends VSControllerERP
             $transaction = $this->modelTransaction->getItem($transactionId);
             $accounting = $this->__getAccounting($transaction->getAccountingId());
             $this->model->removeTransaction($accounting, $transactionId);
+
             $this->model->end();
 
             VSAlert::setSuccess(VSString::format(

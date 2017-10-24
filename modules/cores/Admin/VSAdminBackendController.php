@@ -142,7 +142,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function publicBar()
     {
         $result   = array('status' => true);
-        $path     = $this->request->get('path');
+        $path     = trim($this->request->get('path'),'/');
         $langCode = $this->request->get('code');
 
         $realPath  = '';
@@ -200,6 +200,16 @@ class VSAdminBackendController extends VSControllerBackend
                 if ($item->hasField('meta_description')) {
                     $seo['description'] = $item->getMetaDescription();
                 }
+            }
+
+            if ($pathParts[1] == 'category') {
+                $modelCategory = VSModel::load('Category');
+                $category      = $modelCategory->getItem($pathParts[2]);
+
+                $seo = [];
+                $seo['title'] = empty($category->getTitleTag())?$category->getTitle():$category->getTitleTag();
+                $seo['keywords'] = $category->getKeyword();
+                $seo['description'] = empty($category->getDescription())?$category->getIntro():$category->getDescription();
             }
         }
 
@@ -627,7 +637,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $admin = $this->_checkRequestId();
         $data  = $this->request->post();
-// ddd($data);
+
         $valid = array(
             'email'      => 'required|valid_email',
             'first_name' => 'required',
@@ -682,14 +692,12 @@ class VSAdminBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $admins = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 
             VSAlert::setError($errors);
             $this->view->render('admin/form', array(
                 'admin'   => $this->model->parseInput($this->request->post()),
-                'list'   => $admins,
                 'groups' => $groups,
                 'roles'  => $roles,
             ));

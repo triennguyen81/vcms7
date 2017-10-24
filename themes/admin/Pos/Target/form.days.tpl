@@ -13,7 +13,7 @@
             <th style="width: 150px">{% lang pos_target_product = 'Sản phẩm' %}</th>
 			{% set dates = dateRange.toArray(settingTotalDays, false) %}
             {% for date in dates %}
-            <th style="width: 70px;">{{ date.format('m/d') }}</th>
+            <th style="width: 70px;">{{ date.format('d/m') }}</th>
             {% endfor %}
             <th style="width: 50px;">&nbsp;</th>
         </tr>

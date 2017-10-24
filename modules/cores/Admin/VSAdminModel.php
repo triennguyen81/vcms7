@@ -404,7 +404,6 @@ class VSAdminModel extends VSAdmin
         $adminId          = parent::add($data);
 
         if (!VSModule::checkInstall('Permission')) {
-            $this->end();
             return $adminId;
         }
 
@@ -464,25 +463,24 @@ class VSAdminModel extends VSAdmin
 
     private function __addGroups($adminId = 0, $groupIds = array())
     {
-        if (count($groupIds) < 1) {
+        if (empty($adminId) || count($groupIds) < 1) {
             return;
         }
-        // Do nothing if no group ids
 
+        // Do nothing if no group ids
         $sql = 'INSERT INTO ' . $this->_tableAdminGroup . '
             (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'group_id) VALUES ';
 
         $values = array();
-        foreach ($groupIds as $v) {
+        foreach ($groupIds as $groupId) {
             $sql .= '(?,?),';
-            $values[] = $adminId;
-            $values[] = intval($v);
+            $values[] = intval($adminId);
+            $values[] = intval($groupId);
         }
 
         $sql    = rtrim($sql, ',');
         $result = $this->query($sql, $values);
-        if (!$result) {
-            $this->back();
+        if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình thêm Admin vào nhóm', 'admin_insert_group_error');
         }
     }

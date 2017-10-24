@@ -291,7 +291,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Location
-        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+        if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
             $modelLocation->getByObject($item);
         }
@@ -751,12 +751,13 @@ class VSProductPublicModel extends VSModelPublic
         return $products;
     }
 
-    public function searchTitle($keyword = '')
+    public function searchTitle($keyword = '', $paging = false)
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
             'status'     => 1,
             'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            'paging'     => $paging,
         );
 
         return $this->search($keyword, array('title', 'sku'), $filters);

@@ -52,6 +52,7 @@
         <div class="social-auth-links text-center">
             <a href="{{ MODULE_URL }}forgotpassword" class="text-center">{% lang admin_forgotpass = "Quên mật khẩu?" %}</a>
         </div>
+        <a href="{{ ROOT_URL }}"><i class="fa fa-angle-double-left"></i> {% lang admin_back_to_home = 'Quay về trang chủ' %}</a>
     </div>
     <!-- /.login-box-body -->
 </div>

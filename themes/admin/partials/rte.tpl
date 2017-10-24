@@ -19,6 +19,7 @@ tinymce.init({
     image_dimensions: true,
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
     paste_retain_style_properties:"all",
+    entity_encoding: 'raw',
     {% if SETTING.s('article_content_css','') is not empty %}
     content_css: [
         '{{ SETTING.s('article_content_css','') }}'

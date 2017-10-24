@@ -78,6 +78,8 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'bài viết, bai viet'));
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
 
         $this->view->render('Article/home', array(
             'articles'   => $articles,
@@ -132,6 +134,10 @@ class VSArticlePublicController extends VSControllerPublic
         // set page title
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
+        $this->view->setMetaDescription($category->getDescription());
+        $this->view->setMetaKeyword($category->getKeyword());
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
         $this->view->make($vars);
     }
 

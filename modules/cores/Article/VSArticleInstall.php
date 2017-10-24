@@ -32,7 +32,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bài viết');
         $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion('1.5'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.5.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
@@ -59,7 +59,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
                 ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
-                ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
+                ->addColumn('description')->setVarchar(1024)->addComment('Thẻ meta mô tả')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
@@ -94,6 +94,9 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('date')
                 ->addIndex(array('article_id', 'date'))->unique()
                 ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.5.1')
+            ->addTable('articles')
+                ->modifyColumn('description')->setVarchar(160)->addComment('Thẻ meta mô tả')
         ;
         parent::_init();
     }

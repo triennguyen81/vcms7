@@ -83,6 +83,8 @@ class VSLanguage extends VSModelBackend
      */
     public function getByCode($languageCode = '')
     {
+        if(empty($languageCode)) return false;
+        
         $languageData = $this->get(array(), array($this->_fieldPrefix . 'code' => $languageCode));
 
         if (empty($languageData)) {

@@ -15,7 +15,7 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
      protected $_primaryKey     = 'pos_target_weekdays_id';
      protected $_fieldPrefix    = 'pos_target_weekdays_';
 
-     public function getByTarget(VSPosTargetEntity $target) {
+     public function loadByTarget(VSPosTargetEntity $target) {
          $data = $this->first(array(), array(
              $this->_fieldPrefix.'target_id' => $target->getId()
          ));

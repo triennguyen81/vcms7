@@ -145,8 +145,10 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Sản phẩm'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
-        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
-        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
+        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Sản phẩm'));
+        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0)));
 
         $this->view->make($vars);
     }
@@ -197,6 +199,8 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setTitleTag($parentCategory->getTitleTag() ? $parentCategory->getTitleTag() : $parentCategory->getTitle());
             $this->view->setMetaDescription($parentCategory->getDescription());
             $this->view->setMetaKeyword($parentCategory->getKeyword());
+            // Set canonical URL
+            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/categories/' . $parentCategory->getId()));
 
             $this->view->make(array(
                 'parentCategory' => $parentCategory,
@@ -269,6 +273,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setTitleTag($category->getTitleTag() ? $category->getTitleTag() : $category->getTitle());
         $this->view->setMetaDescription($description);
         $this->view->setMetaKeyword($category->getKeyword());
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/category/' . $category->getId()));
 
         $categoryIds = [];
         if (VSSetting::s('product_public_category_get_product_in_descendants', 0)) {
@@ -369,6 +375,8 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
             $this->view->setMetaDescription($product->getMetaDescription());
             $this->view->setMetaKeyword($product->getMetaKeyword());
+            // Set canonical URL
+            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/detail/' . $product->getId()));
 
             // Increase view
             if (VSSetting::s($this->request->vs(0) . '_view_tracking', 0)) {

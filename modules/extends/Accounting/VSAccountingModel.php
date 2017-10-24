@@ -67,6 +67,7 @@ class VSAccountingModel extends VSModelERP
 
     /**
      * Remove a transaction from an accounting account.
+     * This function also update the balance of account.
      * @param  VSAccountingEntity $accounting
      * @param  integer            $transactionId
      * @return VSAccountingTransactionEntity - The deleted transaction.
@@ -102,10 +103,12 @@ class VSAccountingModel extends VSModelERP
         // Identify deposit or withdraw
         if ($data['type'] == VSAccountingTransactionType::DEPOSIT) {
             $data['deposit'] = $data['amount'];
-            $balanceValue = $data['amount'] - $transaction->getDeposit();
+            $data['withdraw'] = 0;
+            $balanceValue = $data['amount'] - $transaction->getDeposit() + $transaction->getWithdraw();
         } else {
+            $data['deposit'] = 0;
             $data['withdraw'] = $data['amount'];
-            $balanceValue = $transaction->getWithdraw() - $data['amount'];
+            $balanceValue = $transaction->getWithdraw() - $data['amount'] - $transaction->getDeposit();
         }
 
         $data['balance'] = $transaction->getBalance() + $balanceValue;

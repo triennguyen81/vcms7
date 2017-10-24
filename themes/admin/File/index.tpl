@@ -92,7 +92,7 @@
 									<img src="{{ file.getURL }}" alt="{{ file.getName }}" class="thumbnail" />
 								{% else %}
 									<a href="{{ file.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-										<img src="{{ file.getThumbURL(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" style="max-width:100px" />
+										<img src="{{ ADMIN_THEME_URL }}assets/img/ajax-loader.gif" data-src="{{ file.getURL }}" alt="{{ file.getName }}" class="thumbnail lazyload" style="max-width:100px" />
 									</a>
 								{% endif %}
 							</td>

@@ -75,14 +75,14 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     {
         VSSetting::s('global_language_default_admin', 'vi');
         VSSetting::s('global_language_default_public', 'vi');
-        VSSetting::s('global_public_email_driver', 'smtp');
-        VSSetting::s('global_public_email_host', 'smtp.gmail.com');
-        VSSetting::s('global_public_email_port', '587');
-        VSSetting::s('global_public_email_from_address', 'cms@vietsol.net');
-        VSSetting::s('global_public_email_from_name', 'Admin');
-        VSSetting::s('global_public_email_encryption', 'tls');
-        VSSetting::s('global_public_email_username', 'cms@vietsol.net');
-        VSSetting::s('global_public_email_password', 'csm@kt2015');
+        VSSetting::s('email_public_driver', 'smtp');
+        VSSetting::s('email_public_host', 'smtp.gmail.com');
+        VSSetting::s('email_public_port', '587');
+        VSSetting::s('email_public_from_address', 'cms@vietsol.net');
+        VSSetting::s('email_public_from_name', 'Viet Solution');
+        VSSetting::s('email_public_encryption', 'tls');
+        VSSetting::s('email_public_username', 'cms@vietsol.net');
+        VSSetting::s('email_public_password', 'csm@kt2015');
         VSSetting::s('global_google_site_verification', '');
         VSSetting::s('global_google_analytics_code', '');
         VSSetting::s('global_meta_author', 'Viet Solution');

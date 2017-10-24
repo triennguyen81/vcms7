@@ -75,7 +75,7 @@ $(document).ready(function() {
     // For numeric
     $('#frm-product').submit(function(){
         $('.vsnumber').each(function(){
-            $(this).val($(this).autoNumeric('get'));
+            $(this).val(AutoNumeric.unformat($(this).val()));
         });
     });
     // Submit types
@@ -85,7 +85,7 @@ $(document).ready(function() {
 
     // autoNumeric with defaults
     // $('.vsnumber').autoNumeric('init');
-    AutoNumeric.multiple('.vsnumber', {
+    new AutoNumeric('.vsnumber', {
         decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
     });
 

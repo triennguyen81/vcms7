@@ -8,6 +8,8 @@
 /languages
 /languages/*
 /config/*.ini
+/config/*.conf
+/config/site.constants.php
 /config/setting/*.ini
 /uploads
 /uploads/*
@@ -27,3 +29,5 @@ exchange-detail.php
 /modules/rest/*
 *.zip
 /*.ico
+/robots.txt
+/google*.html

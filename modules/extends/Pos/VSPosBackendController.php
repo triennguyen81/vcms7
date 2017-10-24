@@ -294,7 +294,10 @@ class VSPosBackendController extends VSControllerERP
         VSJson::process(function () {
             $targetId = $this->request->post('target_id');
 
+            $dateRange = $this->getDateRange();
             $target = $this->modelTarget->getItem($targetId);
+            $this->modelTargetDay->loadByTarget($target, $dateRange);
+            
             // Get saved date range
             $startDate   = $this->getStartDate();
             $endDate     = $this->getEndDate();
@@ -347,27 +350,20 @@ class VSPosBackendController extends VSControllerERP
         });
     }
 
+    /**
+     * Quick save for sale item detail.
+     */
     private function __saveSaleDetail()
     {
         VSJson::process(function () {
             $itemId   = $this->request->post('item_id');
             $quantity = intval($this->request->post('quantity'));
 
-            $modelOrder     = VSModel::load('Order');
-            $modelOrderItem = VSModel::load($modelOrder, 'Item');
+            $this->modelSale->start();
+            $item = $this->modelSale->editDetail($itemId, $quantity);
+            $this->modelSale->end();
 
-            $item  = $modelOrderItem->getItem($itemId);
-            $total = $item->getSellPrice() * $quantity;
-
-            $modelOrderItem->start();
-            $modelOrderItem->edit($item->getId(), array(
-                'quantity' => $quantity,
-                'total'    => $total,
-            ));
-
-            $modelOrderItem->end();
             // Reload item
-            $item              = $modelOrderItem->getItem($itemId, true);
             $result['message'] = $this->lang->t('global_saved', 'Đã lưu');
             $result['item']    = $item->toArray();
 
@@ -493,24 +489,25 @@ class VSPosBackendController extends VSControllerERP
         VSRedirect::to($this->request->get('back'));
     }
 
+    /**
+     * Remove a sale detail (item in an order).
+     */
     private function __deleteSaleDetail()
     {
         $itemId = $this->request->vs(3);
 
         try {
-            $modelOrder     = VSModel::load('Order');
-            $modelOrderItem = VSModel::load($modelOrder, 'Item');
+            $this->modelSale->start();
+            $order = $this->modelSale->removeDetail($itemId);
+            $this->modelSale->end();
 
-            $item  = $modelOrderItem->getItem($itemId);
-            $order = $modelOrder->getItem($item->getOrderId());
-
-            $modelOrderItem->start();
-            $modelOrderItem->remove($item->getId());
-            $modelOrderItem->end();
+            $item = VSArray::first($order->items());
+            $productTitle = '';
+            if(!empty($item)) $productTitle = $item->getProductTitle();
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('pos_order_detail_delete_success', 'Sản phẩm <b>%s</b> đã bị xoá khỏi ghi nhận bán hàng với mã <b>%s</b>'),
-                $item->getProductTitle(), $order->getCode()
+                $productTitle, $order->getCode()
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());

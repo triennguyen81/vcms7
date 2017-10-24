@@ -106,9 +106,8 @@ class VSBannerModel extends VSModelBackend
         $key = VSString::filterDataKey($key);
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $data = $this->get(array(), array(
-            $this->_fieldPrefix . 'key'    => $key,
             $this->_fieldPrefix . 'lang'    => $langCode,
-
+            $this->_fieldPrefix . 'key'    => $key,
         ));
 
         if(empty($data)) {

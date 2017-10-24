@@ -10,8 +10,9 @@ a .info-box-number { color: #3c8dbc; font-weight: bold; }
 #sales-chart-legend ul li:first-child span { vertical-align: middle; height: 3px; }
 
 @media (max-width: 420px) {
-    #pos-summary .col-xs-6 { width: 100%; }
+    #pos-header-options .col-xs-6, #pos-summary .col-xs-6 { width: 100%; }
     #pos-header-options .form-group { max-width: 300px; }
+    #sales-chart-legend ul li { width: 200px; }
 }
 @media (min-width: 768px) {
     .sidebar-collapse #pos-summary .col-sm-12 { width: 50%; }

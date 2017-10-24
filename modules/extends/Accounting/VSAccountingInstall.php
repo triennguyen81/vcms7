@@ -53,7 +53,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id chủ tài khoản')
                 ->addAbstractRelationship() // Account can be also belong to an object like store, business, etc.
                 ->addColumn('is_default')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Tài khoản mặc định hoặc tài khoản chính')
-                ->addColumn('balance')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment('Số dư tài khoản')
+                ->addColumn('balance')->setDecimal()->notNull()->defaultValue(0)->addComment('Số dư tài khoản')
                 ->addColumn('currency_id')->setTinyInt(3)->unsigned()->addComment('Id tiền tệ chính sử dụng cho tài khoản')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
                 ->addIndex('owner_id')

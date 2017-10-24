@@ -1,10 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Pos/assets/css/pos.css">
 {% endblock %}
 {% block header %}{% lang pos_form_sale_header = 'Ghi nhận bán hàng' %}{% endblock %}
 {% block body %}
-<form id="frm-warehouse-deposit" action="{{ MODULE_URL }}sale/add" method="post">
+<form id="frm-pos-sale" action="{{ MODULE_URL }}sale/add" method="post">
 <input type="hidden" name="pos_id" value="{{ pos.getId }}" />
 <div class="col-lg-12" style="max-width: 1040px">
     <div class="box box-info">
@@ -24,7 +25,7 @@
         <!-- /.box-header -->
         <div class="box-body">
             <div class="row form-group">
-                <div class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
+                <div id="pos-sale-date" class="col-md-3 col-sm-6 col-xs-6" style="max-width: 220px;">
                     <label>{% lang pos_sale_date = 'Ngày ghi nhận' %}</label>
                     <div class="input-group">
                         <div class="input-group-addon">

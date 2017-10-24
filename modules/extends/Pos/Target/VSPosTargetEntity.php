@@ -14,7 +14,7 @@ class VSPosTargetEntity extends VSEntity {
 	protected $_dayTargets = array();
 
 	protected $_totalQuantityTarget = array();
-	protected $_totalSalesTarget = array();
+	protected $_totalSaleTarget = array();
 
 	protected $_product = null;
 
@@ -36,28 +36,34 @@ class VSPosTargetEntity extends VSEntity {
 		$this->_product = $product;
 	}
 
-	public function totalSaleByDateRange(VSDateTimeRange $dateRange) {
-		$stringDateRange = $dateRange->toString('Y-m-d','-');
-		if(isset($this->_totalSaleTarget[$stringDateRange])) return $this->_totalSaleTarget[$stringDateRange];
-
+	private function __calculateTotal(VSDateTimeRange $dateRange, $stringDateRange) {
 		$totalDays = $dateRange->getTotalDays();
 		// Clone start date so it won't affect the value
 		$date = clone $dateRange->getStartDate();
 
 		$totalQuantityTarget = 0;
 		$totalSaleTarget = 0;
-		for($i=0; $i < $totalDays; $i++) {
+		for($i = 0; $i < $totalDays; $i++) {
 			$date->addDay($i);
 			$dayQuantityTarget = $this->dayQuantity($date);
 			$totalQuantityTarget += $dayQuantityTarget;
+
 			$daySaleTarget = $dayQuantityTarget*$this->getPriceAt($date);
 			$totalSaleTarget += $daySaleTarget;
 		}
 
 		$this->_totalQuantityTarget[$stringDateRange] = $totalQuantityTarget;
 		$this->_totalSaleTarget[$stringDateRange] = $totalSaleTarget;
+	}
 
-		return $totalSaleTarget;
+	public function totalSaleByDateRange(VSDateTimeRange $dateRange) {
+		$stringDateRange = $dateRange->toString('Y-m-d','-');
+		// Don't know why get from cache it return wrong number
+		// if(isset($this->_totalSaleTarget[$stringDateRange])) return $this->_totalSaleTarget[$stringDateRange];
+
+		$this->__calculateTotal($dateRange, $stringDateRange);
+
+		return $this->_totalSaleTarget[$stringDateRange];
 	}
 
 	public function getPriceAt(VSDateTime $time) {
@@ -94,25 +100,9 @@ class VSPosTargetEntity extends VSEntity {
 		$stringDateRange = $dateRange->toString('Y-m-d','-');
 		if(isset($this->_totalQuantityTarget[$stringDateRange])) return $this->_totalQuantityTarget[$stringDateRange];
 
-		$totalDays = $dateRange->getTotalDays();
-		// Clone start date so it won't affect the value
-		$date = clone $dateRange->getStartDate();
+		$this->__calculateTotal($dateRange, $stringDateRange);
 
-		$totalQuantityTarget = 0;
-		$totalSaleTarget = 0;
-		for($i=0; $i < $totalDays; $i++) {
-			$date->addDay($i);
-			$dayQuantityTarget = $this->dayQuantity($date);
-			$totalQuantityTarget += $dayQuantityTarget;
-
-			$daySaleTarget = $dayQuantityTarget*$this->getPriceAt($date);
-			$totalSaleTarget += $daySaleTarget;
-		}
-
-		$this->_totalQuantityTarget[$stringDateRange] = $totalQuantityTarget;
-		$this->_totalSaleTarget[$stringDateRange] = $totalSaleTarget;
-
-		return $totalQuantityTarget;
+		return $this->_totalQuantityTarget[$stringDateRange];
 	}
 
 	public function daySale(VSDateTime $date) {

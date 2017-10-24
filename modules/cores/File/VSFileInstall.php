@@ -33,7 +33,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('File');
         $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion('2.0.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('2.0.4'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin', 'Category'));
         parent::__construct();
@@ -203,6 +203,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addTable('file_data')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+        ->addVersion('2.0.4')
+            ->addTable('file_data')
+                ->addIndex(array('object_type','object_id','featured'))
         ;
         parent::_init();
     }

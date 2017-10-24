@@ -422,31 +422,35 @@ class VSModel
             $pageSize = VSSetting::s('global_default_pagesize', 15);
         }
 
-        $currentPage = intval(VSRequest::get('page'));
-        if ($currentPage < 1) {
-            $currentPage = 1;
-        }
-
-        $startRow = ($currentPage - 1) * $pageSize;
-
-        $select = VSString::removeFirst(VSString::getFirst($sql, 'FROM '), ' ');
-        $altSql = VSString::replace($sql, $select, 'COUNT(*) as numrows ');
-        $altSql = VSString::removeLast($altSql, ' ORDER BY');
-        // $altSql = VSString::removeLast($altSql, ' GROUP BY');
-
-        $result = $this->query($altSql);
-        if (count($result) > 1) {
-            $this->_totalRows = count($result);
-        } else {
-            $this->_totalRows = current($result)['numrows'];
-        }
-
-        if ($startRow > $this->_totalRows) {
-            $startRow = $this->_totalRows - $pageSize;
-        }
-
-        if ($startRow < 0) {
+        if (false === $paging) {
             $startRow = 0;
+        } else {
+            $currentPage = intval(VSRequest::get('page'));
+            if ($currentPage < 1) {
+                $currentPage = 1;
+            }
+
+            $startRow = ($currentPage - 1) * $pageSize;
+
+            $select = VSString::removeFirst(VSString::getFirst($sql, 'FROM '), ' ');
+            $altSql = VSString::replace($sql, $select, 'COUNT(*) as numrows ');
+            $altSql = VSString::removeLast($altSql, ' ORDER BY');
+            // $altSql = VSString::removeLast($altSql, ' GROUP BY');
+
+            $result = $this->query($altSql);
+            if (count($result) > 1) {
+                $this->_totalRows = count($result);
+            } else {
+                $this->_totalRows = current($result)['numrows'];
+            }
+
+            if ($startRow > $this->_totalRows) {
+                $startRow = $this->_totalRows - $pageSize;
+            }
+
+            if ($startRow < 0) {
+                $startRow = 0;
+            }
         }
 
         $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
@@ -777,6 +781,12 @@ class VSModel
             $pageSize = VSSetting::s('global_' . $type . '_default_pagesize', 15);
         }
 
+        $paging = true;
+        if (isset($extra['paging'])) {
+            $paging = $extra['paging'];
+            unset($extra['paging']);
+        }
+
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
@@ -819,10 +829,7 @@ class VSModel
             $startRow = 0;
         }
 
-        if (!isset($extra['paging'])) {
-            $extra['paging'] = true;
-        }
-        if (true === $extra['paging']) {
+        if ($paging === true) {
             // Setting start row and limit record set
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging

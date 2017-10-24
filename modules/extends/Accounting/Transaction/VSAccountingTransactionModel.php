@@ -197,15 +197,14 @@ class VSAccountingTransactionModel extends VSModelERP {
      }
 
      public function balanceTransactions(VSAccountingTransactionEntity $transaction, $balanceValue = 0) {
-        //  ddd($balanceValue);
          $sql = 'UPDATE '.$this->_tableName.' SET
             '.$this->_fieldPrefix.'balance = '.$this->_fieldPrefix.'balance + (?)
             WHERE '.$this->_fieldPrefix.'date >= ?
-            AND '.$this->_fieldPrefix.'number >= ?
+            AND '.$this->_fieldPrefix.'number > ?
             AND '.$this->_fieldPrefix.'accounting_id = ?';
 
          $result = $this->query($sql, array(
-             $this->doQuote($balanceValue), $transaction->getDate(),
+             intval($balanceValue), $transaction->getDate(),
              $transaction->getNumber(), $transaction->getAccountingId()
          ));
 
@@ -400,9 +399,9 @@ class VSAccountingTransactionModel extends VSModelERP {
 
          $sql = 'SELECT * FROM '.$this->_tableName.' t
             LEFT JOIN '.$this->_tableReceipt.' tr
-            ON tr.'.$this->_receiptPrefix.'transaction_id=t.'.$this->_primaryKey.'
+            ON tr.'.$this->_receiptPrefix.'transaction_id = t.'.$this->_primaryKey.'
             LEFT JOIN '.$this->_tableCategory.' tc
-            ON tc.'.$this->_prefixCategory.'id=t.'.$this->_fieldPrefix.'category_id
+            ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id
             '.VSString::implode(' ', $joins).'
             WHERE '.VSString::implode(' AND ', $conditions).'
             ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';

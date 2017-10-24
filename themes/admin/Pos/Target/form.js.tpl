@@ -86,6 +86,23 @@ var targetWeekDayCreateProduct = function(data) {
     }
 };
 
+// Auto save for old target
+$('body').on('change','.pos-target-autosave', function() {
+    var $url = '{{ MODULE_URL }}changetarget';
+    var $input = $(this);
+
+    $vsAdmin.post($url, {
+        data: { target_id: $(this).data('target-id'), weekdays_target_id: $(this).data('id'), day: $(this).data('day'), target: $(this).val() },
+        success: function() {},
+        fail: function($response) {
+            var $message = $('<span class="text-red"/>');
+            $message.text($response.message);
+            $input.parents('tr').children('td:nth-child(2)').append($message);
+        }
+    })
+});
+
+
 $('.target-day-autosave').change(function(){
     var $url = '{{ MODULE_URL }}targetday';
     $vsAdmin.post($url, {

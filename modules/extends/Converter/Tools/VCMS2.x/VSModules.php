@@ -11,7 +11,7 @@
 
 class VSConverterModule
 {
-    const LIST = array(
+    const LIST_MODS = array(
         'contact' => array('Contact'),
         'file'     => array('File'),
         'webdesign' => array('Article')

@@ -92,6 +92,8 @@ class VSCache
         $output = file_get_contents($cachePath);
         $output = gzuncompress($output);
 
+        $output .= VSAdmin::getPublicBarHTML();
+
         echo $output;
         exit();
     }
