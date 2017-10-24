@@ -979,7 +979,10 @@ class VSPathModel extends VSPath
         $data['alias'] = VSString::replace($data['alias'], BASE_URL);
 
         // Slugify real & alias
-        $data['alias'] = $this->doInputSlug($data['alias']);
+        if(!VSString::has($data['alias'],'http://') && !VSString::has($data['alias'],'http://')) {
+            $data['alias'] = $this->doInputSlug($data['alias']);
+        }
+
         if ($data['real'] == $data['alias']) {
             throw new VSException(
                 'Đường dẫn nguồn và đích trùng nhau',

@@ -454,7 +454,9 @@ class VSPathBackendController extends VSControllerBackend
         $inputAlias = VSString::replace($inputAlias, BASE_URL);
 
         // Slugify real & alias
-        $inputAlias = $this->model->doInputSlug($inputAlias);
+        if(!VSString::has($inputAlias,'http://') && !VSString::has($inputAlias,'http://')) {
+            $inputAlias = $this->model->doInputSlug($inputAlias);
+        }
 
         // Get conflict paths and display solutions
         $paths = $this->model->getConflictPaths($inputReal, $inputAlias);
