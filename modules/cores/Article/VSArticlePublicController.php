@@ -79,7 +79,9 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'bài viết, bai viet'));
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
+        $canonical = VSURL::base();
+        if(!empty($$this->request->vs(0))) $canonical .= VSPath::getInstance()->getAlias($moduleName);
+        $this->view->setCanonical($canonical);
 
         $this->view->render('Article/home', array(
             'articles'   => $articles,

@@ -178,7 +178,7 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setSlugFormat(VSSetting::s($moduleName . '_slug_format', '%detail%/%itemname%'));
             $this->model->setModuleName($moduleName);
             foreach ($items as $item) {
-                $detailPath = $moduleName . '/detail/' . $item->getId();
+                $detailPath = $moduleName . '/detail/'.$item->getId();
                 $itemPath   = $path->getByReal($detailPath, VSPath::NON_REDIRECT);
                 $aliasPath  = $this->model->buildSlug($item);
                 if (false === $itemPath) {
