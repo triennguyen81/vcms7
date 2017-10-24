@@ -766,12 +766,14 @@ class VSModel
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
-        foreach ($columns as $c) {
-            $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
+        $whereSql  = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+        if(VSSetting::s('search_use_like',0)) {
+            foreach ($columns as $c) {
+                $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
+            }
+
+            $whereSql = '('.$whereSql.' OR ' . VSString::implode(' OR ', $orSql).')';
         }
-        $whereSql .= ' OR ' . VSString::implode(' OR ', $orSql);
-        $whereSql .= ')';
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
         if (!empty($extra['pagesize'])) {
