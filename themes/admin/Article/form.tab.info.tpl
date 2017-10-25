@@ -55,7 +55,7 @@
                     <div class="radio">
                         <label>
                             <input checked type="radio" name="publish" value="0" />
-                            {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
+                            {% if not article.getId %}{% lang article_publish_immediately = "Ngay lập tức" %}
                             {% else %}
                             {{ article.getPublishedAt|date('d/m/Y H:i:s') }}
                             {% endif %}
