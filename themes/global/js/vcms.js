@@ -87,7 +87,7 @@ var $vs = {
         // Loading Google Map script
         // Default Viet Solution's API Key
         if (!$vs.isDefined($data.apiKey)) $data.apiKey = 'AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM';
-        var $googleMapScriptURL = 'https://maps.googleapis.com/maps/api/js?key=' + $data.apiKey;
+        var $googleMapScriptURL = 'https://maps.googleapis.com/maps/api/js?sensor=false&key=' + $data.apiKey;
         $.getScript($googleMapScriptURL).done(function(script, textStatus) {
             var $geoCoder = new google.maps.Geocoder();
             var $latlng = new google.maps.LatLng($data.latitude, $data.longitude);
@@ -162,7 +162,7 @@ $vs.autoActivateMenu();
 */
 $.ctrl = function(key, callback, args) {
     $(document).keydown(function(e) {
-        if(!args) args=[]; // IE barks when args is null 
+        if(!args) args=[]; // IE barks when args is null
         if(e.keyCode == key.charCodeAt(0) && e.ctrlKey) {
             callback.apply(this, args);
             return false;
@@ -190,4 +190,3 @@ $(document).on("keydown", function(e){
        return false;
     }
 });
-
