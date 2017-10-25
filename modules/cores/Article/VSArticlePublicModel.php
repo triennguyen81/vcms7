@@ -183,6 +183,30 @@ class VSArticlePublicModel extends VSModelPublic
     }
 
     /**
+     * Get article by a specified category. This also add article to category as children.
+     * @param  VSCategoryEntity $category
+     * @param  integer          $limit
+     * @return array - List of VSArticleEntity
+     */
+    public function loadByCategory(VSCategoryEntity $category, $limit = 5) {
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_tableCategory . ' co
+            ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey .'
+            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() .'
+            ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        $articles = array();
+        foreach($data as $row) {
+            $article = $this->parseEntity($row);
+            $category->addChild($article);
+            $articles[$article->getId()] = $article;
+        }
+
+        return $articles;
+    }
+
+    /**
      * Load articles for each of categories.
      * @param  array  $categories - List of VSCategoryEntity.
      * @return array             - List of loaded VSArticleEntity.
