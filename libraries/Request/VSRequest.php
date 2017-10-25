@@ -352,7 +352,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function get($key = null, $default = null)
     {
-        return static::lookup($_GET, $key, $default);
+        return ltrim(static::lookup($_GET, $key, $default),'/');
     }
 
     public static function setPost($key, $value = "")
