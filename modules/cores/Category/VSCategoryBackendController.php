@@ -308,7 +308,7 @@ class VSCategoryBackendController extends VSControllerBackend
             ));
             return;
         }
-
+        ddd($data);
         try {
             $this->model->start();
             $category = $this->model->add($data);

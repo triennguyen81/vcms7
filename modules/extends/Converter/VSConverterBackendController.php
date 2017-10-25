@@ -10,7 +10,7 @@
 
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterMapObject' . PHP_EXT;
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterDB' . PHP_EXT;
-require_once __DIR__ . DS . 'Tools' . DS . 'VCMS2.x' . DS . 'VSModules' . PHP_EXT;
+require_once __DIR__ . DS . 'Tools' . DS . 'VQMOD2.x' . DS . 'VSModules' . PHP_EXT;
 
 class VSConverterBackendController extends VSControllerBackend
 {
@@ -100,7 +100,7 @@ class VSConverterBackendController extends VSControllerBackend
 
             foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath  = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                $converterPath  = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
                 if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);
                     VSSession::set('converter_modules', $data);
@@ -123,7 +123,7 @@ class VSConverterBackendController extends VSControllerBackend
 
         $convertModule = ucfirst($convertModule);
 
-        $converterPath = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
+        $converterPath = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
         require_once $converterPath;
 
         $converterClass = 'VS' . $convertModule . 'Converter';
