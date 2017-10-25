@@ -45,34 +45,34 @@ class VSConverterBackendController extends VSControllerBackend
 
     public function custom()
     {
-        $customToolPath = __DIR__ . DS . "CustomTools" . DS;
-        $toolName       = ucfirst(VSString::removeLast($this->request->vs(2), "?"));
-        $toolClass      = VS . $toolName . "Converter";
+        $customToolPath = __DIR__ . DS . 'CustomTools' . DS;
+        $toolName       = ucfirst(VSString::removeLast($this->request->vs(2), '?'));
+        $toolClass      = VS . $toolName . 'Converter';
         $toolFilename   = VS . $toolName . PHP_EXT;
         $toolPath       = $customToolPath . $toolFilename;
 
         try {
             if (!VSFile::exists($toolPath)) {
-                throw new VSException(__METHOD__ . " - File not found: " . $toolPath);
+                throw new VSException(__METHOD__ . ' - File not found: ' . $toolPath);
             }
 
             require_once $toolPath;
             if (!class_exists($toolClass)) {
-                throw new VSException(__METHOD__ . " - Class not found: " . $toolClass);
+                throw new VSException(__METHOD__ . ' - Class not found: ' . $toolClass);
             }
 
             $converter = new $toolClass;
             if (!method_exists($converter, 'run')) {
-                throw new VSException(__METHOD__ . " - Method not found: " . $toolClass . "::run");
+                throw new VSException(__METHOD__ . ' - Method not found: ' . $toolClass . '::run');
             }
 
             $converter->run($this);
-            VSAlert::setSuccess("Converting by custom tool [" . $toolName . "] successfully!");
+            VSAlert::setSuccess('Converting by custom tool [' . $toolName . '] successfully!');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to("importer");
+        VSRedirect::to('importer');
     }
 
     public function postMap()
@@ -151,7 +151,7 @@ class VSConverterBackendController extends VSControllerBackend
     //     $data = $this->request->post();
     //
     //     VSSession::set('import_data', $data);
-    //     VSRedirect::to("importer/convert");
+    //     VSRedirect::to('importer/convert');
     // }
     //
     // public function getColumns() {
