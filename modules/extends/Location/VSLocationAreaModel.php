@@ -63,12 +63,14 @@ class VSLocationAreaModel extends VSBinaryTree
 
     public function add($data = array())
     {
-        // If parent id is empty
-        if (empty($data['parent_id'])) {
-            throw new VSException(__METHOD__ . ' - Parent id is empty');
+        // If parent id is empty, specify it as root
+        $parentId = intval($data['parent_id']);
+        if (empty($parentId)) {
+            $parent   = $this->getRoot();
+            $parentId = $parent->getId();
         }
 
-        $area = $this->appendChild($data['parent_id'], $data);
+        $area = $this->appendChild($parentId, $data);
 
         return $area;
     }
