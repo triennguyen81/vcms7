@@ -29,10 +29,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @param  string $path - Path to file to download.
      * @return boolean
      */
-    public static function download($path = '') {
+    public static function download($path = '')
+    {
         header('Content-Description: File Transfer');
         header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename="'.basename($path).'"');
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
         header('Expires: 0');
         header('Cache-Control: must-revalidate');
         header('Pragma: public');
@@ -47,8 +48,9 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      * @return boolean
      * @see http://php.net/manual/en/function.rename.php
      */
-    public static function move($source, $destination) {
-        return rename($source,$destination);
+    public static function move($source, $destination)
+    {
+        return rename($source, $destination);
     }
     /**
      * Check if a path is file.
@@ -184,7 +186,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
         $extension    = '.' . self::getExtension($fileNameSafe);
 
-        if ($fileNameSafe === '-$extension') {
+        if ($fileNameSafe === "-$extension") {
             return md5($fileName) . $extension;
         }
 

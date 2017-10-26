@@ -313,6 +313,10 @@ class VSView
                 $result = VSHTML::minify($result);
             }
 
+            if(defined('VS_VCMS') && empty(VSSetting::s('cache_html_enable',0))) {
+                $result .= VSAdmin::getPublicBarHTML();
+            }
+
             echo $result;
             return;
         }

@@ -627,7 +627,7 @@ class VSProductModel extends VSModelBackend
         }
 
         // Location
-        if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
+        if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
             $product       = $this->getItem($productId);
             $modelLocation->addObject($product, $data['location']);

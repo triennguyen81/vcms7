@@ -44,7 +44,7 @@ class VSVirtualModel extends VSVirtual
 
         $model = VSModel::load($module->getParentClass());
         $result = $model->massDelete(array(
-            $model->getFieldPrefix().'virtual' => $module->getParentClass()
+            $model->getFieldPrefix().'virtual' => $module->getClass()
         ));
 
         if($result === false) {

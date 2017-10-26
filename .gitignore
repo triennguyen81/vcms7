@@ -31,3 +31,5 @@ exchange-detail.php
 /*.ico
 /robots.txt
 /google*.html
+/wp-content
+/wp-content/*

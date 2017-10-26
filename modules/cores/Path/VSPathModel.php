@@ -71,7 +71,7 @@ class VSPathModel extends VSPath
         $oldSlug = $oldItem->getSlug();
         // Get path object with old item slug
         $oldItemSlug = $oldItem->getItemSlug(false);
-        
+
         // If old item slug does not exist in path, just add it
         if (false === $oldItemSlug) {
             $this->addPath($newItem);
@@ -206,6 +206,7 @@ class VSPathModel extends VSPath
             $categorySlug                = $this->__getCategorySlug($entity);
             $replaceFormat[$categoryVar] = $categorySlug;
         }
+
         if ($this->__hasVar($slugFormat, $dateVar)) {
             // Setting date, month, day, year
             $currentTime             = strtotime($entity->getCreatedAt());
@@ -978,7 +979,10 @@ class VSPathModel extends VSPath
         $data['alias'] = VSString::replace($data['alias'], BASE_URL);
 
         // Slugify real & alias
-        $data['alias'] = $this->doInputSlug($data['alias']);
+        if(!VSString::has($data['alias'],'http://') && !VSString::has($data['alias'],'http://')) {
+            $data['alias'] = $this->doInputSlug($data['alias']);
+        }
+
         if ($data['real'] == $data['alias']) {
             throw new VSException(
                 'Đường dẫn nguồn và đích trùng nhau',

@@ -11,8 +11,7 @@
         </h3>
         <div id="sticker" class="pull-right">
             <div class="btn-group pull-right">
-                {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                {% else %}<button type="button" name="cancel" class="btn vs-back btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
+                {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
             </div>
         </div>
@@ -80,8 +79,7 @@
     </div><!-- .box-body -->
     <div class="box-footer">
         <div class="btn-group pull-right">
-            {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-            {% else %}<button type="button" name="cancel" class="btn vs-back btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
+            {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
             <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
         </div>
     </div>

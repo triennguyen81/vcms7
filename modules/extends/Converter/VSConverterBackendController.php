@@ -10,7 +10,7 @@
 
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterMapObject' . PHP_EXT;
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterDB' . PHP_EXT;
-require_once __DIR__ . DS . 'Tools' . DS . 'VCMS2.x' . DS . 'VSModules' . PHP_EXT;
+require_once __DIR__ . DS . 'Tools' . DS . 'VQMOD2.x' . DS . 'VSModules' . PHP_EXT;
 
 class VSConverterBackendController extends VSControllerBackend
 {
@@ -45,34 +45,34 @@ class VSConverterBackendController extends VSControllerBackend
 
     public function custom()
     {
-        $customToolPath = __DIR__ . DS . "CustomTools" . DS;
-        $toolName       = ucfirst(VSString::removeLast($this->request->vs(2), "?"));
-        $toolClass      = VS . $toolName . "Converter";
+        $customToolPath = __DIR__ . DS . 'CustomTools' . DS;
+        $toolName       = ucfirst(VSString::removeLast($this->request->vs(2), '?'));
+        $toolClass      = VS . $toolName . 'Converter';
         $toolFilename   = VS . $toolName . PHP_EXT;
         $toolPath       = $customToolPath . $toolFilename;
 
         try {
             if (!VSFile::exists($toolPath)) {
-                throw new VSException(__METHOD__ . " - File not found: " . $toolPath);
+                throw new VSException(__METHOD__ . ' - File not found: ' . $toolPath);
             }
 
             require_once $toolPath;
             if (!class_exists($toolClass)) {
-                throw new VSException(__METHOD__ . " - Class not found: " . $toolClass);
+                throw new VSException(__METHOD__ . ' - Class not found: ' . $toolClass);
             }
 
             $converter = new $toolClass;
             if (!method_exists($converter, 'run')) {
-                throw new VSException(__METHOD__ . " - Method not found: " . $toolClass . "::run");
+                throw new VSException(__METHOD__ . ' - Method not found: ' . $toolClass . '::run');
             }
 
             $converter->run($this);
-            VSAlert::setSuccess("Converting by custom tool [" . $toolName . "] successfully!");
+            VSAlert::setSuccess('Converting by custom tool [' . $toolName . '] successfully!');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to("importer");
+        VSRedirect::to('importer');
     }
 
     public function postMap()
@@ -93,14 +93,14 @@ class VSConverterBackendController extends VSControllerBackend
     public function convert()
     {
         $convertModule = $this->request->vs(2);
-        $listModules   = VSConverterModule::list;
+        $listModules   = VSConverterModule::LIST_MODS;
 
         if (empty($convertModule)) {
             $data = VSSession::get('converter_modules');
 
             foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath  = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                $converterPath  = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
                 if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);
                     VSSession::set('converter_modules', $data);
@@ -123,7 +123,7 @@ class VSConverterBackendController extends VSControllerBackend
 
         $convertModule = ucfirst($convertModule);
 
-        $converterPath = self::TOOL_PATH . 'VCMS2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
+        $converterPath = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
         require_once $converterPath;
 
         $converterClass = 'VS' . $convertModule . 'Converter';
@@ -151,7 +151,7 @@ class VSConverterBackendController extends VSControllerBackend
     //     $data = $this->request->post();
     //
     //     VSSession::set('import_data', $data);
-    //     VSRedirect::to("importer/convert");
+    //     VSRedirect::to('importer/convert');
     // }
     //
     // public function getColumns() {
@@ -183,7 +183,7 @@ class VSConverterBackendController extends VSControllerBackend
     public function index()
     {
         $this->view->make(array(
-            'modules' => VSConverterModule::list,
+            'modules' => VSConverterModule::LIST_MODS,
         ));
     }
 

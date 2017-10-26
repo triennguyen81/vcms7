@@ -1,7 +1,7 @@
 <link href="{{ ADMIN_THEME_URL }}assets/css/admin.css" rel="stylesheet"/>
 <div class="admin-panel">
     <ul>
-        <li><a href="{{ MODULE_URL }}"><i class="fa fa-sign-in"></i> {% lang admin_page = "Trang quản trị" %}</a></li>
+        <li><a href="{{ ADMIN_URL }}"><i class="fa fa-sign-in"></i> {% lang admin_page = "Trang quản trị" %}</a></li>
         <li><a id="new-link" href="#"><i class="fa fa-plus"></i> {% lang admin_new = "Thêm mới" %}</a>
             <div id="new-panel">
                 <ul>

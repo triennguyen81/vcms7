@@ -178,7 +178,7 @@ class VSPathBackendController extends VSControllerBackend
             $this->model->setSlugFormat(VSSetting::s($moduleName . '_slug_format', '%detail%/%itemname%'));
             $this->model->setModuleName($moduleName);
             foreach ($items as $item) {
-                $detailPath = $moduleName . '/detail/' . $item->getId();
+                $detailPath = $moduleName . '/detail/'.$item->getId();
                 $itemPath   = $path->getByReal($detailPath, VSPath::NON_REDIRECT);
                 $aliasPath  = $this->model->buildSlug($item);
                 if (false === $itemPath) {
@@ -454,7 +454,9 @@ class VSPathBackendController extends VSControllerBackend
         $inputAlias = VSString::replace($inputAlias, BASE_URL);
 
         // Slugify real & alias
-        $inputAlias = $this->model->doInputSlug($inputAlias);
+        if(!VSString::has($inputAlias,'http://') && !VSString::has($inputAlias,'http://')) {
+            $inputAlias = $this->model->doInputSlug($inputAlias);
+        }
 
         // Get conflict paths and display solutions
         $paths = $this->model->getConflictPaths($inputReal, $inputAlias);

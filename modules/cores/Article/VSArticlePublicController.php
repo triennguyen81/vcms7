@@ -49,34 +49,39 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $categories = array();
         $articles   = array();
-        $limit      = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_load_categories', 0)) {
-            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $moduleName = $this->request->vs(0);
+        if(empty($moduleName)) $moduleName = 'article';
+        $limit      = VSSetting::s($moduleName . '_public_index_limit', 10);
+
+        if (VSSetting::s($moduleName . '_public_view_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule($moduleName);
             // Remove root category
             VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
             $articles = $this->model->loadByCategories($categories, $limit);
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent articles
-            $loadCategory = VSSetting::s($this->request->vs(0) . '_public_view_index_recent_load_category', 0);
-            $articles     = $this->model->virtualFilters(array($this->request->vs(0)))
+            $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+            $articles     = $this->model->virtualFilters(array($moduleName))
                 ->getRecent($limit, $loadCategory, array(), true);
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-        $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
-        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
-        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
-        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
+        $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Bài viết'));
+        $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Bài viết'));
+        $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Bài viết'));
+        $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'bài viết, bai viet'));
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0)));
+        $canonical = VSURL::base();
+        if(!empty($this->request->vs(0))) $canonical .= VSPath::getInstance()->getAlias($moduleName);
+        $this->view->setCanonical($canonical);
 
         $this->view->render('Article/home', array(
             'articles'   => $articles,
@@ -237,17 +242,9 @@ class VSArticlePublicController extends VSControllerPublic
             // Set category nav
             if (VSSetting::s($this->request->vs(0) . '_detail_show_category_breadcrumb', 1)) {
                 $categories = $article->getParents();
-                // Get first not root parents
-                $firstParent = null;
                 foreach ($categories as $category) {
-                    if (!$category->isRoot()) {
-                        $firstParent = $category;
-                        break;
-                    }
-                }
-
-                if ($firstParent instanceof VSCategoryEntity) {
-                    $this->view->addNav($firstParent->getTitle(), $firstParent->getItemSlug());
+                    if ($category->isRoot()) continue;
+                    $this->view->addNav($category->getTitle(), $category->getItemSlug());
                 }
             }
 

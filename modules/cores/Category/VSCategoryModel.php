@@ -178,10 +178,10 @@ class VSCategoryModel extends VSCategory
         }
 
         $category = $this->updateNode($categoryId, $data);
-        if (!empty($data['files'])) {
+        /*if (!empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($category, $data['files']);
-        }
+        }*/
 
         // $this->__saveAttribute($categoryId, $data);
         VSModel::load('Path')->editPath($oldItem, $category);
