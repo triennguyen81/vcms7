@@ -188,16 +188,17 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer          $limit
      * @return array - List of VSArticleEntity
      */
-    public function loadByCategory(VSCategoryEntity $category, $limit = 5) {
+    public function loadByCategory(VSCategoryEntity $category, $limit = 5)
+    {
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableCategory . ' co
-            ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey .'
-            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() .'
+            ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
+            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
             ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
         $articles = array();
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $article = $this->parseEntity($row);
             $category->addChild($article);
             $articles[$article->getId()] = $article;
@@ -341,6 +342,38 @@ class VSArticlePublicModel extends VSModelPublic
 
         return $articles;
     }
+
+    /**
+     * get items by lits id (with virutal filters)
+     * @param  array   $ids      array of item id
+     * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
+     * @return array             array of item entity
+     */
+    public function getByIds($ids = array(), $pageSize = 0)
+    {
+        $ids = VSArray::removeNull($ids);
+        if (empty($ids)) {
+            return array();
+        }
+
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . implode(',', $ids) . ')';
+
+        if (!empty($this->__virtualFilters) && $this->_entity->hasField('virtual')) {
+            $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, '\'%s\'') . ')';
+        }
+
+        if (empty($pageSize)) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $pageSize, true);
+        }
+
+        $items = $this->parseEntities($data);
+
+        return $items;
+    }
+
     /**
      * Get article by status()
      * @param  array $virtual           - list virtuals
@@ -515,14 +548,14 @@ class VSArticlePublicModel extends VSModelPublic
         /**
          * Determine condition
          */
-        $conditions   = [];
+        $conditions = [];
         // Virtual filter
         // Custom filter
         if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
             $conditions[] = 'a.' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $filters['modules'], '\'%s\'') . ')';
         }
 
-        $langCode    = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $langCode     = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode);
         $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
@@ -546,7 +579,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $needCategoryJoin = false;
         if (!empty($filters['category_ids'])) {
-            $conditions[]      = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
+            $conditions[]     = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
             $needCategoryJoin = true;
         }
 
@@ -602,17 +635,17 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getForSiteMap()
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName;
+        $sql        = 'SELECT * FROM ' . $this->_tableName;
         $conditions = [];
-        if(!empty(VSSetting::s('article_sitemap_ignore_modules',''))) {
-            $ignoreModules = explode(',', VSSetting::s('article_sitemap_ignore_modules',''));
-            $conditions[] .= $this->_fieldPrefix.'virtual NOT IN ('.VSString::implode(',', $ignoreModules, '\'%s\'').')';
+        if (!empty(VSSetting::s('article_sitemap_ignore_modules', ''))) {
+            $ignoreModules = explode(',', VSSetting::s('article_sitemap_ignore_modules', ''));
+            $conditions[] .= $this->_fieldPrefix . 'virtual NOT IN (' . VSString::implode(',', $ignoreModules, '\'%s\'') . ')';
         }
 
         $conditions[] = $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'published_at <= NOW()' .
         ' AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
 
-        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

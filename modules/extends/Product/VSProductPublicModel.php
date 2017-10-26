@@ -815,5 +815,35 @@ class VSProductPublicModel extends VSModelPublic
         return $this->parseEntities($data);
     }
 
+    /**
+     * Get related articles of an product.
+     * @param  integer $productId product id
+     * @param  string  $virtual   get by virtual article
+     * @return array - List of VSArticleEntity
+     */
+    public function getRelatedArticles($productId = 0, $virtuals = null)
+    {
+        if (empty($virtuals)) {
+            $virtuals = array('Article');
+        }
+
+        $productId = intval($productId);
+
+        $sql = 'SELECT ' . $this->__objectPrefix . 'object_id FROM ' . $this->__tableObject .
+        ' WHERE ' . $this->__objectPrefix . 'product_id=?' .
+        ' AND ' . $this->__objectPrefix . 'object_type=?';
+
+        $data = $this->query($sql, array($productId, 'Article'));
+        $ids  = array();
+
+        foreach ($data as $v) {
+            $ids[] = $v[$this->__objectPrefix . 'object_id'];
+        }
+
+        $modelArticle = VSModel::load('Article');
+
+        return $modelArticle->virtualFilters($virtuals)->getByIds($ids);
+    }
+
     use VSProductModelTrait;
 }
