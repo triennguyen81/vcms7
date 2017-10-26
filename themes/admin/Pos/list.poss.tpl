@@ -42,7 +42,7 @@
                         {% endif %}
                     </div>
                 </td>
-                <td class="pos-list-action" class="btn-group">
+                <td class="pos-list-action btn-group">
                     <a href="{{ MODULE_URL }}sale/add/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_input_sale = 'Ghi nhận bán hàng' %}"><i class="fa fa-usd"></i></a>
                     <a href="{{ MODULE_URL }}sale/view/{{ row.getId }}" class="btn btn-info" title="{% lang noedit pos_view_sale = 'Xem hoạt động bán hàng' %}"><i class="fa fa-list"></i></a>
                     {% hasperm 'pos/target/edit' %}

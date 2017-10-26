@@ -18,16 +18,18 @@
             <th rowspan="2" style="width: 50px">{% lang global_delete = 'Xoá' %}</th>
             {% endperm %}
         </tr>
+        {% hasperm 'pos/owner' %}
         <tr>
             <td align="right" class="text-blue"><b><u>$ {{ saleStatistic.sales.total|number_format(2) }}</u></b></td>
         </tr>
+        {% endperm %}
     </thead>
     <tbody>
     {% for record in saleStatistic.sales.records %}
         <tr>
             <td>{{ record.date.format('d/m/Y') }}</td>
             {% if not pos.getId %}<td><a href="{{ MODULE_URL }}sale/view/{{ record.posId }}">{{ poss[record.posId].getTitle }}</a></td>{% endif %}
-            <td colspan="3"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
+            <td colspan="{{ ADMIN.hasPermission('pos/owner')?3:2 }}"><a data-target="record-btn-sale-detail-{{ record.id }}" href="#" class="record-sale-detail">{{ record.order.getCode }}</a></td>
             {% hasperm 'pos/owner' %}
             <td align="right">$ {{ record.order.getTotal|number_format(2) }}</td>
             {% endperm %}
