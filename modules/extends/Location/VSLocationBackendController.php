@@ -414,4 +414,26 @@ class VSLocationBackendController extends VSControllerBackend
 
         VSJson::response($result);
     }
+
+    public function deleteArea()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $item = $this->modelArea->getItem($id);
+
+            $this->modelArea->start();
+            $this->modelArea->remove($id);
+            $this->modelArea->end();
+
+            $msg = sprintf($this->lang->t('delete_success', 'Danh mục %s (#%d) được cập nhật thành công!'),
+                $item->getTitle(), $item->getId());
+            VSAlert::setSuccess($msg);
+        } catch (VSException $e) {
+            $this->modelArea->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
+    }
 }
