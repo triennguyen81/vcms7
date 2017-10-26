@@ -9,7 +9,8 @@
  * @since VMCS 7.4.0, Location 1.0
  */
 
-class VSLocationBackendController extends VSControllerBackend {
+class VSLocationBackendController extends VSControllerBackend
+{
     private static $__instance = null;
 
     /**
@@ -28,24 +29,25 @@ class VSLocationBackendController extends VSControllerBackend {
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::load($this);
-        $this->modelArea = VSModel::load($this->model,'Area');
+        $this->model     = VSModel::load($this);
+        $this->modelArea = VSModel::load($this->model, 'Area');
 
-        $this->view->addNav($this->lang->t('location_nav',"Địa danh & Địa điểm"),'location');
+        $this->view->addNav($this->lang->t('location_nav', "Địa danh & Địa điểm"), 'location');
     }
 
-    public function __importProvinces($locationController) {
+    public function __importProvinces($locationController)
+    {
         try {
             $provinces = $locationController->getProvinces();
-            $rootArea = $this->modelArea->getRoot();
+            $rootArea  = $this->modelArea->getRoot();
 
             $count = 0;
-            $maps = array();
-            foreach($provinces as $province) {
+            $maps  = array();
+            foreach ($provinces as $province) {
                 $area = $this->modelArea->add(array(
                     'parent_id' => $rootArea->getId(),
-                    'title' => $province->getTitle(),
-                    'status' => 1
+                    'title'     => $province->getTitle(),
+                    'status'    => 1,
                 ));
 
                 $maps[$area->getId()] = $province->getId();
@@ -57,45 +59,49 @@ class VSLocationBackendController extends VSControllerBackend {
                 $this->lang->t('location_import_province_success', "Đã cập nhật %d tỉnh thành thành công!"),
                 $count
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to('location');
     }
 
-    public function __importDistricts($locationController) {
+    public function __importDistricts($locationController)
+    {
         $maps = VSSession::get('location_import_provinces');
 
         $districtMaps = VSSession::get('location_import_districts');
-        if(empty($districtMaps)) $districtMaps = array();
+        if (empty($districtMaps)) {
+            $districtMaps = array();
+        }
 
-        if(empty($maps)) {
+        if (empty($maps)) {
             VSAlert::setSuccess($this->lang->t('location_import_district_success', "Cập nhật Quận/Huyện vào các Tỉnh Thành thành công"));
             VSRedirect::to('location');
         }
 
         $quantity = intval($this->request->get('quantity'));
 
-        $count = 0;
-        $importedAreas = array();
+        $count              = 0;
+        $importedAreas      = array();
         $totalImportedAreas = 0;
-        foreach($maps as $areaId => $shipchungAreaId) {
-            if($count >= $quantity) break;
+        foreach ($maps as $areaId => $shipchungAreaId) {
+            if ($count >= $quantity) {
+                break;
+            }
 
-            $districts = $locationController->getAreas($shipchungAreaId,'district');
-            foreach($districts as $district) {
+            $districts = $locationController->getAreas($shipchungAreaId, 'district');
+            foreach ($districts as $district) {
                 $area = $this->modelArea->add(array(
                     'parent_id' => $areaId,
-                    'title' => $district->getTitle(),
-                    'status' => 1
+                    'title'     => $district->getTitle(),
+                    'status'    => 1,
                 ));
 
-                $districtMaps[$area->getId()] = $district->getId();
+                $districtMaps[$area->getId()]  = $district->getId();
                 $importedAreas[$area->getId()] = array(
                     'shipchungId' => $district->getId(),
-                    'title' => $area->getTitle()
+                    'title'       => $area->getTitle(),
                 );
 
                 $totalImportedAreas++;
@@ -113,40 +119,43 @@ class VSLocationBackendController extends VSControllerBackend {
             $totalImportedAreas, $count
         ));
 
-        $this->view->render('Location/import',array(
-            'importedAreas' => $importedAreas
+        $this->view->render('Location/import', array(
+            'importedAreas' => $importedAreas,
         ));
     }
 
-    public function __importWards($locationController) {
+    public function __importWards($locationController)
+    {
         $districtMaps = VSSession::get('location_import_districts');
 
-        if(empty($districtMaps)) {
+        if (empty($districtMaps)) {
             VSAlert::setSuccess($this->lang->t('location_import_ward_success', "Cập nhật Phường/Xã vào các Quận/Huyện thành công"));
             VSRedirect::to('location');
         }
 
         $quantity = intval($this->request->get('quantity'));
 
-        $count = 0;
-        $wardMaps = array();
-        $importedAreas = array();
+        $count              = 0;
+        $wardMaps           = array();
+        $importedAreas      = array();
         $totalImportedAreas = 0;
-        foreach($districtMaps as $areaId => $shipchungAreaId) {
-            if($count >= $quantity) break;
+        foreach ($districtMaps as $areaId => $shipchungAreaId) {
+            if ($count >= $quantity) {
+                break;
+            }
 
-            $wards = $locationController->getAreas($shipchungAreaId,'ward');
-            foreach($wards as $ward) {
+            $wards = $locationController->getAreas($shipchungAreaId, 'ward');
+            foreach ($wards as $ward) {
                 $area = $this->modelArea->add(array(
                     'parent_id' => $areaId,
-                    'title' => $ward->getTitle(),
-                    'status' => 1
+                    'title'     => $ward->getTitle(),
+                    'status'    => 1,
                 ));
 
-                $wardMaps[$area->getId()] = $ward->getId();
+                $wardMaps[$area->getId()]      = $ward->getId();
                 $importedAreas[$area->getId()] = array(
                     'shipchungId' => $ward->getId(),
-                    'title' => $area->getTitle()
+                    'title'       => $area->getTitle(),
                 );
 
                 $totalImportedAreas++;
@@ -163,16 +172,17 @@ class VSLocationBackendController extends VSControllerBackend {
             $totalImportedAreas, $count
         ));
 
-        $this->view->render('Location/import',array(
-            'importedAreas' => $importedAreas
+        $this->view->render('Location/import', array(
+            'importedAreas' => $importedAreas,
         ));
     }
 
-    public function import() {
+    public function import()
+    {
         $locationController = $this->model->getAPIController();
-        $type = $this->request->vs(2);
+        $type               = $this->request->vs(2);
 
-        switch($type) {
+        switch ($type) {
             case 'province':
                 $this->__importProvinces($locationController);
                 break;
@@ -185,26 +195,32 @@ class VSLocationBackendController extends VSControllerBackend {
         }
     }
 
-    public function suggest() {
+    public function suggest()
+    {
         $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
+        $page    = $this->request->get('page');
 
-        if(strlen($keyword) < 3) return VSJson::response(array());
+        if (strlen($keyword) < 3) {
+            return VSJson::response(array());
+        }
 
         $rootArea = $this->modelArea->getRoot();
-        $areas = $this->modelArea->suggest($keyword, $rootArea);
+        $areas    = $this->modelArea->suggest($keyword, $rootArea);
 
         $result = array();
-        foreach($areas as $area) {
-            $a['id'] = $area->getId();
+        foreach ($areas as $area) {
+            $a['id']   = $area->getId();
             $a['text'] = $area->getTitle();
-            if($area->getParentId() != $rootArea->getId()) {
+            if ($area->getParentId() != $rootArea->getId()) {
                 $paths = $this->modelArea->getPath($area->getId());
                 $paths = array_reverse($paths);
-                foreach($paths as $item) {
-                    if($item->getId() == $area->getId()
-                    || $item->getId() == $rootArea->getId()) continue;
-                    $a['text'] .= ", ".$item->getTitle();
+                foreach ($paths as $item) {
+                    if ($item->getId() == $area->getId()
+                        || $item->getId() == $rootArea->getId()) {
+                        continue;
+                    }
+
+                    $a['text'] .= ", " . $item->getTitle();
                 }
             }
             $result[] = $a;
@@ -213,17 +229,17 @@ class VSLocationBackendController extends VSControllerBackend {
         VSJson::response($result);
     }
 
-    public function loadChildren() {
+    public function loadChildren()
+    {
         $parentId = $this->request->get('area_id');
-        $result = array('status' => true, 'message' => '');
+        $result   = array('status' => true, 'message' => '');
         try {
-            $areas = $this->modelArea->getChildren($parentId);
+            $areas          = $this->modelArea->getChildren($parentId);
             $result['html'] = $this->view->render('Location/list.areas', array(
-                'areas' => $areas
+                'areas' => $areas,
             ), false);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -239,10 +255,10 @@ class VSLocationBackendController extends VSControllerBackend {
             $area = $this->modelArea->getItem($areaId);
 
             $result['html'] = $this->view->render('Location/list.area', array(
-                'item' => $area
+                'item' => $area,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -253,22 +269,22 @@ class VSLocationBackendController extends VSControllerBackend {
     {
         $result = array('status' => true, 'message' => '');
         try {
-            $areaId    = $this->request->post('area_id');
-            $title = $this->request->post('area_title');
+            $areaId = $this->request->post('area_id');
+            $title  = $this->request->post('area_title');
 
             if (empty($title)) {
                 throw new VSException("Tiêu đề khu vực không được rỗng", 'area_edit_title_empty');
             }
 
             $this->modelArea->updateField($areaId, 'title', $title);
-            $area   = $this->modelArea->getItem($areaId);
+            $area = $this->modelArea->getItem($areaId);
 
             $result['message'] = $this->lang->t('area_title_save_success', "Tiêu đề khu vực đã được lưu");
-            $result['html'] = $this->view->render('Location/list.area', array(
-                'item' => $area
+            $result['html']    = $this->view->render('Location/list.area', array(
+                'item' => $area,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
@@ -281,51 +297,59 @@ class VSLocationBackendController extends VSControllerBackend {
         $result = array('status' => true, 'message' => '');
 
         try {
-            $area = $this->modelArea->getItem($areaId);
+            $area           = $this->modelArea->getItem($areaId);
             $result['html'] = $this->view->render('Location/area.form', array(
                 'item' => $area,
             ), false);
         } catch (VSException $e) {
-            $result['status'] = false;
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function postSave() {
-        $area = $this->_checkRequestId($this->modelArea);
-
+    public function postSave()
+    {
+        $area   = $this->_checkRequestId($this->modelArea);
         $errors = array();
-        $data = $this->validate->run($this->request->post(), array(
-            'title'     => 'required'
+        $data   = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
         ), true);
-        if(false === $data) $errors = $this->validate->getErrors($this);
 
-        if(empty($errors)) {
+        if (false === $data) {
+            $errors = $this->validate->getErrors($this);
+        }
+
+        if (empty($errors)) {
             try {
-                if(false === $area) {
+                $this->modelArea->start();
+
+                if (false === $area) {
                     $area = $this->modelArea->add($data);
-                    $msg = sprintf($this->lang->t('location_add_area_success', "Thêm khu vực %s mới thành công!"), $area->getTitle());
-                }
-                else {
+                    $msg  = sprintf($this->lang->t('location_add_area_success', "Thêm khu vực %s mới thành công!"), $area->getTitle());
+                } else {
                     $this->modelArea->edit($area->getId(), $data);
                     $msg = sprintf($this->lang->t('location_edit_area_success', "Chỉnh sửa khu vực %s thành công!"), $area->getTitle());
                 }
 
+                $this->modelArea->end();
+
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('location');
             } catch (VSException $e) {
+                $this->modelArea->back();
+
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $areas = $this->modelArea->getChildren();
             VSAlert::setError($errors);
             $this->view->render('Location/index', array(
-                'area'   => $this->model->parseEntity($data),
-                'areas'   => $areas
+                'area'  => $this->model->parseEntity($data),
+                'areas' => $areas,
             ));
         }
     }
@@ -333,14 +357,16 @@ class VSLocationBackendController extends VSControllerBackend {
     /**
      * Just for prevent parent call init to identify attribute.
      */
-    public function init() {}
+    public function init()
+    {}
 
-    public function edit() {
-        $area = $this->_checkRequestId($this->modelArea);
+    public function edit()
+    {
+        $area  = $this->_checkRequestId($this->modelArea);
         $areas = $this->modelArea->getChildren();
         $this->view->render('Location/index', array(
             'area'  => $area,
-            'areas' => $areas
+            'areas' => $areas,
         ));
     }
 
@@ -351,32 +377,36 @@ class VSLocationBackendController extends VSControllerBackend {
     {
         $areas = $this->modelArea->getChildren();
         $this->view->render('Location/index', array(
-            'areas'        => $areas
+            'areas' => $areas,
         ));
     }
 
-    public function searchArea() {
+    public function searchArea()
+    {
         $keyword = $this->request->get('kw');
-        $page = $this->request->get('page');
+        $page    = $this->request->get('page');
 
-        $root = $this->labelModel->getModuleRootLabel('area');
-        $areas = $this->labelModel->search($keyword,array(),array(
+        $root  = $this->labelModel->getModuleRootLabel('area');
+        $areas = $this->labelModel->search($keyword, array(), array(
             'where' => array(
-                'left >' => $root->getLeft(),
-                'right <' => $root->getRight()
-            )
+                'left >'  => $root->getLeft(),
+                'right <' => $root->getRight(),
+            ),
         ));
         $result = array();
-        foreach($areas as $area) {
-            $a['id'] = $area->getId();
+        foreach ($areas as $area) {
+            $a['id']    = $area->getId();
             $a['title'] = $area->getTitle();
-            if($area->getParentId() != $root->getId()) {
+            if ($area->getParentId() != $root->getId()) {
                 $paths = $this->labelModel->getPath($area->getId());
                 $paths = array_reverse($paths);
-                foreach($paths as $item) {
-                    if($item->getId() == $area->getId()
-                    || $item->getId() == $root->getId()) continue;
-                    $a['title'] .= ", ".$item->getTitle();
+                foreach ($paths as $item) {
+                    if ($item->getId() == $area->getId()
+                        || $item->getId() == $root->getId()) {
+                        continue;
+                    }
+
+                    $a['title'] .= ", " . $item->getTitle();
                 }
             }
             $result[] = $a;

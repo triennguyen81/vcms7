@@ -100,40 +100,41 @@ class VSCategoryConverter extends VSModelBackend
                 }
 
                 $modelCategory->start();
-                /*if (!empty($row['image'])) {
-                $fileNameSafe = VSString::removeLast(VSFile::filterName($row['image']));
-                // Process moving file
-                $fileId      = null;
-                $hasFileName = $modelFile->hasName($fileNameSafe);
-                if (!empty($row['category_id']) && !$hasFileName) {
-                $fileExtension   = VSString::getLast($row['image'], '.');
-                $fileSource      = VS_UPLOAD_PATH . 'image' . DS . VSString::replace($row['image'], '/', DS);
-                $fileDestination = $directory . $fileNameSafe . '.' . $fileExtension;
 
-                if (VSFile::isValid($fileSource)) {
-                $resultMove = VSFile::move($fileSource, $fileDestination);
+                if (!empty($row['image'])) {
+                    $fileNameSafe = VSString::removeLast(VSFile::filterName($row['image']));
+                    // Process moving file
+                    $fileId      = null;
+                    $hasFileName = $modelFile->hasName($fileNameSafe);
+                    if (!empty($row['category_id']) && !$hasFileName) {
+                        $fileExtension   = VSString::getLast($row['image'], '.');
+                        $fileSource      = VS_UPLOAD_PATH . 'image' . DS . VSString::replace($row['image'], '/', DS);
+                        $fileDestination = $directory . $fileNameSafe . '.' . $fileExtension;
 
-                if (false !== $resultMove) {
-                $fileType = VSFileType::getByExtension($fileExtension);
+                        if (VSFile::isValid($fileSource)) {
+                            $resultMove = VSFile::move($fileSource, $fileDestination);
 
-                $fileId = $modelFile->add(array(
-                'name'       => $fileNameSafe,
-                'title'      => $fileNameSafe,
-                'extension'  => $fileExtension,
-                'folder_id'  => $vsFolderRoot->getId(),
-                'type_id'    => false === $fileType ? 0 : $fileType->getId(),
-                'size'       => filesize($fileSource),
-                'owner_id'   => 1,
-                'is_deleted' => 0,
-                'created_at' => $time->format(VSDateTime::DB_DATETIME),
-                ));
+                            if (false !== $resultMove) {
+                                $fileType = VSFileType::getByExtension($fileExtension);
+
+                                $fileId = $modelFile->add(array(
+                                    'name'       => $fileNameSafe,
+                                    'title'      => $fileNameSafe,
+                                    'extension'  => $fileExtension,
+                                    'folder_id'  => $vsFolderRoot->getId(),
+                                    'type_id'    => false === $fileType ? 0 : $fileType->getId(),
+                                    'size'       => filesize($fileSource),
+                                    'owner_id'   => 1,
+                                    'is_deleted' => 0,
+                                    'created_at' => $time->format(VSDateTime::DB_DATETIME),
+                                ));
+                            }
+                        }
+                    } elseif ($hasFileName) {
+                        $file   = $modelFile->getByName($fileNameSafe);
+                        $fileId = $file->getId();
+                    }
                 }
-                }
-                } elseif ($hasFileName) {
-                $file   = $modelFile->getByName($fileNameSafe);
-                $fileId = $file->getId();
-                }
-                }*/
 
                 $listLang = array(
                     'vn' => 'vi',
