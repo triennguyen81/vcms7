@@ -9,6 +9,7 @@
 {% include 'Pos/statistic.header.extend.tpl' %}
 {% endblock %}
 {% block body %}
+{% hasperm 'pos/owner' %}
 <div style="padding-top: 0px;">&nbsp;</div>
 <div id="pos-summary" class="row">
     <div class="col-md-12">
@@ -86,6 +87,7 @@
         </div>
     </div>
 </div>
+{% endperm %}
 {% endblock %}
 {% block custom_js %}
 {% include 'Pos/statistic.js.tpl' %}

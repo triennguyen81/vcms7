@@ -7,9 +7,9 @@
     <td>{{ item.getTitle }}
         <span class="text-muted">({{ item.getSku }})</span>
     </td>
-    <td align="right">$ {{ item.getPrice|number_format(2) }}</td>
+    {% hasperm 'pos/owner' %}<td align="right">$ {{ item.getPrice|number_format(2) }}</td>{% endperm %}
     <td id="detail-quantity-{{ item.getId }}" align="right">{{ item.getQuantity|number_format }}</td>
-    <td id="detail-total-{{ item.getId }}" align="right">$ {{ item.getTotal|number_format(2) }}</td>
+    {% hasperm 'pos/owner' %}<td id="detail-total-{{ item.getId }}" align="right">$ {{ item.getTotal|number_format(2) }}</td>{% endperm %}
     <td colspan=2>
         <button data-id="{{ item.getId }}" style="display: none" id="btn-detail-save-{{ item.getId }}" class="btn-detail-save btn btn-info"><i class="fa fa-save"></i></button>
         <span id="detail-message-{{ item.getId }}"></span>
