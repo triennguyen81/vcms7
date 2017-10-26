@@ -51,7 +51,7 @@ class VSContactModel extends VSModelBackend
         $sql    = 'SELECT '.$select.' FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'view = '.$status.$groupBy;
 
-        $data = $this->query($sql);$this->showQuery();
+        $data = $this->query($sql);
 
         $result = [];
         foreach($data as $row) {
