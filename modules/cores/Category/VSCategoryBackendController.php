@@ -427,8 +427,11 @@ class VSCategoryBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            $category = $this->getItem($data['id']);
-            $this->__editInitAttribute($category);
+            if(!empty($data['id'])) {
+                $category = $this->model->getItem($data['id']);
+                $this->__editInitAttribute($category);
+            }
+
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('category/index', array(
                 'data'   => $this->model->parseInput($this->request->post()),

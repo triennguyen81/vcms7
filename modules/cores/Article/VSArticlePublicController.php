@@ -91,6 +91,8 @@ class VSArticlePublicController extends VSControllerPublic
         $category   = $this->modelCategory->getItem($id);
         $moduleName = $this->request->vs(0);
 
+        if($category->getStatus() == 0) $this->error404();
+
         $vars             = array();
         $vars['category'] = $category;
         // Load module categories

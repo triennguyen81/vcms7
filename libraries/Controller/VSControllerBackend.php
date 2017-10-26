@@ -69,8 +69,8 @@ class VSControllerBackend extends VSController
 
         // Load count contact info new
         if (VSModule::checkInstall('Contact')) {
-            $contactModel = VSModel::load('Contact');
-            $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+            $modelContact = VSModel::load('Contact');
+            $this->view->addGlobal('totalNewContact', $modelContact->countByStatus());
         }
     }
 

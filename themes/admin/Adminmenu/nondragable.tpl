@@ -4,8 +4,8 @@
         <li class="{{ menu.hasChild() ? 'treeview ' }}{{ menu.isActive() ? 'active' }}">
             <a href="{{ BASE_URL~ menu.getPath() }}">
                 <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
-                {% if menu.getPath() == 'contact' %}
-                    <span class="label label-success">{{ totalContactNew }}</span>
+                {% if totalNewContact[menu.getPath] is not empty %}
+                    <span class="label label-success">{{ totalNewContact[menu.getPath] }}</span>
                 {% endif %}
                 {% if menu.hasChild() %}
                     <span class="pull-right-container">

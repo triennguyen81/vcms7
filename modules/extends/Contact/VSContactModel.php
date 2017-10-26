@@ -39,16 +39,28 @@ class VSContactModel extends VSModelBackend
     public function countByStatus($status = self::NOT_VIEW)
     {
         $status = intval($status);
-        $sql    = 'SELECT count(`' . $this->_primaryKey . '`) as total ' .
-        'FROM `' . $this->_tableName . '` ' .
-        'WHERE ' . $this->_fieldPrefix . "view=$status";
-
-        $result = $this->query($sql);
-
-        if (isset($result[0]['total'])) {
-            return $result[0]['total'];
+        $select = 'COUNT(' . $this->_primaryKey . ') as total';
+        $groupBy = '';
+        $hasVirtual = false;
+        if($this->_entity->hasField('virtual')) {
+            $select .= ', '.$this->_fieldPrefix.'virtual';
+            $groupBy = ' GROUP BY '.$this->_fieldPrefix.'virtual';
+            $hasVirtual = true;
         }
 
-        return 0;
+        $sql    = 'SELECT '.$select.' FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'view = '.$status.$groupBy;
+
+        $data = $this->query($sql);$this->showQuery();
+
+        $result = [];
+        foreach($data as $row) {
+            $virtualModule = 'contact';
+            if($hasVirtual) $virtualModule = $row[$this->_fieldPrefix.'virtual'];
+
+            $result[$virtualModule] = $row['total'];
+        }
+
+        return $result;
     }
 }

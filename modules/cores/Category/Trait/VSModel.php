@@ -75,8 +75,9 @@ trait VSCategoryModelTrait
 
         $categories = array();
         foreach ($levels as $categoryId => $category) {
-            if (true === $getDisable && ($category->getStatus() == 0
-                || $this->_items[$category->getParentId()]->getStatus() == 0)) {
+            if (false === $getDisable && ($category->getStatus() == 0
+                || (isset($this->_items[$category->getParentId()])
+                && $this->_items[$category->getParentId()]->getStatus() == 0))) {
                 $category->setStatus(0);
                 continue;
             }
