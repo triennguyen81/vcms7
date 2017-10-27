@@ -1,4 +1,4 @@
-<h1>Thông tin liên hệ được gửi từ website <strong>{{ BASE_URL }}</strong></h1>
+<h4>Thông tin liên hệ được gửi từ website <strong>{{ BASE_URL }}</strong></h4>
 
 <div class="content">
 	<p><em>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Họ tên') }}:</em> <strong>{{ contact.getName }}</strong></p>

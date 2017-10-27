@@ -86,7 +86,7 @@ class VSDateTimeRange {
         return new self($startDate, $endDate);
     }
 
-    public static function create(VSDateTime $startDate = null, VSDatetime $endDate = null) {
+    public static function create(VSDateTime $startDate = null, VSDateTime $endDate = null) {
         if(null === $startDate) $startDate = VSDateTime::create();
         if(null === $endDate) $endDate = VSDateTime::create();
 

@@ -22,6 +22,10 @@ class VSDateTime extends DateTime
     private static $__lang = null;
     private static $__dto = null;
 
+    public function __toString() {
+        return $this->format(self::DB_DATETIME);
+    }
+
     /**
      * Display date.
      * @return string - Display date with format.
@@ -168,6 +172,14 @@ class VSDateTime extends DateTime
         }
 
         return $interval->format('%S')." ".self::lang()->t('datetime_second',"giây")." ".self::lang()->t('datetime_ago',"trước");
+    }
+
+    /**
+     * Create today VSDateTime object started at 00:00:00.
+     * @return VSDateTime
+     */
+    public static function createTodayAtStartTime() {
+        return self::create()->setTime(0, 0, 0);
     }
 
     /**
