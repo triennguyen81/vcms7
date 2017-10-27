@@ -39,9 +39,9 @@ class VSArticleModel extends VSModelBackend
      */
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
     {
-        $conditions = [];
+        $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%');
-        $conditions[] = $this->_fieldPrefix.'status = 1';
+        $conditions[] = $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreIds)) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
@@ -131,7 +131,6 @@ class VSArticleModel extends VSModelBackend
 
         $result = $this->query($sql, array($moduleName, $objectId));
         if ($result === false) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
 

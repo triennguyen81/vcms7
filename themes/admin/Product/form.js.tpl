@@ -3,9 +3,11 @@
     {% include 'partials/ajax.modal.tpl'%}
     {# List articles javascript #}
     {% set articleContainerId = "article-list" %}
+    {% set items = product.articles %}
+    {% set objectId = product.getId %}
     {% include 'Article/list.articles.js.tpl' %}
 <script type="text/javascript">
-$('#article-list').on('click','.remove-article',function(){
+/*$('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
     var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
@@ -20,7 +22,7 @@ $('#article-list').on('click','.remove-article',function(){
     });
     {% else %} $articleItem.remove();
     {% endif %}
-});
+});*/
 </script>
 {% endif %}
 {# Category #}
