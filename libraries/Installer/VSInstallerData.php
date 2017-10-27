@@ -714,12 +714,6 @@ class VSInstallerData
             $this->__queries[] = sprintf($this->__getQuery('drop_table'), $strDropTables);
         }
 
-        if(!empty($this->__dropIndexs)) {
-            foreach ($this->__dropIndexs as $table => $indexs) {
-                $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
-            }
-        }
-
         // Build queries for table need to alter
         $alterTables = array_diff($tables, $newTables);
         $alterResult = $this->__buildAlterTableQueries($versions, $alterTables, $fullTables);
@@ -727,6 +721,12 @@ class VSInstallerData
             $result = $alterResult;
         }
 
+        if(!empty($this->__dropIndexs)) {
+            foreach ($this->__dropIndexs as $table => $indexs) {
+                $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
+            }
+        }
+        
         // Update tables
         foreach ($this->__updates as $versionKey => $tables) {
             if (!in_array($versionKey, $versions)) {

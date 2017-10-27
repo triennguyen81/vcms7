@@ -31,13 +31,13 @@
                         <td>{{ item.getPhone }}</td>
                         <td>{{ item.getEmail }}</td>
                         <td>
-                           {% if item.getView == 1 %}
+                           {% if item.getView == 0 %}
                                 <span style="color: red">{% lang booking_receive_status = "Mới nhận" %}</span>
                            {% endif %}
-                           {% if item.getView == 2 %}
+                           {% if item.getView == 1 %}
                                 <span style="color: blue">{% lang booking_viewed = "Đã xem" %}</span>
                            {% endif %}
-                           {% if item.getView == 3 %}
+                           {% if item.getView == 2 %}
                                 <span style="color: green">{% lang booking_replyed = "Đã trả lời" %}</span>
                            {% endif %}
                         </td>
