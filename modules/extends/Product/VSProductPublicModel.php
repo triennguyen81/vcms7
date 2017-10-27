@@ -674,7 +674,11 @@ class VSProductPublicModel extends VSModelPublic
 
         foreach ($data as $row) {
             $product = $this->parseEntity($row);
-            $categories[$row['category_id']]->addChild($product);
+
+            if (isset($categories[$row['category_id']]) && $categories[$row['category_id']] instanceof VSEntity) {
+                $categories[$row['category_id']]->addChild($product);
+            }
+
         }
 
         return $categories;
