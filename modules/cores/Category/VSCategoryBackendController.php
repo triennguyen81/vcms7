@@ -276,7 +276,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         $this->__addInitAttribute();
 
-        $categories = $this->model->getByModule($moduleName);
+        $categories = $this->model->getByModule($moduleName, true);
         $this->view->render('Category/index', array(
             'categories'   => $categories,
             'rootCategory' => VSArray::first($categories),
@@ -295,7 +295,7 @@ class VSCategoryBackendController extends VSControllerBackend
             'parent_id' => 'required',
         ), false);
 
-        $list = $this->model->getByModule($moduleName);
+        $list = $this->model->getByModule($moduleName, true);
 
         if ($data === false) {
             $this->__addInitAttribute();
@@ -398,7 +398,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $category = $this->model->getItem($id);
             $this->__editInitAttribute($category);
 
-            $categories = $this->model->getByModule($moduleName);
+            $categories = $this->model->getByModule($moduleName, true);
             $this->view->render('Category/index', array(
                 'categories'   => $categories,
                 'rootCategory' => VSArray::first($categories),
@@ -418,7 +418,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         $this->__validateModule($moduleName);
 
-        $list = $this->model->getByModule($moduleName);
+        $list = $this->model->getByModule($moduleName, true);
 
         $data = $this->validate->run($this->request->post(), array(
             'title'     => 'required',
