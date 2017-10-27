@@ -68,10 +68,18 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('MENU', $adminMenus);
 
         // Load count contact info new
+        $totalNewContacts = [];
         if (VSModule::checkInstall('Contact')) {
             $modelContact = VSModel::load('Contact');
-            $this->view->addGlobal('totalNewContact', $modelContact->countByStatus());
+            $totalNewContacts = $modelContact->countByStatus();
         }
+
+        if(VSModule::checkInstall('Booking')) {
+            $modelBooking = VSModel::load('Booking');
+            $totalNewContacts += $modelBooking->countByStatus();
+        }
+
+        $this->view->addGlobal('totalNewContact', $totalNewContacts);
     }
 
     private function __attributeInit()
