@@ -33,7 +33,8 @@ class VSBookingPublicController extends VSControllerPublic
 		$business        = $modelBusiness->getItem($businessId);
 
 		$content = $this->view->render("Booking/email", array(
-			'data'  => $postData
+			'data'  => $postData,
+            'business' => $business
 		), false);
 
 		$postData['content'] = $this->view->render("Booking/content", array(
