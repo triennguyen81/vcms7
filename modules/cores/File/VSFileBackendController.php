@@ -1058,7 +1058,7 @@ class VSFileBackendController extends VSControllerBackend
             $fileName = $inputFiles['name'][$k];
             // If file upload error, get message
             if ($error != UPLOAD_ERR_OK) {
-                $message = $this->__getUploadErrorMessage($error);
+                $message = $this->__getUploadErrorMessage($fileName, $error);
                 VSAlert::setError($fileName . ': ' . $message);
 
                 $hasError = true;
