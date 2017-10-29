@@ -34,7 +34,7 @@ class VSTagModel extends VSTag
 
         return $item;
     }
-    
+
     /**
      * Get suggest tags.
      * @param  string $keyword
@@ -321,6 +321,7 @@ class VSTagModel extends VSTag
         $elms['order'] = $this->_fieldPrefix . 'name';
 
         if ($hasPaging) {
+            $elms['paging'] = $hasPaging;
             $data = $this->getPaging($elms);
         } else {
             $data = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'name');
