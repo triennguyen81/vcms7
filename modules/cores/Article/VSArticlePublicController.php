@@ -187,11 +187,6 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
             }
-            // Get related articles
-            $relatedArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_related_article', 1)) {
-                $relatedArticles = $this->model->getRelatedArticles('Article', $id);
-            }
 
             // Get older articles
             $olderArticles = array();
@@ -219,7 +214,6 @@ class VSArticlePublicController extends VSControllerPublic
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
-                'relatedArticles'      => $relatedArticles,
                 'olderArticles'        => $olderArticles,
             );
 

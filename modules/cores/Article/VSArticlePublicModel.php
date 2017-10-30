@@ -310,7 +310,7 @@ class VSArticlePublicModel extends VSModelPublic
             $articles = $this->getRelatedArticles('Article', array(
                 'object_id' => $item->getId()
             ));
-            
+
             $item->addArticles($articles);
         }
 
