@@ -96,24 +96,43 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer $objectId
      * @return array - List of VSArticleEntity
      */
-    public function getRelatedArticles($object = null, $objectId = 0)
+    public function getRelatedArticles($object = null, $filters = array())
     {
-        if (empty($object) || empty($objectId)) {
-            throw new VSExeption(__METHOD__ . ' - Object or object id is empty');
+        if (empty($object)) {
+            throw new VSExeption(__METHOD__ . ' - Object is empty');
         }
 
         $moduleName = VSModule::parseName($object);
+        if(!is_object($object)) {
+            if(empty($filters['object_id'])) {
+                throw new VSException(__METHOD__.' - Object id is empty');
+            }
+
+            $objectId = intval($filters['object_id']);
+        }
+        else {
+            $objectId = $object->getId();
+        }
+
         $objectId   = intval($objectId);
 
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
-        'LEFT JOIN ' . $this->_tableObject . ' o ' .
-        'ON a.' . $this->_primaryKey . '=o.' . $this->_objectPrefix . 'article_id ' .
-        'WHERE a.' . $this->_fieldPrefix . 'status > 0 ' .
-        'AND o.' . $this->_objectPrefix . 'object_type=? ' .
-        'AND o.' . $this->_objectPrefix . 'object_id=? ' .
-        'ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_tableObject . ' o
+                ON a.' . $this->_primaryKey . ' = o.' . $this->_objectPrefix . 'article_id';
 
-        $data = $this->query($sql, array($moduleName, $objectId));
+        $conditions = [];
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0
+            AND o.' . $this->_objectPrefix . 'object_type = '.$this->doQuote($moduleName).'
+            AND o.' . $this->_objectPrefix . 'object_id = '.$objectId;
+
+        if(!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
+            $conditions[] = 'a.'.$this->_fieldPrefix.'virtual IN('.VSString::implode(',', $filters['modules'], '\'%s\'').')';
+        }
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).'
+            ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
+
+        $data = $this->query($sql);
 
         $articles = $this->parseEntities($data);
 
@@ -288,7 +307,10 @@ class VSArticlePublicModel extends VSModelPublic
         $this->__addCategories($item);
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-            $articles = $this->getRelatedArticles('Article', $item->getId());
+            $articles = $this->getRelatedArticles('Article', array(
+                'object_id' => $item->getId()
+            ));
+            
             $item->addArticles($articles);
         }
 
