@@ -1145,10 +1145,10 @@ class VSProductBackendController extends VSControllerBackend
                 $data['tier_prices']     = $this->request->post('tier_prices');
 
                 // Converting date
-                $data['new_from']     = empty($data['new_from']) ? '' : VSDateTime::parseInputDate($data['new_from']);
-                $data['new_to']       = empty($data['new_to']) ? '' : VSDateTime::parseInputDate($data['new_to']);
-                $data['special_from'] = empty($data['special_from']) ? '' : VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to']) ? '' : VSDateTime::parseInputDate($data['special_to']);
+                $data['new_from']     = empty($data['new_from']) ? '0000-00-00' : VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = empty($data['new_to']) ? '0000-00-00' : VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = empty($data['special_from']) ? '0000-00-00 00:00:00' : VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = empty($data['special_to']) ? '0000-00-00 00:00:00' : VSDateTime::parseInputDate($data['special_to']);
 
                 $this->model->start();
                 if ($product) {

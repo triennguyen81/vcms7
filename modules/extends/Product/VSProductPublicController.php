@@ -229,7 +229,14 @@ class VSProductPublicController extends VSControllerPublic
         try {
             $category = $this->modelCategory->getItem($id);
         } catch (VSException $e) {
-            $this->error404();
+            VSDebug::logError($e->message());
+            $this->error404($this->lang->t('product_category_not_found', 'Danh mục mà bạn cần xem không tồn tại'));
+        }
+
+        // Get attribute
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadForObjects(array($category->getId() => $category));
         }
 
         // Get category path to build breadcrumb
@@ -294,7 +301,6 @@ class VSProductPublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load("Attribute");
             $modelAttribute->loadForObjects($products);
             $modelAttribute->loadForObjects(array($category->getId() => $category));
         }

@@ -96,17 +96,17 @@
                     </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_visibility', '1') %}
-                <div class="form-group col-md-6">
-                    <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
-                    <select id="product-visibility" name="visibility" class="form-control">
-                        {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
-                        <option value="{{ key }}"{% if (product and product.getVisibility == key) or (not product and loop.index==1) %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
-                        {% endfor %}
-                    </select>
-                    <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
-                </div>
+                    <div class="form-group col-md-6">
+                        <label for="product-visibility">{% lang product_visibility = "Hiển thị" %}</label>
+                        <select id="product-visibility" name="visibility" class="form-control">
+                            {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
+                            <option value="{{ key }}"{% if (product and product.getVisibility == key) or (not product and loop.index==1) %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
+                    </div>
                 {% else %}
-                <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::CATALOG_SEARCH') }}" />
+                    <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::CATALOG_SEARCH') }}" />
                 {% endif %}
                 <div class="form-group col-md-6">
                     <label>{% lang product_status = "Trạng thái" %}</label>
@@ -158,6 +158,11 @@
                 {% set categoryPrefix = 'products_' %}
                 {% set data = product %}
                 {% include 'Category/checklist.tpl' %}
+            </div>
+        {% endif %}
+        {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
+            <div class="col-md-6">
+                {% taginput product = product.getId %}
             </div>
         {% endif %}
     </div>
