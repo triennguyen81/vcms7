@@ -671,6 +671,10 @@ class VSProductModel extends VSModelBackend
         VSEvent::trigger('admin/product/beforeEdit', $product, $data);
         $product = parent::edit($product->getId(), $data);
 
+        if (!empty($data['product_tags'])) {
+            $this->__addTags($productId, $data['product_tags']);
+        }
+
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
             $modelTierPrice = VSModel::load($this, 'TierPrice/');

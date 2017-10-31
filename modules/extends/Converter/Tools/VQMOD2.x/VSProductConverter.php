@@ -277,7 +277,7 @@ class VSProductConverter extends VSModelBackend
                                 'name'       => $fileNameSafe,
                                 'title'      => $fileNameSafe,
                                 'extension'  => $fileExtension,
-                                'folder_id'  => $vsFolderRoot->getId(),
+                                'folder_id'  => $productFolder->getId(),
                                 'type_id'    => false === $fileType ? 0 : $fileType->getId(),
                                 'size'       => filesize($fileDestination),
                                 'owner_id'   => 1,
