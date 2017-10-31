@@ -19,7 +19,7 @@ trait VSLocationModelTrait {
         return $areas;
     }
 
-    public function getByObject($object = null) {
+    public function loadByObject($object = null) {
         if(empty($object)) {
             throw new VSException(__METHOD__." - Object is not specified to get location");
         }

@@ -5,7 +5,8 @@
  * @package Business
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.0.1
+ * @since VCMS 7.2, Business 1.0
  */
 
 class VSBusinessEntity extends VSEntity
@@ -21,6 +22,18 @@ class VSBusinessEntity extends VSEntity
      * @var VSAttributeGroupEntity
      */
     private $__attributeGroup = null;
+
+    private $__location = null;
+
+    public function location() {
+        return $this->__location;
+    }
+
+    public function setLocation(VSLocationEntity $location) {
+        $this->__location = $location;
+
+        return $this;
+    }
 
     public function attributeGroup() {
         return $this->__attributeGroup;

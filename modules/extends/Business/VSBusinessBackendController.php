@@ -5,7 +5,8 @@
  * @package Business
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.0.1
+ * @since VCMS 7.2, Business 1.0
  */
 
 class VSBusinessBackendController extends VSControllerBackend
@@ -35,6 +36,55 @@ class VSBusinessBackendController extends VSControllerBackend
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Doanh nghiệp/chi nhánh/văn phòng'), $link);
+    }
+
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if (empty($customTemplate)) {
+            $template = 'Business/list.businesses';
+        } else {
+            $template = $customTemplate;
+        }
+
+        VSFileHandler::requestFeatured('Business', VSArray::keys($items));
+
+        $this->view->render($template, array(
+            'items' => $items,
+            'ajax'  => true,
+        ));
+    }
+
+    /**
+     * Listing articles action to add to somewhere (an HTML container).
+     */
+    public function selectList()
+    {
+        $containerId = $this->request->get('containerId');
+
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_business_ids');
+        $filters['paging']     = true;
+
+        try {
+            $businesses = $this->model->getAll($filters);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
+
+        $this->view->render('Business/list.select', array(
+            'businesses'    => $businesses,
+            'containerId' => $containerId,
+            'filters'     => $filters,
+        ));
     }
 
     /**
@@ -77,8 +127,6 @@ class VSBusinessBackendController extends VSControllerBackend
         $valid = array('name' => 'required');
         // If email input
         if(!empty($data['email'])) $valid['email'] = 'valid_email';
-        // If phone input
-        if(!empty($data['phone'])) $valid['phone'] = 'phone_number';
         // Validate
         $data = $this->validate->run($data, $valid, false);
 
@@ -86,16 +134,27 @@ class VSBusinessBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 if ($business) {
                     $this->model->edit($businessId, $data);
-                    VSAlert::setSuccess($this->lang->t('business_edit_success', "Sửa doanh nghiệp thành công!"));
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('business_edit_success', "Sửa doanh nghiệp <b>%s (#%d)</b> thành công!"),
+                        $business->getName(), $business->getId()
+                    ));
                 } else {
                     $businessId = $this->model->add($data);
-                    VSAlert::setSuccess($this->lang->t('business_add_success', "Thêm doanh nghiệp mới thành công!"));
+                    $business = $this->model->getItem($businessId);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('business_add_success', "Thêm doanh nghiệp mới <b>%s (#%d)</b> thành công!"),
+                        $business->getName(), $business->getId()
+                    ));
                 }
+
+                $this->model->end();
 
                 VSRedirect::to("business");
             } catch (VSException $e) {
+                $this->model->back();
                 $errors[] = $e->message();
             }
         }
@@ -111,7 +170,7 @@ class VSBusinessBackendController extends VSControllerBackend
             VSAlert::setError($errors);
             $this->view->render('Business/form', array(
                 'items' => $this->model->getAll(),
-                'business'    => $this->model->parseEntity($this->request->post(),"businesses")
+                'business'    => $this->model->parseInput($this->request->post())
             ));
 
             return;

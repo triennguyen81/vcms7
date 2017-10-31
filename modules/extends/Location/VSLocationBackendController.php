@@ -35,6 +35,42 @@ class VSLocationBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('location_nav', "Địa danh & Địa điểm"), 'location');
     }
 
+    public function buildPath() {
+        $maxArea = 30;
+
+        $areas = $this->modelArea->getAll(array(
+            'limit' => $maxArea
+        ));
+
+        if(empty($areas) || count($areas) < $maxArea) VSRedirect::to('location');
+        
+        foreach($areas as $area) {
+            if($area->isRoot()) continue;
+
+            $paths = $this->modelArea->getPath($area->getId());
+            $paths = array_reverse($paths);
+
+            $pathAreas = [];
+            foreach($paths as $pathArea) {
+                $pathAreas[] = $pathArea->getTitle();
+            }
+
+            $path = VSString::implode(', ', $pathAreas);
+            $this->modelArea->updateField($area->getId(), 'path', $path);
+
+            VSAlert::setSuccess(VSString::format(
+                'Cập nhật path cho khu vực <b>%s</b> thành công!', $area->getTitle()
+            ));
+        }
+
+        $page = intval(VSRequest::get('page'));
+        if(empty($page)) $page = 1;
+
+        $this->view->render('Location/buildpath', array(
+            'page' => $page
+        ));
+    }
+
     public function __importProvinces($locationController)
     {
         try {

@@ -626,6 +626,12 @@ class VSProductModel extends VSModelBackend
             $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
+        if (VSSetting::s(VSRequest::vs(0) . '_use_business', 0)
+            && !empty($data['business_ids'])) {
+            $modelBusiness = VSModel::load('Business');
+            $modelBusiness->addToObject('Product', $productId, $data['business_ids']);
+        }
+
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
@@ -685,13 +691,19 @@ class VSProductModel extends VSModelBackend
             $modelArticle->addToObject('Product', $productId, $data['article_ids']);
         }
 
+        if (VSSetting::s(VSRequest::vs(0) . '_use_business', 0)
+            && !empty($data['business_ids'])) {
+            $modelBusiness = VSModel::load('Business');
+            $modelBusiness->addToObject('Product', $productId, $data['business_ids']);
+        }
+
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
             $modelLocation->addObject($product, $data['location']);
         }
 
-        return true;
+        return $product;
     }
 
     /**
@@ -915,10 +927,16 @@ class VSProductModel extends VSModelBackend
             $item->addArticles($articles);
         }
 
+        if (VSSetting::s(VSRequest::vs(0) . '_use_business', 0)) {
+            $modelBusiness = VSModel::load('Business');
+            $businesses = $modelBusiness->loadByObject($item);
+            VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
+        }
+
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
-            $modelLocation->getByObject($item);
+            $modelLocation->loadByObject($item);
         }
 
         // Unit

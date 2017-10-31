@@ -3,7 +3,7 @@
 <meta name="viewport" content="initial-scale=1.0, user-scalable=no"/>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
 <title>Google Maps JavaScript API v3 Example: Geocoding Simple</title>
-<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM&callback=initMap"></script>
+<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM"></script>
 <script type="text/javascript">
   var geocoder;
   var map;
@@ -33,11 +33,11 @@
 
             var marker = new google.maps.Marker({
                 position: results[0].geometry.location,
-                map: map, 
+                map: map,
                 title:address
-            });            
+            });
             infowindow.open(map,marker);
-            
+
           } else {
             alert("No results found");
           }
@@ -50,7 +50,6 @@
 </script>
 </head>
 <body style="margin:0px; padding:0px;" onload="initialize()">
-
  <div id="map_canvas" style="width:100%; height:100%">
 </body>
 </html>

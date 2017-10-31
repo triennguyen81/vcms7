@@ -51,6 +51,14 @@ $('#frm-product').submit(function(){
         {% include 'Product/Bundle/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
+{# Business #}
+{% if SETTING.s(REQUEST.vs(0) ~ '_use_business', 0) %}
+    {# List business javascript #}
+    {% set businessContainerId = "business-list" %}
+    {% set items = product.businesses %}
+    {% set objectId = product.getId %}
+    {% include 'Business/list.businesses.js.tpl' %}
+{% endif %}
 {# Attributes #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}

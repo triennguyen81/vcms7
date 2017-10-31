@@ -40,6 +40,8 @@ class VSLocationModel extends VSModelBackend {
      public function add($data = array()) {
          $locationId = parent::add($data);
          if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
+
+         return $locationId;
      }
 
      public function getItem($locationId = 0, $reload = false) {
@@ -65,6 +67,12 @@ class VSLocationModel extends VSModelBackend {
          return $location;
      }
 
+     /**
+      * Add an object map to a location.
+      * @param  VSEntity $object
+      * @param  array  $data
+      * @return VSLocationEntity - Added location.
+      */
      public function addObject(VSEntity $object = null, $data = array()) {
          if(empty($object)) {
              throw new VSException(__METHOD__." - Object is not specified to add location");
@@ -74,7 +82,7 @@ class VSLocationModel extends VSModelBackend {
 
          $objectType = VSModule::parseName($object);
          // Check if object's location existed? If yes, just update location
-         $location = $this->getByObject($object);
+         $location = $this->loadByObject($object);
          if(false !== $location) {
              $this->edit($location->getId(), $data);
          }
@@ -83,7 +91,10 @@ class VSLocationModel extends VSModelBackend {
              $data['object_id']  = $object->getId();
 
              $locationId = $this->add($data);
+             $location = $this->getItem($locationId);
          }
+
+         return $location;
      }
 
      public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {

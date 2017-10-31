@@ -11,10 +11,20 @@
 
 trait VSLocationAreaModelTrait {
     public function suggest($keyword, VSLocationAreaEntity $area) {
-        $sql = "SELECT * FROM ".$this->_tableName."
-            WHERE ".$this->_fieldPrefix."title LIKE ".$this->doQuote('%'.$keyword.'%')."
-            AND ".$this->_fieldPrefix."left > ".$area->getLeft()."
-            AND ".$this->_fieldPrefix."right < ".$area->getRight();
+        // Make sure keyword is in right format
+        $paths = explode(',', $keyword);
+        $paths = VSArray::trim($paths);
+        $paths = VSArray::removeNull($paths);
+
+        if(empty($paths)) return array();
+        
+        $keyword = VSString::implode(', ', $paths);
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'path LIKE '.$this->doQuote('%'.$keyword.'%').'
+            AND '.$this->_fieldPrefix.'left > '.$area->getLeft().'
+            AND '.$this->_fieldPrefix.'right < '.$area->getRight();
+
         $data = $this->query($sql);
 
         $areas = $this->parseEntities($data);
@@ -23,10 +33,10 @@ trait VSLocationAreaModelTrait {
     }
 
     public function getByLocation(VSEntity $location) {
-        $sql = "SELECT a.* FROM ".$this->_tableName." a
-          LEFT JOIN ".$this->_tableLocationArea." la
-          ON la.".$this->_locationAreaPrefix."area_id=a.".$this->_primaryKey."
-          WHERE la.".$this->_locationAreaPrefix."location_id=".$location->getId();
+        $sql = 'SELECT a.* FROM '.$this->_tableName.' a
+          LEFT JOIN '.$this->_tableLocationArea.' la
+          ON la.'.$this->_locationAreaPrefix.'area_id=a.'.$this->_primaryKey.'
+          WHERE la.'.$this->_locationAreaPrefix.'location_id='.$location->getId();
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

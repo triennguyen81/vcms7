@@ -12,6 +12,8 @@ class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
 
+    private $__businesses = array();
+
     private $__articles = array();
 
     private $__tierPrices = array();
@@ -53,6 +55,16 @@ class VSProductEntity extends VSEntity
      */
     private $__tracking = null;
     private $__unit = null;
+
+    public function businesses() {
+        return $this->__businesses;
+    }
+
+    public function addBusinesses($businesses = array()) {
+        $this->__businesses += $businesses;
+
+        return $this;
+    }
 
     public function unit() {
         return $this->__unit;

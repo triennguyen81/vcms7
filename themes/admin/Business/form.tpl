@@ -50,13 +50,11 @@
                         <input type="tel" class="form-control" name="phone" value="{{ business.getPhone }}" />
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label>{% lang business_address = "Địa chỉ" %}</label>
-                        <textarea class="form-control" name="address">{{ business.getAddress }}</textarea>
-                    </div>
+                <div class="col-md-2 form-group">
+                    <label>{% lang business_order = "Thứ tự" %}</label>
+                    <input class="form-control" type="number" name="order" value="{{ business.getOrder }}" />
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <div class="form-group">
                         <label>{% lang business_status = "Trạng thái" %}</label>
                         <div class="radio">
@@ -70,6 +68,25 @@
                             </label>
                         </div>
                     </div>
+                </div>
+                {% if SETTING.s('business_use_location', 0) %}
+                <div class="col-md-4 form-group">
+                    {% set location = business.location %}
+                    {% include 'Location/parent.input.tpl' %}
+                </div>
+                {% else %}
+                <div class="col-md-4 form-group">
+                    <label>{% lang business_address = "Địa chỉ" %}</label>
+                    <input type="text" class="form-control" name="address" value="{{ business.getAddress }}" />
+                </div>
+                {% endif %}
+                <div class="col-md-4">
+                    <label>{% lang business_description = 'Mô tả' %}</label>
+                    <textarea rows="7" name="description" class="form-control">{{ business.getDescription }}</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label>{% lang business_images = 'Hình ảnh doanh nghiệp' %}</label>
+                    {% fileinput 'business' = business.getId group = 'image'  %}
                 </div>
                 {% include 'Business/form.attribute.tpl' %}
         </div><!-- .box-body -->
@@ -89,4 +106,8 @@
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
+{% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}
+    {% include 'Location/parent.input.js.tpl' %}
+{% endif %}
+{% include 'File/Input/container.js.tpl' %}
 {% endblock %}

@@ -75,20 +75,22 @@ class VSLocationAreaModel extends VSBinaryTree
         return $area;
     }
 
-    //   public function getAll()
-    //   {
-    //       $rootId      = $this->getRoot();
-    //       $rootArea = $this->_items[$rootId];
-    //
-    //       $childrenIds = $this->_getChildren($rootId);
-    //
-    //       $areas = array($rootId => $rootArea);
-    //       foreach ($childrenIds as $id) {
-    //           $areas[$id] = $this->_items[$id];
-    //       }
-    //
-    //       return $areas;
-    //   }
+      public function getAll($filters = array())
+      {
+          $sql = 'SELECT * FROM '.$this->_tableName.'
+            ORDER BY '.$this->_fieldPrefix.'left';
+
+          $limit = null;
+          if(!empty($filters['limit'])) {
+              $limit = intval($filters['limit']);
+          }
+
+          $data = $this->getPagingByCustomSQL($sql, $limit, true);
+
+          $areas = $this->parseEntities($data);
+          
+          return $areas;
+      }
 
     /**
      * Get instance of object for Singleton.

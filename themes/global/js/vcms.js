@@ -27,6 +27,32 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    /**
+     * Ajax calling with post method.
+     * @return {boolean}
+     */
+    post: function($url, $options) {
+        $.post($url, $options.data)
+        .done(function($response) {
+            if(false == $response.status) {
+                if($vsSystem.isFunction($options.fail)) {
+                    $options.fail($response);
+                }
+            }
+            else {
+                if($vsSystem.isFunction($options.success)) {
+                    $options.success($response);
+                }
+                return true;
+            }
+        })
+        .fail(function( $jqXHR, $textStatus ) {
+            var $response = { jqXHR: $jqXHR, message: $textStatus };
+            $options.fail($response);
+        });
+
+        return false;
+    },
     baseURL: function() {
         return window.location.protocol + "//" + window.location.host + "/";
     },

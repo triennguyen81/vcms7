@@ -268,8 +268,8 @@ class VSArticleModel extends VSModelBackend
     /**
      * Add list of products to an object.
      * @param  mixed  $object     - String of object name or instance of object.
-     * @param  integer $itemId     - Object id.
-     * @param  array   $productIds - List id of products.
+     * @param  integer $objectId     - Object id.
+     * @param  array   $articleIds - List id of products.
      */
     public function addToObject($object = null, $objectId = 0, $articleIds = array())
     {
@@ -284,9 +284,6 @@ class VSArticleModel extends VSModelBackend
 
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
-
-        // Beginning transaction
-        $this->start();
 
         // Start building mass insert query
         $data = array(
@@ -308,12 +305,7 @@ class VSArticleModel extends VSModelBackend
 
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Add article to object error. SQL: ' . $insertSql);
-        }
-
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return true;

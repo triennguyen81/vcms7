@@ -60,6 +60,9 @@
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) %}
                     <li><a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a></li>
                     {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_use_business', 0) %}
+                    <li><a href="#product-businesses" data-toggle="tab">{% lang product_tab_business = 'Doanh nghiệp' %}</a></li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li><a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a></li>
                     {% endif %}
@@ -84,6 +87,7 @@
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
                     {% include 'Product/form.tab.document.tpl' %}
+                    {% include 'Product/form.tab.business.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
                     {% include 'Product/form.tab.related.tpl' %}
                     {% include 'Product/form.tab.article.tpl' %}

@@ -19,8 +19,8 @@ class VSInternalLocationAPI extends VSLocationAPI implements VSLocationAPIInterf
         $this->modelArea = VSModel::load($this->model,"Area");
     }
 
-    public function getProvinces() {
-        $provinces = $this->modelArea->getChildren();
+    public function getProvinces($getDisabled = false) {
+        $provinces = $this->modelArea->getChildren(null, $getDisabled);
 
         return $provinces;
     }

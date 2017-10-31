@@ -5,7 +5,7 @@
  * @package Profile
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.1.1
  * @since VCMS 7.5, Location 1.0
  */
 class VSLocationInstall extends VSInstaller implements VSInstallerInterface
@@ -31,7 +31,7 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Địa danh & Địa điểm');
         $this->_setDescription('Module quản lý khu vực địa lý, địa danh, địa điểm');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
@@ -78,6 +78,10 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('location_id','area_id'))
                 ->addForeignKey('area_id', 'id', 'location_areas')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('location_id', 'id', 'locations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.1.1')
+            ->addTable('location_areas')
+                ->addColumn('path')->setVarchar(128)->addComment('Đường dẫn khu vực')
+                ->addIndex(array('path','left','right'), 'suggest')
 
         ;
 

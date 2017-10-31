@@ -4,7 +4,7 @@
 {% block header %}{% lang business_index_header = "Doanh nghiệp/Chi nhánh/Văn phòng" %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form id="frm-business-list" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -16,11 +16,16 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                    <th style="width: 20px"><input id="chkAllBusinesses" name="chkAllBusinesses" class="minimal" type="checkbox"></th>
                     <th>{% lang business_name = "Tên doanh nghiệp" %}</th>
                     <th>{% lang business_short_name = "Tên viết tắt" %}</th>
                     <th>Email</th>
                     <th>{% lang business_phone = "Điện thoại" %}</th>
+                    <th style="width: 100px">
+                        <a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            {% lang global_order = 'Thứ tự' %}
+                        </a>
+                    </th>
                     <th style="width: 80px">{% lang business_status = "Trạng thái" %}</th>
                     <th style="width: 40px">{% lang business_edit_action = "Sửa" %}</th>
                     <th style="width: 40px">{% lang business_delete_action = "Xoá" %}</th>
@@ -28,12 +33,16 @@
                 {% for row in items %}
                 <tr>
                     <td>
-                        <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
+                        <input name="chkId[]" class="minimal chkBusiness" type="checkbox" value="{{ row.getId }}">
                     </td>
                     <td><b>{{ row.getName }}</b></td>
                     <td>{{ row.getShortName }}</td>
                     <td>{{ row.getEmail }}</td>
                     <td>{{ row.getPhone }}</td>
+                    <td>
+                        <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                        <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                    </td>
                     <td id="td-{{ row.getId }}">
                         {% if row.getStatus %}
                         <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -49,6 +58,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="btn-group">
+                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-amount-asc"></i></button>
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
             </div>
         </div>
@@ -59,6 +69,6 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-$vsAdmin.initCheckAll();
+$vsAdmin.initCheckAll('#frm-business-list','#chkAllBusinesses', '.chkBusiness');
 </script>
 {% endblock %}
