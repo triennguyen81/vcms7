@@ -40,8 +40,9 @@ class VSTagModel extends VSTag
      * @param  string $keyword
      * @return array - List of VSTagEntity
      */
-    public function suggest($keyword = '') {
-        $tags = $this->search($keyword,array(),array('pagesize' => VSSetting::s('tag_suggest_pagesize',30)));
+    public function suggest($keyword = '')
+    {
+        $tags = $this->search($keyword, array(), array('pagesize' => VSSetting::s('tag_suggest_pagesize', 30)));
 
         return $tags;
     }
@@ -102,8 +103,6 @@ class VSTagModel extends VSTag
         $moduleName = VSModule::parseName($object);
         $itemId     = intval($itemId);
 
-        // Beginning transaction
-        $this->start();
         // First deleting current relationship
         $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
         '`' . $this->_objectPrefix . 'object_type`= ? AND `' . $this->_objectPrefix . 'item_id`= ?';
@@ -111,8 +110,7 @@ class VSTagModel extends VSTag
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
         if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'category_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_add_object_error_delete_current_relationship');
         }
 
         if (!empty($tags)) {
@@ -148,28 +146,19 @@ class VSTagModel extends VSTag
                     try {
                         $tagId = $this->add($tagData);
                     } catch (VSException $e) {
-                        $this->back();
                         throw $e;
                     }
                 }
 
                 $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
-                $values                                      = array_merge(array_values($data), $values);
-                $vlString[]                                  = '(?,?,?)';
+                $values                                          = array_merge(array_values($data), $values);
+                $vlString[]                                      = '(?,?,?)';
             }
 
             $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
             $sqlString .= ' VALUES ' . implode(',', $vlString);
 
             $result = $this->query($sqlString, $values);
-            if ($result === false) {
-                $this->back();
-                throw new VSException('Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết', 'category_add_object_error');
-            }
-        }
-
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return true;

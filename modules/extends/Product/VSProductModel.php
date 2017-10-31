@@ -403,7 +403,7 @@ class VSProductModel extends VSModelBackend
         }
 
         if ($this->hasSKU($sku, $ignoreId)) {
-            $sku .= '-1';
+            $sku .= VSString::randomText();
         }
 
         return $sku;
@@ -561,13 +561,32 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
+     * Add tags to product.
+     * @param  integer $itemId - Product id to add.
+     * @param  string  $tags   - Tag string separated by comma.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __addTags($itemId = 0, $tags = array())
+    {
+        if (empty($itemId) && empty($tags)) {
+            return;
+        }
+
+        // Adding tags
+        $tagModel = VSModel::load('Tag');
+        $tagModel->addTags($this, $itemId, $tags);
+    }
+
+    /**
      * Add a product.
      * @param  array $data - Product data.
      */
     public function add($data = array())
     {
-        // Auto set language with admin's current content language selection
-        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if (!isset($data['lang']) || empty($data['lang'])) {
+            // Auto set language with admin's current content language selection
+            $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
         // Product type switching
         if (isset($data['has_weight'])) {
             // Simple product has no weight must be converted to virtual product
@@ -589,6 +608,10 @@ class VSProductModel extends VSModelBackend
         }
 
         $productId = parent::add($data);
+
+        if (!empty($data['product_tags'])) {
+            $this->__addTags($productId, $data['product_tags']);
+        }
 
         // Tier pricing
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {

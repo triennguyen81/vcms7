@@ -13,6 +13,6 @@ class VSConverterModule
 {
     const LIST_MODS = array(
         'category' => array('Category'),
-        'product'  => array('Product'),
+        'product'  => array('product', 'productRelated', 'productTags'),
     );
 }

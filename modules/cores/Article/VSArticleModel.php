@@ -285,9 +285,6 @@ class VSArticleModel extends VSModelBackend
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        // Beginning transaction
-        $this->start();
-
         // Start building mass insert query
         $data = array(
             $this->_objectPrefix . 'object_id'   => $objectId,
@@ -308,12 +305,7 @@ class VSArticleModel extends VSModelBackend
 
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Add article to object error. SQL: ' . $insertSql);
-        }
-
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return true;

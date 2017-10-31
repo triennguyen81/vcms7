@@ -68,6 +68,9 @@ $('#frm-product').submit(function(){
 {% endif %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
+    {% include 'Tag/input.js.tpl' %}
+{% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 <script type="text/javascript">
