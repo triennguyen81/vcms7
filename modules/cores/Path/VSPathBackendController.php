@@ -163,7 +163,7 @@ class VSPathBackendController extends VSControllerBackend
 
                 $maxPage = 1;
                 if (!empty($pagingElements)) {
-                    $maxPage = $pagingElements['last'];
+                    $maxPage = VSArray::last($pagingElements);
                 }
 
                 VSSession::set('path_clean_max_page', $maxPage);
