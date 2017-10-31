@@ -70,11 +70,11 @@ class VSControllerBackend extends VSController
         // Load count contact info new
         $totalNewContacts = [];
         if (VSModule::checkInstall('Contact')) {
-            $modelContact = VSModel::load('Contact');
+            $modelContact     = VSModel::load('Contact');
             $totalNewContacts = $modelContact->countByStatus();
         }
 
-        if(VSModule::checkInstall('Booking')) {
+        if (VSModule::checkInstall('Booking')) {
             $modelBooking = VSModel::load('Booking');
             $totalNewContacts += $modelBooking->countByStatus();
         }
@@ -110,13 +110,14 @@ class VSControllerBackend extends VSController
 
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
         $attributeGroups           = $attributeGroupModel->getByModule(VSRequest::vs(0));
+
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
             }
 
         }
-        // ddd($attributeGroups);
+
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if (empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup  = current($attributeGroups);
@@ -187,6 +188,7 @@ class VSControllerBackend extends VSController
             }
 
         }
+
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if (empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup  = current($attributeGroups);
@@ -197,10 +199,10 @@ class VSControllerBackend extends VSController
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
+                $groupSelected   = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes      = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributeValues = [];
 
-                $attributeValues = array();
                 foreach ($attributes as $attribute) {
                     if (!isset($data['attribute_' . $attribute->getId()])) {
                         continue;

@@ -861,7 +861,7 @@ class VSProductBackendController extends VSControllerBackend
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
-        $this->__editInitAttribute($product);
+        // $this->__editInitAttribute($product);
 
         $productIds = array_keys($product->getRelatedProducts());
 
@@ -1057,10 +1057,10 @@ class VSProductBackendController extends VSControllerBackend
 
         $valid = array(
             'title' => 'required',
-            'sku'   => 'required'
+            'sku'   => 'required',
         );
 
-        if(VSSetting::s(VSRequest::vs(0).'_use_slug', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_use_slug', 1)) {
             $valid['slug'] = 'required';
         }
 
@@ -1123,10 +1123,10 @@ class VSProductBackendController extends VSControllerBackend
 
         $valid = array(
             'title' => 'required',
-            'sku'   => 'required'
+            'sku'   => 'required',
         );
 
-        if(VSSetting::s(VSRequest::vs(0).'_use_slug', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_use_slug', 1)) {
             $valid['slug'] = 'required';
         }
 

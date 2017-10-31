@@ -50,7 +50,9 @@
                                 </div>
                             </th>
                         {% endif %}
-                        <th><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
+                            <th><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         {% endif %}
