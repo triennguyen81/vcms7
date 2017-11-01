@@ -290,7 +290,7 @@ class VSProductPublicModel extends VSModelPublic
             $modelArticle->loadRelatedArticles(array($item->getId() => $item));
         }
 
-        if(VSModule::checkInstall('Business') && VSSetting::s(VSRequest::vs(0).'_use_business', 0)) {
+        if (VSModule::checkInstall('Business') && VSSetting::s(VSRequest::vs(0) . '_use_business', 0)) {
             $modelBusiness = VSModel::load('Business');
             $modelBusiness->loadByObject($item);
         }
@@ -700,7 +700,6 @@ class VSProductPublicModel extends VSModelPublic
     public function getByCategoryIds($ids = array(), $filters = array())
     {
         if (empty($ids)) {
-            VSDebug::logError('Get product by category in public error: category id is empty.');
             return array();
         }
 
