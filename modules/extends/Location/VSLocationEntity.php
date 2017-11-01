@@ -10,7 +10,37 @@
  */
 
 class VSLocationEntity extends VSEntity {
+    /**
+     * Position of a location.
+     * @var VSGoogleMapPosition
+     */
+    private $__position = null;
 
+    /**
+     * Get position of location.
+     * @return VSGoogleMapPosition
+     */
+    public function position() {
+        return $this->__position;
+    }
+
+    /**
+     * Overwrite method of VSEntity::init().
+     * @param  array  $data
+     * @return VSLocationEntity
+     */
+    public function init($data = array(), $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+
+        $this->__position = VSGoogleMapPosition::create($this->getLatitude(), $this->getLongitude());
+
+        return $this;
+    }
+
+    /**
+     * Get full address of location (include areas).
+     * @return string
+     */
     public function getFullAddress() {
         $address = $this->getAddress();
         $areas = VSArray::reverse($this->parents());

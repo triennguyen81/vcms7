@@ -43,7 +43,7 @@ class VSLocationBackendController extends VSControllerBackend
         ));
 
         if(empty($areas) || count($areas) < $maxArea) VSRedirect::to('location');
-        
+
         foreach($areas as $area) {
             if($area->isRoot()) continue;
 
@@ -236,7 +236,7 @@ class VSLocationBackendController extends VSControllerBackend
         $keyword = $this->request->get('keyword');
         $page    = $this->request->get('page');
 
-        if (strlen($keyword) < 3) {
+        if (strlen(trim($keyword)) < 3) {
             return VSJson::response(array());
         }
 

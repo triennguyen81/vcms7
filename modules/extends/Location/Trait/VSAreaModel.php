@@ -17,7 +17,7 @@ trait VSLocationAreaModelTrait {
         $paths = VSArray::removeNull($paths);
 
         if(empty($paths)) return array();
-        
+
         $keyword = VSString::implode(', ', $paths);
 
         $sql = 'SELECT * FROM '.$this->_tableName.'

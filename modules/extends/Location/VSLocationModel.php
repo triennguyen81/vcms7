@@ -81,6 +81,7 @@ class VSLocationModel extends VSModelBackend {
          if(empty($data)) return;
 
          $objectType = VSModule::parseName($object);
+
          // Check if object's location existed? If yes, just update location
          $location = $this->loadByObject($object);
          if(false !== $location) {
@@ -92,6 +93,12 @@ class VSLocationModel extends VSModelBackend {
 
              $locationId = $this->add($data);
              $location = $this->getItem($locationId);
+         }
+
+         // Get Google latitude and longitude
+         if(VSSetting::s('location_auto_update_coordinate', 1)) {
+             $position = VSGoogleMap::getPositionByAddress($location->getFullAddress());
+             $this->edit($location->getId(), $position->toArray());
          }
 
          return $location;
