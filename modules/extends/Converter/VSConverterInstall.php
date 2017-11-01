@@ -43,6 +43,14 @@ class VSConverterInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Chuyển đổi dữ liệu', 'converter')->setIcon('database');
         // Adding settings
         // Table schema
+        $this->_installerData->addVersion('1.0')
+            ->addTable('converter')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('from_object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa dữ liệu cần chuyển')
+                ->addColumn('from_object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa dữ liệu cần chuyển')
+                ->addColumn('to_object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa dữ liệu đã chuyển xong')
+                ->addColumn('to_object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa dữ liệu đã chuyển xong')
+                ->addIndex(array('from_object_type', 'from_object_id', 'to_object_type', 'to_object_id'))->unique()
+        ;
 
         parent::_init();
     }
