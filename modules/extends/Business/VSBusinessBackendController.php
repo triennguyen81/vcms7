@@ -18,7 +18,6 @@ class VSBusinessBackendController extends VSControllerBackend
      * getInstance
      * @return $instance
      */
-
     public static function getInstance()
     {
         if (null === self::$__instance) {
@@ -36,6 +35,25 @@ class VSBusinessBackendController extends VSControllerBackend
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Doanh nghiệp/chi nhánh/văn phòng'), $link);
+    }
+
+    /**
+     * Delete a related article from an object.
+     */
+    public function postDeleteRelated()
+    {
+        VSJson::process(function () {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('business_id');
+
+            $result = array('status' => true, 'message' => '');
+
+            $this->model->start();
+            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $this->model->end();
+            // $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
+        });
     }
 
     /**

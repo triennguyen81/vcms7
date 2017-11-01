@@ -34,9 +34,9 @@ trait VSLocationAreaModelTrait {
 
     public function getByLocation(VSEntity $location) {
         $sql = 'SELECT a.* FROM '.$this->_tableName.' a
-          LEFT JOIN '.$this->_tableLocationArea.' la
-          ON la.'.$this->_locationAreaPrefix.'area_id=a.'.$this->_primaryKey.'
-          WHERE la.'.$this->_locationAreaPrefix.'location_id='.$location->getId();
+            LEFT JOIN '.$this->_tableLocationArea.' la
+            ON la.'.$this->_locationAreaPrefix.'area_id = a.'.$this->_primaryKey.'
+            WHERE la.'.$this->_locationAreaPrefix.'location_id = '.$location->getId();
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

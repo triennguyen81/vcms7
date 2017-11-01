@@ -25,6 +25,11 @@ class VSLocationModel extends VSModelBackend {
      use VSLocationModelTrait;
 
      public function addAreas($locationId, $areaId) {
+         $this->massDelete(
+             array($this->_locationAreaPrefix.'location_id' => $locationId),
+             $this->_tableLocationArea
+         );
+
          $areas = $this->modelArea->getPath($areaId);
 
          foreach($areas as $area) {
@@ -56,12 +61,6 @@ class VSLocationModel extends VSModelBackend {
          parent::edit($locationId, $data);
 
          $location = $this->getItem($location);
-
-         $this->massDelete(
-             array($this->_locationAreaPrefix.'location_id' => $locationId),
-             $this->_tableLocationArea
-         );
-
          if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
 
          return $location;
@@ -98,7 +97,9 @@ class VSLocationModel extends VSModelBackend {
          // Get Google latitude and longitude
          if(VSSetting::s('location_auto_update_coordinate', 1)) {
              $position = VSGoogleMap::getPositionByAddress($location->getFullAddress());
-             $this->edit($location->getId(), $position->toArray());
+             if(false !== $position) {
+                 $this->edit($location->getId(), $position->toArray());
+             }
          }
 
          return $location;

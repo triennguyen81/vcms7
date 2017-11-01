@@ -11,7 +11,7 @@
     <div id="business-list" class="row connected-related">
         {% set items = product.businesses %}
         {% set objectId = product.getId %}
-        {% include 'business/list.businesses.tpl' %}
+        {% include 'Business/list.businesses.tpl' %}
     </div>
     <div class="row">
         <div class="col-md-12 form-group">

@@ -455,7 +455,9 @@ class VSControllerBackend extends VSController
         // Get the module name
         $moduleName = VSModule::parseName($this);
         // Get all items for index listing
-        $items = $this->model->getAll();
+        $items = $this->model->getAll(array(
+            'paging' => true
+        ));
 
         $this->view->render($moduleName . '/index', array(
             'items' => $items,

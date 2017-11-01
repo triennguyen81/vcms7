@@ -19,6 +19,38 @@ class VSBusinessModel extends VSModelBackend
     protected $_prefixObject = 'businesses_objects_';
 
     /**
+     * Delete related products with specified list of id of an object.
+     * @param  mixed  $object     - String of object name or instance of object.
+     * @param  integer $objectId   - Id of object that has related products.
+     * @param  array   $productIds - List of related product's id to delete.
+     * @return boolean             - Result of deleting.
+     */
+    public function deleteRelated($object = null, $objectId = 0, $businessIds = array())
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
+        }
+
+        $moduleName = VSModule::parseName($object);
+        $objectId   = intval($objectId);
+
+        $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
+        'WHERE ' . $this->_prefixObject . 'object_type=? ' .
+        'AND ' . $this->_prefixObject . 'object_id=? ';
+
+        if (!empty($articleIds)) {
+            $sql .= 'AND ' . $this->_prefixObject . 'article_id IN (' . VSString::implode(',', $businessIds) . ')';
+        }
+
+        $result = $this->query($sql, array($moduleName, $objectId));
+        if ($result === false) {
+            throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
+        }
+
+        return true;
+    }
+
+    /**
      * Get related articles of an object.
      * @param  mixed  $object   - String of object name or instance of object.
      * @param  integer $objectId

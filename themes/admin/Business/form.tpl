@@ -73,6 +73,7 @@
                 <div class="col-md-4 form-group">
                     {% set location = business.location %}
                     {% include 'Location/parent.input.tpl' %}
+                    {{ business.getAddress }}
                 </div>
                 {% else %}
                 <div class="col-md-4 form-group">
