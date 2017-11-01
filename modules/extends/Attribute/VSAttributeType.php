@@ -28,6 +28,7 @@ class VSAttributeType {
 
     const TYPE = array(
         self::TEXT => 'Văn bản',
+        self::NUMBER => 'Số',
         self::TEXTAREA => 'Đoạn văn bản',
         self::RTE => 'Văn bản định dạng',
         self::YESNO => 'Có/Không',

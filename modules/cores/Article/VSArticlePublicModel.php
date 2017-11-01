@@ -31,27 +31,26 @@ class VSArticlePublicModel extends VSModelPublic
 
     /**
      * Get products by an attribute value.
-     * @param  integer $attributeId    - Attribute id.
-     * @param  string  $attributeValue - Value of attribute.
-     * @param  array   $filters    - Data filters.
-     * @return array                  - List of VSProductEntity.
+     * @param  VSAttributeEntity $attribute
+     * @param  string  $attributeValue  - Value of attribute.
+     * @param  array   $filters         - Data filters.
+     * @return array - List of VSProductEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = '', $filters = array())
+    public function getByAttributeValue(VSAttributeEntity $attribute, $attributeValue = '', $filters = array())
     {
-        if (empty($attributeId) || empty($attributeValue)) {
-            throw new VSException(__METHOD__ . ' - Object, attribute id or item value is empty');
+        if (empty($attributeValue)) {
+            throw new VSException(__METHOD__ . ' - Attribute value is empty');
         }
 
-        $attributeId = intval($attributeId);
-        $moduleName  = 'Article';
+        $moduleName = 'Article';
 
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
-        'LEFT JOIN ' . $this->_tableAttributeObject . ' ao ON a.' . $this->_primaryKey . ' = ao.' . $this->_attributeObjectPrefix . 'object_id ';
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_tableAttributeObject . ' ao ON a.' . $this->_primaryKey . ' = ao.' . $this->_attributeObjectPrefix . 'object_id';
 
         $condition = array();
         // Main condition filter
-        $condition[] = 'a.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND a.' . $this->_fieldPrefix . 'status=1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attributeId .
+        $condition[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
+        ' AND a.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .
         ' AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($attributeValue) .
         ' AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Article');
 
@@ -68,7 +67,7 @@ class VSArticlePublicModel extends VSModelPublic
             unset($filters['attribute_groups']);
         }
 
-        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $condition);
 
         // Ordering
         if (empty($filters['sort'])) {
@@ -103,33 +102,32 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $moduleName = VSModule::parseName($object);
-        if(!is_object($object)) {
-            if(empty($filters['object_id'])) {
-                throw new VSException(__METHOD__.' - Object id is empty');
+        if (!is_object($object)) {
+            if (empty($filters['object_id'])) {
+                throw new VSException(__METHOD__ . ' - Object id is empty');
             }
 
             $objectId = intval($filters['object_id']);
-        }
-        else {
+        } else {
             $objectId = $object->getId();
         }
 
-        $objectId   = intval($objectId);
+        $objectId = intval($objectId);
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableObject . ' o
                 ON a.' . $this->_primaryKey . ' = o.' . $this->_objectPrefix . 'article_id';
 
-        $conditions = [];
+        $conditions   = [];
         $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0
-            AND o.' . $this->_objectPrefix . 'object_type = '.$this->doQuote($moduleName).'
-            AND o.' . $this->_objectPrefix . 'object_id = '.$objectId;
+            AND o.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName) . '
+            AND o.' . $this->_objectPrefix . 'object_id = ' . $objectId;
 
-        if(!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
-            $conditions[] = 'a.'.$this->_fieldPrefix.'virtual IN('.VSString::implode(',', $filters['modules'], '\'%s\'').')';
+        if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'virtual IN(' . VSString::implode(',', $filters['modules'], '\'%s\'') . ')';
         }
 
-        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).'
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . '
             ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
@@ -308,7 +306,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $articles = $this->getRelatedArticles('Article', array(
-                'object_id' => $item->getId()
+                'object_id' => $item->getId(),
             ));
 
             $item->addArticles($articles);
