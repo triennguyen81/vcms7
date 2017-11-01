@@ -21,22 +21,40 @@ class VSTag extends VSModelBackend
 
     private static $__instance = null;
 
-    public function getByObject($objectType = "", $itemId = "")
+    /**
+     * get tags by object
+     * @param  mixed   $object   String of object name or instance of object.
+     * @param  integer $objectId ID of object
+     * @return VSEntity          array of tags
+     */
+    public function getByObject($object = null, $objectId = 0)
     {
-        if (empty($objectType) || empty($itemId)) {
-            return array();
+        if (empty($object)) {
+            VSDebug::logError(__METHOD__ . ' - Object is empty');
+            return false;
         }
 
-        $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
-        " RIGHT JOIN " . $this->_tableObject . " o" .
-        " ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
-        " WHERE o." . $this->_objectPrefix . "item_id = " . intval($itemId) .
-        " AND o." . $this->_objectPrefix . "object_type = " . $this->doQuote($objectType);
+        $moduleName = VSModule::parseName($object);
+        if (!is_object($object)) {
+            if (empty($objectId)) {
+                VSDebug::logError(__METHOD__ . ' - Object id is empty');
+                return false;
+            }
 
-        $data = $this->query($sql);
-        $tags = $this->parseEntities($data);
+            $objectId = intval($objectId);
+        } else {
+            $objectId = $object->getId();
+        }
 
-        return $tags;
+        $sql = 'SELECT t.* FROM ' . $this->_tableName . ' t ' .
+        'LEFT JOIN ' . $this->_tableObject . ' ' .
+        'ON t.' . $this->_primaryKey . ' = ' . $this->_objectPrefix . $this->_primaryKey . ' ' .
+        'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
+        'AND ' . $this->_objectPrefix . 'item_id=?';
+
+        $data = $this->query($sql, array($moduleName, $objectId));
+
+        return $this->parseEntities($data);
     }
 
     /**
@@ -45,35 +63,47 @@ class VSTag extends VSModelBackend
      */
     public function getPopular($limit = 0)
     {
-        if(empty($limit)) $limit = VSSetting::s('tag_popular_default_limit',20);
+        if (empty($limit)) {
+            $limit = VSSetting::s('tag_popular_default_limit', 20);
+        }
 
         $sql = "SELECT t.*, count(o." . $this->_objectPrefix . "item_id) as quantity FROM " . $this->_tableName . " t" .
         " RIGHT JOIN " . $this->_tableObject . " o ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
-        " GROUP BY o." . $this->_objectPrefix . $this->_primaryKey . " ORDER BY t.".$this->_fieldPrefix."name DESC LIMIT 0,".intval($limit);
+        " GROUP BY o." . $this->_objectPrefix . $this->_primaryKey . " ORDER BY t." . $this->_fieldPrefix . "name DESC LIMIT 0," . intval($limit);
 
-        $data = $this->query($sql);
-        $tags = array();
+        $data        = $this->query($sql);
+        $tags        = array();
         $maxQuantity = 0;
         $minQuantity = 1000000;
-        foreach($data as $row) {
-            $tag = clone $this->_entity->init($row);
+        foreach ($data as $row) {
+            $tag                 = clone $this->_entity->init($row);
             $tags[$tag->getId()] = $tag;
 
-            if($tag->quantity() < $minQuantity) $minQuantity = $tag->quantity();
-            if($tag->quantity() > $maxQuantity) $maxQuantity = $tag->quantity();
+            if ($tag->quantity() < $minQuantity) {
+                $minQuantity = $tag->quantity();
+            }
+
+            if ($tag->quantity() > $maxQuantity) {
+                $maxQuantity = $tag->quantity();
+            }
+
         }
 
         $this->_items += $tags;
 
-        $numberOfRange = intval(VSSetting::s('tag_cloud_range_number',5));
+        $numberOfRange = intval(VSSetting::s('tag_cloud_range_number', 5));
         $quantityRange = $maxQuantity - $minQuantity;
-        $sizeVolume = ceil($quantityRange/$numberOfRange);
-        if($quantityRange < $numberOfRange) $sizeVolume = 1;
+        $sizeVolume    = ceil($quantityRange / $numberOfRange);
+        if ($quantityRange < $numberOfRange) {
+            $sizeVolume = 1;
+        }
 
-        foreach($tags as $tag) {
-            $size = ceil(($tag->quantity()-$minQuantity)/$sizeVolume);
-            if(empty($size)) $size = 1;
-            
+        foreach ($tags as $tag) {
+            $size = ceil(($tag->quantity() - $minQuantity) / $sizeVolume);
+            if (empty($size)) {
+                $size = 1;
+            }
+
             $tag->setSize($size);
         }
 

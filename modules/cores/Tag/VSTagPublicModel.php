@@ -14,7 +14,8 @@ class VSTagPublicModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
-    public function getForSitemap() {
+    public function getForSitemap()
+    {
         $data = $this->get();
 
         return $this->parseEntities($data);
@@ -25,8 +26,9 @@ class VSTagPublicModel extends VSTag
      * @param  array  $filters
      * @return array - List of VSTagEntity
      */
-    public function getAll($filters = array()) {
-        $sql = 'SELECT * FROM '.$this->_tableName;
+    public function getAll($filters = array())
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName;
 
         // Assign sort
         $sort = array();
@@ -35,7 +37,7 @@ class VSTagPublicModel extends VSTag
             unset($filters['sort']);
         }
 
-        $limit = VSSetting::s('tag_public_default_limit',20);
+        $limit = VSSetting::s('tag_public_default_limit', 20);
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
             unset($filters['limit']);

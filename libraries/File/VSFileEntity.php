@@ -10,6 +10,9 @@
  * @since VCMS 7.0, File 1.0
  */
 
+require_once __DIR__ . DS . 'Type' . DS . 'VSFileTypeImage' . PHP_EXT;
+require_once __DIR__ . DS . 'Type' . DS . 'VSFileTypeObject' . PHP_EXT;
+
 class VSFileEntity extends VSEntity
 {
     // private $__lang;

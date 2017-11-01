@@ -290,8 +290,9 @@ class VSView
 
         // Inject final process
         if (!defined('VS_INSTALL')) {
-            $controllerName = VSController::parse($moduleName);
+            $controllerName = VSController::parse(empty(VSRequest::vs(0)) ? $moduleName : VSRequest::vs(0));
             $controller     = VSLoad::getInstance()->get($controllerName);
+
             if ($controller instanceof VSController) {
                 $controller->finalize();
             }
@@ -313,7 +314,7 @@ class VSView
                 $result = VSHTML::minify($result);
             }
 
-            if(defined('VS_VCMS') && empty(VSSetting::s('cache_html_enable',0))) {
+            if (defined('VS_VCMS') && empty(VSSetting::s('cache_html_enable', 0))) {
                 $result .= VSAdmin::getPublicBarHTML();
             }
 

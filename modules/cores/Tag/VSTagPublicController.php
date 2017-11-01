@@ -36,10 +36,10 @@ class VSTagPublicController extends VSControllerPublic
         $themePath    = VSView::getInstance()->getPath();
         $templatePath = $themePath . $moduleName . DS . 'tag.detail' . VIEW_EXT;
         if (file_exists($templatePath)) {
-            return $moduleName . DS . 'tag.detail';
+            return $moduleName . '/tag.detail';
         }
 
-        return 'Tag' . DS . 'detail';
+        return 'Tag/detail';
     }
 
     public function detail()
@@ -51,16 +51,16 @@ class VSTagPublicController extends VSControllerPublic
             $tag = $this->model->getBySlug($tagSlug);
 
             $titleTag = empty($tag->getTitleTag()) ? $tag->getName() : $tag->getTitleTag();
-            $titleTag = $this->lang->t(VSRequest::vs(2).'_tag_title_tag_prefix', 'Chủ đề: ').$titleTag;
+            $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ') . $titleTag;
             $this->view->setTitleTag($titleTag);
 
             $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_pagesize', 12));
 
             $templatePath = $this->__getTemplatePath($moduleName);
-            VSFileHandler::requestFeatured($moduleName, VSArray::keys($contents));
+            VSFileHandler::requestFeatured(VSString::ucFirst($moduleName), VSArray::keys($contents));
             // For breadcrumb
-            $tagPath    = VSString::toLower(VSPath::getInstance()->getAlias("tag/detail/" . $moduleName));
-            $this->view->addNav($tag->getName(), $tagPath.'/'.$tag->getSlug());
+            $tagPath = VSString::toLower(VSPath::getInstance()->getAlias("tag/detail/" . $moduleName));
+            $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
 
             $this->view->render($templatePath, array(
                 'tag'         => $tag,
