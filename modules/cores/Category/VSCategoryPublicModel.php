@@ -75,14 +75,12 @@ class VSCategoryPublicModel extends VSCategory
 
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'left';
         } else {
             $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
-// ddd($sql);
-        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
-        $data  = $this->getPagingByCustomSQL($sql, $limit, true);
 
+        $data       = $this->query($sql);
         $categories = $this->parseEntities($data);
 
         return $categories;

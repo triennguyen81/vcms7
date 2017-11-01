@@ -290,7 +290,11 @@ class VSProductPublicModel extends VSModelPublic
             $modelArticle->loadRelatedArticles(array($item->getId() => $item));
         }
 
-
+        if (VSModule::checkInstall('Business') && VSSetting::s(VSRequest::vs(0) . '_use_business', 0)) {
+            $modelBusiness = VSModel::load('Business');
+            $modelBusiness->loadByObject($item);
+        }
+        
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
