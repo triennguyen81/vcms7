@@ -15,6 +15,9 @@ var $vsMap = {
                 label: $vsMap.markerLabels[index%$vsMap.markerLabels.length]
             };
 
+            if($vsSystem.isDefined(position.showInfoWindow)) $dataMarker.showInfoWindow = position.showInfoWindow;
+            else $dataMarker.showInfoWindow = false;
+
             if($vsSystem.isDefined(position.title)) $dataMarker.title = position.title;
             if($vsSystem.isDefined(position.address)) $dataMarker.address = position.address;
 
@@ -40,7 +43,19 @@ var $vsMap = {
                 size: new google.maps.Size(150, 50)
             });
 
-            $infowindow.open($vsMap.map, $marker);
+            if($options.showInfoWindow) {
+                $infowindow.open($vsMap.map, $marker);
+            }
+            else {
+                $marker.addListener('mouseover', function() {
+                    $infowindow.open($vsMap.map, this);
+                });
+
+                // assuming you also want to hide the infowindow when user mouses-out
+                $marker.addListener('mouseout', function() {
+                    $infowindow.close();
+                });
+            }
         }
     },
     initMap: function($selector, $options) {
