@@ -64,7 +64,10 @@ $(window).keyup(function(e){
 $vsAdmin = {
     initSelect: function() {
         // Global loading before window onload
-        $('.select2, .vs-select').select2({ language: 'vi' });
+        $('.select2, .vs-select').select2({
+            language: 'vi',
+            tags: true
+        });
     },
     initCheck: function() {
         //iCheck for checkbox and radio inputs
