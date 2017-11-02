@@ -8,33 +8,49 @@
  * @version 1.0
  */
 
-class VSAttribute {
+class VSAttribute
+{
     private $__entity = null;
-    private $__value = null;
+    private $__value  = null;
 
-    public function __toString() {
+    public function __toString()
+    {
+        if (empty($this->value())) {
+            return '';
+        }
+
         return $this->value();
     }
 
-    public function itemId() {
-        if(!$this->__entity->hasItems()) return false;
+    public function itemId()
+    {
+        if (!$this->__entity->hasItems()) {
+            return false;
+        }
 
         return $this->__value;
     }
 
-    public function name() {
-        if($this->__entity->hasItems()) {
+    public function name()
+    {
+        if ($this->__entity->hasItems()) {
             $item = $this->__entity->getItem($this->__value);
-            if($item === false) return '';
+            if ($item === false) {
+                return '';
+            }
+
         }
 
         return $item->getTitle();
     }
 
-    public function value() {
-        if($this->__entity->hasItems()) {
+    public function value()
+    {
+        if ($this->__entity->hasItems()) {
             $item = $this->__entity->getItem($this->__value);
-            if($item === false) return '';
+            if ($item === false) {
+                return '';
+            }
 
             return $item->getValue();
         }
@@ -42,19 +58,23 @@ class VSAttribute {
         return $this->__value;
     }
 
-    public function setValue($value = null) {
+    public function setValue($value = null)
+    {
         $this->__value = $value;
     }
 
-    public function entity() {
+    public function entity()
+    {
         return $this->__entity;
     }
 
-    public function setEntity(VSEntity $entity) {
+    public function setEntity(VSEntity $entity)
+    {
         $this->__entity = $entity;
     }
 
-    public function key() {
+    public function key()
+    {
         return $this->__entity->getKey();
     }
 }
