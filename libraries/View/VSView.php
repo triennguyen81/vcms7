@@ -290,13 +290,14 @@ class VSView
 
         // Inject final process
         if (!defined('VS_INSTALL')) {
-            $controllerName = VSController::parse($moduleName);
-            $controller     = VSLoad::getInstance()->get($controllerName);
+            $requestName = empty(VSRequest::vs(0))?$moduleName:VSRequest::vs(0);
+            $requestModule = VSVirtual::translateModule($requestName);
 
+            $controllerName = VSController::parse($requestModule);
+            $controller     = VSLoad::getInstance()->get($controllerName);
             if ($controller instanceof VSController) {
                 $controller->finalize();
             }
-
         }
 
         if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
