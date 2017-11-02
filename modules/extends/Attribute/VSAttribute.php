@@ -15,7 +15,7 @@ class VSAttribute
 
     public function __toString()
     {
-        if (VSString::valid($this->value())) {
+        if (!VSString::valid($this->value())) {
             return '';
         }
 
