@@ -25,7 +25,7 @@ $('.unplug-group').click(function() {
     $.post(url,{
         groupId: $(this).data('id'),
         objectType: '{{ attributeGroup.object.getModuleName }}',
-        objectId: {{ attributeGroup.object.getId }}
+        objectId: {{ attributeGroup.object.getId ?: 0 }}
     })
     .done(function(data) {
         if(data.status == false) {
@@ -43,7 +43,7 @@ $('.unplug-group').click(function() {
 function saveValue($obj, $url, $value) {
     $.post($url, {
         objectType: '{{ attributeGroup.object.getModuleName }}',
-        objectId: {{ attributeGroup.object.getId }},
+        objectId: {{ attributeGroup.object.getId ?: 0 }},
         id: $obj.data('id'),
         value: $value
     })

@@ -193,6 +193,9 @@ class VSControllerBackend extends VSController
         if (empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
+
+            $attributeGroup->setObject($item);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
         }
 
         // In case add form submited
