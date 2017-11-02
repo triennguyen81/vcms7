@@ -105,7 +105,7 @@ class VSTagModel extends VSTag
 
         // First deleting current relationship
         $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
-        '`' . $this->_objectPrefix . 'object_type`= ? AND `' . $this->_objectPrefix . 'item_id`= ?';
+        '`' . $this->_prefixObject . 'object_type`= ? AND `' . $this->_prefixObject . 'item_id`= ?';
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
@@ -120,8 +120,8 @@ class VSTagModel extends VSTag
             $path = VSPath::getInstance();
 
             $data = array(
-                $this->_objectPrefix . 'object_type' => $moduleName,
-                $this->_objectPrefix . 'item_id'     => $itemId,
+                $this->_prefixObject . 'object_type' => $moduleName,
+                $this->_prefixObject . 'item_id'     => $itemId,
             );
 
             $vlString = array();
@@ -150,7 +150,7 @@ class VSTagModel extends VSTag
                     }
                 }
 
-                $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
+                $data[$this->_prefixObject . $this->_primaryKey] = $tagId;
                 $values                                          = array_merge(array_values($data), $values);
                 $vlString[]                                      = '(?,?,?)';
             }
