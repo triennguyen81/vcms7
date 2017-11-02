@@ -103,7 +103,12 @@ class VSAttributePublicModel extends VSModelPublic
                 $attributeItemIds[] = intval($row[$this->_objectPrefix.'value']);
             }
 
-            $objectAttribute->setValue(intval($row[$this->_objectPrefix.'value']));
+            $value = $row[$this->_objectPrefix.'value'];
+            if($attribute->getType() == VSAttributeType::NUMBER) {
+                $value = floatval($value);
+            }
+
+            $objectAttribute->setValue($value);
         }
         // Load attribute items
         if(!empty($attributeItemIds)) {
