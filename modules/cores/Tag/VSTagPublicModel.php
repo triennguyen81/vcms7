@@ -113,9 +113,9 @@ class VSTagPublicModel extends VSTag
         $primaryKey = $objModel->getPrimaryKey();
 
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
-            RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_objectPrefix . 'item_id
-            WHERE tobj.' . $this->_objectPrefix . 'tags_id = ' . $tag->getId() . '
-            AND tobj.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName);
+            RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
+            WHERE tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
+            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName);
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $contents = array();
