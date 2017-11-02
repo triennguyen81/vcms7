@@ -19,7 +19,7 @@ class VSAttributePublicModel extends VSModelPublic
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
-    private $__objects = array();
+    private $__objects      = array();
 
     private $__keys = array();
 
@@ -46,17 +46,22 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  mixed $object - String of object name or an instance of object.
      * @return array - List of VSAttributeEntity.
      */
-    public function getByObjectType($object = null) {
-        if(empty($object)) return array();
+    public function getByObjectType($object = null)
+    {
+        if (empty($object)) {
+            return array();
+        }
 
         $moduleName = VSModule::parseName($object);
-        if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
+        if (isset($this->__objects[$moduleName])) {
+            return $this->__objects[$moduleName];
+        }
 
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
-            "WHERE ".$this->_primaryKey." IN (".
-                "SELECT DISTINCT(".$this->_objectPrefix."attribute_id) FROM ".$this->_tableObject.
-                " WHERE ".$this->_objectPrefix."object_type=?)";
-        $data = $this->query($sql,array($moduleName));
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "WHERE " . $this->_primaryKey . " IN (" .
+        "SELECT DISTINCT(" . $this->_objectPrefix . "attribute_id) FROM " . $this->_tableObject .
+        " WHERE " . $this->_objectPrefix . "object_type=?)";
+        $data = $this->query($sql, array($moduleName));
 
         $attributes = $this->parseEntities($data);
 
@@ -83,24 +88,24 @@ class VSAttributePublicModel extends VSModelPublic
         // If attributes of object type not loaded. Load it.
         $attributes = $this->getByObjectType($moduleName);
 
-        $sql = "SELECT * FROM ".$this->_tableObject." ".
-            "WHERE ".$this->_objectPrefix."object_type=? ".
-            "AND ".$this->_objectPrefix."object_id IN (".implode(",", $objectIds).")";
+        $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
+        'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
+        'AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
 
-        $data = $this->query($sql,array($moduleName));
+        $data = $this->query($sql, array($moduleName));
 
         $attributeItemIds = array();
         foreach ($data as $row) {
-            $attribute = $attributes[$row[$this->_objectPrefix.'attribute_id']];
+            $attribute       = $attributes[$row[$this->_objectPrefix . 'attribute_id']];
             $objectAttribute = new VSAttribute();
             $objectAttribute->setEntity($attribute);
 
-            $object = $objects[$row[$this->_objectPrefix.'object_id']];
+            $object = $objects[$row[$this->_objectPrefix . 'object_id']];
             $object->addAttribute($objectAttribute);
 
             // If attribute type is having item type, save item ids
-            if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
-                $attributeItemIds[] = intval($row[$this->_objectPrefix.'value']);
+            if (in_array($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+                $attributeItemIds[] = intval($row[$this->_objectPrefix . 'value']);
             }
 
             $value = $row[$this->_objectPrefix.'value'];
@@ -110,9 +115,10 @@ class VSAttributePublicModel extends VSModelPublic
 
             $objectAttribute->setValue($value);
         }
+
         // Load attribute items
-        if(!empty($attributeItemIds)) {
-            $this->_modelItem->loadByIds($attributeItemIds,$attributes);
+        if (!empty($attributeItemIds)) {
+            $this->_modelItem->loadByIds($attributeItemIds, $attributes);
         }
     }
 
@@ -151,29 +157,34 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  string  $value       - Value to filter.
      * @return array               - List of object id.
      */
-    public function getObjectIdsById($attributeId = 0, $object = null, $value = "",$limit = 12) {
-        if(empty($attributeId) || empty($object)) return array();
+    public function getObjectIdsById($attributeId = 0, $object = null, $value = "", $limit = 12)
+    {
+        if (empty($attributeId) || empty($object)) {
+            return array();
+        }
 
-        $limit = intval($limit);
+        $limit      = intval($limit);
         $moduleName = VSModule::parseName($object);
         $conditions = array(
-            $this->_objectPrefix.'attribute_id' => $attributeId,
-            $this->_objectPrefix.'object_type' => $moduleName
+            $this->_objectPrefix . 'attribute_id' => $attributeId,
+            $this->_objectPrefix . 'object_type'  => $moduleName,
         );
 
-        if(!empty($value)) $conditions[$this->_objectPrefix.'value'] = $value;
+        if (!empty($value)) {
+            $conditions[$this->_objectPrefix . 'value'] = $value;
+        }
 
         $data = $this->getPaging(array(
-            'columns' => array($this->_objectPrefix.'object_id'),
-            'where' => $conditions,
-            'order' => $this->_objectPrefix."object_id DESC",
-            'table' => $this->_tableObject,
-            'pagesize' => $limit
+            'columns'  => array($this->_objectPrefix . 'object_id'),
+            'where'    => $conditions,
+            'order'    => $this->_objectPrefix . "object_id DESC",
+            'table'    => $this->_tableObject,
+            'pagesize' => $limit,
         ));
 
         $ids = array();
-        foreach($data as $row) {
-            $ids[] = $row[$this->_objectPrefix.'object_id'];
+        foreach ($data as $row) {
+            $ids[] = $row[$this->_objectPrefix . 'object_id'];
         }
 
         return $ids;
@@ -338,8 +349,8 @@ class VSAttributePublicModel extends VSModelPublic
 
         $attributes = array();
         foreach ($result as $data) {
-            $attribute                       = clone $this->_entity->init($data);
-            $attributes[$attribute->getId()] = $attribute;
+            $attribute                          = clone $this->_entity->init($data);
+            $attributes[$attribute->getId()]    = $attribute;
             $this->__keys[$attribute->getKey()] = $attribute;
         }
 
@@ -353,25 +364,26 @@ class VSAttributePublicModel extends VSModelPublic
      * @param integer $groupId - Just get attribute that belong to a group with specified id.
      * @return array - List of VSAttributeEntity.
      */
-    public function getByFilter($groupId = 0) {
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
+    public function getByFilter($groupId = 0)
+    {
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a ";
 
         $condition = array();
-        if(!empty($groupId)) {
-            $sql .= "LEFT JOIN ".$this->_tableAttributeGroup." ag ".
-                "ON ag.".$this->_attributeGroupPrefix."attribute_id=a.".$this->_primaryKey." ";
-            $condition[] = "ag.".$this->_attributeGroupPrefix."group_id=".intval($groupId);
+        if (!empty($groupId)) {
+            $sql .= "LEFT JOIN " . $this->_tableAttributeGroup . " ag " .
+            "ON ag." . $this->_attributeGroupPrefix . "attribute_id=a." . $this->_primaryKey . " ";
+            $condition[] = "ag." . $this->_attributeGroupPrefix . "group_id=" . intval($groupId);
         }
 
-        $condition[] = "a.".$this->_fieldPrefix."apply_filter=1 AND a.".$this->_fieldPrefix."status=1";
+        $condition[] = "a." . $this->_fieldPrefix . "apply_filter=1 AND a." . $this->_fieldPrefix . "status=1";
 
-        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+        $sql .= "WHERE " . VSString::implode(" AND ", $condition);
         $data = $this->query($sql);
 
         $attributes = array();
-        foreach($data as $row) {
-            $attribute = clone $this->_entity->init($row);
-            $attributes[$attribute->getId()] = $attribute;
+        foreach ($data as $row) {
+            $attribute                          = clone $this->_entity->init($row);
+            $attributes[$attribute->getId()]    = $attribute;
             $this->__keys[$attribute->getKey()] = $attribute;
         }
 
@@ -393,7 +405,9 @@ class VSAttributePublicModel extends VSModelPublic
             return false;
         }
 
-        if(isset($this->__keys[$key])) return $this->__keys[$key];
+        if (isset($this->__keys[$key])) {
+            return $this->__keys[$key];
+        }
 
         $result = $this->first(array(),
             array(
@@ -403,7 +417,7 @@ class VSAttributePublicModel extends VSModelPublic
         );
 
         if ($result) {
-            $item = clone $this->_entity->init($result);
+            $item                          = clone $this->_entity->init($result);
             $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
             return $item;
         }

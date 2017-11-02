@@ -351,7 +351,7 @@ class VSProductPublicController extends VSControllerPublic
         // Load attribute & group
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load("Attribute");
+            $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadForObjects(array($product->getId() => $product));
         }
 
