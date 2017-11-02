@@ -41,19 +41,19 @@ $('.unplug-group').click(function() {
 });
 // Trigger date change
 function saveValue($obj, $url, $value) {
-    $.post($url, {
-        objectType: '{{ attributeGroup.object.getModuleName }}',
-        objectId: {{ attributeGroup.object.getId ?: 0 }},
-        id: $obj.data('id'),
-        value: $value
-    })
-    .done(function(data) {
-        if(data.status == false) {
-            notie.alert(3, data.message,3 );
+    $vsAdmin.post($url, {
+        data: {
+            objectType: '{{ attributeGroup.object.getModuleName }}',
+            objectId: {{ attributeGroup.object.getId ?: 0 }},
+            id: $obj.data('id'),
+            value: $value
+        },
+        success: function($response) {
+            if ($response.message != '') notie.alert(3, $response.message,3 );
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
         }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 }
 $('#list-attributes').on('select','.date-autosave',function(){

@@ -194,20 +194,17 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function postSaveValue()
     {
-        $objectType = $this->request->post('objectType');
-        $objectId   = $this->request->post('objectId');
-        $id         = $this->request->post('id');
-        $value      = $this->request->post('value');
+        VSJson::process(function () {
+            $objectType = $this->request->post('objectType');
+            $objectId   = $this->request->post('objectId');
+            $id         = $this->request->post('id');
+            $value      = $this->request->post('value');
+            $result     = array('status' => true, 'message' => '', 'model' => $this->model);
 
-        try {
+            $this->model->start();
             $this->model->editValue($id, $objectType, $objectId, $value);
-            VSJson::response(array('status' => true));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'status'  => false,
-                'message' => $e->message(),
-            ));
-        }
+            $this->model->end();
+        });
     }
 
     public function postSave()

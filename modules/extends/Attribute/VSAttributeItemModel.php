@@ -29,14 +29,15 @@ class VSAttributeItemModel extends VSModelBackend
      * @param array $attributes - List of VSAttributeEntity.
      * @return array - List of VSAttributeItemEntity.
      */
-    public function loadByIds($ids = array(), $attributes = array()) {
+    public function loadByIds($ids = array(), $attributes = array())
+    {
         if (empty($ids)) {
             return array();
         }
 
         $ids = VSArray::unique($ids);
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_primaryKey." IN (".VSString::implode(",", $ids) . ")";
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_primaryKey . " IN (" . VSString::implode(",", $ids) . ")";
 
         $data = $this->query($sql);
 
@@ -45,7 +46,7 @@ class VSAttributeItemModel extends VSModelBackend
             $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;
 
-            if(isset($attributes[$item->getAttributeId()])) {
+            if (isset($attributes[$item->getAttributeId()])) {
                 $attributes[$item->getAttributeId()]->addItem($item);
             }
         }
@@ -74,15 +75,18 @@ class VSAttributeItemModel extends VSModelBackend
      * @param  array  $attributes - List of attributes.
      * @return boolean
      */
-    public function loadForAttributes($attributes = array()) {
-        if(empty($attributes)) return false;
+    public function loadForAttributes($attributes = array())
+    {
+        if (empty($attributes)) {
+            return false;
+        }
 
-        $sql = "SELECT * FROM ".$this->_tableName."
-            WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")
-            ORDER BY ".$this->_fieldPrefix."order DESC";
+        $sql = "SELECT * FROM " . $this->_tableName . "
+            WHERE " . $this->_fieldPrefix . "attribute_id IN(" . VSString::implode(",", VSArray::keys($attributes)) . ")
+            ORDER BY " . $this->_fieldPrefix . "order DESC";
 
         $data = $this->query($sql);
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $item = clone $this->_entity->init($row);
             $attributes[$item->getAttributeId()]->addItem($item);
         }
@@ -101,9 +105,9 @@ class VSAttributeItemModel extends VSModelBackend
             return array();
         }
 
-        $data = $this->get(array(),array(
-                $this->_fieldPrefix . 'attribute_id' => intval($attributeId)
-            ),
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+        ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC'
         );
 
@@ -210,30 +214,43 @@ class VSAttributeItemModel extends VSModelBackend
     }
 
     /**
+     * Add one attribute item to an attribute
+     * @param array $data [description]
+     */
+    public function addOne($data = array())
+    {
+        return parent::add($data);
+    }
+
+    /**
      * Add attribute items (values' options) to an attribute.
      * @param  integer $attributeId - Attribute id.
      * @param  array   $data        - Attribute item data.
      */
     public function add($attributeId = 0, $data = array())
     {
-        if(empty($attributeId)) {
-            throw new VSException(__METHOD__." - Attribute id is empty. It must be specified to add items");
+        if (empty($attributeId)) {
+            throw new VSException(__METHOD__ . " - Attribute id is empty. It must be specified to add items");
         }
 
         $itemData = array(
-            $this->_fieldPrefix . 'attribute_id' => intval($attributeId)
+            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
         );
 
         $count = count($data['item_title']);
-        if($count < 1) return;
+        if ($count < 1) {
+            return;
+        }
 
         $arrValues = $arrBind = array();
         foreach ($data['item_title'] as $k => $title) {
-            if(empty($title)) continue;
+            if (empty($title)) {
+                continue;
+            }
 
             $itemData[$this->_fieldPrefix . 'title'] = VSString::trim($title);
-            $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k]?$data['item_value'][$k]:'';
-            $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k]?$data['item_order'][$k]:$count;
+            $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k] ? $data['item_value'][$k] : '';
+            $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k] ? $data['item_order'][$k] : $count;
 
             $arrValues = array_merge(array_values($itemData), $arrValues);
             $arrBind[] = '(?,?,?,?)';
@@ -245,9 +262,9 @@ class VSAttributeItemModel extends VSModelBackend
         '(' . VSDatabase::getColumnString('', array_keys($itemData)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
         $result = $this->query($insertSql, $arrValues);
+
         if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__." - Insert attribute options error");
+            throw new VSException(__METHOD__ . " - Insert attribute options error");
         }
 
         return true;

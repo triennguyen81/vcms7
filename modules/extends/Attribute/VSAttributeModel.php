@@ -366,12 +366,27 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Attribute id or object type is empty');
         }
 
+        $attribute = $this->getItem($id);
+
         if (empty($objectId) && $object instanceof VSEntity) {
             $objectId = $object->getId();
         }
 
         if (empty($objectId)) {
             throw new VSException(__METHOD__ . ' - Object id is empty');
+        }
+
+        // if attribute type is having item type
+        if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+            try {
+                $item  = $this->_modelItem->getItem($value);
+                $value = $item->getId();
+            } catch (VSException $e) {
+                $value = $this->_modelItem->addOne(array(
+                    'attribute_id' => $attribute->getId(),
+                    'title'        => $value,
+                ));
+            }
         }
 
         $moduleName = VSModule::parseName($object);
