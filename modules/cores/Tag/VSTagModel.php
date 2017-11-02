@@ -337,7 +337,7 @@ class VSTagModel extends VSTag
             $tagIds[] = $tag->getId();
         }
 
-        if(!empty($filters['count']) && true === $filters['count']) {
+        if(!empty($filters['count']) && true === $filters['count'] && !empty($tagIds)) {
             $sqlCount = 'SELECT '.$this->_prefixObject.'tags_id AS tag_id,
                 COUNT('.$this->_prefixObject.'tags_id) AS quantity
                 FROM '.$this->_tableObject.'
