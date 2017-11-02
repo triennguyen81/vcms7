@@ -41,26 +41,24 @@
                         <input name="chkOrder[]" type="text" class="form-control" value="{{ menu.getOrder }}" />
                         <input name="hdId[]" type="hidden" class="form-control" value="{{ menu.getId }}" />
                     </td>
-                    <td id="td-{{ menu.getId }}">{% if menu.getStatus %}<a href="javascript:setStatus({{ menu.getId }},'disable')" title="{% lang noedit adminmenu_btn_active = "Menu này đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
-                        {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Menu này đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                    <td><a class="vs-status" data-id="{{ menu.getId }}" data-status={{ menu.getStatus?'true':'false' }} href="#" title="{% if menu.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ menu.getStatus?'on':'off' }}"></i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-url="{{ MODULE_URL }}delete/{{ menu.getId() }}" data-title="{{ menu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
                     {% if menu.hasChild() %}
-                        {% for childmenu in menu.getChildren() %}
+                        {% for childMenu in menu.getChildren %}
                         <tr>
                             <td>
-                                <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ childmenu.getId }}">
+                                <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ childMenu.getId }}">
                             </td>
-                            <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
+                            <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childMenu.getTitle }}</td>
                             <td>
-                                <input name="chkOrder[]" type="text" class="form-control" value="{{ childmenu.getOrder }}" />
-                                <input name="hdId[]" type="hidden" class="form-control" value="{{ childmenu.getId }}" />
+                                <input name="chkOrder[]" type="text" class="form-control" value="{{ childMenu.getOrder }}" />
+                                <input name="hdId[]" type="hidden" class="form-control" value="{{ childMenu.getId }}" />
                             </td>
-                            <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{% lang noedit adminmenu_btn_enable = "Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa" %}"><i class="fa fa-2x fa-toggle-on">
-                                {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                            <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-url="{{ MODULE_URL }}delete/{{ childmenu.getId() }}" data-title="{{ childmenu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                            <td><a class="vs-status" data-id="{{ childMenu.getId }}" data-status={{ childMenu.getStatus?'true':'false' }} href="#" title="{% if childMenu.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ childMenu.getStatus?'on':'off' }}"></i></a></td>
+                            <td><a href="{{ MODULE_URL }}edit/{{ childMenu.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a data-url="{{ MODULE_URL }}delete/{{ childMenu.getId }}" data-title="{{ childMenu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                         </tr>{% endfor %}
                     {% endif %}
                 {% endfor %}

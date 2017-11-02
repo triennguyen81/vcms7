@@ -17,7 +17,7 @@ class VSTag extends VSModelBackend
      * Tag & object prefix
      */
     protected $_tableObject  = TABLE_PREFIX . 'tags_objects';
-    protected $_objectPrefix = 'tags_objects_';
+    protected $_prefixObject = 'tags_objects_';
 
     private static $__instance = null;
 
@@ -48,9 +48,9 @@ class VSTag extends VSModelBackend
 
         $sql = 'SELECT t.* FROM ' . $this->_tableName . ' t ' .
         'LEFT JOIN ' . $this->_tableObject . ' ' .
-        'ON t.' . $this->_primaryKey . ' = ' . $this->_objectPrefix . $this->_primaryKey . ' ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
-        'AND ' . $this->_objectPrefix . 'item_id=?';
+        'ON t.' . $this->_primaryKey . ' = ' . $this->_prefixObject . $this->_primaryKey . ' ' .
+        'WHERE ' . $this->_prefixObject . 'object_type=? ' .
+        'AND ' . $this->_prefixObject . 'item_id=?';
 
         $data = $this->query($sql, array($moduleName, $objectId));
 
@@ -67,9 +67,12 @@ class VSTag extends VSModelBackend
             $limit = VSSetting::s('tag_popular_default_limit', 20);
         }
 
-        $sql = "SELECT t.*, count(o." . $this->_objectPrefix . "item_id) as quantity FROM " . $this->_tableName . " t" .
-        " RIGHT JOIN " . $this->_tableObject . " o ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
-        " GROUP BY o." . $this->_objectPrefix . $this->_primaryKey . " ORDER BY t." . $this->_fieldPrefix . "name DESC LIMIT 0," . intval($limit);
+        $sql = 'SELECT t.*, count(o.' . $this->_prefixObject . 'item_id) as quantity
+            FROM ' . $this->_tableName . ' t
+            RIGHT JOIN ' . $this->_tableObject . ' o
+                ON o.' . $this->_prefixObject . $this->_primaryKey . ' = t.' . $this->_primaryKey .'
+            GROUP BY o.' . $this->_prefixObject . $this->_primaryKey . '
+            ORDER BY t.' . $this->_fieldPrefix . 'name DESC LIMIT 0,' . intval($limit);
 
         $data        = $this->query($sql);
         $tags        = array();

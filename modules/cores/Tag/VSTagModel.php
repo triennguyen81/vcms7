@@ -305,25 +305,51 @@ class VSTagModel extends VSTag
      * @param  boolean $hasPaging get list tags with paging or not
      * @return array return list tags
      */
-    public function getAll($hasPaging = true)
+    public function getAll($filters = array())
     {
-        $elms['order'] = $this->_fieldPrefix . 'name';
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
-        if ($hasPaging) {
-            $elms['paging'] = $hasPaging;
-            $data = $this->getPaging($elms);
-        } else {
-            $data = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'name');
+        $paging = false;
+        if(!empty($filters['paging'])) {
+            $paging = $filters['paging'];
         }
 
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
+        // Default order
+        $order = $this->_fieldPrefix.'name';
+        if(!empty($filters['sort'])) {
+            $order = $this->_buildSortQuery($filters['sort']);
         }
 
-        $this->_items = array_merge($items, $this->_items);
+        $limit = null;
+        if(!empty($filters['limit'])) {
+            $limit = intval($filters['limit']);
+        }
 
-        return $items;
+        // Currently no condition yet
+        $sql .= ' ORDER BY '.$order;
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $tags = [];
+        $tagIds = [];
+        foreach ($data as $row) {
+            $tag = $this->parseEntity($row);
+            $tags[$tag->getId()] = $tag;
+            $tagIds[] = $tag->getId();
+        }
+
+        if(!empty($filters['count']) && true === $filters['count']) {
+            $sqlCount = 'SELECT '.$this->_prefixObject.'tags_id AS tag_id,
+                COUNT('.$this->_prefixObject.'tags_id) AS quantity
+                FROM '.$this->_tableObject.'
+                WHERE '.$this->_prefixObject.'tags_id IN ('.VSString::implode(',', $tagIds).')
+                GROUP BY '.$this->_prefixObject.'tags_id';
+            $data = $this->query($sqlCount);
+
+            foreach($data as $row) {
+                $tags[$row['tag_id']]->setQuantity($row['quantity']);
+            }
+        }
+
+        return $tags;
     }
 }

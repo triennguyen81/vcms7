@@ -80,9 +80,13 @@ class VSTagBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list = $this->model->getAll();
+        $tags = $this->model->getAll(array(
+            'paging' => true,
+            'count' => true
+        ));
+        
         $this->view->render('Tag/index', array(
-            'list'   => $list,
+            'tags'   => $tags,
         ));
     }
 

@@ -148,23 +148,22 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array   $filters    - Data filters.
      * @return array                  - List of VSProductEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = '', $filters = array())
+    public function getByAttributeValue(VSAttributeEntity $attribute, $value = '', $filters = array())
     {
-        if (empty($attributeId) || empty($attributeValue)) {
+        if (empty($value)) {
             throw new VSException(__METHOD__ . ' - Object, attribute id or item value is empty');
         }
 
-        $attributeId = intval($attributeId);
-
-        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_tableAttributeObject . ' ao ON p.' . $this->_primaryKey . ' = ao.' . $this->_attributeObjectPrefix . 'object_id ';
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p
+            LEFT JOIN ' . $this->_tableAttributeObject . ' ao
+                ON p.' . $this->_primaryKey . ' = ao.' . $this->_attributeObjectPrefix . 'object_id';
 
         $condition = array();
         // Main condition filter
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attributeId .
-        ' AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($attributeValue) .
-        ' AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Product');
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .'
+            AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .'
+            AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($value) .'
+            AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Product');
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
@@ -180,13 +179,13 @@ class VSProductPublicModel extends VSModelPublic
             $condition[] = 'p.' . $this->_fieldPrefix . 'visibility IN(' . VSString::implode(',', $filters['visibility']) . ')';
         }
 
-        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $condition);
 
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -294,7 +293,7 @@ class VSProductPublicModel extends VSModelPublic
             $modelBusiness = VSModel::load('Business');
             $modelBusiness->loadByObject($item);
         }
-        
+
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
