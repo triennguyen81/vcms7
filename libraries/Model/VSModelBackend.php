@@ -160,7 +160,7 @@ class VSModelBackend extends VSModel
                     } catch (VSException $e) {
                         $data['attribute_' . $attribute->getId()] = $attributeItemModel->addOne(array(
                             'attribute_id' => $attribute->getId(),
-                            'title'        => $value,
+                            'title'        => $data['attribute_' . $attribute->getId()],
                         ));
                     }
                 }
