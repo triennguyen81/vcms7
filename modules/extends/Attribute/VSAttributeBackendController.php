@@ -494,20 +494,18 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function postDeleteItem()
     {
-        $itemId = intval($this->request->post('itemId'));
-        $result = array(
-            'error_msg' => '',
-        );
+        VSJson::process(function () {
+            $attributeId = intval($this->request->post('attrId'));
+            $itemId      = intval($this->request->post('itemId'));
+            $result      = array('status' => true, 'message' => '', 'model' => $this->model);
+            $attribute   = $this->model->getItem($attributeId);
+            $item        = $this->modelItem->getItem($itemId);
 
-        try {
-            $item = $this->modelItem->getItem($itemId);
+            $this->model->start();
+            $this->model->removeObjectByItem($attribute->getId(), $item->getId());
             $this->modelItem->delete($item->getId());
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $result['error_msg'] = $this->lang->t('attribute_delete_item_fail', 'Xóa giá trị của thuộc tính thất bại.');
-        }
-
-        VSJson::response($result);
+            $this->model->end();
+        });
     }
 
     public function postUpdateItemField()

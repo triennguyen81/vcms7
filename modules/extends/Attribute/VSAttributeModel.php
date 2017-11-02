@@ -104,6 +104,23 @@ class VSAttributeModel extends VSModelBackend
     }
 
     /**
+     * Remove all object has value contain attribute item
+     * @param  integer $attributeId attribute id contain item
+     * @param  integer $itemId      Id of item
+     */
+    public function removeObjectByItem($attributeId = 0, $itemId = 0)
+    {
+        $sql = 'DELETE FROM ' . $this->_tableObject .
+        ' WHERE ' . $this->_objectPrefix . 'attribute_id=?' .
+        ' AND ' . $this->_objectPrefix . 'value=?';
+
+        $result = $this->query($sql, array(intval($attributeId), intval($itemId)));
+        if ($result === false) {
+            throw new VSException(__METHOD__ . ' - An error occur while deleting attribute objects');
+        }
+    }
+
+    /**
      * Remove all data related to object. Using with remove function of object.
      * @param  string  $object   - Object instance or name to identify module name.
      * @param  integer $objectId - Id of object.
@@ -280,8 +297,8 @@ class VSAttributeModel extends VSModelBackend
             $condition[] = 'a.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['types']) . ')';
         }
 
-        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition).'
-            ORDER BY '.$this->_fieldPrefix.'order DESC';
+        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition) . '
+            ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
         $data = $this->query($sql);
 

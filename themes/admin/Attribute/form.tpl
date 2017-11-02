@@ -216,7 +216,7 @@
                             <input type="text" class="form-control item-autosave" data-field="order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
                         <td>
-                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
+                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" data-attribute-id={{ attribute.getId }} type="button">
                                 {% lang attribute_item_delete = "Xóa" %}
                             </button>
                         </td>
@@ -393,24 +393,18 @@ $(document).ready(function() {
         blockPage();
 
         var obj = $(this);
-        var request = $.ajax({
-            url: "{{ MODULE_URL }}deleteItem",
-            method: "POST",
+
+        $vsAdmin.post('{{ MODULE_URL }}deleteItem', {
             data: {
+                attrId : obj.data('attributeId'),
                 itemId : obj.data('itemId'),
-            }
-        });
-
-        request.done(function(data) {
-            if (data['error_msg'] == '') {
+            },
+            success: function($response) {
                 obj.parents('tr').remove();
-            } else {
-                notie.alert(3, data['error_msg'], 3);
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
             }
-        });
-
-        request.fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
         unBlockPage();

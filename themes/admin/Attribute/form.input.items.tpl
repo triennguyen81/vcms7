@@ -63,6 +63,7 @@
 		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+				<option value="">------</option>
 			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{  attributeValues[attr.getId]==item.getId? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
