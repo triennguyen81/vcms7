@@ -19,7 +19,7 @@ class VSAccountingTransactionModel extends VSModelERP {
      protected $_prefixAccounting = 'accountings_';
 
      protected $_tableReceipt = TABLE_PREFIX.'accounting_transaction_receipts';
-     protected $_receiptPrefix = 'accounting_transaction_receipts_';
+     protected $_prefixReceipt = 'accounting_transaction_receipts_';
 
      protected $_tableCategory = TABLE_PREFIX.'accounting_transaction_categories';
      protected $_prefixCategory = 'accounting_transaction_categories_';
@@ -136,9 +136,13 @@ class VSAccountingTransactionModel extends VSModelERP {
              $conditions[] = 't.'.$this->_fieldPrefix.'category_id = '.intval($filters['category_id']);
          }
 
+         if(!$this->admin->hasPermission('pos/owner')) {
+             $conditions[] = 'tr.'.$this->_prefixReceipt.'object_type != '.$this->doQuote('Order');
+         }
+
          $sql = 'SELECT * FROM '.$this->_tableName.' t
             LEFT JOIN '.$this->_tableReceipt.' tr
-            ON tr.'.$this->_receiptPrefix.'transaction_id=t.'.$this->_primaryKey.'
+            ON tr.'.$this->_prefixReceipt.'transaction_id=t.'.$this->_primaryKey.'
             LEFT JOIN '.$this->_tableCategory.' tc
             ON tc.'.$this->_prefixCategory.'id=t.'.$this->_fieldPrefix.'category_id
             WHERE '.VSString::implode(' AND ', $conditions).'
@@ -149,7 +153,7 @@ class VSAccountingTransactionModel extends VSModelERP {
         foreach($data as $row) {
             $transaction = $this->parseEntity($row);
 
-            if(!empty($row[$this->_receiptPrefix.'id'])) {
+            if(!empty($row[$this->_prefixReceipt.'id'])) {
                 $receipt = $this->modelReceipt->parseEntity($row);
                 $transaction->setReceipt($receipt);
             }
@@ -394,12 +398,13 @@ class VSAccountingTransactionModel extends VSModelERP {
                 ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
 
              $conditions[] = 'a.'.$this->_prefixAccounting.'object_type = '.$this->doQuote('Pos').'
-                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', $posIds).')';
+                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', $posIds).')
+                AND tr.'.$this->_prefixReceipt.'object_type != '.$this->doQuote('Order');
          }
 
          $sql = 'SELECT * FROM '.$this->_tableName.' t
             LEFT JOIN '.$this->_tableReceipt.' tr
-            ON tr.'.$this->_receiptPrefix.'transaction_id = t.'.$this->_primaryKey.'
+            ON tr.'.$this->_prefixReceipt.'transaction_id = t.'.$this->_primaryKey.'
             LEFT JOIN '.$this->_tableCategory.' tc
             ON tc.'.$this->_prefixCategory.'id = t.'.$this->_fieldPrefix.'category_id
             '.VSString::implode(' ', $joins).'
@@ -411,7 +416,7 @@ class VSAccountingTransactionModel extends VSModelERP {
         foreach($data as $row) {
             $transaction = $this->parseEntity($row);
 
-            if(!empty($row[$this->_receiptPrefix.'id'])) {
+            if(!empty($row[$this->_prefixReceipt.'id'])) {
                 $receipt = $this->modelReceipt->parseEntity($row);
                 $transaction->setReceipt($receipt);
             }
