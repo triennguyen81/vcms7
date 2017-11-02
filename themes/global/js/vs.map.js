@@ -32,6 +32,8 @@ var $vsMap = {
 
         if($vsSystem.isDefined($options.label)) $dataMarker.label = $options.label;
         if($vsSystem.isDefined($options.title)) $dataMarker.title = $options.title;
+        if($vsSystem.isDefined($options.showInfoWindow)) $dataMarker.showInfoWindow = $options.showInfoWindow;
+        else $dataMarker.showInfoWindow = false;
 
         var $marker = new google.maps.Marker($dataMarker);
 
