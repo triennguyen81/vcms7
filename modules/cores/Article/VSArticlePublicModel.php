@@ -341,8 +341,10 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $sortKey = 'published_at';
-        if (!empty(VSRequest::vs(0))) {
-            $sortKey = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+        if (empty(VSRequest::vs(0))) {
+            $sortKey = VSSetting::s('home_get_recent_order_by', 'published_at');
+        } else {
+            $sortKey = VSSetting::s(VSRequest::vs(0) . '_get_recent_order_by', 'published_at');
         }
 
         $filters = array(
