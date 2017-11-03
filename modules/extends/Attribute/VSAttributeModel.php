@@ -376,8 +376,26 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
+        $moduleName = VSModule::parseName($object);
+        $objectId   = intval($objectId);
+
         // if attribute type is having item type
         if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+            // if value empty then delete attribute object value
+            if (empty($value)) {
+                $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
+                'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
+                'AND ' . $this->_objectPrefix . 'object_id=? ' .
+                'AND ' . $this->_objectPrefix . 'attribute_id=?';
+
+                $result = $this->query($sql, array($moduleName, $objectId, $attribute->getId()));
+                if ($result === false) {
+                    throw new VSException(__METHOD__ . ' - An error occur while deleting attribute object value');
+                }
+
+                return true;
+            }
+
             try {
                 $item  = $this->_modelItem->getItem($value);
                 $value = $item->getId();
@@ -389,13 +407,10 @@ class VSAttributeModel extends VSModelBackend
             }
         }
 
-        $moduleName = VSModule::parseName($object);
-        $objectId   = intval($objectId);
-
         $count = $this->count(
             $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
             ' AND ' . $this->_objectPrefix . 'object_id=' . intval($objectId) .
-            ' AND ' . $this->_objectPrefix . 'attribute_id=' . intval($id)
+            ' AND ' . $this->_objectPrefix . 'attribute_id=' . $attribute->getId()
             , $this->_tableObject);
 
         if ($count < 1) {

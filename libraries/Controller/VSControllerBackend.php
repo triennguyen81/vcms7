@@ -206,12 +206,17 @@ class VSControllerBackend extends VSController
                 $attributes      = $modelAttribute->getByGroupId($groupSelected->getId());
                 $attributeValues = [];
 
-                foreach ($attributes as $attribute) {
-                    if (!isset($data['attribute_' . $attribute->getId()])) {
-                        continue;
-                    }
+                // process post edit
+                if (VSRequest::isPOST()) {
+                    foreach ($attributes as $attribute) {
+                        if (!isset($data['attribute_' . $attribute->getId()])) {
+                            continue;
+                        }
 
-                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                        $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                    }
+                } else {
+                    $attributeValues = $modelAttribute->getObjectValues($item);
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -459,7 +464,7 @@ class VSControllerBackend extends VSController
         $moduleName = VSModule::parseName($this);
         // Get all items for index listing
         $items = $this->model->getAll(array(
-            'paging' => true
+            'paging' => true,
         ));
 
         $this->view->render($moduleName . '/index', array(
