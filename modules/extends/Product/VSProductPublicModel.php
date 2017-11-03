@@ -160,9 +160,9 @@ class VSProductPublicModel extends VSModelPublic
 
         $condition = array();
         // Main condition filter
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .'
-            AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .'
-            AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($value) .'
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+            AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() . '
+            AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($value) . '
             AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Product');
 
         // Attribute groups filter
@@ -246,7 +246,7 @@ class VSProductPublicModel extends VSModelPublic
         ' ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id' .
         ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND o.' . $this->__objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
         ' AND o.' . $this->__objectPrefix . 'object_id IN(' . VSString::implode(',', VSArray::keys($objects)) . ')' .
-        ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
+        ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
 
@@ -580,7 +580,7 @@ class VSProductPublicModel extends VSModelPublic
     public function getRecent($limit = 0, $ignoreId = 0)
     {
         $filters = array(
-            'sort'       => array('created_at' => 'DESC', 'updated_at' => 'DESC', 'order' => 'DESC'),
+            'sort'       => array('order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'),
             'visibility' => array(VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG),
         );
 
@@ -616,7 +616,7 @@ class VSProductPublicModel extends VSModelPublic
                 ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey . '
                 WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id = ' . $categoryId . '
                 GROUP BY p.' . $this->_primaryKey . '
-                ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC
+                ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC
                 LIMIT 0,' . intval($limit);
         }
 
@@ -670,7 +670,7 @@ class VSProductPublicModel extends VSModelPublic
             ' WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             GROUP BY p.' . $this->_primaryKey .
-            ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC ' .
+            ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC ' .
                 ' LIMIT 0,' . $limit;
         }
         $productSQL = 'SELECT a.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS a';
@@ -735,7 +735,7 @@ class VSProductPublicModel extends VSModelPublic
         ' GROUP BY p.' . $this->_primaryKey;
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
         } else {
             $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
