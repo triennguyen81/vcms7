@@ -116,7 +116,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Version 1.3
          */
-            ->setVersion('1.3')
+            ->addVersion('1.3')
             ->addTable('promotion_coupon_codes')
             ->addCreatedAt()->addUpdatedAt()
             ->addTable('promotion_coupon_code_limit')

@@ -23,8 +23,7 @@
             </div>
         </div>
         <div class="col-md-6">
-            {% fileinput 'promotion' = promotion.getId type = 'image' %}
+            {% fileinput 'promotion' = promotion.getId group = 'image' %}
         </div>
     </div>
-
 </div>

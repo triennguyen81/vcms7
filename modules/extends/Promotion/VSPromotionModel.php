@@ -86,8 +86,8 @@ class VSPromotionModel extends VSModelBackend
 
     public function edit($promotionId = 0, $data = array())
     {
-        $this->start();
-        parent::setNoCommit();
+        // $this->start();
+        // parent::setNoCommit();
 
         $promotion = parent::edit($promotionId, $data);
         // Add list of products for promotion
@@ -128,7 +128,7 @@ class VSPromotionModel extends VSModelBackend
             }
         }
 
-        $this->end();
+        // $this->end();
 
         return $promotion;
     }
@@ -140,8 +140,6 @@ class VSPromotionModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $this->start();
-        parent::setNoCommit();
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $promotionId  = parent::add($data);
 
@@ -182,8 +180,6 @@ class VSPromotionModel extends VSModelBackend
                 $data['quantity']['promotion_id'] = $promotionId;
                 $this->__modelQuantity->add($data['quantity']);
         }
-
-        $this->end();
 
         return $promotionId;
     }
