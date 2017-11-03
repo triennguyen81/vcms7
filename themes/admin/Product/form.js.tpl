@@ -98,7 +98,7 @@ $(document).ready(function() {
 
     // autoNumeric with defaults
     // $('.vsnumber').autoNumeric('init');
-    new AutoNumeric('.vsnumber', {
+    new AutoNumeric.multiple('.vsnumber', {
         decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
     });
 
