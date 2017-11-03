@@ -154,9 +154,9 @@ class VSModelBackend extends VSModel
                 // if attribute type is having item type
                 if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
                     try {
-                        $item = $attributeItemModel->getItem($data['attribute_' . $attribute->getId()]);
+                        $attrItem = $attributeItemModel->getItem($data['attribute_' . $attribute->getId()]);
 
-                        $data['attribute_' . $attribute->getId()] = $item->getId();
+                        $data['attribute_' . $attribute->getId()] = $attrItem->getId();
                     } catch (VSException $e) {
                         $data['attribute_' . $attribute->getId()] = $attributeItemModel->addOne(array(
                             'attribute_id' => $attribute->getId(),
