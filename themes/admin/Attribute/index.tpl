@@ -29,14 +29,14 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-hover">
                 <tr>
-                {% if ADMIN.hasPermission('attribute/changestatus') or ADMIN.hasPermission('attribute/delete') %}
+                {% if ADMIN.hasPermission('attribute/changeorder') or ADMIN.hasPermission('attribute/delete') %}
                     <th style="width: 120px">
                         <div id="sticker" class="input-group">
                             <span class="input-group-addon">
                                 <input id="chkAllAttribute" name="chkAll" class="minimal" type="checkbox">
                             </span>
                             <span class="input-group-btn">
-                            {% hasperm 'attribute/changestatus' %}
+                            {% hasperm 'attribute/changeorder' %}
                                 <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                             {% endperm %}
                             {% hasperm 'attribute/delete' %}
@@ -54,10 +54,12 @@
                     {% endif %}
                     {% hasperm 'attribute/edit' %}
                     <th>{% lang attribute_title_type = 'Kiểu thuộc tính' %}</th>
-                    {% hasperm 'attribute/changestatus' %}
+                    {% hasperm 'attribute/changeorder' %}
                         <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
                     {% endperm %}
-                    <th style="width: 80px">{% lang attribute_status = 'Trạng thái' %}</th>
+                    {% hasperm 'attribute/changestatus' %}
+                        <th style="width: 80px">{% lang attribute_status = 'Trạng thái' %}</th>
+                    {% endperm %}
                     <th style="width: 40px">{% lang attribute_edit = 'Sửa' %}</th>
                     {% endperm %}
                     {% hasperm 'attribute/delete' %}
@@ -87,10 +89,12 @@
                         <td>
                             {{ LANG.t('attribute_type_' ~ row.getType) }}
                         </td>
-                        <td>
-                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                        </td>
+                        {% hasperm 'attribute/changeorder' %}
+                            <td>
+                                <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                                <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                            </td>
+                        {% endperm %}
                         {% hasperm 'attribute/changestatus' %}
                             <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                         {% endperm %}
