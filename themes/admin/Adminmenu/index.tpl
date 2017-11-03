@@ -36,7 +36,11 @@
                     <td>
                         <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
                     </td>
-                    <td><b>{{ menu.getTitle }}</b></td>
+                    <td>
+                        <b>
+                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ menu.getId }}" data-value="{{ menu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ menu.getTitle }}</a>
+                        </b>
+                    </td>
                     <td>
                         <input name="chkOrder[]" type="text" class="form-control" value="{{ menu.getOrder }}" />
                         <input name="hdId[]" type="hidden" class="form-control" value="{{ menu.getId }}" />
@@ -51,7 +55,9 @@
                             <td>
                                 <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ childMenu.getId }}">
                             </td>
-                            <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childMenu.getTitle }}</td>
+                            <td>
+                                <i class="fa fa-angle-double-right">&nbsp;</i> <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ childMenu.getId }}" data-value="{{ childMenu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ childMenu.getTitle }}</a>
+                            </td>
                             <td>
                                 <input name="chkOrder[]" type="text" class="form-control" value="{{ childMenu.getOrder }}" />
                                 <input name="hdId[]" type="hidden" class="form-control" value="{{ childMenu.getId }}" />
@@ -72,6 +78,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
