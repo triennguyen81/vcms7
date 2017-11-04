@@ -355,26 +355,44 @@ class VSCategoryBackendController extends VSControllerBackend
 
         // Group haven't been selected on adding action
         // In case the add form submited
-        $data            = $this->request->post();
-        $groupSelectedId = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
+        $data                      = $this->request->post();
+        $groupSelectedId           = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
+        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
+        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(2));
+        foreach ($attributeGroups as $groupId => $attributeGroup) {
+            if (!VSArray::has($groupId, $attributeCategoryGroupIds)) {
+                unset($attributeGroups[$groupId]);
+            }
+        }
 
-        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(2));
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if (empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
+
+            $attributeGroup->setObject($item);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
         }
 
         // In case add form submited
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
+                $groupSelected   = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes      = $attributeModel->getByGroupId($groupSelected->getId());
+                $attributeValues = [];
 
-                $attributeValues = array();
-                foreach ($attributes as $attribute) {
-                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                // process post edit
+                if (VSRequest::isPOST()) {
+                    foreach ($attributes as $attribute) {
+                        if (!isset($data['attribute_' . $attribute->getId()])) {
+                            continue;
+                        }
+
+                        $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                    }
+                } else {
+                    $attributeValues = $attributeModel->getObjectValues($item);
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
@@ -427,7 +445,7 @@ class VSCategoryBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            if(!empty($data['id'])) {
+            if (!empty($data['id'])) {
                 $category = $this->model->getItem($data['id']);
                 $this->__editInitAttribute($category);
             }

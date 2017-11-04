@@ -29,7 +29,7 @@ class VSCategoryPublicModel extends VSCategory
 
     use VSCategoryModelTrait;
     /**
-     * Get products by an attribute value.
+     * Get categories by an attribute value.
      * @param  integer $attributeId    - Attribute id.
      * @param  string  $attributeValue - Value of attribute.
      * @param  array   $filters    - Data filters.
