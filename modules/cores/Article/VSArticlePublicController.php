@@ -221,11 +221,14 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
-            $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
+
+            $titleTag = $article->getTitleTag() ? $article->getTitleTag() : $article->getTitle();
+            $this->view->setTitleTag($titleTag);
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
-            $this->view->setCanonical(VSURL::base() . $article->getItemSlug());
+            $canonical = VSURL::base() . $article->getItemSlug();
+            $this->view->setCanonical();
 
             // Load module categories
             if (VSSetting::s($moduleName . '_detail_load_module_category', 0)) {
@@ -250,6 +253,14 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($this->request->vs(0) . '_view_tracking', 0)) {
                 $modelTracking = VSModel::load($this->model, 'Tracking');
                 $modelTracking->increase($article);
+            }
+
+            // Facebook open graph markup
+            if(VSSetting::s('facebook_enable_open_graph', 0)) {
+                VSFacebookOpenGraph::getInstance()->setType('article')
+                    ->setURL($canonical)->setTitle($titleTag)
+                    ->setDescription($article->getDescription())
+                    ->setImage(VSFileHandler::getFeaturedByObject('Article', $article->getId())->getURL());
             }
 
             $this->view->make($vars);

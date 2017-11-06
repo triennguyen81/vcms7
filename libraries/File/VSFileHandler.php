@@ -37,6 +37,24 @@ class VSFileHandler
     private $__requestedFiles = array();
 
     /**
+     * Get featured file by specified object.
+     * @param  string  $object   - Name of object.
+     * @param  integer $objectId - Id of object.
+     * @return VSFileData
+     */
+    public static function getFeaturedByObject($object = '', $objectId = 0, $type = 'image') {
+        $fileHandler = self::getInstance();
+
+        $modelFile = VSModel::load('File');
+
+        $dataFiles = $modelFile->getFeatured(array($type), $object, array($objectId));
+
+        if(empty($dataFiles[$type]) || !isset($dataFiles[$type][$objectId])) return false;
+
+        return $dataFiles[$type][$objectId];
+    }
+
+    /**
      * Load all requested file.
      * @return VSFileHandler
      */

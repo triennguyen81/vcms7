@@ -288,6 +288,14 @@ class VSView
 
         self::addGlobal('TITLETAG', self::$__titleTag);
 
+        if(VSSetting::s('facebook_enable_open_graph', 0)) {
+            $og = VSFacebookOpenGraph::getInstance();
+            if($og->isEmptyTitle()) $og->setTitle(self::$__titleTag);
+            if($og->isEmptyDescription()) $og->setDescription(self::$__metaDescription);
+
+            self::addGlobal('OPEN_GRAPH', $og);
+        }
+
         // Inject final process
         if (!defined('VS_INSTALL')) {
             $requestName   = empty(VSRequest::vs(0)) ? $moduleName : VSRequest::vs(0);
