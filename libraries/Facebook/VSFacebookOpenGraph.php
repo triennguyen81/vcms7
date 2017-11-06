@@ -54,6 +54,10 @@ class VSFacebookOpenGraph {
         return $this;
     }
 
+    public function isEmptyURL() {
+        return empty($this->__URL);
+    }
+
     public function URL() {
         return $this->__URL;
     }
@@ -92,6 +96,6 @@ class VSFacebookOpenGraph {
 
     public function __construct() {
         $this->__appId = VSSetting::s('facebook_app_id', '');
-        $this->__image = VSSetting::s('global_image_logo', '');
+        $this->__image = VSSetting::s('facebook_open_graph_default_image', '');
     }
 }

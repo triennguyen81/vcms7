@@ -257,10 +257,11 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Facebook open graph markup
             if(VSSetting::s('facebook_enable_open_graph', 0)) {
-                VSFacebookOpenGraph::getInstance()->setType('article')
+                $og = VSFacebookOpenGraph::getInstance()->setType('article')
                     ->setURL($canonical)->setTitle($titleTag)
-                    ->setDescription($article->getDescription())
-                    ->setImage(VSFileHandler::getFeaturedByObject('Article', $article->getId())->getURL());
+                    ->setDescription($article->getDescription());
+                $featuredImage = VSFileHandler::getFeaturedImageByObject('Article', $article->getId());
+                if(false !== $featuredImage) $og->setImage($featuredImage->getThumbURL(1200,630,2));
             }
 
             $this->view->make($vars);

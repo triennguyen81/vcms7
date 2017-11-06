@@ -42,16 +42,17 @@ class VSFileHandler
      * @param  integer $objectId - Id of object.
      * @return VSFileData
      */
-    public static function getFeaturedByObject($object = '', $objectId = 0, $type = 'image') {
+    public static function getFeaturedImageByObject($object = '', $objectId = 0) {
         $fileHandler = self::getInstance();
 
         $modelFile = VSModel::load('File');
+        $types = $modelFile->modelType->getAll(array('paging' => false));
 
-        $dataFiles = $modelFile->getFeatured(array($type), $object, array($objectId));
+        $dataFiles = $modelFile->getFeatured($types, $object, array($objectId));
 
-        if(empty($dataFiles[$type]) || !isset($dataFiles[$type][$objectId])) return false;
+        if(empty($dataFiles['image']) || !isset($dataFiles['image'][$objectId])) return false;
 
-        return $dataFiles[$type][$objectId];
+        return $dataFiles['image'][$objectId];
     }
 
     /**

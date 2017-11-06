@@ -290,6 +290,7 @@ class VSView
 
         if(VSSetting::s('facebook_enable_open_graph', 0)) {
             $og = VSFacebookOpenGraph::getInstance();
+            if($og->isEmptyURL()) $og->setURL(self::$__canonical);
             if($og->isEmptyTitle()) $og->setTitle(self::$__titleTag);
             if($og->isEmptyDescription()) $og->setDescription(self::$__metaDescription);
 

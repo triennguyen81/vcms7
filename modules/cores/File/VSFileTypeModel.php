@@ -11,8 +11,12 @@
 
 class VSFileTypeModel extends VSFileType
 {
+    private $__all = array();
+
     public function getAll($filters = array())
     {
+        if(!empty($this->__all)) return $this->__all;
+
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];
@@ -20,7 +24,7 @@ class VSFileTypeModel extends VSFileType
 
         $sql   = 'SELECT * FROM ' . $this->_tableName;
         $data  = $this->getPagingByCustomSQL($sql, '', $filters);
-        $types = $this->parseEntities($data);
+        $this->__all = $types = $this->parseEntities($data);
 
         return $types;
     }
