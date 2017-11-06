@@ -445,7 +445,7 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' . TABLE_PREFIX . 'admin_roles (admin_roles_admin_id,admin_roles_roles_id) VALUES ';
+        $sql    = 'INSERT INTO ' .$this->_tableAdminRole. ' ('.$this->_prefixAdminRole.'admin_id,'.$this->_prefixAdminRole.'roles_id) VALUES ';
         $values = array();
         foreach ($roleIds as $v) {
             $sql .= '(?,?),';
