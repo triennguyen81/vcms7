@@ -181,6 +181,11 @@ class VSPath extends VSModelBackend
                 return;
             }
 
+            // Avoid redirect loop
+            if($redirectPath == $vs) {
+                return;
+            }
+            
             $redirectPath = $path->getAlias();
             if (!empty($page)) {
                 $redirectPath .= '?page=' . $page;
