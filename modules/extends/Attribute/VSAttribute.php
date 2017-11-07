@@ -39,9 +39,10 @@ class VSAttribute
                 return '';
             }
 
+            return $item->getTitle();
         }
 
-        return $item->getTitle();
+        return '';
     }
 
     public function value()

@@ -164,8 +164,7 @@ class VSProductEntity extends VSEntity
             }
         }
 
-        $this->__hasDiscountedPrice = false;
-        return false;
+        return $this->__hasDiscountedPrice = false;
     }
     /**
      * Product sell price. Auto identify sell price from original or special price.
@@ -405,6 +404,11 @@ class VSProductEntity extends VSEntity
         // Special price is empty?
         if (empty(floatval(self::getSpecialPrice()))) {
             return false;
+        }
+
+        // No special from input but got special price
+        if (empty(self::specialFrom())) {
+            return true;
         }
 
         $currentTime = VSDateTime::create();
