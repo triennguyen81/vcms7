@@ -27,7 +27,7 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Chức năng quản lý thông tin truy cập');
         $this->_setClass($this);
         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.0'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -39,12 +39,18 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->addVersion('1.0')
             ->addTable('visitors')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('real_uri')->setText()->notNull()->addComment('Đường dẫn thực của truy cập')
-            ->addColumn('vs_uri')->setVarchar(255)->notNull()->addComment('Đường dẫn VS')
-            ->addColumn('user_agent')->setText()->notNull()->addComment('User agent')
-            ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
-            ->addCreatedAt()->addUpdatedAt();
+                ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('ip')->unique()
+            ->addTable('visitor_logs')->setPrimaryKey('id')->setBigInt()->unsigned()
+                ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
+                ->addColumn('real_uri')->setText()->notNull()->addComment('Đường dẫn thực của truy cập')
+                ->addColumn('vs_uri')->setVarchar(255)->notNull()->addComment('Đường dẫn VS')
+                ->addColumn('user_agent')->setText()->notNull()->addComment('User agent')
+                ->addCreatedAt()
+                ->addForeignKey('ip', 'ip', 'visitors')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
+        ;
         parent::_init();
     }
 

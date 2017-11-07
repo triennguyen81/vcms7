@@ -22,6 +22,8 @@ class VSLog extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'visitors';
     protected $_primaryKey     = 'visitors_id';
     protected $_fieldPrefix    = 'visitors_';
+    protected $_logsTable      = TABLE_PREFIX . 'visitor_logs';
+    protected $_logsPrefix     = 'visitor_logs_';
 
     const ONLINE_TIME = 300;
 
@@ -67,16 +69,39 @@ class VSLog extends VSModelBackend
     {
         // if visitor access is not crawler
         if (!$this->__isCrawler()) {
-            $data = array(
-                'real_uri'   => VSRequest::uri(),
-                'vs_uri'     => VSRequest::vs(),
-                'user_agent' => VSRequest::agent(),
-                'ip'         => VSRequest::ip(),
+            $ip = VSRequest::ip();
+
+            // if visitor ip not exist in database
+            if (!$this->count($this->_fieldPrefix . 'ip=' . $this->doQuote($slug))) {
+                $data = array($this->_fieldPrefix . 'ip' => $ip);
+
+                try {
+                    $this->start();
+                    $this->insert($data);
+                    $this->end();
+                } catch (VSException $e) {
+                    $this->back();
+                    VSDebug::logError($e->message());
+                    return;
+                }
+            } else {
+                $updateSql = 'UPDATE `' . $this->_tableName . '` SET `' . $this->_fieldPrefix . 'updated_at`=now()';
+                $this->query($updateSql);
+            }
+
+            $dataAccess = array(
+                $this->_logsPrefix . 'real_uri'   => VSRequest::uri(),
+                $this->_logsPrefix . 'vs_uri'     => VSRequest::vs(),
+                $this->_logsPrefix . 'user_agent' => VSRequest::agent(),
+                $this->_logsPrefix . 'ip'         => $ip,
             );
 
             try {
-                $this->add($data);
+                $this->start();
+                $this->insert($dataAccess, $this->_logsTable);
+                $this->end();
             } catch (VSException $e) {
+                $this->back();
                 VSDebug::logError($e->message());
             }
         }
@@ -84,22 +109,13 @@ class VSLog extends VSModelBackend
 
     public function countTotalVisitors()
     {
-        $sql = 'SELECT `' . $this->_fieldPrefix . 'ip` FROM ' .
-        '`' . $this->_tableName . '` GROUP BY `' . $this->_fieldPrefix . 'ip`';
-
-        $list = $this->query($sql);
-
-        return count($list);
+        return this->count($list);
     }
 
     public function countVisitorsOnline()
     {
-        $sql = 'SELECT `' . $this->_fieldPrefix . 'ip` FROM ' .
-        '`' . $this->_tableName . '` WHERE UNIX_TIMESTAMP(`' . $this->_fieldPrefix . 'created_at`) > UNIX_TIMESTAMP() - ' . self::ONLINE_TIME .
-        ' GROUP BY `' . $this->_fieldPrefix . 'ip`';
+        $countWhere = 'UNIX_TIMESTAMP(`' . $this->_fieldPrefix . 'updated_at`) > UNIX_TIMESTAMP() - ' . self::ONLINE_TIME;
 
-        $list = $this->query($sql);
-
-        return count($list);
+        return $this->count($countWhere);
     }
 }
