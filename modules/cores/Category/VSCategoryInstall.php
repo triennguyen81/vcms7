@@ -73,6 +73,9 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.0.2')
             ->addTable('categories')
                 ->addIndex('left')
+                ->addIndex(array('parent_id','key'))
+            ->addTable('categories_objects')
+                ->addIndex(array('object_type','object_id'))
         ;
         parent::_init();
     }

@@ -158,9 +158,14 @@ class VSPathModel extends VSPath
             foreach ($path as $category) {
                 $slug .= $category->getSlug() . '/';
             }
-        } else {
-            $lastCate = end($path);
-            $slug     = $lastCate->getSlug();
+        } elseif(VSSetting::s($moduleName.'_seo_slug_use_last_category', 1)) {
+            $lastCategory = end($path);
+            $slug     = $lastCategory->getSlug();
+        }
+        else {
+            VSArray::shift($path);
+            $firstCategory = current($path);
+            $slug     = $firstCategory->getSlug();
         }
 
         return trim($slug, '/');

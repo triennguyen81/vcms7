@@ -103,10 +103,10 @@ class VSCategoryObjectModel extends VSModelBackend
         }
 
         $objectIds = VSArray::keys($items);
-        $sql     = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')' .
-        ' AND ' . $this->_fieldPrefix . 'object_type = ' . $this->doQuote(current($items)->getModuleName()) .
-        ' ORDER BY ' . $this->_fieldPrefix . 'category_id';
+        $sql     = 'SELECT * FROM ' . $this->_tableName. '
+            WHERE ' . $this->_fieldPrefix . 'object_type = ' . $this->doQuote(current($items)->getModuleName()) .'
+            AND ' . $this->_fieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')' .'
+            ORDER BY ' . $this->_fieldPrefix . 'category_id';
 
         $data = $this->query($sql);
         foreach ($data as $row) {
