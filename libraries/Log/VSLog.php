@@ -72,7 +72,7 @@ class VSLog extends VSModelBackend
             $ip = VSRequest::ip();
 
             // if visitor ip not exist in database
-            if (!$this->count($this->_fieldPrefix . 'ip=' . $this->doQuote($slug))) {
+            if (!$this->count($this->_fieldPrefix . 'ip=' . $this->doQuote($ip))) {
                 $data = array($this->_fieldPrefix . 'ip' => $ip);
 
                 try {
