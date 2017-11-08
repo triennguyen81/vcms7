@@ -152,6 +152,8 @@ class VSControllerPublic extends VSController
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
 
+            // clear breadcrumb when view page 404
+            $this->view->clearNav();
             $this->view->render('Error/404', array(
                 'message' => $message,
                 'MENU'    => VSMenu::getInstance(),
