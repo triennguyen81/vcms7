@@ -85,7 +85,7 @@ class VSLog extends VSModelBackend
                 }
             } else {
                 $this->update(
-                    array($this->_fieldPrefix . 'updated_at' => VSDateTime::create()),
+                    array($this->_fieldPrefix . 'updated_at' => $this->doQuote(VSDateTime::create())),
                     $data
                 );
             }
