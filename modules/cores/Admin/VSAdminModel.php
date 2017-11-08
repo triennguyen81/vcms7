@@ -8,6 +8,9 @@
  * @version 1.1
  * @since VCMS 7.0, Admin 1.0
  */
+
+require_once 'Trait/VSModel.php';
+
 class VSAdminModel extends VSAdmin
 {
     protected $_tableGroup  = TABLE_PREFIX . 'groups';
@@ -278,7 +281,7 @@ class VSAdminModel extends VSAdmin
 
         // Default order
         $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
+        if(!empty($conditions)) $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
 
         if (false === $paging) {
             $data = $this->query($sql);
@@ -324,33 +327,6 @@ class VSAdminModel extends VSAdmin
             $role = $this->modelRole->parseEntity($data);
             $admin->addRole($role);
         }
-
-        return $admin;
-    }
-
-    /**
-     * Get admin by specified email.
-     * @param  string $email
-     * @param  string $status
-     * @return VSAdminEntity
-     */
-    public function getByEmail($email = '', $status = '')
-    {
-        if (empty($email)) {
-            return false;
-        }
-
-        $where = array($this->_fieldPrefix . 'email' => $email);
-        if ($status != '') {
-            $where[$this->_fieldPrefix . 'status'] = $status;
-        }
-
-        $data = $this->get(array(), $where);
-        if (empty($data)) {
-            return false;
-        }
-
-        $admin = $this->parseEntity(current($data));
 
         return $admin;
     }

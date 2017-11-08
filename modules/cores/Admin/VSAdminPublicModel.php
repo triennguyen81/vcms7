@@ -8,12 +8,16 @@
  * @version 1.2.1
  * @since VCMS 7.5, Admin 1.2.1
  */
+
+require_once 'Trait/VSModel.php';
+
 class VSAdminPublicModel extends VSAdmin {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'admin';
      protected $_primaryKey     = 'admin_id';
      protected $_fieldPrefix    = 'admin_';
 
+     use VSAdminModelTrait;
      /**
       * Get admin account by id.
       * @param  integer $adminId
