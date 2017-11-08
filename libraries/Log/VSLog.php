@@ -109,7 +109,7 @@ class VSLog extends VSModelBackend
 
     public function countTotalVisitors()
     {
-        return this->count($list);
+        return this->count();
     }
 
     public function countVisitorsOnline()
