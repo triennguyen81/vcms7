@@ -42,13 +42,13 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('ip')->unique()
-            ->addTable('visitor_logs')->setPrimaryKey('id')->setBigInt()->unsigned()
+            /*->addTable('visitor_logs')->setPrimaryKey('id')->setBigInt()->unsigned()
                 ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
                 ->addColumn('real_uri')->setText()->notNull()->addComment('Đường dẫn thực của truy cập')
                 ->addColumn('vs_uri')->setVarchar(255)->notNull()->addComment('Đường dẫn VS')
                 ->addColumn('user_agent')->setText()->notNull()->addComment('User agent')
                 ->addCreatedAt()
-                ->addForeignKey('ip', 'ip', 'visitors')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('ip', 'ip', 'visitors')->fkDelete('CASCADE')->fkUpdate('CASCADE')*/
 
         ;
         parent::_init();
