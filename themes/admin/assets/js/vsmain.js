@@ -33,18 +33,6 @@ $('body').on('select2:closing','select', function (e) {
         $vsSystem.call($(this).data('closing-callback'));
     }
 });
-$('body').on('keyup', '.select2-search__field', function(e) {
-    if(e.keyCode !== 13) return;
-    // Get its option
-    var $select2Options = $openingSelect2.data('select2').options.options;
-    if($select2Options.tags === false) return;
-
-    $openingSelect2.html('')
-    .append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
-    .trigger('change').select2('close');
-
-    $openingSelect2 = null;
-});
 // Make select2 auto open when focused
 $(window).keyup(function(e){
     if(e.keyCode == 9) {
@@ -62,6 +50,20 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    makeSelectOnEnter: function() {
+        $('body').on('keyup', '.select2-search__field', function(e) {
+            if(e.keyCode !== 13) return;
+            // Get its option
+            var $select2Options = $openingSelect2.data('select2').options.options;
+            if($select2Options.tags === false) return;
+
+            $openingSelect2.html('')
+            .append('<option value="'+$(this).val()+'">'+$(this).val()+'</option>')
+            .trigger('change').select2('close');
+
+            $openingSelect2 = null;
+        });
+    },
     initSelect: function() {
         // Global loading before window onload
         $('.select2, .vs-select').select2({
