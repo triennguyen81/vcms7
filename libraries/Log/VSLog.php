@@ -89,7 +89,7 @@ class VSLog extends VSModelBackend
                 $this->query($updateSql);
             }
 
-            $dataAccess = array(
+            /*$dataAccess = array(
                 $this->_logsPrefix . 'real_uri'   => VSRequest::uri(),
                 $this->_logsPrefix . 'vs_uri'     => VSRequest::vs(),
                 $this->_logsPrefix . 'user_agent' => VSRequest::agent(),
@@ -103,7 +103,7 @@ class VSLog extends VSModelBackend
             } catch (VSException $e) {
                 $this->back();
                 VSDebug::logError($e->message());
-            }
+            }*/
         }
     }
 
