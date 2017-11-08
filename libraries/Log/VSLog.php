@@ -90,26 +90,26 @@ class VSLog extends VSModelBackend
             }
 
             /*$dataAccess = array(
-                $this->_logsPrefix . 'real_uri'   => VSRequest::uri(),
-                $this->_logsPrefix . 'vs_uri'     => VSRequest::vs(),
-                $this->_logsPrefix . 'user_agent' => VSRequest::agent(),
-                $this->_logsPrefix . 'ip'         => $ip,
-            );
+        $this->_logsPrefix . 'real_uri'   => VSRequest::uri(),
+        $this->_logsPrefix . 'vs_uri'     => VSRequest::vs(),
+        $this->_logsPrefix . 'user_agent' => VSRequest::agent(),
+        $this->_logsPrefix . 'ip'         => $ip,
+        );
 
-            try {
-                $this->start();
-                $this->insert($dataAccess, $this->_logsTable);
-                $this->end();
-            } catch (VSException $e) {
-                $this->back();
-                VSDebug::logError($e->message());
-            }*/
+        try {
+        $this->start();
+        $this->insert($dataAccess, $this->_logsTable);
+        $this->end();
+        } catch (VSException $e) {
+        $this->back();
+        VSDebug::logError($e->message());
+        }*/
         }
     }
 
     public function countTotalVisitors()
     {
-        return this->count();
+        return $this->count();
     }
 
     public function countVisitorsOnline()
