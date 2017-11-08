@@ -23,6 +23,8 @@ class VSAdminModel extends VSAdmin
     public $modelGroup;
     public $modelLogin;
 
+    use VSAdminModelTrait;
+    
     /**
      * Count number of admin by specified keyword.
      * @param  string $keyword
