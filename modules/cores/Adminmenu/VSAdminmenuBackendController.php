@@ -32,6 +32,15 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', 'Quản lý menu admin'), 'adminmenu');
     }
 
+    public function index()
+    {
+        $items = $this->model->getAll();
+
+        $this->view->render('Adminmenu/index', array(
+            'items' => $items,
+        ));
+    }
+
     public function postEditTitle()
     {
         $name  = $this->request->post('name');
@@ -133,7 +142,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->view->render('Adminmenu/index', array(
                 'adminmenu' => $menu,
                 'items'     => $menus,
-                'title' => $this->request->post('title')
+                'title'     => $this->request->post('title'),
             ));
         }
     }
