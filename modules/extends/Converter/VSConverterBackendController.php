@@ -187,6 +187,30 @@ class VSConverterBackendController extends VSControllerBackend
         ));
     }
 
+    public function convertVisitor()
+    {
+        $DB        = new VSConverterDB();
+        $sourceSql = 'SELECT * FROM `' . TABLE_PREFIX . 'visitors_old`';
+        $list      = $DB->query($sourceSql);
+        $logModel  = VSLog::getInstance();
+
+        $DB = null; // Close connection
+
+        foreach ($list as $v) {
+            $visitor = $logModel->getByIp($v['visitors_ip']);
+            if (!$visitor) {
+                try {
+                    $logModel->start();
+                    $logModel->add(array('ip' => $v['visitors_ip']));
+                    $logModel->end();
+                } catch (VSException $e) {
+                    $logModel->back();
+                    VSDebug::logError($e->message());
+                }
+            }
+        }
+    }
+
     public function multiUpdateFile()
     {
         $module   = VSRequest::get('module');
