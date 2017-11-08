@@ -85,7 +85,7 @@ class VSLog extends VSModelBackend
                     return;
                 }
             } else {
-                $updateSql = 'UPDATE `' . $this->_tableName . '` SET `' . $this->_fieldPrefix . 'updated_at`=now()';
+                $updateSql = 'UPDATE `' . $this->_tableName . '` SET `' . $this->_fieldPrefix . 'updated_at`=now() WHERE `' . $this->_fieldPrefix . 'ip`=' . $this->doQuote($ip);
                 $this->query($updateSql);
             }
 
