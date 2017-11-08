@@ -22,8 +22,8 @@ class VSLog extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'visitors';
     protected $_primaryKey     = 'visitors_id';
     protected $_fieldPrefix    = 'visitors_';
-    protected $_logsTable      = TABLE_PREFIX . 'visitor_logs';
-    protected $_logsPrefix     = 'visitor_logs_';
+    /*protected $_logsTable      = TABLE_PREFIX . 'visitor_logs';
+    protected $_logsPrefix     = 'visitor_logs_';*/
 
     const ONLINE_TIME = 300;
 
@@ -65,15 +65,33 @@ class VSLog extends VSModelBackend
         return false;
     }
 
+    public function getByIp($ip = null)
+    {
+        if (empty($ip)) {
+            return false;
+        }
+
+        $data = $this->get(array(), array($this->_fieldPrefix . 'ip' => $ip));
+
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->parseEntity($data[0]);
+    }
+
     public function logAccess()
     {
         // if visitor access is not crawler
         if (!$this->__isCrawler()) {
-            $ip   = VSRequest::ip();
-            $data = array($this->_fieldPrefix . 'ip' => $ip);
+            $ip = VSRequest::ip();
 
-            // if visitor ip not exist in database
-            if (!$this->count($this->_fieldPrefix . 'ip=' . $this->doQuote($ip))) {
+            // if visitor ip has exist in database
+            if ($visitor = $this->getByIp($ip)) {
+                $this->updateField($visitor->getId(), 'count_access', $visitor->getCountAccess() + 1);
+            } else {
+                $data = array($this->_fieldPrefix . 'ip' => $ip);
+
                 try {
                     $this->start();
                     $this->insert($data);
@@ -83,11 +101,6 @@ class VSLog extends VSModelBackend
                     VSDebug::logError($e->message());
                     return;
                 }
-            } else {
-                $this->update(
-                    array($this->_fieldPrefix . 'updated_at' => $this->doQuote(VSDateTime::create())),
-                    $data
-                );
             }
 
             /*$dataAccess = array(
