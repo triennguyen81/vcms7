@@ -88,7 +88,7 @@ class VSLog extends VSModelBackend
 
             // if visitor ip has exist in database
             if ($visitor = $this->getByIp($ip)) {
-                $this->updateField($visitor->getId(), 'count_access', $visitor->getCountAccess() + 1);
+                $this->updateField($visitor->getId(), 'count', $visitor->getCountAccess() + 1);
             } else {
                 $data = array($this->_fieldPrefix . 'ip' => $ip);
 

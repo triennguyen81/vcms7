@@ -29,7 +29,7 @@ VSCookie::start();
 VSPath::getInstance()->check();
 
 // Log access
-if (VSModule::checkInstall('Log') && !VSSetting::s('log_disable', 1)) {
+if (VSModule::checkInstall('Log') && VSSetting::s('log_count_visitors', 0)) {
     VSLog::getInstance()->logAccess();
 }
 
@@ -38,8 +38,8 @@ $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
 // If null, set them to default controller & action
-$defaultModule = ucfirst(VSSetting::s('global_public_default_module','Frontpage'));
-$defaultAction = VSSetting::s('global_public_default_action','home');
+$defaultModule  = ucfirst(VSSetting::s('global_public_default_module', 'Frontpage'));
+$defaultAction  = VSSetting::s('global_public_default_action', 'home');
 $controllerName = $controllerName ? $controllerName : $defaultModule;
 $actionName     = $actionName ? $actionName : $defaultAction;
 

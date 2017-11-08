@@ -40,7 +40,7 @@ class VSLogInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->addVersion('1.0')
             ->addTable('visitors')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('ip')->setVarchar(50)->notNull()->addComment('IP truy cập')
-                ->addColumn('count_access')->setBigInt()->unsigned()->notNull()->defaultValue(1)->addComment('Đếm số lần truy cập của ip tương ứng')
+                ->addColumn('count')->setBigInt()->unsigned()->notNull()->defaultValue(1)->addComment('Đếm số lần truy cập của ip tương ứng')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('ip')->unique()
         /*->addTable('visitor_logs')->setPrimaryKey('id')->setBigInt()->unsigned()
