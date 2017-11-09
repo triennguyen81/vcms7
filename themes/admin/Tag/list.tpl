@@ -30,6 +30,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                {% set tagModule = SETTING.s('tag_use_for_single_module', 'article') %}
                 {% for item in tags %}
                     <tr>
                         <td>
@@ -37,7 +38,10 @@
                         </td>
                         <td><b><a data-name="name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
                         <td><a data-name="title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
-                        <td><a data-name="slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editable-text"> {{ item.getSlug }}</a></td>
+                        <td>{% if tagModule is not empty %}
+                            <a href="{{ ROOT_URL }}tag/detail/{{ tagModule }}/{{ item.getSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                            {% endif %}
+                            <a data-name="slug" data-value="{{ item.getSlug }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" href="#" class="editable-text"> {{ item.getSlug }}</a></td>
                         <td>{{ item.quantity }}</td>
                         <td><a href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
