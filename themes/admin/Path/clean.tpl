@@ -8,7 +8,7 @@
 <script type="text/javascript">
 $(document).ready(function(){
   setInterval(function(){
-    $(location).attr('href', '{{ MODULE_URL }}clean&page={{ page+1 }}');
+    $(location).attr('href', '{{ MODULE_URL }}clean');
 }, 1000);
 });
 </script>

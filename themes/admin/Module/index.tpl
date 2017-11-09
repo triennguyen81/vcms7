@@ -7,6 +7,9 @@
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang module_list = "Danh sách Module" %}</h3>
+            <div class="pull-right box-tools">
+                <a title="{% lang module_clean_title = 'Tự động dọn dẹp module không sử dụng' %}" href="{{ MODULE_URL }}clean" class="btn btn-default"><i class="fa fa-refresh"></i> {% lang module_clean = 'Dọn dẹp' %}</a>
+            </div>
         </div>
         <div class="box-body">
             <table class="table table-responsive table-hover table-striped">
@@ -15,7 +18,6 @@
                     <th>{% lang module_title = "Tên" %}</th>
                     <th>{% lang module_description = "Mô tả" %}</th>
                     <th style="width: 80px">{% lang module_public = "Public" %}</th>
-                    <th style="width: 80px">{% lang module_admin = "Admin" %}</th>
                     <th style="width: 80px">{% lang module_status = "Trạng thái" %}</th>
                     <th style="width: 160px">{% lang module_action = "Tiện ích" %}</th>
                 </tr>
@@ -25,16 +27,11 @@
                     <td>{{ module.getTitle }} - v{{ module.getVersion }}</td>
                     <td>{{ module.getDescription }}</td>
                     <td>
-                        {% if module.isPublic() %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId }}" title="{% lang noedit module_disable_public = "Tắt Public" %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                        {% if module.isPublic %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId }}" title="{% lang noedit module_disable_public = "Tắt Public" %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                         {% else %}<a href="{{ MODULE_URL }}enablepublic/{{ module.getId }}" title="{% lang noedit module_enable_public = "Bật Public" %}"><i class="fa fa-2x fa-toggle-off"></i></a>{% endif %}
-                    <td>
-                        {% if not module.isCore %}
-                            {% if module.isAdmin() %}<a href="{{ MODULE_URL }}disableadmin/{{ module.getId }}" title="{% lang noedit module_disable_admin = "Tắt Admin" %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                            {% else %}<a href="{{ MODULE_URL }}enableadmin/{{ module.getId }}" title="{% lang noedit module_enable_admin = "Bật Admin" %}"><i class="fa fa-2x fa-toggle-off"></i></a>{% endif %}
-                        {% endif %}
                     </td>
                     <td>
-                        {% if module.isActive() %}<a href="{{ MODULE_URL }}disable/{{ module.getId }}" title="{% lang noedit module_disable_status = "Tắt" %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                        {% if module.isActive %}<a href="{{ MODULE_URL }}disable/{{ module.getId }}" title="{% lang noedit module_disable_status = "Tắt" %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                         {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId }}" title="{% lang noedit module_enable_status = "Bật" %}"><i class="fa fa-2x fa-toggle-off"></i></a>{% endif %}
                     </td>
                     <td>
@@ -42,7 +39,7 @@
                         {% if module.isUpToDate %}<a href="#" title="{% lang noedit module_is_uptodate = "Module này đã được cập nhật mới nhất" %}"><i class="fa fa-2x text-green fa-check"></i></a>
                         {% else %}<a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="{{ MODULE_URL }}upgrade/{{ module.getId }}"><i class="text-red fa-2x fa fa-refresh"></i></a>{% endif %}
                         <a href="{{ MODULE_URL }}edit/{{ module.getId }}" title="{% lang noedit module_edit = "Chỉnh sửa" %}"><i class="fa fa-2x fa-edit"></i></a>
-                        <a title="{% lang noedit module_setting = "Cấu hình" %}" href="{{ module.getSettingURL }}"><i class="fa fa-2x fa-cog"></i></a>
+                        <a title="{% lang noedit module_setting = "Cấu hình" %}" href="{{ BASE_URL }}setting/group/{{ module.getClass }}"><i class="fa fa-2x fa-cog"></i></a>
                     </td>
                 </tr>
                 {% endfor %}

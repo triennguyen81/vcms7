@@ -52,22 +52,6 @@ class VSModule extends VSModelBackend
     }
 
     /**
-     * Get module URI with specified class name
-     * @param $className (string) - Specified class name to get module URI.
-     * @return string - URI of module.
-     */
-    public static function getURI($className = "")
-    {
-        $moduleName = self::parse($className);
-
-        if (defined('VS_ADMIN')) {
-            return VS_URI . strtolower($moduleName);
-        }
-
-        return strtolower($moduleName);
-    }
-
-    /**
      * Get path of module by a class name.
      * @param $className (string) - class name to identify module path.
      * @return string - path to folder of module, false if path does not exists.

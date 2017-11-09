@@ -33,6 +33,48 @@ class VSModuleBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('module_nav', 'Quản lý module'), 'module');
     }
 
+    public function clean()
+    {
+        $uninstalledModules = $this->model->getUninstalledModules();
+        if(empty($uninstalledModules)) VSRedirect::to('module');
+
+        $count       = 1;
+        $maxPerCycle = 10;
+        foreach ($uninstalledModules as $module) {
+            if ($count > $maxPerCycle) {
+                break;
+            }
+
+            if ($module->isCore()) {
+                continue;
+            }
+
+            // Delete Module folder
+            $modulePath = VS_EXTEND_PATH . $module->getClass();
+            if (VSDir::exists($modulePath)) {
+                VSDir::remove($modulePath);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('module_clean_success', 'Module <b>%s (%s)</b> đã được xoá khỏi hệ thống!'),
+                    $module->getTitle(), $module->getClass()
+                ));
+            }
+
+            $adminThemePath = VS_ADMIN_THEME_PATH . $module->getClass();
+            if (!VSDir::exists($adminThemePath)) {
+                continue;
+            }
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('module_theme_clean_success', 'Theme <b>%s (%s)</b> đã được xoá khỏi hệ thống!'),
+                $module->getTitle(), $module->getClass()
+            ));
+
+            $count++;
+        }
+
+        $this->view->render('Module/clean');
+    }
+
     public function uninstall()
     {
         $moduleId = $this->request->vs(2);
