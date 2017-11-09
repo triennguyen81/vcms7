@@ -35,38 +35,34 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function clean()
     {
-        $uninstalledModules = $this->model->getUninstalledModules();
+        $uninstalledModules = $this->model->getUninstalledDirectories();
         if(empty($uninstalledModules)) VSRedirect::to('module');
 
         $count       = 1;
         $maxPerCycle = 10;
-        foreach ($uninstalledModules as $module) {
+        foreach ($uninstalledModules as $folderName) {
             if ($count > $maxPerCycle) {
                 break;
             }
 
-            if ($module->isCore()) {
-                continue;
-            }
-
             // Delete Module folder
-            $modulePath = VS_EXTEND_PATH . $module->getClass();
+            $modulePath = VS_EXTEND_PATH . $folderName;
             if (VSDir::exists($modulePath)) {
                 VSDir::remove($modulePath);
                 VSAlert::setSuccess(VSString::format(
-                    $this->lang->t('module_clean_success', 'Module <b>%s (%s)</b> đã được xoá khỏi hệ thống!'),
-                    $module->getTitle(), $module->getClass()
+                    $this->lang->t('module_clean_success', 'Module <b>%s</b> đã được xoá khỏi hệ thống!'),
+                    $folderName
                 ));
             }
 
-            $adminThemePath = VS_ADMIN_THEME_PATH . $module->getClass();
+            $adminThemePath = VS_ADMIN_THEME_PATH . $folderName;
             if (!VSDir::exists($adminThemePath)) {
                 continue;
             }
 
             VSAlert::setSuccess(VSString::format(
-                $this->lang->t('module_theme_clean_success', 'Theme <b>%s (%s)</b> đã được xoá khỏi hệ thống!'),
-                $module->getTitle(), $module->getClass()
+                $this->lang->t('module_theme_clean_success', 'Theme <b>%s</b> đã được xoá khỏi hệ thống!'),
+                $folderName
             ));
 
             $count++;

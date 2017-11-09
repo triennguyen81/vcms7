@@ -401,6 +401,27 @@ class VSModuleModel extends VSModule
         }
     }
 
+    public function getUninstalledDirectories() {
+        // Get all installed module
+        $installedModules = $this->getAll();
+        // Set array of installed class
+        $installedClass = array();
+        foreach ($installedModules as $module) {
+            $installedClass[] = $module->getClass();
+        }
+
+        // Getting extends modules
+        $moduleDirs    = VSDir::allDir($this->__extendPath);
+        $extendModules = array();
+        foreach ($moduleDirs as $directory) {
+            if(in_array($directory->name(), $installedClass)) continue;
+
+            $extendModules[] = $directory->name();
+        }
+
+        return $extendModules;
+    }
+
     public function getUninstalledModules()
     {
         // Get all installed module
