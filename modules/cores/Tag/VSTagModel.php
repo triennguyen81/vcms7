@@ -309,6 +309,21 @@ class VSTagModel extends VSTag
     {
         $sql = 'SELECT * FROM '.$this->_tableName;
 
+        $conditions = [];
+        if(!empty($filters['search'])) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < 3) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'search_keyword_length_error'
+                );
+            }
+
+            $conditions[] = 'MATCH('.$this->_fieldPrefix.'name,'.$this->_fieldPrefix.'description,'.$this->_fieldPrefix.'title_tag,'.$this->_fieldPrefix.'meta_description)
+                AGAINST('.$this->doQuote($filters['search']).' IN NATURAL LANGUAGE MODE)';
+        }
+
         $paging = false;
         if(!empty($filters['paging'])) {
             $paging = $filters['paging'];
@@ -325,6 +340,7 @@ class VSTagModel extends VSTag
             $limit = intval($filters['limit']);
         }
 
+        if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         // Currently no condition yet
         $sql .= ' ORDER BY '.$order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);

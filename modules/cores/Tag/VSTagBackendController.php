@@ -33,6 +33,28 @@ class VSTagBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
+    public function postSearch() {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search() {
+        $keyword = $this->request->get('keyword');
+
+        try {
+            $tags = $this->model->getAll(array(
+                'search' => $keyword
+            ));
+
+            $this->view->render('tag/index', array(
+                'tags'         => $tags
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('tag');
+        }
+    }
+
     /**
      * Tag suggestion from remote data.
      * Called from themes/Admin/input.js.tpl
@@ -84,7 +106,7 @@ class VSTagBackendController extends VSControllerBackend
             'paging' => true,
             'count' => true
         ));
-        
+
         $this->view->render('Tag/index', array(
             'tags'   => $tags,
         ));
