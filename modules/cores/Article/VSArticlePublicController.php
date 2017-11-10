@@ -236,7 +236,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
             $canonical = VSURL::base() . $article->getItemSlug();
-            $this->view->setCanonical($canonical);
+            $this->view->setCanonical($canonical, false);
 
             // Load module categories
             if (VSSetting::s($moduleName . '_detail_load_module_category', 0)) {
