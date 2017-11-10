@@ -321,7 +321,7 @@ class VSTagModel extends VSTag
             }
 
             $conditions[] = 'MATCH('.$this->_fieldPrefix.'name,'.$this->_fieldPrefix.'description,'.$this->_fieldPrefix.'title_tag,'.$this->_fieldPrefix.'meta_description)
-                AGAINST('.$this->doQuote($filters['search']).' IN NATURAL LANGUAGE MODE)';
+                AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
         }
 
         $paging = false;
