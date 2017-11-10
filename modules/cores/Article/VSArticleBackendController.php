@@ -275,7 +275,7 @@ class VSArticleBackendController extends VSControllerBackend
                 if (false !== $article) {
                     $updatedArticle = $this->model->edit($article->getId(), $data);
 
-                    $publicURL = $this->request->vs(0) . '/detail/' . $article->getId();
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $article->getId(), VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_edit_success', 'Bài viết <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $article->getTitle(), $article->getId(), $publicURL
@@ -288,7 +288,7 @@ class VSArticleBackendController extends VSControllerBackend
                 } else {
                     $articleId = $this->model->add($data);
 
-                    $publicURL = $this->request->vs(0) . '/detail/' . $articleId;
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $article->getId(), VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_add_success', 'Thêm Bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $data['title'], $articleId, $publicURL

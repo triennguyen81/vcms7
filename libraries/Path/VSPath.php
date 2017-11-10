@@ -186,7 +186,7 @@ class VSPath extends VSModelBackend
             if($redirectPath == $vs) {
                 return;
             }
-            
+
             if (!empty($page)) {
                 $redirectPath .= '?page=' . $page;
             }
@@ -444,22 +444,23 @@ class VSPath extends VSModelBackend
      * @param  string $path - Path to get its alias.
      * @return string - Alias URL or real path if there is no alias.
      */
-    public function getAlias($real = '', $type = null, $languageCode = '')
+    public static function getAlias($real = '', $type = null, $languageCode = '')
     {
         if (empty($real)) {
             return;
         }
 
+        $VSPath = self::getInstance();
         try {
-            $path = $this->getByReal($real, $type, $languageCode);
+            $path = $VSPath->getByReal($real, $type, $languageCode);
             if (false === $path) {
                 // The requested path might be redirected
-                $requestPath = $this->getByAlias($real);
+                $requestPath = $VSPath->getByAlias($real);
                 if(false === $requestPath) {
                     return $real;
                 }
                 // Get destination
-                $path = $this->getByReal($requestPath->getReal(), self::NON_REDIRECT, $languageCode);
+                $path = $VSPath->getByReal($requestPath->getReal(), self::NON_REDIRECT, $languageCode);
                 if(false === $path) {
                     return $real;
                 }
