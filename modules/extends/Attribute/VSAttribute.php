@@ -45,6 +45,11 @@ class VSAttribute
         return '';
     }
 
+    public function title($public = true)
+    {
+        return $public ? $this->__entity->getPublicTitle() : $this->__entity->getTitle();
+    }
+
     public function value()
     {
         if ($this->__entity->hasItems()) {
