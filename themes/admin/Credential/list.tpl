@@ -21,9 +21,8 @@
                     <th style="width: 20px"><input id="chkAllCres" class="minimal" type="checkbox"></th>
                     <th>{% lang credential_name = 'Tên' %}</th>
                     <th>{% lang credential_username = 'Tài khoản' %}</th>
-                    <th style="width: 40px">{% lang credential_copy = 'Copy' %}</th>
-                    <th style="width: 40px">{% lang global_edit = 'Sửa' %}</th>
-                    <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
+                    <th>{% lang credential_password = 'Mật khẩu' %}</th>
+                    <th style="width: 150px">{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,15 +32,18 @@
                         <input name="chkId[]" class="minimal chkCre" type="checkbox" value="{{ item.getId }}">
                     </td>
                     <td>
-                        <b><a data-name="name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang credential_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b>
+                        <b>{{ item.getName }}</a></b>
                         <p><a href="{{ item.getLocation }}">{{ item.getLocation }}</a></p>
                     </td>
                     <td>
-                        <a data-name="username" data-value="{{ item.getUsername }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" href="#">{{ item.getUsername }}</a>
-                        <p class="help-block">{{ item.getAlternative }}</p>
+                        <a aria-label="Copied" data-target="#username-{{ item.getId }}" id="username-{{ item.getId }}" class="btn-copy" href="#">{{ item.getUsername }}</a>
+                        <p class="help-block"><a aria-label="Copied" data-target="#alternative-{{ item.getId }}" id="alternative-{{ item.getId }}" class="btn-copy">{{ item.getAlternative }}</a></p>
                     </td>
                     <td>
-                        <button type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
+                        <a aria-label="Copied" data-target="#password-{{ item.getId }}" title="{% lang credential_btn_password_title = 'Bấm vào để copy' %}" class="btn btn-default btn-copy"><i class="fa fa-key"></i></a>
+                        <span style="display: none" id="password-{{ item.getId }}">{{ item.decodePassword }}</span>
+                    </td>
+                    <td>
 <div id="information-{{ item.getId }}" style="display: none">
 - Tên: {{ item.getName }}
 - Địa chỉ: {{ item.getLocation }}
@@ -49,9 +51,12 @@
 - Mật khẩu: {{ item.decodePassword }}
 - Tài khoản phụ: {{ item.getAlternative }}
 </div>
+                        <div class="btn-group">
+                            <button aria-label="Copied!" data-target="#information-{{ item.getId }}" title="{% lang credential_btn_copy_title = 'Copy thông tin đăng nhập' %}" type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
+                            <a title="{% lang credential_btn_edit_title = 'Chỉnh sửa thông tin đăng nhập này' %}" class="btn btn-primary" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
+                            <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                        </div>
                     </td>
-                    <td><a href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit"></i></a></td>
-                    <td><a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
             {% endfor %}
             </tbody>
