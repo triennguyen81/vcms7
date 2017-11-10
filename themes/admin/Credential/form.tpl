@@ -25,8 +25,8 @@
         </div>
         <div class="form-group">
             <label>{% lang credential_password = 'Mật khẩu' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input type="text" class="form-control" name="password" value="" />
-            <p class="help-block">{% lang credential_username_help = 'Tên tài khoản đăng nhập.' %}</p>
+            <input type="password" class="form-control" name="password" value="" />
+            <p class="help-block">{% lang credential_password_help = 'Mật khẩu đăng nhập.' %}</p>
         </div>
         <div class="form-group">
             <label>{% lang credential_alternative = 'Tài khoản phụ' %}</label>
