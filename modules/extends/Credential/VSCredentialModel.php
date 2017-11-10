@@ -89,6 +89,7 @@ class VSCredentialModel extends VSModelERP
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
         $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'owner_id = '.$this->_getCreatorId();
         if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
             $noSpace      = str_replace(' ', '', $cleanKeyword);

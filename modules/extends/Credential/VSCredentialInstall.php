@@ -66,12 +66,10 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID được chia sẻ')
                 ->addColumn('permission')->setTinyInt(3)->unsigned()->addComment('Quyền chia sẻ')
                 ->addCreatedAt()
-                ->addIndex(array('credential_id','user_id'))->unique()
-                ->addIndex(array('credential_id','user_id','permission'))
-                ->addIndex('user_id')
+                ->addIndex(array('credential_id','object_type','object_id'))->unique()
+                ->addIndex(array('credential_id','object_type','object_id','permission'))
+                ->addIndex(array('object_type','object_id'))
                 ->addForeignKey('credential_id','id','credentials')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addForeignKey('user_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
         ;
         parent::_init();
     }

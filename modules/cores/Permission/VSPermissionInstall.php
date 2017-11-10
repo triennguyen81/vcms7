@@ -114,7 +114,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('admin_groups')
             ->renameColumn('groups_id', 'group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
             ->addTable('admin_roles')
-            ->renameColumn('roles_id', 'role_id')->setSmallInt(3)->unsigned()->addComment('Id role')
+                ->renameColumn('roles_id', 'role_id')->setSmallInt(3)->unsigned()->addComment('Id role')
             ->addTable('groups_roles')
             ->renameColumn('groups_id', 'group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
             ->renameColumn('roles_id', 'role_id')->setSmallInt(6)->unsigned()->addComment('Id role')
