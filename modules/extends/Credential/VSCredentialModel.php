@@ -10,6 +10,7 @@
  */
 
 require_once __DIR__ . DS . 'Type' . DS . 'VSCredential' . PHP_EXT;
+require_once __DIR__ . DS . 'Type' . DS . 'VSShare' . PHP_EXT;
 
 class VSCredentialModel extends VSModelERP
 {
@@ -17,6 +18,11 @@ class VSCredentialModel extends VSModelERP
     protected $_tableName      = TABLE_PREFIX . 'credentials';
     protected $_primaryKey     = 'credentials_id';
     protected $_fieldPrefix    = 'credentials_';
+
+    protected $_tableShare = TABLE_PREFIX.'credentials_shares';
+    protected $_prefixShare = 'credentials_shares_';
+
+    public $modelShare = null;
 
     public static function decodePassword($password = '')
     {
@@ -82,14 +88,21 @@ class VSCredentialModel extends VSModelERP
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->modelShare = VSModel::load($this,'Share');
     }
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName;
+        $sql = 'SELECT * FROM ' . $this->_tableName.' c
+            LEFT JOIN '.$this->_tableShare.' cs
+                ON cs.'.$this->_prefixShare.'credential_id = c.'.$this->_primaryKey;
+
 
         $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'owner_id = '.$this->_getCreatorId();
+        $currentUserId = $this->_getCreatorId();
+        $conditions[] = '(c.'.$this->_fieldPrefix.'owner_id = '.$currentUserId.'
+            OR (cs.'.$this->_prefixShare.'object_type = '.$this->doQuote('User').'
+                AND cs.'.$this->_prefixShare.'object_id = '.$currentUserId. '))';
         if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
             $noSpace      = str_replace(' ', '', $cleanKeyword);
@@ -100,11 +113,11 @@ class VSCredentialModel extends VSModelERP
                 );
             }
 
-            $conditions[] = '(MATCH(' . $this->_fieldPrefix . 'name,' . $this->_fieldPrefix . 'description)
-                 AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)
-                 OR ' . $this->_fieldPrefix . 'username LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
-                 OR ' . $this->_fieldPrefix . 'alternative LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
-                 OR ' . $this->_fieldPrefix . 'location LIKE ' . $this->doQuote('%' . $cleanKeyword . '%');
+            $conditions[] = '(MATCH(c.' . $this->_fieldPrefix . 'name,' . $this->_fieldPrefix . 'description)
+                 AGAINST(c.' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)
+                 OR c.' . $this->_fieldPrefix . 'username LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
+                 OR c.' . $this->_fieldPrefix . 'alternative LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
+                 OR c.' . $this->_fieldPrefix . 'location LIKE ' . $this->doQuote('%' . $cleanKeyword . '%');
         }
 
         $limit = null;
@@ -118,10 +131,21 @@ class VSCredentialModel extends VSModelERP
             $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
 
-        $order = ' ORDER BY ' . $this->_fieldPrefix . 'name';
+        $order = ' ORDER BY c.' . $this->_fieldPrefix . 'name';
         $sql .= $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        return $this->parseEntities($data);
+        $credentials = [];
+        foreach ($data as $row) {
+            $credential = $this->parseEntity($row);
+            $credentials[$credential->getId()] = $credential;
+
+            if(empty($row[$this->_prefixShare.'id'])) continue;
+
+            $share = $this->modelShare->parseEntity($row);
+            $credential->addSharingMe($share);
+        }
+
+        return $credentials;
     }
 }

@@ -1,4 +1,4 @@
-<div id="test">test test test</div>
+{% include 'partials/ajax.modal.tpl' %}
 <script type="text/javascript">
 $vsAdmin.initCheckAll('#form_multi_update_cres', '#chkAllCres', '.chkCre');
 $('.btn-copy').click(function(){

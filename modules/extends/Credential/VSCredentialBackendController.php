@@ -38,6 +38,40 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function postShare() {
+        VSJson::process(function(){
+            $credentialId = $this->request->post('credential_id');
+            $credential = $this->model->getItem($credentialId);
+            $dataShare = $this->request->post('shares');
+
+            $modelShare = VSModel::load($this->model, 'Share');
+            $modelShare->start();
+            $modelShare->addUserToCredential($credential, $dataShare);
+            $modelShare->end();
+        });
+    }
+
+    public function share() {
+        $credential = $this->_checkRequestId();
+
+        $shares = [];
+        $errorMessage = '';
+
+        try {
+            $modelShare = VSModel::load($this->model,'Share');
+            $shares = $modelShare->getUsersByCredential($credential);
+        }
+        catch(VSException $e) {
+            $errorMessage = $e->message();
+        }
+
+        $this->view->render('Credential/share',array(
+            'credential' => $credential,
+            'shares' => $shares,
+            'errorMessage' => $errorMessage
+        ));
+    }
+
     public function edit() {
         $credential = $this->_checkRequestId();
         $credentials = $this->model->getAll();
