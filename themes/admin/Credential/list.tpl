@@ -21,6 +21,7 @@
                     <th style="width: 20px"><input id="chkAllCres" class="minimal" type="checkbox"></th>
                     <th>{% lang credential_name = 'Tên' %}</th>
                     <th>{% lang credential_username = 'Tài khoản' %}</th>
+                    <th>{% lang credential_owner = 'Sở hữu' %}</th>
                     <th>{% lang credential_password = 'Mật khẩu' %}</th>
                     <th style="width: 180px">{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
@@ -39,6 +40,7 @@
                         <a aria-label="Copied" data-target="#username-{{ item.getId }}" id="username-{{ item.getId }}" class="btn-copy" href="#">{{ item.getUsername }}</a>
                         <p class="help-block"><a aria-label="Copied" data-target="#alternative-{{ item.getId }}" id="alternative-{{ item.getId }}" class="btn-copy">{{ item.getAlternative }}</a></p>
                     </td>
+                    <td>{{ item.owner.getFirstName }}</td>
                     <td>
                         <a aria-label="Copied" data-target="#password-{{ item.getId }}" title="{% lang credential_btn_password_title = 'Bấm vào để copy' %}" class="btn btn-default btn-copy"><i class="fa fa-key"></i></a>
                         <span style="display: none" id="password-{{ item.getId }}">{{ item.decodePassword }}</span>

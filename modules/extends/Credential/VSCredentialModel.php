@@ -19,6 +19,9 @@ class VSCredentialModel extends VSModelERP
     protected $_primaryKey     = 'credentials_id';
     protected $_fieldPrefix    = 'credentials_';
 
+    protected $_tableUser = TABLE_PREFIX.'admin';
+    protected $_prefixUser = 'admin_';
+
     protected $_tableShare = TABLE_PREFIX.'credentials_shares';
     protected $_prefixShare = 'credentials_shares_';
 
@@ -94,6 +97,8 @@ class VSCredentialModel extends VSModelERP
     public function getAll($filters = array())
     {
         $sql = 'SELECT * FROM ' . $this->_tableName.' c
+            LEFT JOIN '.$this->_tableUser.' u
+                ON u.'.$this->_prefixUser.'id = c.'.$this->_fieldPrefix.'owner_id
             LEFT JOIN '.$this->_tableShare.' cs
                 ON cs.'.$this->_prefixShare.'credential_id = c.'.$this->_primaryKey;
 
@@ -135,12 +140,17 @@ class VSCredentialModel extends VSModelERP
         $sql .= $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
+        $modelUser = VSModel::load('Admin');
         $credentials = [];
         foreach ($data as $row) {
             $credential = $this->parseEntity($row);
             $credentials[$credential->getId()] = $credential;
 
-            if(empty($row[$this->_prefixShare.'id'])) continue;
+            $owner = $modelUser->parseEntity($row);
+            $credential->setOwner($owner);
+
+            if(empty($row[$this->_prefixShare.'id'])
+            || $credential->getOwnerId() == $currentUserId) continue;
 
             $share = $this->modelShare->parseEntity($row);
             $credential->addSharingMe($share);

@@ -42,11 +42,11 @@ class VSCredentialShareModel extends VSModelBackend {
 
      public function getUsersByCredential(VSCredentialEntity $credential) {
          $sql = 'SELECT * FROM '.$this->_tableName.' cs
-            LEFT JOIN '.$this->_tableUser.' tu
-                ON tu.'.$this->_prefixUser.'id = cs.'.$this->_fieldPrefix.'object_id
+            LEFT JOIN '.$this->_tableUser.' u
+                ON u.'.$this->_prefixUser.'id = cs.'.$this->_fieldPrefix.'object_id
             WHERE cs.'.$this->_fieldPrefix.'credential_id = '.$credential->getId().'
             AND cs.'.$this->_fieldPrefix.'object_type = '.$this->doQuote('User').'
-            ORDER BY tu.'.$this->_prefixUser.'first_name, tu.'.$this->_prefixUser.'last_name';
+            ORDER BY u.'.$this->_prefixUser.'first_name, u.'.$this->_prefixUser.'last_name';
          $data = $this->query($sql);
 
          if(empty($data)) return array();

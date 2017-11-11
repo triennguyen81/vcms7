@@ -10,18 +10,29 @@
  */
 
 class VSCredentialEntity extends VSEntity {
+    private $__owner = null;
     private $__sharingMe = null;
+
+    public function owner() {
+        return $this->__owner;
+    }
+
+    public function setOwner(VSAdminEntity $owner) {
+        $this->__owner = $owner;
+        return $this;
+    }
 
     public function isShared() {
         return null !== $this->__sharingMe;
     }
-    
+
     public function sharingMe() {
         return $this->__sharingMe;
     }
 
     public function addSharingMe(VSCredentialShareEntity $share) {
         $this->__sharingMe = $share;
+        return $this;
     }
 
     public function decodePassword() {
