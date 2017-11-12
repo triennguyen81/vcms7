@@ -18,6 +18,19 @@ class VSCredentialShareModel extends VSModelBackend {
      protected $_tableUser = TABLE_PREFIX.'admin';
      protected $_prefixUser = 'admin_';
 
+     public function loadCredentialSharingMe(VSAdminEntity $user, VSCredentialEntity $credential) {
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'credential_id = '.$credential->getId().'
+            AND '.$this->_fieldPrefix.'object_type = '.$this->doQuote('User').'
+            AND '.$this->_fieldPrefix.'object_id = '.$user->getId();
+         $data = $this->query($sql);
+
+         if(empty($data)) return;
+
+         $share = $this->parseEntity(VSArray::first($data));
+         $credential->setSharingMe($share);
+     }
+
      public function addUserToCredential(VSCredentialEntity $credential, $data = array()) {
          if(empty($data)) {
              throw new VSException(__METHOD__.' - Data is empty to share');

@@ -33,6 +33,7 @@ class VSCredentialBackendController extends VSControllerERP
         parent::__construct();
 
         $this->model         = VSModel::load($this);
+        $this->user = VSAdmin::getAuthenticated();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
@@ -74,6 +75,13 @@ class VSCredentialBackendController extends VSControllerERP
 
     public function edit() {
         $credential = $this->_checkRequestId();
+
+        // Checking permission
+        if(!$this->model->checkEditPermission($this->user, $credential)) {
+            VSAlert::setError($this->lang->t('credential_cannot_edit', 'Bạn không có quyền chỉnh sửa thông tin đăng nhập này'));
+            VSRedirect::to('credential');
+        }
+
         $credentials = $this->model->getAll();
 
         $this->view->render('Credential/index', array(

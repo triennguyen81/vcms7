@@ -26,6 +26,35 @@ class VSCredentialModel extends VSModelERP
     protected $_prefixShare = 'credentials_shares_';
 
     public $modelShare = null;
+    public $modelUser = null;
+    public $user = null;
+
+    /**
+     * Check if a user can edit credential.
+     * @param  VSCredentialEntity $credential
+     * @return boolean
+     */
+    public function checkEditPermission(VSAdminEntity $user, VSCredentialEntity $credential) {
+        // Owner of course can edit
+        if($credential->isOwner($user)) return true;
+        // If not owner and not shared, cannot edit
+        if(!$credential->isShared()) return false;
+
+        return $credential->sharingMe()->canEdit();
+    }
+
+    public function getItem($credentialId = 0, $reload = false) {
+        $credential = parent::getItem($credentialId);
+
+        // Get owner
+        $owner = $this->modelUser->getItem($credential->getOwnerId());
+        $credential->setOwner($owner);
+        // Load sharing me
+
+        $this->modelShare->loadCredentialSharingMe($this->user, $credential);
+
+        return $credential;
+    }
 
     public static function decodePassword($password = '')
     {
@@ -92,6 +121,8 @@ class VSCredentialModel extends VSModelERP
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
         $this->modelShare = VSModel::load($this,'Share');
+        $this->modelUser = VSModel::load('Admin');
+        $this->user = VSAdmin::getAuthenticated();
     }
 
     public function getAll($filters = array())
@@ -140,20 +171,19 @@ class VSCredentialModel extends VSModelERP
         $sql .= $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        $modelUser = VSModel::load('Admin');
         $credentials = [];
         foreach ($data as $row) {
             $credential = $this->parseEntity($row);
             $credentials[$credential->getId()] = $credential;
 
-            $owner = $modelUser->parseEntity($row);
+            $owner = $this->modelUser->parseEntity($row);
             $credential->setOwner($owner);
 
             if(empty($row[$this->_prefixShare.'id'])
             || $credential->getOwnerId() == $currentUserId) continue;
 
             $share = $this->modelShare->parseEntity($row);
-            $credential->addSharingMe($share);
+            $credential->setSharingMe($share);
         }
 
         return $credentials;

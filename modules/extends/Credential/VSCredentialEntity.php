@@ -13,6 +13,10 @@ class VSCredentialEntity extends VSEntity {
     private $__owner = null;
     private $__sharingMe = null;
 
+    public function isOwner(VSAdminEntity $user) {
+        return $this->__owner->getId() == $user->getId();
+    }
+
     public function owner() {
         return $this->__owner;
     }
@@ -30,7 +34,7 @@ class VSCredentialEntity extends VSEntity {
         return $this->__sharingMe;
     }
 
-    public function addSharingMe(VSCredentialShareEntity $share) {
+    public function setSharingMe(VSCredentialShareEntity $share) {
         $this->__sharingMe = $share;
         return $this;
     }
