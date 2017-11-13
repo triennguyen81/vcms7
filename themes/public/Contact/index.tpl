@@ -135,8 +135,8 @@ $(document).ready(function(){
 	    container: '.vs-google-map',
 	    latitude: {{ SETTING.s('contact_gmap_latitude','10.830064') }},
 	    longitude: {{ SETTING.s('contact_gmap_longitude','106.724764') }},
-	    title: '{{ SETTING.s('contact_gmap_title', 'Viet Solution') }}',
-	    address: '{{ SETTING.s('contact_gmap_address', '42/242 Hoàng Hoa Thám, Phường 7, Quận Bình Thạnh, TP.HCM') }}',
+	    title: '{% lang contact_gmap_title = 'Viet Solution' %}',
+	    address: '{% lang contact_address = 'Số 25 Đường 23 (Phạm Văn Đồng), Q. Thủ Đức, Tp.HCM' %}',
 	    geoCodeType: '{{ SETTING.s('contact_gmap_type', 'location') }}'
 	});
 });
