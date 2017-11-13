@@ -145,18 +145,22 @@ class VSControllerPublic extends VSController
      */
     public function error404($message = '')
     {
-        if (!$this instanceof VSVirtualPublicController) {
+        if (!($this instanceof VSVirtualPublicController)) {
             // Find down the reason
             // Check if module is installed
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
 
+            // if controller not found then call init & finalize when show page 404
+            if ($this->getClassName() === 'VSControllerPublic') {
+                $this->init();
+                $this->finalize();
+            }
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(
                 'message' => $message,
-                'MENU'    => VSMenu::getInstance(),
             ));
             exit;
         }
