@@ -167,7 +167,7 @@ class VSProductPublicModel extends VSModelPublic
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
-            $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
+            $sql .= ' LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_attributeObjectPrefix . 'object_id ';
 
             $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
@@ -176,9 +176,9 @@ class VSProductPublicModel extends VSModelPublic
 
         // Add category filters
         if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
-            $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+            $sql .= ' LEFT JOIN ' . $this->_tableCategory . ' co ' .
             'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
-            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['categories']) . ') ';
+            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::keys($filters['categories'])) . ') ';
 
             unset($filters['categories']);
         }

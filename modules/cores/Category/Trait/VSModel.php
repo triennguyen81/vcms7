@@ -150,36 +150,6 @@ trait VSCategoryModelTrait
     }
 
     /**
-     * Get categories by list objects.
-     * @param  array  $objects - List objects has categories
-     * @return array - List categories.
-     */
-    public function getByObjects($objects = array(), $getDisable = false)
-    {
-        if (empty($objects)) {
-            return array();
-        }
-        // Identify module name
-        $moduleName = VSModule::parseName(VSArray::current($objects));
-        // Build the query
-        $sqlString = 'SELECT c.* FROM ' . $this->_coTable . ' AS co ' .
-        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_coPrefix . 'category_id=c.' . $this->_fieldPrefix . 'id ' .
-        'WHERE co.' . $this->_coPrefix . 'object_type=' . $this->doQuote($moduleName) . ' AND co.' . $this->_coPrefix . 'object_id IN (' . VSString::implode(',', VSArray::keys($objects)) . ')';
-
-        if ($getDisable === false) {
-            $sqlString .= ' AND c.' . $this->_fieldPrefix . 'status=1';
-        }
-
-        $sqlString .= ' ORDER BY c.' . $this->_fieldPrefix . 'left';
-
-        $data = $this->query($sqlString, array($moduleName, $itemId));
-
-        $categories = $this->parseEntities($data);
-
-        return $categories;
-    }
-
-    /**
      * GetInstance
      * @return $__instance
      */

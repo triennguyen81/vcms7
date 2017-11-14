@@ -133,8 +133,8 @@ $(document).ready(function(){
 	// Script map
 	$vs.GoogleMap({
 	    container: '.vs-google-map',
-	    latitude: {{ SETTING.s('contact_gmap_latitude','10.830064') }},
-	    longitude: {{ SETTING.s('contact_gmap_longitude','106.724764') }},
+	    latitude: {{ SETTING.s('contact_gmap_latitude','10.830316') }},
+	    longitude: {{ SETTING.s('contact_gmap_longitude','106.724932') }},
 	    title: '{% lang contact_gmap_title = 'Viet Solution' %}',
 	    address: '{% lang contact_address = 'Số 25 Đường 23 (Phạm Văn Đồng), Q. Thủ Đức, Tp.HCM' %}',
 	    geoCodeType: '{{ SETTING.s('contact_gmap_type', 'location') }}'
