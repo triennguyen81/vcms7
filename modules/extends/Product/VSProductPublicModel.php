@@ -145,8 +145,8 @@ class VSProductPublicModel extends VSModelPublic
      * Get products by an attribute value.
      * @param  integer $attributeId    - Attribute id.
      * @param  string  $attributeValue - Value of attribute.
-     * @param  array   $filters    - Data filters.
-     * @return array                  - List of VSProductEntity.
+     * @param  array   $filters        - Data filters.
+     * @return array                   - List of VSProductEntity.
      */
     public function getByAttributeValue(VSAttributeEntity $attribute, $value = '', $filters = array())
     {
@@ -172,6 +172,15 @@ class VSProductPublicModel extends VSModelPublic
 
             $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
             unset($filters['attribute_groups']);
+        }
+
+        // Add category filters
+        if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
+            $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+            'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
+            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['categories']) . ') ';
+
+            unset($filters['categories']);
         }
 
         // Visibility filters
