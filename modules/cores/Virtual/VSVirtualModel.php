@@ -41,6 +41,8 @@ class VSVirtualModel extends VSVirtual
         $module = $this->getItem($moduleId);
 
         parent::remove($moduleId);
+        // Label doesn't have virtual column
+        if($module->getParentClass() == 'Label') return true;
 
         $model = VSModel::load($module->getParentClass());
         $result = $model->massDelete(array(
