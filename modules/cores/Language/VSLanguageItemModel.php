@@ -77,11 +77,11 @@ class VSLanguageItemModel extends VSLanguageItem
         return $items;
     }
 
-    public function deleteItem($item, $language)
+    public function deleteItem(VSLanguageItemEntity $item, VSLanguageEntity $language)
     {
         $langType = $item->getType()?'public':'admin';
         $this->_langPath   = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
-        
+
         return $this->remove($item->getId());
     }
 

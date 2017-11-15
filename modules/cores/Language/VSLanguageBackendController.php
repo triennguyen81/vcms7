@@ -204,36 +204,33 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->__doSearching($keyword, $langType, $languageId);
     }
 
-    public function deleteItem()
+    public function postDeleteItem()
     {
-        $itemId = $this->request->get('itemid');
-        $data   = array(
-            'result'  => true,
-            'message' => '',
-        );
+        VSJson::process(function () {
+            $itemId = $this->request->post('item_id');
 
-        try {
-            $item            = $this->model->deleteItem($itemId);
-            $data['message'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $item->getKey();
-        } catch (VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
+            $this->model->start();
+            $item = $this->model->deleteItem($itemId);
+            $this->model->end();
 
-        VSJson::response($data);
+            $result['message'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $item->getKey();
+
+            return $result;
+        });
     }
 
     /**
      * Save language item in public with admin language mode.
      */
-    public function postSavePublicItem() {
-        $key = $this->request->post('key');
-        $value = $this->request->post('value');
+    public function postSavePublicItem()
+    {
+        $key        = $this->request->post('key');
+        $value      = $this->request->post('value');
         $languageId = $this->request->post('language_id');
-        $result = array('status'  => true, 'message' => '');
+        $result     = array('status' => true, 'message' => '');
 
         try {
-            $language = $this->model->getItem($languageId);
+            $language     = $this->model->getItem($languageId);
             $languageItem = VSLanguageItem::getInstance();
 
             $languagePath = VSLanguage::getPath($language->getCode(), 'public');

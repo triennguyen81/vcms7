@@ -48,30 +48,23 @@ function viewgroup(group) {
     });
 }
 
-$(document).ready(function(){
-    $('#choose-language').change(function(){
-        var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
-        $(location).attr('href',url);
-    });
-    $('#group-items').on('click','.btn-delete', function(){
-        blockPage();
+$('#choose-language').change(function(){
+    var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
+    $(location).attr('href',url);
+});
 
-        var itemid = $(this).data('id');
+$('#group-items').on('click','.btn-delete', function(){
+    var $itemId = $(this).data('id');
 
-        $.get("{{ MODULE_URL }}deleteitem",{ itemid: itemid })
-        .done(function(data) {
-            if (data.result == true) {
-                notie.alert(1, data.message, 3);
-                $('#tr-' + itemid).remove();
-            } else {
-                notie.alert(3, data.message, 3);
-            }
-        })
-        .fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3 );
-        });
-
-        unBlockPage();
+    $vsAdmin.post('{{ MODULE_URL }}deleteitem', {
+        data: { item_id: $itemId },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $('#tr-' + $itemId).remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 });
 </script>

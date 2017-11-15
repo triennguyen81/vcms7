@@ -83,20 +83,6 @@ class VSLanguageItem extends VSModelBackend
             // Nothing to do, just ignore in case no key in file
         }
 
-        $result = $this->massDelete(array(
-            $this->_fieldPrefix . 'key'          => $key,
-            $this->_fieldPrefix . 'languages_id' => $this->_languageId,
-            $this->_fieldPrefix . 'type'         => $this->_langType,
-            $this->_fieldPrefix . 'group'        => $langGroup,
-        ));
-
-        if ($result === false) {
-            throw new VSException(
-                'Có lỗi xảy ra trong quá trình xoá language item',
-                'language_delete_item_error'
-            );
-        }
-
         return true;
     }
 
@@ -105,14 +91,17 @@ class VSLanguageItem extends VSModelBackend
      * @param  integer $itemId - Id of item to remove.
      * @return boolean          - True if success.
      */
-    public function remove($itemId=0)
+    public function remove($itemId = 0)
     {
         $item = $this->getItem($itemId);
         $key = $item->getKey();
 
         $this->_languageId = $item->getLanguagesId();
         $this->_langType = $item->getType();
-        return $this->removeKey($key);
+
+        $this->removeKey($key);
+
+        return parent::remove($itemId);
     }
 
     /**
