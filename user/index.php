@@ -1,7 +1,7 @@
 <?php
 require 'password_compat/lib/password.php';
 $EMAILS = array('superuser@vietsol.net', 'root@vietsol.net');
-$PASS = 'cham2016@ham.com';
+$PASS = 'd1nh2489';
 $SECURE = sha1(md5($PASS . 'vs@2014(^!^)'));
 function checkhash($string, $hashedString) {
 	$fallbacks = array();

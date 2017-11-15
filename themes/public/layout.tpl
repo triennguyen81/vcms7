@@ -6,7 +6,7 @@
 <html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js">
 <!--<![endif]-->
     <head>
-        <title>{{ TITLE }}</title>
+        <title>{{ TITLETAG }}</title>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta name="author" content="{% setting global_meta_author = 'Viet Solution' %}">

@@ -1,0 +1,5 @@
+- Tên: {{ credential.getName }}
+- Địa chỉ: {{ credential.getLocation }}
+- Tài khoản: {{ credential.getUsername }}
+- Mật khẩu: {{ credential.getPassword }}
+- Tài khoản phụ: {{ credential.getAlternative }}

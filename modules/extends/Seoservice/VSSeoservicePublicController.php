@@ -52,6 +52,12 @@ class VSSeoservicePublicController extends VSControllerPublic
 
         $modelSeoAchieve->loadByCategories($categories);
 
+        $this->view->setTitleTag($this->lang->t('seoservice_achieve_title','Thành tích Dịch vụ SEO'));
+        $this->view->setMetaDescription($this->lang->t('seoservice_achieve_description',''));
+        // Set canonical URL
+        $canonical = VSURL::base().VSPath::getInstance()->getAlias('seoservice/achieve',1);
+        $this->view->setCanonical($canonical);
+
         $this->view->make(array(
             'categories' => $categories
         ));

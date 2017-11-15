@@ -10,7 +10,7 @@
  */
 class VSAdmin extends VSModelBackend
 {
-    private static $__instance   = null;
+    private static $__instance = null;
 
     protected $_tableName   = TABLE_PREFIX . 'admin';
     protected $_primaryKey  = 'admin_id';
@@ -23,12 +23,12 @@ class VSAdmin extends VSModelBackend
     protected $_tablePermission  = TABLE_PREFIX . 'permissions';
 
     protected $_prefixGroupPermission = 'groups_permissions_';
-    protected $_tableGroupPermission = TABLE_PREFIX . 'groups_permissions';
+    protected $_tableGroupPermission  = TABLE_PREFIX . 'groups_permissions';
 
-    protected $_tableAdminRole = TABLE_PREFIX.'admin_roles';
+    protected $_tableAdminRole  = TABLE_PREFIX . 'admin_roles';
     protected $_prefixAdminRole = 'admin_roles_';
 
-    protected $_tableGroupRole = TABLE_PREFIX.'groups_roles';
+    protected $_tableGroupRole  = TABLE_PREFIX . 'groups_roles';
     protected $_prefixGroupRole = 'groups_roles_';
 
     /**
@@ -42,15 +42,22 @@ class VSAdmin extends VSModelBackend
      */
     public $login;
 
-    public static function getPublicBarHTML() {
+    public static function getPublicBarHTML()
+    {
         $admin = self::getInstance();
 
-        if(null === $admin->_authenticated) return '';
+        if (null === $admin->_authenticated) {
+            return '';
+        }
+
+        if (VSSetting::s('admin_public_bar_disable', 0)) {
+            return '';
+        }
 
         return '<script type="text/javascript">
-        var $baseURL = \''.BASE_URL.'\';
-        var $path = \''. VSRequest::get('vs').'\';
-        var $langCode = \''.VSLanguagePublic::getInstance()->getLanguage()->getCode().'\';
+        var $baseURL = \'' . BASE_URL . '\';
+        var $path = \'' . VSRequest::get('vs') . '\';
+        var $langCode = \'' . VSLanguagePublic::getInstance()->getLanguage()->getCode() . '\';
         $vs.AdminPanel();
         </script>';
     }
@@ -80,7 +87,7 @@ class VSAdmin extends VSModelBackend
         $sql = 'SELECT p.' . $this->_prefixPermission . 'path AS path,
                 p.' . $this->_prefixPermission . 'id AS id
             FROM ' . $this->_tableAdminGroup . ' ag
-            LEFT JOIN ' . $this->_tableGroupPermission. ' gp
+            LEFT JOIN ' . $this->_tableGroupPermission . ' gp
                 ON ag.' . $this->_prefixAdminGroup . 'group_id = gp.' . $this->_prefixGroupPermission . 'group_id
             LEFT JOIN ' . $this->_tablePermission . ' p
                 ON gp.' . $this->_prefixGroupPermission . 'permission_id = p.' . $this->_prefixPermission . 'id
@@ -98,7 +105,7 @@ class VSAdmin extends VSModelBackend
             FROM ' . $this->_tableAdminRole . ' ar
             LEFT JOIN ' . $this->_tableGroupRole . ' gr
                 ON gr.' . $this->_prefixGroupRole . 'role_id = ar.' . $this->_prefixAdminRole . 'role_id
-            LEFT JOIN ' . $this->_tableGroupPermission. ' gp
+            LEFT JOIN ' . $this->_tableGroupPermission . ' gp
                 ON gp.' . $this->_prefixGroupPermission . 'group_id = gr.' . $this->_prefixGroupRole . 'group_id
             LEFT JOIN ' . $this->_tablePermission . ' p
                 ON p.' . $this->_prefixPermission . 'id = gp.' . $this->_prefixGroupPermission . 'permission_id
@@ -120,7 +127,9 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId)
     {
         $this->_authenticated = $this->getItem($adminId);
-        if(!empty($this->_authenticated->getRestId())) return;
+        if (!empty($this->_authenticated->getRestId())) {
+            return;
+        }
 
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
@@ -133,13 +142,12 @@ class VSAdmin extends VSModelBackend
     public function authenticate()
     {
         $remember = VSCookie::get('admin_login_remember');
-        if(!empty($remember)) {
+        if (!empty($remember)) {
             $adminId = VSCookie::get('admin_id');
-            $token = VSCookie::get('admin_login_token');
-        }
-        else {
+            $token   = VSCookie::get('admin_login_token');
+        } else {
             $adminId = VSSession::get('admin_id');
-            $token = VSSession::get('admin_login_token');
+            $token   = VSSession::get('admin_login_token');
         }
 
         $result = $this->login->validate($adminId, $token);
@@ -149,15 +157,15 @@ class VSAdmin extends VSModelBackend
 
         try {
             $this->__loadAdmin($adminId);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             return false;
         }
 
         return true;
     }
 
-    public function getAuthenticatedAdmin() {
+    public function getAuthenticatedAdmin()
+    {
         VSException::deprecated(__METHOD__, 'VSAdmin::getAuthenticated()');
     }
 

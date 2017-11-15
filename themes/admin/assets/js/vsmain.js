@@ -50,6 +50,13 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    copyToClipboard: function($content) {
+        var $temp = $("<textarea>");
+        $('body').append($temp);
+        $temp.val($content).select();
+        document.execCommand("copy");
+        $temp.remove();
+    },
     makeSelectOnEnter: function() {
         $('body').on('keyup', '.select2-search__field', function(e) {
             if(e.keyCode !== 13) return;

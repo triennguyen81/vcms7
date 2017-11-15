@@ -1,0 +1,158 @@
+<?php
+/**
+ * Class VSCredentialBackendController
+ * @category Module
+ * @package Credential
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ * @since VCMS 7.5, Credential 1.0
+ */
+
+class VSCredentialBackendController extends VSControllerERP
+{
+
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model         = VSModel::load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
+    }
+
+    public function postShare() {
+        VSJson::process(function(){
+            $credentialId = $this->request->post('credential_id');
+            $credential = $this->model->getItem($credentialId);
+            $dataShare = $this->request->post('shares');
+
+            $modelShare = VSModel::load($this->model, 'Share');
+            $modelShare->start();
+            $modelShare->addUserToCredential($credential, $dataShare);
+            $modelShare->end();
+        });
+    }
+
+    public function share() {
+        $credential = $this->_checkRequestId();
+
+        $shares = [];
+        $errorMessage = '';
+
+        try {
+            $modelShare = VSModel::load($this->model,'Share');
+            $shares = $modelShare->getUsersByCredential($credential);
+        }
+        catch(VSException $e) {
+            $errorMessage = $e->message();
+        }
+
+        $this->view->render('Credential/share',array(
+            'credential' => $credential,
+            'shares' => $shares,
+            'errorMessage' => $errorMessage
+        ));
+    }
+
+    public function edit() {
+        $credential = $this->_checkRequestId();
+        $credentials = $this->model->getAll();
+
+        $this->view->render('Credential/index', array(
+            'credential' => $credential,
+            'credentials' => $credentials
+        ));
+    }
+
+    public function postSave() {
+        $credential = $this->_checkRequestId();
+
+        // Required validate
+        $data = $this->request->post();
+        $valid = array(
+            'name' => 'required',
+            'username' => 'required'
+        );
+
+        if (!$credential instanceof VSCredentialEntity) {
+            $valid['password']         = 'required';
+        } elseif (!empty($data['password'])) {
+            $valid['password']         = 'min_len';
+        } elseif (empty($data['password'])) {
+            // For edit and not input password
+            unset($data['password']);
+        }
+
+        $data = $this->validate->run($data, $valid, false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                $this->model->start();
+                if (false === $credential) {
+                    $credentialId = $this->model->add($data);
+                    $credential = $this->model->getItem($credentialId);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('credential_add_success', "Thêm thông tin đăng nhập mới <b>%s (#%d)</b> thành công!"),
+                        $credential->getName(), $credential->getId()
+                    ));
+                } else {
+                    $this->model->edit($credential->getId(), $data);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('credential_edit_success', "Sửa thông tin đăng nhập <b>%s (#%d)</b> thành công!"),
+                        $credential->getName(), $credential->getId()
+                    ));
+                }
+
+                $this->model->end();
+
+                VSRedirect::to("credential");
+            } catch (VSException $e) {
+                $this->model->back();
+                $errors[] = $e->message();
+            }
+        }
+
+        // Render form with errors
+        if (!empty($errors)) {
+            if (false !== $business) {
+                $this->view->addNav($this->lang->t('credential_nav_title', 'Sửa thông tin đăng nhập'));
+            }
+
+            VSAlert::setError($errors);
+            $this->view->render('Credential/index', array(
+                // 'items' => $this->model->getAll(),
+                'credential'    => $this->model->parseInput($this->request->post())
+            ));
+
+            return;
+        }
+    }
+
+    public function index()
+    {
+        $credentials = $this->model->getAll();
+        $this->view->make(array(
+            'credentials' => $credentials
+        ));
+    }
+}

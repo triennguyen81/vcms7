@@ -1,10 +1,10 @@
 <nav id="max-menu-page" class="hidden-xs hidden-sm">
 <ul class="lv1">
     {% set url = PATH.getAlias(REQUEST.vs()) %}
-    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
+    {% set previousLevel = 1 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
-    {% for item in menuitems %}
+    {% for item in menuItems %}
         {% if item.getLevel == 0 %}
             {% set itemLv0 = item %}
         {% endif %}

@@ -24,7 +24,7 @@ class VSAdminModel extends VSAdmin
     public $modelLogin;
 
     use VSAdminModelTrait;
-    
+
     /**
      * Count number of admin by specified keyword.
      * @param  string $keyword
@@ -423,18 +423,21 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' .$this->_tableAdminRole. ' ('.$this->_prefixAdminRole.'admin_id,'.$this->_prefixAdminRole.'roles_id) VALUES ';
+        $sql    = 'INSERT INTO ' .$this->_tableAdminRole. ' ('.$this->_prefixAdminRole.'admin_id,'.$this->_prefixAdminRole.'role_id) VALUES ';
         $values = array();
-        foreach ($roleIds as $v) {
+        foreach ($roleIds as $roleId) {
+            if(empty($roleId)) continue;
+
             $sql .= '(?,?),';
             $values[] = $adminId;
-            $values[] = intval($v);
+            $values[] = intval($roleId);
         }
+
+        if(empty($values)) return;
 
         $sql    = rtrim($sql, ',');
         $result = $this->query($sql, $values);
         if (!$result) {
-            $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình thêm nhóm quyền cho Admin', 'admin_insert_role_error');
         }
     }

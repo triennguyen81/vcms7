@@ -1,4 +1,4 @@
-<div id="modal-ajax" class="modal fade" tabindex="-1" role="dialog">
+<div id="modal-ajax" class="modal fade" role="dialog">
   <div class="modal-dialog">
     <div class="modal-content">
         <div id="modal-header" class="modal-header" style="display: none;">
