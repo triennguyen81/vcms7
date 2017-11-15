@@ -43,7 +43,8 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $tags = $this->model->getAll(array(
-                'search' => $keyword
+                'search' => $keyword,
+                'count' => true
             ));
 
             $this->view->render('tag/index', array(

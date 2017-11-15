@@ -96,18 +96,24 @@ class VSArticlePublicController extends VSControllerPublic
 
     }
 
+    /**
+     * Render category page.
+     */
     public function category()
     {
-        $id         = intval($this->request->vs(2));
-        $category   = $this->modelCategory->getItem($id);
+        $categoryId = intval($this->request->vs(2));
+        $category   = $this->modelCategory->getItem($categoryId);
         $moduleName = $this->request->vs(0);
 
         if ($category->getStatus() == 0) {
             $this->error404();
         }
 
+        VSFileHandler::requestFeatured('Category', $category->getId());
+
         $vars             = array();
         $vars['category'] = $category;
+
         // Load module categories
         if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
@@ -123,7 +129,7 @@ class VSArticlePublicController extends VSControllerPublic
             'paging' => true,
         );
 
-        $articles         = $this->model->getByCategories(array($id), $filters);
+        $articles         = $this->model->getByCategories(array($categoryId), $filters);
         $vars['articles'] = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
@@ -163,7 +169,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         try {
             // Getting item to view detail
-            $article    = $this->model->getItem($id);
+            $article = $this->model->getItem($id);
             // This script moved to here from VSArticlePublicModel::getItem()
             // to prevent auto generated setting key of VSRequest::vs(0)
             if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
