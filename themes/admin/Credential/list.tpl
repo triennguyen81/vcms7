@@ -20,7 +20,7 @@
                 <tr>
                     <th style="width: 20px"><input id="chkAllCres" class="minimal" type="checkbox"></th>
                     <th>{% lang credential_name = 'Tên' %}</th>
-                    <th>{% lang credential_username = 'Tài khoản' %}</th>
+                    <th style="max-width: 250px; word-wrap: break;">{% lang credential_username = 'Tài khoản' %}</th>
                     <th>{% lang credential_owner = 'Sở hữu' %}</th>
                     <th>{% lang credential_password = 'Mật khẩu' %}</th>
                     <th style="width: 180px">{% lang global_action = 'Tác vụ' %}</th>

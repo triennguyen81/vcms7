@@ -164,7 +164,15 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             // Getting item to view detail
             $article    = $this->model->getItem($id);
-            $articleIds = array($article->getId());
+            // This script moved to here from VSArticlePublicModel::getItem()
+            // to prevent auto generated setting key of VSRequest::vs(0)
+            if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
+                $relatedArticles = $this->getRelatedArticles('Article', array(
+                    'object_id' => $article->getId(),
+                ));
+
+                $article->addArticles($relatedArticles);
+            }
 
             if (!empty($article->getAuthorId()) && VSSetting::s($moduleName . '_detail_load_author', 0)) {
                 $modelAdmin = VSModel::load('Admin');

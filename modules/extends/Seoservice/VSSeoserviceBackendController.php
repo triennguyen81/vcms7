@@ -284,7 +284,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
         $prices                  = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
 
-        $excel = VSFileExcel::create(array(
+        $excel = VSFileTypeExcel::create(array(
             'author' => $this->admin->getName(),
             'title'  => "Viet Solution SEO quotation",
         ));
@@ -319,7 +319,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', "Báo giá"));
         $fileName = $website->getDomain() . " - " . $this->lang->t('seoservice_quotation_excel_filename', "Báo giá SEO");
-        VSFileExcel::download($fileName, $excel);
+        VSFileTypeExcel::download($fileName, $excel);
     }
 
     public function viewQuotation()
@@ -401,7 +401,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             $file = $this->request->files('keyword_file');
 
-            $excel = VSFileExcel::read($file['tmp_name']);
+            $excel = VSFileTypeExcel::read($file['tmp_name']);
             // Remove temporary file
             VSFile::unlink($file['tmp_name']);
             $excel->setActiveSheetIndex(0);

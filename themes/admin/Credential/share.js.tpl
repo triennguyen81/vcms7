@@ -26,6 +26,7 @@ $('#frm-credential-share').submit(function(e) {
     $vsAdmin.post('{{ MODULE_URL }}share', {
         data: $(this).serialize(),
         success: function($response) {
+            notie.alert(1, $response.message, 3);
             $('#modal-ajax').modal('hide');
         },
         fail: function($response) {
@@ -35,7 +36,7 @@ $('#frm-credential-share').submit(function(e) {
 });
 
 /**
- * Action called when click on add new row for assign role.
+ * Action called when click on add new row for sharing.
  */
 $('body').on('click','.share-btn-add',function(){
     var $differ = $.Deferred();

@@ -33,6 +33,8 @@ class VSCredentialBackendController extends VSControllerERP
         parent::__construct();
 
         $this->model         = VSModel::load($this);
+        $this->modelShare = VSModel::load($this->model, 'Share');
+
         $this->user = VSAdmin::getAuthenticated();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -45,10 +47,14 @@ class VSCredentialBackendController extends VSControllerERP
             $credential = $this->model->getItem($credentialId);
             $dataShare = $this->request->post('shares');
 
-            $modelShare = VSModel::load($this->model, 'Share');
-            $modelShare->start();
-            $modelShare->addUserToCredential($credential, $dataShare);
-            $modelShare->end();
+            $this->modelShare = VSModel::load($this->model, 'Share');
+            $this->modelShare->start();
+            $this->modelShare->addUserToCredential($credential, $dataShare);
+            $this->modelShare->end();
+
+            $result['message'] = $this->lang->t('credential_share_success', 'Thông tin đăng nhập đã được chia sẻ thành công!');
+
+            return $result;
         });
     }
 
@@ -59,8 +65,8 @@ class VSCredentialBackendController extends VSControllerERP
         $errorMessage = '';
 
         try {
-            $modelShare = VSModel::load($this->model,'Share');
-            $shares = $modelShare->getUsersByCredential($credential);
+            $this->modelShare = VSModel::load($this->model,'Share');
+            $shares = $this->modelShare->getUsersByCredential($credential);
         }
         catch(VSException $e) {
             $errorMessage = $e->message();
@@ -83,8 +89,10 @@ class VSCredentialBackendController extends VSControllerERP
         }
 
         $credentials = $this->model->getAll();
+        $shares = $this->modelShare->getUsersByCredential($credential);
 
         $this->view->render('Credential/index', array(
+            'shares' => $shares,
             'credential' => $credential,
             'credentials' => $credentials
         ));

@@ -304,14 +304,6 @@ class VSArticlePublicModel extends VSModelPublic
 
         $this->__addCategories($item);
 
-        if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-            $articles = $this->getRelatedArticles('Article', array(
-                'object_id' => $item->getId(),
-            ));
-
-            $item->addArticles($articles);
-        }
-
         return $item;
     }
 

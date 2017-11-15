@@ -35,18 +35,7 @@
         </div>
         <div class="form-group">
             <label>{% lang credential_share_type = 'Chia sẻ' %}</label>
-            <div class="radio">
-                <label class="no-padding">
-                    <input class="minimal" type="radio" name="share_type" value="0"{{ credential.getShareType is not defined or credential.getShareType == 0?'checked="checked"' }} /> {% lang credential_share_private = 'Chỉ mình bạn' %}
-                    <p class="help-block">Chỉ lưu riêng bạn kể cả quản trị viên cấp cao không nhìn thấy.</p>
-                </label>
-            </div>
-            <div class="radio">
-                <label class="no-padding">
-                    <input class="minimal" type="radio" name="share_type" value="1"{{ credential.getShareType == 1?'checked="checked"' }} /> {% lang credential_share_specific = 'Người dùng hay nhóm' %}
-                    <p class="help-block">Chia sẻ đến người dùng được chọn. (Đang phát triển)</p>
-                </label>
-            </div>
+            {% include 'Credential/form.share.tpl' %}
         </div>
         <div class="form-group">
             <label>{% lang credential_description = 'Mô tả' %}</label>
