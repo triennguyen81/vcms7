@@ -201,24 +201,12 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% endif %}
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
-            $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+$(document).ready(function() {
+    {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
+        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
-            $("#sticker").sticky({topSpacing: 60, zIndex: 999});
-        {% endif %}
-
-        /*$('.btn-multi').click(function(e) {
-            e.preventDefault();
-
-            var frm = $('#form_multi_update_articles');
-            var url = '{{ MODULE_URL }}MultiUpdate';
-            frm.attr('action',url);
-            frm.submit();
-        });*/
-    });
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+    {% endif %}
 });
-
 </script>
 {% endblock custom_js %}
