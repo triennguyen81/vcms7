@@ -34,7 +34,7 @@
                     </td>
                     <td>
                         <b>{{ item.getName }}</a></b>
-                        <p><a href="{{ item.getLocation }}">{{ item.getLocation }}</a></p>
+                        <p><a target="_blank" href="{{ item.getLocation }}">{{ item.getLocation }}</a></p>
                     </td>
                     <td>
                         <a aria-label="Copied" data-target="#username-{{ item.getId }}" id="username-{{ item.getId }}" class="btn-copy" href="#">{{ item.getUsername }}</a>
