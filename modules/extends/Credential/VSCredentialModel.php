@@ -85,6 +85,20 @@ class VSCredentialModel extends VSModelERP
     }
 
     /**
+     * Overwrite method of VSModelBackend::edit().
+     * @param  integer $credentialId
+     * @param  array   $data
+     * @return VSCredentialEntity
+     */
+    public function edit($credentialId = 0, $data = array()) {
+        $data['password']   = $this->encodePassword($data['password']);
+
+        $credential = parent::edit($credentialId, $data);
+
+        return $credential;
+    }
+
+    /**
      * Overwrite method of VSModelBackend::add().
      * @param  array $data
      * @return integer - Id of added credential.
