@@ -7,6 +7,18 @@
 	<p class="help-block inline">
 		- {% lang file_input_limit = 'Số file cho phép' %}: <small class="label label-info">{{ browserSetting.limit(1) }}</small>
 	</p>
+	{% if SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_show_extension_allow', 0) %}
+		<p class="help-block">
+			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_extension_allow') }}</small>
+		</p>
+	{% endif %}
+	{% if browserSetting.group == 'image' %}
+		{% if SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_show_dimension', 0) %}
+			<p class="help-block">
+				{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_dimension', '100x100') }}</small>
+			</p>
+		{% endif %}
+	{% endif %}
 </div>
 {% include 'partials/ajax.messagebox.tpl' %}
 <div id="file-list-{{ browserSetting.object|lower }}-{{ browserSetting.group }}" class="list-files row">
