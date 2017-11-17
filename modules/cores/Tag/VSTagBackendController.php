@@ -33,11 +33,6 @@ class VSTagBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
-    public function postSearch() {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
-    }
-
     public function search() {
         $keyword = $this->request->get('keyword');
 

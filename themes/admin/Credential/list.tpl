@@ -42,8 +42,10 @@
                     </td>
                     <td>{{ item.owner.getFirstName }}</td>
                     <td>
+                        {% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
                         <a aria-label="Copied" data-target="#password-{{ item.getId }}" title="{% lang credential_btn_password_title = 'Bấm vào để copy' %}" class="btn btn-default btn-copy"><i class="fa fa-key"></i></a>
                         <span style="display: none" id="password-{{ item.getId }}">{{ item.decodePassword }}</span>
+                        {% endif %}
                     </td>
                     <td>
 <div id="information-{{ item.getId }}" style="display: none">
@@ -54,12 +56,16 @@
 - Tài khoản phụ: {{ item.getAlternative }}
 </div>
                         <div class="btn-group">
-                            <button aria-label="Copied!" data-target="#information-{{ item.getId }}" title="{% lang credential_btn_copy_title = 'Copy thông tin đăng nhập' %}" type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
-                            {% if not item.isShared or item.sharingMe.canEdit %}<button data-url="{{ MODULE_URL }}share/{{ item.getId }}" data-toggle="modal" data-target="#modal-ajax" data-title="{% lang credential_share_title = 'Chia sẻ thông tin đăng nhập' %}" title="{% lang credential_btn_share_title = 'Chia sẻ đến người dùng khác' %}" class="btn btn-default" type="button"><i class="fa fa-users"></i></button>
-                            <a title="{% lang credential_btn_edit_title = 'Chỉnh sửa thông tin đăng nhập này' %}" class="btn btn-primary" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
-                            {% endif %}
-                            {% if not item.isShared %}
-                            <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                            {% if isSearch and not item.isShared and not item.isOwner(ADMIN) %}
+                                <button title="Gửi yêu cầu chia sẻ" class="btn-request-share btn btn-default"><i class="fa fa-user-plus"></i></button>
+                            {% else %}
+                                <button aria-label="Copied!" data-target="#information-{{ item.getId }}" title="{% lang credential_btn_copy_title = 'Copy thông tin đăng nhập' %}" type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
+                                {% if not item.isShared or item.sharingMe.canEdit %}<button data-url="{{ MODULE_URL }}share/{{ item.getId }}" data-toggle="modal" data-target="#modal-ajax" data-title="{% lang credential_share_title = 'Chia sẻ thông tin đăng nhập' %}" title="{% lang credential_btn_share_title = 'Chia sẻ đến người dùng khác' %}" class="btn btn-default" type="button"><i class="fa fa-users"></i></button>
+                                <a title="{% lang credential_btn_edit_title = 'Chỉnh sửa thông tin đăng nhập này' %}" class="btn btn-primary" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
+                                {% endif %}
+                                {% if not item.isShared and item.isOwner(ADMIN)  %}
+                                <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </td>

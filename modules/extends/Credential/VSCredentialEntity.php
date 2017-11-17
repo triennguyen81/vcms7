@@ -34,6 +34,11 @@ class VSCredentialEntity extends VSEntity {
         return $this->__sharingMe;
     }
 
+    public function setNotShare() {
+        $this->__sharingMe = false;
+        return $this;
+    }
+
     public function setSharingMe(VSCredentialShareEntity $share) {
         $this->__sharingMe = $share;
         return $this;

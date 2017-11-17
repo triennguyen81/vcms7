@@ -41,6 +41,24 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function search() {
+        $keyword = $this->request->get('keyword');
+
+        try {
+            $credentials = $this->model->getAll(array(
+                'search' => $keyword
+            ));
+
+            $this->view->render('Credential/index', array(
+                'credentials' => $credentials,
+                'isSearch' => true
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('credential');
+        }
+    }
+
     public function postShare() {
         VSJson::process(function(){
             $credentialId = $this->request->post('credential_id');

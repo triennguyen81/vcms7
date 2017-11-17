@@ -19,31 +19,38 @@ class VSCredentialModel extends VSModelERP
     protected $_primaryKey     = 'credentials_id';
     protected $_fieldPrefix    = 'credentials_';
 
-    protected $_tableUser = TABLE_PREFIX.'admin';
+    protected $_tableUser  = TABLE_PREFIX . 'admin';
     protected $_prefixUser = 'admin_';
 
-    protected $_tableShare = TABLE_PREFIX.'credentials_shares';
+    protected $_tableShare  = TABLE_PREFIX . 'credentials_shares';
     protected $_prefixShare = 'credentials_shares_';
 
     public $modelShare = null;
-    public $modelUser = null;
-    public $user = null;
+    public $modelUser  = null;
+    public $user       = null;
 
     /**
      * Check if a user can edit credential.
      * @param  VSCredentialEntity $credential
      * @return boolean
      */
-    public function checkEditPermission(VSAdminEntity $user, VSCredentialEntity $credential) {
+    public function checkEditPermission(VSAdminEntity $user, VSCredentialEntity $credential)
+    {
         // Owner of course can edit
-        if($credential->isOwner($user)) return true;
+        if ($credential->isOwner($user)) {
+            return true;
+        }
+
         // If not owner and not shared, cannot edit
-        if(!$credential->isShared()) return false;
+        if (!$credential->isShared()) {
+            return false;
+        }
 
         return $credential->sharingMe()->canEdit();
     }
 
-    public function getItem($credentialId = 0, $reload = false) {
+    public function getItem($credentialId = 0, $reload = false)
+    {
         $credential = parent::getItem($credentialId);
 
         // Get owner
@@ -90,8 +97,9 @@ class VSCredentialModel extends VSModelERP
      * @param  array   $data
      * @return VSCredentialEntity
      */
-    public function edit($credentialId = 0, $data = array()) {
-        $data['password']   = $this->encodePassword($data['password']);
+    public function edit($credentialId = 0, $data = array())
+    {
+        $data['password'] = $this->encodePassword($data['password']);
 
         $credential = parent::edit($credentialId, $data);
 
@@ -133,26 +141,22 @@ class VSCredentialModel extends VSModelERP
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelShare = VSModel::load($this,'Share');
-        $this->modelUser = VSModel::load('Admin');
-        $this->user = VSAdmin::getAuthenticated();
+        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->modelShare = VSModel::load($this, 'Share');
+        $this->modelUser  = VSModel::load('Admin');
+        $this->user       = VSAdmin::getAuthenticated();
     }
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName.' c
-            LEFT JOIN '.$this->_tableUser.' u
-                ON u.'.$this->_prefixUser.'id = c.'.$this->_fieldPrefix.'owner_id
-            LEFT JOIN '.$this->_tableShare.' cs
-                ON cs.'.$this->_prefixShare.'credential_id = c.'.$this->_primaryKey;
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' c
+            LEFT JOIN ' . $this->_tableUser . ' u
+                ON u.' . $this->_prefixUser . 'id = c.' . $this->_fieldPrefix . 'owner_id
+            LEFT JOIN ' . $this->_tableShare . ' cs
+                ON cs.' . $this->_prefixShare . 'credential_id = c.' . $this->_primaryKey;
 
-
-        $conditions = [];
+        $conditions    = [];
         $currentUserId = $this->_getCreatorId();
-        $conditions[] = '(c.'.$this->_fieldPrefix.'owner_id = '.$currentUserId.'
-            OR (cs.'.$this->_prefixShare.'object_type = '.$this->doQuote('User').'
-                AND cs.'.$this->_prefixShare.'object_id = '.$currentUserId. '))';
         if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
             $noSpace      = str_replace(' ', '', $cleanKeyword);
@@ -163,11 +167,15 @@ class VSCredentialModel extends VSModelERP
                 );
             }
 
-            $conditions[] = '(MATCH(c.' . $this->_fieldPrefix . 'name,' . $this->_fieldPrefix . 'description)
-                 AGAINST(c.' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)
+            $conditions[] = '(MATCH(c.' . $this->_fieldPrefix . 'name, c.' . $this->_fieldPrefix . 'description)
+                 AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)
                  OR c.' . $this->_fieldPrefix . 'username LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
                  OR c.' . $this->_fieldPrefix . 'alternative LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
-                 OR c.' . $this->_fieldPrefix . 'location LIKE ' . $this->doQuote('%' . $cleanKeyword . '%');
+                 OR c.' . $this->_fieldPrefix . 'location LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . ')';
+        } else {
+            $conditions[] = '(c.' . $this->_fieldPrefix . 'owner_id = ' . $currentUserId . '
+                OR (cs.' . $this->_prefixShare . 'object_type = ' . $this->doQuote('User') . '
+                    AND cs.' . $this->_prefixShare . 'object_id = ' . $currentUserId . '))';
         }
 
         $limit = null;
@@ -187,14 +195,16 @@ class VSCredentialModel extends VSModelERP
 
         $credentials = [];
         foreach ($data as $row) {
-            $credential = $this->parseEntity($row);
+            $credential                        = $this->parseEntity($row);
             $credentials[$credential->getId()] = $credential;
 
             $owner = $this->modelUser->parseEntity($row);
             $credential->setOwner($owner);
 
-            if(empty($row[$this->_prefixShare.'id'])
-            || $credential->getOwnerId() == $currentUserId) continue;
+            if (empty($row[$this->_prefixShare . 'id'])
+                || $credential->getOwnerId() == $currentUserId) {
+                continue;
+            }
 
             $share = $this->modelShare->parseEntity($row);
             $credential->setSharingMe($share);
