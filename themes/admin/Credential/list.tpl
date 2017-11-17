@@ -48,6 +48,7 @@
                         {% endif %}
                     </td>
                     <td>
+{% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
 <div id="information-{{ item.getId }}" style="display: none">
 - Tên: {{ item.getName }}
 - Địa chỉ: {{ item.getLocation }}
@@ -55,6 +56,7 @@
 - Mật khẩu: {{ item.decodePassword }}
 - Tài khoản phụ: {{ item.getAlternative }}
 </div>
+{% endif %}
                         <div class="btn-group">
                             {% if isSearch and not item.isShared and not item.isOwner(ADMIN) %}
                                 <button title="Gửi yêu cầu chia sẻ" class="btn-request-share btn btn-default"><i class="fa fa-user-plus"></i></button>
