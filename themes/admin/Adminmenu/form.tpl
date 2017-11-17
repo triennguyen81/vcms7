@@ -30,10 +30,8 @@
         </div>
         <div class="form-group">
             <label>{% lang adminmenu_icon = "Biểu tượng" %}</label>
-            <!-- Button tag -->
-            <!--<div id="icon" data-icon="{{ adminmenu.icon }}" role="iconpicker" data-footer="false" name="icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
-            </div>-->
-            <div class="button"><button id="icon" class="btn btn-info" role="iconpicker" data-icon="" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
+            <div class="button">
+                <button id="icon" class="btn btn-info" role="iconpicker" data-icon="" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
             </div>
         </div>
         <div class="form-group">
