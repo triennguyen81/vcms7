@@ -402,22 +402,24 @@ class VSArticleModel extends VSModelBackend
         if (!empty($result)) {
             if (empty($title)) {
                 foreach ($result as $data) {
-                    $item                         = clone $this->_entity->init($data);
-                    $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+                    $item                         = $this->parseEntity($data);
+                    $items[$item->getId()] = $item;
                 }
             } else {
                 $items = $result;
             }
 
             // Get categories
-            $modelCategory       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-            $requestModule       = VSRequest::vs(0);
-            $categories          = array();
-            if (!empty($requestModule)) {
-                $categories = $modelCategory->getByModule($requestModule);
+            if(!empty($extra['load_category'])) {
+                $modelCategory       = VSModel::load('Category');
+                $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                $requestModule       = VSRequest::vs(0);
+                $categories          = array();
+                if (!empty($requestModule)) {
+                    $categories = $modelCategory->getByModule($requestModule);
+                }
+                $modelCategoryObject->mapItems($items, $categories);
             }
-            $modelCategoryObject->mapItems($items, $categories);
         }
 
         return $items;

@@ -61,6 +61,7 @@ class VSTagPublicController extends VSControllerPublic
             // For breadcrumb
             $tagPath = VSString::toLower(VSPath::getInstance()->getAlias("tag/detail/" . $moduleName));
             $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
+            $this->view->setCanonical(VSURL::base().$tagPath . '/' . $tag->getSlug());
 
             $this->view->render($templatePath, array(
                 'tag'         => $tag,
