@@ -173,7 +173,7 @@ class VSArticlePublicController extends VSControllerPublic
             // This script moved to here from VSArticlePublicModel::getItem()
             // to prevent auto generated setting key of VSRequest::vs(0)
             if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-                $relatedArticles = $this->getRelatedArticles('Article', array(
+                $relatedArticles = $this->model->getRelatedArticles('Article', array(
                     'object_id' => $article->getId(),
                 ));
 
