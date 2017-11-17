@@ -288,7 +288,7 @@ class VSArticleBackendController extends VSControllerBackend
                 } else {
                     $articleId = $this->model->add($data);
 
-                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $article->getId(), VSPath::NON_REDIRECT);
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $articleId, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_add_success', 'Thêm Bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $data['title'], $articleId, $publicURL

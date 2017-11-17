@@ -2,20 +2,20 @@
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vcms.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
-    {% for alertGroup in ALERT.groups(true) %}
-        $.alert({
-        {% if alertGroup.title is not empty %}
-            title: '{{ alertGroup.title }}',
-        {% endif %}
-            content: '{% for message in alertGroup.messages %}<p>{{ message|e("js") }}</p>{% endfor %}',
-            icon: 'fa fa-{{ alertGroup.icon }}',
-            closeIcon: true,
-            closeIconClass: 'fa fa-close',
-            type: '{{ alertGroup.label == 'error' ? 'red' : 'green' }}',
-            typeAnimated: true,
-            theme: 'bootstrap'
-        });
-    {% endfor %}
+{% for alertGroup in ALERT.groups(true) %}
+    $.alert({
+    {% if alertGroup.title is not empty %}
+        title: '{{ alertGroup.title }}',
+    {% endif %}
+        content: '{% for message in alertGroup.messages %}<p>{{ message|e("js") }}</p>{% endfor %}',
+        icon: 'fa fa-{{ alertGroup.icon }}',
+        closeIcon: true,
+        closeIconClass: 'fa fa-close',
+        type: '{{ alertGroup.label == 'danger' ? 'red' : 'green' }}',
+        typeAnimated: true,
+        theme: 'bootstrap'
+    });
+{% endfor %}
 });
 </script>
 {% if SETTING.s('global_google_analytics_code') %}
