@@ -70,7 +70,7 @@
                     </div>
                 </div>
             </div>
-            {% fileinput REQUEST.vs(0) = banner.getId group = 'image' %}
+            {% fileinput REQUEST.vs(0) = banner.getId group = 'image' key = banner.getKey %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                 <div class="form-group">
                     <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>

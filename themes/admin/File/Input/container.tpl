@@ -13,9 +13,9 @@
 		</p>
 	{% endif %}
 	{% if browserSetting.group == 'image' %}
-		{% if SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_show_dimension', 0) %}
+		{% if SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_show_dimension', 0) %}
 			<p class="help-block">
-				{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_dimension', '100x100') }}</small>
+				{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_dimension', '100x100') }}</small>
 			</p>
 		{% endif %}
 	{% endif %}
