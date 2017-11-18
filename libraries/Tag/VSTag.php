@@ -22,6 +22,26 @@ class VSTag extends VSModelBackend
     private static $__instance = null;
 
     /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        // No need entity here
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
      * get tags by object
      * @param  mixed   $object   String of object name or instance of object.
      * @param  integer $objectId ID of object
@@ -70,7 +90,7 @@ class VSTag extends VSModelBackend
         $sql = 'SELECT t.*, count(o.' . $this->_prefixObject . 'item_id) as quantity
             FROM ' . $this->_tableName . ' t
             RIGHT JOIN ' . $this->_tableObject . ' o
-                ON o.' . $this->_prefixObject . $this->_primaryKey . ' = t.' . $this->_primaryKey .'
+                ON o.' . $this->_prefixObject . $this->_primaryKey . ' = t.' . $this->_primaryKey . '
             GROUP BY o.' . $this->_prefixObject . $this->_primaryKey . '
             ORDER BY t.' . $this->_fieldPrefix . 'name DESC LIMIT 0,' . intval($limit);
 
@@ -114,22 +134,34 @@ class VSTag extends VSModelBackend
     }
 
     /**
-     * GetInstance
-     * @return $__instance
+     * Load tags for list of objects.
+     * @param  array  $objects - List of VSEntity objects.
+     * @return array          - VSEntity objects with loaded tags.
      */
-    public static function getInstance()
+    public function loadForObjects($objects = array())
     {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
+        if (empty($objects)) {
+            return;
         }
 
-        return self::$__instance;
-    }
+        $moduleName = VSModule::parseName(VSArray::current($objects));
+        $objectIds  = VSArray::keys($objects);
 
-    public function __construct()
-    {
-        parent::__construct();
-        // No need entity here
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $sql = 'SELECT t.*,to.' . $this->_prefixObject . 'item_id FROM ' . $this->_tableName . ' t ' .
+        'LEFT JOIN ' . $this->_tableObject . ' to ' .
+        'ON t.' . $this->_primaryKey . ' = ' . $this->_prefixObject . $this->_primaryKey . ' ' .
+        'WHERE ' . $this->_prefixObject . 'object_type=? ' .
+        'AND ' . $this->_prefixObject . 'item_id IN (' . implode(',', $objectIds) . ')';
+
+        $data = $this->query($sql, array($moduleName));
+
+        foreach ($data as $v) {
+            if (isset($objects[$v[$this->_prefixObject . 'item_id']])) {
+                $tag = $this->parseEntity($data);
+                $objects[$v[$this->_prefixObject . 'item_id']]->addTags(array($tag->getId() => $tag));
+            }
+        }
+
+        return $this;
     }
 }

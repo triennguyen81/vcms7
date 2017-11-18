@@ -14,6 +14,28 @@ class VSTagPublicModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
     public function getForSitemap()
     {
         $data = $this->get();
@@ -125,27 +147,5 @@ class VSTagPublicModel extends VSTag
         }
 
         return $contents;
-    }
-
-    /**
-     * Get instance of object for Singleton.
-     * @return $__instance - Instance of object.
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
-    }
-
-    /**
-     * Class constructor. A model need to load an enity.
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
     }
 }

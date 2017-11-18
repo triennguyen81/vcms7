@@ -16,11 +16,16 @@ class VSArticleEntity extends VSEntity
      * Store article author. This usually just used for SEO author.
      * @var VSAdminEntity
      */
-    private $__author = null;
-    private $__tagNames         = array();
+    private $__author   = null;
+    private $__tagNames = array();
+    /**
+     * Store tags entity
+     * @var array( key => value )
+     */
+    private $__tags = array();
 
     protected $__products = array();
-    private $__articles = array();
+    private $__articles   = array();
     /**
      * View object.
      * @var VSArticleViewEntity
@@ -30,33 +35,41 @@ class VSArticleEntity extends VSEntity
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes    = array();
+    private $__attributes = array();
 
-    public function author() {
+    public function author()
+    {
         return $this->__author;
     }
 
-    public function setAuthor(VSAdminEntity $author = null) {
+    public function setAuthor(VSAdminEntity $author = null)
+    {
         $this->__author = $author;
         return $this;
     }
 
-    public function tracking() {
+    public function tracking()
+    {
         return $this->__tracking;
     }
 
-    public function setTracking(VSEntity $tracking) {
+    public function setTracking(VSEntity $tracking)
+    {
         $this->__tracking = $tracking;
     }
 
-    public function getTitleTag() {
+    public function getTitleTag()
+    {
         $titleTag = parent::getTitleTag();
-        if(empty($titleTag)) return $this->getTitle();
+        if (empty($titleTag)) {
+            return $this->getTitle();
+        }
 
         return $titleTag;
     }
 
-    public function attributes() {
+    public function attributes()
+    {
         return $this->__attributes;
     }
 
@@ -79,33 +92,42 @@ class VSArticleEntity extends VSEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function hasArticles() {
+    public function hasArticles()
+    {
         return !empty($this->__articles);
     }
 
-    public function articles() {
+    public function articles()
+    {
         return $this->__articles;
     }
 
-    public function addArticle(VSArticleEntity $article) {
+    public function addArticle(VSArticleEntity $article)
+    {
         $this->__articles[$article->getId()] = $article;
     }
 
-    public function addArticles($articles = array()) {
+    public function addArticles($articles = array())
+    {
         $this->__articles = $articles;
     }
 
-    public function products() {
+    public function products()
+    {
         return $this->__products;
     }
 
-    public function addProducts($products = array()) {
-        if(empty($products)) return;
+    public function addProducts($products = array())
+    {
+        if (empty($products)) {
+            return;
+        }
 
         $this->__products += $products;
     }
 
-    public function addRelatedProduct(VSProductEntity $product) {
+    public function addRelatedProduct(VSProductEntity $product)
+    {
         $this->__products[$product->getId()] = $product;
     }
 
@@ -113,13 +135,16 @@ class VSArticleEntity extends VSEntity
      * Check if this entity is new
      * @return boolean
      */
-    public function isNew() {
+    public function isNew()
+    {
         $module = VSRequest::vs(0);
-        if(empty($module)) $module = 'article';
+        if (empty($module)) {
+            $module = 'article';
+        }
 
-        $newDuration = VSSetting::s($module.'_new_duration',7);
-        $duration = time()-$this->unixTime();
-        if($duration < $newDuration*86400) {
+        $newDuration = VSSetting::s($module . '_new_duration', 7);
+        $duration    = time() - $this->unixTime();
+        if ($duration < $newDuration * 86400) {
             return true;
         }
 
@@ -143,6 +168,20 @@ class VSArticleEntity extends VSEntity
         }
 
         $this->__tagNames = array_merge($tagNames, $this->__tagNames);
+    }
+
+    public function getTags()
+    {
+        return $this->__tags;
+    }
+
+    public function addTags($tags = array())
+    {
+        if (VSArray::valid($tags)) {
+            return;
+        }
+
+        $this->__tags = VSArray::merge($tags, $this->__tags);
     }
 
     /**
