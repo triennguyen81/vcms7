@@ -263,6 +263,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         foreach ($clients as $client) {
             $adminIds[$client->getCreatorId()] = $client->getCreatorId();
         }
+
         $users = $this->modelAdmin->getByIds($adminIds);
 
         $this->view->make(array(

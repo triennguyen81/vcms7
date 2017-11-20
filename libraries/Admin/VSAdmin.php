@@ -127,7 +127,7 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId)
     {
         $this->_authenticated = $this->getItem($adminId);
-        if (!empty($this->_authenticated->getRestId())) {
+        if (FALSE !== VS_REST_URL && !empty($this->_authenticated->getRestId())) {
             return;
         }
 
