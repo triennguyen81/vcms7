@@ -49,7 +49,7 @@
                         {% endif %}
                     </td>
                     <td><a title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    {% hasperm 'seoservice/client/delete'%}<td><hasperm><a title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
+                    {% hasperm 'seoservice/client/delete' %}<td><hasperm><a title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
                 </tr>
                 {% endfor %}
             </table>
