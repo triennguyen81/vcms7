@@ -32,7 +32,7 @@ class VSCredentialBackendController extends VSControllerERP
     {
         parent::__construct();
 
-        $this->model         = VSModel::load($this);
+        $this->model      = VSModel::load($this);
         $this->modelShare = VSModel::load($this->model, 'Share');
 
         $this->user = VSAdmin::getAuthenticated();
@@ -41,17 +41,58 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
-    public function search() {
+    public function postRequestShare()
+    {
+        VSJson::process(function () {
+            $credentialId = $this->request->post('credentialId');
+
+            $credential = $this->model->getItem($credentialId);
+
+            $modelRequest = VSModel::load($this->model,'Request');
+            $modelRequest->start();
+            $modelRequest->add(array(
+                'credential_id' => $credentialId,
+                'user_id'       => $this->user->getId(),
+                'status'        => 0
+            ));
+            $modelRequest->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('credential_share_request_success', 'Thông tin đăng nhập <b>%s</b> đã được gửi yêu cầu chia sẻ thành công'),
+                $credential->getName()
+            );
+
+            return $result;
+        });
+    }
+
+    public function postTab()
+    {
+        VSJson::process(function () {
+            $type = $this->request->vs(2);
+
+            $requests = $modelRequest->getAll();
+
+            $result['html'] = $this->view->render('Credential/list.request', array(
+                'requests' => $requests,
+            ), false);
+
+            return $result;
+        });
+    }
+
+    public function search()
+    {
         $keyword = $this->request->get('keyword');
 
         try {
             $credentials = $this->model->getAll(array(
-                'search' => $keyword
+                'search' => $keyword,
             ));
 
             $this->view->render('Credential/index', array(
                 'credentials' => $credentials,
-                'isSearch' => true
+                'isSearch'    => true,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -59,11 +100,12 @@ class VSCredentialBackendController extends VSControllerERP
         }
     }
 
-    public function postShare() {
-        VSJson::process(function(){
+    public function postShare()
+    {
+        VSJson::process(function () {
             $credentialId = $this->request->post('credential_id');
-            $credential = $this->model->getItem($credentialId);
-            $dataShare = $this->request->post('shares');
+            $credential   = $this->model->getItem($credentialId);
+            $dataShare    = $this->request->post('shares');
 
             $this->modelShare = VSModel::load($this->model, 'Share');
             $this->modelShare->start();
@@ -76,60 +118,62 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
-    public function share() {
+    public function share()
+    {
         $credential = $this->_checkRequestId();
 
-        $shares = [];
+        $shares       = [];
         $errorMessage = '';
 
         try {
-            $this->modelShare = VSModel::load($this->model,'Share');
-            $shares = $this->modelShare->getUsersByCredential($credential);
-        }
-        catch(VSException $e) {
+            $this->modelShare = VSModel::load($this->model, 'Share');
+            $shares           = $this->modelShare->getUsersByCredential($credential);
+        } catch (VSException $e) {
             $errorMessage = $e->message();
         }
 
-        $this->view->render('Credential/share',array(
-            'credential' => $credential,
-            'shares' => $shares,
-            'errorMessage' => $errorMessage
+        $this->view->render('Credential/share', array(
+            'credential'   => $credential,
+            'shares'       => $shares,
+            'errorMessage' => $errorMessage,
         ));
     }
 
-    public function edit() {
+    public function edit()
+    {
         $credential = $this->_checkRequestId();
 
         // Checking permission
-        if(!$this->model->checkEditPermission($this->user, $credential)) {
+        if (!$this->model->checkEditPermission($this->user, $credential)) {
             VSAlert::setError($this->lang->t('credential_cannot_edit', 'Bạn không có quyền chỉnh sửa thông tin đăng nhập này'));
             VSRedirect::to('credential');
         }
 
         $credentials = $this->model->getAll();
-        $shares = $this->modelShare->getUsersByCredential($credential);
+        $shares      = $this->modelShare->getUsersByCredential($credential);
 
         $this->view->render('Credential/index', array(
-            'shares' => $shares,
-            'credential' => $credential,
-            'credentials' => $credentials
+            'shares'      => $shares,
+            'credential'  => $credential,
+            'credentials' => $credentials,
         ));
     }
 
-    public function postSave() {
+    public function postSave()
+    {
         $credential = $this->_checkRequestId();
 
         // Required validate
-        $data = $this->request->post();
+        $data  = $this->request->post();
         $valid = array(
-            'name' => 'required',
-            'username' => 'required'
+            'name'     => 'required',
+            'username' => 'required',
         );
 
         if (!$credential instanceof VSCredentialEntity) {
-            $valid['password']         = 'required';
+            $valid['password'] = 'required';
         } elseif (!empty($data['password'])) {
-            $valid['password']         = 'min_len';
+            $valid['password'] = 'min_len';
         } elseif (empty($data['password'])) {
             // For edit and not input password
             unset($data['password']);
@@ -144,7 +188,7 @@ class VSCredentialBackendController extends VSControllerERP
                 $this->model->start();
                 if (false === $credential) {
                     $credentialId = $this->model->add($data);
-                    $credential = $this->model->getItem($credentialId);
+                    $credential   = $this->model->getItem($credentialId);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('credential_add_success', "Thêm thông tin đăng nhập mới <b>%s (#%d)</b> thành công!"),
                         $credential->getName(), $credential->getId()
@@ -175,7 +219,7 @@ class VSCredentialBackendController extends VSControllerERP
             VSAlert::setError($errors);
             $this->view->render('Credential/index', array(
                 // 'items' => $this->model->getAll(),
-                'credential'    => $this->model->parseInput($this->request->post())
+                'credential' => $this->model->parseInput($this->request->post()),
             ));
 
             return;
@@ -186,7 +230,7 @@ class VSCredentialBackendController extends VSControllerERP
     {
         $credentials = $this->model->getAll();
         $this->view->make(array(
-            'credentials' => $credentials
+            'credentials' => $credentials,
         ));
     }
 }

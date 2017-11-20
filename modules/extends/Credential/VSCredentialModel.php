@@ -25,6 +25,9 @@ class VSCredentialModel extends VSModelERP
     protected $_tableShare  = TABLE_PREFIX . 'credentials_shares';
     protected $_prefixShare = 'credentials_shares_';
 
+    protected $_tableRequest      = TABLE_PREFIX . 'credential_request_shares';
+    protected $_prefixRequest    = 'credential_request_shares_';
+
     public $modelShare = null;
     public $modelUser  = null;
     public $user       = null;
@@ -167,6 +170,9 @@ class VSCredentialModel extends VSModelERP
                 );
             }
 
+            $sql .= ' LEFT JOIN '.$this->_tableRequest.' cr
+                    ON cr.'.$this->_prefixRequest.'credential_id = c.'.$this->_primaryKey;
+
             $conditions[] = '(MATCH(c.' . $this->_fieldPrefix . 'name, c.' . $this->_fieldPrefix . 'description)
                  AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)
                  OR c.' . $this->_fieldPrefix . 'username LIKE ' . $this->doQuote('%' . $cleanKeyword . '%') . '
@@ -200,6 +206,10 @@ class VSCredentialModel extends VSModelERP
 
             $owner = $this->modelUser->parseEntity($row);
             $credential->setOwner($owner);
+
+            if(!empty($row[$this->_prefixRequest.'id'])) {
+                $credential->setRequested();
+            }
 
             if (empty($row[$this->_prefixShare . 'id'])
                 || $credential->getOwnerId() == $currentUserId) {

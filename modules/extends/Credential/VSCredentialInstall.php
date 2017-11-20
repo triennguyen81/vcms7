@@ -30,7 +30,7 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Thông tin đăng nhập');
         $this->_setDescription('Module quản lý các thông tin đăng nhập');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin'));
         // ->_setParentClass('SampleClass');
@@ -64,16 +64,18 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('credential_id')->setInt(11)->unsigned()->addComment('Id đăng nhập')
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID được chia sẻ')
-                ->addColumn('permission')->setTinyInt(3)->unsigned()->notNull->defaultValue(1)->addComment('Quyền chia sẻ')
+                ->addColumn('permission')->setTinyInt(3)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền chia sẻ')
                 ->addCreatedAt()
                 ->addIndex(array('credential_id','object_type','object_id'))->unique()
                 ->addIndex(array('credential_id','object_type','object_id','permission'))
                 ->addIndex(array('object_type','object_id'))
                 ->addForeignKey('credential_id','id','credentials')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+		->addVersion('1.0.1')
 			->addTable('credential_request_shares')->setPrimaryKey('id')->setInt(11)->unsigned()
 				->addColumn('credential_id')->setInt(11)->unsigned()->addComment('Id đăng nhập')
 				->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id user request')
 				->addStatus()->addCreatedAt()->addUpdatedAt()
+				->addIndex('status')
         ;
         parent::_init();
     }

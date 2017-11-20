@@ -12,6 +12,16 @@
 class VSCredentialEntity extends VSEntity {
     private $__owner = null;
     private $__sharingMe = null;
+    private $__requested = false;
+
+    public function isRequested() {
+        return $this->__requested;
+    }
+    
+    public function setRequested() {
+        $this->__requested = true;
+        return $this;
+    }
 
     public function isOwner(VSAdminEntity $user) {
         return $this->__owner->getId() == $user->getId();

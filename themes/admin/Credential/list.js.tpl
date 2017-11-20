@@ -1,5 +1,7 @@
 {% include 'partials/ajax.modal.tpl' %}
 <script type="text/javascript">
+// Tabbing
+$vsAdmin.tabs($('#credential-tab'));
 $vsAdmin.initCheckAll('#form_multi_update_cres', '#chkAllCres', '.chkCre');
 // Initialize select search for user and product
 var $formUserIgnoreIds = '{{ (pos.users|keys)|join(',') }}';
@@ -21,7 +23,24 @@ var $formUserSearchData = {
 $(document).ready(function(){
     $vsAdmin.selectSearch($formUserSearchData);
 });
+{% if isSearch %}
+$('.btn-share-request').click(function(){
+    var $btn = $(this);
 
+    $vsAdmin.post('{{ MODULE_URL }}requestshare',{
+        data: { credentialId: $(this).data('id') },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $btn.removeClass('btn-request');
+            $btn.html('<i class="fa fa-check"/>');
+            $btn.attr('title','{% lang credential_btn_requested_title = 'Yêu cầu chia sẻ đã được gửi' %}');
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+{% endif %}
 /**
  * Action called when click on add new row for sharing.
  */
