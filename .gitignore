@@ -9,7 +9,7 @@
 /languages/*
 /config/*.ini
 /config/*.conf
-/config/site.constants.php
+/config/site.*
 /config/setting/*.ini
 /uploads
 /uploads/*

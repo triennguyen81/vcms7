@@ -3,7 +3,7 @@
         <tr>
             <th style="width: 20px"><input id="chkAllCres" class="minimal" type="checkbox"></th>
             <th>{% lang credential_name = 'Tên' %}</th>
-            <th style="max-width: 250px; word-wrap: break;">{% lang credential_username = 'Tài khoản' %}</th>
+            <th>{% lang credential_username = 'Tài khoản' %}</th>
             <th>{% lang credential_owner = 'Sở hữu' %}</th>
             <th>{% lang credential_password = 'Mật khẩu' %}</th>
             <th style="width: 180px">{% lang global_action = 'Tác vụ' %}</th>
@@ -15,7 +15,7 @@
             <td>
                 <input name="chkId[]" class="minimal chkCre" type="checkbox" value="{{ item.getId }}">
             </td>
-            <td>
+            <td style="max-width: 250px; word-wrap: break-word;">
                 <b>{{ item.getName }}</a></b>
                 <p><a target="_blank" href="{{ item.getLocation }}">{{ item.getLocation }}</a></p>
             </td>
