@@ -184,6 +184,14 @@ class VSProductPublicController extends VSControllerPublic
                 VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
+            // Get attribute
+            if (VSModule::checkInstall('Attribute')) {
+                $modelAttribute = VSModel::load('Attribute');
+                $modelAttribute->loadForObjects($products);
+                $modelAttribute->loadForObjects($categories);
+                $modelAttribute->loadForObjects(array($parentCategory->getId() => $parentCategory));
+            }
+
             // Get category path to build breadcrumb
             $categoryPath = $this->modelCategory->getPath($categoryId);
             if (!empty($categoryPath)) {
