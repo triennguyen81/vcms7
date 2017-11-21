@@ -82,10 +82,14 @@
 }
 </style>
 <script type="text/javascript">
+{% set ignoreIds = '' %}
+{% for id in filters.ignore_ids %}
+    {% set ignoreIds = ignoreIds ~ '&ignore_article_ids[]=' ~ id %}
+{% endfor %}
 // Filter button process
 $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-articles').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist{{ ignoreIds|raw }}&containerId={{ containerId }}&"+$filterInput.serialize();
 
     $.get($url)
     .done(function(data){
