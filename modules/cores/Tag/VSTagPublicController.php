@@ -54,14 +54,14 @@ class VSTagPublicController extends VSControllerPublic
             $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ') . $titleTag;
             $this->view->setTitleTag($titleTag);
 
-            $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_pagesize', 12));
+            $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12));
 
             $templatePath = $this->__getTemplatePath($moduleName);
             VSFileHandler::requestFeatured(VSString::ucFirst($moduleName), VSArray::keys($contents));
             // For breadcrumb
-            $tagPath = VSString::toLower(VSPath::getInstance()->getAlias("tag/detail/" . $moduleName));
+            $tagPath = VSString::toLower(VSPath::getInstance()->getAlias('tag/detail/' . $moduleName));
             $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
-            $this->view->setCanonical(VSURL::base().$tagPath . '/' . $tag->getSlug());
+            $this->view->setCanonical(VSURL::base() . $tagPath . '/' . $tag->getSlug());
 
             $this->view->render($templatePath, array(
                 'tag'         => $tag,

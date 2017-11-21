@@ -35,6 +35,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->modelFile     = VSFile::getInstance();
         $this->modelCategory = VSModel::load('VSCategoryModel');
+        $this->modelTag      = VSModel::load('Tag');
 
         // Module breadcrumb
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
@@ -76,6 +77,10 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+        if (VSSetting::s($moduleName . '_public_view_index_load_tags', 0)) {
+            $this->modelTag->loadForObjects($articles);
+        }
 
         $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Bài viết'));
@@ -139,6 +144,10 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::request('Article', $article->getId());
         }
 
+        if (VSSetting::s($moduleName . '_public_view_category_load_tags', 0)) {
+            $this->modelTag->loadForObjects($articles);
+        }
+
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
@@ -170,12 +179,21 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             // Getting item to view detail
             $article = $this->model->getItem($id);
+
+            if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                $this->modelTag->loadForObjects(array($article->getId() => $article));
+            }
+
             // This script moved to here from VSArticlePublicModel::getItem()
             // to prevent auto generated setting key of VSRequest::vs(0)
             if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
                 $relatedArticles = $this->model->getRelatedArticles('Article', array(
                     'object_id' => $article->getId(),
                 ));
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadForObjects($relatedArticles);
+                }
 
                 $article->addArticles($relatedArticles);
             }
@@ -202,12 +220,20 @@ class VSArticlePublicController extends VSControllerPublic
             $sameCategoryArticles = array();
             if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadForObjects($sameCategoryArticles);
+                }
             }
 
             // Get recent articles
             $recentArticles = array();
             if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadForObjects($recentArticles);
+                }
             }
 
             // Get older articles
@@ -229,6 +255,10 @@ class VSArticlePublicController extends VSControllerPublic
                         $limit - $noOfOlderArticles,
                         false, array($article->getId())
                     );
+                }
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadForObjects($olderArticles);
                 }
             }
 
@@ -326,6 +356,10 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+        if (VSSetting::s($moduleName . '_public_view_search_load_tags', 0)) {
+            $this->modelTag->loadForObjects($articles);
+        }
 
         $this->view->render('Article/search', array(
             'articles' => $articles,

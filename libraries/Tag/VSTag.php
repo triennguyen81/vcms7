@@ -147,8 +147,8 @@ class VSTag extends VSModelBackend
         $moduleName = VSModule::parseName(VSArray::current($objects));
         $objectIds  = VSArray::keys($objects);
 
-        $sql = 'SELECT t.*,to.' . $this->_prefixObject . 'item_id FROM ' . $this->_tableName . ' t ' .
-        'LEFT JOIN ' . $this->_tableObject . ' to ' .
+        $sql = 'SELECT t.*,tobj.' . $this->_prefixObject . 'item_id FROM ' . $this->_tableName . ' t ' .
+        'LEFT JOIN ' . $this->_tableObject . ' tobj ' .
         'ON t.' . $this->_primaryKey . ' = ' . $this->_prefixObject . $this->_primaryKey . ' ' .
         'WHERE ' . $this->_prefixObject . 'object_type=? ' .
         'AND ' . $this->_prefixObject . 'item_id IN (' . implode(',', $objectIds) . ')';
@@ -157,7 +157,7 @@ class VSTag extends VSModelBackend
 
         foreach ($data as $v) {
             if (isset($objects[$v[$this->_prefixObject . 'item_id']])) {
-                $tag = $this->parseEntity($data);
+                $tag = $this->parseEntity($v);
                 $objects[$v[$this->_prefixObject . 'item_id']]->addTags(array($tag->getId() => $tag));
             }
         }

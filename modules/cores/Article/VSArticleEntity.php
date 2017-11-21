@@ -177,11 +177,11 @@ class VSArticleEntity extends VSEntity
 
     public function addTags($tags = array())
     {
-        if (VSArray::valid($tags)) {
+        if (!VSArray::valid($tags)) {
             return;
         }
 
-        $this->__tags = VSArray::merge($tags, $this->__tags);
+        $this->__tags += $tags;
     }
 
     /**
