@@ -639,6 +639,8 @@ class VSArticlePublicModel extends VSModelPublic
 
             if (!empty($requestModule)) {
                 $categories = $modelCategory->getByModule($requestModule);
+            } elseif (VSString::valid($filters['load_category'])) {
+                $categories = $modelCategory->getByModule($filters['load_category']);
             }
 
             $modelCategoryObject->mapItems($articles, $categories);
