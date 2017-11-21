@@ -10,4 +10,4 @@ define('SQL_DEBUG', true); // SQL Debuging
 define('TEMPLATE_DEBUG', true); // Template debug
 define('DEBUG_TRACE', true); // Display trace of exception
 define('CAPTCHA', false); // Display trace of exception
-define('VS_REST_URL', false); // Please do not change this value
+define('VS_REST_URL', 'http://rest.vietsol.net/'); // Please do not change this value
