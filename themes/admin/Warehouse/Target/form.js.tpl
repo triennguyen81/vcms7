@@ -4,6 +4,16 @@ $('#warehouse-target-pos').change(function(){
     window.location.href = '{{ MODULE_URL }}target/'+$(this).val();
 });
 
+$('.warehouse-field-autosave').change(function(){
+    $vsAdmin.post('{{ MODULE_URL }}savefield',{
+        data: { warehouse_id: $(this).data('id'), field: $(this).data('field'), value: $(this).val() },
+        success: function() {},
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
 var $warehouseProductIgnoreIds = '{% for tracking in trackings %}{{ tracking.getProductId }}{% if not loop.last %},{% endif %}{% endfor %}';
 var $warehouseProductSearchData = {
     container: $('.warehouse-select-product'),

@@ -56,6 +56,22 @@ input[type=number] {
                             </select>
                         </div>
                     </div>
+                    <div class="col-md-2 col-sm-3 col-xs-5 form-group" style="min-width: 200px">
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                {% lang warehouse_benchmark_days = 'Số ngày cân đối' %}:
+                            </div>
+                            <input type="text" class="warehouse-field-autosave form-control" data-field="benchmark_days" data-id="{{ warehouse.getId }}" value="{{ warehouse.getBenchmarkDays }}" />
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-3 col-xs-5 form-group" style="min-width: 200px">
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                {% lang warehouse_order_days = 'Số ngày đặt hàng' %}:
+                            </div>
+                            <input type="text" class="warehouse-field-autosave form-control" data-field="order_days" data-id="{{ warehouse.getId }}" value="{{ warehouse.getOrderDays }}" />
+                        </div>
+                    </div>
                 </div>
                 {% include 'partials/ajax.messagebox.tpl' %}
                 <div class="table-responsive">

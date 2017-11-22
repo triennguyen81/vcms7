@@ -44,7 +44,7 @@
                             <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Kiểm kê kho hàng' %}"><i class="fa fa-tasks"></i></a>
                             <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
                             {% hasperm 'warehouse/target/edit' %}
-                            <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_target_title = 'Thiết lập chỉ tiêu theo ngày' %}"><i class="fa fa-calendar"></i></a>
+                            <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_target_title = 'Thiết lập chỉ tiêu cho kho hàng' %}"><i class="fa fa-calendar"></i></a>
                             {% endperm %}
                         </td>
                         <td class="hidden-xs">{{ row.getPhone }}</td>

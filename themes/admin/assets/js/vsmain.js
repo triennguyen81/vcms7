@@ -50,6 +50,10 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    /**
+     * Copy a content to clipboard. This function does not work with Async data.
+     * @param  {String} $content - Content to copy to clipboard.
+     */
     copyToClipboard: function($content) {
         var $temp = $("<textarea>");
         $('body').append($temp);

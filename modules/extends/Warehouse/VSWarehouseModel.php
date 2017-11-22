@@ -17,6 +17,14 @@ class VSWarehouseModel extends VSModelBackend {
     protected $_fieldPrefix = 'warehouses_';
 
     /**
+     * Check if a warehouse status to see if it need to order materials.
+     * @param  VSWarehouseEntity $warehouse - A warehouse to check.
+     * @return boolean
+     */
+    public function checkOrderStatus(VSWarehouseEntity $warehouse) {
+
+    }
+    /**
      * Suggesting warehouse by keyword.
      * @param  string  $keyword
      * @param  string  $ignoreIds
@@ -25,7 +33,7 @@ class VSWarehouseModel extends VSModelBackend {
      */
     public function suggest($keyword = '', $filters = array()) {
         if(empty($keyword)) return array();
-        
+
         $conditions = [];
         $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
             AND '.$this->_fieldPrefix.'is_deleted = 0

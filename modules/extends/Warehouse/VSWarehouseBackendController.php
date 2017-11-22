@@ -36,6 +36,17 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->modelTrackingItem = VSModel::load($this->model, 'Tracking/TrackingItem');
     }
 
+    public function postSaveField() {
+        VSJson::process(function(){
+            $warehouseId = $this->request->post('warehouse_id');
+            $field = $this->request->post('field');
+            $value = $this->request->post('value');
+
+            $warehouse = $this->model->getItem($warehouseId);
+            $this->model->updateField($warehouse->getId(), $field, $value);
+        });
+    }
+
     /**
      * Saving target of a warehouse,
      * just save target that its tracking not created yet.
