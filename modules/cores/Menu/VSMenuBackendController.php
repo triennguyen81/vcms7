@@ -58,9 +58,11 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function delete()
     {
-        $itemId      = $this->request->vs(2);
+        $itemId       = $this->request->vs(2);
         $chosenMenuId = VSCookie::get('chosen_menu');
-        if($itemId == $chosenMenuId) VSCookie::destroy('chosen_menu');
+        if ($itemId == $chosenMenuId) {
+            VSCookie::destroy('chosen_menu');
+        }
 
         parent::delete();
     }
@@ -71,9 +73,10 @@ class VSMenuBackendController extends VSControllerBackend
         call_user_func_array(array($this, $fname), $args);
     }
 
-    private function postVisible() {
-        VSJson::process(function() {
-            $menuId = $this->request->post('menu_id');
+    private function postVisible()
+    {
+        VSJson::process(function () {
+            $menuId  = $this->request->post('menu_id');
             $visible = $this->request->post('visible');
 
             $menu = $this->model->getItem($menuId);
@@ -84,7 +87,7 @@ class VSMenuBackendController extends VSControllerBackend
 
             $result['message'] = VSString::format(
                 $this->lang->t('menu_update_visible_success', 'Menu <b>%s</b> được chuyển sang chế độ hiển thị <b>%s</b> thành công'),
-                $menu->getTitle(), $this->lang->t('menu_visible_'.$visible, VSMenuVisible::TYPE[$visible])
+                $menu->getTitle(), $this->lang->t('menu_visible_' . $visible, VSMenuVisible::TYPE[$visible])
             );
 
             return $result;
@@ -135,9 +138,9 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postEditItem()
     {
-        VSJson::process(function(){
-            $menuId     = $this->request->post('menu_id');
-            $title  = $this->request->post('title');
+        VSJson::process(function () {
+            $menuId   = $this->request->post('menu_id');
+            $title    = $this->request->post('title');
             $objectId = $this->request->post('object_id');
 
             if (empty($title)) {
@@ -148,14 +151,14 @@ class VSMenuBackendController extends VSControllerBackend
 
             $this->model->start();
             $this->model->edit($menuId, array(
-                'title' => $title,
-                'object_id' => $objectId
+                'title'     => $title,
+                'object_id' => $objectId,
             ));
 
-            if($menu->getObjectType() == 'CustomLink') {
+            if ($menu->getObjectType() == 'CustomLink') {
                 $modelCustomLink = VSModel::load($this->model, 'CustomLink');
-                $url = $this->request->post('url');
-                $modelCustomLink->updateField($menu->getObjectId(),'Url',$url);
+                $url             = $this->request->post('url');
+                $modelCustomLink->updateField($menu->getObjectId(), 'Url', $url);
             }
             $this->model->end();
 
@@ -174,8 +177,8 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function editItem()
     {
-        VSJson::process(function() {
-            $menuId     = $this->request->get('menu_id');
+        VSJson::process(function () {
+            $menuId = $this->request->get('menu_id');
 
             $menu           = $this->model->getItem($menuId);
             $result['html'] = $this->view->render('Menu/menuitem.form', array('menuItem' => $menu), false);
@@ -189,7 +192,7 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postMove()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $data = $this->request->post();
 
             if (empty($data['parent_id'])) {
@@ -223,7 +226,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $menu = $this->__getChosenMenu();
-            if(false === $menu) {
+            if (false === $menu) {
                 throw new VSException(
                     'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                     'menu_chosen_not_exist'
@@ -246,15 +249,15 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function postSearchArticle()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $title = $this->request->post('keywords');
 
             $modelArticle = VSModel::load('Article');
-            $articles         = $modelArticle->search($title, array(), array('virtual' => ''));
+            $articles     = $modelArticle->search($title, array(), array('virtual' => ''));
 
             $result['html'] = $this->view->render('Menu/list.articles', array(
-                'articles' => $articles,
-                'loadScript' => true
+                'articles'   => $articles,
+                'loadScript' => true,
             ), false);
 
             return $result;
@@ -270,7 +273,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $menu = $this->__getChosenMenu();
-            if(false === $menu) {
+            if (false === $menu) {
                 throw new VSException(
                     'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                     'menu_chosen_not_exist'
@@ -300,7 +303,7 @@ class VSMenuBackendController extends VSControllerBackend
         $categoryIds = $this->request->post('chkIdCat');
         try {
             $menu = $this->__getChosenMenu();
-            if(false === $menu) {
+            if (false === $menu) {
                 throw new VSException(
                     'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
                     'menu_chosen_not_exist'
@@ -324,7 +327,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function category()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $key = $this->request->get('key');
 
             $modelCategory    = VSModel::load('Category');
@@ -339,8 +342,8 @@ class VSMenuBackendController extends VSControllerBackend
 
             $result['html'] = $this->view->render('Menu/list.categories', array(
                 'categories' => $moduleCategories,
-                'loadScript'       => true,
-            ),false);
+                'loadScript' => true,
+            ), false);
 
             return $result;
         });
@@ -476,15 +479,15 @@ class VSMenuBackendController extends VSControllerBackend
                 $vars['chosenMenu'] = $chosenMenu;
             }
             // Getting list of articles
-            $modelArticle           = VSModel::load('Article');
+            $modelArticle     = VSModel::load('Article');
             $vars['articles'] = $modelArticle->getRecent();
             // Getting module root categories
-            $modelCategory           = VSModel::load('Category');
+            $modelCategory    = VSModel::load('Category');
             $moduleCategories = $modelCategory->getModuleRootCategories();
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
                 $firstModuleCategory = VSArray::first($moduleCategories);
-                $vars['categories']  = $modelCategory->getByModule($firstModuleCategory->getKey());
+                $vars['categories'] = $modelCategory->getByModule($firstModuleCategory->getKey());
             }
 
             $vars['moduleCategories'] = $moduleCategories;

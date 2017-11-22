@@ -62,7 +62,7 @@ trait VSCategoryModelTrait
             throw new VSException('Argument must be specified to get categories');
         }
 
-        $moduleName = VSModule::parseName($arg);
+        $moduleName = VSString::replace(VSModule::parseName($arg), '@');
         if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
         }
@@ -71,8 +71,7 @@ trait VSCategoryModelTrait
         $rootCategory = $this->getModuleRoot($moduleName);
         $rootCategory->setKey('@' . $moduleName);
 
-        $levels = $this->getLevels($rootCategory->getId());
-
+        $levels     = $this->getLevels($rootCategory->getId());
         $categories = array();
         foreach ($levels as $categoryId => $category) {
             if (false === $getDisable && ($category->getStatus() == 0

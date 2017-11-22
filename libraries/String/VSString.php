@@ -100,17 +100,17 @@ class VSString implements VSInterfaceLibrary
         return rtrim($string, $characterMask);
     }
 
-    public static function trim($string = "", $characterMask = " \t\n\r\0\x0B")
+    public static function trim($string = '', $characterMask = ' \t\n\r\0\x0B')
     {
         return trim($string, $characterMask);
     }
 
-    public static function length($string = "")
+    public static function length($string = '')
     {
         return strlen($string);
     }
 
-    public static function replace($string = "", $needle = "", $replacement = "")
+    public static function replace($string = '', $needle = '', $replacement = '')
     {
         return str_replace($needle, $replacement, $string);
     }
