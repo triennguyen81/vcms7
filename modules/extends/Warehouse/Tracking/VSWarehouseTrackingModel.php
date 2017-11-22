@@ -100,12 +100,12 @@ class VSWarehouseTrackingModel extends VSModelERP
      * @param  integer  $productId
      * @return boolean
      */
-    public function hasProduct(VSProductEntity $product)
-    {
-        return $this->count(
-            $this->_fieldPrefix . 'product_id = ' . $product->getId()
-        ) > 0;
-    }
+    // public function hasProduct(VSProductEntity $product)
+    // {
+    //     return $this->count(
+    //         $this->_fieldPrefix . 'product_id = ' . $product->getId()
+    //     ) > 0;
+    // }
 
     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null)
     {

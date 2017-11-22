@@ -15,6 +15,16 @@ class VSWarehouseTrackingEntity extends VSEntity {
     private $__quantityTrackingItems = array();
     private $__withdrawTrackingItems = array();
     private $__inventoryTrackingItems = array();
+    private $__weekdaysTarget = null;
+
+    public function weekdaysTarget() {
+        return $this->__weekdaysTarget;
+    }
+
+    public function setWeekdaysTarget(VSEntity $weekdaysTarget) {
+        $this->__weekdaysTarget = $weekdaysTarget;
+        return $this;
+    }
 
     public function inventoryTrackingItems() {
         return $this->__inventoryTrackingItems;

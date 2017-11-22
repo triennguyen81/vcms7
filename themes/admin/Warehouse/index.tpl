@@ -18,7 +18,7 @@
                     <tr>
                         <th style="width: 50px">ID</th>
                         <th>{% lang warehouse_name = 'Tên kho hàng' %}</th>
-                        <th class="warehouse-list-action" style="width: 180px">{% lang warehouse_action = "Tác vụ" %}</th>
+                        <th class="warehouse-list-action" style="width: 220px">{% lang warehouse_action = "Tác vụ" %}</th>
                         <th class="hidden-xs" style="width: 120px">{% lang warehouse_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs hidden-sm" style="width: 250px">{% lang warehouse_address = 'Địa chỉ' %}</th>
                         <th class="hidden-xs" style="width: 100px">{% lang warehouse_creator = 'Người tạo' %}</th>
@@ -43,6 +43,9 @@
                             <a href="{{ MODULE_URL }}withdraw/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_withdraw_this = 'Xuất hàng trong kho này' %}"><i class="fa fa-sign-out"></i></a>
                             <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Kiểm kê kho hàng' %}"><i class="fa fa-tasks"></i></a>
                             <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
+                            {% hasperm 'warehouse/target/edit' %}
+                            <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_target_title = 'Thiết lập chỉ tiêu theo ngày' %}"><i class="fa fa-calendar"></i></a>
+                            {% endperm %}
                         </td>
                         <td class="hidden-xs">{{ row.getPhone }}</td>
                         <td class="hidden-xs hidden-sm">{{ row.getAddress }}</td>

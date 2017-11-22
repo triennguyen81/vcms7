@@ -5,7 +5,7 @@
  * @package Warehouse
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
  * @since VCMS 7.5, Warehouse 1.0
  */
 
@@ -29,11 +29,11 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Kho hàng");
-        $this->_setDescription("Module quản lý sản phẩm xuất, nhập, tồn trong kho hàng");
+        $this->_setTitle('Kho hàng');
+        $this->_setDescription('Module quản lý sản phẩm xuất, nhập, tồn trong kho hàng');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin','Product'));
         parent::__construct();
     }
@@ -46,7 +46,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('warehouses')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
@@ -103,6 +103,20 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('tracking_id')
                 ->addForeignKey('tracking_time_id', 'id', 'warehouse_tracking_times')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('tracking_id', 'id', 'warehouse_trackings')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.1')
+            ->addTable('warehouse_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
+                ->addColumn('tracking_id')->setInt(11)->unsigned()->addComment('Id kho hàng')
+                ->addColumn('monday')->setSmallInt(5)->unsigned()->addComment('Thứ hai')
+                ->addColumn('tuesday')->setSmallInt(5)->unsigned()->addComment('Thứ ba')
+                ->addColumn('wednesday')->setSmallInt(5)->unsigned()->addComment('Thứ tư')
+                ->addColumn('thursday')->setSmallInt(5)->unsigned()->addComment('Thứ năm')
+                ->addColumn('friday')->setSmallInt(5)->unsigned()->addComment('Thứ sáu')
+                ->addColumn('saturday')->setSmallInt(5)->unsigned()->addComment('Thứ bảy')
+                ->addColumn('sunday')->setSmallInt(5)->unsigned()->addComment('Chủ nhật')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('tracking_id')->unique()
+                ->addForeignKey('tracking_id','id','warehouse_trackings')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

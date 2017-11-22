@@ -9,7 +9,7 @@
  * @since VCMS 7.5, Warehouse 1.0
  */
 
-require_once VS_EXTEND_PATH.'Product'.DS.'Type'.DS.'VSLoader'.PHP_EXT;
+require_once VS_EXTEND_PATH . 'Product' . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 
 class VSWarehouseBackendController extends VSControllerERP
 {
@@ -30,21 +30,102 @@ class VSWarehouseBackendController extends VSControllerERP
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::load($this);
-        $this->modelTracking = VSModel::load($this->model,'Tracking/');
-        $this->modelTrackingTime = VSModel::load($this->model,'Tracking/TrackingTime');
-        $this->modelTrackingItem = VSModel::load($this->model,'Tracking/TrackingItem');
+        $this->model             = VSModel::load($this);
+        $this->modelTracking     = VSModel::load($this->model, 'Tracking/');
+        $this->modelTrackingTime = VSModel::load($this->model, 'Tracking/TrackingTime');
+        $this->modelTrackingItem = VSModel::load($this->model, 'Tracking/TrackingItem');
     }
 
-    public function lock() {
+    /**
+     * Saving target of a warehouse,
+     * just save target that its tracking not created yet.
+     */
+    public function postSaveTarget() {
+        $warehouseId = $this->request->vs(2);
+        $data = $this->request->post();
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            $modelTargetWeekdays = VSModel::load($this->model,'Target/TargetWeekdays');
+            $modelTargetWeekdays->massSave($warehouse, $data['target_weekdays']);
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('warehouse_save_target_success', 'Lưu chỉ tiêu nguyên vật liệu cho kho hàng <b>%s (#%d)</b> thành công'),
+                $warehouse->getTitle(), $warehouse->getId()
+            ));
+            VSRedirect::to('warehouse');
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse/target/'.$warehouseId);
+        }
+    }
+
+    public function postChangeTarget()
+    {
+        VSJson::process(function () {
+            $trackingId = $this->request->post('tracking_id');
+            $targetId   = $this->request->post('weekdays_target_id');
+            $day        = $this->request->post('day');
+            $quantity     = $this->request->post('target');
+
+            $tracking = $this->modelTracking->getItem($trackingId);
+
+            $modelTarget = VSModel::load($this->model, 'Target/TargetWeekdays');
+            // Target has not been created
+            if (empty($targetId)) {
+                $target = $modelTarget->getByTracking($tracking);
+                if (false !== $target) {
+                    $targetId = $target->getId();
+                } else {
+                    $modelTarget->add(array(
+                        'tracking_id' => $tracking->getId(),
+                        $day          => $quantity
+                    ));
+
+                    return;
+                }
+            }
+
+            $modelTarget->edit($targetId, array(
+                $day => $quantity
+            ));
+        });
+    }
+
+    public function target()
+    {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouses = $this->model->getAll($filters);
+            $warehouse  = $this->model->getItem($warehouseId);
+            // Load trackings of warehouse
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+            $modelTargetWeekdays = VSModel::load($this->model,'Target/TargetWeekdays');
+            $modelTargetWeekdays->loadByTrackings($trackings);
+
+            $this->view->render('Warehouse/Target/form', array(
+                'warehouses' => $warehouses,
+                'warehouse'  => $warehouse,
+                'trackings'  => $trackings,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse');
+        }
+    }
+
+    public function lock()
+    {
         $warehouseId = $this->request->vs(2);
 
         try {
             $warehouse = null;
-            $subText = $this->lang->t('warehouse_all_warehouse', 'Tất cả kho hàng');
-            if(!empty($warehouseId)) {
+            $subText   = $this->lang->t('warehouse_all_warehouse', 'Tất cả kho hàng');
+            if (!empty($warehouseId)) {
                 $warehouse = $this->model->getItem($warehouseId);
-                $subText = $this->lang->t('warehouse_title','Kho hàng').' '.$warehouse->getTitle();
+                $subText   = $this->lang->t('warehouse_title', 'Kho hàng') . ' ' . $warehouse->getTitle();
             }
 
             $this->modelTrackingTime->start();
@@ -52,18 +133,18 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->modelTrackingTime->end();
 
             VSAlert::setSuccess(VSString::format(
-                $this->lang->t('warehouse_lock_success','Khoá dữ liệu cho <b>%s</b> thành công'),
+                $this->lang->t('warehouse_lock_success', 'Khoá dữ liệu cho <b>%s</b> thành công'),
                 $subText
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('warehouse/tracking/'.$warehouseId);
+        VSRedirect::to('warehouse/tracking/' . $warehouseId);
     }
 
-    private function __deleteTrackingItem() {
+    private function __deleteTrackingItem()
+    {
         $trackingItemId = $this->request->vs(3);
 
         try {
@@ -76,50 +157,53 @@ class VSWarehouseBackendController extends VSControllerERP
                 $this->lang->t('warehouse_delete_tracking_item_success', 'Xoá ghi nhận cho nguyên vật liệu <b>%s (#%d)</b> cho lần ghi nhận <b>%s (#%d)</b> thành công!'),
                 $trackingItem->tracking()->getProductTitle(), $trackingTime->getId(), $trackingTime->date()->format('d/m/Y'), $trackingTime->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to($this->request->get('back'));
     }
 
-    public function trackingItem() {
+    public function trackingItem()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'delete':
                 $this->__deleteTrackingItem();
                 break;
         }
     }
 
-    private function __editTrackingItem() {
-        VSJson::process(function(){
+    private function __editTrackingItem()
+    {
+        VSJson::process(function () {
             $trackingItemId = $this->request->post('item_id');
-            $data = $this->request->post();
+            $data           = $this->request->post();
 
             $this->modelTrackingItem->start();
             $trackingItem = $this->modelTrackingItem->edit($trackingItemId, $data);
             $this->modelTrackingItem->end();
 
-            $result['message'] = $this->lang->t('global_saved','Đã lưu');
+            $result['message']      = $this->lang->t('global_saved', 'Đã lưu');
             $result['trackingItem'] = $trackingItem->toArray();
             return $result;
         });
     }
 
-    public function postTrackingItem() {
+    public function postTrackingItem()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'edit':
                 $this->__editTrackingItem();
                 break;
         }
     }
 
-    private function __deleteTrackingTime() {
+    private function __deleteTrackingTime()
+    {
         $trackingTimeId = $this->request->vs(3);
 
         try {
@@ -131,62 +215,65 @@ class VSWarehouseBackendController extends VSControllerERP
                 $this->lang->t('warehouse_delete_tracking_time_success', 'Xoá hoạt động ghi nhận <b>%s (#%d)</b> trong kho hàng thành công!'),
                 $trackingTime->date()->format('d/m/Y'), $trackingTime->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to($this->request->get('back'));
     }
 
-    public function trackingTime() {
+    public function trackingTime()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'delete':
                 $this->__deleteTrackingTime();
                 break;
         }
     }
 
-    private function __editTrackingTimeNote() {
-        VSJson::process(function(){
+    private function __editTrackingTimeNote()
+    {
+        VSJson::process(function () {
             $trackingTimeId = $this->request->post('tracking_time_id');
-            $note = $this->request->post('note');
+            $note           = $this->request->post('note');
 
             $this->modelTrackingTime->start();
-            $this->modelTrackingTime->updateField($trackingTimeId,'note',$note);
+            $this->modelTrackingTime->updateField($trackingTimeId, 'note', $note);
             $this->modelTrackingTime->end();
 
-            $result['message'] = $this->lang->t('global_saved','Đã lưu');
+            $result['message'] = $this->lang->t('global_saved', 'Đã lưu');
 
             return $result;
         });
     }
 
-    public function postTrackingTime() {
+    public function postTrackingTime()
+    {
         $action = $this->request->vs(2);
 
-        switch($action) {
+        switch ($action) {
             case 'editnote':
                 $this->__editTrackingTimeNote();
                 break;
         }
     }
 
-    public function suggest() {
-        $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
+    public function suggest()
+    {
+        $keyword   = $this->request->get('keyword');
+        $page      = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters = array();
-        foreach($dataEvent as $data) {
+        $filters   = array();
+        foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
 
-        $filters['status'] = true;
-        $filters['limit'] = 30;
+        $filters['status']     = true;
+        $filters['limit']      = 30;
         $filters['ignore_ids'] = explode(',', $ignoreIds);
         $this->model->suggest($keyword, $filters);
 
@@ -195,25 +282,26 @@ class VSWarehouseBackendController extends VSControllerERP
         $warehouses = $this->model->getItems();
 
         $result = array();
-        foreach($warehouses as $warehouse) {
-            $a['id'] = $warehouse->getId();
+        foreach ($warehouses as $warehouse) {
+            $a['id']   = $warehouse->getId();
             $a['text'] = $warehouse->getTitle();
-            $result[] = $a;
+            $result[]  = $a;
         }
 
         VSJson::response($result);
     }
 
-    public function postTrackingDetail() {
-        VSJson::process(function(){
+    public function postTrackingDetail()
+    {
+        VSJson::process(function () {
             $trackingId = $this->request->post('tracking_id');
 
             $tracking = $this->modelTracking->getItem($trackingId);
             // Get saved date range
-            $dateRange = $this->getDateRange();
+            $dateRange     = $this->getDateRange();
             $trackingTimes = $this->modelTrackingTime->loadByTracking($tracking, $dateRange);
 
-            if(empty($trackingTimes)) {
+            if (empty($trackingTimes)) {
                 throw new VSException(
                     'Không có hoạt động bán hàng nào cho sản phẩm này đối với ngày được chọn',
                     'pos_sale_detail_empty'
@@ -221,62 +309,69 @@ class VSWarehouseBackendController extends VSControllerERP
             }
 
             $result['html'] = $this->view->render('Warehouse/tracking.detail.times', array(
-                'tracking' => $tracking,
-                'trackingTimes' => $trackingTimes
+                'tracking'      => $tracking,
+                'trackingTimes' => $trackingTimes,
             ), false);
 
             return $result;
         });
     }
 
-    public function tracking() {
+    public function tracking()
+    {
         $warehouseId = $this->request->vs(2);
-        $viewType = $this->request->get('view');
+        $viewType    = $this->request->get('view');
 
-        $this->view->addNav($this->lang->t('warehouse_tracking_view_nav', 'Thống kê kho hàng'), 'warehouse/tracking/'.$warehouseId);
+        $this->view->addNav($this->lang->t('warehouse_tracking_view_nav', 'Thống kê kho hàng'), 'warehouse/tracking/' . $warehouseId);
 
         try {
             $warehouse = $this->model->getItem($warehouseId);
             // Get saved date range
             $dateRange = $this->getDateRange();
             // Load tracking products by warehouse
-            if(empty($viewType)) $warehouseStatistic = $this->modelTrackingTime->getStatisticByDateRange($dateRange, $warehouse);
-            else $warehouseStatistic = $this->modelTracking->getStatisticByDateRange($dateRange, $warehouse);
+            if (empty($viewType)) {
+                $warehouseStatistic = $this->modelTrackingTime->getStatisticByDateRange($dateRange, $warehouse);
+            } else {
+                $warehouseStatistic = $this->modelTracking->getStatisticByDateRange($dateRange, $warehouse);
+            }
 
             $this->view->render('warehouse/tracking', array(
-                'warehouse' => $warehouse,
-                'dateRange' => $dateRange,
-                'warehouseStatistic' => $warehouseStatistic
+                'warehouse'          => $warehouse,
+                'dateRange'          => $dateRange,
+                'warehouseStatistic' => $warehouseStatistic,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
 
-    public function postQuantity() {
+    public function postQuantity()
+    {
         $data = $this->request->post();
         try {
             $warehouse = $this->model->getItem($data['warehouse_id']);
             $this->modelTracking->updateQuantity($warehouse, $data);
             // Set success message
             VSAlert::setSuccess(sprintf(
-                $this->lang->t('warehouse_quantity_success','Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
+                $this->lang->t('warehouse_quantity_success', 'Kho hàng %s (#%d) đã được nhập ghi nhận tồn kho thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            if (empty($data['warehouse_id'])) {
+                VSRedirect::to('warehouse');
+            }
+
         }
 
         // Otherwise redirect to deposit page
-        VSRedirect::to('warehouse/quantity/'.$data['warehouse_id']);
+        VSRedirect::to('warehouse/quantity/' . $data['warehouse_id']);
     }
 
-    public function quantity() {
+    public function quantity()
+    {
         $warehouseId = $this->request->vs(2);
 
         try {
@@ -289,33 +384,33 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->modelTrackingItem->loadLastQuantity($trackings);
 
             $this->view->render('warehouse/form.quantity', array(
-                'warehouse' => $warehouse
+                'warehouse' => $warehouse,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
 
-    public function postDeleteTracking() {
+    public function postDeleteTracking()
+    {
         $trackingId = $this->request->post('tracking_id');
-        $result = array('status' => true, 'message' => '');
+        $result     = array('status' => true, 'message' => '');
 
         try {
             $this->modelTracking->start();
             $this->modelTracking->remove($trackingId);
             $this->modelTracking->end();
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function postWithdraw() {
+    public function postWithdraw()
+    {
         $data = $this->request->post();
 
         try {
@@ -326,20 +421,23 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->modelTracking->end();
             // Set success message
             VSAlert::setSuccess(sprintf(
-                $this->lang->t('warehouse_withdraw_success','Kho hàng <b>%s (#%d)</b> đã được nhập hàng thành công'),
+                $this->lang->t('warehouse_withdraw_success', 'Kho hàng <b>%s (#%d)</b> đã được nhập hàng thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            if (empty($data['warehouse_id'])) {
+                VSRedirect::to('warehouse');
+            }
+
         }
 
-        VSRedirect::to('warehouse/withdraw/'.$data['warehouse_id']);
+        VSRedirect::to('warehouse/withdraw/' . $data['warehouse_id']);
     }
 
-    public function withdraw() {
+    public function withdraw()
+    {
         $warehouseId = $this->request->vs(2);
 
         try {
@@ -352,36 +450,39 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->modelTrackingItem->loadLastQuantity($trackings);
 
             $this->view->render('warehouse/form.withdraw', array(
-                'warehouse' => $warehouse
+                'warehouse' => $warehouse,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
 
-    public function postDeposit() {
+    public function postDeposit()
+    {
         $data = $this->request->post();
         try {
             $warehouse = $this->model->getItem($data['warehouse_id']);
             $this->modelTracking->deposit($warehouse, $data);
             // Set success message
             VSAlert::setSuccess(sprintf(
-                $this->lang->t('warehouse_deposit_success','Kho hàng %s (#%d) đã được nhập hàng thành công'),
+                $this->lang->t('warehouse_deposit_success', 'Kho hàng %s (#%d) đã được nhập hàng thành công'),
                 $warehouse->getTitle(), $warehouse->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Redirect to main page if ware house id is empty
-            if(empty($data['warehouse_id'])) VSRedirect::to('warehouse');
+            if (empty($data['warehouse_id'])) {
+                VSRedirect::to('warehouse');
+            }
+
         }
 
-        VSRedirect::to('warehouse/deposit/'.$data['warehouse_id']);
+        VSRedirect::to('warehouse/deposit/' . $data['warehouse_id']);
     }
 
-    public function deposit() {
+    public function deposit()
+    {
         $warehouseId = $this->request->vs(2);
 
         try {
@@ -394,26 +495,26 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->modelTrackingItem->loadLastQuantity($trackings);
 
             $this->view->render('warehouse/form.deposit', array(
-                'warehouse' => $warehouse
+                'warehouse' => $warehouse,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('warehouse');
         }
     }
 
-    public function index() {
+    public function index()
+    {
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters = array();
-        foreach($dataEvent as $data) {
+        $filters   = array();
+        foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
 
         $warehouses = $this->model->getAll($filters);
         $this->view->make(array(
-            'warehouses' => $warehouses
+            'warehouses' => $warehouses,
         ));
     }
 
