@@ -21,8 +21,8 @@ VSDateTimeZone::setDefault($timeZone);
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$defaultModule = ucfirst(VSSetting::s('admin_default_module','Frontpage'));
-$defaultAction = VSSetting::s('admin_default_action','index');
+$defaultModule = ucfirst(VSSetting::s('admin_default_module', 'Frontpage'));
+$defaultAction = VSSetting::s('admin_default_action', 'index');
 // ddd($defaultModule);
 $controllerName = $controllerName ? $controllerName : $defaultModule;
 $actionName     = $actionName ? $actionName : $defaultAction;
@@ -32,7 +32,7 @@ $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
 
 // If admin does not logged in or session is invalid, redirect to the login page
-$noLoginRequired = array('captcha','login', 'postLogin', 'forgotpassword', 'postExisted', 'postForgotpassword', 'resetpassword', 'postChangepassword');
+$noLoginRequired = array('captcha', 'login', 'postLogin', 'forgotpassword', 'postExisted', 'postForgotpassword', 'resetpassword', 'postChangepassword');
 if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
@@ -56,8 +56,8 @@ if ($adminLoginStatus === true) {
         VSSession::set('content_language_code', $languageCode);
     }
 
-    if($loggedAdmin->getId() > 0 && $loggedAdmin->getForceChangePassword()==1
-    && $controllerName != 'Admin' && $actionName != 'forceChangePassword') {
+    if ($loggedAdmin->getId() > 0 && $loggedAdmin->getForceChangePassword() == 1
+        && $controllerName != 'Admin' && $actionName != 'forceChangePassword') {
         VSRedirect::to('admin/forcechangepassword');
     }
 
