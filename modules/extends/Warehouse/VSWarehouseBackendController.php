@@ -36,6 +36,48 @@ class VSWarehouseBackendController extends VSControllerERP
         $this->modelTrackingItem = VSModel::load($this->model, 'Tracking/TrackingItem');
     }
 
+    public function postPrintOrder() {
+        $data = $this->request->post();
+        try {
+            $warehouse = $this->model->getItem($data['warehouse_id']);
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+
+            $modelTargetWeekdays = VSModel::load($this->model,'Target/TargetWeekdays');
+            $modelTargetWeekdays->loadByTrackings($trackings);
+
+            $this->view->render('Warehouse/Order/print', array(
+                'warehouse' => $warehouse,
+                'trackings' => $trackings,
+                'note' => $data['note']
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse/orderpreview/'.$data['warehouse_id']);
+        }
+    }
+
+    public function orderPreview() {
+        $warehouseId = $this->request->vs(2);
+
+        try {
+            $warehouse = $this->model->getItem($warehouseId);
+            $trackings = $this->modelTracking->loadByWarehouse($warehouse);
+
+            $modelTargetWeekdays = VSModel::load($this->model,'Target/TargetWeekdays');
+            $modelTargetWeekdays->loadByTrackings($trackings);
+
+            $this->view->render('Warehouse/Order/preview', array(
+                'warehouse' => $warehouse,
+                'trackings' => $trackings
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('warehouse');
+        }
+    }
+
     public function stock() {
         $warehouseId = $this->request->vs(2);
 
