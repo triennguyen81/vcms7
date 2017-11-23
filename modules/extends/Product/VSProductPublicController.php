@@ -115,6 +115,8 @@ class VSProductPublicController extends VSControllerPublic
         $categories = [];
         if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            // remove root category of this module
+            VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
             $vars['categories'] = $categories;
         }
@@ -234,8 +236,10 @@ class VSProductPublicController extends VSControllerPublic
         $id = intval($this->request->vs(2));
 
         $categories = [];
-        if (VSSetting::s(VSRequest::vs(0) . '_category_load_categories', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            // remove root category of this module
+            VSArray::shift($categories);
         }
 
         // Get category

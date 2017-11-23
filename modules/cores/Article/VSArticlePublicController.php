@@ -31,10 +31,10 @@ class VSArticlePublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model        = VSModel::load($this);
-        $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
+        $this->modelBackend = VSModelBackend::getInstance()->load('Article');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->modelCategory = VSModel::load('VSCategoryModel');
+        $this->modelCategory = VSModel::load('Category');
         $this->modelTag      = VSModel::load('Tag');
 
         // Module breadcrumb
@@ -186,7 +186,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // This script moved to here from VSArticlePublicModel::getItem()
             // to prevent auto generated setting key of VSRequest::vs(0)
-            if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
+            if (VSSetting::s($moduleName . '_has_related_article', 0)) {
                 $relatedArticles = $this->model->getRelatedArticles('Article', array(
                     'object_id' => $article->getId(),
                 ));
@@ -204,21 +204,21 @@ class VSArticlePublicController extends VSControllerPublic
                 $article->setAuthor($author);
             }
 
-            if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_product', 0)
+            if (VSSetting::s($moduleName . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 $modelProduct = VSModel::load('Product');
                 $modelProduct->loadRelatedProducts(array($article->getId() => $article));
             }
 
-            if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::load('Attribute');
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
             }
 
-            $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
+            $limit = VSSetting::s($moduleName . '_detail_other_limit', 5);
             // Getting same category article
             $sameCategoryArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 0)) {
+            if (VSSetting::s($moduleName . '_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
@@ -228,7 +228,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Get recent articles
             $recentArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 0)) {
+            if (VSSetting::s($moduleName . '_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
@@ -238,7 +238,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Get older articles
             $olderArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_older_article', 0)) {
+            if (VSSetting::s($moduleName . '_detail_show_older_article', 0)) {
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
@@ -283,13 +283,14 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setCanonical($canonical, false);
 
             // Load module categories
-            if (VSSetting::s($moduleName . '_detail_load_module_category', 0)) {
+            if (VSSetting::s($moduleName . '_public_detail_load_categories', 0)) {
                 $vars['categories'] = $this->modelCategory->getByModule($moduleName);
+                // remove root category of this module
                 VSArray::shift($vars['categories']);
             }
 
             // Set category nav
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_category_breadcrumb', 1)) {
+            if (VSSetting::s($moduleName . '_public_detail_show_category_breadcrumb', 1)) {
                 $categories = $article->getParents();
                 foreach ($categories as $category) {
                     if ($category->isRoot()) {
@@ -300,12 +301,12 @@ class VSArticlePublicController extends VSControllerPublic
                 }
             }
 
-            if (VSSetting::s($this->request->vs(0) . '_detail_show_item_breadcrumb', 1)) {
+            if (VSSetting::s($moduleName . '_public_detail_show_item_breadcrumb', 1)) {
                 $this->view->addNav($article->getTitle(), $article->getItemSlug());
             }
 
             // Tracking article views
-            if (VSSetting::s($this->request->vs(0) . '_view_tracking', 0)) {
+            if (VSSetting::s($moduleName . '_public_view_tracking', 0)) {
                 $modelTracking = VSModel::load($this->model, 'Tracking');
                 $modelTracking->increase($article);
             }
