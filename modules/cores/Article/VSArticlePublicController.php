@@ -43,6 +43,22 @@ class VSArticlePublicController extends VSControllerPublic
         }
     }
 
+    public function rss()
+    {
+        $moduleName = strtolower($this->request->vs(2));
+
+        $virtuals = [];
+        $rssLimit = VSSetting::s('article_rss_limit', 20);
+        if (!empty($moduleName)) {
+            $rssLimit = VSSetting::s($moduleName . '_rss_limit', 20);
+            $virtuals[] = $moduleName;
+        }
+
+        $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
+        $this->view->render('Article/rss', array(
+            'articles' => $articles
+        ));
+    }
     /**
      * Index action.
      */

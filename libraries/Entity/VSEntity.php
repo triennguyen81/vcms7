@@ -87,7 +87,7 @@ class VSEntity
             return $this->lang;
         }
     }
-    
+
     /**
      * Bind properties and their values to XML document.
      * @param  SimpleXMLElement $xml - XML node want to bind data.
