@@ -32,6 +32,10 @@ class VSDebug
         }
     }
 
+    public static function disable() {
+        Debugger::disable();
+    }
+
     public static function log($string)
     {
         Debugger::fireLog($string);

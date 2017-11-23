@@ -17,7 +17,17 @@ class VSXML
     public function __construct() {
     }
 
-    public static function read($path="") {
+    public static function readFromURL($url = '') {
+        $xml = simplexml_load_file($url);
+        ddd($xml);
+    }
+
+    /**
+     * Read an xml data.
+     * @param  string $data.
+     * @return VSXML
+     */
+    public static function read($path = "") {
         if(empty($path)) {
             throw new VSException(__METHOD__." - Path is empty to read XML document");
         }
@@ -26,7 +36,7 @@ class VSXML
 
         self::$__xml = $xml;
 
-        return $xml;
+        return self;
     }
 
     /**
