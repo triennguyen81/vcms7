@@ -250,6 +250,12 @@ class VSModel
     }
 
     /**
+     * Empty list of caching items.
+     */
+    public function floodItems() {
+        $this->__items = array();
+    }
+    /**
      * Get all items stored in caching array.
      * @return array - List of VSEntity.
      */
