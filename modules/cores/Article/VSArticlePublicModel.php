@@ -492,10 +492,9 @@ class VSArticlePublicModel extends VSModelPublic
         $data     = $this->getPagingByCustomSQL($sql, $filters['limit'], $paging);
         $articles = array();
 
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
+        foreach ($data as $row) {
+            $item                         = $this->parseEntity($row);
             $articles[$item->getId()]     = $item;
-            $this->_items[$item->getId()] = $item;
         }
 
         if (isset($filters['load_category']) && !empty($articles)) {
