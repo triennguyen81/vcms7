@@ -32,8 +32,9 @@ class VSDebug
         }
     }
 
-    public static function disable() {
-        Debugger::disable();
+    public static function hide() {
+        error_reporting(0);
+        Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
     }
 
     public static function log($string)

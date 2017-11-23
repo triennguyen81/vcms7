@@ -57,7 +57,7 @@ class VSArticlePublicController extends VSControllerPublic
         $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
 
         // Hide tracy debug bar to make rss format not error
-        VSDebug::disable();
+        VSDebug::hide();
 
         $this->view->render('Article/rss', array(
             'articles' => $articles
