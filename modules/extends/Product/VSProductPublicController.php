@@ -113,16 +113,16 @@ class VSProductPublicController extends VSControllerPublic
     {
         $vars       = [];
         $categories = [];
-        if (VSSetting::s(VSRequest::vs(0) . '_index_load_categories', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
             $vars['categories'] = $categories;
         }
 
-        if (VSSetting::s(VSRequest::vs(0) . '_index_load_recent_products', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_recent_products', 1)) {
             $filters = array(
                 'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-                'limit'      => VSSetting::s(VSRequest::vs(0) . "_index_recent_limit", 12),
+                'limit'      => VSSetting::s(VSRequest::vs(0) . "_public_index_recent_limit", 12),
                 'paging'     => true,
             );
 
@@ -130,13 +130,18 @@ class VSProductPublicController extends VSControllerPublic
             $vars['products'] = $products;
         }
 
-        if (VSSetting::s(VSRequest::vs(0) . '_index_load_products_by_categories', 0) && !empty($categories)) {
-            $limit                      = VSSetting::s(VSRequest::vs(0) . '_index_load_products_by_categories_limit', 10);
+        if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_categories_for_recent_products', 0) && !empty($products) && !empty($categories)) {
+            $modelCateObj = VSModel::load($this->modelCategory, 'Object');
+            $modelCateObj->mapItems($products, $categories);
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_products_by_categories', 0) && !empty($categories)) {
+            $limit                      = VSSetting::s(VSRequest::vs(0) . '_public_index_load_products_by_categories_limit', 10);
             $categorizeProducts         = $this->model->loadByTopLevelCategories($categories, $limit);
             $vars['categorizeProducts'] = $categorizeProducts;
         }
 
-        // Request images for products
+        // Request images for all products
         $allProducts = $this->model->getItems();
         VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
 
