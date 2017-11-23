@@ -17,14 +17,20 @@ class VSContactPublicController extends VSControllerPublic
 
         $this->model = VSModel::load($this);
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        $moduleName = VSRequest::vs(0);
+        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+
+        $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
 
         $this->__initAttribute();
     }
 
     private function __initAttribute()
     {
-        if (!VSModule::checkInstall('Attribute') || !VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+        $moduleName = VSRequest::vs(0);
+        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+
+        if (!VSModule::checkInstall('Attribute') || !VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
             return;
         }
 
@@ -80,12 +86,15 @@ class VSContactPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Liên hệ'));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Liên hệ'));
-        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
-        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'liên hệ, lien he'));
+        $moduleName = VSRequest::vs(0);
+        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+
+        $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Liên hệ'));
+        $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Liên hệ'));
+        $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Liên hệ'));
+        $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'liên hệ, lien he'));
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0)));
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
 
         $captcha = VSCaptcha::create();
 
