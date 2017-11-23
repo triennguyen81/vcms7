@@ -31,14 +31,17 @@ class VSDatabase
     {
         if (null === self::$__instance) {
             // Just allow VSModel calling this instance
-            if(!$object instanceof VSModel) {
+            if (!$object instanceof VSModel) {
                 throw new VSException("Only VSModel can get database instance");
             }
 
             self::$__instance = new self();
             self::__getConnection($host, $database, $username, $password);
             self::$__db->query("SET time_zone = '+07:00'");
-            if(!empty(VSRequest::get('sqldebug'))) self::$__debug = true;
+            if (!empty(VSRequest::get('sqldebug'))) {
+                self::$__debug = true;
+            }
+
         }
         return self::$__instance;
     }
@@ -47,6 +50,16 @@ class VSDatabase
     {
     }
 
+    public static function switchDatabase($object, $host, $database, $username, $password) {
+        if (!$object instanceof VSModel) {
+            throw new VSException("Only VSModel can get database instance");
+        }
+
+        self::__getConnection($host, $database, $username, $password);
+        self::$__db->query("SET time_zone = '+07:00'");
+
+        return self::$__instance;
+    }
     /**
      * Return string of columns.
      * @param $prefix (string) - field prefix.
@@ -157,7 +170,9 @@ class VSDatabase
                 break;
         }
 
-        if(self::$__debug) self::showDebug();
+        if (self::$__debug) {
+            self::showDebug();
+        }
 
         return $result;
     }
@@ -171,7 +186,7 @@ class VSDatabase
     {
         // Limit number of record to prevent big data table
         $limit = 500;
-        return self::$__db->select($table,array(),array(),"LIMIT 0,".$limit)->results();
+        return self::$__db->select($table, array(), array(), "LIMIT 0," . $limit)->results();
     }
 
     /**
@@ -186,22 +201,28 @@ class VSDatabase
     {
         $result = self::$__db->select($table, $columns, $where, $sql)->results();
 
-        if(self::$__debug) self::showDebug();
+        if (self::$__debug) {
+            self::showDebug();
+        }
 
         return $result;
     }
 
-    public static function showDebug() {
+    public static function showDebug()
+    {
         self::showQuery();
 
         // Trace
         echo "<pre>";
         $count = 1;
-        foreach(debug_backtrace() as $k => $v) {
-            echo $v['class']."::".$v['function']." - ".$v['file'].":".$v['line']."<br />";
+        foreach (debug_backtrace() as $k => $v) {
+            echo $v['class'] . "::" . $v['function'] . " - " . $v['file'] . ":" . $v['line'] . "<br />";
             $count++;
 
-            if(!empty($trace = VSRequest::get('trace')) && $count > $trace) break;
+            if (!empty($trace = VSRequest::get('trace')) && $count > $trace) {
+                break;
+            }
+
         }
         echo "</pre>";
     }
@@ -419,7 +440,10 @@ class VSDatabase
     public static function showQuery()
     {
         // Just process this function when SQL_DEBUG is on
-        if(!SQL_DEBUG) return;
+        if (!SQL_DEBUG) {
+            return;
+        }
+
         return self::$__db->showQuery();
     }
 
