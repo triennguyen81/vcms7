@@ -25,7 +25,7 @@
             <td><input data-tracking-id="{{ tracking.getId }}" data-id="{{ tracking.weekdaysTarget.getId }}" data-day='friday' value="{{ tracking.weekdaysTarget.getFriday }}" type="number" class="warehouse-target-autosave form-control" min="0" /></td>
             <td><input data-tracking-id="{{ tracking.getId }}" data-id="{{ tracking.weekdaysTarget.getId }}" data-day='saturday' value="{{ tracking.weekdaysTarget.getSaturday }}" type="number" class="warehouse-target-autosave form-control" min="0" /></td>
             <td><input data-tracking-id="{{ tracking.getId }}" data-id="{{ tracking.weekdaysTarget.getId }}" data-day='sunday' value="{{ tracking.weekdaysTarget.getSunday }}" type="number" class="warehouse-target-autosave form-control" min="0" /></td>
-            <td><button data-type="weekday" id="target-weekday-{{ tracking.getId }}" data-target="target-day-{{ tracking.getId }}" data-product-id="{{ tracking.getProductId }}" data-id="{{ tracking.getId }}" title="{% lang warehouse_btn_delete_target_title = 'Xoá chỉ tiêu cho nguyên liệu này' %}" type="button" class="warehouse-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+            <td><button data-id="{{ tracking.getId }}" title="{% lang warehouse_btn_delete_target_title = 'Xoá chỉ tiêu cho nguyên liệu này' %}" type="button" class="warehouse-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
         </tr>
         {% endfor %}
         <tr>
@@ -43,7 +43,7 @@
             {% for d in weekdays %}
             <td><input type="number" name="target_weekdays[{{ (d|date('l'))|lower }}][]" class="form-control" min="0" /></td>
             {% endfor %}
-            <td><button data-type="weekdays" title="{% lang warehouse_btn_add_target_title = 'Thêm chỉ tiêu nguyên liệu cho kho hàng' %}" type="button" class="warehouse-target-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
+            <td><button title="{% lang warehouse_btn_add_target_title = 'Thêm chỉ tiêu nguyên liệu cho kho hàng' %}" type="button" class="warehouse-target-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
         </tr>
     </tbody>
     <tfoot>
