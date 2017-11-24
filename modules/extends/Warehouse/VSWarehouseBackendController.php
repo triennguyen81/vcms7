@@ -172,7 +172,7 @@ class VSWarehouseBackendController extends VSControllerERP
         $warehouseId = $this->request->vs(2);
 
         try {
-            $warehouses = $this->model->getAll($filters);
+            $warehouses = $this->model->getAll();
             $warehouse  = $this->model->getItem($warehouseId);
             // Load trackings of warehouse
             $trackings = $this->modelTracking->loadByWarehouse($warehouse);

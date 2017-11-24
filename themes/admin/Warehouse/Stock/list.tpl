@@ -4,8 +4,8 @@
             <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
             <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
             <th style="width: 120px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
-            <th style="width: 120px">{% lang warehouse_using_quantity = 'SL cần trong %s ngày tới' warehouse.getOrderDays %}</th>
-            <th style="width: 120px">{% lang warehouse_order_quantity = 'SL cần đặt trong %s ngày tới' warehouse.getOrderDays %}</th>
+            <th style="width: 120px">{% lang warehouse_using_quantity = 'Chỉ tiêu NVL' %}</th>
+            <th style="width: 120px">{% lang warehouse_order_quantity = 'SL cần đặt' %}</th>
             <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
         </tr>
     </thead>

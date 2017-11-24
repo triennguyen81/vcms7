@@ -19,7 +19,7 @@ class VSWarehouseTargetWeekdaysEntity extends VSEntity
         return $quantity;
     }
 
-    public function getNeededOrderQuantity($totalDays = 0)
+    public function getNeededQuantity($totalDays = 0)
     {
         if (empty($totalDays)) {
             return 0;

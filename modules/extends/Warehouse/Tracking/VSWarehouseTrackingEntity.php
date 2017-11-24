@@ -24,9 +24,9 @@ class VSWarehouseTrackingEntity extends VSEntity
             return false;
         }
 
-        $neededQuantity = $this->__weekdaysTarget->getNeededOrderQuantity($totalDays);
+        $neededQuantity = $this->__weekdaysTarget->getNeededQuantity($totalDays);
 
-        return $this->getQuantity() < $neededQuantity;
+        return $this->getInventory() < $neededQuantity;
     }
 
     public function getNeededQuantity($totalDays = 0)
@@ -35,7 +35,7 @@ class VSWarehouseTrackingEntity extends VSEntity
             return 0;
         }
 
-        return $this->__weekdaysTarget->getNeededOrderQuantity($totalDays);
+        return $this->__weekdaysTarget->getNeededQuantity($totalDays);
     }
 
     public function getNeededOrderQuantity($totalDays = 0)
