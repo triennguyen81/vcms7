@@ -29,7 +29,7 @@
                                 <label>{% lang admin_force_change_password = "Yêu cầu thay đổi mật khẩu" %}</label>
                                 <div class="checkbox">
                                     <input type="hidden" name="force_change_password" value="0">
-                                    <input type="checkbox" name="force_change_password" class="minimal" value="1" checked> {% lang admin_active = 'Kích hoạt' %}
+                                    <input id="admin-force-change-password" type="checkbox" name="force_change_password" class="minimal" value="1" checked> {% lang admin_active = 'Kích hoạt' %}
                                 </div>
                                 <p class="help-block">{% lang admin_force_change_password_help = "Người dùng này phải thay đổi mật khẩu ở lần đăng nhập sau." %}</p>
                             </div>

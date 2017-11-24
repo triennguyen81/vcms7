@@ -196,15 +196,16 @@ class VSPosTargetModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
-        $conditions = array();
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
+        $conditions = [];
         if (isset($filters['status'])) {
             $status = 0;
             if (true === $filters['status']) {
                 $status = 1;
             }
 
-            $conditions[$this->_fieldPrefix.'status'] = $status;
+            $conditions[] = $this->_fieldPrefix.'status = '.$status;
         }
 
         if(!$this->admin->hasPermission('pos/owner')) {
@@ -213,12 +214,12 @@ class VSPosTargetModel extends VSModelBackend
             $conditions[] = $this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
         }
 
-        $sql = '';
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         if (!empty($filters['group_by'])) {
-            $sql .= 'GROUP BY ' . VSString::implode(',', $filters['group_by'], $this->_fieldPrefix . '%s');
+            $sql .= ' GROUP BY ' . VSString::implode(',', $filters['group_by'], $this->_fieldPrefix . '%s');
         }
 
-        $data = $this->get(array(), $conditions, $sql);
+        $data = $this->getPagingByCustomSQL($sql, null, false);
 
         $targets    = array();
         $productIds = array();
