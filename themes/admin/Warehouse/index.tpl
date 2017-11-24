@@ -32,10 +32,18 @@
                         <td>{{ row.getTitle }}
                             <p class="help-block">{{ row.getDescription }}</p>
                             <div class="btn-group warehouse-list-action-mobile">
+                                {% hasperm 'warehouse/deposit' %}
                                 <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
+                                {% endperm %}
+                                {% hasperm 'warehouse/withdraw' %}
                                 <a href="{{ MODULE_URL }}withdraw/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_withdraw_this = 'Xuất hàng trong kho này' %}"><i class="fa fa-sign-out"></i></a>
+                                {% endperm %}
+                                {% hasperm 'warehouse/quantity' %}
                                 <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Kiểm kê kho hàng' %}"><i class="fa fa-tasks"></i></a>
+                                {% endperm %}
+                                {% hasperm 'warehouse/tracking' %}
                                 <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
+                                {% endperm %}
                                 {% hasperm 'warehouse/stock' %}
                                 <a href="{{ MODULE_URL }}stock/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_stock_title = 'Quản lý đặt hàng' %}"><i class="fa fa-list-alt"></i></a>
                                 {% endperm %}
@@ -45,10 +53,18 @@
                             </div>
                         </td>
                         <td class="btn-group warehouse-list-action">
+                            {% hasperm 'warehouse/deposit' %}
                             <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
+                            {% endperm %}
+                            {% hasperm 'warehouse/withdraw' %}
                             <a href="{{ MODULE_URL }}withdraw/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_withdraw_this = 'Xuất hàng trong kho này' %}"><i class="fa fa-sign-out"></i></a>
+                            {% endperm %}
+                            {% hasperm 'warehouse/quantity' %}
                             <a href="{{ MODULE_URL }}quantity/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_input_quantity = 'Kiểm kê kho hàng' %}"><i class="fa fa-tasks"></i></a>
+                            {% endperm %}
+                            {% hasperm 'warehouse/tracking' %}
                             <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
+                            {% endperm %}
                             {% hasperm 'warehouse/stock' %}
                             <a href="{{ MODULE_URL }}stock/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_stock_title = 'Quản lý đặt hàng' %}"><i class="fa fa-list-alt"></i></a>
                             {% endperm %}
