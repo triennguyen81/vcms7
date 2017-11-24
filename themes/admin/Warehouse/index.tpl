@@ -52,7 +52,7 @@
                                 {% endperm %}
                             </div>
                         </td>
-                        <td class="btn-group warehouse-list-action">
+                        <td class="btn-group warehouse-list-action" align="center">
                             {% hasperm 'warehouse/deposit' %}
                             <a href="{{ MODULE_URL }}deposit/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_deposit_this = 'Nhập hàng vào kho này' %}"><i class="fa fa-sign-in"></i></a>
                             {% endperm %}
