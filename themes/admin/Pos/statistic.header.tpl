@@ -9,16 +9,21 @@
                 <span class="info-box-number">
                     {% set saleTotal = saleStatistic.sales.total %}
                     {% set saleTarget = saleStatistic.totalSaleTargetByDateRange(dateRange) %}
+                    {% hasperm 'pos/owner' %}
                     <small>$</small> {{ saleTotal|number_format(2) }}
                     <small style="color: #b5bbc8">(<span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span>)</small>
+                    {% noperm %}
+                    <small style="color: #b5bbc8"><span class="text-{% if saleTotal < saleTarget %}red{% elseif saleTotal > saleTarget %}green{% else %}yellow{% endif %}">{{ (saleTotal/(saleTarget==0?1:saleTarget)*100)|number_format(2) }}%</span></small>
+                    {% endperm %}
                 </span>
-                <span class="help-block">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>
+                {% hasperm 'pos/owner' %}<span class="help-block">{% lang pos_target = 'Chỉ tiêu' %}: <small>$</small> {{ saleTarget|number_format(2) }}</span>{% endperm %}
             </div>
         <!-- /.info-box-content -->
         </div>
     </a>
     <!-- /.info-box -->
 </div>
+{% hasperm 'pos/owner' %}
 <div class="col-lg-3 col-md-6 col-sm-12 col-xs-6">
     <a href="{{ BASE_URL }}accounting/transaction/view/{{ pos.accounting.getId }}&transaction_type={{ constant('VSAccountingTransactionType::WITHDRAW') }}" title="{% lang pos_accounting_view_transaction = 'Xem các giao dịch của cửa hàng này' %}">
         <div class="info-box">
@@ -65,3 +70,4 @@
         <!-- /.info-box -->
     </a>
 </div>
+{% endperm %}
