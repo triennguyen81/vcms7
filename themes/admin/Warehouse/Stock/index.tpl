@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Warehouse/assets/css/warehouse.css">
 {% endblock %}
-{% block header %}{% lang warehouse_tracking_header = 'Thống kê kho hàng' %}{% endblock %}
+{% block header %}{% lang warehouse_stock_header = 'Quản lý đặt hàng' %}{% endblock %}
 {% block body %}
 <div class="col-lg-12" style="max-width: 800px">
     <div class="box box-info">

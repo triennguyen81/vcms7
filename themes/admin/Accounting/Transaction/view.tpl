@@ -90,7 +90,7 @@
                                 <td colspan=4>&nbsp;</td>
                                 <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalDeposit|number_format(2) }}</b></td>
                                 <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.totalWithdraw|number_format(2) }}</b></td>
-                                <td align="right"><b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></td>
+                                <td align="right"><b>{{ accounting.currency.getSymbol }} {{ (transactions is empty?0:accounting.getBalance)|number_format(2) }}</b></td>
                                 <td colspan=2>&nbsp;</td>
                             </tr>
                         </tfoot>

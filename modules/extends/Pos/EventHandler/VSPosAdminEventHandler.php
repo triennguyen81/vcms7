@@ -17,6 +17,8 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     public function init() {
         VSEvent::listen('admin/permission/load','VSPosAdminEventHandler::loadAdminPermissions');
 
+        VSEvent::listen('admin/route/group', 'VSPosAdminEventHandler::routeGroup');
+
         VSEvent::listen('admin/list/header','VSPosAdminEventHandler::displayHeader');
         VSEvent::listen('admin/list/row','VSPosAdminEventHandler::displayRow');
 
@@ -25,6 +27,11 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
         VSEvent::listen('admin/form/js','VSPosAdminEventHandler::renderJS');
 
         VSEvent::listen('admin/create', 'VSPosAdminEventHandler::addAdminRoles');
+    }
+
+    public static function routeGroup(VSAdminEntity $admin) {
+        $modelPos = VSModel::load('Pos');
+        $modelPos->routeGroup($admin);
     }
 
     public static function addAdminRoles($adminId = 0, $data = array()) {

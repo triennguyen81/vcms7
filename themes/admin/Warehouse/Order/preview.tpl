@@ -25,8 +25,7 @@
         </div>
         <div class="col-sm-3 invoice-col">
           <address>
-            Phone: {{ warehouse.getPhone }}<br>
-            Email: {{ warehouse.getEmail }}
+            Phone: {{ warehouse.getPhone }}
           </address>
         </div>
       </div>

@@ -16,6 +16,9 @@ class VSAdmin extends VSModelBackend
     protected $_primaryKey  = 'admin_id';
     protected $_fieldPrefix = 'admin_';
 
+    protected $_tableGroup  = TABLE_PREFIX . 'groups';
+    protected $_prefixGroup = 'groups_';
+
     protected $_prefixAdminGroup = 'admin_groups_';
     protected $_tableAdminGroup  = TABLE_PREFIX . 'admin_groups';
 
@@ -41,6 +44,28 @@ class VSAdmin extends VSModelBackend
      * @var VSAdminLogin
      */
     public $login;
+
+    public function routeGroup()
+    {
+        // No need to do anything if admin is not authenticated
+        if(null === $this->_authenticated) return;
+
+        $sql = 'SELECT g.* FROM '.$this->_tableAdminGroup.' ag
+            LEFT JOIN '.$this->_tableGroup.' g
+                ON g.'.$this->_prefixGroup.'id = ag.'.$this->_prefixAdminGroup.'group_id
+            WHERE ag.'.$this->_prefixAdminGroup.'admin_id = '.$this->_authenticated->getId().'
+            AND g.'.$this->_prefixGroup.'default_route IS NOT NULL
+            ORDER BY ag.'.$this->_prefixAdminGroup.'id DESC LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(!empty($data)) {
+            $modelGroup = VSModel::load('Permission', 'Group');
+            $group = $modelGroup->parseEntity(VSArray::first($data));
+            VSRedirect::to($group->getDefaultRoute());
+        }
+
+        VSEvent::trigger('admin/route/group', $this->_authenticated);
+    }
 
     public static function getPublicBarHTML()
     {
@@ -127,7 +152,7 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId)
     {
         $this->_authenticated = $this->getItem($adminId);
-        if (FALSE !== VS_REST_URL && !empty($this->_authenticated->getRestId())) {
+        if (false !== VS_REST_URL && !empty($this->_authenticated->getRestId())) {
             return;
         }
 

@@ -21,6 +21,11 @@
                 <label>{% lang permission_group_desc = "Mô tả" %}</label>
                 <textarea name="description" class="form-control" row="5">{{ group.getDescription }}</textarea>
             </div>
+            <div class="form-group">
+                <label>{% lang permission_default_route = "Đường dẫn mặc định" %}</label>
+                <input type="text" class="form-control" name="default_route" value="{{ group.getDefaultRoute }}" />
+                <p class="help-block">{% lang permission_default_route_help = 'Trường hợp nhóm người dùng không có quyền sử dụng module mặc định. Sau khi đăng nhập sẽ được chuyển hướng đến đây.' %}</p>
+            </div>
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">

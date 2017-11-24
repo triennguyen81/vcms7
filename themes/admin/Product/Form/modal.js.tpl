@@ -1,4 +1,5 @@
 <script type="text/javascript">
+$vsAdmin.makeSelectOnEnter();
 // Reset form when modal hide
 $('#modal-product').on('hide.bs.modal', function ($event) {
     $('#frm-product').trigger('reset');

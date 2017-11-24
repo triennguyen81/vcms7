@@ -33,7 +33,7 @@ input[type=number] {
                 </p>
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
-                        <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
+                        <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
                         {% if not warehouse.getId %}
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
                         {% else %}

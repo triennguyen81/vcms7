@@ -30,7 +30,7 @@
     <h4><i class="icon fa fa-warning"></i> {% lang pos_sale_warning = 'Cảnh báo!' %}</h4>
     <p>{% lang pos_sale_warning_message = 'Bạn đang không đạt chỉ tiêu! Vui lòng xem chi tiết ở ô doanh số.' %}</p>
 </div>
-{% else %}
+{% elseif saleTotal > saleTarget %}
 <div class="alert alert-info alert-dismissible">
     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
     <h4><i class="icon fa fa-check"></i> {% lang pos_sale_success = 'Chúc mừng!' %}</h4>

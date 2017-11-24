@@ -232,6 +232,24 @@ class VSPosModel extends VSModelERP
 
         return $ids;
     }
+
+    public function routeGroup(VSAdminEntity $admin) {
+        // First get all group that this user belong to
+        $sql = 'SELECT g.* FROM ' . $this->_tableRole . ' r
+            LEFT JOIN ' . $this->_tableGroup . ' g
+                ON g.' . $this->_prefixGroup . 'id = r.' . $this->_prefixRole . 'group_id
+            WHERE r.' . $this->_prefixRole . 'user_id = ' . $admin->getId().'
+            AND g.'.$this->_prefixGroup.'default_route IS NOT NULL
+            ORDER BY r.'.$this->_prefixRole.'pos_id DESC LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(!empty($data)) {
+            $modelGroup = VSModel::load('Permission','Group');
+            $group = $modelGroup->parseEntity(VSArray::first($data));
+            VSRedirect::to($group->getDefaultRoute());
+        }
+    }
+
     /**
      * Load permissions for users in POS.
      * @param  VSAdminEntity $admin

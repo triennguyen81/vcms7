@@ -141,6 +141,7 @@ $(document).ready(function() {
 });
 {# for unit suggestion #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_unit', 0) %}
+$vsAdmin.makeSelectOnEnter();
 var $unitSearchData = {
     container: $('.product-unit'),
     url: '{{ BASE_URL }}product/suggest/unit',

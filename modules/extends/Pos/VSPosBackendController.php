@@ -297,7 +297,7 @@ class VSPosBackendController extends VSControllerERP
             $dateRange = $this->getDateRange();
             $target = $this->modelTarget->getItem($targetId);
             $this->modelTargetDay->loadByTarget($target, $dateRange);
-            
+
             // Get saved date range
             $startDate   = $this->getStartDate();
             $endDate     = $this->getEndDate();
@@ -570,6 +570,11 @@ class VSPosBackendController extends VSControllerERP
 
     public function statistic()
     {
+        // Some group may not have permission to view POS statistic
+        if(!$this->admin->hasPermission('pos/statistic')) {
+            VSAdmin::getInstance()->routeGroup();
+        }
+
         $this->view->addNav($this->lang->t('pos_index_nav', 'Báo cáo tổng quan'), 'pos');
 
         $posId = $this->request->vs(2);
