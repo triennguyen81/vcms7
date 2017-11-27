@@ -9,7 +9,7 @@
       <div class="row">
         <div class="col-xs-12">
           <h2 class="page-header">
-            <i class="fa fa-globe"></i> {{ SETTING.s('global_website_name', 'Viet Solution') }}
+            <img height="25" src="{{ SETTING.s('global_cms_logo_mini', '') }}" /> <b class="text-red">{{ SETTING.s('global_website_name', 'Viet Solution') }}</b>
             <small class="pull-right">Ngày: {{ now|date('d/m/Y') }}</small>
           </h2>
         </div>
