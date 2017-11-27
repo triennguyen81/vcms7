@@ -27,8 +27,8 @@
                     <td>{{ trackingRecord.tracking.getProductTitle }}</td>
                     <td align="right">{{ trackingRecord.deposit|number_format }}</td>
                     <td align="right">{{ trackingRecord.withdraw|number_format }}</td>
-                    <td align="right">{{ trackingRecord.inventory|number_format }}</td>
-                    <td align="right">{{ trackingRecord.quantity|number_format }}</td>
+                    <td align="right">{{ (trackingRecord.tracking.inventoryTrackingItems|first).getInventory|number_format }}</td>
+                    <td align="right">{{ (trackingRecord.tracking.quantityTrackingItems|first).getQuantity|number_format }}</td>
                     <td align="center">{{ trackingRecord.tracking.unit.getTitle }}</td>
                 </tr>
             {% endfor %}
