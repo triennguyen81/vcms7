@@ -98,7 +98,6 @@ class VSControllerPublic extends VSController
         if (method_exists($publicLoader, $methodModule)) {
             $publicLoader->$methodModule($this);
         }
-
         // Calling action custom hook
         if (method_exists($publicLoader, $methodAction)) {
             $publicLoader->$methodAction($this);
