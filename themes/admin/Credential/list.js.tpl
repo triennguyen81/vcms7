@@ -86,7 +86,7 @@ $('body').on('click','.form-share-btn-add',function(){
 
 $('.btn-copy').click(function(){
     var $credentialId = $(this).data('id');
-    var $content = $($(this).data('target')).html();
+    var $content = $($(this).data('target')).text();
     $vsAdmin.copyToClipboard($content);
     $(this).addClass('tooltipped').addClass('tooltipped-s');
 });
