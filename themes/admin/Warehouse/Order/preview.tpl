@@ -71,6 +71,18 @@
         </div>
       </div>
       <!-- /.row -->
+      <div class="row">
+        <!-- accepted payments column -->
+        <div class="col-xs-6 form-group">
+            <label>Người giao</label>
+          <input name="deliver" placeholder="Nhập vào họ tên người giao" class="form-control" />
+        </div>
+        <!-- accepted payments column -->
+        <div class="col-xs-6 form-group">
+            <label>Người nhận</label>
+          <input name="receiver" placeholder="Nhập vào họ tên người nhận" class="form-control" />
+        </div>
+      </div>
       <!-- this row will not appear when printing -->
       <div class="row no-print">
         <div class="col-xs-12">
@@ -78,7 +90,7 @@
         </div>
       </div>
   </form>
-    </section>
+</section>
 {% endblock %}
 {% block custom_js %}
 {% include 'Warehouse/Order/preview.js.tpl' %}

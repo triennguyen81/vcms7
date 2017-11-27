@@ -26,7 +26,8 @@
         </div>
         <div class="col-sm-3 invoice-col">
           <address>
-            Phone: {{ warehouse.getPhone }}
+            Phone: {{ warehouse.getPhone }}<br />
+            Ngày giao: 
           </address>
         </div>
       </div>
@@ -71,6 +72,21 @@
         </div>
       </div>
       {% endif %}
+      <!-- /.row -->
+      <div class="col-sm-6 pull-right" style="max-width: 600px;">
+        <!-- accepted payments column -->
+        <div class="col-xs-6 form-group" style="text-align:center;">
+            <label>Người giao</label>
+            <br /><br /><br /><br />
+          <p>{{ deliver }}</p>
+        </div>
+        <div class="col-xs-6 form-group" style="text-align:center;">
+            <label>Người nhận</label>
+            <br /><br /><br /><br />
+          <p>{{ receiver }}</p>
+        </div>
+      </div>
+      <div class="clearfix"></div>
       <!-- /.row -->
     </section>
 {% endblock %}

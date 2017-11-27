@@ -48,7 +48,9 @@ class VSWarehouseBackendController extends VSControllerERP
             $this->view->render('Warehouse/Order/print', array(
                 'warehouse' => $warehouse,
                 'trackings' => $trackings,
-                'note' => $data['note']
+                'note' => $data['note'],
+                'deliver' => $data['deliver'],
+                'receiver' => $data['receiver']
             ));
         }
         catch(VSException $e) {
