@@ -120,13 +120,13 @@ class VSWarehouseTrackingModel extends VSModelERP
         }
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters = array();
-        foreach($dataEvent as $data) {
+        $filters   = array();
+        foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
 
-        if(!empty($filters['ids'])) {
-            $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id IN('.VSString::implode(',', $filters['ids']).')';
+        if (!empty($filters['ids'])) {
+            $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id IN(' . VSString::implode(',', $filters['ids']) . ')';
         }
 
         $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.withdraw) AS withdraw
@@ -234,7 +234,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'quantity'    => $quantity,
                 'inventory'   => $inventory,
-                'date' => $date->format(VSDateTime::DB_DATE)
+                'date'        => $date->format(VSDateTime::DB_DATE),
             );
 
             $count++;
@@ -283,7 +283,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'quantity'    => $quantity,
                 'inventory'   => $inventory,
-                'date' => $date->format(VSDateTime::DB_DATE)
+                'date'        => $date->format(VSDateTime::DB_DATE),
             );
 
             $count++;
@@ -321,9 +321,12 @@ class VSWarehouseTrackingModel extends VSModelERP
         // Load product model
         $modelProduct = VSModel::load('Product');
         $userId       = $this->_getCreatorId();
+        // Load target model
+        $modelTarget = VSModel::load('Warehouse','Target/TargetWeekdays');
 
-        $count             = 0;
-        $dataTrackingItems = array();
+        $count                  = 0;
+        $dataTrackingItems      = array();
+        $isWarehouseNeededToOrder = $warehouse->isNeededToOrder();
         // Update the old tracking
         // For withdrawing, not allow add new tracking
         // because we need to compare with current inventory with withdrawal quantity
@@ -368,10 +371,21 @@ class VSWarehouseTrackingModel extends VSModelERP
                 }
 
                 // Edit if data is not empty
-                if (!empty($dataTracking)) {
-                    $this->edit($trackingId, $dataTracking);
+                if (empty($dataTracking)) {
+                    continue;
                 }
 
+                $tracking = $this->edit($trackingId, $dataTracking);
+                // Check to change warehouse order status
+                // Only check if warehouse is at no needed to order state
+                if(false === $isWarehouseNeededToOrder) {
+                    $modelTarget->loadByTracking($tracking);
+                    if($tracking->isNeededOrder($warehouse->getBenchmarkDays())) {
+                        $modelWarehouse = VSModel::load('Warehouse');
+                        $modelWarehouse->updateField($warehouse->getId(),'needed_order', 1);
+                        $isWarehouseNeededToOrder = true;
+                    }
+                }
             } catch (VSException $e) {
                 // Notify errors
                 VSAlert::setErrors($e->message());
@@ -420,9 +434,12 @@ class VSWarehouseTrackingModel extends VSModelERP
         // Load product model
         $modelProduct = VSModel::load('Product');
         $userId       = $this->_getCreatorId();
+        // Load target model
+        $modelTarget = VSModel::load('Warehouse','Target/TargetWeekdays');
 
         $count             = 0;
         $dataTrackingItems = array();
+        $isWarehouseNeededToOrder = $warehouse->isNeededToOrder();
         // For old tracking
         foreach ($data['deposit'] as $trackingId => $dataTracking) {
             // Just ignore if deposit is empty
@@ -450,6 +467,18 @@ class VSWarehouseTrackingModel extends VSModelERP
 
                 // Update new quantity
                 $this->updateField($trackingId, 'inventory', $inventory);
+                // Check to change warehouse order status
+                // Only check if warehouse is at needed to order state
+                if(true === $isWarehouseNeededToOrder) {
+                    // Update new inventory for tracking
+                    $tracking->setInventory($inventory);
+                    $modelTarget->loadByTracking($tracking);
+                    if(!$tracking->isNeededOrder($warehouse->getBenchmarkDays())) {
+                        $modelWarehouse = VSModel::load('Warehouse');
+                        $modelWarehouse->updateField($warehouse->getId(),'needed_order', 0);
+                        $isWarehouseNeededToOrder = false;
+                    }
+                }
             } catch (VSException $e) {
                 // Notify errors
                 VSAlert::setErrors($e->message());
@@ -506,8 +535,20 @@ class VSWarehouseTrackingModel extends VSModelERP
                 }
 
                 // Edit if data is not empty
-                if (!empty($dataTracking)) {
-                    $this->edit($trackingId, $dataTracking);
+                if (empty($dataTracking)) continue;
+
+                $tracking = $this->edit($trackingId, $dataTracking);
+
+                // Only check if warehouse is at needed to order state
+                if(true === $isWarehouseNeededToOrder) {
+                    // Update new inventory for tracking
+                    $tracking->setInventory($inventory);
+                    $modelTarget->loadByTracking($tracking);
+                    if(!$tracking->isNeededOrder($warehouse->getBenchmarkDays())) {
+                        $modelWarehouse = VSModel::load('Warehouse');
+                        $modelWarehouse->updateField($warehouse->getId(),'needed_order', 0);
+                        $isWarehouseNeededToOrder = false;
+                    }
                 }
             }
 
@@ -515,7 +556,7 @@ class VSWarehouseTrackingModel extends VSModelERP
                 'tracking_id' => $trackingId,
                 'deposit'     => $deposit,
                 'inventory'   => $inventory,
-                'date' => $date->format(VSDateTime::DB_DATE)
+                'date'        => $date->format(VSDateTime::DB_DATE),
             );
 
             $count++;

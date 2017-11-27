@@ -12,10 +12,14 @@
 class VSWarehouseEntity extends VSEntity {
     private $__trackings = array();
 
+    public function isNeededToOrder() {
+        return $this->getNeededOrder() == 1;
+    }
+    
     public function trackings() {
         return $this->__trackings;
     }
-    
+
     public function addTrackings($trackings = array()) {
         $this->__trackings += $trackings;
     }

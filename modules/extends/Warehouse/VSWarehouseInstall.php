@@ -107,6 +107,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('warehouses')
                 ->addColumn('benchmark_days')->setTinyInt(3)->unsigned()->notNull()->defaultValue(5)->addComment('Ngày tính để đặt hàng')
                 ->addColumn('order_days')->setTinyInt(3)->unsigned()->notNull()->defaultValue(7)->addComment('Số ngày đặt hàng thêm')
+                ->addColumn('needed_order')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Trạng thái cần đặt hàng')
             ->addTable('warehouse_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addColumn('tracking_id')->setInt(11)->unsigned()->addComment('Id kho hàng')

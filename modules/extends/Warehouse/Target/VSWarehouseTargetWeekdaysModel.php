@@ -71,6 +71,25 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
             }
         }
     }
+
+    /**
+     * Load weekdays target by a warehouse tracking.
+     * @param  VSWarehouseTrackingEntity $tracking
+     * @return VSWarehouseTargetWeekdaysEntity
+     */
+    public function loadByTracking(VSWarehouseTrackingEntity $tracking) {
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'tracking_id = '.$tracking->getId();
+        $data = $this->query($sql);
+
+        if(empty($data)) return false;
+
+        $weekdaysTarget = $this->parseEntity(VSArray::first($data));
+        $tracking->setWeekdaysTarget($weekdaysTarget);
+
+        return $weekdaysTarget;
+    }
+
     /**
      * Load weekdays target to list of warehouse trackings.
      * @param  array  $trackings

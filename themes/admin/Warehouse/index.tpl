@@ -66,7 +66,7 @@
                             <a href="{{ MODULE_URL }}tracking/{{ row.getId }}" class="btn btn-info" title="{% lang warehouse_view_tracking = 'Xem thống kê' %}"><i class="fa fa-list"></i></a>
                             {% endperm %}
                             {% hasperm 'warehouse/stock' %}
-                            <a href="{{ MODULE_URL }}stock/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_stock_title = 'Quản lý đặt hàng' %}"><i class="fa fa-list-alt"></i></a>
+                            <a href="{{ MODULE_URL }}stock/{{ row.getId }}" class="btn btn-{{ row.isNeededToOrder?'danger':'info' }}" title="{% lang noedit warehouse_stock_title = 'Quản lý đặt hàng' %}: {% if row.isNeededToOrder %}{% lang warehouse_stock_needed_order = 'Cần đặt hàng' %}{% else %}{% lang warehouse_stock_no_needed_order = 'Không cần đặt hàng' %}{% endif %}"><i class="fa fa-list-alt"></i></a>
                             {% endperm %}
                             {% hasperm 'warehouse/target/edit' %}
                             <a href="{{ MODULE_URL }}target/{{ row.getId }}" class="btn btn-info" title="{% lang noedit warehouse_target_title = 'Thiết lập chỉ tiêu cho kho hàng' %}"><i class="fa fa-calendar"></i></a>
