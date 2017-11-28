@@ -123,7 +123,7 @@ class VCMSInstallController
         $resource = fopen('install.lock', 'w');
         fclose($resource);
 
-        // Copy file contain constants follow every site
+        // Create file constants for site
         $siteContants = 'site.constants.php';
         if (!VSFile::copy($siteContants, VS_CONFIG_PATH . $siteContants)) {
             VSAlert::setError('Create file site constants fail');
