@@ -47,5 +47,7 @@ class VSAdminLoginModel extends VSAdminLogin
             'admin_id' => $adminId,
             'token'    => $hashToken,
         ));
+
+        return true;
     }
 }

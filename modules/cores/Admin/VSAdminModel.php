@@ -110,7 +110,11 @@ class VSAdminModel extends VSAdmin
     {
         // Generate admin token
         $token = VSString::randomText();
-        $this->modelLogin->addLogin($admin->getId(), $token);
+        $result = $this->modelLogin->addLogin($admin->getId(), $token);
+
+        if(true !== $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình ghi nhận thông tin đăng nhập', 'admin_login_add_login_error');
+        }
 
         if (false === $remember) {
             VSSession::set('admin_id', $admin->getId());

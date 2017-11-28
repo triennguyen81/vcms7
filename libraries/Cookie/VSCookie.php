@@ -13,6 +13,8 @@ class VSCookie
     const VS_COOKIE_NAME = "VSTC"; // Viet Solution Tracking Cookie
     const ARRAY_PREFIX = "VSA_";
 
+    private static $__secure = false;
+
     /**
      * Get system cookie value.
      * @return string
@@ -30,6 +32,8 @@ class VSCookie
         if(empty($token)) {
             $token = VSPassword::hash(VSString::random());
         }
+        // Set cookie secure with request schema
+        self::$__secure = $_SERVER['REQUEST_SCHEME']=='https'?true:false;
 
         self::set(self::VS_COOKIE_NAME, $token, 60*24*30);
     }
@@ -80,7 +84,7 @@ class VSCookie
             $cookieName = self::ARRAY_PREFIX.$cookieName;
         }
 
-        return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME']);
+        return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 
     /**
@@ -89,7 +93,7 @@ class VSCookie
      */
     public static function destroy($cookieName = '')
     {
-        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
-        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
+        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
+        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 }
