@@ -2,6 +2,10 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Warehouse/assets/css/warehouse.css">
+<style type="text/css">
+@page { size: auto; margin: 0mm auto; }
+.invoice { margin: 5mm auto; }
+</style>
 {% endblock %}
 {% block header %}{% lang warehouse_order_preview = 'Đơn đặt hàng' %}{% endblock %}
 {% block body %}
@@ -73,9 +77,9 @@
       </div>
       {% endif %}
       <!-- /.row -->
-      <div class="col-sm-6 pull-right" style="max-width: 600px;">
+      <div class="pull-right" style="width: 400px;">
         <!-- accepted payments column -->
-        <div class="col-xs-6 form-group" style="text-align:center;">
+        <div class="col-xs-6 form-group" style="min-width: 50px; text-align:center;">
             <label>Người giao</label>
             <br /><br /><br /><br />
           <p>{{ deliver }}</p>
