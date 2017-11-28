@@ -4,19 +4,22 @@
             <th style="width: 50px">{% lang global_header_number = 'STT' %}</th>
             <th>{% lang warehouse_product = 'Sản phẩm' %}</th>
             <th style="width: 120px">{% lang warehouse_inventory = 'Tồn kho' %}</th>
-            <th style="width: 120px">{% lang warehouse_using_quantity = 'Chỉ tiêu NVL' %}</th>
+            <th style="width: 120px">{% lang warehouse_target_quantity = 'Chỉ tiêu NVL' %}</th>
+            <th style="width: 120px">{% lang warehouse_target_order = 'Chỉ tiêu Đặt hàng' %}</th>
             <th style="width: 120px">{% lang warehouse_order_quantity = 'SL cần đặt' %}</th>
             <th style="width: 120px">{% lang warehouse_product_unit = 'Đơn vị'%}</th>
         </tr>
     </thead>
     <tbody>
     {% for tracking in trackings %}
+        {% set isNeededOrder = tracking.isNeededOrder(warehouse.getBenchmarkDays) %}
         <tr>
             <td>{{ loop.index }}</td>
             <td><a data-target="btn-tracking-detail-{{ tracking.getId }}" href="#" class="tracking-detail">{{ tracking.getProductTitle }}</td>
             <td align="right">{{ tracking.getInventory|number_format }}</td>
-            <td align="right">{{ tracking.getNeededQuantity(warehouse.getOrderDays)|number_format }}</td>
-            <td align="right"{{ tracking.isNeededOrder(warehouse.getBenchmarkDays)?' class="needed-order"' }}>{{ tracking.getNeededOrderQuantity(warehouse.getOrderDays)|number_format }}</td>
+            <td align="right">{{ tracking.getNeededQuantity(warehouse.getBenchmarkDays)|number_format }}</td>
+            <td align="right">{{ isNeededOrder?(tracking.getNeededQuantity(warehouse.getOrderDays)|number_format):0 }}</td>
+            <td align="right"{{ isNeededOrder?' class="needed-order"' }}>{{ isNeededOrder?(tracking.getNeededOrderQuantity(warehouse.getOrderDays)|number_format):0 }}</td>
             <td align="center">{{ tracking.unit.getTitle }}</td>
         </tr>
     {% endfor %}
