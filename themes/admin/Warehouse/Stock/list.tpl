@@ -26,10 +26,10 @@
     </tbody>
     <tfoot>
         <tr>
-            <td colspan="6" align="right"><a href="{{ MODULE_URL }}orderpreview/{{ warehouse.getId }}" class="btn btn-primary"><i class="fa fa-check"></i> {% lang warehouse_btn_order = 'Đặt hàng' %}</a></td>
+            <td colspan="7" align="right"><a href="{{ MODULE_URL }}orderpreview/{{ warehouse.getId }}" class="btn btn-primary"><i class="fa fa-check"></i> {% lang warehouse_btn_order = 'Đặt hàng' %}</a></td>
         </tr>
         <tr>
-            <td colspan="6">
+            <td colspan="7">
                 <b>* <u>{% lang warehouse_order_list_note = 'Ghi chú' %}:</u></b>
                 <p>- <span class="needed-order">{% lang warehouse_order_red_text = 'Đỏ' %}</span>: {% lang warehouse_order_red_hint = 'Nguyên vật liệu báo động cần đặt hàng' %}</p>
             </td>
