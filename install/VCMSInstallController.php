@@ -77,7 +77,7 @@ class VCMSInstallController
     {
         $this->request = VSRequest::getInstance();
         $this->session = VSSession::getInstance();
-        $this->view    = VSView::getInstance($this, VS_INSTALL_PATH, VS_CACHE_PATH."install");
+        $this->view    = VSView::getInstance($this, VS_INSTALL_PATH, VS_CACHE_PATH . "install");
 
         $this->view->addGlobal('INSTALL_THEME_URL', BASE_URL . 'install/Themes/');
         $this->view->addGlobal('INSTALL_URL', INSTALL_URL);
@@ -122,6 +122,12 @@ class VCMSInstallController
         // Write install.lock to prevent refresh data by using install functions
         $resource = fopen('install.lock', 'w');
         fclose($resource);
+
+        // Copy file contain constants follow every site
+        $siteContants = 'site.constants.php';
+        if (!VSFile::copy($siteContants, VS_CONFIG_PATH . $siteContants)) {
+            VSAlert::setError('Create file site constants fail');
+        }
 
         $this->view->render('Themes/complete', array('admin_url' => $adminUrl));
     }
@@ -236,7 +242,7 @@ class VCMSInstallController
         $installer->start();
         if (!$installer->install()) {
             $installer->back();
-            $errors = array_merge(array("MODULE BỊ LỖI: ".$installer->getClass()),$installer->getErrors());
+            $errors = array_merge(array("MODULE BỊ LỖI: " . $installer->getClass()), $installer->getErrors());
             VSAlert::setError($errors);
             return false;
         }
@@ -247,8 +253,8 @@ class VCMSInstallController
             } catch (Exception $e) {
                 $installer->back();
                 $errors = array(
-                    "MODULE BỊ LỖI: ".$installer->getClass(),
-                    $e->getMessage()
+                    "MODULE BỊ LỖI: " . $installer->getClass(),
+                    $e->getMessage(),
                 );
                 VSAlert::setError($errors);
                 return false;
@@ -267,7 +273,7 @@ class VCMSInstallController
                 continue;
             }
 
-            $dep            = VSInstaller::getInstance()->load($moduleName);
+            $dep = VSInstaller::getInstance()->load($moduleName);
             if ($dep->hasDependencies()) {
                 $this->__addModuleDependencies($dep);
             }
@@ -284,7 +290,7 @@ class VCMSInstallController
     private function __sortModules($checkedModules = array())
     {
         foreach ($checkedModules as $moduleName) {
-            $installer      = VSInstaller::getInstance()->load($moduleName);
+            $installer = VSInstaller::getInstance()->load($moduleName);
             if ($installer->hasDependencies()) {
                 $this->__addModuleDependencies($installer);
             }
@@ -301,7 +307,10 @@ class VCMSInstallController
         // Getting menu model
         $menuItems = $installer->getMenuItems();
 
-        if(empty($menuItems)) return; // Do nothing
+        if (empty($menuItems)) {
+            return;
+        }
+        // Do nothing
 
         $menuModel = VSModel::load('VSAdminmenuModel');
 
@@ -376,7 +385,7 @@ class VCMSInstallController
             return false;
         }
 
-        if ($this->__registerModule($installer)===false) {
+        if ($this->__registerModule($installer) === false) {
             return false;
         }
 
@@ -389,13 +398,15 @@ class VCMSInstallController
     public function postModule()
     {
         // Getting core module and merge it with checked extend module
-        $coreModules    = VSModule::getCores();
+        $coreModules = VSModule::getCores();
 
         $checkedModules = $this->request->post('modules');
         // Make sure $checkModules is an array
-        if(empty($checkedModules)) $checkedModules = array();
+        if (empty($checkedModules)) {
+            $checkedModules = array();
+        }
 
-        $checkedModules = array_merge($coreModules,$checkedModules);
+        $checkedModules = array_merge($coreModules, $checkedModules);
 
         // Sorting module to make dependencies valid
         $this->__sortModules($checkedModules);
@@ -409,7 +420,10 @@ class VCMSInstallController
         $validCore     = true;
         $coreInstaller = array();
         foreach ($this->__modules as $installer) {
-            if(!$installer->isCore()) continue;
+            if (!$installer->isCore()) {
+                continue;
+            }
+
             $result = $this->__validateInstaller($installer);
             if ($result === false) {
                 $validCore = false;

@@ -10,7 +10,7 @@
  * @since VCMS 7.0, File 1.0
  */
 
-require_once __DIR__.DS.'Type'.DS.'autoload'.PHP_EXT;
+require_once __DIR__ . DS . 'Type' . DS . 'autoload' . PHP_EXT;
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
@@ -43,6 +43,19 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         readfile($path);
         exit;
     }
+
+    /**
+     * Makes a copy of the file source to dest.
+     * @param  string $source      - Path to source file.
+     * @param  string $destination - The destination path.
+     * @return boolean
+     * @see http://php.net/manual/en/function.copy.php
+     */
+    public static function copy($source, $destination)
+    {
+        return copy($source, $destination);
+    }
+
     /**
      * Move file to new destination.
      * @param  string $source      - Path to source file.
