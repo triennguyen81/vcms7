@@ -88,4 +88,16 @@ class VSCurl
     {
         return self::$__cUrl->responseHeaders;
     }
+
+    public static function getError()
+    {
+        if (self::$__cUrl->error) {
+            return array(
+                'code'    => self::$__cUrl->errorCode,
+                'message' => self::$__cUrl->errorMessage,
+            );
+        }
+
+        return false;
+    }
 }
