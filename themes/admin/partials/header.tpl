@@ -25,9 +25,9 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> {{ LANG.t('global_visit_website', "Xem website") }}</a></li>{% endif %}
+                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> <span class="hidden-xs">{{ LANG.t('global_visit_website', "Xem website") }}</span></a></li>{% endif %}
                 {% if SETTING.s('admin_topmenu_view_public_languages', 1) %}
-                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> {{ LANG.getContentLanguage.getNative }}</a>
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> <span class="hidden-xs">{{ LANG.getContentLanguage.getNative }}</span></a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
                     {% for language in LANG.getAll(true) %}
@@ -37,7 +37,7 @@
                 </li>
                 {% endif %}
                 {% if ADMIN.isRoot and ADMIN.hasPermission('admin/changemode') %}
-                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
+                <li class="hidden-xs dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
                     <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
