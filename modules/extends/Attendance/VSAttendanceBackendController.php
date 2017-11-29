@@ -9,8 +9,11 @@
  * @since VCMS 7.5, 1.0
  */
 
+require_once __DIR__.DS.'VSAttendanceHandler'.PHP_EXT;
+
 class VSAttendanceBackendController extends VSControllerERP {
     private static $__instance = null;
+
     /**
      * getInstance
      * @return $instance
@@ -34,7 +37,9 @@ class VSAttendanceBackendController extends VSControllerERP {
         VSJson::process(function() {
             $isCheckedIn = true;
 
-            $attendance = $this->model->attend();
+            $data = $this->request->post();
+
+            $attendance = $this->model->attend($data);
 
             $result['html'] = $this->view->render('Attendance/attend.message', array(
                 'attendance' => $attendance
@@ -60,6 +65,7 @@ class VSAttendanceBackendController extends VSControllerERP {
         $attendance = $this->model->getTodayAttending();
 
         $this->view->make(array(
+            'attendanceHandler' => VSAttendanceHandler::getInstance(),
             'attendance' => $attendance
         ));
     }

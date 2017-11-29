@@ -39,11 +39,19 @@ class VSAttendanceModel extends VSModelERP {
      /**
       * Attending process. If user has checked in do check out, otherwise check in.
       */
-     public function attend() {
+     public function attend($data = array()) {
          // Get current time
          $currentTime = VSDateTime::create();
 
          $attendance = $this->getTodayAttending();
+
+         $attendanceHanlder = VSAttendanceHandler::getInstance();
+
+         $note = '';
+         if(!empty($data['note'])) $note = $data['note'];
+
+         $status = 0;
+         if($attendanceHanlder->isValidAttend()) $status = 1;
          // Checkin process
          if(false === $attendance) {
              $dataCheckIn = array(
@@ -51,7 +59,8 @@ class VSAttendanceModel extends VSModelERP {
                  'user_id' => $this->_getCreatorId(),
                  'start_time' => $currentTime->format(VSDateTime::DB_DATETIME),
                  'ip_address' => VSSystem::ipAddress(),
-                 'status' => 1,
+                 'checkin_note' => $note,
+                 'status' => $status,
              );
 
              $attendanceId = $this->add($dataCheckIn);
@@ -60,8 +69,13 @@ class VSAttendanceModel extends VSModelERP {
              return $attendance;
          }
 
-         $endTime = $currentTime->format(VSDateTime::DB_DATETIME);
-         $this->updateField($attendance->getId(), 'end_time', $endTime);
+         $dataCheckOut = array(
+             'end_time' => $currentTime->format(VSDateTime::DB_DATETIME),
+             'checkount_note' => $data['note'];
+             'status' => $status
+         );
+
+         $this->edit($attendance->getId(), $dataCheckOut);
 
          $attendance->setEndTime($endTime);
 
