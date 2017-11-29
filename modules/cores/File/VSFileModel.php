@@ -164,6 +164,7 @@ class VSFileModel extends VSFile
         // First loading the featured request
         foreach ($fileHandler->getRequestedFeature() as $object => $objectIds) {
             $featuredFiles = $this->getFeatured($types, $object, $objectIds);
+
             if (empty($featuredFiles)) {
                 continue;
             }
@@ -220,23 +221,26 @@ class VSFileModel extends VSFile
      * @param  array $fileIds - List of files' id.
      * @return array          - List of VSFileData.
      */
-    public function loadDataByIds($fileIds = array(), $initData = array()) {
-        if(empty($fileIds)) return array();
+    public function loadDataByIds($fileIds = array(), $initData = array())
+    {
+        if (empty($fileIds)) {
+            return array();
+        }
 
-        $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_primaryKey.' IN ('.VSString::implode(',', $fileIds).')';
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $fileIds) . ')';
         $data = $this->query($sql);
 
         $listFileData = array();
         foreach ($data as $row) {
-            $file                          = $this->parseEntity($row);
+            $file = $this->parseEntity($row);
 
             $initDataRow = $row;
-            foreach($initData[$file->getId()] as $key => $columnData) {
-                $initDataRow[$this->_prefixData.$key] = $columnData;
+            foreach ($initData[$file->getId()] as $key => $columnData) {
+                $initDataRow[$this->_prefixData . $key] = $columnData;
             }
 
-            $fileData                      = new VSFileData($file, $initDataRow);
+            $fileData                     = new VSFileData($file, $initDataRow);
             $listFileData[$file->getId()] = $fileData;
         }
 

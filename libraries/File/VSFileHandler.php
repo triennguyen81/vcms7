@@ -42,15 +42,18 @@ class VSFileHandler
      * @param  integer $objectId - Id of object.
      * @return VSFileData
      */
-    public static function getFeaturedImageByObject($object = '', $objectId = 0) {
+    public static function getFeaturedImageByObject($object = '', $objectId = 0)
+    {
         $fileHandler = self::getInstance();
 
         $modelFile = VSModel::load('File');
-        $types = $modelFile->modelType->getAll(array('paging' => false));
+        $types     = $modelFile->modelType->getAll(array('paging' => false));
 
         $dataFiles = $modelFile->getFeatured($types, $object, array($objectId));
 
-        if(empty($dataFiles['image']) || !isset($dataFiles['image'][$objectId])) return false;
+        if (empty($dataFiles['image']) || !isset($dataFiles['image'][$objectId])) {
+            return false;
+        }
 
         return $dataFiles['image'][$objectId];
     }
@@ -219,7 +222,15 @@ class VSFileHandler
             $this->__featuredFiles[$object] = array();
         }
 
-        $this->__featuredFiles[$object] += $featuredFiles;
+        foreach ($featuredFiles as $group => $files) {
+            if (isset($this->__featuredFiles[$object][$group])) {
+                $this->__featuredFiles[$object][$group] += $files;
+            } else {
+                $this->__featuredFiles[$object][$group] = $files;
+            }
+        }
+
+        // $this->__featuredFiles[$object] += $featuredFiles;
     }
 
     /**
@@ -285,7 +296,7 @@ class VSFileHandler
             $file     = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $objectType,
-                'file_data_group' => $group
+                'file_data_group'       => $group,
             ));
             $this->addFeatured($itemId, $fileData);
             // For singleton of No image
