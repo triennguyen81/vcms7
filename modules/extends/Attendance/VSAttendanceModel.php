@@ -71,7 +71,7 @@ class VSAttendanceModel extends VSModelERP {
 
          $dataCheckOut = array(
              'end_time' => $currentTime->format(VSDateTime::DB_DATETIME),
-             'checkount_note' => $data['note'];
+             'checkout_note' => $note,
              'status' => $status
          );
 
