@@ -132,4 +132,11 @@ class VSLog extends VSModelBackend
 
         return $this->count($countWhere);
     }
+
+    public function countVisitorsToday()
+    {
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)=' . VSDateTime::create()->toDateTimeString();
+
+        return $this->count($countWhere);
+    }
 }
