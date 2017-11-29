@@ -15,6 +15,25 @@ class VSAttendanceModel extends VSModelERP {
      protected $_primaryKey     = 'attendances_id';
      protected $_fieldPrefix    = 'attendances_';
 
+     protected $_tableUser = TABLE_PREFIX.'admin';
+     protected $_prefixUser = 'admin_';
+
+     public $modelAdmin = null;
+
+     /**
+      * Overwrite method of VSModelBackend::getItem().
+      * @param  integer $attendanceId
+      * @param  boolean $reload
+      * @return VSAttendanceEntity
+      */
+     public function getItem($attendanceId = 0, $reload = false) {
+         $attendance = parent::getItem($attendanceId);
+         $user = $this->modelAdmin->getItem($attendance->getUserId());
+         $attendance->setUser($user);
+
+         return $attendance;
+     }
+
      /**
       * Get today attending of current logged in user.
       * @return VSAttendanceEntity
@@ -82,6 +101,38 @@ class VSAttendanceModel extends VSModelERP {
          return $attendance;
      }
 
+     public function getAll($filters = array())
+     {
+         $sql = 'SELECT * FROM '.$this->_tableName.' a
+            LEFT JOIN '.$this->_tableUser.' u
+                ON u.'.$this->_prefixUser.'id = a.'.$this->_fieldPrefix.'user_id';
+
+         $conditions = [];
+         if(!$this->admin->hasPermission('attendance/manage')) {
+             $conditions[] = 'a.'.$this->_fieldPrefix.'user_id = '.$this->admin->getId();
+         }
+
+         if(!empty($conditions)) {
+            $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+         }
+
+         $order = ' ORDER BY '.$this->_fieldPrefix.'start_time DESC';
+         $sql .= $order;
+         
+         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+         $attendances = [];
+         foreach($data as $row) {
+             $attendance = $this->parseEntity($row);
+             $user = $this->modelAdmin->parseEntity($row);
+             $attendance->setUser($user);
+
+             $attendances[$attendance->getId()] = $attendance;
+         }
+
+         return $attendances;
+     }
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -103,27 +154,6 @@ class VSAttendanceModel extends VSModelERP {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
          $this->admin = VSAdmin::getAuthenticated();
-     }
-
-     public function getAll($active = false)
-     {
-         // $elements = array();
-         // $where    = array($this->_fieldPrefix . '' => );
-         // if ($active) {
-         //     $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-         // }
-         // $elements['where'] = $where;
-         // $elements['pagesize'] = ;
-         //
-         // $data     = $this->getPaging($elements);
-         // $items = array();
-         // foreach ($data as $k => $v) {
-         //     $item                     = clone $this->_entity->init($v);
-         //     $items[$item->getId()] = $item;
-         // }
-         //
-         // $this->_items = array_merge($items, $this->_items);
-         //
-         // return $items;
+         $this->modelAdmin = VSModel::load('Admin');
      }
 }

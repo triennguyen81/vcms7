@@ -2,10 +2,19 @@
 $('#frm-attend').submit(function(e) {
     e.preventDefault();
 
-    if($vsSystem.isDefined($('#note')) && $('#note').val().length < 10) {
-        $vsAdmin.showError('Bạn chưa nhập vào lý do');
-        return;
+    if($vsSystem.isDefined($('#note').val())) {
+        if($('#note').val().length < 1) {
+            $vsAdmin.showError('Bạn chưa nhập vào lý do');
+            return;
+        }
+
+        if($('#note').val().length < 5) {
+            $vsAdmin.showError('Lý do của bạn quá ngắn');
+            return;
+        }
     }
+
+    $("#btn-checking").prop('disabled', true);
 
     var $url = $(this).attr('action');
     $vsAdmin.post($url, {

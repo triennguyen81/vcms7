@@ -33,6 +33,48 @@ class VSAttendanceBackendController extends VSControllerERP {
         $this->model = VSModel::load($this);
     }
 
+    public function changeStatus() {
+        $attendanceId = $this->request->vs(2);
+
+        try {
+            $attendance = $this->model->getItem($attendanceId);
+
+            $status = $attendance->getStatus()?0:1;
+            $this->model->updateField($attendance->getId(), 'status', $status);
+
+            $actionText = 'Check out';
+            if(empty($attendance->getEndTime())) {
+                $actionText = 'Check in';
+            }
+
+            if(empty($status)) {
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('attendance_status_disapprove_success', '%s của <b>%s</b> đã được chuyển sang trạng thái chờ duyệt!'),
+                    $actionText, $attendance->user()->getFirstName().' '.$attendance->user()->getLastName()
+                ));
+            }
+            else {
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('attendance_status_approve_success', '%s của <b>%s</b> đã được duyệt thành công!'),
+                    $actionText, $attendance->user()->getFirstName().' '.$attendance->user()->getLastName()
+                ));
+            }
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('attendance/list');
+    }
+
+    public function list() {
+        $attendances = $this->model->getAll();
+
+        $this->view->render('Attendance/list', array(
+            'attendances' => $attendances
+        ));
+    }
+
     public function postAttend() {
         VSJson::process(function() {
             $isCheckedIn = true;
@@ -54,6 +96,7 @@ class VSAttendanceBackendController extends VSControllerERP {
             $attendance = $this->model->getTodayAttending();
 
             $result['html'] = $this->view->render('Attendance/panel', array(
+                'attendanceHandler' => VSAttendanceHandler::getInstance(),
                 'attendance' => $attendance
             ), false);
 
