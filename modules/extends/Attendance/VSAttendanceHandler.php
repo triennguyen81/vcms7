@@ -24,7 +24,7 @@ class VSAttendanceHandler {
         $ipAddress = VSSystem::ipAddress();
         return in_array($ipAddress, $this->__ipAddresses);
     }
-    
+
     /**
      * getInstance
      * @return $instance
@@ -40,6 +40,6 @@ class VSAttendanceHandler {
 
     private function __construct() {
         $settingIps = VSSetting::s('attendance_allowed_ips', '');
-        $this->__ipAddresses = VSString::explode($settingIps,PHP_EOL);
+        $this->__ipAddresses = VSArray::removeNull(VSString::explode($settingIps,PHP_EOL));
     }
 }
