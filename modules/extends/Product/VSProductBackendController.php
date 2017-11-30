@@ -855,6 +855,7 @@ class VSProductBackendController extends VSControllerBackend
         $product = $this->_checkRequestId();
 
         $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
+
         if ($rootCategory->size() > 100) {
             $categories = $this->modelCategory->getChildren($rootCategory->getId());
         } else {
