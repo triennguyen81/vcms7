@@ -88,7 +88,7 @@ class VSLog extends VSModelBackend
 
             // if visitor ip has exist in database
             if ($visitor = $this->getByIp($ip)) {
-                $this->updateField($visitor->getId(), 'count', $visitor->getCountAccess() + 1);
+                $this->updateField($visitor->getId(), 'count', $visitor->getCount() + 1);
             } else {
                 $data = array($this->_fieldPrefix . 'ip' => $ip);
 
@@ -129,6 +129,21 @@ class VSLog extends VSModelBackend
     public function countVisitorsOnline()
     {
         $countWhere = 'UNIX_TIMESTAMP(`' . $this->_fieldPrefix . 'updated_at`) > UNIX_TIMESTAMP() - ' . self::ONLINE_TIME;
+
+        return $this->count($countWhere);
+    }
+
+    public function countVisitorsToday()
+    {
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)="' . VSDateTime::create()->toDateString() . '"';
+
+        return $this->count($countWhere);
+    }
+
+    public function countVisitorsThisWeek()
+    {
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)>="' . VSDateTime::getStartWeek() .
+        '" AND DATE(`' . $this->_fieldPrefix . 'updated_at`)<="' . VSDateTime::getEndWeek() . '"';
 
         return $this->count($countWhere);
     }
