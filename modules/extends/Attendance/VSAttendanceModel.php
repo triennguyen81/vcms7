@@ -59,6 +59,11 @@ class VSAttendanceModel extends VSModelERP {
       * Attending process. If user has checked in do check out, otherwise check in.
       */
      public function attend($data = array()) {
+         if(empty($data['client_lan_ip']))  {
+             throw new VSException(__METHOD__.' - Client LAN IP is empty');
+         }
+
+         $clientLANIP = $data['client_lan_ip'];
          // Get current time
          $currentTime = VSDateTime::create();
 
@@ -67,6 +72,7 @@ class VSAttendanceModel extends VSModelERP {
          $attendanceHanlder = VSAttendanceHandler::getInstance();
 
          $note = '';
+
          if(!empty($data['note'])) $note = $data['note'];
 
          $status = 0;
@@ -77,7 +83,8 @@ class VSAttendanceModel extends VSModelERP {
                  'creator_id' => $this->_getCreatorId(),
                  'user_id' => $this->_getCreatorId(),
                  'start_time' => $currentTime->format(VSDateTime::DB_DATETIME),
-                 'ip_address' => VSSystem::ipAddress(),
+                 'checkin_ip' => VSSystem::ipAddress(),
+                 'checkin_lan_ip' => $clientLANIP,
                  'checkin_note' => $note,
                  'status' => $status,
              );
@@ -90,6 +97,8 @@ class VSAttendanceModel extends VSModelERP {
 
          $dataCheckOut = array(
              'end_time' => $currentTime->format(VSDateTime::DB_DATETIME),
+             'checkout_ip' => VSSystem::ipAddress(),
+             'checkout_lan_ip' => $clientLANIP,
              'checkout_note' => $note,
              'status' => $status
          );
@@ -118,7 +127,7 @@ class VSAttendanceModel extends VSModelERP {
 
          $order = ' ORDER BY '.$this->_fieldPrefix.'start_time DESC';
          $sql .= $order;
-         
+
          $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
          $attendances = [];
