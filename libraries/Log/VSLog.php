@@ -135,15 +135,15 @@ class VSLog extends VSModelBackend
 
     public function countVisitorsToday()
     {
-        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)=' . VSDateTime::create()->toDateString();
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)="' . VSDateTime::create()->toDateString() . '"';
 
         return $this->count($countWhere);
     }
 
     public function countVisitorsThisWeek()
     {
-        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)>=' . VSDateTime::getStartWeek() .
-        ' AND DATE(`' . $this->_fieldPrefix . 'updated_at`)<=' . VSDateTime::getEndWeek();
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)>="' . VSDateTime::getStartWeek() .
+        '" AND DATE(`' . $this->_fieldPrefix . 'updated_at`)<="' . VSDateTime::getEndWeek() . '"';
 
         return $this->count($countWhere);
     }
