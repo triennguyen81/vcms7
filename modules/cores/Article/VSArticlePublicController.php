@@ -106,7 +106,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Set canonical URL
         $canonical = VSURL::base();
         if (!empty($this->request->vs(0))) {
-            $canonical .= VSPath::getInstance()->getAlias($moduleName);
+            $canonical .= VSPath::getInstance()->getAlias($moduleName, VSPath::NON_REDIRECT);
         }
 
         $this->view->setCanonical($canonical);
