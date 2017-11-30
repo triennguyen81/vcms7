@@ -139,4 +139,12 @@ class VSLog extends VSModelBackend
 
         return $this->count($countWhere);
     }
+
+    public function countVisitorsThisWeek()
+    {
+        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)>=' . VSDateTime::getStartWeek() .
+        ' AND DATE(`' . $this->_fieldPrefix . 'updated_at`)<=' . VSDateTime::getEndWeek();
+
+        return $this->count($countWhere);
+    }
 }
