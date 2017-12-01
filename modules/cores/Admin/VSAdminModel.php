@@ -5,7 +5,7 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2.2
  * @since VCMS 7.0, Admin 1.0
  */
 
@@ -267,6 +267,23 @@ class VSAdminModel extends VSAdmin
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
         $conditions = [];
+        if(!empty($filters['nameprefix'])) {
+            $conditions[] = $this->_fieldPrefix.'first_name LIKE '.$this->doQuote($filters['nameprefix'].'%');
+        }
+
+        $isSearch = false;
+        if(!empty($filters['first_name'])) {
+            $conditions[] = 'MATCH('.$this->_fieldPrefix.'first_name)
+                AGAINST(' . $this->doQuote($filters['first_name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
+        if(!empty($filters['last_name'])) {
+            $conditions[] = 'MATCH('.$this->_fieldPrefix.'last_name)
+                AGAINST(' . $this->doQuote($filters['last_name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
         if (isset($filters['active']) && $filters['active'] === true) {
             $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
@@ -285,9 +302,18 @@ class VSAdminModel extends VSAdmin
             $limit = $filters['limit'];
         }
 
+        if(!empty($conditions)) $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+
         // Default order
-        $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
-        if(!empty($conditions)) $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
+        $order = '';
+        if(false === $isSearch) {
+            $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
+            if (!empty($filters['sort'])) {
+                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            }
+        }
+
+        $sql .= $order;
 
         if (false === $paging) {
             $data = $this->query($sql);

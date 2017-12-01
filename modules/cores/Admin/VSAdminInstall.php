@@ -5,7 +5,7 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.2.1
+ * @version 1.2.2
  * @since VCMS 7.0, Admin 1.0
  */
 class VSAdminInstall extends VSInstaller implements VSInstallerInterface
@@ -31,7 +31,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Admin');
         $this->_setDescription('Module quản lý Admin dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion('1.2.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Language');
         parent::__construct();
@@ -110,6 +110,15 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('url')->setVarchar(256)->addComment('Đường dẫn đến đối tượng')
                 ->addColumn('message')->setVarchar(512)->addComment('Nội dung')
                 ->addCreatedAt()->addUpdatedAt()
+        ->addVersion('1.2.2')
+            ->addTable('admin')
+                ->addIndex(array('first_name','last_name','email','phone'),'full_search')
+                ->addIndex('first_name','ft_first_name')->fullText()
+                ->addIndex('email')
+                ->addIndex('phone')
+        ->addVersion('1.2.3') // MySQL does not allow to create 2 fulltext index at once
+            ->addTable('admin')
+                ->addIndex('last_name','ft_last_name')->fullText()
         ;
 
         parent::_init();

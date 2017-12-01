@@ -5,7 +5,7 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2.2
  * @since VCMS 7.0, Admin 1.0
  */
 
@@ -544,12 +544,22 @@ class VSAdminBackendController extends VSControllerBackend
         ));
     }
 
+    public function postSearch() {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+
+        VSRedirect::to(VSRequest::vs(0) . '/all&' . $paramsString);
+    }
     /**
      * List of admins.
      */
     public function all()
     {
-        $admins = $this->model->getAll();
+        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()),array('vs','page'));
+        if(!empty($filters['sort'])) {
+            $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+        }
+
+        $admins = $this->model->getAll($filters);
         // Load failed login
         $modelFailedLogin = VSModel::load($this->model, 'FailedLogin');
         $modelFailedLogin->loadByAdmins($admins);
