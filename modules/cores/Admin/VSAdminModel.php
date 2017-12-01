@@ -284,6 +284,16 @@ class VSAdminModel extends VSAdmin
             $isSearch = true;
         }
 
+        if(!empty($filters['email'])) {
+            $conditions[] = $this->_fieldPrefix.'email LIKE '.$this->doQuote('%'.$filters['email'].'%');
+            $isSearch = true;
+        }
+
+        if(!empty($filters['phone'])) {
+            $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$filters['phone'].'%');
+            $isSearch = true;
+        }
+
         if (isset($filters['active']) && $filters['active'] === true) {
             $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
