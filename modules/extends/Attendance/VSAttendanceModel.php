@@ -95,8 +95,9 @@ class VSAttendanceModel extends VSModelERP {
              return $attendance;
          }
 
+         $endTime = $currentTime->format(VSDateTime::DB_DATETIME);
          $dataCheckOut = array(
-             'end_time' => $currentTime->format(VSDateTime::DB_DATETIME),
+             'end_time' => $endTime,
              'checkout_ip' => VSSystem::ipAddress(),
              'checkout_lan_ip' => $clientLANIP,
              'checkout_note' => $note,
