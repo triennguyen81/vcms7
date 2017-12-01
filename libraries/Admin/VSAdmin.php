@@ -83,7 +83,9 @@ class VSAdmin extends VSModelBackend
         var $baseURL = \'' . BASE_URL . '\';
         var $path = \'' . VSRequest::get('vs') . '\';
         var $langCode = \'' . VSLanguagePublic::getInstance()->getLanguage()->getCode() . '\';
-        $vs.AdminPanel();
+        $(document).ready(function(){
+            $vs.AdminPanel();
+        });
         </script>';
     }
 
