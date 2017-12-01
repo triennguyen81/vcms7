@@ -23,6 +23,8 @@ class VSAdminModel extends VSAdmin
     public $modelGroup;
     public $modelLogin;
 
+    public $admin;
+
     use VSAdminModelTrait;
 
     /**
@@ -109,10 +111,10 @@ class VSAdminModel extends VSAdmin
     private function __createSession(VSAdminEntity $admin, $remember = false)
     {
         // Generate admin token
-        $token = VSString::randomText();
+        $token  = VSString::randomText();
         $result = $this->modelLogin->addLogin($admin->getId(), $token);
 
-        if(true !== $result) {
+        if (true !== $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình ghi nhận thông tin đăng nhập', 'admin_login_add_login_error');
         }
 
@@ -201,6 +203,7 @@ class VSAdminModel extends VSAdmin
             // Check if account existed
             $admin = $this->__getByRestId($dataRoot['id']);
             if (false === $admin) {
+                // Creating it if not existed
                 $admin = $this->__createRestAccount($dataRoot);
             }
 
@@ -267,38 +270,38 @@ class VSAdminModel extends VSAdmin
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
         $conditions = [];
-        if(!empty($filters['nameprefix'])) {
-            $conditions[] = $this->_fieldPrefix.'first_name LIKE '.$this->doQuote($filters['nameprefix'].'%');
+        if (!empty($filters['nameprefix'])) {
+            $conditions[] = $this->_fieldPrefix . 'first_name LIKE ' . $this->doQuote($filters['nameprefix'] . '%');
         }
 
         $isSearch = false;
-        if(!empty($filters['first_name'])) {
-            $conditions[] = 'MATCH('.$this->_fieldPrefix.'first_name)
+        if (!empty($filters['first_name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'first_name)
                 AGAINST(' . $this->doQuote($filters['first_name']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
         }
 
-        if(!empty($filters['last_name'])) {
-            $conditions[] = 'MATCH('.$this->_fieldPrefix.'last_name)
+        if (!empty($filters['last_name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'last_name)
                 AGAINST(' . $this->doQuote($filters['last_name']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
         }
 
-        if(!empty($filters['email'])) {
-            $conditions[] = $this->_fieldPrefix.'email LIKE '.$this->doQuote('%'.$filters['email'].'%');
-            $isSearch = true;
+        if (!empty($filters['email'])) {
+            $conditions[] = $this->_fieldPrefix . 'email LIKE ' . $this->doQuote('%' . $filters['email'] . '%');
+            $isSearch     = true;
         }
 
-        if(!empty($filters['phone'])) {
-            $conditions[] = $this->_fieldPrefix.'phone LIKE '.$this->doQuote('%'.$filters['phone'].'%');
-            $isSearch = true;
+        if (!empty($filters['phone'])) {
+            $conditions[] = $this->_fieldPrefix . 'phone LIKE ' . $this->doQuote('%' . $filters['phone'] . '%');
+            $isSearch     = true;
         }
 
         if (isset($filters['active']) && $filters['active'] === true) {
             $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
 
-        if (false !== VS_REST_URL) {
+        if (false !== VS_REST_URL && !$this->admin->isRoot()) {
             $conditions[] = $this->_fieldPrefix . 'rest_id = 0';
         }
 
@@ -312,11 +315,13 @@ class VSAdminModel extends VSAdmin
             $limit = $filters['limit'];
         }
 
-        if(!empty($conditions)) $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
 
         // Default order
         $order = '';
-        if(false === $isSearch) {
+        if (false === $isSearch) {
             $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
             if (!empty($filters['sort'])) {
                 $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
@@ -463,17 +468,21 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = 'INSERT INTO ' .$this->_tableAdminRole. ' ('.$this->_prefixAdminRole.'admin_id,'.$this->_prefixAdminRole.'role_id) VALUES ';
+        $sql    = 'INSERT INTO ' . $this->_tableAdminRole . ' (' . $this->_prefixAdminRole . 'admin_id,' . $this->_prefixAdminRole . 'role_id) VALUES ';
         $values = array();
         foreach ($roleIds as $roleId) {
-            if(empty($roleId)) continue;
+            if (empty($roleId)) {
+                continue;
+            }
 
             $sql .= '(?,?),';
             $values[] = $adminId;
             $values[] = intval($roleId);
         }
 
-        if(empty($values)) return;
+        if (empty($values)) {
+            return;
+        }
 
         $sql    = rtrim($sql, ',');
         $result = $this->query($sql, $values);
@@ -611,6 +620,7 @@ class VSAdminModel extends VSAdmin
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
         $this->modelLogin = VSModel::load($this, 'Login');
+        $this->admin      = VSAdmin::getAuthenticated();
 
         if (VSModule::checkInstall('Permission')) {
             $this->modelPermission = VSModel::load('Permission');

@@ -108,6 +108,7 @@ class VSAdmin extends VSModelBackend
         foreach ($permissions as $permission) {
             $admin->setPermission($permission->getPath(), $defaultType);
         }
+
         // Loading permission assigned to group that this admin belong to
         $sql = 'SELECT p.' . $this->_prefixPermission . 'path AS path,
                 p.' . $this->_prefixPermission . 'id AS id
@@ -152,9 +153,6 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId)
     {
         $this->_authenticated = $this->getItem($adminId);
-        if (false !== VS_REST_URL && !empty($this->_authenticated->getRestId())) {
-            return;
-        }
 
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();

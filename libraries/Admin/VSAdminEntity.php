@@ -187,7 +187,7 @@ class VSAdminEntity extends VSEntity
     {
         if(false === VS_REST_URL) return $this->getId() == 1;
 
-        return $this->getRestId() > 0;
+        return $this->getRestId() == 1;
     }
 
     /**

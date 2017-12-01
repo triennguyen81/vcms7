@@ -23,9 +23,17 @@ class VSContactModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getForDownload() {
+        $data = $this->get();
+        $contacts = $this->parseEntities($data);
+
+        return $contacts;
+    }
+
     public function getAll()
     {
         $elements = array(
+            'paging' => true,
             'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
             'order'    => $this->_primaryKey . ' DESC',
         );

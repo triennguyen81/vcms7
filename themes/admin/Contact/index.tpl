@@ -8,8 +8,11 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_title_header',"Danh sách thông tin liên hệ") }}</h3>
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_company_info_button', 1) %}
-                <div class="pull-right">
-                    <a class="btn btn-primary" id="edit_info">{% lang contact_btinfo = "Thông tin công ty" %}</a>
+                <div class="pull-right btn-group">
+                    {% if SETTING.s('contact_download', 0) %}
+                    {% hasperm 'contact/download' %}<a href="{{ MODULE_URL }}download" class="btn btn-info"><i class="fa fa-download"></i> {% lang contact_btn_export = "Download" %}</a>{% endperm %}
+                    {% endif %}
+                    <a class="btn btn-primary" id="edit_info"><i class="fa fa-bank"></i> {% lang contact_btinfo = "Thông tin công ty" %}</a>
                 </div>
             {% endif %}
         </div><!-- .box-header -->

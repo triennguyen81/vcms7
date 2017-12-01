@@ -39,9 +39,50 @@ class VSContactBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function download() {
+        // Get contact list
+        $contacts = $this->model->getForDownload();
+
+        $excel = VSFileTypeExcel::create(array(
+            'author' => $this->admin->getName(),
+            'title'  => "Viet Solution Contact List",
+        ));
+
+        $excel->setActiveSheetIndex(0)
+            ->setCellValue("A1", $this->lang->t('contact_download_excel_column1', 'STT'))
+            ->setCellValue("B1", $this->lang->t('contact_download_excel_column2', 'Tên'))
+            ->setCellValue("C1", $this->lang->t('contact_download_excel_column3', 'Điện thoại'))
+            ->setCellValue("D1", $this->lang->t('contact_download_excel_column4', 'Email'))
+            ->setCellValue("E1", $this->lang->t('contact_download_excel_column5', 'Địa chỉ'))
+            ->setCellValue("F1", $this->lang->t('contact_download_excel_column6', 'Ngày nhận'))
+            ->setCellValue("G1", $this->lang->t('contact_download_excel_column7', 'Tình trạng'))
+            ->setCellValue("H1", $this->lang->t('contact_download_excel_column8', 'Tiêu đề'))
+            ;
+
+
+        $rowCount = 2;
+        foreach ($contacts as $contact) {
+            $excel->setActiveSheetIndex(0)
+                ->setCellValue("A" . $rowCount, $rowCount - 1)
+                ->setCellValue("B" . $rowCount, $contact->getName())
+                ->setCellValue("C" . $rowCount, $contact->getPhone())
+                ->setCellValue("D" . $rowCount, $contact->getEmail())
+                ->setCellValue("E" . $rowCount, $contact->getAddress())
+                ->setCellValue("F" . $rowCount, $contact->getCreatedAt())
+                ->setCellValue("G" . $rowCount, $contact->getView())
+                ->setCellValue("H" . $rowCount, $contact->getTitle());
+            $rowCount++;
+        }
+
+        $excel->getActiveSheet()->setTitle($this->lang->t('contact_download_excel_title', "Danh sách liên hệ"));
+
+        $currentTime = VSDateTime::create();
+        $fileName = $currentTime->format('Ymd').' - '.$_SERVER['HTTP_HOST'] . " - " . $this->lang->t('contact_download_excel_filename', "Danh sách liên hệ");
+        VSFileTypeExcel::download($fileName, $excel);
+    }
+
     public function index()
     {
-        // ddd($this->lang, $this->publicLang);
         $this->view->make(array(
             'items'          => $this->model->getAll(),
             'paging'         => $this->model->getPagingElements(),
@@ -51,6 +92,7 @@ class VSContactBackendController extends VSControllerBackend
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
     }
+
     public function department()
     {
         $filters = array(
