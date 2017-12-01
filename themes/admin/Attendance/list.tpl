@@ -34,8 +34,12 @@
                             {# <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> #}
                             <td>{{ row.user.getLastName }}</td>
                             <td>{{ row.user.getFirstName }}</td>
-                            <td>{{ row.getStartTime('d/m/Y H:i:s') }}</td>
-                            <td>{{ row.getEndTime('d/m/Y H:i:s') }}</td>
+                            <td>{{ row.getStartTime('d/m/Y H:i:s') }}
+                                <p class="help-block">{{ row.getCheckinIp }}<br />{{ row.getCheckinLanIp }}</p>
+                            </td>
+                            <td>{{ row.getEndTime('d/m/Y H:i:s') }}
+                                <p class="help-block">{{ row.getCheckoutIp }}<br />{{ row.getCheckoutLanIp }}</p>
+                            </td>
                             <td>{% if row.getStatus %}<span class="label label-success">Hợp lệ</span>{% else %}<span class="label label-warning">Chờ duyệt</span>{% endif %}</td>
                             <td class="btn-group">
                                 {% hasperm 'attendance/changestatus' %}
