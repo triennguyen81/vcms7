@@ -67,7 +67,7 @@ class VSAttendanceBackendController extends VSControllerERP {
         VSRedirect::to('attendance/list');
     }
 
-    public function list() {
+    public function all() {
         $attendances = $this->model->getAll();
 
         $this->view->render('Attendance/list', array(
