@@ -984,7 +984,7 @@ class VSPathModel extends VSPath
         $data['alias'] = VSString::replace($data['alias'], BASE_URL);
 
         // Slugify real & alias
-        if(!VSString::has($data['alias'],'http://') && !VSString::has($data['alias'],'http://')) {
+        if(!VSString::has($data['alias'],'http://') && !VSString::has($data['alias'],'https://')) {
             $data['alias'] = $this->doInputSlug($data['alias']);
         }
 
