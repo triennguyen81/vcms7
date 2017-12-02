@@ -454,7 +454,7 @@ class VSPathBackendController extends VSControllerBackend
         $inputAlias = VSString::replace($inputAlias, BASE_URL);
 
         // Slugify real & alias
-        if(!VSString::has($inputAlias,'http://') && !VSString::has($inputAlias,'http://')) {
+        if(!VSString::has($inputAlias,'http://') && !VSString::has($inputAlias,'https://')) {
             $inputAlias = $this->model->doInputSlug($inputAlias);
         }
 
