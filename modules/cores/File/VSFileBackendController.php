@@ -920,9 +920,9 @@ class VSFileBackendController extends VSControllerBackend
 
         $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
         $files   = $this->model->getByFolder($currentFolder, $filters);
-        foreach ($files as $v) {
+        /*foreach ($files as $v) {
             $v->getThumbURL(100, 90);
-        }
+        }*/
 
         return array(
             'path'          => $path,
