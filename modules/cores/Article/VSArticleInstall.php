@@ -5,7 +5,7 @@
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.5
+ * @version 1.5.2
  * @since VCMS 7.0, Article 1.0
  */
 
@@ -32,7 +32,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bài viết');
         $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion('1.5.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.5.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
