@@ -142,8 +142,8 @@ class VSPathModel extends VSPath
             return '';
         }
 
-        $categoryModel = VSModel::load('Category');
-        $path          = $categoryModel->getPath($categoryId);
+        $modelCategory = VSModel::load('Category');
+        $path          = $modelCategory->getPath($categoryId);
         if (empty($path)) {
             return '';
         }
@@ -290,9 +290,9 @@ class VSPathModel extends VSPath
 
         if ($this->__hasVar($slugFormat, $parentVar)) {
             // Getting parent item
-            $categoryModel = VSModel::load('Category');
+            $modelCategory = VSModel::load('Category');
 
-            $path = $categoryModel->getPath($entity->getParentId());
+            $path = $modelCategory->getPath($entity->getParentId());
 
             $parentSlug = '';
             foreach ($path as $category) {

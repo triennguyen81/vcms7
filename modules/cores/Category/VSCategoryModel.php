@@ -178,6 +178,8 @@ class VSCategoryModel extends VSCategory
         }
 
         $category = $this->updateNode($categoryId, $data);
+        // Set parent id to build slug
+        $category->setParentId($parentId);
         /*if (!empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($category, $data['files']);
