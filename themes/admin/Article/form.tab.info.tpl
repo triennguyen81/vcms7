@@ -34,8 +34,8 @@
                 </div>
                 <div class="form-group col-md-6">
                     <label for="description">{% lang article_description = 'Mô tả' %}</label>
-                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ article.getDescription|length }}</span></strong>/150</div>
-                    <textarea rows="3" class="ch-count form-control" id="description" data-max-length="150" name="description" placeholder="">{{ article.getDescription }}</textarea>
+                    <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ article.getDescription|length }}</span></strong>/320</div>
+                    <textarea rows="3" class="ch-count form-control" id="description" data-max-length="320" name="description" placeholder="">{{ article.getDescription }}</textarea>
                     <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                 </div>
             </div>

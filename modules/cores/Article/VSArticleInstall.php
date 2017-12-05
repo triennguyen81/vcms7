@@ -98,6 +98,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.5.1')
             ->addTable('articles')
                 ->modifyColumn('description')->setVarchar(160)->addComment('Thẻ meta mô tả')
+        ->addVersion('1.5.2')
+            ->addTable('articles')
+                // This update because Google now allow longer meta description
+                ->modifyColumn('description')->setVarchar(320)->addComment('Thẻ meta mô tả')
         ;
         parent::_init();
     }

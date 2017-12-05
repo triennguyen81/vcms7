@@ -36,8 +36,8 @@
             </div>
             <div class="col-md-4">
                 <div class="form-group">
-                    <label>Meta description</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-description_count">{{ seo['description']|length }}</span></strong>/150</div>
-                    <textarea id="seo-description" data-max-length="150" name="description" rows="5" class="ch-count form-control">{{ seo['description'] }}</textarea>
+                    <label>Meta description</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-description_count">{{ seo['description']|length }}</span></strong>/320</div>
+                    <textarea id="seo-description" data-max-length="320" name="description" rows="5" class="ch-count form-control">{{ seo['description'] }}</textarea>
                 </div>
             </div>
             <div class="col-md-8">
