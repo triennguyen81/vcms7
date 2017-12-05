@@ -93,7 +93,9 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-
+        // Some default settings
+        VSSetting::s('banner_fileinput_show_image', 1);
+        VSSetting::s('banner_file_image_limit', 20);
     }
 
 }

@@ -114,11 +114,9 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('admin')
                 ->addIndex(array('first_name','last_name','email','phone'),'full_search')
                 ->addIndex('first_name','ft_first_name')->fullText()
+                ->addIndex('last_name','ft_last_name')->fullText()
                 ->addIndex('email')
                 ->addIndex('phone')
-        ->addVersion('1.2.3') // MySQL does not allow to create 2 fulltext index at once
-            ->addTable('admin')
-                ->addIndex('last_name','ft_last_name')->fullText()
         ;
 
         parent::_init();

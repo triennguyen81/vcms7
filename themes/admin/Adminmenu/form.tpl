@@ -4,8 +4,8 @@
     <div class="box-header with-border">
         {% if not adminmenu.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
         {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-        <h3 class="box-title">{% if not adminmenu.getId %}{% lang adminmenu_create = "Tạo Menu mới" %}
-            {% else %}{% lang adminmenu_edit = "Chỉnh Sửa Menu: " %}<b>{{ adminmenu.title }}</b>{% endif %}
+        <h3 class="box-title">{% if not adminmenu.getId %}{% lang adminmenu_create = "Tạo menu mới" %}
+            {% else %}{% lang adminmenu_edit = "Chỉnh sửa menu: " %}<b>{{ adminmenu.title }}</b>{% endif %}
         </h3>
     </div>
     <div class="box-body">
@@ -54,12 +54,10 @@
         </div>
     </div><!-- .box-body -->
     <div class="box-footer">
-        <button type="submit" name="submit" class="btn btn-primary">
-            {% if not adminmenu.getId %}{% lang adminmenu_add_btn = "Thêm mới" %}
-            {% else %}{% lang adminmenu_edit_btn = "Sửa" %}{% endif %}
-        </button>
-        {% if not adminmenu.getId %}<button type="reset" class="btn btn-default pull-right">{% lang adminmenu_cancel_btn = "Bỏ qua" %}</button>
-        {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
+        <div class="btn-group pull-right">
+            <a href="{{ MODULE_URL }}" class="btn btn-default" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</a>
+            <button type="submit" name="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
+        </div>
     </div><!-- .box-footer -->
 </div>
 </form>

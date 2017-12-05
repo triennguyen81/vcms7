@@ -84,6 +84,8 @@ class VSInstallerData
      */
     private $__indexs = array();
 
+    private $__fulltextCount = 0;
+
     private $__dropIndexs = array();
     /**
      * Store list foreign keys of tables
@@ -494,6 +496,8 @@ class VSInstallerData
         }
 
         foreach ($versionKeys as $version) {
+            if(!isset($this->__modifyColumns[$version])) continue;
+            
             foreach ($this->__modifyColumns[$version] as $table => $columns) {
                 // Check if the table exists
                 if (!in_array($table, $tables)) {
@@ -726,7 +730,7 @@ class VSInstallerData
                 $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
             }
         }
-        
+
         // Update tables
         foreach ($this->__updates as $versionKey => $tables) {
             if (!in_array($versionKey, $versions)) {
@@ -943,6 +947,23 @@ class VSInstallerData
 
             if(!empty($columnStrings)) {
                 $sqlTable          = $this->__getQuery('alter_table');
+
+                if($this->__fulltextCount > 1) {
+                    $fulltextCount = 0;
+
+                    foreach($columnStrings as $key => $columnString) {
+                        if($fulltextCount == $this->__fulltextCount) break;
+                        if(VSString::has($columnString, 'ADD FULLTEXT')) {
+                            $fulltextCount++;
+
+                            if($fulltextCount > 1) {
+                                $this->__queries[] = sprintf($sqlTable, $table, $columnString);
+                                unset($columnStrings[$key]);
+                            }
+                        }
+                    }
+                }
+
                 $this->__queries[] = sprintf($sqlTable, $table, implode(', ', $columnStrings));
             }
         }
@@ -1269,6 +1290,7 @@ class VSInstallerData
                     return false;
                 }
                 $sqlIndex .= 'FULLTEXT';
+                $this->__fulltextCount++;
             } else {
                 $sqlIndex .= 'UNIQUE';
             }
