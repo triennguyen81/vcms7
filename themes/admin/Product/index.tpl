@@ -80,6 +80,9 @@
                     <i class="fa fa-plus"></i> {% lang product_btn_quantity = 'Cập nhật số lượng' %}
                 </a>
                 {% endif %}
+                {% if ADMIN.isRoot %}
+                <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
+                {% endif %}
                 {% hasperm 'product/add' %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
@@ -212,6 +215,9 @@
 {% endblock %}
 
 {% block custom_js %}
+{% if ADMIN.isRoot %}
+{% include 'Path/reset.modal.tpl' %}
+{% endif %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
