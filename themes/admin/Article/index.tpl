@@ -9,12 +9,12 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang article_list = 'Danh sách Bài viết' %}</h3>
             <div class="pull-right">
-                {% if ADMIN.isRoot %}
+                {% hasperm 'full' %}
                 <div class="btn-group">
                     <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
                     <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
                 </div>
-                {% endif %}
+                {% endperm %}
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
                         <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
