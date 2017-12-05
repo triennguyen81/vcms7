@@ -189,10 +189,10 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% if ADMIN.isRoot %}
+{% hasperm 'full' %}
 {% include 'Article/migrate.modal.tpl' %}
 {% include 'Path/reset.modal.tpl' %}
-{% endif %}
+{% endperm %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}

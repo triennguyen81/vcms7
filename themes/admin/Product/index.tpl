@@ -215,9 +215,9 @@
 {% endblock %}
 
 {% block custom_js %}
-{% if ADMIN.isRoot %}
+{% hasperm 'full' %}
 {% include 'Path/reset.modal.tpl' %}
-{% endif %}
+{% endperm %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
