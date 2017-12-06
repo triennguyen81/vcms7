@@ -124,12 +124,15 @@ class VSContactPublicController extends VSControllerPublic
         $errors = array();
         $valid  = array(
             'name'  => 'required',
-            'email' => 'required|valid_email',
             'title' => 'required',
         );
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_phone', 0)) {
             $valid['phone'] = 'required';
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_require_email', 1)) {
+            $valid['email'] = 'required|valid_email';
         }
 
         $postData = $this->validate->run($data, $valid, false);
