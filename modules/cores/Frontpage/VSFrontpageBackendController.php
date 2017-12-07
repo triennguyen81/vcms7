@@ -73,25 +73,17 @@ class VSFrontpageBackendController extends VSControllerBackend
             $VSNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
-                try {
-                    $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution');
-                    $rss      = VSXML::parse($response->body);
-                    $VSNews   = $rss->channel->item;
-                } catch (VSException $e) {
-
-                }
+                $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution');
+				if(false !== $response) $rss        = VSXML::parse($response->body);
+				if(false !== $rss) $VSNews = $rss->channel->item;
             }
 
             $VSTechNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
-                try {
-                    $response   = VSRequest::doGet('https://blog.vietsol.net/article/rss/article');
-                    $rss        = VSXML::parse($response->body);
-                    $VSTechNews = $rss->channel->item;
-                } catch (VSException $e) {
-
-                }
+                $response   = VSRequest::doGet('https://blog.vietsol.net/article/rss/article');
+                if(false !== $response) $rss        = VSXML::parse($response->body);
+				if(false !== $rss) $VSTechNews = $rss->channel->item;
             }
 
             // $vsnew = $rss->channel->item;
