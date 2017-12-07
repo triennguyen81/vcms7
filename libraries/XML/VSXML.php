@@ -263,12 +263,16 @@ class VSXML
         return $resultData;
     }
 
-    private function parseProcess($inputData)
+    /**
+     * Parse string with XML format to XML Object.
+     * @param  string $string
+     * @return SimpleXMLElement
+     */
+    public static function parse($string = '')
     {
-        $inputData = trim($inputData);
+        $string = trim($string);
+        $xml = simplexml_load_string($string);
 
-        $inputData = simplexml_load_string($inputData);
-
-        return $inputData;
+        return $xml;
     }
 }

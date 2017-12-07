@@ -60,7 +60,8 @@ class VSCategoryPublicController extends VSControllerPublic
             }
 
             $category = $this->model->getItem($categoryId);
-            $items = $model->getCategoryRss($category, $rssLimit);
+            $items    = $model->getCategoryRss($category, $rssLimit);
+            VSFileHandler::requestFeatured($moduleName, VSArray::keys($items));
 
             $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
 

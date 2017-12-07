@@ -46,17 +46,14 @@
           {% include "Dashboard/productStatic.tpl" %}
         {% endif %}
       <div class="col-lg-4">
-      <!-- /.box-right-->
+          <!-- /.box-right-->
+          {% include "Dashboard/news.tpl" %}
         {% include "Dashboard/analytic.tpl" %}
         {% include "Dashboard/members.tpl" %}
         {% include "Dashboard/host.tpl" %}
         {# include "Dashboard/vscontact.tpl" #}
       </div>
   </div>
-</div>
-<div class="col-lg-12">
-  <!-- /.box-bottom-->
-    {% include "Dashboard/news.tpl" %}
 </div>
 {% endblock %}
 {% block custom_js %}
