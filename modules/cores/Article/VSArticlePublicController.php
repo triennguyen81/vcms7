@@ -55,9 +55,10 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
-        
+
         $this->view->render('Article/rss', array(
             'articles' => $articles,
         ));
