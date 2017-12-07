@@ -75,7 +75,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
                 $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution');
 				if(false !== $response) $rss        = VSXML::parse($response->body);
-				if(false !== $rss) $VSTechNews = $rss->channel->item;
+				if(false !== $rss) $VSNews = $rss->channel->item;
             }
 
             $VSTechNews = null;
