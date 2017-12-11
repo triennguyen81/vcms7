@@ -13,7 +13,7 @@
             </div>
         </li>
         {% if paths[1] == 'detail' %}
-        <li><a href="{{ ADMIN_URL }}{{ paths[0] }}/edit/{{ paths[2] }}"><i class="fa fa-edit"></i> {% lang admin_panel_edit_detail = "Sửa nội dung này" %}</a></li>
+        <li><a href="{{ ADMIN_URL }}{{ paths[0] }}/edit/{{ paths[2] }}"><i class="fa fa-edit"></i> {% lang admin_panel_edit_detail = "Sửa" %}</a></li>
         {% endif %}
         {% if hasSEO %}<li><a id="seo-link" href="#"><i class="fa fa-search"></i> SEO</a></li>{% endif %}
         <li><a id="path-link" href="#"><i class="fa fa-code-fork"></i> Đường dẫn</a></li>
