@@ -57,7 +57,7 @@ class VSArticlePublicController extends VSControllerPublic
         $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
 
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
-        
+
         $this->view->render('Article/rss', array(
             'articles' => $articles,
         ));
@@ -310,7 +310,8 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Set category nav
             if (VSSetting::s($moduleName . '_public_detail_show_category_breadcrumb', 1)) {
-                $categories = $article->getParents();
+                $parentCategory = $article->firstParent();
+                $categories = $this->modelCategory->getPath($parentCategory->getId());
                 foreach ($categories as $category) {
                     if ($category->isRoot()) {
                         continue;
