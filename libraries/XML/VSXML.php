@@ -18,9 +18,9 @@ class VSXML
     }
 
     public static function readFromURL($url = '') {
-        $xml = simplexml_load_file($url);
+        $content = file_get_contents($url);
 
-        return $xml;
+        return self::parse($content);
     }
 
     /**

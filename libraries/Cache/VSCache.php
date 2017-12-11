@@ -92,7 +92,7 @@ class VSCache
         $output = file_get_contents($cachePath);
         $output = gzuncompress($output);
 
-        if(VSRequest::vs(1) != 'rss') $output .= VSAdmin::getPublicBarHTML();
+        $output .= VSAdmin::getPublicBarHTML();
 
         echo $output;
         exit();
