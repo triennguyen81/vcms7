@@ -329,12 +329,14 @@ class VSView
         $result = $template->render($viewData);
 
         if ($output) {
-            if (defined('VS_VCMS') && VSSetting::s('seo_minify_html', 0)) {
-                $result = VSHTML::minify($result);
-            }
+            if (defined('VS_VCMS')) {
+                if(VSSetting::s('seo_minify_html', 0)) {
+                    $result = VSHTML::minify($result);
+                }
 
-            if (defined('VS_VCMS') && empty(VSSetting::s('cache_html_enable', 0))) {
-                $result .= VSAdmin::getPublicBarHTML();
+                if (empty(VSSetting::s('cache_html_enable', 0))) {
+                    $result .= VSAdmin::getPublicBarHTML();
+                }
             }
 
             echo $result;
