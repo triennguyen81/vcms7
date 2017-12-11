@@ -79,7 +79,7 @@
                             </td>
                             <td>
                                 <hasperm>
-                                    <a data-objact="delete" data-objname="{{ item.getTitle }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                    <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-title="{{ item.getName }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         </tr>
