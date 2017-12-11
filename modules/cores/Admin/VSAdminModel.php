@@ -301,7 +301,7 @@ class VSAdminModel extends VSAdmin
             $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
 
-        if (false !== VS_REST_URL && !$this->admin->isRoot()) {
+        if (false !== VS_REST_URL && !$this->admin->isRoot() && !$this->admin->hasPermission('full')) {
             $conditions[] = $this->_fieldPrefix . 'rest_id = 0';
         }
 
