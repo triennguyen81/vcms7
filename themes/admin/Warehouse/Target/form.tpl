@@ -90,6 +90,6 @@ input[type=number] {
 {% endblock %}
 {% block custom_js %}
 {% include 'Warehouse/Target/form.js.tpl' %}
-{% include 'Product/Form/modal.tpl' %}
-{% include 'Product/Form/modal.js.tpl' %}
+{% include 'Warehouse/product.modal.tpl' %}
+{% include 'Warehouse/product.modal.js.tpl' %}
 {% endblock %}
