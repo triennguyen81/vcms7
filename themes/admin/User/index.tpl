@@ -42,7 +42,7 @@
                             <th style="width: 50px">{% lang global_btn_edit = "Sủa" %}</th>
                             <th style="width: 50px">{{ LANG.t('global_delete',"Xóa") }}</th>
                         </tr>
-                        {% for item in items%}
+                        {% for item in items %}
                         <tr>
                             <td>
                                 <input name="chkId[]" class="minimal chkUser" type="checkbox" value="{{ item.getId }}">
