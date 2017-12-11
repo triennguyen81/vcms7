@@ -344,4 +344,62 @@ class VSView
         return $result;
     }
 
+    /**
+     * Render output with specified custom template.
+     * @param  string $viewFile - Template file path.
+     * @param  array  $viewData - View variables.
+     * @return string   - Output result. @see VSView::__doOutput().
+     */
+    public function pureRender($viewFile, $viewData = array(), $output = true)
+    {
+        $moduleName   = VSString::removeLast($viewFile, '/');
+        $functionName = VSString::getLast($viewFile);
+
+        self::addGlobal('MODULE_URL', VSURL::base() . VSRequest::vs(0) . '/');
+        self::addGlobal('MODULE_NAME', $moduleName);
+
+        // If title is empty, set default title
+        if (empty(self::$__title) && defined('VS_VCMS')) {
+            self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+        }
+        self::addGlobal('TITLE', self::$__title);
+        // If title tag is empty, set default is title
+        if (empty(self::$__titleTag)) {
+            self::$__titleTag = self::$__title;
+        }
+
+        if (defined('VS_VCMS')) {
+            if (intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= ' - ' . VSLanguagePublic::getInstance()->t('global_page', 'Trang') . ' ' . VSRequest::get('page');
+                self::$__metaDescription .= ' - ' . VSLanguagePublic::getInstance()->t('global_page', 'Trang') . ' ' . VSRequest::get('page');
+            }
+
+            if (VSSetting::s('seo_title_include_sitename', 1)) {
+                self::$__titleTag .= ' | ' . VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            }
+
+            self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
+            self::addGlobal('META_KEYWORD', self::$__metaKeyword);
+            self::addGlobal('CANONICAL', self::$__canonical);
+        }
+
+        self::addGlobal('TITLETAG', self::$__titleTag);
+
+        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
+            // Translate module name if this request is in virutal app
+            $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
+        }
+
+        // Load template
+        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
+        // Render template
+        $result = $template->render($viewData);
+
+        if ($output) {
+            echo $result;
+            return;
+        }
+
+        return $result;
+    }
 }

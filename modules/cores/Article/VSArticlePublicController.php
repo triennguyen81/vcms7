@@ -59,10 +59,11 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
 
-        $this->view->render('Article/rss', array(
+        $this->view->pureRender('Article/rss', array(
             'articles' => $articles,
         ));
     }
+
     /**
      * Index action.
      */
