@@ -155,9 +155,9 @@ class VSArticleModel extends VSModelBackend
 
         if (!empty($data['publish'])) {
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
-            $datetime      = VSDateTime::getDateTimeString(
+            $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-            $data['published_at'] = $datetime;
+            $data['published_at'] = $datetime->format(VSDateTime::DB_DATETIME);
         }
 
         $article = parent::edit($itemId, $data);
@@ -235,14 +235,14 @@ class VSArticleModel extends VSModelBackend
         $data['author_id'] = intval($posterId);
         // Proccess publishing time
         if (empty($data['publish'])) {
-            $datetime = date('Y-m-d H:i:s', time());
+            $datetime = VSDateTime::create();
         } else {
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
-            $datetime      = VSDateTime::getDateTimeString(
+            $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
         }
 
-        $data['published_at'] = $datetime;
+        $data['published_at'] = $datetime->format(VSDateTime::DB_DATETIME);
         $data['lang']         = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         $itemId = parent::add($data);
