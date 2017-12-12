@@ -313,13 +313,15 @@ class VSArticlePublicController extends VSControllerPublic
             // Set category nav
             if (VSSetting::s($moduleName . '_public_detail_show_category_breadcrumb', 1)) {
                 $parentCategory = $article->firstParent();
-                $categories = $this->modelCategory->getPath($parentCategory->getId());
-                foreach ($categories as $category) {
-                    if ($category->isRoot()) {
-                        continue;
-                    }
+                if(!empty($parentCategory)) {
+                    $categories = $this->modelCategory->getPath($parentCategory->getId());
+                    foreach ($categories as $category) {
+                        if ($category->isRoot()) {
+                            continue;
+                        }
 
-                    $this->view->addNav($category->getTitle(), $category->getItemSlug());
+                        $this->view->addNav($category->getTitle(), $category->getItemSlug());
+                    }
                 }
             }
 
