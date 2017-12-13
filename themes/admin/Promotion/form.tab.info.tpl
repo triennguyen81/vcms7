@@ -99,7 +99,9 @@
             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
             <select class="form-control" name="coupon_code[type]" id="promotion-coupon-code-type"{{ promotion.getId ? ' disabled' }}>
                 {% for value, text in constant("VSPromotionCouponCodeType::TYPE") %}
+                {% if SETTING.s('promotion_enable_coupon_code_type_' ~ value, 1) %}
                     <option value="{{ value }}"{{ promotion.typeEntity.getType == value or (promotion.typeEntity.getType is empty and constant("VSPromotionCouponCodeType::MULTI_CODE") == value and promotion is defined) ? ' selected=""'}}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
+                {% endif %}
                 {% endfor %}
             </select>
         </div>
