@@ -231,7 +231,7 @@ class VSPromotionBackendController extends VSControllerBackend
             // Get product images if type is coupon codes
             // $productImgs = array();
             // $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($promotion->products()));
-            VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->product()));
+            VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->products()));
 
             $collaborators = array();
             if (VSModule::checkInstall('Collaborator')) {
