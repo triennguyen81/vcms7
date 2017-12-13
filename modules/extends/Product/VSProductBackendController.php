@@ -1153,15 +1153,33 @@ class VSProductBackendController extends VSControllerBackend
 
                 $this->model->start();
                 if ($product) {
-                    $this->model->edit($productId, $data);
-                    VSAlert::setSuccess($this->lang->t('product_edit_success', 'Sửa sản phẩm thành công!'));
+                    $updatedProduct = $this->model->edit($productId, $data);
+
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $product->getId(), VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $product->getTitle(), $product->getId(), $publicURL
+                    ));
+
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->editPath($product, $updatedProduct);
+                    }
                 } else {
                     $productId = $this->model->add($data);
-                    VSAlert::setSuccess($this->lang->t('product_add_success', 'Thêm Sản phẩm mới thành công!'));
-                }
-
-                if (false === $product) {
                     $product = $this->model->getItem($productId);
+
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $productId, VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('product_add_success', 'Thêm sản phẩm mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $product->getTitle(), $product->getId(), $publicURL
+                    ));
+
+                    // Add article path
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->addPath($product);
+                    }
                 }
 
                 if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
