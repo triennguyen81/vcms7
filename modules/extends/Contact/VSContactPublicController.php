@@ -96,7 +96,8 @@ class VSContactPublicController extends VSControllerPublic
         // Set canonical URL
         $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
 
-        $captcha = VSCaptcha::create();
+        $captcha = null;
+        if(VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) $captcha = VSCaptcha::create();
 
         $this->view->make(array(
             'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
