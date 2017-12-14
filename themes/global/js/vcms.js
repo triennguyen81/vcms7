@@ -27,6 +27,15 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    popUp: function($selector) {
+        if(typeof sessionStorage.poppedUp == 'undefined') sessionStorage.poppedUp = 0;
+        // No need to display if it already displayed
+        if(sessionStorage.poppedUp == 1) return;
+
+        $($selector).modal();
+
+        sessionStorage.poppedUp = 1;
+    },
     /**
      * Ajax calling with post method.
      * @return {boolean}
