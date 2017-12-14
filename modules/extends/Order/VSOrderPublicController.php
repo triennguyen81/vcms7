@@ -527,8 +527,8 @@ class VSOrderPublicController extends VSControllerPublic
         $valid  = array(
             'name'    => 'required',
             'email'   => 'required|valid_email',
-            'phone'   => 'required',
-            'address' => 'required',
+            // 'phone'   => 'required',
+            // 'address' => 'required',
         );
 
         // Validate user input info
@@ -541,7 +541,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
-                $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
+                $userInfo['name'] = trim($user->getLastName() . ' ' . $user->getFirstName());
             }
 
             if (empty($userInfo['phone'])) {
@@ -668,6 +668,7 @@ class VSOrderPublicController extends VSControllerPublic
             );
         }
 
+        $postData=$data;
         $data   = $this->validate->run($data, $valid);
         $errors = VSArray::merge($errors, $this->validate->getErrors($this));
 
@@ -760,14 +761,13 @@ class VSOrderPublicController extends VSControllerPublic
             $vars = array(
                 'cart'     => $cart,
                 'captcha'  => $captchaImg,
-                'postData' => $data,
+                'postData' => $postData,
             );
 
             VSEvent::trigger('order/receiver/postinfo');
 
             VSAlert::setError($errors);
             $this->view->render('Order/info', $vars);
-            return;
         }
     }
 
