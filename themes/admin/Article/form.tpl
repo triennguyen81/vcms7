@@ -20,7 +20,6 @@
                 {% if not article.getId %}{% lang article_create_title = 'Tạo Bài viết mới' %}
                 {% else %}{% lang article_edit_title = 'Chỉnh sửa Bài viết: ' %} <b>{{ article.getTitle }}</b>{% endif %}
             </h3>
-
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>

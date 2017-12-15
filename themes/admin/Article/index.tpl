@@ -18,7 +18,7 @@
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
                         <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                            {% lang article_btn_create = "Thêm mới" %}
+                            <i class="fa fa-plus"></i> {% lang article_btn_create = "Thêm mới" %}
                         </a>
                     </hasperm>
                 {% endperm %}
@@ -29,7 +29,7 @@
             {% include 'Article/search.form.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div class="col-md-2">
-                <div id="sticker">
+                <div id="sticker" class="btn-group">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
