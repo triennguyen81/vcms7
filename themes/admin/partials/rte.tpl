@@ -51,7 +51,14 @@ tinymce.init({
            {title: 'My page 1', value: 'https://www.tinymce.com'},
            {title: 'My page 2', value: 'https://www.ephox.com'}
         ]);
-      }
+    },
+    rel_list: [
+        {title: 'None', value: ''},
+        {title: 'Nofollow', value: 'nofollow'},
+        {title: 'Author', value: 'author'},
+        {title: 'Alternate', value: 'alternate'},
+        {title: 'External', value: 'external'}
+    ]
 });
 /**
  * Callback when VS File Browser selected file.
