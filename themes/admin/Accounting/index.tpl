@@ -33,12 +33,16 @@
                                 <p class="help-block">{{ row.getDescription }}</p>
                                 <div class="btn-group accounting-list-action-mobile">
                                     <a href="{{ MODULE_URL }}transaction/create/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
+                                    {% hasperm 'accounting/transaction/view' %}
                                     <a href="{{ MODULE_URL }}transaction/view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
+                                    {% endperm %}
                                 </div>
                             </td>
                             <td class="accounting-list-action btn-group">
                                 <a href="{{ MODULE_URL }}transaction/create/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_create_transaction = 'Ghi nhận thu/chi cho tài khoản này' %}"><i class="fa fa-exchange"></i></a>
+                                {% hasperm 'accounting/transaction/view' %}
                                 <a href="{{ MODULE_URL }}transaction/view/{{ row.getId }}" class="btn btn-info" title="{% lang accounting_view_transaction = 'Xem giao dịch của tài khoản này' %}"><i class="fa fa-list-alt"></i></a>
+                                {% endperm %}
                             </td>
                             {# <td>{{ row.currency.getIsoCode }} ({{ row.currency.getSymbol }})
                                 <p class="help-block">{{ row.currency.getTitle }}</p>

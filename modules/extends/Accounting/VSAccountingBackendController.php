@@ -274,7 +274,13 @@ class VSAccountingBackendController extends VSControllerERP
         try {
             $dateRange = $this->getDateRange();
 
-            $accountings = $this->model->getAll();
+            $dataEvent = VSEvent::trigger('admin/accounting/list');
+            $filters = array();
+            foreach($dataEvent as $data) {
+                $filters = VSArray::merge($data, $filters);
+            }
+
+            $accountings = $this->model->getAll($filters);
             $accounting = null;
             if(!empty($accountingId)) $accounting = $accountings[$accountingId];
 
@@ -412,7 +418,7 @@ class VSAccountingBackendController extends VSControllerERP
         try {
             $transaction = $this->modelTransaction->getItem($transactionId);
             $accounting = $this->model->getItem($transaction->getAccountingId());
-            
+
             $this->view->render('accounting/Transaction/form', array(
                 'accounting' => $accounting,
                 'transaction' => $transaction
