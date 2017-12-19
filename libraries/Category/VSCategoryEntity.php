@@ -13,20 +13,21 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__children = array();
+    private $__children        = array();
 
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes    = array();
+    private $__attributes = array();
 
     public function addAttributes($attributes = array())
     {
         $this->__attributes = $attributes;
     }
 
-    public function attributes() {
+    public function attributes()
+    {
         return $this->__attributes;
     }
 
@@ -49,20 +50,32 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function attributeGroup() {
+    public function attributeGroup()
+    {
         return $this->__attributeGroup;
     }
 
-    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+    public function setAttributeGroup(VSAttributeGroupEntity $group)
+    {
         $this->__attributeGroup = $group;
     }
 
-    public function children() {
+    public function children()
+    {
         return $this->__children;
     }
 
-    public function addChild(VSEntity $child) {
+    public function addChild(VSEntity $child)
+    {
         $this->__children[$child->getId()] = $child;
+    }
+
+    public function setChildren($children = array())
+    {
+        if (VSArray::valid($children) && VSArray::current($children) instanceof VSEntity) {
+            $this->__children = $children;
+        }
+
     }
 
     /**
