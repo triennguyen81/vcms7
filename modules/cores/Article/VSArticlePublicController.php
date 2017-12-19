@@ -45,7 +45,7 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function rss()
     {
-        $moduleName = strtolower($this->request->vs(2));
+        $moduleName = strtolower($this->request->vs(0));
 
         $virtuals = [];
         $rssLimit = VSSetting::s('article_rss_limit', 20);
@@ -54,7 +54,13 @@ class VSArticlePublicController extends VSControllerPublic
             $virtuals[] = $moduleName;
         }
 
-        $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
+        if (VSRequest::vs(2) == 'category' && !empty(VSRequest::vs(3))) {
+            $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
+            $articles = $this->model->getCategoryRss($category, $rssLimit);
+        } else {
+            $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
+        }
+
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
@@ -313,7 +319,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Set category nav
             if (VSSetting::s($moduleName . '_public_detail_show_category_breadcrumb', 1)) {
                 $parentCategory = $article->lastParent();
-                if(!empty($parentCategory)) {
+                if (!empty($parentCategory)) {
                     $categories = $this->modelCategory->getPath($parentCategory->getId());
                     foreach ($categories as $category) {
                         if ($category->isRoot()) {
