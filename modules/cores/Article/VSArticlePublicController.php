@@ -141,7 +141,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->error404();
         }
 
-        VSFileHandler::requestFeatured('Category', $category->getId());
+        VSFileHandler::requestFeatured('Category', array($category->getId()));
 
         $vars             = array();
         $vars['category'] = $category;
