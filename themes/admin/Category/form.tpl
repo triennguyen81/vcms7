@@ -39,6 +39,9 @@
             <label for="intro">{% lang category_intro = 'Intro' %}</label>
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
+        {% if SETTING.s(REQUEST.vs(2) ~ '_category_fileinput_show_image', 0) %}
+        <p class="help-block">{{ LANG.t(REQUEST.vs(2) ~ '_image_help', "Chọn hình ảnh từ danh sách file và sau đó check chọn ảnh làm hình đại diện (góc trên bên trái ở mỗi hình)") }}.</p>
+        {% endif %}
         {% fileinput 'category' = category.getId group='image' responsive=false alternate=REQUEST.vs(2) %}
         {% fileinput 'category' = category.getId group='icon' responsive=false alternate=REQUEST.vs(2) %}
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_allow_select_attribute', 0) %}

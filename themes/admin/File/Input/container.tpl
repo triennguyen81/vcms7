@@ -12,12 +12,10 @@
 			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ '_' ~ browserSetting.group ~ '_extension_allow') }}</small>
 		</p>
 	{% endif %}
-	{% if browserSetting.group == 'image' %}
-		{% if SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_show_dimension', 0) %}
-			<p class="help-block">
-				{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_dimension', '100x100') }}</small>
-			</p>
-		{% endif %}
+	{% if SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_show_dimension', 0) %}
+		<p class="help-block">
+			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(browserSetting.object|lower ~ (browserSetting.key ? '_' ~ browserSetting.key) ~ '_' ~ browserSetting.group ~ '_dimension', '100x100') }}</small>
+		</p>
 	{% endif %}
 </div>
 {% include 'partials/ajax.messagebox.tpl' %}
