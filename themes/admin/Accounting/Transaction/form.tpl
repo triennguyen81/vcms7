@@ -12,7 +12,6 @@
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
             <h3 class="box-title">{% lang accounting_name = 'Tài khoản' %}: <b>{{ accounting.getTitle }}</b></h3>
-            <p class="help-block inline">- {% lang accounting_current_balance = 'Số dư hiện tại' %}: <b>{{ accounting.currency.getSymbol }} {{ accounting.getBalance|number_format(2) }}</b></p>
             <p class="help-block">{{ accounting.getDescription }}</p>
         </div>
         <!-- /.box-header -->
