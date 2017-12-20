@@ -112,7 +112,7 @@ class VSPosSaleModel extends VSModelERP
 
         $item->setQuantity($quantity);
         $item->setTotal($total);
-        
+
         return $item;
     }
 
@@ -368,6 +368,11 @@ class VSPosSaleModel extends VSModelERP
         if (null !== $pos) {
             $subConditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id = ' . $pos->getId();
             $conditions[]    = 't.' . $this->_prefixTarget . 'pos_id = ' . $pos->getId();
+        } elseif (!$this->admin->hasPermission('pos/owner')) {
+            $modelPos     = VSModel::load('Pos');
+            $posIds       = $modelPos->getIdsByUser($this->admin);
+            $subConditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
+            $conditions[]    = 't.' . $this->_prefixTarget . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
         }
 
         if (null === $dateRange) {

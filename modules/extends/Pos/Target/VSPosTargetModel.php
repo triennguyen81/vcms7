@@ -168,7 +168,7 @@ class VSPosTargetModel extends VSModelBackend
 
         if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
         $sql .= ' GROUP BY t.' . $this->_fieldPrefix . 'product_id
-            ORDER BY t.' . $this->_fieldPrefix . 'product_title';
+            ORDER BY t.' . $this->_fieldPrefix . 'id';
 
         $data = $this->query($sql);
 

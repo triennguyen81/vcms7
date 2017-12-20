@@ -99,7 +99,7 @@ class VSPosSales {
         $sales = $this->_saleByDates;
         if(empty($sales)) $sales = $this->_saleByTargets;
         if(empty($sales)) $sales = $this->_records;
-        
+
         $total = 0;
         $totalQuantity = 0;
         foreach($sales as $sale) {

@@ -615,6 +615,7 @@ class VSPosBackendController extends VSControllerERP
                 $targets = $this->modelTarget->getAllGroupByProducts(array(
                     'load_product' => true,
                 ));
+                $this->modelTargetPrice->loadByTargets($targets, $dateRange);
 
                 $filters = array();
                 $posIds  = $this->model->getIdsByUser($this->admin);
