@@ -15,7 +15,7 @@
 
 	{% if SETTING.s(settingKey ~ '_show_extension_allow', 0) %}
 		<p class="help-block">
-			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s(settingKey ~ '_extension_allow') }}</small>
+			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s(settingKey ~ '_extension_allow','jpg,jpeg,png,gif') }}</small>
 		</p>
 	{% endif %}
 	{% if SETTING.s(settingKey ~ '_show_dimension', 0) %}
