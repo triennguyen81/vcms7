@@ -468,6 +468,10 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
             $this->model->end();
 
+            // Set real path of product
+            $realPath = $moduleName . '/category/' . $id;
+            // Deleting cache
+            VSCache::delete($realPath);
             $msg = sprintf($this->lang->t('edit_success', 'Danh mục %s (#%d) được cập nhật thành công!'), $title, $id);
             VSAlert::setSuccess($msg);
 
