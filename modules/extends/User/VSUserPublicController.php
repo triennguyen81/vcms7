@@ -226,7 +226,11 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function forgotPassword()
     {
-        $this->view->render('user/password.forgot');
+        $captcha = VSCaptcha::getInstance()->create();
+
+        $this->view->render('user/password.forgot', array(
+            'captcha' => $captcha->imageURL(),
+        ));
     }
 
     /**
