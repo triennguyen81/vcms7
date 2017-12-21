@@ -274,8 +274,12 @@ class VSArticleBackendController extends VSControllerBackend
 
                 if (false !== $article) {
                     $updatedArticle = $this->model->edit($article->getId(), $data);
-
-                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $article->getId(), VSPath::NON_REDIRECT);
+                    // Set real path of article
+                    $realPath = $this->request->vs(0) . '/detail/' . $article->getId();
+                    // Deleting cache
+                    VSCache::delete($realPath);
+                    // Get public URL
+                    $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_edit_success', 'Bài viết <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $article->getTitle(), $article->getId(), $publicURL

@@ -1152,10 +1152,14 @@ class VSProductBackendController extends VSControllerBackend
                 $data['special_to']   = empty($data['special_to']) ? '0000-00-00 00:00:00' : VSDateTime::parseInputDate($data['special_to']);
 
                 $this->model->start();
-                if ($product) {
+                if (false !== $product) {
                     $updatedProduct = $this->model->edit($productId, $data);
-
-                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $product->getId(), VSPath::NON_REDIRECT);
+                    // Set real path of product
+                    $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
+                    // Deleting cache
+                    VSCache::delete($realPath);
+                    // Get public URL
+                    $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $product->getTitle(), $product->getId(), $publicURL
