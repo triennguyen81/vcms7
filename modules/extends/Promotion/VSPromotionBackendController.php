@@ -56,8 +56,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 'orderCouponCodes' => $orderCouponCodes,
                 'collaborators'    => $collaborators,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('promotion');
         }
@@ -194,8 +193,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $filters['paging'] = true;
 
             $promotions = $this->model->getAll($filters);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Reset filters
             $filters           = array();
@@ -393,7 +391,7 @@ class VSPromotionBackendController extends VSControllerBackend
             if (!empty($productIds)) {
                 $modelProduct = VSModel::load('Product');
                 $products     = $modelProduct->getByIds($productIds);
-                $productImgs  = $this->modelFile->getRepresentative('Product', $productIds);
+                VSFileHandler::requestFeatured('Product', $productIds);
             }
             // Get users
             $users   = array();
@@ -407,7 +405,6 @@ class VSPromotionBackendController extends VSControllerBackend
                 'promotion'   => $promotion,
                 'products'    => $products,
                 'users'       => $users,
-                'productImgs' => $productImgs,
                 'couponCodes' => $this->modelCouponCode->getAll($promotion->getId()),
             ));
         }

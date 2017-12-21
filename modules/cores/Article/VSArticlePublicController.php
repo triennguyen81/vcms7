@@ -375,7 +375,10 @@ class VSArticlePublicController extends VSControllerPublic
         $keyword = $this->request->vs(2);
 
         try {
-            $articles = $this->model->searchTitle($keyword);
+            $articles = $this->model->searchTitle($keyword, array(
+                'pagesize' => VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10),
+                'paging'   => VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1),
+            ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }

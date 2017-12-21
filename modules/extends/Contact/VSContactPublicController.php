@@ -18,7 +18,9 @@ class VSContactPublicController extends VSControllerPublic
         $this->model = VSModel::load($this);
 
         $moduleName = VSRequest::vs(0);
-        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        if (empty($moduleName)) {
+            $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        }
 
         $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
 
@@ -28,7 +30,9 @@ class VSContactPublicController extends VSControllerPublic
     private function __initAttribute()
     {
         $moduleName = VSRequest::vs(0);
-        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        if (empty($moduleName)) {
+            $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        }
 
         if (!VSModule::checkInstall('Attribute') || !VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
             return;
@@ -87,7 +91,9 @@ class VSContactPublicController extends VSControllerPublic
     public function index()
     {
         $moduleName = VSRequest::vs(0);
-        if(empty($moduleName)) $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        if (empty($moduleName)) {
+            $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
+        }
 
         $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Liên hệ'));
         $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Liên hệ'));
@@ -96,12 +102,15 @@ class VSContactPublicController extends VSControllerPublic
         // Set canonical URL
         $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
 
-        $captcha = null;
-        if(VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) $captcha = VSCaptcha::create();
+        $captchaImg = null;
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
+            $captcha    = VSCaptcha::create();
+            $captchaImg = $captcha->imageURL();
+        }
 
         $this->view->make(array(
             'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
-            'captcha'        => $captcha->imageURL(),
+            'captcha'        => $captchaImg,
         ));
     }
 
@@ -132,7 +141,7 @@ class VSContactPublicController extends VSControllerPublic
             $valid['phone'] = 'required';
         }
 
-        if(VSSetting::s(VSRequest::vs(0).'_require_email', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_require_email', 1)) {
             $valid['email'] = 'required|valid_email';
         }
 
