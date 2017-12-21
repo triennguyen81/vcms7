@@ -44,7 +44,13 @@ class VSCache
             $keyName .= "-p-" . $page;
         }
 
-        return $keyName . self::FILE_EXTENSION;
+        $path = $keyName . self::FILE_EXTENSION;
+        $language = VSLanguagePublic::getInstance()->getLanguage();
+        if(!$language->isDefault()) {
+            $path = $language->getCode().DS.$path;
+        }
+
+        return $path;
     }
 
     /**
@@ -57,7 +63,7 @@ class VSCache
         }
 
         $filePath = $this->getFilePath();
-        $savePath = self::PATH . $filePath;
+        $savePath = self::PATH.$filePath;
 
         $dir = VSString::removeLast($savePath, "/");
         if (!VSDir::exists($dir)) {
