@@ -15,6 +15,8 @@ class VSRateEntity extends VSEntity
     public function setPoint($point = 0)
     {
         $this->__point = intval($point);
+
+        return $this;
     }
 
     public function getPoint()

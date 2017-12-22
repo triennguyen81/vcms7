@@ -50,17 +50,60 @@ class VSRatePublicController extends VSControllerPublic
     public function postLike()
     {
         VSJson::process(function () {
-            $user = $this->checkLogin();
-            $data = array(
-                'user_id'     => $user->getId(),
-                'type'        => VSRateType::LIKE,
-                'object_type' => $this->request->post('object'),
-                'object_id'   => $this->request->post('object_id'),
-            );
+            $user     = $this->checkLogin();
+            $object   = $this->request->post('object');
+            $objectId = $this->request->post('object_id');
 
-            $this->model->start();
-            $this->model->add($data);
-            $this->model->end();
+            // If user has liked, then unlike
+            if (($rateId = $this->model->checkUserLiked($user->getId(), $object, $objectId)) !== false) {
+                $this->model->start();
+                $this->model->delete($rateId);
+                $this->model->end();
+            } else {
+                $data = array(
+                    'user_id'     => $user->getId(),
+                    'type'        => VSRateType::LIKE,
+                    'object_type' => $object,
+                    'object_id'   => $objectId,
+                );
+
+                $this->model->start();
+                $this->model->add($data);
+                $this->model->end();
+            }
+
+            return array('like' => $this->model->countLikeByObject($object, $objectId));
+        });
+    }
+
+    public function postPoint()
+    {
+        VSJson::process(function () {
+            $user     = $this->checkLogin();
+            $object   = $this->request->post('object');
+            $objectId = $this->request->post('object_id');
+            $point    = $this->request->post('point');
+
+            // If user has rated point, then update new point
+            if (($rate = $this->model->getPoint($user, $object, $objectId)) !== false) {
+                $this->model->start();
+                $this->model->updatePoint($rate->getId(), $point);
+                $this->model->end();
+            } else {
+                $data = array(
+                    'user_id'     => $user->getId(),
+                    'type'        => VSRateType::POINT,
+                    'object_type' => $object,
+                    'object_id'   => $objectId,
+                );
+
+                $this->model->start();
+                $rateId = $this->model->add($data);
+                $this->model->addPoint($rateId, $point);
+                $this->model->end();
+            }
+
+            return array('like' => $this->model->countLikeByObject($object, $objectId));
         });
     }
 }
