@@ -63,4 +63,51 @@ class VSRateModel extends VSModelBackend
 
         return $item;
     }
+
+    /**
+     * Count likes by object
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return integer           Total likes of object
+     */
+    public function countLikeByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            return 0;
+        }
+
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        return $this->count(array(
+            $this->_fieldPrefix . 'type'        => VSRateType::LIKE,
+            $this->_fieldPrefix . 'object_type' => $object,
+            $this->_fieldPrefix . 'object_id'   => $objectId,
+        ));
+    }
+
+    /**
+     * Check user has liked yet
+     * @param  integer $userId   User ID
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return boolean           Return true if user has liked, false otherwise
+     */
+    public function checkUserLiked($userId = 0, $object = '', $objectId = 0)
+    {
+        if (empty($userId) || empty($object) || empty($objectId)) {
+            return false;
+        }
+
+        $userId   = intval($userId);
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        return $this->count(array(
+            $this->_fieldPrefix . 'user_id'     => $userId,
+            $this->_fieldPrefix . 'type'        => VSRateType::LIKE,
+            $this->_fieldPrefix . 'object_type' => $object,
+            $this->_fieldPrefix . 'object_id'   => $objectId,
+        )) ? true : false;
+    }
 }

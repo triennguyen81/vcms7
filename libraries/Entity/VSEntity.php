@@ -329,6 +329,19 @@ class VSEntity
     }
 
     /**
+     * Get total likes of this entity
+     * @return integer
+     */
+    public function getLike()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->countLikeByObject($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
      * Get id of this entity.
      * @return integer
      */

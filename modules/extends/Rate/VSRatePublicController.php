@@ -53,6 +53,7 @@ class VSRatePublicController extends VSControllerPublic
             $user = $this->checkLogin();
             $data = array(
                 'user_id'     => $user->getId(),
+                'type'        => VSRateType::LIKE,
                 'object_type' => $this->request->post('object'),
                 'object_id'   => $this->request->post('object_id'),
             );

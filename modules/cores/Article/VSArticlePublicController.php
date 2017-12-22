@@ -296,8 +296,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'olderArticles'        => $olderArticles,
             );
 
-            $fileHandler = VSFileHandler::requestFeatured('Article', VSArray::keys($this->model->getItems()))
-                ->request('Article', $article->getId());
+            VSFileHandler::requestFeatured('Article', VSArray::keys($this->model->getItems()))->request('Article', $article->getId());
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());
