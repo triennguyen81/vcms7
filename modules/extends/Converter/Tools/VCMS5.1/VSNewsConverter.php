@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSPageConverter
+ * Class VSNewsConverter
  * @category Module
  * @package Converter
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -9,11 +9,11 @@
  * @since VCMS 7.5, Converter 1.0
  */
 
-class VSPageConverter extends VSModelBackend
+class VSNewsConverter extends VSModelBackend
 {
     const TABLE_PREFIX          = 'vsf_';
-    protected $_sourceTableName = self::TABLE_PREFIX . 'page';
-    protected $_sourcePrefix    = 'page';
+    protected $_sourceTableName = self::TABLE_PREFIX . 'news';
+    protected $_sourcePrefix    = 'news';
 
     protected $_tableFile  = self::TABLE_PREFIX . 'file';
     protected $_prefixFile = 'file';
@@ -43,7 +43,7 @@ class VSPageConverter extends VSModelBackend
         $DB          = new VSConverterDB();
         $categorySql = 'SELECT * FROM ' . $this->_tableCategory . '
             WHERE ' . $this->_prefixCateogry . 'IsAdmin = -1
-            AND ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('pages');
+            AND ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('news');
         $dataCategory = $DB->query($categorySql);
         $DB           = null;
 
@@ -63,7 +63,7 @@ class VSPageConverter extends VSModelBackend
             $rootCategory = $modelCategory->getRoot();
             $children     = $modelCategory->getChildren($rootCategory->getId());
             foreach ($children as $child) {
-                if ($child->getKey() == 'article') {
+                if ($child->getKey() == 'news') {
                     $languageCategories = $modelCategory->getLevels($child->getId());
                     VSArray::shift($languageCategories);
                     foreach ($languageCategories as $languageCategory) {
@@ -76,7 +76,7 @@ class VSPageConverter extends VSModelBackend
             }
         }
 
-        VSSession::set('converter_page_language_data', $languageMap);
+        VSSession::set('converter_news_language_data', $languageMap);
 
         $view = VSView::getInstance();
         $view->render('Converter/map', array(
@@ -95,7 +95,7 @@ class VSPageConverter extends VSModelBackend
         }
 
         $dataMap     = VSSession::get('converter_map_data');
-        $languageMap = VSSession::get('converter_article_language_data');
+        $languageMap = VSSession::get('converter_news_language_data');
         $pageSize    = 30;
         $startRow    = $pageSize * ($page - 1);
 
@@ -110,11 +110,11 @@ class VSPageConverter extends VSModelBackend
         if (empty($data)) {
             VSAlert::setSuccess(VSString::format(
                 'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
-                'Page', 'Article'
+                'News', 'Article'
             ));
 
             VSSession::forget('converter_map_data');
-            VSSession::forget('converter_page_language_data');
+            VSSession::forget('converter_news_language_data');
             VSRedirect::to('converter/convert');
         }
         // ddd($data);
@@ -129,9 +129,6 @@ class VSPageConverter extends VSModelBackend
         VSDir::make($directory);
 
         foreach ($data as $row) {
-            // Begining transaction
-            $modelArticle->start();
-
             $fileName = ltrim($row[$this->_prefixFile . 'Name'], '~');
             // Process moving file
             $fileId      = null;
@@ -148,7 +145,7 @@ class VSPageConverter extends VSModelBackend
                     if (false !== $resultMove) {
                         $fileType = VSFileType::getByExtension($fileExtension);
 
-                        $dataFile = array(
+                        $fileId = $modelFile->add(array(
                             'name'        => $fileName,
                             'title'       => ltrim($row[$this->_prefixFile . 'Title'], '~'),
                             'extension'   => $fileExtension,
@@ -159,11 +156,7 @@ class VSPageConverter extends VSModelBackend
                             'is_deleted'  => 0,
                             'description' => $row[$this->_prefixFile . 'Intro'],
                             'created_at'  => $time->format(VSDateTime::DB_DATETIME),
-                        );
-
-                        if(empty($dataFile['type_id'])) $dataFile['type_id'] = 1;
-
-                        $fileId = $modelFile->add($dataFile);
+                        ));
                     }
                 }
             } elseif ($hasFileName) {
@@ -181,14 +174,16 @@ class VSPageConverter extends VSModelBackend
                 $langCode = $languageMap[$categoryId];
             }
 
-            $content = VSHTML::decode($row[$this->_sourcePrefix.'Content']);
-            $title = $row[$this->_sourcePrefix . 'Title'];
-            $slug = VSString::slugify($title);
-            if(empty($slug) && !empty(trim($title))) $slug = $title;
+            $content = VSHTML::decode($row[$this->_sourcePrefix . 'Content']);
+            $title   = $row[$this->_sourcePrefix . 'Title'];
+            $slug    = VSString::slugify($title);
+            if (empty($slug) && !empty(trim($title))) {
+                $slug = $title;
+            }
 
             $publishedAt = VSDateTime::createFromFormat('U', $row[$this->_sourcePrefix . 'PostDate']);
             $dataArticle = array(
-                'virtual'    => 'Article',
+                'virtual'    => 'News',
                 'title'      => $row[$this->_sourcePrefix . 'Title'],
                 'slug'       => $slug,
                 'intro'      => $row[$this->_sourcePrefix . 'Intro'],
@@ -198,7 +193,7 @@ class VSPageConverter extends VSModelBackend
                 'publish'    => true,
                 'start_date' => $publishedAt->format('d/m/Y'),
                 'hour'       => $publishedAt->format('H'),
-                'minute'   => $publishedAt->format('i'),
+                'minute'     => $publishedAt->format('i'),
                 'lang'       => $langCode,
             );
 
@@ -206,8 +201,6 @@ class VSPageConverter extends VSModelBackend
                 $articleId = $modelArticle->add($dataArticle);
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
-                // Back transaction
-                $modelArticle->back();
                 continue;
             }
 
@@ -220,7 +213,7 @@ class VSPageConverter extends VSModelBackend
                                 array(
                                     'file_id' => $fileId,
                                     'link'    => $row[$this->_prefixFile . 'Url'],
-                                )
+                                ),
                             ),
                         ),
                     ),
@@ -235,8 +228,6 @@ class VSPageConverter extends VSModelBackend
             if (!empty($categoryId)) {
                 $modelCategoryObject->addToItem(array($categoryId), $article);
             }
-            // Commit transaction
-            $modelArticle->end();
         }
 
         $totalRows = count($data);
@@ -245,10 +236,10 @@ class VSPageConverter extends VSModelBackend
             $totalRows
         ));
 
-        if($totalRows < $pageSize) {
+        if ($totalRows < $pageSize) {
             VSAlert::setSuccess(VSString::format(
                 'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
-                'Page','Article'
+                'News', 'Article'
             ));
 
             VSSession::forget('converter_is_first_time');

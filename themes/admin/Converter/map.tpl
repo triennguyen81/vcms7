@@ -11,7 +11,7 @@
         </div>
         <div class="box-body">
             <form action="{{ MODULE_URL }}map/{{ REQUEST.vs(2) }}"  method="post">
-                Chọn danh dữ liệu nguồn và dữ liệu đích tương ứng.
+                Chọn danh mục dữ liệu nguồn và dữ liệu đích tương ứng.
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>

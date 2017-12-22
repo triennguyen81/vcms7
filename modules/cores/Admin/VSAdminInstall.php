@@ -115,7 +115,6 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('first_name','last_name','email','phone'),'full_search')
                 ->addIndex('first_name','ft_first_name')->fullText()
                 ->addIndex('last_name','ft_last_name')->fullText()
-                ->addIndex('email')
                 ->addIndex('phone')
         ;
 

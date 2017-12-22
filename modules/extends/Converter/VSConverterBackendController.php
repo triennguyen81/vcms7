@@ -10,11 +10,11 @@
 
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterMapObject' . PHP_EXT;
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterDB' . PHP_EXT;
-require_once __DIR__ . DS . 'Tools' . DS . 'VQMOD2.x' . DS . 'VSModules' . PHP_EXT;
 
 class VSConverterBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    private $__toolName = '';
 
     const TOOL_PATH = __DIR__ . DS . 'Tools' . DS;
 
@@ -34,6 +34,13 @@ class VSConverterBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
+
+        $chosenToolName = VSSession::get('converter_tool_name');
+        if(!empty($chosenToolName)) {
+            // Require tool module list
+            require_once __DIR__ . DS . 'Tools' . DS . $chosenToolName . DS . 'VSModules' . PHP_EXT;
+            $this->__toolName = $chosenToolName;
+        }
 
         $methodChecker = new ReflectionMethod('VSModel', 'load');
         if ($methodChecker->isStatic()) {
@@ -100,7 +107,7 @@ class VSConverterBackendController extends VSControllerBackend
 
             foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath  = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                $converterPath  = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
                 if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);
                     VSSession::set('converter_modules', $data);
@@ -123,7 +130,7 @@ class VSConverterBackendController extends VSControllerBackend
 
         $convertModule = ucfirst($convertModule);
 
-        $converterPath = self::TOOL_PATH . 'VQMOD2.x' . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
+        $converterPath = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
         require_once $converterPath;
 
         $converterClass = 'VS' . $convertModule . 'Converter';
@@ -180,9 +187,24 @@ class VSConverterBackendController extends VSControllerBackend
     //     }
     // }
 
+    public function chooseTool() {
+        // Get tool name
+        $toolName = $this->request->vs(2);
+        VSSession::set('converter_tool_name', $toolName);
+        VSAlert::setSuccess(VSString::format(
+            $this->lang->t('converter_choose_tool_success', 'Bạn đã chọn công cụ <b>%s</b> thành công!'),
+            $toolName
+        ));
+
+        VSRedirect::to('converter');
+    }
+
     public function index()
     {
+        $toolDirectories = VSDir::allDir(self::TOOL_PATH);
+
         $this->view->make(array(
+            'tools' => $toolDirectories,
             'modules' => VSConverterModule::LIST_MODS,
         ));
     }

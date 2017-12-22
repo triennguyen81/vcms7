@@ -82,9 +82,12 @@ class VSModelBackend extends VSModel
         // Check if slug existed
         if ($this->_entity->hasField('slug')) {
             if (VSSetting::s('seo_disable_slug', 0) == 0) {
-                $result = $this->count($this->_fieldPrefix . "slug=" . $this->doQuote($data['slug']));
+                $result = $this->count($this->_fieldPrefix . 'slug=' . $this->doQuote($data['slug']));
                 if ($result > 0) {
-                    throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác", 'global_slug_duplicated');
+                    throw new VSException(
+                        'SEO link <b>%s</b> đã tồn tại, vui lòng nhập vào giá trị khác',
+                        'global_slug_duplicated', $data['slug']
+                    );
                 }
             } else {
                 $data['slug'] .= '-' . VSString::random(32);
@@ -97,7 +100,7 @@ class VSModelBackend extends VSModel
         $itemId = $this->insert($this->_entity->getMappingData());
         if (false === $itemId) {
             throw new VSException(
-                "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
+                'Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s',
                 'global_insert_item_error', get_class($this)
             );
         }
@@ -107,7 +110,7 @@ class VSModelBackend extends VSModel
         // Processing categories
         if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             $modelCategory       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($modelCategory, "Object");
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
             $this->_entity->addParentIds($categoryIds);
@@ -173,7 +176,7 @@ class VSModelBackend extends VSModel
                 || !isset($data['attribute_' . $attribute->getId() . '_time'])) {
                 continue;
             }
-            $dtString = $data['attribute_' . $attribute->getId() . '_date'] . " " . $data['attribute_' . $attribute->getId() . '_time'];
+            $dtString = $data['attribute_' . $attribute->getId() . '_date'] . ' ' . $data['attribute_' . $attribute->getId() . '_time'];
             if ($data['attribute_' . $attribute->getId() . '_date']) {
                 $dt                                   = VSDateTime::createFromFormat('d/m/Y H:i', $dtString);
                 $attributeValues[$attribute->getId()] = $dt->format('Y-m-d H:i:s');
@@ -192,7 +195,7 @@ class VSModelBackend extends VSModel
     public function edit($itemId = 0, $data = array())
     {
         if (count($data) < 0) {
-            throw new VSException("Không nhận được dữ liệu để cập nhật", 'global_item_update_no_data');
+            throw new VSException('Không nhận được dữ liệu để cập nhật', 'global_item_update_no_data');
         }
 
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
@@ -201,7 +204,7 @@ class VSModelBackend extends VSModel
         $item   = $this->parseEntity($data, $this->_fieldPrefix);
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
         }
 
         $item->setId($itemId);
@@ -233,7 +236,7 @@ class VSModelBackend extends VSModel
 
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng", 'global_update_item_status_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng', 'global_update_item_status_error');
         }
         return true;
     }
@@ -248,7 +251,7 @@ class VSModelBackend extends VSModel
     {
         $result = $this->update(array($this->_fieldPrefix . $field => $value), array($this->_primaryKey => $itemId));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
         }
 
         return $value;
@@ -267,14 +270,14 @@ class VSModelBackend extends VSModel
         // Begin transaction
         if ($this->delete($itemId) === false) {
             // $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xoá đối tượng', 'global_item_delete_error');
         }
 
         // Delete attributes
-        if (VSModule::checkInstall("Attribute")) {
+        if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute', '', true);
             $modelAttribute->removeObject($this, $itemId);
-            $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
+            $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
             $modelAttributeGroup->removeObject($this, $itemId);
         }
 
@@ -329,7 +332,7 @@ class VSModelBackend extends VSModel
     protected function insert($data = array(), $tableName = '')
     {
         if (empty($data)) {
-            throw new VSException(__METHOD__ . " - Data is empty to insert");
+            throw new VSException(__METHOD__ . ' - Data is empty to insert');
         }
 
         if (empty($tableName)) {
