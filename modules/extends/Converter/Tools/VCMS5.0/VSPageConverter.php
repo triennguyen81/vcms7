@@ -128,23 +128,25 @@ class VSPageConverter extends VSModelBackend
         $modelArticle        = VSModel::load('Article');
         $modelPath = VSModel::load('Path');
 
-        $time      = VSDateTime::create();
-        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
-        VSDir::make($directory);
-
         foreach ($data as $row) {
             // Begining transaction
             $modelArticle->start();
 
-            $fileName = ltrim($row[$this->_prefixFile . 'Name'], '~');
+            $fileName = $row[$this->_prefixFile . 'Name'];
             // Process moving file
             $fileId      = null;
             $hasFileName = $modelFile->hasName($fileName);
             if (!empty($row[$this->_prefixFile . 'Id']) && !$hasFileName) {
                 $fileExtension = $row[$this->_prefixFile . 'Type'];
-                $fileSource    = VS_UPLOAD_PATH . $row[$this->_prefixFile . 'Path'] . $fileName . '_'
+                $fileSource    = VS_UPLOAD_PATH . 'import'.DS.$row[$this->_prefixFile . 'Path'] . $fileName . '_'
                     . $row[$this->_prefixFile . 'UploadTime'] . '.' . $fileExtension;
-                $fileDestination = $directory . $fileName . '.' . $fileExtension;
+
+                $time      = VSDateTime::createFromFormat('U', $row[$this->_prefixFile . 'UploadTime']);
+                $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
+                VSDir::make($directory);
+
+                $fileExtension = ltrim($fileExtension,'.');
+                $fileDestination = $directory . $fileName . '.'.$fileExtension;
 
                 if (VSFile::isValid($fileSource)) {
                     $resultMove = VSFile::move($fileSource, $fileDestination);

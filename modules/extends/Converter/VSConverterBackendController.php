@@ -202,11 +202,15 @@ class VSConverterBackendController extends VSControllerBackend
     public function index()
     {
         $toolDirectories = VSDir::allDir(self::TOOL_PATH);
-
-        $this->view->make(array(
+        $vars = array(
             'tools' => $toolDirectories,
-            'modules' => VSConverterModule::LIST_MODS,
-        ));
+        );
+
+        if(!empty($this->__toolName)) {
+            $vars['modules'] = VSConverterModule::LIST_MODS;
+        }
+
+        $this->view->make($vars);
     }
 
     public function convertVisitor()
