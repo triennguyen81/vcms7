@@ -291,7 +291,6 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $categories = $modelCategory->getByModule($moduleName);
-
         $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
     }
     /**
@@ -302,15 +301,6 @@ class VSArticlePublicModel extends VSModelPublic
      */
     public function getItem($id = 0, $reload = false)
     {
-        if (false === $reload && isset($this->_items[$id])) {
-            $item = $this->_items[$id];
-            if (empty($item->getParents())) {
-                $this->__addCategories($item);
-            }
-
-            return $this->_items[$id];
-        }
-
         $item = parent::getItem($id, $reload);
 
         if (time() < $item->unixTime()) {
@@ -447,20 +437,19 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer $limit        - Quantity of articles.
      * @return array of VSArticleEntity.
      */
-    public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
+    public function getSameCategory(VSArticleEntity $article, $loadCategory = false, $limit = 0)
     {
-        $item = $this->getItem($id);
-        if (empty($item->parentIds())) {
+        if (empty($article->parentIds())) {
             return array();
         }
 
         $filters = array(
             'limit'         => $limit,
             'load_category' => $loadCategory,
-            'ignore_id'     => $item->getId(),
+            'ignore_id'     => $article->getId(),
         );
 
-        return $this->getByCategories($item->parentIds(), $filters);
+        return $this->getByCategories($article->parentIds(), $filters);
     }
 
     /**

@@ -200,12 +200,12 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function detail()
     {
-        $id         = intval($this->request->vs(2));
+        $articleId         = intval($this->request->vs(2));
         $moduleName = $this->request->vs(0);
 
         try {
             // Getting item to view detail
-            $article = $this->model->getItem($id);
+            $article = $this->model->getItem($articleId);
 
             if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                 $this->modelTag->loadForObjects(array($article->getId() => $article));
@@ -246,7 +246,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting same category article
             $sameCategoryArticles = array();
             if (VSSetting::s($moduleName . '_detail_show_same_category', 0)) {
-                $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
+                $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadForObjects($sameCategoryArticles);
