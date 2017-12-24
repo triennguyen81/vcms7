@@ -56,9 +56,9 @@ class VSConverterDB {
             VSRedirect::to('converter');
         }
 
-        $conn->query("SET NAMES 'utf8'");
-        $conn->query("SET CHARACTER SET utf8");
-        $conn->query("SET CHARACTER_SET_CONNECTION=utf8");
+        $conn->query("SET NAMES 'latin1'");
+        $conn->query("SET CHARACTER SET latin1");
+        $conn->query("SET CHARACTER_SET_CONNECTION=latin1");
         $conn->query("SET SQL_MODE = ''");
 
         $this->__connection = $conn;

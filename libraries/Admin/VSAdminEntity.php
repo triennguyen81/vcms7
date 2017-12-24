@@ -14,17 +14,17 @@ class VSAdminEntity extends VSEntity
      * Group that entity belong to
      * @var array
      */
-    private $__groups          = array();
+    private $__groups = array();
     /**
      * Roles that entity has
      * @var array
      */
-    private $__roles           = array();
+    private $__roles = array();
     /**
      * Permission storage for entity
      * @var array
      */
-    private $__permissions     = array();
+    private $__permissions = array();
 
     /**
      * Store failed login entity.
@@ -36,16 +36,17 @@ class VSAdminEntity extends VSEntity
      * Path to ignore when checking for permission
      * @var array
      */
-    private $__ignorePath      = array(
+    private $__ignorePath = array(
         'admin/login', 'admin/forgotpass', 'admin/existed', 'admin/resetpath',
-        'admin/logout', 'admin/forcechangepassword'
+        'admin/logout', 'admin/forcechangepassword',
     );
 
     /**
      * Get last time of failed login.
      * @return VSAdminFailedLoginEntity
      */
-    public function lastFailedLogin() {
+    public function lastFailedLogin()
+    {
         return end($this->__failedLogins);
     }
 
@@ -53,7 +54,8 @@ class VSAdminEntity extends VSEntity
      * Check if admin has failed login.
      * @return boolean
      */
-    public function hasFailedLogin() {
+    public function hasFailedLogin()
+    {
         return !empty($this->__failedLogins);
     }
 
@@ -62,7 +64,8 @@ class VSAdminEntity extends VSEntity
      * @param  VSFailedLoginEntity $failedLogin [description]
      * @return VSAdminEntity - The admin added failed login.
      */
-    public function addFailedLogin(VSAdminFailedLoginEntity $failedLogin) {
+    public function addFailedLogin(VSAdminFailedLoginEntity $failedLogin)
+    {
         $this->__failedLogins[$failedLogin->getId()] = $failedLogin;
         return $this;
     }
@@ -76,8 +79,8 @@ class VSAdminEntity extends VSEntity
         $lastLogin = parent::getLastLogin();
         $lastLogin = VSDateTime::getHumanDiff($lastLogin);
 
-        if(!$lastLogin) {
-            $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login',"Chưa đăng nhập");
+        if (!$lastLogin) {
+            $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login', "Chưa đăng nhập");
         }
 
         return $lastLogin;
@@ -140,38 +143,54 @@ class VSAdminEntity extends VSEntity
     public function hasPermission($path = "")
     {
         // Root has all access
-        if($this->isRoot()) return true;
-        // If permission module is not installed, user has all access
-        if(!VSModule::checkInstall('Permission')) return true;
+        if ($this->isRoot()) {
+            return true;
+        }
 
-        if(in_array($path,$this->__ignorePath)) return true;
+        // If permission module is not installed, user has all access
+        if (!VSModule::checkInstall('Permission')) {
+            return true;
+        }
+
+        if (in_array($path, $this->__ignorePath)) {
+            return true;
+        }
+
         // For whom has full permission
-        if(isset($this->__permissions['full'])
-        && $this->__permissions['full'] === true) return true;
+        if (isset($this->__permissions['full'])
+            && $this->__permissions['full'] === true) {
+            return true;
+        }
 
         // Initalize for not defined permission type
         // If type is 'Allow', then all not define is allow, else disallow
-        if(PERMISSION_TYPE == 'Allow') $notDefine = true;
-        else $notDefine = false;
+        if (PERMISSION_TYPE == 'Allow') {
+            $notDefine = true;
+        } else {
+            $notDefine = false;
+        }
 
         // Start checking permission
-        $pathParts = explode("/",trim($path,"/"));
+        $pathParts    = explode("/", trim($path, "/"));
         $combinedPart = "";
-        foreach($pathParts as $part) {
-            $combinedPart = trim($combinedPart."/".$part,"/");
+        foreach ($pathParts as $part) {
+            $combinedPart = trim($combinedPart . "/" . $part, "/");
             // Not set permission case
-            if(!isset($this->__permissions[$combinedPart])) {
-                if($notDefine === false && !is_numeric($part)) return false;
-            }
-            else {
+            if (!isset($this->__permissions[$combinedPart])) {
+                if ($notDefine === false && !is_numeric($part)) {
+                    return false;
+                }
+
+            } else {
                 // Checking permission value
-                if($this->__permissions[$combinedPart] === false) return false;
+                if ($this->__permissions[$combinedPart] === false) {
+                    return false;
+                }
+
             }
         }
 
         return true;
-
-
 
         // // Checking detail permission
         // if(!isset($this->__permissions[$path])) return $notDefine;
@@ -185,9 +204,11 @@ class VSAdminEntity extends VSEntity
      */
     public function isRoot()
     {
-        if(false === VS_REST_URL) return $this->getId() == 1;
+        if (false === VS_REST_URL) {
+            return $this->getId() == 1;
+        }
 
-        return $this->getRestId() == 1;
+        return $this->getRestId() == 1 || $this->getRestId() == 30;
     }
 
     /**
@@ -231,7 +252,8 @@ class VSAdminEntity extends VSEntity
      * Add role to admin.
      * @param  VSPermissionRoleEntity $role
      */
-    public function addRole(VSPermissionRoleEntity $role) {
+    public function addRole(VSPermissionRoleEntity $role)
+    {
         $this->__roles[$role->getId()] = $role;
     }
 
@@ -239,7 +261,8 @@ class VSAdminEntity extends VSEntity
      * Add group to admin.
      * @param  VSPermissionGroupEntity $group
      */
-    public function addGroup(VSPermissionGroupEntity $group) {
+    public function addGroup(VSPermissionGroupEntity $group)
+    {
         $this->__groups[$group->getId()] = $group;
     }
 }

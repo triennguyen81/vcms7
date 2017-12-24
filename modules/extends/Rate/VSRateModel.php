@@ -63,4 +63,134 @@ class VSRateModel extends VSModelBackend
 
         return $item;
     }
+
+    /**
+     * Get rating point by user and object
+     * @param  mixed   $user     User entity
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return VSRateEntity      Rate entity with point
+     */
+    public function getPoint($user, $object = '', $objectId = 0)
+    {
+        if ($user instanceof VSUserEntity || empty($object) || empty($objectId)) {
+            return false;
+        }
+
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' r' .
+        'LEFT JOIN ' . $this->_pointTable . ' p ' .
+        'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
+        'WHERE ' . $this->_fieldPrefix . 'user_id=' . $user->getId() . ' ' .
+        'AND ' . $this->_fieldPrefix . 'type=' . VSRateType::POINT . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_type=' . $this->doQuote($object) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_id=' . $objectId;
+
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->parseEntity($data[0])->setPoint($data[0][$this->_prefixPoint . 'value']);
+    }
+
+    /**
+     * Add rate point
+     * @param integer $rateId Rate ID
+     * @param float   $point  Point
+     */
+    public function addPoint($rateId = 0, $point = 0)
+    {
+        $this->insert(
+            array(
+                $this->_prefixPoint . 'rate_id' => intval($rateId),
+                $this->_prefixPoint . 'value'   => floatval($point),
+            ),
+            $this->_pointTable
+        );
+    }
+
+    /**
+     * Count likes by object
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return integer           Total likes of object
+     */
+    public function countLikeByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            return 0;
+        }
+
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        return $this->count(
+            $this->_fieldPrefix . 'type=' . VSRateType::LIKE .
+            ' AND ' . $this->_fieldPrefix . 'object_type=' . $this->doQuote($object) .
+            ' AND ' . $this->_fieldPrefix . 'object_id=' . $objectId
+        );
+    }
+
+    /**
+     * Check user has liked yet
+     * @param  integer $userId   User ID
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return Rate ID|boolean - Return Rate ID if user has liked, false otherwise
+     */
+    public function checkUserLiked($userId = 0, $object = '', $objectId = 0)
+    {
+        if (empty($userId) || empty($object) || empty($objectId)) {
+            throw new VSException('User ID or Object or Object ID is empty');
+        }
+
+        $userId   = intval($userId);
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'user_id'     => $userId,
+            $this->_fieldPrefix . 'type'        => VSRateType::LIKE,
+            $this->_fieldPrefix . 'object_type' => $object,
+            $this->_fieldPrefix . 'object_id'   => $objectId,
+        ));
+
+        if (empty($data)) {
+            return false;
+        }
+
+        return $data[0][$this->_primaryKey];
+    }
+
+    /**
+     * Add data to table.
+     * @param array $data
+     * @return integer - Id of data added to table.
+     * @throws VSException
+     */
+    public function add($data = array())
+    {
+        if (isset($data['object_type']) && !empty($data['object_type'])) {
+            $data['object_type'] = VSVirtual::translateModule($data['object_type']);
+        }
+
+        if (isset($data['object_id']) && !empty($data['object_id'])) {
+            $data['object_id'] = intval($data['object_id']);
+        }
+
+        return parent::add($data);
+    }
+
+    public function updatePoint($rateId = 0, $point = 0)
+    {
+        $this->update(
+            array($this->_prefixPoint . 'value' => intval($point)),
+            array($this->_prefixPoint . 'rate_id' => intval($rateId)),
+            '', $this->_pointTable
+        );
+    }
 }

@@ -42,8 +42,8 @@ class VSPageConverter extends VSModelBackend
     {
         $DB          = new VSConverterDB();
         $categorySql = 'SELECT * FROM ' . $this->_tableCategory . '
-            WHERE ' . $this->_prefixCateogry . 'IsAdmin = -1
-            AND ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('pages');
+            WHERE ' . $this->_prefixCateogry . 'Status = 0
+            AND ' . $this->_prefixCateogry . 'Position = \'@00000\'';
         $dataCategory = $DB->query($categorySql);
         $DB           = null;
 
@@ -85,10 +85,13 @@ class VSPageConverter extends VSModelBackend
         ));
     }
 
+    /**
+     * Run method to convert data for Page module.
+     */
     public function run()
     {
         $page = intval(VSRequest::get('page'));
-
+        // If page is empty, first render mapping category page
         if (empty($page)) {
             $this->__mapCategories();
             return;
@@ -123,24 +126,27 @@ class VSPageConverter extends VSModelBackend
         $modelCategory       = VSModel::load('Category');
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
         $modelArticle        = VSModel::load('Article');
-
-        $time      = VSDateTime::create();
-        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
-        VSDir::make($directory);
+        $modelPath = VSModel::load('Path');
 
         foreach ($data as $row) {
             // Begining transaction
             $modelArticle->start();
 
-            $fileName = ltrim($row[$this->_prefixFile . 'Name'], '~');
+            $fileName = $row[$this->_prefixFile . 'Name'];
             // Process moving file
             $fileId      = null;
             $hasFileName = $modelFile->hasName($fileName);
             if (!empty($row[$this->_prefixFile . 'Id']) && !$hasFileName) {
                 $fileExtension = $row[$this->_prefixFile . 'Type'];
-                $fileSource    = VS_UPLOAD_PATH . $row[$this->_prefixFile . 'Path'] . $fileName . '_'
+                $fileSource    = VS_UPLOAD_PATH . 'import'.DS.$row[$this->_prefixFile . 'Path'] . $fileName . '_'
                     . $row[$this->_prefixFile . 'UploadTime'] . '.' . $fileExtension;
-                $fileDestination = $directory . $fileName . '.' . $fileExtension;
+
+                $time      = VSDateTime::createFromFormat('U', $row[$this->_prefixFile . 'UploadTime']);
+                $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
+                VSDir::make($directory);
+
+                $fileExtension = ltrim($fileExtension,'.');
+                $fileDestination = $directory . $fileName . '.'.$fileExtension;
 
                 if (VSFile::isValid($fileSource)) {
                     $resultMove = VSFile::move($fileSource, $fileDestination);
@@ -183,7 +189,7 @@ class VSPageConverter extends VSModelBackend
 
             $content = VSHTML::decode($row[$this->_sourcePrefix.'Content']);
             $title = $row[$this->_sourcePrefix . 'Title'];
-            $slug = VSString::slugify($title);
+            $slug = $modelPath->doSlug($title);
             if(empty($slug) && !empty(trim($title))) $slug = $title;
 
             $publishedAt = VSDateTime::createFromFormat('U', $row[$this->_sourcePrefix . 'PostDate']);
@@ -204,6 +210,13 @@ class VSPageConverter extends VSModelBackend
 
             try {
                 $articleId = $modelArticle->add($dataArticle);
+                // Add article path
+                if (VSSetting::s('path_auto_add', 1)) {
+                    $article = $modelArticle->getItem($articleId);
+
+                    $modelPath = VSModel::load('Path');
+                    $modelPath->addPath($article);
+                }
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
                 // Back transaction
