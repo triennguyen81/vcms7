@@ -73,7 +73,7 @@ class VSRateModel extends VSModelBackend
      */
     public function getPoint($user, $object = '', $objectId = 0)
     {
-        if ($user instanceof VSUserEntity || empty($object) || empty($objectId)) {
+        if (!($user instanceof VSUserEntity) || empty($object) || empty($objectId)) {
             return false;
         }
 
@@ -144,7 +144,7 @@ class VSRateModel extends VSModelBackend
         $this->insert(
             array(
                 $this->_prefixPoint . 'rate_id' => intval($rateId),
-                $this->_prefixPoint . 'value'   => floatval($point),
+                $this->_prefixPoint . 'value'   => intval($point) . '.00',
             ),
             $this->_pointTable
         );
@@ -250,7 +250,7 @@ class VSRateModel extends VSModelBackend
     public function updatePoint($rateId = 0, $point = 0)
     {
         $this->update(
-            array($this->_prefixPoint . 'value' => intval($point)),
+            array($this->_prefixPoint . 'value' => intval($point) . '.00'),
             array($this->_prefixPoint . 'rate_id' => intval($rateId)),
             '', $this->_pointTable
         );

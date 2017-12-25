@@ -1171,7 +1171,7 @@ class VSProductBackendController extends VSControllerBackend
                     }
                 } else {
                     $productId = $this->model->add($data);
-                    $product = $this->model->getItem($productId);
+                    $product   = $this->model->getItem($productId);
 
                     $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $productId, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
