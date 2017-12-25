@@ -65,7 +65,7 @@ class VSRateModel extends VSModelBackend
     }
 
     /**
-     * Get rating point by user and object
+     * Get rate point by user and object
      * @param  mixed   $user     User entity
      * @param  string  $object   Object type
      * @param  integer $objectId Object ID
@@ -80,7 +80,7 @@ class VSRateModel extends VSModelBackend
         $object   = VSVirtual::translateModule($object);
         $objectId = intval($objectId);
 
-        $sql = 'SELECT * FROM ' . $this->_tableName . ' r' .
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
         'LEFT JOIN ' . $this->_pointTable . ' p ' .
         'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
         'WHERE ' . $this->_fieldPrefix . 'user_id=' . $user->getId() . ' ' .
@@ -98,6 +98,43 @@ class VSRateModel extends VSModelBackend
     }
 
     /**
+     * Get point average of any object
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return float
+     */
+    public function getPointAverage($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            return 0;
+        }
+
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
+        'LEFT JOIN ' . $this->_pointTable . ' p ' .
+        'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
+        'WHERE ' . $this->_fieldPrefix . 'type=' . VSRateType::POINT . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_type=' . $this->doQuote($object) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_id=' . $objectId;
+
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return 0;
+        }
+
+        $totalPoint = 0;
+
+        foreach ($data as $v) {
+            $totalPoint += $v[$this->_prefixPoint . 'value'];
+        }
+
+        return floatval($totalPoint / count($data));
+    }
+
+    /**
      * Add rate point
      * @param integer $rateId Rate ID
      * @param float   $point  Point
@@ -111,6 +148,31 @@ class VSRateModel extends VSModelBackend
             ),
             $this->_pointTable
         );
+    }
+
+    /**
+     * Count number of user has rated point of any object
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return integer
+     */
+    public function countRatedPoint($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            return 0;
+        }
+
+        $object   = VSVirtual::translateModule($object);
+        $objectId = intval($objectId);
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
+        'LEFT JOIN ' . $this->_pointTable . ' p ' .
+        'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
+        'WHERE ' . $this->_fieldPrefix . 'type=' . VSRateType::POINT . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_type=' . $this->doQuote($object) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'object_id=' . $objectId;
+
+        return count($this->query($sql));
     }
 
     /**

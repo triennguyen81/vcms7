@@ -342,6 +342,32 @@ class VSEntity
     }
 
     /**
+     * Get total user has rated point
+     * @return [type] [description]
+     */
+    public function getTotalRatedPoint()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->countRatedPoint($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
+     * Get point average of this entity has rated
+     * @return [type] [description]
+     */
+    public function getRatePointAverage()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->getPointAverage($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
      * Get rate points of this entity
      * @param VSUserEntity $user User entity
      * @return integer
