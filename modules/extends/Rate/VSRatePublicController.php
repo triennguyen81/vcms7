@@ -110,11 +110,14 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->end();
             }
 
-            return array('message' => vsprintf($this->lang->t('rate_point',
-                '%s điểm/%d người đánh giá'), array(
-                $this->model->getPointAverage($object, $objectId),
-                $this->model->countRatedPoint($object, $objectId),
-            )));
+            $average = $this->model->getPointAverage($object, $objectId);
+            $total   = $this->model->countRatedPoint($object, $objectId);
+
+            return array(
+                'message' => sprintf($this->lang->t('rate_point', '%s điểm/%d người đánh giá'), $average, $total),
+                'average' => $average,
+                'total'   => $total,
+            );
         });
     }
 

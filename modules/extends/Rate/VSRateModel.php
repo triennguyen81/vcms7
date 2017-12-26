@@ -131,7 +131,7 @@ class VSRateModel extends VSModelBackend
             $totalPoint += $v[$this->_prefixPoint . 'value'];
         }
 
-        return VSNumber::roundMiddle($totalPoint / count($data));
+        return floatval($totalPoint / count($data));
     }
 
     /**
