@@ -375,7 +375,13 @@ class VSEntity
     public function getRatePoint($user)
     {
         if (VSModule::checkInstall('Rate')) {
-            return VSModel::load('Rate')->getPoint($user, $this->getModuleName(), $this->getId());
+            $rate = VSModel::load('Rate')->getPoint($user, $this->getModuleName(), $this->getId());
+
+            if ($rate === false) {
+                return 0;
+            }
+
+            return $rate->getPoint();
         }
 
         return 0;

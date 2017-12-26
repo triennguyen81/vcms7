@@ -131,7 +131,7 @@ class VSRateModel extends VSModelBackend
             $totalPoint += $v[$this->_prefixPoint . 'value'];
         }
 
-        return floatval($totalPoint / count($data));
+        return VSNumber::roundMiddle($totalPoint / count($data));
     }
 
     /**
@@ -141,10 +141,14 @@ class VSRateModel extends VSModelBackend
      */
     public function addPoint($rateId = 0, $point = 0)
     {
+        if (!is_float($point)) {
+            $point = intval($point) . '.00';
+        }
+
         $this->insert(
             array(
                 $this->_prefixPoint . 'rate_id' => intval($rateId),
-                $this->_prefixPoint . 'value'   => intval($point) . '.00',
+                $this->_prefixPoint . 'value'   => $point,
             ),
             $this->_pointTable
         );
@@ -249,8 +253,12 @@ class VSRateModel extends VSModelBackend
 
     public function updatePoint($rateId = 0, $point = 0)
     {
+        if (!is_float($point)) {
+            $point = intval($point) . '.00';
+        }
+
         $this->update(
-            array($this->_prefixPoint . 'value' => intval($point) . '.00'),
+            array($this->_prefixPoint . 'value' => $point),
             array($this->_prefixPoint . 'rate_id' => intval($rateId)),
             '', $this->_pointTable
         );

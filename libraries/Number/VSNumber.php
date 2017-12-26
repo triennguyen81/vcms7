@@ -35,8 +35,8 @@ class VSNumber
         return floor($number);
     }
 
-    public static function roundMiddle($number = 0)
+    public static function roundMiddle($number = 0, $precision = 2)
     {
-        return round($number);
+        return round($number, $precision);
     }
 }
