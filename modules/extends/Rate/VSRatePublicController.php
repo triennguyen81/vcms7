@@ -86,13 +86,16 @@ class VSRatePublicController extends VSControllerPublic
             $rate     = $this->model->getPoint($user, $object, $objectId);
             // If user has rated point, then update new point
             if (($rate = $this->model->getPoint($user, $object, $objectId)) !== false) {
-                /*return array(
-                'status'  => false,
-                'message' => $this->lang->t('rate_error_point_duplicate', 'Bạn đã đánh giá đối tượng này rồi'),
-                );*/
-                $this->model->start();
-                $this->model->updatePoint($rate->getId(), $point);
-                $this->model->end();
+                if (VSSetting::s($object . '_allow_update_rate_point', 1)) {
+                    $this->model->start();
+                    $this->model->updatePoint($rate->getId(), $point);
+                    $this->model->end();
+                } else {
+                    return array(
+                        'status'  => false,
+                        'message' => $this->lang->t('rate_error_point_duplicate', 'Bạn đã đánh giá đối tượng này rồi'),
+                    );
+                }
             } else {
                 $data = array(
                     'user_id'     => $user->getId(),
