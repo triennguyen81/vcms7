@@ -472,8 +472,10 @@ class VSCategoryBackendController extends VSControllerBackend
             $realPath = $moduleName . '/category/' . $id;
             // Deleting cache
             VSCache::delete($realPath);
-            $msg = sprintf($this->lang->t('edit_success', 'Danh mục %s (#%d) được cập nhật thành công!'), $title, $id);
-            VSAlert::setSuccess($msg);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('edit_success', 'Danh mục <b>%s (#%d)</b> được cập nhật thành công!'),
+                $title, $id
+            ));
 
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {

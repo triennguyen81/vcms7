@@ -9,6 +9,7 @@
  * @version 1.5
  * @since VCMS 7.0, Article 1.0
  */
+
 class VSArticlePublicController extends VSControllerPublic
 {
     private static $__instance = null;
