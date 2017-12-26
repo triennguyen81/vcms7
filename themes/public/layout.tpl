@@ -24,7 +24,7 @@
             <meta name="keyword" content="{{ META_KEYWORD }}">
         {% endif %}
         <base href="{{ ROOT_URL }}" >
-        <link href="{{ CANONICAL }}" rel="canonical">
+        {% include 'partials/link.rel.tpl' %}
         {% if SETTING.s('global_favicon_url') is not empty %}
             <link rel="shortcut icon" href="{{ BASE_URL }}favicon.ico" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
         {% endif %}

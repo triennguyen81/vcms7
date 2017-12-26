@@ -1,3 +1,9 @@
+{#
+* Usage:
+* 1. Copy this file to partials folder of using theme.
+* 2. Put the code {% include 'partials/link.rel.tpl' %} below <base> tag on the <head> of layout.tpl.
+* 3. Remember to remove the <link href="{{ CANONICAL }}" rel="canonical"> in layout.tpl.
+#}
 <link href="{{ CANONICAL }}" rel="canonical">
 {# for prev & next #}
 {% if paging is not empty %}
