@@ -58,7 +58,11 @@ class VSCache
      */
     public function save()
     {
-        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
+        // Put some ignore action here
+        $ignoreModules = array('contact');
+        $ignoreActions = array('search');
+        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))
+        || in_array(VSRequest::vs(0), $ignoreModules) || in_array(VSRequest::vs(1), $ignoreActions)) {
             return;
         }
 
