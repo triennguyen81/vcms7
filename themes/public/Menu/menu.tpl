@@ -27,7 +27,7 @@
         <ul>
         {% endif %}
         <li{{ item.getModuleSlug == REQUEST.vs(0) ? ' class="active"' }}>
-            <a href="{{ BASE_URL ~ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
+            <a href="{{ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
                 {{ item.getTitle }}
             </a>
         {% set openLi = openLi+1 %}
@@ -79,7 +79,7 @@
             <ul>
             {% endif %}
             <li{{ item.getModuleSlug == REQUEST.vs(0) ? ' class="active"' }}>
-                <a href="{{ BASE_URL ~ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
+                <a href="{{ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
                     {{ item.getTitle }}
                 </a>
             {% set openLi = openLi+1 %}
