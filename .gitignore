@@ -33,3 +33,5 @@ exchange-detail.php
 /google*.html
 /wp-content
 /wp-content/*
+/livechat
+/livechat/*
