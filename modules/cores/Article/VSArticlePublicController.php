@@ -201,7 +201,7 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function detail()
     {
-        $articleId         = intval($this->request->vs(2));
+        $articleId  = intval($this->request->vs(2));
         $moduleName = $this->request->vs(0);
 
         try {
@@ -226,7 +226,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $article->addArticles($relatedArticles);
             }
 
-            if (!empty($article->getAuthorId()) && VSSetting::s($moduleName . '_detail_load_author', 0)) {
+            if (!empty($article->getAuthorId()) && VSSetting::s($moduleName . '_public_detail_load_author', 0)) {
                 $modelAdmin = VSModel::load('Admin');
                 $author     = $modelAdmin->getItem($article->getAuthorId());
                 $article->setAuthor($author);
@@ -243,10 +243,10 @@ class VSArticlePublicController extends VSControllerPublic
                 $modelAttribute->loadForObjects(array($article->getId() => $article));
             }
 
-            $limit = VSSetting::s($moduleName . '_detail_other_limit', 5);
+            $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
             // Getting same category article
             $sameCategoryArticles = array();
-            if (VSSetting::s($moduleName . '_detail_show_same_category', 0)) {
+            if (VSSetting::s($moduleName . '_public_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
@@ -256,8 +256,8 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Get recent articles
             $recentArticles = array();
-            if (VSSetting::s($moduleName . '_detail_show_recent_article', 0)) {
-                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+            if (VSSetting::s($moduleName . '_public_detail_show_recent_article', 0)) {
+                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadForObjects($recentArticles);
@@ -266,7 +266,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Get older articles
             $olderArticles = array();
-            if (VSSetting::s($moduleName . '_detail_show_older_article', 0)) {
+            if (VSSetting::s($moduleName . '_public_detail_show_older_article', 0)) {
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
