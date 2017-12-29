@@ -32,6 +32,7 @@ class VSBusinessBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model = VSModel::load($this);
+        $this->modelCategory = VSModel::load('Category');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Doanh nghiệp/chi nhánh/văn phòng'), $link);
@@ -110,14 +111,23 @@ class VSBusinessBackendController extends VSControllerBackend
      */
     public function edit() {
         $business   = $this->_checkRequestId();
-        $this->view->render("Business/form",array('business'=>$business));
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+
+        $this->view->render('Business/form',array(
+            'business' => $business,
+            'categories' => $categories
+        ));
     }
 
     /**
      * Add action.
      */
     public function add() {
-        $this->view->render("Business/form");
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+
+        $this->view->render('Business/form', array(
+            'categories' => $categories
+        ));
     }
 
     /**
@@ -156,21 +166,21 @@ class VSBusinessBackendController extends VSControllerBackend
                 if ($business) {
                     $this->model->edit($businessId, $data);
                     VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('business_edit_success', "Sửa doanh nghiệp <b>%s (#%d)</b> thành công!"),
+                        $this->lang->t('business_edit_success', 'Sửa doanh nghiệp <b>%s (#%d)</b> thành công!'),
                         $business->getName(), $business->getId()
                     ));
                 } else {
                     $businessId = $this->model->add($data);
                     $business = $this->model->getItem($businessId);
                     VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('business_add_success', "Thêm doanh nghiệp mới <b>%s (#%d)</b> thành công!"),
+                        $this->lang->t('business_add_success', 'Thêm doanh nghiệp mới <b>%s (#%d)</b> thành công!'),
                         $business->getName(), $business->getId()
                     ));
                 }
 
                 $this->model->end();
 
-                VSRedirect::to("business");
+                VSRedirect::to('business');
             } catch (VSException $e) {
                 $this->model->back();
                 $errors[] = $e->message();

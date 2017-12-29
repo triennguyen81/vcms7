@@ -18,6 +18,8 @@ class VSBusinessModel extends VSModelBackend
     protected $_tableObject = TABLE_PREFIX.'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
 
+    protected $_useCategory = true;
+    
     /**
      * Delete related products with specified list of id of an object.
      * @param  mixed  $object     - String of object name or instance of object.
