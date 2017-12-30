@@ -6,7 +6,7 @@
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  * @since VCMS 7.2, Attribute 1.0
  */
 
@@ -30,11 +30,11 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Thuộc tính đối tượng");
-        $this->_setDescription("Module quản lý Thuộc tính dành cho quản trị viên VCMS");
+        $this->_setTitle('Thuộc tính đối tượng');
+        $this->_setDescription('Module quản lý Thuộc tính dành cho quản trị viên VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -47,7 +47,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
         /**
          * Table store attribute data.
          */
@@ -127,6 +127,9 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             // ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
             // ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
             // ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('attributes')
+                ->addColumn('help')->setVarchar(255)->addComment('Nội dung hướng dẫn')
         ;
 
         parent::_init();

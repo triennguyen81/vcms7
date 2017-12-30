@@ -107,7 +107,7 @@ class VSArticlePublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         if (VSSetting::s($moduleName . '_public_view_index_load_tags', 0)) {
-            $this->modelTag->loadForObjects($articles);
+            $this->modelTag->loadByObjects($articles);
         }
 
         $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Bài viết'));
@@ -173,7 +173,7 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         if (VSSetting::s($moduleName . '_public_view_category_load_tags', 0)) {
-            $this->modelTag->loadForObjects($articles);
+            $this->modelTag->loadByObjects($articles);
         }
 
         // Set category nav
@@ -209,7 +209,7 @@ class VSArticlePublicController extends VSControllerPublic
             $article = $this->model->getItem($articleId);
 
             if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                $this->modelTag->loadForObjects(array($article->getId() => $article));
+                $this->modelTag->loadByObjects(array($article->getId() => $article));
             }
 
             // This script moved to here from VSArticlePublicModel::getItem()
@@ -220,7 +220,7 @@ class VSArticlePublicController extends VSControllerPublic
                 ));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                    $this->modelTag->loadForObjects($relatedArticles);
+                    $this->modelTag->loadByObjects($relatedArticles);
                 }
 
                 $article->addArticles($relatedArticles);
@@ -240,7 +240,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::load('Attribute');
-                $modelAttribute->loadForObjects(array($article->getId() => $article));
+                $modelAttribute->loadByObjects(array($article->getId() => $article));
             }
 
             $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
@@ -250,7 +250,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                    $this->modelTag->loadForObjects($sameCategoryArticles);
+                    $this->modelTag->loadByObjects($sameCategoryArticles);
                 }
             }
 
@@ -260,7 +260,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                    $this->modelTag->loadForObjects($recentArticles);
+                    $this->modelTag->loadByObjects($recentArticles);
                 }
             }
 
@@ -286,7 +286,7 @@ class VSArticlePublicController extends VSControllerPublic
                 }
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                    $this->modelTag->loadForObjects($olderArticles);
+                    $this->modelTag->loadByObjects($olderArticles);
                 }
             }
 
@@ -393,7 +393,7 @@ class VSArticlePublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         if (VSSetting::s($moduleName . '_public_view_search_load_tags', 0)) {
-            $this->modelTag->loadForObjects($articles);
+            $this->modelTag->loadByObjects($articles);
         }
 
         $this->view->render('Article/search', array(

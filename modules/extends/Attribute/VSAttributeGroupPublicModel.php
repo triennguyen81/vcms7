@@ -43,7 +43,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * @param  array  $objects - List of objects.
      * @return array          - List of objects with loaded group.
      */
-    public function loadForObjects($objects = array())
+    public function loadByObjects($objects = array())
     {
         if (empty($objects)) {
             return;

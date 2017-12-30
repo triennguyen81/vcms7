@@ -9,13 +9,13 @@
  * @version 1.0
  */
 
-require_once 'VSAttributeTrait.php';
+require_once __DIR__ . DS . 'Trait' . DS . 'VSModel' . PHP_EXT;
 require_once __DIR__ . DS . 'VSAttributeType' . PHP_EXT;
 require_once 'VSAttribute.php';
 
 class VSAttributeModel extends VSModelBackend
 {
-    use VSAttributeTrait;
+    use VSAttributeModelTrait;
 
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
@@ -63,7 +63,7 @@ class VSAttributeModel extends VSModelBackend
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded attributes and their values.
      */
-    public function loadForObjects($objects = array())
+    public function loadByObjects($objects = array())
     {
         if (empty($objects)) {
             return;
@@ -305,7 +305,7 @@ class VSAttributeModel extends VSModelBackend
         $attributes = $this->parseEntities($data);
 
         if (!isset($filters['load_item']) || $filters['load_item'] !== false) {
-            $this->_modelItem->loadForAttributes($attributes);
+            $this->_modelItem->loadByAttributes($attributes);
         }
 
         return $attributes;

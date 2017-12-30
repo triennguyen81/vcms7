@@ -118,7 +118,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  array  $attributes - List of attributes.
      * @return array - List of VSAttributeEntity with loaded items.
      */
-    public function loadForAttributes($attributes = array())
+    public function loadByAttributes($attributes = array())
     {
         if (empty($attributes)) {
             return;

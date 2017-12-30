@@ -34,6 +34,11 @@
                         <label for="attribute_title">{% lang attribute_title_admin = 'Tiêu đề hiển thị trong admin' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" name="title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
+                    <div class="form-group">
+                        <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
+                        <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}" />
+                        <p class="help-block">{% lang attribute_title_public_help = 'Trong trường hợp tiêu đề website khác trên admin, nhập vào tiêu đề tại đây.' %}</p>
+                    </div>
                     {% if ADMIN.isRoot %}
                         <div class="form-group">
                             <label for="key">{% lang attribute_key = 'Khoá' %}</label>
@@ -74,8 +79,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
-                        <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}">
+                        <label for="attribute-help">{% lang attribute_help = 'Nội dung hướng dẫn' %}</label>
+                        <textarea id="attribute-help" rows="3" class="form-control" name="help">{{ attribute.getHelp }}</textarea>
+                        <p class="help-block">{% lang attribute_help_help = 'Nhập vào nội dung hướng dẫn khi người dùng nhập liệu.' %}</p>
                     </div>
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>

@@ -25,7 +25,7 @@ class VSProductPublicModel extends VSModelPublic
     private $__objectPrefix = 'products_objects_';
 
     protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
-    protected $_attributeObjectPrefix      = 'attributes_objects_';
+    protected $_prefixAttributeObject      = 'attributes_objects_';
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_attributeGroupObjectPrefix = 'attribute_groups_objects_';
 
@@ -156,19 +156,19 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p
             LEFT JOIN ' . $this->_tableAttributeObject . ' ao
-                ON p.' . $this->_primaryKey . ' = ao.' . $this->_attributeObjectPrefix . 'object_id';
+                ON p.' . $this->_primaryKey . ' = ao.' . $this->_prefixAttributeObject . 'object_id';
 
         $condition = array();
         // Main condition filter
         $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
-            AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() . '
-            AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($value) . '
-            AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Product');
+            AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_prefixAttributeObject . 'attribute_id = ' . $attribute->getId() . '
+            AND ao.' . $this->_prefixAttributeObject . 'value = ' . $this->doQuote($value) . '
+            AND ao.' . $this->_prefixAttributeObject . 'object_type = ' . $this->doQuote('Product');
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= ' LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_attributeObjectPrefix . 'object_id ';
+            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_prefixAttributeObject . 'object_id ';
 
             $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
             unset($filters['attribute_groups']);
@@ -417,7 +417,7 @@ class VSProductPublicModel extends VSModelPublic
         // Add attribute group filters
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $this->_attributeObjectPrefix . 'object_id ';
+            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $this->_prefixAttributeObject . 'object_id ';
             $condition[] = 'gr.' . $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ') ';
             unset($filters['attribute_groups']);
         }
@@ -509,7 +509,7 @@ class VSProductPublicModel extends VSModelPublic
         $subSqlString = '';
         if (!empty($filters)) {
             $modelAttribute = VSModel::load('Attribute');
-            $subSqlString   = 'SELECT ao1.' . $this->_attributeObjectPrefix . 'object_id AS ' . $this->_primaryKey . ' FROM ';
+            $subSqlString   = 'SELECT ao1.' . $this->_prefixAttributeObject . 'object_id AS ' . $this->_primaryKey . ' FROM ';
             $count          = 1;
             foreach ($filters as $attr => $filter) {
                 // Remove null values
@@ -538,12 +538,12 @@ class VSProductPublicModel extends VSModelPublic
                     continue;
                 }
 
-                $subSql[$count] = '(SELECT ' . $this->_attributeObjectPrefix . 'object_id FROM ' . $this->_tableAttributeObject .
-                ' WHERE ' . $this->_attributeObjectPrefix . 'attribute_id=' . intval($attributeId) .
-                ' AND ' . $this->_attributeObjectPrefix . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')' .
-                ' AND ' . $this->_attributeObjectPrefix . 'object_type=' . $this->doQuote('Product') . ') ao' . $count;
+                $subSql[$count] = '(SELECT ' . $this->_prefixAttributeObject . 'object_id FROM ' . $this->_tableAttributeObject .
+                ' WHERE ' . $this->_prefixAttributeObject . 'attribute_id=' . intval($attributeId) .
+                ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')' .
+                ' AND ' . $this->_prefixAttributeObject . 'object_type=' . $this->doQuote('Product') . ') ao' . $count;
                 if ($count > 1) {
-                    $subSql[$count] .= ' ON ao1.' . $this->_attributeObjectPrefix . 'object_id=ao' . $count . '.' . $this->_attributeObjectPrefix . 'object_id';
+                    $subSql[$count] .= ' ON ao1.' . $this->_prefixAttributeObject . 'object_id=ao' . $count . '.' . $this->_prefixAttributeObject . 'object_id';
                 }
 
                 $count++;

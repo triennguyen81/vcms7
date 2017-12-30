@@ -89,7 +89,7 @@ class VSProductPublicController extends VSControllerPublic
 
             if (VSModule::checkInstall("Attribute")) {
                 $modelAttribute = VSModel::load("Attribute");
-                $modelAttribute->loadForObjects($products);
+                $modelAttribute->loadByObjects($products);
             }
 
             $this->view->render('product/pricerange', array(
@@ -194,9 +194,9 @@ class VSProductPublicController extends VSControllerPublic
             // Get attribute
             if (VSModule::checkInstall('Attribute')) {
                 $modelAttribute = VSModel::load('Attribute');
-                $modelAttribute->loadForObjects($products);
-                $modelAttribute->loadForObjects($categories);
-                $modelAttribute->loadForObjects(array($parentCategory->getId() => $parentCategory));
+                $modelAttribute->loadByObjects($products);
+                $modelAttribute->loadByObjects($categories);
+                $modelAttribute->loadByObjects(array($parentCategory->getId() => $parentCategory));
             }
 
             // Get category path to build breadcrumb
@@ -313,8 +313,8 @@ class VSProductPublicController extends VSControllerPublic
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadForObjects($products);
-            $modelAttribute->loadForObjects(array($category->getId() => $category));
+            $modelAttribute->loadByObjects($products);
+            $modelAttribute->loadByObjects(array($category->getId() => $category));
         }
 
         $this->view->make(array(
@@ -369,7 +369,7 @@ class VSProductPublicController extends VSControllerPublic
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadForObjects(array($product->getId() => $product));
+            $modelAttribute->loadByObjects(array($product->getId() => $product));
         }
 
         try {
@@ -618,7 +618,7 @@ class VSProductPublicController extends VSControllerPublic
         $attributes = array();
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load("Attribute");
-            $modelAttribute->loadForObjects($products);
+            $modelAttribute->loadByObjects($products);
             $attributes = $modelAttribute->getByFilter();
         }
 
@@ -731,7 +731,7 @@ class VSProductPublicController extends VSControllerPublic
 
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
-        $modelAttribute->loadForObjects($products);
+        $modelAttribute->loadByObjects($products);
 
         $this->view->make(array(
             'products'    => $products,
@@ -788,7 +788,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $products = $this->model->getByAttributeValue($attribute->getId(), $id, $dataFilters);
-            $modelAttribute->loadForObjects($products);
+            $modelAttribute->loadByObjects($products);
             VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
             $this->view->render('Product/attribute.item', array(

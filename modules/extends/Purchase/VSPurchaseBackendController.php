@@ -174,7 +174,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         $dataFilter['type'] = array(VSProductType::SIMPLE);
         $list_product = $this->modelProduct->getAll();
-        $this->modelAttribute->loadForObjects($list_product);
+        $this->modelAttribute->loadByObjects($list_product);
         
         $OrderInfo = $this->model->gePurchaseInfo($id);
         $OrderInfo = reset($OrderInfo);
@@ -303,7 +303,7 @@ class VSPurchaseBackendController extends VSControllerBackend
     public function proposeDetail(){
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $purchaseProducts = $this->modelProduct->getAll($dataFilter);
-        $this->modelAttribute->loadForObjects($purchaseProducts);
+        $this->modelAttribute->loadByObjects($purchaseProducts);
 
         $storeId = $this->request->get('store');
         $store = $this->modelStore->getItem($storeId);
@@ -339,7 +339,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         $dataFilter['type'] = array(VSProductType::BUNDLE);
         $purchaseProducts = $this->modelProduct->getAll($dataFilter);
-        $this->modelAttribute->loadForObjects($purchaseProducts);
+        $this->modelAttribute->loadByObjects($purchaseProducts);
 
         $storeProducts = $this->modelStoreProduct->getStoreProduct($storeId);
         $purchaseProposeInfor = array();
@@ -394,7 +394,7 @@ class VSPurchaseBackendController extends VSControllerBackend
             $purchaseDetailInfor[$key]['price']   = $val['purchases_details_price'];
             $item_product = $this->modelProduct->getItem($val['purchases_details_product_id']);
             $purchaseDetailInfor[$key]['title'] = $item_product->getTitle();
-            $this->modelAttribute->loadForObjects(array($val['purchases_details_product_id']=>$item_product));
+            $this->modelAttribute->loadByObjects(array($val['purchases_details_product_id']=>$item_product));
             if(!empty($item_product->attribute('donvi'))){
                 $purchaseDetailInfor[$key]['dvt'] = $item_product->attribute('donvi')->name();
             }else{
@@ -415,7 +415,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         $id = $this->request->get('id');
         $item_product = $this->modelProduct->getItem($id);
-        $this->modelAttribute->loadForObjects(array($item_product->getId()=>$item_product));
+        $this->modelAttribute->loadByObjects(array($item_product->getId()=>$item_product));
 
         if(!empty($item_product->attribute('donvi'))){
             $dvt = $item_product->attribute('donvi')->name();

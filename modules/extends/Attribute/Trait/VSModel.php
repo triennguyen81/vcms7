@@ -9,7 +9,7 @@
  * @version 1.0
  */
 
-trait VSAttributeTrait
+trait VSAttributeModelTrait
 {
     protected $_tableGroup = TABLE_PREFIX."attribute_groups";
     protected $_groupPrefix = "attribute_groups_";

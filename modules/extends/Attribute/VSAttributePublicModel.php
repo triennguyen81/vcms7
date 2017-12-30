@@ -8,13 +8,13 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-require_once 'VSAttributeTrait.php';
+require_once __DIR__.DS.'Trait'.DS.'VSModel.php';
 require_once 'VSAttribute.php';
 require_once 'VSAttributeType.php';
 
 class VSAttributePublicModel extends VSModelPublic
 {
-    use VSAttributeTrait;
+    use VSAttributeModelTrait;
 
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
@@ -76,7 +76,7 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded attributes and their values.
      */
-    public function loadForObjects($objects = array())
+    public function loadByObjects($objects = array())
     {
         if (empty($objects)) {
             return;
@@ -88,9 +88,9 @@ class VSAttributePublicModel extends VSModelPublic
         // If attributes of object type not loaded. Load it.
         $attributes = $this->getByObjectType($moduleName);
 
-        $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
-        'AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
+        $sql = 'SELECT * FROM ' . $this->_tableObject . '
+            WHERE ' . $this->_objectPrefix . 'object_type = ?
+            AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
 
         $data = $this->query($sql, array($moduleName));
 
@@ -389,7 +389,7 @@ class VSAttributePublicModel extends VSModelPublic
 
         $this->_items += $attributes;
 
-        $this->_modelItem->loadForAttributes($attributes);
+        $this->_modelItem->loadByAttributes($attributes);
 
         return $attributes;
     }
@@ -416,9 +416,9 @@ class VSAttributePublicModel extends VSModelPublic
             )
         );
 
-        if ($result) {
-            $item                          = clone $this->_entity->init($result);
-            $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
+        if (!empty($result)) {
+            $item                          = $this->parseEntity($result);
+            $this->__keys[$item->getKey()] = $item;
             return $item;
         }
 

@@ -43,7 +43,7 @@ trait VSProductModelTrait {
         $products = $this->parseEntities($data);
         $product->addConfigurableProducts($products);
 
-        $modelAttribute->loadForObjects($products);
+        $modelAttribute->loadByObjects($products);
 
         return $products;
     }

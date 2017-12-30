@@ -15,9 +15,16 @@ class VSBusinessPublicModel extends VSModelPublic
     protected $_primaryKey  = 'businesses_id';
     protected $_fieldPrefix = 'businesses_';
 
+    protected $_tableCategory = TABLE_PREFIX.'categories_objects';
+    protected $_prefixCategory = 'categories_objects_';
+
     protected $_tableObject = TABLE_PREFIX.'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
 
+    protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
+    protected $_prefixAttributeObject      = 'attributes_objects_';
+
+    protected $_useCategory = true;
     /**
      * Get related articles of an object.
      * @param  mixed  $object   - String of object name or instance of object.
@@ -63,16 +70,106 @@ class VSBusinessPublicModel extends VSModelPublic
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT * FROM '.$this->_tableName;
+        $sql = 'SELECT b.* FROM '.$this->_tableName.' b ';
         $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'status = 1';
+        $conditions[] = 'b.'.$this->_fieldPrefix.'status = 1';
+
+        // Sku & title search
+        $isSearch = false;
+        if(!empty($filters['name'])) {
+            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'name) AGAINST(' .
+            $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+
+            unset($filters['name']);
+        }
+
+        if(!empty($filters['short_name'])) {
+            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'short_name) AGAINST(' .
+            $this->doQuote($filters['short_name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+
+            unset($filters['short_name']);
+        }
+
+        if(!empty($filters['address'])) {
+            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'address) AGAINST(' .
+            $this->doQuote($filters['address']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+
+            unset($filters['address']);
+        }
 
         if (!empty($filters['areas'])) {
             $areas         = VSArray::removeNull($filters['areas']);
             $modelLocation = VSModel::load('Location');
             $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery('Business', VSArray::last($areas), $this->_primaryKey);
-            $conditions[]   = $this->_primaryKey . ' IN (' . $locationQuery . ')';
+            $conditions[]   = 'b.'.$this->_primaryKey . ' IN (' . $locationQuery . ')';
             unset($filters['areas']);
+        }
+
+        // Add category filters
+        if (!empty($filters['categories'])) {
+            $categoryIds = VSArray::removeEmpty($filters['categories']);
+            if (!empty($categoryIds)) {
+                $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+                'ON co.' . $this->_prefixCategory . 'object_id = b.' . $this->_primaryKey . ' ';
+                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
+                    AND co.'.$this->_prefixCategory.'object_type = '.$this->doQuote('Business');
+            }
+
+            unset($filters['categories']);
+        }
+
+        // Attribute filters
+        $subSql       = array();
+        $subSqlString = '';
+        if (!empty($filters)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $subSqlString   = 'SELECT ao1.' . $this->_prefixAttributeObject . 'object_id AS ' . $this->_primaryKey . ' FROM ';
+            $count          = 1;
+            foreach ($filters as $attr => $filter) {
+                // Remove null values
+                $filter = VSArray::removeNull($filter);
+                // If filter value is null, ignore filter
+                if (empty($filter)) {
+                    continue;
+                }
+                // Declare negative statement
+                $not = '';
+                if (VSString::has($attr, 'not_')) {
+                    $not  = 'NOT ';
+                    $attr = VSString::removeFirst($attr, '_');
+                }
+
+                // Get attribute id
+                $attributeId = VSString::removeFirst($attr, '_');
+                if (!is_int($attributeId)) {
+                    // Using key
+                    if ($attribute = $modelAttribute->getByKey($attr)) {
+                        $attributeId = $attribute->getId();
+                    }
+                }
+                // Attribute does not exists, ignore filter
+                if (empty($attributeId)) {
+                    continue;
+                }
+
+                $subSql[$count] = '(SELECT ' . $this->_prefixAttributeObject . 'object_id FROM ' . $this->_tableAttributeObject .
+                ' WHERE ' . $this->_prefixAttributeObject . 'attribute_id = ' . intval($attributeId) .
+                ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')' .
+                ' AND ' . $this->_prefixAttributeObject . 'object_type = ' . $this->doQuote('Business') . ') ao' . $count;
+                if ($count > 1) {
+                    $subSql[$count] .= ' ON ao1.' . $this->_prefixAttributeObject . 'object_id = ao' . $count . '.' . $this->_prefixAttributeObject . 'object_id';
+                }
+
+                $count++;
+            }
+        }
+
+        if (!empty($subSql)) {
+            $subSqlString .= VSString::implode(' INNER JOIN ', $subSql);
+            $conditions[] = 'b.' . $this->_primaryKey . ' IN (' . $subSqlString . ')';
         }
 
         // Assign limit

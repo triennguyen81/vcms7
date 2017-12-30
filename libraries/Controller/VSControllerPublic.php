@@ -153,8 +153,9 @@ class VSControllerPublic extends VSController
 
             // if controller not found then call init & finalize when show page 404
             if ($this->getClassName() === 'VSControllerPublic') {
-                $this->init();
-                $this->finalize();
+                // Commented by Tony Nguyen, this generate some settings or dynamic variable by URL
+                // $this->init();
+                // $this->finalize();
             }
             // clear breadcrumb when view page 404
             $this->view->clearNav();

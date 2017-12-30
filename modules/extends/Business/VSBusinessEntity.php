@@ -43,7 +43,7 @@ class VSBusinessEntity extends VSEntity
         $this->__attributeGroup = $group;
     }
 
-    public function attribute($key = "")
+    public function attribute($key = '')
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
             return null;
@@ -57,7 +57,7 @@ class VSBusinessEntity extends VSEntity
         $this->__attributes[$attribute->key()] = $attribute;
     }
 
-    public function addAttributeItem($key = "", $item)
+    public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
     }

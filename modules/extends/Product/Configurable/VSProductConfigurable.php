@@ -274,7 +274,7 @@ class VSProductConfigurable {
 
             $products = $this->model->getByIds($productIds);
             if(!empty($products)) {
-                $modelAttribute->loadForObjects($products);
+                $modelAttribute->loadByObjects($products);
             }
 
             $result['html'] = $this->view->render('Product/Configurable/products',array(

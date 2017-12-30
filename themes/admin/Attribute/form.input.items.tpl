@@ -14,11 +14,9 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-
 		{% if types[attr.getType] == 'textarea' %}
 			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
@@ -71,7 +69,6 @@
 			{% endfor %}
 			</select>
 		{% endif %}
-
 		{% if types[attr.getType] == 'image_label' %}
 			{% for item in attr.getItems %}
 				<div class="item-image">
@@ -136,6 +133,9 @@
 				</div>
 				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
+		{% endif %}
+		{% if attr.getHelp is not empty %}
+		<p class="help-block">{{ attr.getHelp }}</p>
 		{% endif %}
 	</div>
 	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}

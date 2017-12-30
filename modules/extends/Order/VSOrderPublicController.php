@@ -286,7 +286,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Load product attributes
         if (!empty($products) && VSModule::checkInstall('Attribute')) {
             $attributeModel = VSModel::load('Attribute');
-            $attributeModel->loadForObjects($products);
+            $attributeModel->loadByObjects($products);
         }
 
         $cart->calculateTotal();

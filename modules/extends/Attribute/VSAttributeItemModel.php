@@ -75,7 +75,7 @@ class VSAttributeItemModel extends VSModelBackend
      * @param  array  $attributes - List of attributes.
      * @return boolean
      */
-    public function loadForAttributes($attributes = array())
+    public function loadByAttributes($attributes = array())
     {
         if (empty($attributes)) {
             return false;

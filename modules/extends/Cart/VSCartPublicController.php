@@ -122,7 +122,7 @@ class VSCartPublicController extends VSControllerPublic
             // Load product attributes
             if (!empty($allProducts) && VSModule::checkInstall('Attribute')) {
                 $attributeModel = VSModel::load('Attribute');
-                $attributeModel->loadForObjects($allProducts);
+                $attributeModel->loadByObjects($allProducts);
             }
 
             // Request file image featured for all products

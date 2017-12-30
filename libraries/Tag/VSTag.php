@@ -138,7 +138,7 @@ class VSTag extends VSModelBackend
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded tags.
      */
-    public function loadForObjects($objects = array())
+    public function loadByObjects($objects = array())
     {
         if (empty($objects)) {
             return;

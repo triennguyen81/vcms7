@@ -167,7 +167,7 @@ class VSContactPublicController extends VSControllerPublic
                     $contact = $this->model->getItem($contactId);
 
                     if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                        VSModel::load('Attribute')->loadForObjects(array($contact->getId() => $contact));
+                        VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
                     }
                     // Send notification to admin email
                     $mail = VSMail::getInstance();
