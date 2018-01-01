@@ -4,7 +4,7 @@
  * @category Library
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
+ * @copyright 2004-2018 VCMS GroupGroup
  * @version 1.2
  * @since VCMS 7.0, Admin 1.0
  */

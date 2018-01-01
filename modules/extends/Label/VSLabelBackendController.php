@@ -4,7 +4,7 @@
  * @category Module
  * @package Label
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0.1
  * @since VCMS 1.0, Label 1.0
  */

@@ -6,7 +6,7 @@
  * @category Library
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.2
  * @since VCMS 7.0, Model 1.0
  */

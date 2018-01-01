@@ -5,7 +5,7 @@
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.3
  * @since VCMS 7.0, Product 1.0
  */

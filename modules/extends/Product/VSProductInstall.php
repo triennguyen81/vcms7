@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.4
  * @since VCMS 7.1, Product 1.0
  */

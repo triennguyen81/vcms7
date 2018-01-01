@@ -4,7 +4,7 @@
  * @category Module
  * @package Seoservice
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0.1
  * @since VCMs 7.5, Seoservice 1.0.1
  */

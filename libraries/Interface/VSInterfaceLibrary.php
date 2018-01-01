@@ -4,7 +4,7 @@
  * @category Library
  * @package Interface
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
+ * @copyright 2004-2018 VCMS GroupGroup
  * @version 1.0
  */
 // namespace Library;

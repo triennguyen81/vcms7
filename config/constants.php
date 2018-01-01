@@ -3,7 +3,7 @@
  * Constants file.
  * This file for define all custom constant of VCMS.
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2017 VCMS Group.
+ * @copyright 2004-2018 VCMS Group.
  * @since 7.0
  */
 

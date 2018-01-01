@@ -2,7 +2,7 @@
 /**
  * Public application routing process.
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2017 VCMS Group.
+ * @copyright 2004-2018 VCMS Group.
  * @since 7.0
  */
 

@@ -4,7 +4,7 @@
  * @category Module
  * @package Elearning
  * @author Spider (Thanh Tung) <tung.lct@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 

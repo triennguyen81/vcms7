@@ -3,7 +3,7 @@
  * Admin index file.
  * Control Admin application.
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2017 VCMS Group.
+ * @copyright 2004-2018 VCMS Group.
  * @since 7.0
  */
 

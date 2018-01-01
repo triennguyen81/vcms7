@@ -5,7 +5,7 @@
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Tung Le <tung.lct@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.1
  */
 
