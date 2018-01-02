@@ -104,6 +104,12 @@ class VSArticlePublicController extends VSControllerPublic
                 ->getRecent($limit, $loadCategory, array(), true);
         }
 
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadByObjects($articles);
+        }
+
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         if (VSSetting::s($moduleName . '_public_view_index_load_tags', 0)) {
