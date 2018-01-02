@@ -44,15 +44,8 @@ class VSBannerModel extends VSModelBackend
         $elements['paging'] = true;
         $elements['order']  = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         $list               = $this->getPaging($elements);
-        $data               = array();
 
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        return $this->parseEntities($list);
     }
 
     private function __addImages($bannerId = 0, $imageData = array())
