@@ -147,6 +147,12 @@ class VSArticlePublicController extends VSControllerPublic
         $vars             = array();
         $vars['category'] = $category;
 
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadForObjects(array($category->getId() => $category));
+        }
+
         // Load module categories
         if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
