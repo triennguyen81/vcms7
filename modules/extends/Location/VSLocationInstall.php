@@ -82,7 +82,6 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('location_areas')
                 ->addColumn('path')->setVarchar(128)->addComment('Đường dẫn khu vực')
                 ->addIndex(array('path','left','right'), 'suggest')
-
         ;
 
         parent::_init();

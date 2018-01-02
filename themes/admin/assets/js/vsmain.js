@@ -50,6 +50,23 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    getPositionByContainer: function($object, $container) {
+        var $containerOffset = $container.offset();
+        var $relX = $object.pageX - $containerOffset.left;
+        var $relY = $object.pageY - $containerOffset.top;
+
+        return { x: $relX, y: $relY };
+    },
+    /**
+     * Get position of an object on window.
+     * @param  {object} $object
+     * @return {object} - Position x and y.
+     */
+    getPosition: function($object) {
+       var $relX = $object.pageX;
+       var $relY = $object.pageY;
+       return { x: $relX, y: $relY };
+    },
     /**
      * Copy a content to clipboard. This function does not work with Async data.
      * @param  {String} $content - Content to copy to clipboard.

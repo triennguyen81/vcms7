@@ -30,7 +30,7 @@
 						<tr>
 							<th style="width: 40px;">{% if browserSetting.limit(1) > 1 %}<input id="chk-all-file" name="chkAll" class="minimal" type="checkbox">{% endif %}</th>
 							<th style="width: 120px; ">
-								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}{{ action }}/{{ currentFolder.getParentId ~ returnURL }}" title="{% lang global_back = 'Về thư mục cha' %}">
+								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}{{ action }}/{{ currentFolder.getParentId ~ returnURL }}" title="{% lang file_back = 'Về thư mục cha' %}">
 								<i class="fa fa-long-arrow-left fa-2x"></i></a>{% endif %}
 							</th>
 							<th>{% lang file_name = 'Tên file' %}</th>
