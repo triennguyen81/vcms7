@@ -8,17 +8,18 @@ class VSBannerModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'banners';
     protected $_primaryKey  = 'banners_id';
     protected $_fieldPrefix = 'banners_';
-    private $__modelImage = null;
+    private $__modelImage   = null;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->__modelImage = VSModel::load($this,"Image");
+        $this->__modelImage = VSModel::load($this, "Image");
     }
 
-    public function getItem($itemId = 0, $reload = false) {
+    public function getItem($itemId = 0, $reload = false)
+    {
         $item = parent::getItem($itemId);
 
         $images = $this->__modelImage->getByBanner($item);
@@ -40,9 +41,10 @@ class VSBannerModel extends VSModelBackend
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-        $list              = $this->getPaging($elements);
-        $data              = array();
+        $elements['paging'] = true;
+        $elements['order']  = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $list               = $this->getPaging($elements);
+        $data               = array();
 
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -53,24 +55,28 @@ class VSBannerModel extends VSModelBackend
         return $data;
     }
 
-    private function __addImages($bannerId = 0, $imageData = array()) {
-        if(empty($bannerId) || empty($imageData)) return;
+    private function __addImages($bannerId = 0, $imageData = array())
+    {
+        if (empty($bannerId) || empty($imageData)) {
+            return;
+        }
 
-        foreach($imageData as $fileId => $imgData) {
+        foreach ($imageData as $fileId => $imgData) {
             $data = array(
                 'banner_id' => $bannerId,
-                'file_id' => $fileId,
-                'from' => VSDateTime::parseInputDate($imgData['from']),
-                'to' => VSDateTime::parseInputDate($imgData['to'])
+                'file_id'   => $fileId,
+                'from'      => VSDateTime::parseInputDate($imgData['from']),
+                'to'        => VSDateTime::parseInputDate($imgData['to']),
             );
 
             $this->__modelImage->add($data);
         }
     }
 
-    public function edit($bannerId = 0, $data = array()) {
+    public function edit($bannerId = 0, $data = array())
+    {
         parent::edit($bannerId, $data);
-        $this->__addImages($bannerId,$data['banner_images']);
+        $this->__addImages($bannerId, $data['banner_images']);
 
         return $bannerId;
     }
@@ -82,8 +88,9 @@ class VSBannerModel extends VSModelBackend
     public function add($data = array())
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        if(empty($data['key']))
-            $data['key']  = VSString::filterDataKey($data['title']);
+        if (empty($data['key'])) {
+            $data['key'] = VSString::filterDataKey($data['title']);
+        }
 
         $bannerId = parent::add($data);
         $this->__addImages($bannerId, $data['banner_images']);
@@ -103,20 +110,20 @@ class VSBannerModel extends VSModelBackend
             return false;
         }
 
-        $key = VSString::filterDataKey($key);
+        $key      = VSString::filterDataKey($key);
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $data = $this->get(array(), array(
-            $this->_fieldPrefix . 'lang'    => $langCode,
-            $this->_fieldPrefix . 'key'    => $key,
+        $data     = $this->get(array(), array(
+            $this->_fieldPrefix . 'lang' => $langCode,
+            $this->_fieldPrefix . 'key'  => $key,
         ));
 
-        if(empty($data)) {
+        if (empty($data)) {
             try {
                 // Use parent method to avoid auto language code from backend
                 $newBannerId = parent::add(array(
-                    'key'   => $key,
-                    'lang'  => $langCode,
-                    'title' => VSString::convertDataKey2Humanize($key),
+                    'key'    => $key,
+                    'lang'   => $langCode,
+                    'title'  => VSString::convertDataKey2Humanize($key),
                     'status' => 1,
                 ));
 
@@ -125,13 +132,16 @@ class VSBannerModel extends VSModelBackend
                 VSDebug::logError('Add banner in public error: ' . $e->message());
                 return false;
             }
+        } else {
+            $banner = $this->parseEntity(current($data));
         }
-        else $banner = $this->parseEntity(current($data));
 
-        if(!$banner->getStatus()) return false;
+        if (!$banner->getStatus()) {
+            return false;
+        }
 
-        $timeTracking = empty(VSSetting::s('banner_time_tracking', 0))?false:true;
-        $images = $this->__modelImage->getByBanner($banner, $timeTracking);
+        $timeTracking = empty(VSSetting::s('banner_time_tracking', 0)) ? false : true;
+        $images       = $this->__modelImage->getByBanner($banner, $timeTracking);
         $banner->addImages($images);
 
         return $banner;
