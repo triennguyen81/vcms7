@@ -147,12 +147,6 @@ class VSArticlePublicController extends VSControllerPublic
         $vars             = array();
         $vars['category'] = $category;
 
-        // Load attribute for this category
-        if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-            $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects(array($category->getId() => $category));
-        }
-
         // Load module categories
         if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
@@ -180,6 +174,19 @@ class VSArticlePublicController extends VSControllerPublic
 
         if (VSSetting::s($moduleName . '_public_view_category_load_tags', 0)) {
             $this->modelTag->loadByObjects($articles);
+        }
+
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+
+            if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects(array($category->getId() => $category));
+            }
+
+            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects($articles);
+            }
         }
 
         // Set category nav
