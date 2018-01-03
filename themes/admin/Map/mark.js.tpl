@@ -57,10 +57,16 @@ $('#map-zoom-in').click(function(){
     doZoom($currentZoom);
 });
 
+$('#map-zoom-out').click(function(){
+    $currentZoom--;
+    if($currentZoom < 0) $currentZoom = 0;
+    doZoom($currentZoom);
+});
+
 var doZoom = function() {
     var $zoom = $eachZoomPercent*$currentZoom;
     $width = 100+$zoom;
-    $('#map').find('img').css({width: $width+'%'});
+    $('#map').find('img').css({ width: $width+'%' });
     $('.marker').each(function(){
         var $markerTop = parseInt($(this).data('lat'));
         var $markerLeft = parseInt($(this).data('lng'));
@@ -71,11 +77,15 @@ var doZoom = function() {
     });
 }
 
-$('#map-zoom-out').click(function(){
-    $currentZoom--;
-    if($currentZoom < 0) $currentZoom = 0;
-    doZoom($currentZoom);
-});
+var getBaseLatLng = function($position) {
+    var $zoom = $eachZoomPercent*$currentZoom;
+    var $basePosition = {};
+
+    $basePosition.x = $position.x/(1+$zoom/100);
+    $basePosition.y = $position.y/(1+$zoom/100);
+
+    return $basePosition;
+}
 /**
  * Toggle marker info.
  */
@@ -119,7 +129,7 @@ $('#map').on('submit','.frm-marker-info', function(e){
     });
 });
 
-$('#map').on('click', '.map-info-btn-close', function(){
+$('#map').on('click', '.map-info-btn-close', function() {
     if($(this).data('id') == 0) $(this).parents('.marker').remove();
     else $(this).parents('.marker-info').hide();
 });
@@ -132,13 +142,14 @@ $('#map').click(function(e) {
     }
 
     var $position = $vsAdmin.getPositionByContainer(e, $('#map'));
+    var $basePosition = getBaseLatLng($position);
     var $marker = $(
-        '<div class="marker clickable dragable">'
+        '<div class="marker clickable dragable" data-lat="'+ $basePosition.y +'" data-lng="'+ $basePosition.x +'">'
             +'<i class="text-red fa fa-map-marker fa-2x"></i>'
             +'<form class="frm-marker-info" action="{{ MODULE_URL }}addmarker" method="post">'
             +'<input name="map_id" type="hidden" value="{{ map.getId }}" />'
-            +'<input name="longitude" type="hidden" value="'+ ($position.x) +'" />'
-            +'<input name="latitude" type="hidden" value="'+ ($position.y) +'" />'
+            +'<input name="longitude" type="hidden" value="'+ $position.x +'" />'
+            +'<input name="latitude" type="hidden" value="'+ $position.y +'" />'
             +'<div class="marker-info clickable"><label>{% lang map_info_content = 'Nội dung' %}</label>'
                 +'<input name="title" type="text" class="form-control form-group" placeholder="{% lang map_marker_info_title_placeholder = 'Nhập vào tiêu đề' %}" />'
                 +'<textarea name="description" class="form-control form-group" placeholder="{% lang map_marker_info_description_placeholder = 'Nhập vào mô tả' %}"></textarea>'
