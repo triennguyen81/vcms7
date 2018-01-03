@@ -27,25 +27,29 @@
                 </div>
             </div>
             <div class="row">
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_intro', 1) %}
                 <div class="form-group col-md-6">
                     <label for="intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
                     <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ article.getIntro }}</textarea>
                     <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
                 </div>
+            {% endif %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_description', 1) %}
                 <div class="form-group col-md-6">
                     <label for="description">{% lang article_description = 'Mô tả' %}</label>
                     <div class="pull-right text-muted">{% lang global_char_no = "Số ký tự" %}: <strong><span id="description_count">{{ article.getDescription|length }}</span></strong>/320</div>
                     <textarea rows="3" class="ch-count form-control" id="description" data-max-length="320" name="description" placeholder="">{{ article.getDescription }}</textarea>
                     <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                 </div>
+            {% endif %}
             </div>
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 1) %}
-            <div class="row">
-                <div class="col-md-12 form-group">
-                    <label for="content">{% lang article_content = 'Nội dung' %}</label>
-                    <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ article.getContent }}</textarea>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <label for="content">{% lang article_content = 'Nội dung' %}</label>
+                        <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ article.getContent }}</textarea>
+                    </div>
                 </div>
-            </div>
             {% endif %}
         </div>
         <div class="col-md-3">
