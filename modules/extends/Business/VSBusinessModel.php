@@ -15,11 +15,11 @@ class VSBusinessModel extends VSModelBackend
     protected $_primaryKey  = 'businesses_id';
     protected $_fieldPrefix = 'businesses_';
 
-    protected $_tableObject = TABLE_PREFIX.'businesses_objects';
+    protected $_tableObject  = TABLE_PREFIX . 'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
 
     protected $_useCategory = true;
-    
+
     /**
      * Delete related products with specified list of id of an object.
      * @param  mixed  $object     - String of object name or instance of object.
@@ -65,19 +65,18 @@ class VSBusinessModel extends VSModelBackend
         }
 
         $moduleName = VSModule::parseName($object);
-        $objectId = intval($objectId);
-        if(is_string($object) && empty($objectId)) {
-            throw new VSException(__METHOD__.' - Object id is empty');
-        }
-        else {
+        $objectId   = intval($objectId);
+        if (is_string($object) && empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object id is empty');
+        } else {
             $objectId = $object->getId();
         }
 
         $sql = 'SELECT b.* FROM ' . $this->_tableName . ' b
             LEFT JOIN ' . $this->_tableObject . ' o
             ON b.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'business_id
-            WHERE o.' . $this->_prefixObject . 'object_type = '.$this->doQuote($moduleName).'
-            AND o.' . $this->_prefixObject . 'object_id = ' .$objectId.'
+            WHERE o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) . '
+            AND o.' . $this->_prefixObject . 'object_id = ' . $objectId . '
             ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
@@ -141,7 +140,8 @@ class VSBusinessModel extends VSModelBackend
      * @param  boolean $reload
      * @return VSBusinessEntity
      */
-    public function getItem($businessId = 0, $reload = false) {
+    public function getItem($businessId = 0, $reload = false)
+    {
         $business = parent::getItem($businessId);
 
         // Location
@@ -159,13 +159,14 @@ class VSBusinessModel extends VSModelBackend
      * @param  array   $data
      * @return VSBusinessEntity
      */
-    public function edit($businessId = 0, $data = array()) {
+    public function edit($businessId = 0, $data = array())
+    {
         $business = parent::edit($businessId, $data);
 
         // Location
         if (VSSetting::s(VSRequest::vs(0) . '_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
-            $location = $modelLocation->addObject($business, $data['location']);
+            $location      = $modelLocation->addObject($business, $data['location']);
 
             parent::updateField($businessId, 'address', $location->getFullAddress());
         }
@@ -177,13 +178,16 @@ class VSBusinessModel extends VSModelBackend
      * Overwrite method of VSModelBackend::add().
      * @param  array $data
      */
-    public function add($data = array()) {
-        $businessId = parent::add($data);
+    public function add($data = array())
+    {
+        $language     = VSLanguageBackend::getInstance()->getContentLanguage();
+        $data['lang'] = $language->getCode();
+        $businessId   = parent::add($data);
 
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s('business_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
-            $business       = $this->getItem($businessId);
+            $business      = $this->getItem($businessId);
 
             $location = $modelLocation->addObject($business, $data['location']);
 
@@ -201,15 +205,16 @@ class VSBusinessModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT * FROM '.$this->_tableName;
+        $sql = 'SELECT * FROM ' . $this->_tableName;
 
         $conditions = [];
-        if(!empty($filters['ignore_ids'])) {
-            $conditions[] = $this->_primaryKey.' NOT IN('.VSString::implode($filters['ignore_ids']).')';
+        $conditions[] = $this->_fieldPrefix.'lang = '.$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        if (!empty($filters['ignore_ids'])) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode($filters['ignore_ids']) . ')';
         }
 
         $limit = VSSetting::s('business_admin_pagesize', 20);
-        if(!empty($filters['limit'])) {
+        if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
         }
 
@@ -218,11 +223,11 @@ class VSBusinessModel extends VSModelBackend
             $paging = $filters['paging'];
         }
 
-        if(!empty($conditions)) {
-            $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
 
-        $sql .= ' ORDER BY '.$this->_fieldPrefix.'order DESC';
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 

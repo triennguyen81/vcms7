@@ -31,8 +31,8 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Doanh nghiệp');
         $this->_setDescription('Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp');
         $this->_setClass($this);
-        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.0'); // Compatible version of CMS
+        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -78,6 +78,10 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('businesses')
                 ->addIndex('name','ft_name')->fullText()
                 ->addIndex('short_name','ft_short_name')->fullText()
+        ->addVersion('1.0.3')
+            ->addTable('businesses')
+                ->addColumn('lang')->setChar(5)->addComment('Mã ngôn ngữ')
+                ->addIndex('lang')
         ;
 
         parent::_init();
