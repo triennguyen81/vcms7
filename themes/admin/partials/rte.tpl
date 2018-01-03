@@ -4,6 +4,7 @@
 if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
     menubar: {{ SETTING.s(REQUEST.vs(0)~'_rte_use_menubar', 1)?'true':'false' }},
+    fontsize_formats: {{ SETTING.s(REQUEST.vs(0) ~ '_rte_fontsize_formats', '8pt 10pt 12pt 14pt 18pt 24pt 36pt') }},
     selector: 'textarea.vcms-rte',
     height: rteHeight,
     plugins: [
