@@ -198,7 +198,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Set category nav
         if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            VSArray::shift($categoryPath);
+            // VSArray::shift($categoryPath);
 
             foreach ($categoryPath as $c) {
                 $this->view->addNav($c->getTitle(), $c->getItemSlug());
