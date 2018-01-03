@@ -56,7 +56,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         {% endif %}
-                        <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <th>
                                 <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
@@ -70,7 +70,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <th style="width: 120px">
                                 <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
-                                    {% lang article_published = 'Thời gian đăng' %}
+                                    {{ LANG.t(REQUEST.vs(0) ~ '_published', "Thời gian ban hành") }}
                                 </a>
                             </th>
                         {% endif %}
