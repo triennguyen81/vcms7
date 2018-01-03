@@ -72,7 +72,8 @@ class VSBusinessPublicModel extends VSModelPublic
     {
         $sql = 'SELECT b.* FROM '.$this->_tableName.' b ';
         $conditions = [];
-        $conditions[] = 'b.'.$this->_fieldPrefix.'status = 1';
+        $conditions[] = 'b.'.$this->_fieldPrefix.'status = 1
+            AND '.$this->_fieldPrefix.'lang = '.$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
 
         // Sku & title search
         $isSearch = false;
