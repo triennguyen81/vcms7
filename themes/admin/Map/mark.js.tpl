@@ -1,28 +1,54 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-ui/jquery-ui.min.js"></script>
 <script type="text/javascript">
-var $mapId = {{ map.getId }};
+var $currentMapId = {{ map.getId }};
+/**
+ * Initialize script
+ */
 $(document).ready(function(){
+    /**
+     * Markers drag & drop.
+     */
     $('.draggable').draggable({
         stop: function(event, ui) {
             var $url = '{{ MODULE_URL }}movemarker';
             $vsAdmin.post($url,{
                 data: {
-                    map_id: $mapId,
+                    map_id: $currentMapId,
                     marker_id: $(event.target).data('id'),
                     lat: ui.position.top+28,
                     lng: ui.position.left+8
                 },
-                success: function($response) {
-
-                },
-                fail: function($response) {
-
-                }
-            })
+                success: function($response) {},
+                fail: function($response) {}
+            });
         }
     });
 });
-
+/**
+ * Map copy functions.
+ */
+$('#map-select-map').change(function() {
+    if($(this).val() > 0) {
+        $('#btn-copy-markers').removeClass('disabled');
+    } else {
+        $('#btn-copy-markers').addClass('disabled');
+    }
+});
+$('#map-select-language').change(function(){
+    var $url = '{{ MODULE_URL }}getbylanguage';
+    $vsAdmin.post($url, {
+        data: { languageId: $(this).val() },
+        success: function($response) {
+            $('#map-select-map').html('<option/>');
+            $.each($response.maps, function($mapId, $mapName) {
+                if($mapId != $currentMapId) $('#map-select-map').append('<option value="'+$mapId+'">'+$mapName+'</option>');
+            });
+        }
+    });
+});
+/**
+ * For map zoom.
+ */
 var $currentZoom = 0;
 var $eachZoomPercent = 20; // 20% for each zoom
 $('#map-zoom-in').click(function(){
@@ -50,7 +76,15 @@ $('#map-zoom-out').click(function(){
     if($currentZoom < 0) $currentZoom = 0;
     doZoom($currentZoom);
 });
-
+/**
+ * Toggle marker info.
+ */
+$('#map-toggle-info').click(function(){
+    $('.marker-title').toggle();
+});
+/**
+ * Mouse hover & out on markers.
+ */
 $('#map').on('mouseover','.marker', function(){
     $(this).find('.marker-title').show();
 });
@@ -59,9 +93,6 @@ $('#map').on('mouseout','.marker', function(){
     $(this).find('.marker-title').hide();
 });
 
-$('#map-toggle-info').click(function(){
-    $('.marker-title').toggle();
-});
 $('#map').on('click','.marker', function(e){
     if($(e.target).closest('.btn').length > 0) return;
 

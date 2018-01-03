@@ -18,6 +18,14 @@ class VSMapModel extends VSModelBackend {
      protected $_fieldPrefix    = 'maps_';
      //protected $_multipleCategory = true;
 
+     public function getByLanguage(VSLanguageEntity $language) {
+         $data = $this->get([],[
+             $this->_fieldPrefix.'lang' => $language->getCode()
+         ]);
+
+         return $this->parseEntities($data);
+     }
+
      public function add($data = array()) {
          $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
          return parent::add($data);

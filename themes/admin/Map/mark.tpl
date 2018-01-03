@@ -19,6 +19,22 @@
                 <button id="map-zoom-out" class="btn btn-default"><i class="fa fa-search-minus"></i></button>
                 <button id="map-zoom-in" class="btn btn-default"><i class="fa fa-search-plus"></i></button>
                 <button id="map-toggle-info" title="{% lang map_toggle_info = 'Bật/Tắt tiêu đề' %}" class="btn btn-info"><i class="fa fa-info"></i></button>
+            </div>&nbsp;
+            <div class="inline">
+                <form class="inline" action="{{ MODULE_URL }}copymarkers" method="post">
+                    <input type="hidden" name="map_id" value="{{ map.getId }}" />
+                    {% lang map_copy_markers_from = 'Copy địa điểm từ' %}:
+                    <select id="map-select-language" data-placeholder="Chọn ngôn ngữ" class="vs-select" style="width: 140px;">
+                        <option></option>
+                        {% for language in LANG.getAll(true) %}
+                        <option value="{{ language.getId }}">{{ language.getName }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="source" id="map-select-map" data-placeholder="Chọn bản đồ" class="vs-select" style="width: 140px;">
+                        <option></option>
+                    </select>
+                    <button id="btn-copy-markers" type="submit" class="btn btn-primary disabled"><i class="fa fa-copy"></i> {% lang map_copy = 'Sao chép' %}</button>
+                </form>
             </div>
             <div class="btn-group pull-right">
                 <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Trở về' %}</a>

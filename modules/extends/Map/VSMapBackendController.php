@@ -34,6 +34,53 @@ class VSMapBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('map_nav', 'Bản đồ'), 'map');
     }
 
+    public function postCopyMarkers() {
+        $mapId = $this->request->post('map_id');
+        $sourceId = $this->request->post('source');
+
+        try {
+            if($mapId == $sourceId) {
+                throw new VSExeption('Bản đồ nguồn và đích trùng nhau', 'map_copy_same_map');
+            }
+
+            $map = $this->model->getItem($mapId);
+            $source = $this->model->getItem($sourceId);
+
+            $modelMarker = VSModel::load($this->model, 'Marker');
+            $modelMarker->copy($source, $map);
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('map_copy_success', 'Địa điểm của bản đồ <b>%s</b> đã được copy sang cho bản đồ <b>%s</b> thành công!'),
+                $source->getTitle(), $map->getTitle()
+            ));
+
+            VSRedirect::to('map/mark/'.$map->getId());
+        }
+        catch(VSExeption $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('map/mark/'.$mapId);
+        }
+    }
+
+    public function postGetByLanguage() {
+        VSJson::process(function() {
+            $languageId = $this->request->post('languageId');
+            $modelLanguage = VSModel::load('Language');
+            $language = $modelLanguage->getItem($languageId);
+
+            $maps = $this->model->getByLanguage($language);
+
+            $mapData = [];
+            foreach($maps as $map) {
+                $mapData[$map->getId()] = $map->getTitle();
+            }
+
+            $result['maps'] = $mapData;
+
+            return $result;
+        });
+    }
+
     public function postMoveMarker() {
         VSJson::process(function() {
             $data = $this->request->post();

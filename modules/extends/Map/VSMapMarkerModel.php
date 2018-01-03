@@ -18,7 +18,18 @@ class VSMapMarkerModel extends VSModelBackend {
      protected $_tableMapMarker = TABLE_PREFIX.'maps_markers';
      protected $_prefixMapMarker = 'maps_markers_';
 
-     //protected $_multipleCategory = true;
+
+     public function copy(VSMapEntity $source, VSMapEntity $destination) {
+         $markers = $this->loadByMap($source);
+         foreach($markers as $marker) {
+             $this->addToMap($destination, array(
+                 'title' => $marker->getTitle(),
+                 'description' => $marker->getDescription(),
+                 'longitude' => (string) $marker->lng(),
+                 'latitude' => (string) $marker->lat()
+             ));
+         }
+     }
 
      public function move(VSMapEntity $map, VSMapMarkerEntity $marker, $lat = 0, $lng = 0) {
          $result = $this->update(array(
