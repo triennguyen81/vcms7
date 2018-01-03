@@ -18,6 +18,11 @@ class VSMapModel extends VSModelBackend {
      protected $_fieldPrefix    = 'maps_';
      //protected $_multipleCategory = true;
 
+     public function add($data = array()) {
+         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+         return parent::add($data);
+     }
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
