@@ -17,7 +17,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang adminmenu_current_list = "Danh sách Menu" %}</h3>
             <div id="sticker" class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = "Sắp xếp" %}</button>
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_btn_order = "Sắp xếp" %}</button>
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
             </div>
         </div>
