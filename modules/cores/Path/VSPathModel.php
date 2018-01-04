@@ -928,7 +928,8 @@ class VSPathModel extends VSPath
         }
 
         $sqlOrder = ' ORDER BY ' . $this->_fieldPrefix . 'real, ' . $this->_fieldPrefix . 'redirect';
-        $sqlMain  = $sqlSelect . ' WHERE ' . VSString::implode(' OR ', $conditions) . $sqlOrder;
+        $sqlMain  = $sqlSelect . ' WHERE (' . VSString::implode(' OR ', $conditions) .')
+            AND '.$this->_fieldPrefix.'language_id = '.$this->lang->getContentLanguage()->getId(). $sqlOrder;
 
         $data = $this->query($sqlMain);
 
