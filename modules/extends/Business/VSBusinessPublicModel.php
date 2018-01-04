@@ -122,6 +122,21 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['categories']);
         }
 
+        // Assign sort
+        $sort = array();
+        if (!empty($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
+        // Assign limit
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        } else {
+            $limit = VSSetting::s('business_public_limit', 12);
+        }
+
         // Attribute filters
         $subSql       = array();
         $subSqlString = '';
@@ -180,14 +195,6 @@ class VSBusinessPublicModel extends VSModelPublic
             } else {
                 $order = ' ORDER BY ' . $this->_buildSortQuery($sort);
             }
-        }
-
-        // Assign limit
-        if (!empty($filters['limit'])) {
-            $limit = $filters['limit'];
-            unset($filters['limit']);
-        } else {
-            $limit = VSSetting::s('business_public_limit', 12);
         }
 
         $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).$order;

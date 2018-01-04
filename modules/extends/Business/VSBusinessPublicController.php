@@ -150,9 +150,10 @@ class VSBusinessPublicController extends VSControllerPublic
     {
         $businesses = $this->model->getAll([
             'sort' => [
-                VSSetting::s('business_index_order_by','order') => VSSetting::s('business_index_order_type','')
+                VSSetting::s('business_public_index_order_by', 'order') => VSSetting::s('business_public_index_order_type','')
             ],
-            'paging' => true
+            'paging' => true,
+            'limit' => VSSetting::s('business_public_index_limit', 12)
         ]);
 
         VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
