@@ -31,7 +31,7 @@ class VSMapInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bản đồ');
         $this->_setDescription('Module quản lý bản đồ.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
@@ -63,6 +63,9 @@ class VSMapInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('map_id', 'id', 'maps')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('marker_id', 'id', 'map_markers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('map_id')
+        ->addVersion('1.0.1')
+            ->addTable('map_markers')
+                ->addColumn('url')->setVarchar(1024)->addComment('Đường dẫn liên kết')
         ;
 
         parent::_init();

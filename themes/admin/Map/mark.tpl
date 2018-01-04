@@ -53,6 +53,7 @@
                         <div class="marker-info clickable" style="display: none;"><label>{% lang map_info_content = 'Nội dung' %}</label>
                             <input value="{{ marker.getTitle }}" name="title" type="text" class="form-control form-group" placeholder="{% lang map_marker_info_title_placeholder = 'Nhập vào tiêu đề' %}" />
                             <textarea name="description" class="form-control form-group" placeholder="{% lang map_marker_info_description_placeholder = 'Nhập vào mô tả' %}">{{ marker.getDescription }}</textarea>
+                            <input value="{{ marker.getUrl }}" name="url" type="text" class="form-control form-group" placeholder="{% lang map_marker_info_url_placeholder = 'Đường dẫn liên kết' %}" />
                             <div class="clearfix text-red marker-info-message" style="display: none"></div>
                             <div class="btn-group">
                                 <button title="{% lang global_btn_cancel = 'Bỏ qua' %}" type="button" class="btn btn-default map-info-btn-close" data-id="{{ marker.getId }}"><i class="fa fa-reply"></i></button>
