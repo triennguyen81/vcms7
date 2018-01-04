@@ -149,6 +149,9 @@ class VSBusinessPublicController extends VSControllerPublic
     public function index()
     {
         $businesses = $this->model->getAll([
+            'sort' => [
+                VSSetting::s('business_index_order_by','order') => VSSetting::s('business_index_order_type','')
+            ],
             'paging' => true
         ]);
 

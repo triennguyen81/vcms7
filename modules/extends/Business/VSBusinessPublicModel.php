@@ -173,6 +173,15 @@ class VSBusinessPublicModel extends VSModelPublic
             $conditions[] = 'b.' . $this->_primaryKey . ' IN (' . $subSqlString . ')';
         }
 
+        // Ordering
+        if ($isSearch === false) {
+            if (empty($sort)) {
+                $order = ' ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            } else {
+                $order = ' ORDER BY ' . $this->_buildSortQuery($sort);
+            }
+        }
+
         // Assign limit
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
@@ -181,8 +190,7 @@ class VSBusinessPublicModel extends VSModelPublic
             $limit = VSSetting::s('business_public_limit', 12);
         }
 
-        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).'
-            ORDER BY '.$this->_fieldPrefix.'order DESC';
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).$order;
 
         $paging = false;
         if (isset($filters['paging'])) {

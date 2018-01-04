@@ -207,9 +207,8 @@ class VSBusinessModel extends VSModelBackend
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
-        $conditions   = [];
-        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
-
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'lang = '.$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode($filters['ignore_ids']) . ')';
         }
