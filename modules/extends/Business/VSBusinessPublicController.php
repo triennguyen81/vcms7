@@ -148,7 +148,10 @@ class VSBusinessPublicController extends VSControllerPublic
 
     public function index()
     {
-        $businesses = $this->model->getAll();
+        $businesses = $this->model->getAll([
+            'paging' => true
+        ]);
+
         VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
 
         $categories = [];
