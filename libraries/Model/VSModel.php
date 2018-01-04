@@ -252,7 +252,8 @@ class VSModel
     /**
      * Empty list of caching items.
      */
-    public function floodItems() {
+    public function floodItems()
+    {
         $this->_items = array();
     }
     /**
@@ -541,7 +542,7 @@ class VSModel
         }
 
         $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
-        if(!empty($elms['paging']) && $elms['paging'] === true) {
+        if (!empty($elms['paging']) && $elms['paging'] === true) {
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
         }
@@ -774,12 +775,12 @@ class VSModel
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
-        if(VSSetting::s('search_use_like',0)) {
+        if (VSSetting::s('search_use_like', 0)) {
             foreach ($columns as $c) {
                 $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
             }
 
-            $whereSql = '('.$whereSql.' OR ' . VSString::implode(' OR ', $orSql).')';
+            $whereSql = '(' . $whereSql . ' OR ' . VSString::implode(' OR ', $orSql) . ')';
         }
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
@@ -838,7 +839,7 @@ class VSModel
             $startRow = 0;
         }
 
-        if ($paging === true) {
+        if ($paging) {
             // Setting start row and limit record set
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
