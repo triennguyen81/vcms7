@@ -14,7 +14,20 @@ class VSEmailPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
+
         $this->model = VSModel::load($this);
+
+        $moduleName = VSRequest::vs(0);
+        if (empty($moduleName)) {
+            $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'email'));
+        }
+
+        $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
+    }
+
+    public function index()
+    {
+        $this->view->make();
     }
 
     public function postIndex()
