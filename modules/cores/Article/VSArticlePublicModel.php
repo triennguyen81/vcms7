@@ -268,22 +268,22 @@ class VSArticlePublicModel extends VSModelPublic
         $conditions = [];
 
         if (!empty($filters['status'])) {
-            $conditions[] = 'a.'.$this->_fieldPrefix . 'status = ' . intval($filters['status']);
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
         }
 
-        $conditions[] = 'a.'.$this->_fieldPrefix . 'published_at <= '
-            . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
+        . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
         $sql = [];
         foreach ($categories as $categoryId => $category) {
             $conditions['category'] = 'co.' . $this->_prefixCategory . 'category_id = ' . $categoryId;
-            $stringCondition = VSSTring::implode(' AND ', $conditions);
+            $stringCondition        = VSSTring::implode(' AND ', $conditions);
 
             $sql[] = 'SELECT a.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' a
                 LEFT JOIN ' . $this->_tableCategory . ' co
                     ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
-                WHERE '.$stringCondition.'
-                ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
+                WHERE ' . $stringCondition . '
+                ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         }
 
         $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l';

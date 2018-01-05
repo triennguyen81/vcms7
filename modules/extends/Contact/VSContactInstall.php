@@ -26,7 +26,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Form liên hệ");
         $this->_setDescription("Module quản lý thông tin liên hệ của khách hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
 
         $this->_setCMSVersion("7.5"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
@@ -40,8 +40,6 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
             ->addMenu('Danh sách', 'contact')->setIcon('list')
             ->addMenu('Cấu hình', 'setting/contact')->setIcon('cog')
-            ->addMenu('Phòng ban', 'category/index/contact')->setIcon('bars')
-            ->addMenu('Danh Sách Phòng Ban', 'contact/department')->setIcon('list')
         ;
 
         // Table schema
@@ -56,7 +54,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('reply')->setText()->addComment('Nội dung trả lời')
                 ->addColumn('view')->setInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng thông in (Đã xem = 2 | Đã trả lời = 3 | Chưa xem = 1)')
                 ->addCreatedAt()->addUpdatedAt()
-        ->addVersion('1.1')
+        // ->addVersion('1.1')
         ;
 
         // parent::_init();
