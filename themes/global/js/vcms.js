@@ -168,6 +168,14 @@ var $vs = {
         }).fail(function(jqxhr, settings, exception) {
             console.log('Loading Google Map script fail!');
         });
+
+        if ($vs.isDefined($data.libraries)) {
+            $googleMapScriptURL += '&libraries=' + $data.libraries;
+
+            $.getScript($googleMapScriptURL).fail(function(jqxhr, settings, exception) {
+                console.log('Loading Google Map Libraries script fail!');
+            });
+        }
     },
     /**
      * Render admin panel.

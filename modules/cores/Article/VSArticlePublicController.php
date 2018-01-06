@@ -178,10 +178,6 @@ class VSArticlePublicController extends VSControllerPublic
                     }
                 }
             }
-
-            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects($articles);
-            }
         }
 
         $filters = array(
@@ -193,6 +189,15 @@ class VSArticlePublicController extends VSControllerPublic
         $vars['articles'] = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+        // Load attribute for articles of this category
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+
+            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects($articles);
+            }
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($articles)) {
             $article = VSArray::first($articles);
