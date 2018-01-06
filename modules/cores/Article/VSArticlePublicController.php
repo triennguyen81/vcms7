@@ -173,7 +173,9 @@ class VSArticlePublicController extends VSControllerPublic
 
                 // if category has attribute pagesize then reset limit show list articles
                 if ($category->attribute('pagesize') instanceof VSAttribute) {
-                    $limit = intval($category->attribute('pagesize')->value());
+                    if (!empty($category->attribute('pagesize')->value())) {
+                        $limit = intval($category->attribute('pagesize')->value());
+                    }
                 }
             }
 
