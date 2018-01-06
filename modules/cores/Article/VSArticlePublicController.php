@@ -152,6 +152,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $vars             = array();
         $vars['category'] = $category;
+        $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
         // Load module categories
         if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
@@ -163,8 +164,26 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::request('Category', $category->getId());
         }
 
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+
+            if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects(array($category->getId() => $category));
+
+                // if category has attribute pagesize then reset limit show list articles
+                if ($category->attribute('pagesize') instanceof VSAttribute) {
+                    $limit = intval($category->attribute('pagesize')->value());
+                }
+            }
+
+            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects($articles);
+            }
+        }
+
         $filters = array(
-            'limit'  => VSSetting::s($this->request->vs(0) . '_public_category_limit', 8),
+            'limit'  => $limit,
             'paging' => true,
         );
 
@@ -182,21 +201,8 @@ class VSArticlePublicController extends VSControllerPublic
             $this->modelTag->loadByObjects($articles);
         }
 
-        // Load attribute for this category
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load('Attribute');
-
-            if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects(array($category->getId() => $category));
-            }
-
-            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects($articles);
-            }
-        }
-
         // Set category nav
-        if (VSSetting::s($this->request->vs(0) . '_category_show_category_breadcrumb', 1)) {
+        if (VSSetting::s($moduleName . '_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
             // VSArray::shift($categoryPath);
 
