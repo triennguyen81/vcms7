@@ -54,7 +54,7 @@ class VSAdminmenuEntity extends VSEntity {
 
     public function firstChild() {
         if(empty($this->__children)) return null;
-        
+
         return VSArray::first($this->__children);
     }
 
@@ -99,6 +99,14 @@ class VSAdminmenuEntity extends VSEntity {
         return true;
     }
 
+    public function getPath() {
+        $path = parent::getPath();
+        if(VSString::has($path, 'https://') || VSString::has($path, 'http://')) {
+            return $path;
+        }
+
+        return VSURL::base().$path;
+    }
     /**
      * Just make sure path is lower case string.
      * @param  string $path
