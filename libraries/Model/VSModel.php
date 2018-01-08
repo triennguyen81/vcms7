@@ -744,43 +744,51 @@ class VSModel
      */
     public function search($keyword, $columns = array(), $extra = array())
     {
-        $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
-        $noSpace      = str_replace(' ', '', $cleanKeyword);
-        if (strlen($noSpace) < 3) {
-            throw new VSException(
-                'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
-                'search_keyword_length_error'
-            );
-        }
-
-        // If columns have been passed, build it
-        if (!empty($columns)) {
-            $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
-        } else {
-            if ($this->_entity->hasField('title')) {
-                $columns[] = 'title';
-            }
-
-            if ($this->_entity->hasField('name')) {
-                $columns[] = 'name';
-            }
-
-            $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
-        }
-
-        if (empty($columns)) {
-            throw new VSException(__METHOD__ . ' - No specified field to search');
+        if (empty($keyword) && empty($extra)) {
+            throw new VSException('Không có điều kiện tìm kiếm nào', 'search_condition_empty');
         }
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
-        if (VSSetting::s('search_use_like', 0)) {
-            foreach ($columns as $c) {
-                $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
+        $whereSql  = '';
+
+        if (!empty($keyword)) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < 3) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'search_keyword_length_error'
+                );
             }
 
-            $whereSql = '(' . $whereSql . ' OR ' . VSString::implode(' OR ', $orSql) . ')';
+            // If columns have been passed, build it
+            if (!empty($columns)) {
+                $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
+            } else {
+                if ($this->_entity->hasField('title')) {
+                    $columns[] = 'title';
+                }
+
+                if ($this->_entity->hasField('name')) {
+                    $columns[] = 'name';
+                }
+
+                $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
+            }
+
+            if (empty($columns)) {
+                throw new VSException(__METHOD__ . ' - No specified field to search');
+            }
+
+            $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+            if (VSSetting::s('search_use_like', 0)) {
+                foreach ($columns as $c) {
+                    $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
+                }
+
+                $whereSql = '(' . $whereSql . ' OR ' . VSString::implode(' OR ', $orSql) . ')';
+            }
         }
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
@@ -797,6 +805,7 @@ class VSModel
             unset($extra['paging']);
         }
 
+        $whereArr = [];
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
@@ -804,7 +813,7 @@ class VSModel
                 }
 
                 if (is_array($value)) {
-                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
+                    $whereArr[] = '`' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
                     continue;
                 }
 
@@ -814,11 +823,24 @@ class VSModel
 
                 if (strstr(trim($field, ' '), ' ')) {
                     $f = explode(' ', $field);
-                    $whereSql .= ' AND `' . $this->_fieldPrefix . $f[0] . '` ' . $f[1] . ' ' . $value;
+
+                    if (count($f) == 2) {
+                        $whereArr[] = '`' . $this->_fieldPrefix . $f[0] . '` ' . $f[1] . ' ' . $value;
+                    } else {
+                        $whereArr[] = $f[0] . '(`' . $this->_fieldPrefix . $f[1] . '`) ' . $f[2] . ' ' . $value;
+                    }
                 } else {
-                    $whereSql .= ' AND `' . $this->_fieldPrefix . $field . '` = ' . $value;
+                    $whereArr[] = '`' . $this->_fieldPrefix . $field . '` = ' . $value;
                 }
             }
+        }
+
+        if (!empty($whereArr)) {
+            if (!empty($whereSql)) {
+                $whereSql .= ' AND ';
+            }
+
+            $whereSql .= VSString::implode(' AND ', $whereArr);
         }
 
         $searchSql .= $whereSql;

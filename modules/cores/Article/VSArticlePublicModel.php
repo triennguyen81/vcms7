@@ -580,6 +580,7 @@ class VSArticlePublicModel extends VSModelPublic
             'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
         $filters = VSArray::merge($filters, $extra);
+
         return $this->search($keyword, array('title'), $filters);
     }
 
