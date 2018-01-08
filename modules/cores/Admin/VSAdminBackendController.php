@@ -36,7 +36,8 @@ class VSAdminBackendController extends VSControllerBackend
     /**
      * Unlock an locked admin because of failed login.
      */
-    public function unlock() {
+    public function unlock()
+    {
         $adminId = $this->request->vs(2);
 
         try {
@@ -46,37 +47,39 @@ class VSAdminBackendController extends VSControllerBackend
             $modelFailedLogin->removeByAdminId($adminId);
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('admin_unlock_success', 'Tài khoản <b>%s (#%d)</b> đã được mở khoá thành công!'),
-                $admin->getFirstName().' '.$admin->getLastName(), $admin->getId()
+                $admin->getFirstName() . ' ' . $admin->getLastName(), $admin->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to('admin/all');
     }
 
-    public function suggest() {
-        $keyword = $this->request->get('keyword');
-        $page = $this->request->get('page');
+    public function suggest()
+    {
+        $keyword   = $this->request->get('keyword');
+        $page      = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 
-        if(strlen($keyword) < 3) return VSJson::response(array());
+        if (strlen($keyword) < 3) {
+            return VSJson::response(array());
+        }
 
         $admins = $this->model->suggest($keyword, $ignoreIds);
 
         $result = array();
-        foreach($admins as $admin) {
-            $a['id'] = $admin->getId();
-            $a['text'] = $admin->getFirstName().' '.$admin->getLastName();
-            $result[] = $a;
+        foreach ($admins as $admin) {
+            $a['id']   = $admin->getId();
+            $a['text'] = $admin->getFirstName() . ' ' . $admin->getLastName();
+            $result[]  = $a;
         }
 
         if (empty($result)) {
-			if ($this->model->countByKeyword($keyword) > 0) {
-				$result[] = array('hasSelected' => true);
-			}
-		}
+            if ($this->model->countByKeyword($keyword) > 0) {
+                $result[] = array('hasSelected' => true);
+            }
+        }
 
         VSJson::response($result);
     }
@@ -84,7 +87,8 @@ class VSAdminBackendController extends VSControllerBackend
     /**
      * Save personal profile.
      */
-    public function postSaveMine() {
+    public function postSaveMine()
+    {
         $admin = $this->admin;
         $data  = $this->request->post();
 
@@ -101,7 +105,7 @@ class VSAdminBackendController extends VSControllerBackend
             unset($data['password']);
         }
 
-        $data = $this->validate->run($data, $valid);
+        $data   = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
@@ -120,29 +124,29 @@ class VSAdminBackendController extends VSControllerBackend
         if (!empty($errors)) {
             VSAlert::setError($errors);
             $this->view->render('admin/index', array(
-                'admin'   => $this->model->parseInput($this->request->post()),
+                'admin' => $this->model->parseInput($this->request->post()),
             ));
         }
     }
 
-    public function create() {
-        $groups    = $this->__getGroups();
-        $roles     = $this->__getRoles();
-
+    public function create()
+    {
+        $groups = $this->__getGroups();
+        $roles  = $this->__getRoles();
 
         $languages = $this->__getLanguages();
 
-        $this->view->render('admin/form',array(
-            'groups' => $groups,
-            'roles' => $roles,
-            'languages' => $languages
+        $this->view->render('admin/form', array(
+            'groups'    => $groups,
+            'roles'     => $roles,
+            'languages' => $languages,
         ));
     }
 
     public function publicBar()
     {
         $result   = array('status' => true);
-        $path     = trim($this->request->get('path'),'/');
+        $path     = trim($this->request->get('path'), '/');
         $langCode = $this->request->get('code');
 
         $realPath  = '';
@@ -168,12 +172,11 @@ class VSAdminBackendController extends VSControllerBackend
             );
         } else {
             if ($pathParts[1] == 'detail') {
-                if($pathParts[0] == 'tag') {
-                    $modelTag = VSModel::load('Tag');
-                    $item = $modelTag->getBySlug($pathParts[3]);
+                if ($pathParts[0] == 'tag') {
+                    $modelTag     = VSModel::load('Tag');
+                    $item         = $modelTag->getBySlug($pathParts[3]);
                     $pathParts[2] = $item->getId();
-                }
-                else {
+                } else {
                     // Item id
                     $itemId = $pathParts[2];
                     // Make sure revert path to real module path
@@ -183,7 +186,7 @@ class VSAdminBackendController extends VSControllerBackend
                     // Get item
                     $item = $model->getItem($itemId);
                 }
-                $seo  = array('title' => $item->getTitleTag());
+                $seo = array('title' => $item->getTitleTag());
                 // Set meta information
                 if ($item->hasField('keyword')) {
                     $seo['keywords'] = $item->getKeyword();
@@ -206,10 +209,10 @@ class VSAdminBackendController extends VSControllerBackend
                 $modelCategory = VSModel::load('Category');
                 $category      = $modelCategory->getItem($pathParts[2]);
 
-                $seo = [];
-                $seo['title'] = empty($category->getTitleTag())?$category->getTitle():$category->getTitleTag();
-                $seo['keywords'] = $category->getKeyword();
-                $seo['description'] = empty($category->getDescription())?$category->getIntro():$category->getDescription();
+                $seo                = [];
+                $seo['title']       = empty($category->getTitleTag()) ? $category->getTitle() : $category->getTitleTag();
+                $seo['keywords']    = $category->getKeyword();
+                $seo['description'] = empty($category->getDescription()) ? $category->getIntro() : $category->getDescription();
             }
         }
 
@@ -310,7 +313,7 @@ class VSAdminBackendController extends VSControllerBackend
         // Get current url
         // If admin is already logged in and authenticated
         $admin = VSAdmin::getInstance()->getAuthenticated();
-        if($admin instanceof VSAdminEntity) {
+        if ($admin instanceof VSAdminEntity) {
             VSRedirect::to('');
         }
 
@@ -354,7 +357,9 @@ class VSAdminBackendController extends VSControllerBackend
             $email    = $data['email'];
             $password = $data['password'];
             $remember = false;
-            if(!empty($data['remember'])) $remember = true;
+            if (!empty($data['remember'])) {
+                $remember = true;
+            }
 
             try {
                 // If login successfully
@@ -534,17 +539,18 @@ class VSAdminBackendController extends VSControllerBackend
         }
     }
 
-
-    public function index() {
+    public function index()
+    {
         // Redirect if this is REST account
         $languages = $this->__getLanguages();
         $this->view->make(array(
-            'admin' => $this->admin,
-            'languages' => $languages
+            'admin'     => $this->admin,
+            'languages' => $languages,
         ));
     }
 
-    public function postSearch() {
+    public function postSearch()
+    {
         $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
 
         VSRedirect::to(VSRequest::vs(0) . '/all&' . $paramsString);
@@ -554,8 +560,8 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function all()
     {
-        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()),array('vs','page'));
-        if(!empty($filters['sort'])) {
+        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), array('vs', 'page'));
+        if (!empty($filters['sort'])) {
             $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
         }
 
@@ -565,7 +571,7 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin->loadByAdmins($admins);
 
         $this->view->render('admin/list', array(
-            'admins'      => $admins
+            'admins' => $admins,
         ));
     }
 
@@ -604,7 +610,7 @@ class VSAdminBackendController extends VSControllerBackend
             $modelGroup      = VSModel::load($modelPermission, 'Group');
             $groups          = $modelGroup->getAll(array(
                 'view_in_admin_form' => 1,
-                'status' => 1
+                'status'             => 1,
             ));
         }
 
@@ -614,26 +620,27 @@ class VSAdminBackendController extends VSControllerBackend
     /**
      * For quick create admin account through ajax.
      */
-    public function postQuickSave() {
-        VSJson::process(function(){
-            $data  = $this->request->post();
+    public function postQuickSave()
+    {
+        VSJson::process(function () {
+            $data = $this->request->post();
 
             $valid = array(
-                'email'      => 'required|valid_email',
-                'first_name' => 'required',
-                'password' => 'required|min_len,6',
-                'confirm_password' => 'equalsfield,password'
+                'email'            => 'required|valid_email',
+                'first_name'       => 'required',
+                'password'         => 'required|min_len,6',
+                'confirm_password' => 'equalsfield,password',
             );
 
-            $data = $this->validate->run($this->request->post(), $valid);
+            $data   = $this->validate->run($this->request->post(), $valid);
             $errors = $this->validate->getErrors($this);
 
             if (!empty($errors)) {
                 throw new VSException(VSString::implode('<br />', $errors));
             }
 
-            $data['id'] = $this->model->add($data);
-            $result['admin'] = $data;
+            $data['id']        = $this->model->add($data);
+            $result['admin']   = $data;
             $result['message'] = $this->lang->t('admin_add_success', 'Thêm admin mới thành công!');
 
             return $result;
@@ -664,7 +671,7 @@ class VSAdminBackendController extends VSControllerBackend
             unset($data['password']);
         }
 
-        $data = $this->validate->run($data, $valid);
+        $data   = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
@@ -707,7 +714,7 @@ class VSAdminBackendController extends VSControllerBackend
 
             VSAlert::setError($errors);
             $this->view->render('admin/form', array(
-                'admin'   => $this->model->parseInput($this->request->post()),
+                'admin'  => $this->model->parseInput($this->request->post()),
                 'groups' => $groups,
                 'roles'  => $roles,
             ));
@@ -719,13 +726,13 @@ class VSAdminBackendController extends VSControllerBackend
         $admin = $this->_checkRequestId();
 
         try {
-            $groups    = $this->__getGroups();
-            $roles     = $this->__getRoles();
+            $groups = $this->__getGroups();
+            $roles  = $this->__getRoles();
 
             $languages = $this->__getLanguages();
 
             $this->view->render('admin/form', array(
-                'admin'      => $admin,
+                'admin'     => $admin,
                 'groups'    => $groups,
                 'roles'     => $roles,
                 'languages' => $languages,

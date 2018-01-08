@@ -586,10 +586,15 @@ class VSAdminModel extends VSAdmin
             return true;
         }
 
-        $this->__cleanGroups($id);
-        $this->__addGroups($id, $data['group_ids']);
-        $this->__cleanRoles($id);
-        $this->__addRoles($id, $data['role_ids']);
+        if (isset($data['group_ids'])) {
+            $this->__cleanGroups($id);
+            $this->__addGroups($id, $data['group_ids']);
+        }
+
+        if (isset($data['role_ids'])) {
+            $this->__cleanRoles($id);
+            $this->__addRoles($id, $data['role_ids']);
+        }
 
         return true;
     }
