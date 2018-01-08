@@ -10,21 +10,21 @@
             <div class="col-md-9">
                 <div class="row">
                     <div class="col-md-5">
-                        <input name="lang_search_value" type="text" class="form-control" placeholder="{% lang noedit language_search_keywords = "Nhập vào từ khoá" %}" />
+                        <input name="lang_search_value" type="text" class="form-control" placeholder="{% lang noedit language_search_keywords = "Nhập vào từ khoá" %}" value="{{ REQUEST.post('lang_search_value') }}" />
                     </div>
                     <div class="col-md-3">
                         <select name="lang_search_code" class="form-control select2">
-                            {% for language in languages %}
+                        {% for language in languages %}
                             {% if language.getStatus %}
-                            <option value="{{ language.getId }}">{{ language.getName }}</option>
+                                <option value="{{ language.getId }}"{{ REQUEST.post('lang_search_code') == language.getId ? ' selected' }}>{{ language.getName }}</option>
                             {% endif %}
-                            {% endfor %}
+                        {% endfor %}
                         </select>
                     </div>
                     <div class="col-md-2">
                         <select name="lang_search_type" class="form-control">
-                            <option value="admin" selected>Admin</option>
-                            <option value="public">Public</option>
+                            <option value="admin">Admin</option>
+                            <option value="public"{{ REQUEST.post('lang_search_type') == 'public' ? ' selected' }}>Public</option>
                         </select>
                     </div>
                     <div class="col-md-1">
