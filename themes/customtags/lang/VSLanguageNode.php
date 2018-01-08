@@ -71,7 +71,7 @@ class VSLanguageNode extends \Twig_Node
         $text  = $lang->t($key, $value);
         $admin = VSAdmin::getInstance()->getAuthenticated();
 
-        if($admin instanceof VSAdminEntity
+        if(defined('VS_ADMIN') && $admin instanceof VSAdminEntity
         && $admin->mode() == 'language') {
             if (!$noEdit) {
                 echo '<a href="#" id="lang_key" class="editable-text" data-type="text" data-pk="' .
