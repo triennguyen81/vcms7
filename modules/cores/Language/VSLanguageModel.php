@@ -21,6 +21,24 @@ class VSLanguageModel extends VSLanguage
         $this->_modelItem = VSModel::load($this, 'Item');
     }
 
+    /**
+     * Change content language in backend.
+     * @param  VSLanguageEntity $language
+     */
+    public function changeLanguage(VSLanguageEntity $language) {
+        VSSession::set('content_language_code', $language->getCode());
+        // Set success alert
+        VSAlert::setSuccess(VSString::format(
+            $this->lang->t('language_change_sucess', 'Hệ thống đã chuyển sang ngôn ngữ <b>%s (%s)</b>'),
+            $language->getName(), $language->getCode()
+        ));
+        // Set info alert
+        VSAlert::setInfo(VSString::format(
+            $this->lang->t('language_change_info', 'Mọi điều chỉnh của bạn tiếp theo sẽ thay đổi nội dung của ngôn ngữ <b>%s</b> ngoài website'),
+            $language->getName()
+        ));
+    }
+
     public function getLanguageItems($languageId = 0)
     {
         return $this->_modelItem->getLanguageItems($languageId);

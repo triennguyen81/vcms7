@@ -7,13 +7,13 @@
                 {% if totalNewContact[menu.getPath] is not empty %}
                     <span class="label label-success">{{ totalNewContact[menu.getPath] }}</span>
                 {% endif %}
-                {% if menu.hasChild() %}
+                {% if menu.hasChild %}
                     <span class="pull-right-container">
                         <i class="fa fa-angle-left pull-right"></i>
                     </span>
                 {% endif %}
             </a>
-            {% if menu.hasChild() %}
+            {% if menu.hasChild %}
                 <ul class="treeview-menu">
                 {% for childmenu in menu.getChildren %}
                     {% if ADMIN.hasPermission(childmenu.getPath) %}

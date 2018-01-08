@@ -156,7 +156,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
         try {
             $language = $this->model->getItem($languageId);
-            VSSession::set('content_language_code', $language->getCode());
+            $this->model->changeLanguage($language);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }

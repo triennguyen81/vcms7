@@ -510,6 +510,12 @@ class VSPathBackendController extends VSControllerBackend
                     $data['alias'] = 'home';
                 }
 
+                if(!empty($data['language_code'])
+                && $this->lang->getContentLanguage()->getCode() !== $data['language_code']) {
+                    $modelLanguage = VSModel::load('Language');
+                    $modelLanguage->changeLanguage($this->lang->getContentLanguage());
+                }
+
                 if($data['alias'] != 'home') $this->__checkConflict($data['real'], $data['alias']);
 
                 $this->model->start();
