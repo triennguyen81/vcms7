@@ -24,7 +24,7 @@ var $vsMap = {
             $vsMap.setMarker(position, $dataMarker);
         });
     },
-    setMarker: function($position, $options) {
+    setMarker: function($position, $options = {}) {
         var $dataMarker = {
             position: $position,
             map: $vsMap.map

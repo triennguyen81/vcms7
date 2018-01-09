@@ -103,7 +103,7 @@ class VSBusinessPublicController extends VSControllerPublic
             $businesses = $this->model->getAll($params);
 
             $totalRows = $this->model->getTotalRows();
-            VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+            VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
