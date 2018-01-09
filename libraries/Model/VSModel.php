@@ -770,7 +770,7 @@ class VSModel
             $kwLimit = VSSetting::s("{$setting_module}_{$type}_search_keywork_limit", 3);
             $noSpace = str_replace(' ', '', $cleanKeyword);
             if (strlen($noSpace) < $kwLimit) {
-                throw new VSException('Từ khoá tìm kiếm phải có ít nhất %d ký tự không bao gồm khoảng trắng và các ký tự đặc biệt', 'search_keyword_length_error', $kwLimit);
+                throw new VSException('Từ khoá tìm kiếm phải có ít nhất %d ký tự không bao gồm khoảng trắng và các ký tự đặc biệt', $setting_module . '_search_keyword_length_error', $kwLimit);
             }
 
             // If columns have been passed, build it
