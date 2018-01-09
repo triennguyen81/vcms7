@@ -93,6 +93,22 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['short_name']);
         }
 
+        if(!empty($filters['phone'])) {
+            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'phone) AGAINST(' .
+            $this->doQuote($filters['phone']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+
+            unset($filters['phone']);
+        }
+
+        if(!empty($filters['email'])) {
+            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'email) AGAINST(' .
+            $this->doQuote($filters['email']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+
+            unset($filters['email']);
+        }
+
         if(!empty($filters['address'])) {
             $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'address) AGAINST(' .
             $this->doQuote($filters['address']) . ' IN NATURAL LANGUAGE MODE)';
