@@ -767,12 +767,10 @@ class VSModel
                 $cleanKeyword = $keyword;
             }
 
+            $kwLimit = VSSetting::s("{$setting_module}_{$type}_search_keywork_limit", 3);
             $noSpace = str_replace(' ', '', $cleanKeyword);
-            if (strlen($noSpace) < 3) {
-                throw new VSException(
-                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
-                    'search_keyword_length_error'
-                );
+            if (strlen($noSpace) < $kwLimit) {
+                throw new VSException('Từ khoá tìm kiếm phải có ít nhất %d ký tự không bao gồm khoảng trắng và các ký tự đặc biệt', 'search_keyword_length_error', $kwLimit);
             }
 
             // If columns have been passed, build it
@@ -794,14 +792,20 @@ class VSModel
                 throw new VSException(__METHOD__ . ' - No specified field to search');
             }
 
-            $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+            if (VSSetting::s("{$setting_module}_{$type}_search_use_natural_language_mode", 1)) {
+                $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+            }
 
             if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0)) {
                 foreach ($columns as $c) {
                     $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
                 }
 
-                $whereSql = '(' . $whereSql . ' OR ' . VSString::implode(' OR ', $orSql) . ')';
+                if (!empty($whereSql)) {
+                    $whereSql .= ' OR ';
+                }
+
+                $whereSql = '(' . $whereSql . VSString::implode(' OR ', $orSql) . ')';
             }
         }
 
