@@ -102,8 +102,8 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         if(!empty($filters['email'])) {
-            $conditions[] = 'b.' . $this->_fieldPrefix . 'email LIKE "%' .
-            $this->doQuote($filters['email']) . '"';
+            $conditions[] = 'b.' . $this->_fieldPrefix . 'email LIKE ' .
+            $this->doQuote("%{$filters['email']}%");
             $isSearch = true;
 
             unset($filters['email']);
