@@ -38,8 +38,9 @@ class VSBusinessPublicController extends VSControllerPublic
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Doanh nghiệp/chi nhánh/văn phòng'), $link);
     }
 
-    public function detail() {
-        $businessId  = intval($this->request->vs(2));
+    public function detail()
+    {
+        $businessId = intval($this->request->vs(2));
         $moduleName = $this->request->vs(0);
 
         try {
@@ -52,7 +53,7 @@ class VSBusinessPublicController extends VSControllerPublic
             }
 
             $vars = array(
-                'business'              => $business,
+                'business' => $business,
             );
 
             VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))->request('Business', $business->getId());
@@ -148,12 +149,13 @@ class VSBusinessPublicController extends VSControllerPublic
 
     public function index()
     {
+        $moduleName = $this->request->vs(0);
         $businesses = $this->model->getAll([
-            'sort' => [
-                VSSetting::s('business_public_index_order_by', 'order') => VSSetting::s('business_public_index_order_type','')
+            'sort'   => [
+                VSSetting::s('business_public_index_order_by', 'order') => VSSetting::s('business_public_index_order_type', ''),
             ],
             'paging' => true,
-            'limit' => VSSetting::s('business_public_index_limit', 12)
+            'limit'  => VSSetting::s('business_public_index_limit', 12),
         ]);
 
         VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
@@ -173,6 +175,10 @@ class VSBusinessPublicController extends VSControllerPublic
             $provinces          = $locationController->getProvinces();
         }
 
+        $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Doanh nghiệp'));
+        $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Doanh nghiệp'));
+        $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Thông tin doanh nghiệp'));
+        $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'doanh nghiệp, doanh nghiep, thông tin doanh nghiệp, thong tin doanh nghiep'));
         $this->view->make(array(
             'categories' => $categories,
             'businesses' => $businesses,
