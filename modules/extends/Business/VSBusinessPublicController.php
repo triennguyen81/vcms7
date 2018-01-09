@@ -108,10 +108,18 @@ class VSBusinessPublicController extends VSControllerPublic
             VSAlert::setError($e->message());
         }
 
+        $categories = [];
+        if (VSSetting::s('business_public_search_load_categories', 0)) {
+            $modelCategory = VSModel::load('Category');
+            $categories    = $modelCategory->getByModule('Business');
+            VSArray::shift($categories);
+        }
+
         $this->view->setTitleTag($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
         $this->view->addNav($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
         $this->view->addNav($title);
         $this->view->render('Business/search', array(
+        	'categories' => $categories,
             'businesses' => $businesses,
             'totalRows'  => $totalRows,
         ));
