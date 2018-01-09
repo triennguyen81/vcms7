@@ -11,30 +11,30 @@
 
 class VSAlert
 {
-    const ERROR = 1;
+    const ERROR   = 1;
     const WARNING = 2;
     const SUCCESS = 3;
-    const INFO = 4;
+    const INFO    = 4;
 
     const LABEL = array(
-        self::ERROR => 'danger',
+        self::ERROR   => 'danger',
         self::WARNING => 'warning',
         self::SUCCESS => 'success',
-        self::INFO => 'info',
+        self::INFO    => 'info',
     );
 
     const ICON = array(
-        self::ERROR => 'ban',
+        self::ERROR   => 'ban',
         self::WARNING => 'warning',
         self::SUCCESS => 'check',
-        self::INFO => 'info',
+        self::INFO    => 'info-circle',
     );
 
     const TITLE = array(
-        self::ERROR => 'Có lỗi xảy ra',
+        self::ERROR   => 'Có lỗi xảy ra',
         self::WARNING => 'Lưu ý',
         self::SUCCESS => '',
-        self::INFO => '',
+        self::INFO    => '',
     );
 
     const SESSION_NAME = 'alert';
@@ -43,12 +43,15 @@ class VSAlert
      * Load alert from session.
      * @return VSAlertHandler - Loaded handler.
      */
-    public static function load() {
-        $data = VSSessionFlash::get(self::SESSION_NAME);
+    function load()
+    {
+        $data  = VSSessionFlash::get(self::SESSION_NAME);
         $alert = VSAlertHandler::getInstance();
-        if(empty($data)) return $alert;
+        if (empty($data)) {
+            return $alert;
+        }
 
-        foreach($data as $groupId => $dataGroup) {
+        foreach ($data as $groupId => $dataGroup) {
             $alert->add($groupId, $dataGroup['messages'], $dataGroup['title']);
         }
 
@@ -59,10 +62,11 @@ class VSAlert
      * Save alert to session.
      * @return VSAlertHandler - Saved handler.
      */
-    public static function save() {
+    function save()
+    {
         $alert = VSAlertHandler::getInstance();
         // If alert is not empty
-        if(!$alert->isEmpty()) {
+        if (!$alert->isEmpty()) {
             // Store it into session
             $alert->save();
         }
@@ -73,7 +77,8 @@ class VSAlert
     /**
      * Reset all previous set messages.
      */
-    public static function reset() {
+    function reset()
+    {
         return VSAlertHandler::getInstance()->reset();
     }
 
@@ -83,7 +88,8 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setInfo($messages = null, $title = null) {
+    function setInfo($messages = null, $title = null)
+    {
         return VSAlertHandler::getInstance()->add(self::INFO, $messages, $title);
     }
 
@@ -93,7 +99,8 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setWarning($messages = null, $title = null) {
+    function setWarning($messages = null, $title = null)
+    {
         return VSAlertHandler::getInstance()->add(self::WARNING, $messages, $title);
     }
 
@@ -103,7 +110,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setSuccess($messages = null, $title = null)
+    function setSuccess($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::SUCCESS, $messages, $title);
     }
@@ -114,7 +121,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    public static function setError($messages = null, $title = null)
+    function setError($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::ERROR, $messages, $title);
     }

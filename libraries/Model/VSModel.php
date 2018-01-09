@@ -751,10 +751,23 @@ class VSModel
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = '';
+        $type      = defined('VS_ADMIN') ? 'admin' : 'public';
+
+        if (!empty($extra['setting_module'])) {
+            $setting_module = $extra['setting_module'];
+            unset($extra['setting_module']);
+        } else {
+            $setting_module = VSRequest::vs(0);
+        }
 
         if (!empty($keyword)) {
-            $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
-            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (VSSetting::s("{$setting_module}_{$type}_search_clean_keyword", 1)) {
+                $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
+            } else {
+                $cleanKeyword = $keyword;
+            }
+
+            $noSpace = str_replace(' ', '', $cleanKeyword);
             if (strlen($noSpace) < 3) {
                 throw new VSException(
                     'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
@@ -782,7 +795,8 @@ class VSModel
             }
 
             $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
-            if (VSSetting::s('search_use_like', 0)) {
+
+            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0)) {
                 foreach ($columns as $c) {
                     $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
                 }
@@ -791,7 +805,6 @@ class VSModel
             }
         }
 
-        $type = defined('VS_ADMIN') ? 'admin' : 'public';
         if (!empty($extra['pagesize'])) {
             $pageSize = intval($extra['pagesize']);
             unset($extra['pagesize']);
