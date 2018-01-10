@@ -39,4 +39,14 @@ class VSNumber
     {
         return round($number, $precision);
     }
+
+    /**
+     * Finds whether a variable is a number or a numeric string
+     * @param  mixed $var
+     * @return bool  Returns TRUE if $var is a number or a numeric string, FALSE otherwise.
+     */
+    public static function valid($var)
+    {
+        return is_numeric($var);
+    }
 }

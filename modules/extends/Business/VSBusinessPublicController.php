@@ -101,8 +101,15 @@ class VSBusinessPublicController extends VSControllerPublic
             }
 
             $businesses = $this->model->getAll($params);
+            $totalRows  = $this->model->getTotalRows();
 
-            $totalRows = $this->model->getTotalRows();
+            $businessesQuantity = count($businesses);
+            if ($businessesQuantity > 0) {
+                VSAlert::setSuccess(sprintf($this->lang->t('business_search_success', 'Tìm được <strong>%d</strong> doanh nghiệp.'), $businessesQuantity));
+            } else {
+                VSAlert::setInfo($this->lang->t('business_find_not_found', 'Không có doanh nghiệp nào phù hợp với điều kiện tìm kiếm.'));
+            }
+
             VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -119,7 +126,7 @@ class VSBusinessPublicController extends VSControllerPublic
         $this->view->addNav($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
         $this->view->addNav($title);
         $this->view->render('Business/search', array(
-        	'categories' => $categories,
+            'categories' => $categories,
             'businesses' => $businesses,
             'totalRows'  => $totalRows,
         ));

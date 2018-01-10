@@ -15,14 +15,14 @@ class VSBusinessPublicModel extends VSModelPublic
     protected $_primaryKey  = 'businesses_id';
     protected $_fieldPrefix = 'businesses_';
 
-    protected $_tableCategory = TABLE_PREFIX.'categories_objects';
+    protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixCategory = 'categories_objects_';
 
-    protected $_tableObject = TABLE_PREFIX.'businesses_objects';
+    protected $_tableObject  = TABLE_PREFIX . 'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
 
-    protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
-    protected $_prefixAttributeObject      = 'attributes_objects_';
+    protected $_tableAttributeObject  = TABLE_PREFIX . 'attributes_objects';
+    protected $_prefixAttributeObject = 'attributes_objects_';
 
     protected $_useCategory = true;
     /**
@@ -38,19 +38,18 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         $moduleName = VSModule::parseName($object);
-        $objectId = intval($objectId);
-        if(is_string($object) && empty($objectId)) {
-            throw new VSException(__METHOD__.' - Object id is empty');
-        }
-        else {
+        $objectId   = intval($objectId);
+        if (is_string($object) && empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object id is empty');
+        } else {
             $objectId = $object->getId();
         }
 
         $sql = 'SELECT b.* FROM ' . $this->_tableName . ' b
             LEFT JOIN ' . $this->_tableObject . ' o
             ON b.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'business_id
-            WHERE o.' . $this->_prefixObject . 'object_type = '.$this->doQuote($moduleName).'
-            AND o.' . $this->_prefixObject . 'object_id = ' .$objectId.'
+            WHERE o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) . '
+            AND o.' . $this->_prefixObject . 'object_id = ' . $objectId . '
             ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
@@ -70,14 +69,14 @@ class VSBusinessPublicModel extends VSModelPublic
 
     public function getAll($filters = array())
     {
-        $sql = 'SELECT b.* FROM '.$this->_tableName.' b ';
-        $conditions = [];
-        $conditions[] = 'b.'.$this->_fieldPrefix.'status = 1
-            AND '.$this->_fieldPrefix.'lang = '.$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $sql          = 'SELECT b.* FROM ' . $this->_tableName . ' b ';
+        $conditions   = [];
+        $conditions[] = 'b.' . $this->_fieldPrefix . 'status = 1
+            AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
 
         // Sku & title search
         $isSearch = false;
-        if(!empty($filters['name'])) {
+        if (!empty($filters['name'])) {
             $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'name) AGAINST(' .
             $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
@@ -85,7 +84,7 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['name']);
         }
 
-        if(!empty($filters['short_name'])) {
+        if (!empty($filters['short_name'])) {
             $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'short_name) AGAINST(' .
             $this->doQuote($filters['short_name']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
@@ -93,7 +92,7 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['short_name']);
         }
 
-        if(!empty($filters['phone'])) {
+        if (!empty($filters['phone'])) {
             $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'phone) AGAINST(' .
             $this->doQuote($filters['phone']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
@@ -101,7 +100,7 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['phone']);
         }
 
-        if(!empty($filters['email'])) {
+        if (!empty($filters['email'])) {
             $conditions[] = 'b.' . $this->_fieldPrefix . 'email LIKE ' .
             $this->doQuote("%{$filters['email']}%");
             $isSearch = true;
@@ -109,7 +108,7 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['email']);
         }
 
-        if(!empty($filters['address'])) {
+        if (!empty($filters['address'])) {
             $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'address) AGAINST(' .
             $this->doQuote($filters['address']) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
@@ -121,7 +120,7 @@ class VSBusinessPublicModel extends VSModelPublic
             $areas         = VSArray::removeNull($filters['areas']);
             $modelLocation = VSModel::load('Location');
             $locationQuery = $modelLocation->getObjectIdsByAreaIdQuery('Business', VSArray::last($areas), $this->_primaryKey);
-            $conditions[]   = 'b.'.$this->_primaryKey . ' IN (' . $locationQuery . ')';
+            $conditions[]  = 'b.' . $this->_primaryKey . ' IN (' . $locationQuery . ')';
             unset($filters['areas']);
         }
 
@@ -132,7 +131,7 @@ class VSBusinessPublicModel extends VSModelPublic
                 $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
                 'ON co.' . $this->_prefixCategory . 'object_id = b.' . $this->_primaryKey . ' ';
                 $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
-                    AND co.'.$this->_prefixCategory.'object_type = '.$this->doQuote('Business');
+                    AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Business');
             }
 
             unset($filters['categories']);
@@ -151,6 +150,12 @@ class VSBusinessPublicModel extends VSModelPublic
             unset($filters['limit']);
         } else {
             $limit = VSSetting::s('business_public_limit', 12);
+        }
+
+        $paging = false;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+            unset($filters['paging']);
         }
 
         // Attribute filters
@@ -182,15 +187,23 @@ class VSBusinessPublicModel extends VSModelPublic
                         $attributeId = $attribute->getId();
                     }
                 }
+
                 // Attribute does not exists, ignore filter
-                if (empty($attributeId)) {
+                if (empty($attribute)) {
                     continue;
                 }
 
                 $subSql[$count] = '(SELECT ' . $this->_prefixAttributeObject . 'object_id FROM ' . $this->_tableAttributeObject .
-                ' WHERE ' . $this->_prefixAttributeObject . 'attribute_id = ' . intval($attributeId) .
-                ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')' .
-                ' AND ' . $this->_prefixAttributeObject . 'object_type = ' . $this->doQuote('Business') . ') ao' . $count;
+                ' WHERE ' . $this->_prefixAttributeObject . 'attribute_id = ' . intval($attributeId);
+
+                if (VSArray::valid($filter) || VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+                    $subSql[$count] .= ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')';
+                } else {
+                    $subSql[$count] .= ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'LIKE ' . $this->doQuote("%{$filter}%");
+                }
+
+                $subSql[$count] .= ' AND ' . $this->_prefixAttributeObject . 'object_type = ' . $this->doQuote('Business') . ') ao' . $count;
+
                 if ($count > 1) {
                     $subSql[$count] .= ' ON ao1.' . $this->_prefixAttributeObject . 'object_id = ao' . $count . '.' . $this->_prefixAttributeObject . 'object_id';
                 }
@@ -213,15 +226,9 @@ class VSBusinessPublicModel extends VSModelPublic
             }
         }
 
-        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).$order;
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
 
-        $paging = false;
-        if (isset($filters['paging'])) {
-            $paging = $filters['paging'];
-        }
-
-        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
+        $data       = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $businesses = $this->parseEntities($data);
 
         return $businesses;
