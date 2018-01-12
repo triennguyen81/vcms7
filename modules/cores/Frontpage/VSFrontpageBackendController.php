@@ -31,6 +31,7 @@ class VSFrontpageBackendController extends VSControllerBackend
     {
         parent::__construct();
     }
+
     public function index()
     {
         if (VSSetting::s('global_admin_dashboard', 1)) {
@@ -74,16 +75,28 @@ class VSFrontpageBackendController extends VSControllerBackend
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
                 $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution');
-				if(false !== $response) $rss        = VSXML::parse($response->body);
-				if(false !== $rss) $VSNews = $rss->channel->item;
+                if (false !== $response) {
+                    $rss = VSXML::parse($response->body);
+                }
+
+                if (false !== $rss) {
+                    $VSNews = $rss->channel->item;
+                }
+
             }
 
             $VSTechNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
-                $response   = VSRequest::doGet('https://blog.vietsol.net/article/rss/article');
-                if(false !== $response) $rss        = VSXML::parse($response->body);
-				if(false !== $rss) $VSTechNews = $rss->channel->item;
+                $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article');
+                if (false !== $response) {
+                    $rss = VSXML::parse($response->body);
+                }
+
+                if (false !== $rss) {
+                    $VSTechNews = $rss->channel->item;
+                }
+
             }
 
             // $vsnew = $rss->channel->item;
@@ -141,5 +154,10 @@ class VSFrontpageBackendController extends VSControllerBackend
         } else {
             VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));
         }
+    }
+
+    public function livechat()
+    {
+        $this->view->render('Dashboard/livechat');
     }
 }
