@@ -8,6 +8,10 @@ class VSScadaIndex
     private $__textWithUnit  = '';
     private $__color         = '';
 
+    public function color() {
+        return $this->__color;
+    }
+    
     public function textWithUnit()
     {
         return $this->__textWithUnit;
