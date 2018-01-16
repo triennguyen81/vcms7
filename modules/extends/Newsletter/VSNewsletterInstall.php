@@ -49,6 +49,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
                 ->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề')
                 ->addColumn('link')->setText()->addComment('Liên kết URL')
+                ->addColumn('time')->setDate()->addComment('Thời gian của nội dung')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
                 ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()

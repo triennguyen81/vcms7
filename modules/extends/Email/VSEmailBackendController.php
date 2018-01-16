@@ -25,6 +25,13 @@ class VSEmailBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::load($this);
 
+        if (VSModule::checkInstall('Newsletter')) {
+            $this->modelNewsletter = VSModel::load('Newsletter');
+            $this->modelCategory   = VSModel::load('Category');
+
+            $this->view->addGlobal('newsletterInstalled', 1);
+        }
+
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
@@ -32,24 +39,23 @@ class VSEmailBackendController extends VSControllerBackend
     public function postSend()
     {
         $result = array('status' => true);
-        $vars = array('status' => true);
+        $vars   = array('status' => true);
 
         try {
             $valid = array(
                 'to'      => 'required|valid_email',
                 'title'   => 'required',
-                'content' => 'required'
+                'content' => 'required',
             );
 
             $data = $this->validate->run($this->request->post(), $valid, false);
 
-            if($data === false) {
-                $vars['status'] = false;
+            if ($data === false) {
+                $vars['status']   = false;
                 $vars['messages'] = $this->validate->getErrors($this);
-            }
-            else {
+            } else {
                 $mail = VSMail::getInstance();
-                
+
                 $mail->setFrom($data['from'], $data['from_name']);
                 $mail->setTo($data['to'], $data['to_name']);
                 $mail->setSubject($data['title']);
@@ -61,7 +67,7 @@ class VSEmailBackendController extends VSControllerBackend
             }
         } catch (VSException $e) {
             $vars['status']   = false;
-            $vars['messages']  = array($e->message());
+            $vars['messages'] = array($e->message());
             $result['status'] = false;
         }
 
@@ -72,6 +78,16 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function send()
     {
+        if (VSModule::checkInstall('Newsletter')) {
+            $categories  = $this->modelCategory->getByModule('Newsletter');
+            $newsletters = $this->modelNewsletter->getAll(false);
+
+            VSArray::shift($categories);
+
+            $this->view->addGlobal('categories', $categories);
+            $this->view->addGlobal('newsletters', $newsletters);
+        }
+
         $this->view->make();
     }
 
@@ -80,12 +96,15 @@ class VSEmailBackendController extends VSControllerBackend
         $this->view->make(array(
             'items'  => $this->model->getAll(),
             'paging' => $this->model->getPagingElements(),
+            'list'   => $this->model->getByIds(VSSession::get('newsletter_ids')),
         ));
     }
+
     public function create()
     {
         $this->view->render('email/add_edit');
     }
+
     public function edit()
     {
         $id    = intval(VSRequest::vs(2));
@@ -157,6 +176,54 @@ class VSEmailBackendController extends VSControllerBackend
         VSAlert::setSuccess($msg);
 
         VSRedirect::to(VSRequest::vs(0));
+    }
+
+    public function postSelect()
+    {
+        VSJson::process(function () {
+            $id  = $this->request->post('id');
+            $ids = VSSession::get('newsletter_ids');
+
+            if (empty($ids)) {
+                $ids = array($id);
+            } else {
+                $ids[] = $id;
+            }
+
+            VSSession::set('newsletter_ids', $ids);
+
+            $idsSelected = $this->model->getByIds($ids);
+
+            $dataHTML = $this->view->pureRender('Email/list.selected', array(
+                'list' => idsSelected,
+            ), false);
+
+            return array('data' => $dataHTML);
+        });
+    }
+
+    public function select()
+    {
+        VSJson::process(function () {
+            $id  = $this->request->post('id');
+            $ids = VSSession::get('newsletter_ids');
+
+            if (empty($ids)) {
+                $ids = array($id);
+            } else {
+                $ids[] = $id;
+            }
+
+            VSSession::set('newsletter_ids', $ids);
+
+            $idsSelected = $this->model->getByIds($ids);
+
+            $dataHTML = $this->view->pureRender('Email/list.selected', array(
+                'list' => idsSelected,
+            ), false);
+            ddd($this);
+            return array('data' => $dataHTML);
+        });
     }
 
     public function export()

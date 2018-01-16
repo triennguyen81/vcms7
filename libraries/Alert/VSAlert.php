@@ -43,7 +43,7 @@ class VSAlert
      * Load alert from session.
      * @return VSAlertHandler - Loaded handler.
      */
-    function load()
+    public static function load()
     {
         $data  = VSSessionFlash::get(self::SESSION_NAME);
         $alert = VSAlertHandler::getInstance();
@@ -62,7 +62,7 @@ class VSAlert
      * Save alert to session.
      * @return VSAlertHandler - Saved handler.
      */
-    function save()
+    public static function save()
     {
         $alert = VSAlertHandler::getInstance();
         // If alert is not empty
@@ -77,7 +77,7 @@ class VSAlert
     /**
      * Reset all previous set messages.
      */
-    function reset()
+    public static function reset()
     {
         return VSAlertHandler::getInstance()->reset();
     }
@@ -88,7 +88,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    function setInfo($messages = null, $title = null)
+    public static function setInfo($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::INFO, $messages, $title);
     }
@@ -99,7 +99,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    function setWarning($messages = null, $title = null)
+    public static function setWarning($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::WARNING, $messages, $title);
     }
@@ -110,7 +110,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    function setSuccess($messages = null, $title = null)
+    public static function setSuccess($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::SUCCESS, $messages, $title);
     }
@@ -121,7 +121,7 @@ class VSAlert
      * @param   string  $title          - Title of alert group.
      * @return  VSAlertHandler
      */
-    function setError($messages = null, $title = null)
+    public static function setError($messages = null, $title = null)
     {
         return VSAlertHandler::getInstance()->add(self::ERROR, $messages, $title);
     }

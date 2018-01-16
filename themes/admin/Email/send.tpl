@@ -15,45 +15,34 @@
         </div>
         <div class="box-body">
             <div class="row">
-                <div class="col-md-12" id="send-result">
-                </div>
+                <div class="col-md-12" id="send-result"></div>
                 <div class="col-md-4">
-                    <div class="form-group">
-                        <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
-                        <input placeholder="{{ SETTING.s('global_public_email_from_name','Admin') }}" id="from-name" name="from_name" type="text" class="form-control" />
-                        <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="from">{% lang email_send_from = "Địa chỉ người gửi" %}</label>
-                        <input placeholder="{{ SETTING.s('global_public_email_from_address','cms@vietsol.net') }}" id="from" name="from" type="email" class="form-control" />
-                        <p class="help-block">{% lang email_send_from_help = "Để trống nếu sử dụng email mặc định" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="to-name">{% lang email_send_to_name = "Tên người nhận" %}</label>
-                        <input id="to-name" name="to_name" type="text" class="form-control" />
-                        <p class="help-block">{% lang email_send_to_name_help = "Để trống nếu không hiển thị tên" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="to">{% lang email_send_to = "Địa chỉ người nhận" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input id="to" name="to" type="email" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input id="title" name="title" type="text" class="form-control" />
-                    </div>
+                    {% include 'Email/send.form.tpl' %}
                 </div>
                 <div class="col-md-8">
-                    <label for="html">{% lang email_content = "Nội dung" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                    <div class="row">
-                        <div class="col-md-12 btn-group">
-                            <input id="use-html" type="hidden" name="use_html" value="1" />
-                            <button title="{% lang email_send_use_html = "Sử dụng mã HTML" %}" data-ishtml="true" type="button" id="btn-html" class="btn btn-info">HTML</button>
-                            <button data-toggle="modal" data-target="#preview" type="button" id="btn-preview" class="btn btn-default">{% lang email_send_preview = "Xem thử" %}</button>
+                    <div class="nav-tabs-custom">
+                        <ul class="nav nav-tabs">
+                        {% if newsletterInstalled %}
+                            <li class="active">
+                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = "Nội dung bản tin" %}</a>
+                            </li>
+                        {% endif %}
+                            <li>
+                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = "Nội dung tùy biến" %}</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content">
+                        {% if newsletterInstalled %}
+                            <div id="email-content-newsletter" class="tab-pane active">
+                                {% include 'Email/send.tab.newsletter.tpl' %}
+                            </div>
+                            <textarea name="content_newsletter" class="hidden">{% include 'Email/send.tab.newsletter.tpl' %}</textarea>
+                        {% endif %}
+                            <div id="email-content" class="tab-pane">
+                                {% include 'Email/send.tab.html.tpl' %}
+                            </div>
                         </div>
                     </div>
-                    <textarea name="content" id="html" rows="15" class="form-control email-editor"></textarea>
-                    <p class="help-block">{% lang email_send_content_help = "Dán mã HTML vào nội dung nếu bạn muốn gửi với định dạng mã này" %}.</p>
-                    {% include 'Email/send.preview.tpl' %}
                 </div>
             </div>
         </div><!-- .box-body -->

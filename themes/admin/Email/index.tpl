@@ -1,8 +1,21 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email nhận tin") }} {% endblock %}
+{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email nhận tin") }}{% endblock %}
 
 {% block custom_css %}
-
+<style type="text/css">
+#list-selected {
+    padding: 5px
+}
+#list-selected .label {
+    padding: 5px
+}
+#list-selected .close {
+    float: none;
+    margin-left: 5px;
+    position: relative;
+    top: 3px
+}
+</style>
 {% endblock custom_css %}
 
 {% block body %}
@@ -21,6 +34,7 @@
             </div>
         </div>
         <div class="box-body table-responsive no-padding">
+            <div id="list-selected">{% include 'Email/list.selected.tpl' %}</div>
             <table id="list-emails" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px">
@@ -79,6 +93,20 @@
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 $vsAdmin.initCheckAll('#form_multi_update_emails', '#chkAllEmails', '.chkEmail');
+
+$('.chkEmail').on('ifChecked',function(event){
+    $vsAdmin.post('{{ MODULE_URL }}select', {
+        data: {
+            id: $(this).val()
+        },
+        success: function($response) {
+            $('#list-selected').html($response.data);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
 
 $(document).ready(function(){
 

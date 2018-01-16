@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSEmailEntity
+ * Class VSNewsletterEntity
  */
 
-class VSEmailEntity extends VSEntity
+class VSNewsletterEntity extends VSEntity
 {
 
     /**

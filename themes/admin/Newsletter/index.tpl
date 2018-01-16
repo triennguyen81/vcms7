@@ -1,9 +1,15 @@
 {% extends 'layout.tpl' %}
+
 {% block header %}
     {% lang newsletter_header_title = 'Quản lý bản tin' %}
 {% endblock header %}
+
 {% block body %}
-<div class="col-md-12">
+<div class="col-md-6">
+    {% include 'Newsletter/form.tpl' %}
+</div>
+
+<div class="col-md-6">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -44,9 +50,6 @@
                         {% if SETTING.s('newsletter_show_categories', 1) %}
                             <th>{% lang newsletter_category = "Danh mục " %}</th>
                         {% endif %}
-                        <th style="width: 120px">
-                            {% lang newsletter_time = "Thời gian" %}
-                        </th>
                         <th style="width: 100px">
                             {% lang global_order = 'Thứ tự' %}
                         </th>
@@ -72,47 +75,47 @@
                 {% if not LANG.getContentLanguage.isDefault %}
                     {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
                 {% endif %}
-                {% for key, row in list %}
+                {% for key, item in list %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ item.getId }}">
                         </td>
-                        <td>{{ row.getId }}</td>
+                        <td>{{ item.getId }}</td>
                         <td>
-                            <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a>
+                            <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ item.getTitle }}</a>
+                            {% if item.getTime != '0000-00-00' %}
+                                <br>{{ item.getTime|date('d/m/Y') }}
+                            {% endif %}
                         </td>
                         {% if SETTING.s('newsletter_show_categories', 1) %}
                             <td>
-                                {% for category in row.getParents %}
+                                {% for category in item.getParents %}
                                     <span class="label label-default">{{ category.getTitle }}</span><br>
                                 {% endfor %}
                             </td>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.getCreatedAt|date('d/m/Y') }}</td>
-                        {% endif %}
                         <td>
-                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ item.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ item.getId }}" />
                         </td>
                         {% hasperm 'newsletter/changestatus' %}
-                            <td id="td-{{ row.getId }}">
+                            <td id="td-{{ item.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
                                 <hasperm>
-                                    <a title="{% lang noedit newsletter_btn_edit_hint = "Sửa nội dung tin này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                    <a title="{% lang noedit newsletter_btn_edit_hint = "Sửa nội dung tin này" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
                                 <hasperm>
-                                <a title="{% lang noedit newsletter_btn_delete_hint = "Xoá tin này" %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                <a title="{% lang noedit newsletter_btn_delete_hint = "Xoá tin này" %}" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
@@ -132,6 +135,10 @@
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% set categoryPrefix = 'newsletter_' %}
+{% set data = item %}
+{% include 'Category/checklist.js.tpl' %}
+{% include 'partials/date.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
