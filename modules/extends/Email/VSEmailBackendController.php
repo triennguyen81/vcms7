@@ -40,7 +40,7 @@ class VSEmailBackendController extends VSControllerBackend
     public function postSend()
     {
         VSJson::process(function () {
-            $postData = $this->request->get();
+            $postData = $this->request->post();
             $result   = array('status' => true, 'message' => '');
             $valid    = array(
                 'title'   => 'required',
@@ -65,7 +65,7 @@ class VSEmailBackendController extends VSControllerBackend
                 if (empty($emailsSelected)) {
                     $emailsSelected = $this->model->getAll(false);
                 }
-                ddd($content, $emailsSelected);
+
                 $mail = VSMail::getInstance();
 
                 if (!empty($data['from'])) {

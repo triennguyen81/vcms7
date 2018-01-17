@@ -130,7 +130,11 @@ $("#frm-send").validate({
         var $url = $(this).attr('action');
         $.post($url,$('#frm-send').serialize())
         .done(function(data){
-            $('#send-result').html(data.html);
+            if (data.status === false) {
+                $('#send-result').html(data.message);
+            } else {
+                $('#send-result').html(data.html);
+            }
         })
         .fail(function(jqXHR, textStatus) {
             notie.alert(3, "Request failed: " + textStatus,3 );
