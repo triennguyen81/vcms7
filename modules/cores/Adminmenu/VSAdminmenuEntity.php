@@ -8,9 +8,10 @@
  * @version 1.0
  */
 
-class VSAdminmenuEntity extends VSEntity {
+class VSAdminmenuEntity extends VSEntity
+{
     private $__lang;
-    private $__active = FALSE;
+    private $__active = false;
     private $__children;
 
     protected $_parentId;
@@ -19,41 +20,50 @@ class VSAdminmenuEntity extends VSEntity {
     private static $__instance = null;
 
     /**
-	 * GetInstance
-	 * @return $__instance
-	 */
-	public static function getInstance() {
-		if (null === self::$__instance) {
-			self::$__instance = new self();
-		}
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-    public function __construct()  {
+    public function __construct()
+    {
         parent::__construct();
 
         $this->__lang = VSLanguageBackend::getInstance();
     }
 
-    public function isActive() {
+    public function isActive()
+    {
         return $this->__active;
     }
 
-    public function setActive() {
-        $this->__active = TRUE;
+    public function setActive()
+    {
+        $this->__active = true;
     }
 
-    public function removeTitle() {
-        return $this->__lang->removeItem('adminmenu_item_'.$this->getId());
+    public function removeTitle()
+    {
+        return $this->__lang->removeItem('adminmenu_item_' . $this->getId());
     }
 
-    public function numberOfChildren() {
+    public function numberOfChildren()
+    {
         return count($this->__children);
     }
 
-    public function firstChild() {
-        if(empty($this->__children)) return null;
+    public function firstChild()
+    {
+        if (empty($this->__children)) {
+            return null;
+        }
 
         return VSArray::first($this->__children);
     }
@@ -62,67 +72,81 @@ class VSAdminmenuEntity extends VSEntity {
      * Check if menu has children.
      * @return boolean [description]
      */
-    public function hasChild() {
-        if(empty($this->__children)) return false;
+    public function hasChild()
+    {
+        if (empty($this->__children)) {
+            return false;
+        }
+
         return true;
     }
 
-    public function getChildren() {
+    public function getChildren()
+    {
         return $this->__children;
     }
 
-    public function addChild($child) {
-        if(get_class($child)!='VSAdminmenuEntity') {
-            throw new VSException(__METHOD__.' - child must be VSAdminmenuEntity object');
+    public function addChild($child)
+    {
+        if (get_class($child) != 'VSAdminmenuEntity') {
+            throw new VSException(__METHOD__ . ' - child must be VSAdminmenuEntity object');
         }
         $this->__children[$child->getId()] = $child;
     }
 
-    public function setTitle($title = '') {
-        if(empty($title)) {
+    public function setTitle($title = '')
+    {
+        if (empty($title)) {
             throw new VSException(
                 'Tiêu đề menu không được rỗng',
                 'adminmenu_null_title'
             );
         }
 
-        if(!$this->getId()) {
+        if (!$this->getId()) {
             throw new VSException(
                 'Menu id cần được xác định để thiết lập tiêu đề',
                 'adminmenu_set_title_no_id'
             );
         }
 
-        $this->__lang->set('adminmenu_item_'.$this->getId(), $title);
+        $this->__lang->set('adminmenu_item_' . $this->getId(), $title);
         $this->_title = $title;
 
         return true;
     }
 
-    public function getPath() {
+    public function getPath()
+    {
         $path = parent::getPath();
-        if(VSString::has($path, 'https://') || VSString::has($path, 'http://')) {
+        if (VSString::has($path, 'https://') || VSString::has($path, 'http://')) {
             return $path;
         }
 
-        return VSURL::base().$path;
+        return VSURL::base() . $path;
     }
     /**
      * Just make sure path is lower case string.
      * @param  string $path
      */
-    public function setPath($path = '') {
+    public function setPath($path = '')
+    {
         parent::setPath(VSString::toLower($path));
     }
 
-    public function getTitle($shiftChar='') {
+    public function getTitle($shiftChar = '')
+    {
         $level = 1;
-        if($this->_parentId) $level = 2;
+        if ($this->_parentId) {
+            $level = 2;
+        }
 
         $defaultValue = ucfirst($this->getPath());
-        $title = $this->__lang->t('adminmenu_item_'.$this->getId(),$defaultValue);
+        $title        = $this->__lang->t('adminmenu_item_' . $this->getId(), $defaultValue);
 
-        if($shiftChar) return str_repeat($shiftChar,$level).$title;
+        if ($shiftChar) {
+            return str_repeat($shiftChar, $level) . $title;
+        }
 
         return $title;
     }
