@@ -5,13 +5,13 @@
             <td colspan="3">
                 <div style="width: 100%;height:auto;min-height: 70px;background-color: #e24220; color:#ffffff;font-size: 15px;margin: 0px;">
                     <div style="width:30%;padding: 20px 0px;text-align: center;float: left;" valign="top">
-                        <img style="width: 12px;height:12px;margin: 5px;" src="{{ SETTING.s('newsletter_content_icon_phone', publicNewsletterImg ~ 'phone.png') }}" style="margin: 5px 7px;">{% lang newsletter_content_tel = '(84-28) 3715 8999' %}
+                        <img style="width: 12px;height:12px;margin:0 5px;" src="{{ SETTING.s('newsletter_content_icon_phone', publicNewsletterImg ~ 'phone.png') }}" style="margin: 5px 7px;">{% lang newsletter_content_tel = '(84-28) 3715 8999' %}
                         <span style="margin-left: 20px;">|</span>
                     </div>
                     <div style="width:30%;padding: 20px 0px; margin-left: -15px;float: left;" valign="top">
-                        <img style="width: 12px;height:12px;margin: 5px;" src="{{ SETTING.s('newsletter_content_icon_email', publicNewsletterImg ~ 'email.png') }}" style="margin: 5px 7px 5px 10px;">{% lang newsletter_content_email = 'qtsc@qtsc.com.vn' %}
+                        <img style="width: 12px;height:12px;margin:0 5px;" src="{{ SETTING.s('newsletter_content_icon_email', publicNewsletterImg ~ 'email.png') }}" style="margin: 5px 7px 5px 10px;">{% lang newsletter_content_email = 'qtsc@qtsc.com.vn' %}
                     </div>
-                    <div  style="width:40%;padding: 20px 0px 0px 20px;float: left;" valign="top">
+                    <div  style="width:40%;padding: 20px 0 0;float: left;" valign="top">
                         <div style="width:30px;height: 30px;border-radius: 50%;text-align: center;float: left;margin-left: 15px;">
                             <a style="color: #ffffff;text-decoration: none!important;" target="_blank" href="{{ SETTING.s('global_facebook_fanpage', 'https://www.facebook.com/quangtrungsoftwarecity') }}">
                                 <img style="width: 30px;height:30px;" src="{{ SETTING.s('newsletter_content_icon_fb', publicNewsletterImg ~ 'facebook.png') }}">
@@ -48,7 +48,7 @@
         </tr>
         <tr>
             <td colspan="3">
-                <table style="background: white; border-collapse: collapse;margin: 30px;" cellspacing="0" cellpadding="0" border="0">
+                <table style="background: white; border-collapse: collapse;margin:30px auto;" cellspacing="0" cellpadding="0" border="0">
                     <tbody style="box-shadow: -1px 3px 20px 0px rgb(127, 127, 127);">
                         <tr style="padding: 10px;">
                             <td colspan="3" style="width: 533.6pt;  border-top: solid  #e24220 4px;border-bottom: solid 1px rgb(127, 127, 127);" width="711" valign="top">
