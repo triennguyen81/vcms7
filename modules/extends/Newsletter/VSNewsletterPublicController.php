@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSEmailPublicController
+ * Class VSNewsletterPublicController
  * @category Module
  * @package Email
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -8,14 +8,15 @@
  * @version 1.0
  */
 
-class VSEmailPublicController extends VSControllerPublic
+class VSNewsletterPublicController extends VSControllerPublic
 {
 
     public function __construct()
     {
         parent::__construct();
 
-        $this->model = VSModel::load($this);
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load('Category');
 
         $moduleName = VSRequest::vs(0);
         if (empty($moduleName)) {
@@ -27,39 +28,25 @@ class VSEmailPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->make();
+        $categories = $this->modelCategory->getByModule('Newsletter');
+        VSArray::shift($categories);
+        $this->model->loadByCategories($categories, array('status' => 1));
+
+        $this->view->make(array(
+            'categories' => $categories,
+        ));
     }
 
-    public function postIndex()
+    public function content()
     {
-        $data = $this->validate->run($this->request->post(), array(
-            'email' => 'required|valid_email',
+        $categories = $this->modelCategory->getByModule('Newsletter');
+        VSArray::shift($categories);
+        $this->model->loadByCategories($categories, array('status' => 1));
+
+        $this->view->pureRender('Newsletter/content', array(
+            'categories' => $categories,
         ));
 
-        $errors = $this->validate->getErrors($this);
-
-        if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $errors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được đăng ký.');
-        }
-
-        if (empty($errors)) {
-            try {
-                $this->model->add($data);
-
-                $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
-                VSAlert::setSuccess($message, $this->lang->t('email_success_title', 'Xin cảm ơn'));
-                VSSessionFlash::set('email_subscribe_success_message', $message);
-            } catch (VSException $e) {
-                VSDebug::logError($e->message());
-                $errors[] = $this->lang->t('email_add_fail', 'Đăng ký email nhận tin thất bại.');
-            }
-        }
-
-        if (!empty($errors)) {
-            VSAlert::setError($errors);
-            VSSessionFlash::set('email_subscribe_error_message', $errors);
-        }
-
-        VSRedirect::to(VSRequest::referrer());
+        exit;
     }
 }

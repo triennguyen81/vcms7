@@ -37,6 +37,29 @@ class VSEmailBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
 
+    private function __getContentNewsletter()
+    {
+        $contentNewsletter = '';
+
+        if (VSModule::checkInstall('Newsletter')) {
+            try {
+                $contentNewsletter = VSFile::getContent(BASE_URL . 'newsletter/content');
+            } catch (VSException $e) {
+                VSArlert::setError($e->message());
+
+                $categories = $this->modelCategory->getByModule('Newsletter');
+                VSArray::shift($categories);
+                $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
+
+                $contentNewsletter = $this->view->pureRender('Email/send.tab.newsletter', array(
+                    'categories' => $categories,
+                ), false);
+            }
+        }
+
+        return $contentNewsletter;
+    }
+
     public function postSend()
     {
         VSJson::process(function () {
@@ -50,8 +73,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             if ($postData['content_selected'] == 'newsletter') {
                 unset($valid['content']);
-                $valid['content_newsletter'] = 'required';
-                $content                     = $postData['content_newsletter'];
+                $content = $this->__getContentNewsletter();
             }
 
             $data = VSValidate::getInstance()->run($postData, $valid, false);
@@ -89,17 +111,10 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function send()
     {
-        if (VSModule::checkInstall('Newsletter')) {
-            $categories = $this->modelCategory->getByModule('Newsletter');
-            VSArray::shift($categories);
-
-            $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
-
-            $this->view->addGlobal('categories', $categories);
-            $this->view->addGlobal('list', $this->model->getByIds(VSSession::get(self::IDS)));
-        }
-
-        $this->view->make();
+        $this->view->make(array(
+            'contentNewsletter' => $this->__getContentNewsletter(),
+            'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+        ));
     }
 
     public function index()

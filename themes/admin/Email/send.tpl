@@ -43,9 +43,8 @@
                         <div class="tab-content">
                         {% if newsletterInstalled %}
                             <div id="email-content-newsletter" class="tab-pane active">
-                                {% include 'Email/send.tab.newsletter.tpl' %}
+                                {{ contentNewsletter|raw }}
                             </div>
-                            <textarea name="content_newsletter" class="hidden">{% include 'Email/send.tab.newsletter.tpl' %}</textarea>
                         {% endif %}
                             <div id="email-content" class="tab-pane">
                                 {% include 'Email/send.tab.html.tpl' %}
