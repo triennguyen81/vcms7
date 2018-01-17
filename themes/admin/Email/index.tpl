@@ -4,7 +4,7 @@
 {% block custom_css %}
 <style type="text/css">
 #list-selected {
-    padding: 5px
+    padding: 10px
 }
 #list-selected .label {
     padding: 5px
@@ -98,6 +98,20 @@ $('.chkEmail').on('ifChecked',function(event){
     $vsAdmin.post('{{ MODULE_URL }}select', {
         data: {
             id: $(this).val()
+        },
+        success: function($response) {
+            $('#list-selected').html($response.data);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
+$(document).on('click', '#list-selected .close', function() {
+    $vsAdmin.post('{{ MODULE_URL }}unselect', {
+        data: {
+            id: $(this).data('id')
         },
         success: function($response) {
             $('#list-selected').html($response.data);

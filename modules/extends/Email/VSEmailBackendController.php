@@ -6,6 +6,7 @@
 class VSEmailBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    const IDS                  = 'email_ids';
 
     /**
      * getInstance
@@ -96,7 +97,7 @@ class VSEmailBackendController extends VSControllerBackend
         $this->view->make(array(
             'items'  => $this->model->getAll(),
             'paging' => $this->model->getPagingElements(),
-            'list'   => $this->model->getByIds(VSSession::get('newsletter_ids')),
+            'list'   => $this->model->getByIds(VSSession::get(self::IDS)),
         ));
     }
 
@@ -182,7 +183,7 @@ class VSEmailBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $id  = $this->request->post('id');
-            $ids = VSSession::get('newsletter_ids');
+            $ids = VSSession::get(self::IDS);
 
             if (empty($ids)) {
                 $ids = array($id);
@@ -190,38 +191,38 @@ class VSEmailBackendController extends VSControllerBackend
                 $ids[] = $id;
             }
 
-            VSSession::set('newsletter_ids', $ids);
-
             $idsSelected = $this->model->getByIds($ids);
 
+            VSSession::set(self::IDS, VSArray::keys($idsSelected));
+
             $dataHTML = $this->view->pureRender('Email/list.selected', array(
-                'list' => idsSelected,
+                'list' => $idsSelected,
             ), false);
 
             return array('data' => $dataHTML);
         });
     }
 
-    public function select()
+    public function postUnSelect()
     {
         VSJson::process(function () {
             $id  = $this->request->post('id');
-            $ids = VSSession::get('newsletter_ids');
+            $ids = VSSession::get(self::IDS);
 
             if (empty($ids)) {
-                $ids = array($id);
-            } else {
-                $ids[] = $id;
+                return array('data' => '');
             }
 
-            VSSession::set('newsletter_ids', $ids);
+            VSArray::removeKeys($ids, VSArray::keys($ids, $id));
 
             $idsSelected = $this->model->getByIds($ids);
 
+            VSSession::set(self::IDS, $ids);
+
             $dataHTML = $this->view->pureRender('Email/list.selected', array(
-                'list' => idsSelected,
+                'list' => $idsSelected,
             ), false);
-            ddd($this);
+
             return array('data' => $dataHTML);
         });
     }

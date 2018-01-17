@@ -330,7 +330,7 @@ class VSView
 
         if ($output) {
             if (defined('VS_VCMS')) {
-                if(VSSetting::s('seo_minify_html', 0)) {
+                if (VSSetting::s('seo_minify_html', 0)) {
                     $result = VSHTML::minify($result);
                 }
 
@@ -394,7 +394,7 @@ class VSView
 
         // Load all requested files
         $fileHandler = VSFileHandler::load();
-        
+
         // Load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // Render template
