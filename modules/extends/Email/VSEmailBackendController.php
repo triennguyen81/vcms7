@@ -57,8 +57,8 @@ class VSEmailBackendController extends VSControllerBackend
             $data = VSValidate::getInstance()->run($postData, $valid, false);
 
             if ($data === false) {
-                $result['status']   = false;
-                $result['messages'] = $this->validate->getErrors($this);
+                $result['status']  = false;
+                $result['message'] = $this->validate->getErrors($this);
             } else {
                 $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
 
@@ -79,9 +79,9 @@ class VSEmailBackendController extends VSControllerBackend
                 $mail->setSubject($data['title']);
                 $mail->setMessage($content);
                 $mail->send();
-
-                $result['html'] = $this->view->render('Email/send.message', $vars, false);
             }
+
+            $result['html'] = $this->view->pureRender('Email/send.message', $result, false);
 
             return $result;
         });
