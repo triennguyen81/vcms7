@@ -52,7 +52,7 @@
                     <tbody style="box-shadow: -1px 3px 20px 0px rgb(127, 127, 127);">
                         <tr style="padding: 10px;">
                             <td colspan="3" style="width: 533.6pt;  border-top: solid  #e24220 4px;border-bottom: solid 1px rgb(127, 127, 127);" width="711" valign="top">
-                                <p style="text-align: center;padding-top: 10px;" align="center"><a href="{{ SETTING.s('newsletter_banner_1_link', ROOT_URL) }}" target="_blank"><span style="color: windowtext; text-decoration: none!important;"><img src="{{ SETTING.s('newsletter_banner_1_img', publicNewsletterImg ~ 'bg-hd-newsletter.png') }}" width="98%" border="0"></span></a></p>
+                                <p style="text-align: center;padding-top: 10px;" align="center"><a href="{{ SETTING.s('newsletter_banner_1_link', ROOT_URL) }}" target="_blank"><span style="color: windowtext; text-decoration: none!important;"><img src="{{ SETTING.s('newsletter_banner_1_img', publicNewsletterImg ~ 'bg-hd-newsletter.jpg') }}" width="98%" border="0"></span></a></p>
                                 <table style="width: 523pt; border-collapse: collapse;" width="697" cellspacing="0" cellpadding="0" border="0">
                                     <tbody>
                                         <tr style="height: 120.15pt;">
@@ -99,7 +99,7 @@
                             <td colspan="3" style="width: 533.6pt;  border-top: none; padding: 0in 5.4pt 0in 5.4pt; height: 75.5pt" width="711" valign="top">
                                 <h4 style="text-align: center;padding: 20px 0px;" align="center">
                                     <a href="{{ SETTING.s('newsletter_banner_2_link', ROOT_URL) }}" target="_blank"><span style="font-size: 10pt; font-family: &quot;Arial&quot;, sans-serif; color: rgb(31, 73, 125); text-decoration: none!important;">
-                                        <img src="{{ SETTING.s('newsletter_banner_2_img', publicNewsletterImg ~ 'banner.png') }}" width="100%" border="0"></span>
+                                        <img src="{{ SETTING.s('newsletter_banner_2_img', publicNewsletterImg ~ 'banner.jpg') }}" width="100%" border="0"></span>
                                     </a>
                                 </h4>
                             </td>
