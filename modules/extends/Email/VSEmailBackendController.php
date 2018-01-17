@@ -39,54 +39,64 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function postSend()
     {
-        $result = array('status' => true);
-        $vars   = array('status' => true);
-
-        try {
-            $valid = array(
-                'to'      => 'required|valid_email',
+        VSJson::process(function () {
+            $postData = $this->request->get();
+            $result   = array('status' => true, 'message' => '');
+            $valid    = array(
                 'title'   => 'required',
                 'content' => 'required',
             );
+            $content = $postData['content'];
 
-            $data = $this->validate->run($this->request->post(), $valid, false);
+            if ($postData['content_selected'] == 'newsletter') {
+                unset($valid['content']);
+                $valid['content_newsletter'] = 'required';
+                $content                     = $postData['content_newsletter'];
+            }
+
+            $data = VSValidate::getInstance()->run($postData, $valid, false);
 
             if ($data === false) {
-                $vars['status']   = false;
-                $vars['messages'] = $this->validate->getErrors($this);
+                $result['status']   = false;
+                $result['messages'] = $this->validate->getErrors($this);
             } else {
+                $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
+
+                if (empty($emailsSelected)) {
+                    $emailsSelected = $this->model->getAll(false);
+                }
+                ddd($content, $emailsSelected);
                 $mail = VSMail::getInstance();
 
-                $mail->setFrom($data['from'], $data['from_name']);
-                $mail->setTo($data['to'], $data['to_name']);
+                if (!empty($data['from'])) {
+                    $mail->setFrom($data['from'], $data['from_name']);
+                }
+
+                foreach ($emailsSelected as $email) {
+                    $mail->setTo($email->getEmail(), $email->getName());
+                }
+
                 $mail->setSubject($data['title']);
-
-                $content = $data['use_html'] == 1 ? $data['content'] : nl2br($data['content']);
                 $mail->setMessage($content);
-
                 $mail->send();
+
+                $result['html'] = $this->view->render('Email/send.message', $vars, false);
             }
-        } catch (VSException $e) {
-            $vars['status']   = false;
-            $vars['messages'] = array($e->message());
-            $result['status'] = false;
-        }
 
-        $result['html'] = $this->view->render('Email/send.message', $vars, false);
-
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     public function send()
     {
         if (VSModule::checkInstall('Newsletter')) {
-            $categories  = $this->modelCategory->getByModule('Newsletter');
-            $newsletters = $this->modelNewsletter->getAll(false);
-
+            $categories = $this->modelCategory->getByModule('Newsletter');
             VSArray::shift($categories);
 
+            $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
+
             $this->view->addGlobal('categories', $categories);
-            $this->view->addGlobal('newsletters', $newsletters);
+            $this->view->addGlobal('list', $this->model->getByIds(VSSession::get(self::IDS)));
         }
 
         $this->view->make();

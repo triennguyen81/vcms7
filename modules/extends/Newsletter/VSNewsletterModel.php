@@ -9,6 +9,9 @@ class VSNewsletterModel extends VSModelBackend
     protected $_primaryKey  = 'newsletters_id';
     protected $_fieldPrefix = 'newsletters_';
 
+    protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
+    protected $_prefixCategory = 'categories_objects_';
+
     protected $_useCategory = true;
 
     public function __construct()
@@ -42,6 +45,50 @@ class VSNewsletterModel extends VSModelBackend
         $categories          = $modelCategory->getByModule('Newsletter');
 
         $modelCategoryObject->mapItems($list, $categories);
+
+        return $list;
+    }
+
+    /**
+     * Load newsletters for each of categories.
+     * @param  array  $categories - List of VSCategoryEntity.
+     * @param  array  $filters    - List of filters
+     * @return array              - List of loaded VSNewsletterEntity.
+     */
+    public function loadByCategories($categories = [], $filters = [])
+    {
+        if (empty($categories)) {
+            return [];
+        }
+
+        $conditions = [];
+
+        if (isset($filters['status'])) {
+            $conditions[] = 'n.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
+        }
+
+        $sql = [];
+        foreach ($categories as $categoryId => $category) {
+            $conditions['category'] = 'co.' . $this->_prefixCategory . 'category_id = ' . $categoryId;
+            $stringCondition        = VSSTring::implode(' AND ', $conditions);
+
+            $sql[] = 'SELECT n.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' n
+                LEFT JOIN ' . $this->_tableCategory . ' co
+                    ON co.' . $this->_prefixCategory . 'object_id = n.' . $this->_primaryKey . '
+                WHERE ' . $stringCondition . '
+                ORDER BY n.' . $this->_fieldPrefix . 'order DESC,n.' . $this->_primaryKey . ' DESC' . (empty($filters['limit']) ? '' : ' LIMIT 0,' . $limit);
+        }
+
+        $unionSql = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l';
+
+        $data = $this->query($unionSql);
+
+        $list = [];
+        foreach ($data as $row) {
+            $item = $this->parseEntity($row);
+            $categories[$row['category_id']]->addChild($item);
+            $list[$item->getId()] = $item;
+        }
 
         return $list;
     }

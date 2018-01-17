@@ -3,6 +3,15 @@
 {% block custom_css %}
 <style type="text/css">
 .modal-dialog { width: 100%; }
+#list-selected .label {
+    padding: 5px
+}
+#list-selected .close {
+    float: none;
+    margin-left: 5px;
+    position: relative;
+    top: 3px
+}
 </style>
 {% endblock %}
 {% block body %}
@@ -94,44 +103,53 @@ $('#preview').draggable({handle: ".modal-header"});
 
 $("#frm-send").validate({
     rules: {
-        to: {
+        /*to: {
             required: true,
             email: true
-        },
+        },*/
         title: {
             required: true
         },
-        content: {
+        /*content: {
             required: true
-        }
+        }*/
     },
     messages: {
-        to: {
+        /*to: {
             required: "{% lang noedit email_send_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
             email: "{% lang noedit email_send_invalid_email = "Địa chỉ email không hợp lệ" %}"
-        },
+        },*/
         title: {
             required: "{% lang noedit email_send_required_title = "Bạn chưa nhập vào tiêu đề" %}"
         },
-        content: {
+        /*content: {
             required: "{% lang noedit email_send_required_content = "Bạn chưa nhập vào nội dung" %}"
-        }
+        }*/
     },
     submitHandler: function(){
         var $url = $(this).attr('action');
         $.post($url,$('#frm-send').serialize())
         .done(function(data){
-            if(data.status==true) {
-                $('#to-name').val('');
-                $('#to').val('');
-            }
-
             $('#send-result').html(data.html);
         })
         .fail(function(jqXHR, textStatus) {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
     }
+});
+
+$(document).on('click', '#list-selected .close', function() {
+    $vsAdmin.post('{{ MODULE_URL }}unselect', {
+        data: {
+            id: $(this).data('id')
+        },
+        success: function($response) {
+            $('#list-selected').html($response.data);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
 });
 </script>
 {% endblock %}

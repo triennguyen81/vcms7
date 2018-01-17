@@ -80,7 +80,7 @@
                                                 <h4><span style="font-size: 10pt; font-family: &quot;Arial&quot;, sans-serif; text-transform: uppercase;">{% lang newsletter_time = 'Thời gian' %}</span></h4></td>
                                         </tr>
                                         {% set cate1 = categories|first %}
-                                        {% for item in newsletters if cate1.getId in item.parentIds %}
+                                        {% for item in cate1.children %}
                                         <tr style="height: 31.35pt">
                                             <td style="width: 359.6pt; border-top: none; border-left: none; border-bottom: solid rgb(89, 89, 89) 1pt; border-right: solid rgb(89, 89, 89) 1pt; padding: 0in 5.4pt 0in 5.4pt; height: 31.35pt" width="479" valign="top">
                                                 <h4 style="margin-bottom: 12pt">
@@ -104,14 +104,14 @@
                                 </h4>
                             </td>
                         </tr>
-                        {% for cate in categories[1:] %}
+                        {% for cate in categories[1:] if cate.children is not empty %}
                         <tr>
                             <td colspan="3" style="width: 533.6pt; border: solid rgb(191, 191, 191) 1pt; border-top: none; padding: 0in 5.4pt 0in 5.4pt" width="711" valign="top">
                                 <br>
                                 <br>
                                 <h4 style="margin-left: 10pt;text-transform: uppercase;font-size: 17px;font-weight: bolder;"><span style="font-size: 10pt; font-family: &quot;Arial&quot;, sans-serif; color: #e24220">{{ cate.getTitle }}</span>&nbsp;&nbsp;<a style="color: #e24220;width: 10px;height: 3px;">____</a></h4>
                                 <h4 style="margin-bottom: 25px;border-left: 5px solid #e24220;background: #fafafa;padding: 20px 10pt;line-height: 25px;margin-top: 25px;margin-left: 10pt;padding-right: -30px;color: rgb(127, 127, 127);">
-                                {% for item in newsletters if cate.getId in item.parentIds %}
+                                {% for item in cate.children %}
                                     <p style="overflow: hidden;">
                                         <a href="{{ item.getLink }}" target="_blank"><span style="font-size: 10pt; font-family: &quot;Arial&quot;, sans-serif; color: #e24220; font-weight: normal;text-decoration: none!important;">{{ item.getTitle }}</span></a>
                                     </p>
