@@ -43,7 +43,15 @@ class VSEmailBackendController extends VSControllerBackend
 
         if (VSModule::checkInstall('Newsletter')) {
             try {
-                $contentNewsletter = VSFile::getContent(BASE_URL . 'newsletter/content');
+                $adminLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
+                if (VSSetting::s('global_language_default_public') == $adminLang) {
+                    $adminLang = '';
+                } else {
+                    $adminLang .= '/';
+                }
+
+                $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
             } catch (VSException $e) {
                 VSArlert::setError($e->message());
 
@@ -51,7 +59,7 @@ class VSEmailBackendController extends VSControllerBackend
                 VSArray::shift($categories);
                 $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
 
-                $contentNewsletter = $this->view->pureRender('Email/send.tab.newsletter', array(
+                $contentNewsletter = $this->view->pureRender('Newsletter/content', array(
                     'categories' => $categories,
                 ), false);
             }
