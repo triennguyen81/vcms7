@@ -18,7 +18,8 @@ class VSMail// implements VSInterfaceLibrary
     protected $_wrap           = 78;
     private static $__instance = null;
 
-    private $_setFrom = true;
+    private $_from      = '';
+    private $_name_from = '';
 
     /**
      * @var array $_to
@@ -101,7 +102,8 @@ class VSMail// implements VSInterfaceLibrary
     });
     }*/
 
-    public function notSetFrom() {
+    public function notSetFrom()
+    {
         $this->_setFrom = false;
         return $this;
     }
@@ -289,7 +291,9 @@ class VSMail// implements VSInterfaceLibrary
      */
     public function setFrom($email, $name)
     {
-        $this->addMailHeader('From', (string) $email, (string) $name);
+        $this->_from      = $email;
+        $this->_name_from = $name;
+
         return $this;
     }
 
@@ -486,7 +490,7 @@ class VSMail// implements VSInterfaceLibrary
             $message = $this->getWrapMessage();
         }
 
-        $mail = new PHPMailer();
+        $mail          = new PHPMailer();
         $mail->CharSet = "utf-8";
         $mail->isSMTP(); // Set mailer to use SMTP
         $mail->Host       = VSSetting::s('email_public_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
@@ -496,7 +500,15 @@ class VSMail// implements VSInterfaceLibrary
         $mail->SMTPSecure = VSSetting::s('email_public_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $mail->Port       = VSSetting::s('email_public_port', '587'); // TCP port to connect to
 
-        if($this->_setFrom) $mail->setFrom(VSSetting::s('email_public_from_address', 'postmaster@vietsol.net'), VSSetting::s('email_public_from_name', 'Admin'));
+        if (empty($this->_from)) {
+            $this->_from = VSSetting::s('email_public_from_address', 'postmaster@vietsol.net');
+        }
+
+        if (empty($this->_name_from)) {
+            $this->_name_from = VSSetting::s('email_public_from_name', 'Admin');
+        }
+
+        $mail->setFrom($this->_from, $this->_name_from);
 
         // Add to address from array to
         foreach ($this->_to as $v) {
