@@ -63,9 +63,11 @@
     </form>
 </div>
 {% endblock %}
+
 {% block custom_js %}
+{% include 'partials/rte.tpl' %}
 <script type="text/javascript">
-function nl2br (str, is_xhtml) {
+/*function nl2br (str, is_xhtml) {
     var breakTag = (is_xhtml || typeof is_xhtml === 'undefined') ? '<br />' : '<br>';
     return (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1'+ breakTag +'$2');
 }
@@ -93,7 +95,7 @@ $('#preview').on('show.bs.modal', function (event) {
     $('#preview-body').html($content);
 });
 
-$('#preview').draggable({handle: ".modal-header"});
+$('#preview').draggable({handle: ".modal-header"});*/
 
 // $('#frm-send').submit(function(e){
 
