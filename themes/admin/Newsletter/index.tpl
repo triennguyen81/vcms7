@@ -5,29 +5,25 @@
 {% endblock header %}
 
 {% block body %}
+{% hasperm 'newsletter/create' %}
+<hasperm>
 <div class="col-md-6">
     {% include 'Newsletter/form.tpl' %}
 </div>
+</hasperm>
+{% endperm %}
 
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang newsletter_list = 'Danh sách tin' %}</h3>
-            <div class="pull-right">
-                {% hasperm 'newsletter/create' %}
-                    <hasperm>
-                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                            <i class="fa fa-plus"></i> {% lang newsletter_btn_create = "Thêm mới" %}
-                        </a>
-                    </hasperm>
-                {% endperm %}
-            </div>
+            <div class="pull-right"></div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
-            <div class="col-md-2">
+            <div class="col-md-6">
                 <div id="sticker" class="btn-group">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% hasperm 'newsletter/delete' %}
