@@ -126,6 +126,8 @@ $("#frm-send").validate({
         }*/
     },
     submitHandler: function(){
+        blockPage();
+
         var $url = $(this).attr('action');
         $.post($url,$('#frm-send').serialize())
         .done(function(data){
@@ -134,9 +136,12 @@ $("#frm-send").validate({
             } else {
                 $('#send-result').html(data.html);
             }
+
+            unBlockPage();
         })
         .fail(function(jqXHR, textStatus) {
             notie.alert(3, "Request failed: " + textStatus,3 );
+            unBlockPage();
         });
     }
 });
