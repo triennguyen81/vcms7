@@ -67,6 +67,10 @@ class VSCache
         }
 
         $filePath = $this->getFilePath();
+        if(VSGoogleAmp::isValid()) {
+            $filePath = 'amp'.DS.$filePath;
+        }
+
         $savePath = self::PATH.$filePath;
 
         $dir = VSString::removeLast($savePath, "/");
@@ -89,6 +93,10 @@ class VSCache
         }
 
         $filePath  = $this->getFilePath();
+        if(VSGoogleAmp::isValid()) {
+            $filePath = 'amp'.DS.$filePath;
+        }
+        
         $cachePath = self::PATH . $filePath;
 
         if (!VSFile::exists($cachePath)) {
