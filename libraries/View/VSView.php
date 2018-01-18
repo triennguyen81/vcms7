@@ -28,6 +28,8 @@ class VSView
     private static $__metaDescription = '';
     private static $__metaKeyword     = '';
     private static $__canonical       = '';
+    private static $__ampURL = '';
+
     public static $output             = '';
 
     public function getPath()
@@ -88,6 +90,17 @@ class VSView
         }
 
         self::$__canonical = strpos($url, '?') === false ? $url . '?' . $urlPaging : $url . '&' . $urlPaging;
+
+        $canonicalDomain = VSSetting::s('google_amp_canonical_domain', '');
+        if(VSGoogleAmp::isValid() && !empty($canonicalDomain)) {
+            $ampDomain = VSSetting::s('google_amp_domain');
+            self::$__ampURL = self::$__canonical;
+            self::$__canonical = str_replace($ampDomain, $canonicalDomain, self::$__canonical);
+        }
+
+        if(VSGoogleAmp::isEnabled()) {
+            self::$__ampURL = str_replace(VSRequest::host(), VSGoogleAmp::host(), self::$__canonical);
+        }
     }
 
     /**
@@ -284,6 +297,7 @@ class VSView
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
             self::addGlobal('CANONICAL', self::$__canonical);
+            self::addGlobal('AMP_URL', self::$__ampURL);
         }
 
         self::addGlobal('TITLETAG', self::$__titleTag);
