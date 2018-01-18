@@ -48,19 +48,21 @@ class VSAdmin extends VSModelBackend
     public function routeGroup()
     {
         // No need to do anything if admin is not authenticated
-        if(null === $this->_authenticated) return;
+        if (null === $this->_authenticated) {
+            return;
+        }
 
-        $sql = 'SELECT g.* FROM '.$this->_tableAdminGroup.' ag
-            LEFT JOIN '.$this->_tableGroup.' g
-                ON g.'.$this->_prefixGroup.'id = ag.'.$this->_prefixAdminGroup.'group_id
-            WHERE ag.'.$this->_prefixAdminGroup.'admin_id = '.$this->_authenticated->getId().'
-            AND g.'.$this->_prefixGroup.'default_route IS NOT NULL
-            ORDER BY ag.'.$this->_prefixAdminGroup.'id DESC LIMIT 0,1';
+        $sql = 'SELECT g.* FROM ' . $this->_tableAdminGroup . ' ag
+            LEFT JOIN ' . $this->_tableGroup . ' g
+                ON g.' . $this->_prefixGroup . 'id = ag.' . $this->_prefixAdminGroup . 'group_id
+            WHERE ag.' . $this->_prefixAdminGroup . 'admin_id = ' . $this->_authenticated->getId() . '
+            AND g.' . $this->_prefixGroup . 'default_route IS NOT NULL
+            ORDER BY ag.' . $this->_prefixAdminGroup . 'id DESC LIMIT 0,1';
         $data = $this->query($sql);
 
-        if(!empty($data)) {
+        if (!empty($data)) {
             $modelGroup = VSModel::load('Permission', 'Group');
-            $group = $modelGroup->parseEntity(VSArray::first($data));
+            $group      = $modelGroup->parseEntity(VSArray::first($data));
             VSRedirect::to($group->getDefaultRoute());
         }
 
@@ -71,11 +73,9 @@ class VSAdmin extends VSModelBackend
     {
         $admin = self::getInstance();
 
-        if (null === $admin->_authenticated) {
-            return '';
-        }
-
-        if (VSSetting::s('admin_public_bar_disable', 0)) {
+        if (null === $admin->_authenticated
+            || VSSetting::s('admin_public_bar_disable', 0)
+            || VSGoogleAmp::isValid()) {
             return '';
         }
 
