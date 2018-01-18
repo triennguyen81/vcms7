@@ -16,9 +16,10 @@ class VSGoogleAmp {
 
     public static function isValid() {
         $host = VSRequest::host();
+        $ampHost = VSSetting::s('google_amp_host');
 
-        if(empty(VSSetting::s('google_amp_enabled', 0))) return false;
-        if(empty(VSSetting::s('google_amp_host'))) return false;
+        if(empty(VSSetting::s('google_amp_enabled', 0))
+        || empty($ampHost) || $host != $ampHost) return false;
 
         return true;
     }
