@@ -18,7 +18,6 @@ class VSMail// implements VSInterfaceLibrary
     protected $_wrap           = 78;
     private static $__instance = null;
 
-    private $_from      = '';
     private $_name_from = '';
 
     /**
@@ -282,16 +281,14 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * setFrom
+     * set from name
      *
-     * @param string $email The email to send as from.
      * @param string $name  The name to send as from.
      *
-     * @return SimpleMail
+     * @return VSMail
      */
-    public function setFrom($email, $name)
+    public function setFromName($name)
     {
-        $this->_from      = $email;
         $this->_name_from = $name;
 
         return $this;
@@ -499,16 +496,13 @@ class VSMail// implements VSInterfaceLibrary
         $mail->Password   = VSSetting::s('email_public_password', 'csm@kt2015'); // SMTP password
         $mail->SMTPSecure = VSSetting::s('email_public_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $mail->Port       = VSSetting::s('email_public_port', '587'); // TCP port to connect to
-
-        if (empty($this->_from)) {
-            $this->_from = VSSetting::s('email_public_from_address', 'postmaster@vietsol.net');
-        }
+        $this->_from      = VSSetting::s('email_public_username', 'cms@vietsol.net');
 
         if (empty($this->_name_from)) {
             $this->_name_from = VSSetting::s('email_public_from_name', 'Admin');
         }
 
-        $mail->setFrom($this->_from, $this->_name_from);
+        $mail->setFrom(VSSetting::s('email_public_username', 'cms@vietsol.net'), $this->_name_from);
 
         // Add to address from array to
         foreach ($this->_to as $v) {

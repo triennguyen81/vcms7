@@ -1,12 +1,7 @@
 <div class="form-group">
     <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
-    <input placeholder="{{ SETTING.s('global_public_email_from_name','Admin') }}" id="from-name" name="from_name" type="text" class="form-control" />
+    <input placeholder="{{ SETTING.s('email_public_from_name','Admin') }}" id="from-name" name="from_name" type="text" class="form-control" />
     <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
-</div>
-<div class="form-group">
-    <label for="from">{% lang email_send_from = "Địa chỉ người gửi" %}</label>
-    <input placeholder="{{ SETTING.s('global_public_email_from_address','cms@vietsol.net') }}" id="from" name="from" type="email" class="form-control" />
-    <p class="help-block">{% lang email_send_from_help = "Để trống nếu sử dụng email mặc định" %}.</p>
 </div>
 <div class="form-group">
     <label>{% lang email_list_selected = 'Danh sách email nhận' %}</label>
