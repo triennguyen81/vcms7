@@ -43,6 +43,7 @@
                     <th>{% lang email_name = 'Tên khách hàng' %}</th>
                     <th>{% lang global_email = 'Email' %}</th>
                     <th>{% lang email_phone = 'Điện thoại' %}</th>
+                    <th>{% lang email_register_date = 'Ngày đăng ký' %}</th>
                     <th>{% lang global_status = 'Trạng thái' %}</th>
                     <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
                 </tr>
@@ -62,6 +63,7 @@
                                 {{ row.getPhone }}
                             </a>
                         </td>
+                        <td>{{ row.getCreatedAt|date(SETTING.s('datetime_date_input_format', 'd/m/Y')) }}</td>
                         <td id="td-{{ row.getId }}">
                             <hasperm>
                             {% if row.getStatus %}
