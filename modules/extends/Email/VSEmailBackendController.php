@@ -308,7 +308,7 @@ class VSEmailBackendController extends VSControllerBackend
 
                         if (VSArray::has($currentCell, $colsEmail)) {
                             $email = trim($cell->getCalculatedValue());
-                            if (empty($email)) {
+                            if (empty($email) || $this->model->checkExistEmail($email)) {
                                 break;
                             }
 
