@@ -7,13 +7,13 @@
 {% block body %}
 {% hasperm 'newsletter/create' %}
 <hasperm>
-<div class="col-md-6">
+<div class="col-md-5">
     {% include 'Newsletter/form.tpl' %}
 </div>
 </hasperm>
 {% endperm %}
 
-<div class="col-md-6">
+<div class="col-md-7">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
