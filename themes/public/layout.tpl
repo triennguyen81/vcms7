@@ -23,6 +23,9 @@
         {% if META_KEYWORD is not empty %}
             <meta name="keyword" content="{{ META_KEYWORD }}">
         {% endif %}
+        {% if SETTING.s('global_meta_robots_noindex', 0) %}
+            <meta name="robots" content="noindex">
+        {% endif %}
         <base href="{{ ROOT_URL }}" >
         {% include 'partials/link.rel.tpl' %}
         {% if SETTING.s('global_favicon_url') is not empty %}
