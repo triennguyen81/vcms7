@@ -21,6 +21,10 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang email_send = 'Gửi email' %}</h3>
+
+            <div class="pull-right">
+                <button type="submit" class="btn btn-primary">{% lang email_send_button = 'Gửi' %}</button>
+            </div>
         </div>
         <div class="box-body">
             <div class="row">
@@ -56,7 +60,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right">
-                <button type="submit" class="btn btn-primary">Gửi</button>
+                <button type="submit" class="btn btn-primary">{% lang email_send_button = 'Gửi' %}</button>
             </div>
         </div><!-- .box-footer -->
     </div><!-- .box -->

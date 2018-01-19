@@ -21,3 +21,6 @@
     </select>
 </div>
 {% endif %}
+<div class="form-group">
+    <button type="submit" class="btn btn-primary">{% lang email_send_button = 'Gửi' %}</button>
+</div>
