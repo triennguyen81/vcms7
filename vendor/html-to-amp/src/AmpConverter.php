@@ -55,7 +55,7 @@ class AmpConverter
         $document = new DOMDocument();
 
         libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="UTF-8">' . $html);
+        $document->loadHTML(mb_convert_encoding('<?xml encoding="UTF-8">' . $html, 'HTML-ENTITIES', 'UTF-8'));
         $document->encoding = 'UTF-8';
         libxml_clear_errors();
 
