@@ -7,7 +7,9 @@
     padding: 10px
 }
 #list-selected .label {
-    padding: 5px
+    padding: 0 5px 10px 5px;
+    margin-bottom: 5px;
+    display: inline-block
 }
 #list-selected .close {
     float: none;
