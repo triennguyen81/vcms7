@@ -301,13 +301,17 @@ class VSEmailBackendController extends VSControllerBackend
                     $rowData = array();
                     foreach ($cellIterator as $cell) {
                         if (VSArray::has($currentCell, $colsName)) {
-                            $name = trim($cell->getCalculatedValue());
+                            $name = VSString::trim($cell->getCalculatedValue());
 
-                            $rowData['name'] .= $name;
+                            if (empty($rowData['name'])) {
+                                $rowData['name'] = $name;
+                            } else {
+                                $rowData['name'] .= " $name";
+                            }
                         }
 
                         if (VSArray::has($currentCell, $colsEmail)) {
-                            $email = trim($cell->getCalculatedValue());
+                            $email = VSString::trim($cell->getCalculatedValue());
                             if (empty($email) || $this->model->checkExistEmail($email)) {
                                 break;
                             }
@@ -316,7 +320,7 @@ class VSEmailBackendController extends VSControllerBackend
                         }
 
                         if (VSArray::has($currentCell, $colsPhone)) {
-                            $phone = trim($cell->getCalculatedValue());
+                            $phone = VSString::trim($cell->getCalculatedValue());
 
                             $rowData['phone'] .= $phone;
                         }
