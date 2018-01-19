@@ -322,19 +322,25 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Add header comlum
         $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', 'Tên khách hàng')
-            ->setCellValue('B1', 'Email')
+            ->setCellValue('A1', 'STT')
+            ->setCellValue('B1', 'Tên khách hàng')
+            ->setCellValue('C1', 'Email')
+            ->setCellValue('D1', 'Điện thoại')
+            ->setCellValue('E1', 'Ngày đăng ký')
+            ->setCellValue('F1', 'Trạng thái')
         ;
-
-        //
 
         //Set name of sheet
         $objPHPExcel->getActiveSheet()->setTitle('Report_Email_' . date('Y-m-d'));
         $i = 2;
         foreach ($emails as $key => $value) {
             $objPHPExcel->setActiveSheetIndex(0)
-                ->setCellValue('A' . $i, $value->getTitle())
-                ->setCellValue('B' . $i, $value->getEmail())
+                ->setCellValue('A' . $i, $i - 1)
+                ->setCellValue('B' . $i, $value->getName())
+                ->setCellValue('C' . $i, $value->getEmail())
+                ->setCellValue('D' . $i, "'" . $value->getPhone())
+                ->setCellValue('E' . $i, VSDateTime::parseOutputDate($value->getCreatedAt()))
+                ->setCellValue('F' . $i, $value->getStatus() ? 'Subscribed' : 'Unsubscribed')
             ;
             $i++;
         }
@@ -345,7 +351,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Redirect output to a client’s web browser (Excel5)
         header('Content-Type: application/vnd.ms-excel');
         //Set File name
-        header('Content-Disposition: attachment;filename=\'Report_Email_' . date('Y-m-d') . '.xlsx\'');
+        header('Content-Disposition: attachment;filename=Report_Email_' . date('Y-m-d') . '.xlsx');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');

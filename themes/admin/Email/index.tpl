@@ -27,9 +27,10 @@
             <h3 class="box-title">{% lang email_list = 'Danh sách email nhận tin' %}</h3>
 
             <div class="pull-right">
-                {% if SETTING.s('email_send_tool',0) %}<a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_send_btn_title = "Gửi email"%}">{% lang email_send = "Gửi email"%}</a>{% endif %}
-                <a href="{{ MODULE_URL }}export" class="btn btn-primary" title="{% lang email_export = 'Xuất file excel' %}">
-                    <i class="fa fa-file-excel-o"></i> {% lang email_export = 'Xuất danh sách ra file excel' %}
+                {% if SETTING.s('email_send_tool',0) %}<a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_send_btn_title = "Gửi email"%}"><i class="fa fa-send"></i> {% lang email_send = "Gửi email"%}</a>{% endif %}
+                <a class="btn btn-info" title="{% lang email_import_excel = "Nhập email qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
+                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang email_export = 'Xuất danh sách ra file excel' %}">
+                    <i class="fa fa-download"></i>
                 </a>
             </div>
         </div>
@@ -89,7 +90,10 @@
     </div><!-- .box -->
     </form>
 </div>
+
+{% include 'Email/import.form.tpl' %}
 {% endblock %}
+
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
