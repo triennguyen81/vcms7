@@ -542,9 +542,14 @@ class VSModel
         }
 
         $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
-        if (!empty($elms['paging']) && $elms['paging'] === true) {
-            $paging                = VSPaging::getInstance();
-            $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+
+        $paging = true;
+        if (!empty($elms['paging'])) {
+            $paging = $elms['paging'];
+        }
+
+        if ($paging) {
+            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
         }
 
         $result = $this->get($columns, $where, $sql, $table);

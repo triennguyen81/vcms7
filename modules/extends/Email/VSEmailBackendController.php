@@ -127,10 +127,14 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function index()
     {
+        VSSetting::s('email_import_name', 1);
+        VSSetting::s('email_import_email', 2);
+        VSSetting::s('email_import_phone', 3);
+        VSSetting::s('email_import_column_limit', 3);
+
         $this->view->make(array(
-            'items'  => $this->model->getAll(),
-            'paging' => $this->model->getPagingElements(),
-            'list'   => $this->model->getByIds(VSSession::get(self::IDS)),
+            'items' => $this->model->getAll(),
+            'list'  => $this->model->getByIds(VSSession::get(self::IDS)),
         ));
     }
 
@@ -264,5 +268,78 @@ class VSEmailBackendController extends VSControllerBackend
     {
         $emails = $this->model->getAll(true);
         VSFile::getInstance()->downloadExcel($emails);
+    }
+
+    public function postImport()
+    {
+        try {
+            $file = $this->request->files('import_file');
+
+            $excel = VSFileTypeExcel::read($file['tmp_name']);
+            // Remove temporary file
+            VSFile::unlink($file['tmp_name']);
+
+            $excel->setActiveSheetIndex(0);
+
+            $currentRow = 0;
+            $colsName   = VSString::explode(VSSetting::s('email_import_name', 1), ',');
+            $colsEmail  = VSString::explode(VSSetting::s('email_import_email', 2), ',');
+            $colsPhone  = VSString::explode(VSSetting::s('email_import_phone', 3), ',');
+
+            foreach ($excel->getWorksheetIterator() as $worksheet) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $currentRow++;
+                    // Ignore first row
+                    if ($currentRow === 1) {
+                        continue;
+                    }
+
+                    $cellIterator = $row->getCellIterator();
+                    $cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
+                    $currentCell = 1;
+
+                    $rowData = array();
+                    foreach ($cellIterator as $cell) {
+                        if (VSArray::has($currentCell, $colsName)) {
+                            $name = trim($cell->getCalculatedValue());
+
+                            $rowData['name'] .= $name;
+                        }
+
+                        if (VSArray::has($currentCell, $colsEmail)) {
+                            $email = trim($cell->getCalculatedValue());
+                            if (empty($email)) {
+                                break;
+                            }
+
+                            $rowData['email'] .= $email;
+                        }
+
+                        if (VSArray::has($currentCell, $colsPhone)) {
+                            $phone = trim($cell->getCalculatedValue());
+
+                            $rowData['phone'] .= $phone;
+                        }
+
+                        $currentCell++;
+                        if ($currentCell > VSSetting::s('email_import_column_limit', 3)) {
+                            break;
+                        }
+                    }
+
+                    if (empty($rowData)) {
+                        break;
+                    }
+
+                    $this->model->add($rowData);
+                }
+
+                break;
+            }
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 }

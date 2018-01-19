@@ -338,7 +338,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 ->setCellValue('A' . $i, $i - 1)
                 ->setCellValue('B' . $i, $value->getName())
                 ->setCellValue('C' . $i, $value->getEmail())
-                ->setCellValue('D' . $i, "'" . $value->getPhone())
+                ->setCellValue('D' . $i, "{$value->getPhone()}")
                 ->setCellValue('E' . $i, VSDateTime::parseOutputDate($value->getCreatedAt()))
                 ->setCellValue('F' . $i, $value->getStatus() ? 'Subscribed' : 'Unsubscribed')
             ;
