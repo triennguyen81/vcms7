@@ -339,8 +339,12 @@ class VSEmailBackendController extends VSControllerBackend
                         }
                     }
 
-                    if (empty($rowData) || empty($rowData['email'])) {
+                    if (empty($rowData)) {
                         break;
+                    }
+
+                    if (empty($rowData['email'])) {
+                        continue;
                     }
 
                     $this->model->add($rowData);
