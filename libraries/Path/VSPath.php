@@ -183,7 +183,7 @@ class VSPath extends VSModelBackend
 
             $redirectPath = $path->getAlias();
             // Avoid redirect loop
-            if($redirectPath == $vs) {
+            if ($redirectPath == $vs) {
                 return;
             }
 
@@ -257,7 +257,7 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $data = $this->first(array(), array(
-            $this->_fieldPrefix . 'alias'        => $alias,
+            $this->_fieldPrefix . 'alias'       => $alias,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
         ));
 
@@ -295,7 +295,7 @@ class VSPath extends VSModelBackend
 
         $conditions = array(
             $this->_fieldPrefix . 'language_id' => $languageId,
-            $this->_fieldPrefix . 'real'         => $realPath,
+            $this->_fieldPrefix . 'real'        => $realPath,
         );
 
         if (!empty($type)) {
@@ -385,7 +385,7 @@ class VSPath extends VSModelBackend
         return $this->max(
             $this->_fieldPrefix . 'duplicated_count',
             array(
-                $this->_fieldPrefix . 'item_slug'    => $slug,
+                $this->_fieldPrefix . 'item_slug'   => $slug,
                 $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
             )
         );
@@ -456,12 +456,12 @@ class VSPath extends VSModelBackend
             if (false === $path) {
                 // The requested path might be redirected
                 $requestPath = $VSPath->getByAlias($real);
-                if(false === $requestPath) {
+                if (false === $requestPath) {
                     return $real;
                 }
                 // Get destination
                 $path = $VSPath->getByReal($requestPath->getReal(), self::NON_REDIRECT, $languageCode);
-                if(false === $path) {
+                if (false === $path) {
                     return $real;
                 }
             }
@@ -486,6 +486,7 @@ class VSPath extends VSModelBackend
 
         try {
             $path = $this->getByAlias($alias);
+
             if ($path === false) {
                 if (substr_count(trim($alias, '/'), '/') < 1) {
                     return $alias;
@@ -493,6 +494,7 @@ class VSPath extends VSModelBackend
 
                 $noLast = VSString::removeLast($alias, '/');
                 $path   = $this->getByAlias($noLast);
+
                 if ($path === false) {
                     return $alias;
                 }

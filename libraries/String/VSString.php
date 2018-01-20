@@ -14,7 +14,7 @@ use Stringy\Stringy as S;
 class VSString implements VSInterfaceLibrary
 {
     private static $__instance = null;
-    private static $langCode = null;
+    private static $langCode   = null;
 
     /**
      * Get magic method.
@@ -100,8 +100,12 @@ class VSString implements VSInterfaceLibrary
         return rtrim($string, $characterMask);
     }
 
-    public static function trim($string = '', $characterMask = ' \t\n\r\0\x0B')
+    public static function trim($string = '', $characterMask = null)
     {
+        if (empty($characterMask)) {
+            return trim($string);
+        }
+
         return trim($string, $characterMask);
     }
 

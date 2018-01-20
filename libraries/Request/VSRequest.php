@@ -158,6 +158,7 @@ class VSRequest implements VSInterfaceLibrary
     private static function __setVS()
     {
         $vsParam = trim(self::get('vs'), "/");
+
         // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
             $vsParam = VSPath::getInstance()->getReal($vsParam);
@@ -353,7 +354,9 @@ class VSRequest implements VSInterfaceLibrary
     public static function get($key = null, $default = null)
     {
         $result = static::lookup($_GET, $key, $default);
-        if(is_string($result)) $result = ltrim($result,'/');
+        if (is_string($result)) {
+            $result = ltrim($result, '/');
+        }
 
         return $result;
     }

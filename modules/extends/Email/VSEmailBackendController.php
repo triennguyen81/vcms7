@@ -339,7 +339,7 @@ class VSEmailBackendController extends VSControllerBackend
                         }
                     }
 
-                    if (empty($rowData)) {
+                    if (empty($rowData) || empty($rowData['email'])) {
                         break;
                     }
 
