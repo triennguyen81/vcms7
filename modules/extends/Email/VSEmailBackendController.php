@@ -125,6 +125,30 @@ class VSEmailBackendController extends VSControllerBackend
         ));
     }
 
+    public function postSearch()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search()
+    {
+        $keyword  = VSRequest::get('keyword');
+        $searchIn = array('name', 'email', 'phone');
+
+        try {
+            $list = $this->model->search($keyword, $searchIn);
+
+            $this->view->render('Email/index', array(
+                'items' => $list,
+                'list'  => $this->model->getByIds(VSSession::get(self::IDS)),
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
+
     public function index()
     {
         VSSetting::s('email_import_name', 1);

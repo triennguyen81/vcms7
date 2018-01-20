@@ -890,7 +890,7 @@ class VSModel
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
         }
-
+        // ddd($searchSql);
         $results = $this->query($searchSql);
         $data    = $this->parseEntities($results);
 
