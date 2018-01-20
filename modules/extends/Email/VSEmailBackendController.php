@@ -316,13 +316,21 @@ class VSEmailBackendController extends VSControllerBackend
                                 break;
                             }
 
-                            $rowData['email'] .= $email;
+                            if (empty($rowData['email'])) {
+                                $rowData['email'] = $email;
+                            } else {
+                                $rowData['email'] .= $email;
+                            }
                         }
 
                         if (VSArray::has($currentCell, $colsPhone)) {
                             $phone = VSString::trim($cell->getCalculatedValue());
 
-                            $rowData['phone'] .= $phone;
+                            if (empty($rowData['phone'])) {
+                                $rowData['phone'] = $phone;
+                            } else {
+                                $rowData['phone'] .= $phone;
+                            }
                         }
 
                         $currentCell++;
