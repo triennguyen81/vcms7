@@ -9,23 +9,6 @@
  * @since VCMS 7.5, Google 1.0
  */
 
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'ListenerAcceptorInterface.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'EmitterInterface.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'ListenerInterface.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'CallbackListener.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'Emitter.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'EventInterface.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'AbstractEvent.php';
-// require_once VS_VENDOR_PATH.'event'.DS.'src'.DS.'Event.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'AmpConverter.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'Environment.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'ElementInterface.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'Element.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'Converter'.DS.'ConverterInterface.php';
-// require_once VS_VENDOR_PATH.'html-to-amp'.DS.'src'.DS.'Converter'.DS.'ImageConverter.php';
-//
-// use Predmond\HtmlToAmp\{Environment,AmpConverter};
-
 require_once VS_VENDOR_PATH.'QueryPath/src/qp.php';
 require_once VS_VENDOR_PATH.'html5-php'.DS.'src'.DS.'HTML5.php';
 require_once VS_VENDOR_PATH.'html5-php'.DS.'src'.DS.'HTML5'.DS.'Elements.php';
@@ -116,6 +99,11 @@ use Lullabot\AMP\AMP;
 use Lullabot\AMP\Validate\Scope;
 
 class VSGoogleAmp {
+    /**
+     * Convert html to AMP markup.
+     * @param  string $html - HTML string to convert.
+     * @return string - AMP markup.
+     */
     public static function convertHTML($html = '') {
         $converter = new AMP();
         $converter->loadHtml($html);
