@@ -16,6 +16,7 @@ class VSNewsletterPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model         = VSModel::load($this);
+        $this->modelContent  = VSModel::load($this->model, 'Content');
         $this->modelCategory = VSModel::load('Category');
 
         $moduleName = VSRequest::vs(0);
@@ -30,10 +31,18 @@ class VSNewsletterPublicController extends VSControllerPublic
     {
         $categories = $this->modelCategory->getByModule('Newsletter');
         VSArray::shift($categories);
-        $this->model->loadByCategories($categories, array('status' => 1));
+
+        $newsletter = $this->model->getRecentByStatus(1, $this->lang->getLanguage()->getCode());
+
+        if (!empty($newsletter)) {
+            VSFileHandler::request('Newsletter', $newsletter->getId());
+            $this->modelContent->getAll($newsletter->getId(), false);
+        }
 
         $this->view->make(array(
             'categories' => $categories,
+            'newsletter' => $newsletter,
+            'contents'   => $this->modelContent->getAll($newsletter->getId(), false),
         ));
     }
 
@@ -41,10 +50,17 @@ class VSNewsletterPublicController extends VSControllerPublic
     {
         $categories = $this->modelCategory->getByModule('Newsletter');
         VSArray::shift($categories);
-        $this->model->loadByCategories($categories, array('status' => 1));
+
+        $newsletter = $this->model->getRecentByStatus(0, $this->lang->getLanguage()->getCode());
+
+        if (!empty($newsletter)) {
+            VSFileHandler::request('Newsletter', $newsletter->getId());
+        }
 
         $this->view->pureRender('Newsletter/content', array(
             'categories' => $categories,
+            'newsletter' => $newsletter,
+            'contents'   => $this->modelContent->getAll($newsletter->getId(), false),
         ));
 
         exit;

@@ -35,18 +35,23 @@ class VSNewsletterModel extends VSModelBackend
             $arrWhere[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $data = $this->get(array(), $arrWhere);
-        $list = $this->parseEntities($data);
+        $data = $this->getPaging(array('where' => $arrWhere));
 
-        $categories = [];
-        // Get categories
-        $modelCategory       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-        $categories          = $modelCategory->getByModule('Newsletter');
+        return $this->parseEntities($data);
+    }
 
-        $modelCategoryObject->mapItems($list, $categories);
+    public function getRecentByStatus($status = 1, $langCode = null)
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'lang'   => $langCode,
+            $this->_fieldPrefix . 'status' => intval($status),
+        ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
 
-        return $list;
+        if (empty($data)) {
+            return array();
+        }
+
+        return $this->parseEntity($data[0]);
     }
 
     /**
@@ -99,24 +104,8 @@ class VSNewsletterModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Proccess time
-        $data['time'] = empty($data['time']) ? '0000-00-00' : VSDateTime::parseInputDate($data['time']);
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         return parent::add($data);
-    }
-
-    /**
-     * Overwite edit method of parent.
-     * @param  integer $itemId - Item id to edit.
-     * @param  array   $data   - Data to update.
-     * @return boolean
-     */
-    public function edit($itemId = 0, $data = array())
-    {
-        $itemId       = intval($itemId);
-        $data['time'] = empty($data['time']) ? '0000-00-00' : VSDateTime::parseInputDate($data['time']);
-
-        return parent::edit($itemId, $data);
     }
 }
