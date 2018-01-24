@@ -215,4 +215,9 @@ class VSNewsletterBackendController extends VSControllerBackend
     {
         $this->postUpdateField($this->modelContent);
     }
+
+    public function contentsDelete()
+    {
+        $this->delete($this->modelContent);
+    }
 }
