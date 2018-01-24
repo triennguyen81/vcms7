@@ -32,7 +32,7 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
-    public static function process($callback)
+    public static function process($callback, $model)
     {
         $result = array('status' => true, 'message' => '');
 
@@ -47,8 +47,8 @@ class VSJson
 
             }
         } catch (VSException $e) {
-            if (isset($result['model']) && $result['model'] instanceof VSModel) {
-                $result['model']->back();
+            if (!empty($model) && $model instanceof VSModel) {
+                $model->back();
             }
 
             $result['status']  = false;

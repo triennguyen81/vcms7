@@ -27,6 +27,11 @@ class VSNewsletterPublicController extends VSControllerPublic
         $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
     }
 
+    public function unsubscribe()
+    {
+        $this->view->make();
+    }
+
     public function index()
     {
         $categories = $this->modelCategory->getByModule('Newsletter');
