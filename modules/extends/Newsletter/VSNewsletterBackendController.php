@@ -210,4 +210,9 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         $this->postMultiUpdate('/contents/' . $newsletter->getId(), $this->modelContent);
     }
+
+    public function postUpdateContentField()
+    {
+        $this->postUpdateField($this->modelContent);
+    }
 }
