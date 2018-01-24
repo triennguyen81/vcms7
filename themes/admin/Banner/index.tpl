@@ -1,8 +1,25 @@
 {% extends 'layout.tpl' %}
+
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Banner") }}
 {% endblock %}
+
 {% block body %}
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header">
+            <form action="{{ MODULE_URL }}search" method="post">
+                <div class="col-md-2">
+                    <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit email_search_title_placeholder = 'Nhập vào từ khóa tìm kiếm' %}" value="{{ REQUEST.get('keyword') }}" />
+                </div>
+                <div class="col-md-10">
+                    <button type="submit" class="btn btn-primary btn-search">{% lang email_search_button = 'Tìm kiếm' %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div class="col-md-12">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_banners">
     <div class="box">
