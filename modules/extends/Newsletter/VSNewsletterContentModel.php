@@ -73,8 +73,6 @@ class VSNewsletterContentModel extends VSModelBackend
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
             $langCode = $lang->getCode();
 
-            $contentData[$this->_langPrefix . 'lang'] = $langCode;
-
             $where = array(
                 $this->_langPrefix . $this->_contentId => $itemId,
                 $this->_langPrefix . 'lang'            => $langCode,
@@ -85,6 +83,7 @@ class VSNewsletterContentModel extends VSModelBackend
             if (!empty($content)) {
                 $item->setTitleLang($content[0][$this->_langPrefix . 'title'], $langCode);
                 $item->setLinkLang($content[0][$this->_langPrefix . 'link'], $langCode);
+                $item->setTimeLang($content[0][$this->_langPrefix . 'time'], $langCode);
             }
         }
 
@@ -93,17 +92,18 @@ class VSNewsletterContentModel extends VSModelBackend
 
     /**
      * Load newsletter contents for each of categories.
-     * @param  array  $categories - List of VSCategoryEntity.
-     * @param  array  $filters    - List of filters
-     * @return array              - List of loaded VSNewsletterEntity.
+     * @param  array  $categories   - List of VSCategoryEntity.
+     * @param  int    $newsletterId - Id of newsletter has contents
+     * @param  array  $filters      - List of filters
+     * @return array                - List of loaded VSNewsletterEntity.
      */
-    public function loadByCategories($categories = [], $filters = [])
+    public function loadByCategories($categories = [], $newsletterId = 0, $filters = [])
     {
-        if (empty($categories)) {
+        if (empty($categories) || empty($newsletterId)) {
             return [];
         }
 
-        $conditions = [];
+        $conditions = ['n.' . $this->_fieldPrefix . $this->_newsletterId => intval($newsletterId)];
 
         if (isset($filters['status'])) {
             $conditions[] = 'n.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
@@ -127,7 +127,7 @@ class VSNewsletterContentModel extends VSModelBackend
 
         $list = [];
         foreach ($data as $row) {
-            $item = $this->parseEntity($row);
+            $item = $this->getItem($row[$this->_primaryKey]);
             $categories[$row['category_id']]->addChild($item);
             $list[$item->getId()] = $item;
         }
@@ -141,8 +141,6 @@ class VSNewsletterContentModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Proccess time
-        $data['time'] = empty($data['time']) ? '0000-00-00' : VSDateTime::parseInputDate($data['time']);
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         $contentId   = parent::add($data);
@@ -167,7 +165,11 @@ class VSNewsletterContentModel extends VSModelBackend
                 $contentData[$this->_langPrefix . 'link'] = $data['link_' . $langCode];
             }
 
-            if (!empty($data['title_' . $langCode]) || !empty($data['link_' . $langCode])) {
+            if (!empty($data['time_' . $langCode])) {
+                $contentData[$this->_langPrefix . 'time'] = $data['time_' . $langCode];
+            }
+
+            if (!empty($data['title_' . $langCode]) || !empty($data['link_' . $langCode]) || !empty($data['time_' . $langCode])) {
                 $this->insert($contentData, $this->_langTable);
             }
         }
@@ -181,8 +183,7 @@ class VSNewsletterContentModel extends VSModelBackend
      */
     public function edit($itemId = 0, $data = array())
     {
-        $itemId       = intval($itemId);
-        $data['time'] = empty($data['time']) ? '0000-00-00' : VSDateTime::parseInputDate($data['time']);
+        $itemId = intval($itemId);
 
         parent::edit($itemId, $data);
 
@@ -200,6 +201,10 @@ class VSNewsletterContentModel extends VSModelBackend
 
             if (!empty($data['link_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'link'] = $data['link_' . $langCode];
+            }
+
+            if (!empty($data['time_' . $langCode])) {
+                $contentData[$this->_langPrefix . 'time'] = $data['time_' . $langCode];
             }
 
             $where = array(

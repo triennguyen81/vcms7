@@ -2,6 +2,12 @@
     <label for="title">{% lang newsletter_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
     <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="" value="{{ item.getTitle }}">
 </div>
+{% for lang in LANG.getAll(true) if LANG.getContentLanguage.getId != lang.getId %}
+    <div class="form-group">
+        <label for="title_{{ lang.getCode }}">{% lang newsletter_title = 'Tiêu đề' %} {{ lang.getName }}</label>
+        <input type="text" class="form-control inputSlug" id="title_{{ lang.getCode }}" name="title_{{ lang.getCode }}" placeholder="" value="{{ item.getTitleLang(lang.getCode) }}">
+    </div>
+{% endfor %}
 <div class="form-group">
     <label for="intro">{% lang newsletter_intro = 'Giới thiệu' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
     <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ item.getIntro|raw }}</textarea>

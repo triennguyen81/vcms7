@@ -9,6 +9,10 @@ class VSNewsletterModel extends VSModelBackend
     protected $_primaryKey  = 'newsletters_id';
     protected $_fieldPrefix = 'newsletters_';
 
+    protected $_langTable    = TABLE_PREFIX . 'newsletter_langs';
+    protected $_langPrefix   = 'newsletter_langs_';
+    protected $_newsletterId = 'newsletter_id';
+
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixCategory = 'categories_objects_';
 
@@ -18,6 +22,35 @@ class VSNewsletterModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
+     * Overwrite function get an item with its primary key.
+     * @param  integer $itemId
+     * @param boolean $reload reload item (updated from db) or get it from cache
+     * @return object return Entity object
+     */
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $itemId = intval($itemId);
+        $item   = parent::getItem($itemId, $reload);
+
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+
+            $where = array(
+                $this->_langPrefix . $this->_newsletterId => $item->getId(),
+                $this->_langPrefix . 'lang'               => $langCode,
+            );
+
+            $newsletter = $this->get(array(), $where, '', $this->_langTable);
+
+            if (!empty($newsletter)) {
+                $item->setTitleLang($newsletter[0][$this->_langPrefix . 'title'], $langCode);
+            }
+        }
+
+        return $item;
     }
 
     /**
@@ -51,7 +84,11 @@ class VSNewsletterModel extends VSModelBackend
             return array();
         }
 
-        return $this->parseEntity($data[0]);
+        if (!empty($data[0][$this->_primaryKey])) {
+            return $this->getItem($data[0][$this->_primaryKey]);
+        }
+
+        return array();
     }
 
     /**
@@ -106,6 +143,61 @@ class VSNewsletterModel extends VSModelBackend
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
-        return parent::add($data);
+        $newsletterId = parent::add($data);
+        $langData     = array(
+            $this->_langPrefix . $this->_newsletterId => $newsletterId,
+        );
+
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+
+            if ($langCode == $data['lang']) {
+                continue;
+            }
+
+            $langData[$this->_langPrefix . 'lang'] = $langCode;
+
+            if (!empty($data['title_' . $langCode])) {
+                $langData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
+                $this->insert($langData, $this->_langTable);
+            }
+        }
+    }
+
+    /**
+     * Overwite edit method of parent.
+     * @param  integer $itemId - Item id to edit.
+     * @param  array   $data   - Data to update.
+     * @return boolean
+     */
+    public function edit($itemId = 0, $data = array())
+    {
+        $newsletter = parent::edit($itemId, $data);
+
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langData = array();
+            $langCode = $lang->getCode();
+
+            if ($langCode == VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
+                continue;
+            }
+
+            $where = array(
+                $this->_langPrefix . $this->_newsletterId => $newsletter->getId(),
+                $this->_langPrefix . 'lang'               => $langCode,
+            );
+
+            $newsletterLang = $this->get(array(), $where, '', $this->_langTable);
+
+            if (!empty($data['title_' . $langCode])) {
+                $langData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
+
+                if (empty($newsletterLang)) {
+                    $this->insert($langData, $this->_langTable);
+                } else {
+                    $this->update($langData, $where, '', $this->_langTable);
+                }
+            }
+        }
     }
 }

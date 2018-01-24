@@ -40,13 +40,7 @@
                     </div>
                     <div class="form-group">
                         <label for="time">{% lang newsletter_time = 'Thời gian' %}</label>
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input value="{{ item.getTime != '0000-00-00' and item.getId ? item.getTime|date('d/m/Y') }}" type="text" id="time" name="time" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
-                        </div>
-                        <p class="help-block">{% lang newsletter_time_help = 'Định dạng hợp lệ là dd/mm/yyyy' %}</p>
+                        <input value="{{ item.getTime }}" type="text" id="time" name="time" class="form-control" />
                     </div>
                     <div class="form-group">
                         <label for="order">{% lang newsletter_order = 'Thứ tự' %}</label>
@@ -65,13 +59,17 @@
                 {% for lang in LANG.getAll(true) if LANG.getContentLanguage.getId != lang.getId %}
                     <div id="content-{{ lang.getCode }}" class="tab-pane">
                         <div class="form-group">
-                            <label for="title_{{ lang.getCode }}">{% lang newsletter_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                            <label for="title_{{ lang.getCode }}">{% lang newsletter_title = 'Tiêu đề' %}</label>
                             <input type="text" class="form-control inputSlug" id="title_{{ lang.getCode }}" name="title_{{ lang.getCode }}" placeholder="" value="{{ item.getTitleLang(lang.getCode) }}">
                         </div>
                         <div class="form-group">
-                            <label for="link_{{ lang.getCode }}">{% lang newsletter_link = 'URL liên kết đến nội dung này' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                            <label for="link_{{ lang.getCode }}">{% lang newsletter_link = 'URL liên kết đến nội dung này' %}</label>
                             <input type="text" class="form-control" id="link_{{ lang.getCode }}" name="link_{{ lang.getCode }}" placeholder="" value="{{ item.getLinkLang(lang.getCode) }}"/>
                             <p class="help-block">{% lang newsletter_link_help = 'Định dạng hợp lệ là http://...' %}</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="time_{{ lang.getCode }}">{% lang newsletter_time = 'Thời gian' %}</label>
+                            <input type="text" class="form-control" id="time_{{ lang.getCode }}" name="time_{{ lang.getCode }}" value="{{ item.getTimeLang(lang.getCode) }}"/>
                         </div>
                     </div>
                 {% endfor %}

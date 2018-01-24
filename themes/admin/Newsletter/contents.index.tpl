@@ -73,8 +73,8 @@
                         </td>
                         <td>
                             <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateContentField" href="javascript:void(0);">{{ row.getTitle }}</a>
-                            {% if row.getTime != '0000-00-00' %}
-                                <br>{{ row.getTime|date('d/m/Y') }}
+                            {% if row.getTime is not empty %}
+                                <br>{{ row.getTime }}
                             {% endif %}
                         </td>
                         {% if SETTING.s('newsletter_show_categories', 1) %}
@@ -125,7 +125,6 @@
 {% set categoryPrefix = 'newsletter_contents_' %}
 {% set data = item %}
 {% include 'Category/checklist.js.tpl' %}
-{% include 'partials/date.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {

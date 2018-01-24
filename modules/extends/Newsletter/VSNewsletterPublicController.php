@@ -32,6 +32,12 @@ class VSNewsletterPublicController extends VSControllerPublic
         $categories = $this->modelCategory->getByModule('Newsletter');
         VSArray::shift($categories);
 
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute') && VSSetting::s('newsletter_category_allow_select_attribute', 0)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadByObjects($categories);
+        }
+
         $newsletter = $this->model->getRecentByStatus(1, $this->lang->getLanguage()->getCode());
 
         if (!empty($newsletter)) {
@@ -51,16 +57,22 @@ class VSNewsletterPublicController extends VSControllerPublic
         $categories = $this->modelCategory->getByModule('Newsletter');
         VSArray::shift($categories);
 
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute') && VSSetting::s('newsletter_category_allow_select_attribute', 0)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadByObjects($categories);
+        }
+
         $newsletter = $this->model->getRecentByStatus(0, $this->lang->getLanguage()->getCode());
 
         if (!empty($newsletter)) {
             VSFileHandler::request('Newsletter', $newsletter->getId());
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
         }
 
         $this->view->pureRender('Newsletter/content', array(
             'categories' => $categories,
             'newsletter' => $newsletter,
-            'contents'   => $this->modelContent->getAll($newsletter->getId(), false),
         ));
 
         exit;

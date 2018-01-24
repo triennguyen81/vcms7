@@ -7,6 +7,7 @@ class VSNewsletterContentEntity extends VSEntity
 {
     private $__title = array();
     private $__link  = array();
+    private $__time  = array();
 
     /**
      * __construct
@@ -31,6 +32,13 @@ class VSNewsletterContentEntity extends VSEntity
         }
     }
 
+    public function getTimeLang($langCode = null)
+    {
+        if (!empty($langCode) && !empty($this->__time[$langCode])) {
+            return $this->__time[$langCode];
+        }
+    }
+
     public function setTitleLang($title = null, $langCode = null)
     {
         if (!empty($langCode) && !empty($title)) {
@@ -42,6 +50,13 @@ class VSNewsletterContentEntity extends VSEntity
     {
         if (!empty($langCode) && !empty($link)) {
             $this->__link[$langCode] = $link;
+        }
+    }
+
+    public function setTimeLang($time = null, $langCode = null)
+    {
+        if (!empty($langCode) && !empty($time)) {
+            $this->__time[$langCode] = $time;
         }
     }
 }
