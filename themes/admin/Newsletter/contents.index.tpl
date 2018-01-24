@@ -22,7 +22,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <form id="form_multi_update_contents" action="{{ MODULE_URL }}MultiUpdateContens/{{ newsletter.getId }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
+            <form id="form_multi_update_contents" action="{{ MODULE_URL }}MultiUpdateContents/{{ newsletter.getId }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div class="col-md-6">
                 <div id="sticker" class="btn-group">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
