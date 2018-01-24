@@ -42,13 +42,12 @@ class VSNewsletterPublicController extends VSControllerPublic
 
         if (!empty($newsletter)) {
             VSFileHandler::request('Newsletter', $newsletter->getId());
-            $this->modelContent->getAll($newsletter->getId(), false);
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
         }
 
         $this->view->make(array(
             'categories' => $categories,
             'newsletter' => $newsletter,
-            'contents'   => $this->modelContent->getAll($newsletter->getId(), false),
         ));
     }
 
