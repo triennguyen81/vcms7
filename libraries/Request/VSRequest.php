@@ -152,7 +152,7 @@ class VSRequest implements VSInterfaceLibrary
         if (!array_key_exists($index, self::$__vs)) {
             return null;
         }
-        return self::$__vs[$index];
+        return VSString::toLower(self::$__vs[$index]);
     }
 
     private static function __setVS()
