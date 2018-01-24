@@ -198,4 +198,16 @@ class VSNewsletterBackendController extends VSControllerBackend
             ));
         }
     }
+
+    public function postMultiUpdateContents()
+    {
+        try {
+            $newsletter = $this->model->getItem($this->request->vs(2));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $this->postMultiUpdate('/contents/' . $newsletter->getId(), $this->modelContent);
+    }
 }
