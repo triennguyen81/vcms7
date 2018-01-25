@@ -132,6 +132,17 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
+     * Reset to
+     * @return VSMail instance
+     */
+    public function resetTo()
+    {
+        $this->_to = array();
+
+        return $this;
+    }
+
+    /**
      * setTo
      *
      * @param string $email The email address to send to.

@@ -102,13 +102,15 @@ class VSEmailBackendController extends VSControllerBackend
                     $mail->setFromName($data['from_name']);
                 }
 
-                foreach ($emailsSelected as $email) {
-                    $mail->setTo($email->getEmail(), $email->getName());
-                }
-
                 $mail->setSubject($data['title']);
                 $mail->setMessage($content);
-                $mail->send();
+
+                foreach ($emailsSelected as $email) {
+                    $mail->setTo($email->getEmail(), $email->getName());
+                    $mail->send();
+
+                    $mail->resetTo();
+                }
             }
 
             $result['html'] = $this->view->pureRender('Email/send.message', $result, false);
