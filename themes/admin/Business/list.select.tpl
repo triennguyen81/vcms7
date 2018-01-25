@@ -15,16 +15,6 @@
             <div class="col-md-4">
                 <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit business_filter_title_placeholder="Nhập vào tên doanh nghiệp" %}" />
             </div>
-            {% if modules|length > 0 %}
-            <div class="col-md-2">
-                <select name="module" class="filter-input form-control select2">
-                    <option value="0">{% lang business_module_all = "Tất cả nội dung" %}</option>
-                    {% for module in modules %}
-                    <option value="{{ module.getClass }}"{% if filters['module']==module.getClass %} selected{% endif %}>{{ module.getName }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            {% endif %}
             <div class="col-md-1">
                 <button id="btn-filter" type="button" class="btn btn-default">{% lang business_filter_btn = "Tìm" %}</button>
             </div>
@@ -94,12 +84,13 @@ $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-businesses').find('.filter-input');
     var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
 
-    $.get($url)
-    .done(function(data){
-        $('#modal-ajax .modal-body').html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    $vsAdmin.get($url, {
+        success: function($response) {
+            $('#modal-ajax .modal-body').html($response);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 
     return false;

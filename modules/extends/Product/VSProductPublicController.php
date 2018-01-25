@@ -787,7 +787,7 @@ class VSProductPublicController extends VSControllerPublic
                 $dataFilters['attribute_groups'] = array($groupId);
             }
 
-            $products = $this->model->getByAttributeValue($attribute->getId(), $id, $dataFilters);
+            $products = $this->model->getByAttributeValue($attribute, $id, $dataFilters);
             $modelAttribute->loadByObjects($products);
             VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 

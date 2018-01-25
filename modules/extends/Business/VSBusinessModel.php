@@ -207,8 +207,16 @@ class VSBusinessModel extends VSModelBackend
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
-        $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'lang = '.$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions   = [];
+        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+
+        $isSearch = false;
+        if (isset($filters['search']) && !empty($filters['search'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'name, ' . $this->_fieldPrefix . 'short_name, ' . $this->_fieldPrefix . 'english_name) ' .
+            'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode($filters['ignore_ids']) . ')';
         }
@@ -227,7 +235,27 @@ class VSBusinessModel extends VSModelBackend
             $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
 
-        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+        // Sorting
+        // Default sort
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $order = ' ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_primaryKey . ' DESC';
+            if (!empty($filters['sort'])) {
+                $orderString = '';
+                foreach ($filters['sort'] as $field => $type) {
+                    if ($this->_entity->hasField($field)) {
+                        $orderString .= $this->_fieldPrefix . $field . ' ' . $type . ',';
+                    }
+                }
+
+                if (!empty($orderString)) {
+                    $order = ' ORDER BY ' . trim($orderString, ',');
+                }
+            }
+        }
+
+        $sql .= $order;
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
