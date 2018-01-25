@@ -15,12 +15,12 @@ class VSFileTypeImage implements VSFileTypeInterface
     {
         $baseURL = BASE_URL;
         if(VSGoogleAmp::isValid()) {
-            $baseURL = VSString::replace(VSSetting::s('google_amp_domain'), VSSetting::s('google_amp_canonical_domain'), $baseURL);
+            $baseURL = VSString::replace($baseURL, VSSetting::s('google_amp_domain'), VSSetting::s('google_amp_canonical_domain'));
         }
 
         $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), $baseURL);
         $noImagePath = VS_ROOT_PATH . VSString::replace($noImagePath, '/', DS);
-ddd($noImagePath);
+
         $noImageFile      = VSString::getLast($noImagePath, '/');
         $thumbFolder      = self::generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
         $thumbFolderPath  = VS_UPLOAD_FILE_PATH . IMAGE_THUMBS . DS . $thumbFolder;
