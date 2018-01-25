@@ -386,7 +386,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             if (VSSetting::s(VSRequest::vs(0) . '_detail_show_item_breadcrumb', 1)) {
-                $this->view->addNav($product->getTitle());
+                $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
             $this->view->setTitle($product->getTitle());
