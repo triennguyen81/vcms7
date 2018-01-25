@@ -13,7 +13,12 @@ class VSFileTypeImage implements VSFileTypeInterface
 {
     public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
-        $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), BASE_URL);
+        $baseURL = BASE_URL;
+        if(VSGoogleAmp::isValid()) {
+            $baseURL = VSString::replace(VSSetting::s('google_amp_domain'), VSSetting::s('google_amp_canonical_domain'), $baseURL);
+        }
+
+        $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), $baseURL);
         $noImagePath = VS_ROOT_PATH . VSString::replace($noImagePath, '/', DS);
 
         $noImageFile      = VSString::getLast($noImagePath, '/');
