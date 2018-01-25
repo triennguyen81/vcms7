@@ -20,7 +20,7 @@ class VSFileTypeImage implements VSFileTypeInterface
 
         $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), $baseURL);
         $noImagePath = VS_ROOT_PATH . VSString::replace($noImagePath, '/', DS);
-
+ddd($noImagePath);
         $noImageFile      = VSString::getLast($noImagePath, '/');
         $thumbFolder      = self::generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
         $thumbFolderPath  = VS_UPLOAD_FILE_PATH . IMAGE_THUMBS . DS . $thumbFolder;
