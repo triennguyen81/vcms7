@@ -5,7 +5,8 @@
 
 class VSNewsletterEntity extends VSEntity
 {
-    private $__title = array();
+    private $__title   = array();
+    private $__objects = array();
 
     /**
      * GetInstance
@@ -31,4 +32,25 @@ class VSNewsletterEntity extends VSEntity
         }
     }
 
+    public function addObjects($objects = array())
+    {
+        $moduleName = VSString::toLower(VSModule::parseName(VSArray::current($objects)));
+
+        if (empty($this->__objects[$moduleName])) {
+            $this->__objects[$moduleName] = $objects;
+        } elseif (VSArray::valid($this->__objects[$moduleName])) {
+            $this->__objects[$moduleName] += $objects;
+        }
+    }
+
+    public function getObjects($object = null)
+    {
+        $moduleName = VSString::toLower(VSModule::parseName($object));
+
+        if (isset($this->__objects[$moduleName])) {
+            return $this->__objects[$moduleName];
+        }
+
+        return [];
+    }
 }

@@ -32,7 +32,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Đường dẫn hệ thống');
         $this->_setDescription('Chức năng quản lý đường dẫn, tạo alias, redirect.');
         $this->_setClass($this);
-        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Setting');
@@ -61,6 +61,9 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.0.1')
             ->addTable('paths')
                 ->renameColumn('languages_id','language_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
+        ->addVersion('1.0.2')
+            ->addTable('paths')
+                ->addForeignKey('language_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

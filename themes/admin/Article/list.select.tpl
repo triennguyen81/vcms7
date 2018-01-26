@@ -2,6 +2,7 @@
 {% if articles %}
 {% include 'partials/paging.tpl' %}
 <form id="frm-add-articles" action="{{ MODULE_URL }}selectlist" method="post">
+<input type="hidden" name="template" value="{{ filters.template }}">
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">

@@ -107,13 +107,22 @@ class VSNewsletterBackendController extends VSControllerBackend
         $id = intval(VSRequest::vs(2));
 
         try {
-            $item = $this->model->getItem($id);
+            $newsletter = $this->model->getItem($id);
+            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            if (!empty($newsletter->getObjects('Article'))) {
+                VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
+            }
 
-            $this->view->addNav($item->getTitle(), 'newsletter/edit/' . $item->getId() . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            $categories = $this->modelCategory->getByModule('Newsletter');
+            VSArray::shift($categories);
+
+            $this->modelContent->loadByCategories($categories, $newsletter->getId());
+
+            $this->view->addNav($newsletter->getTitle(), 'newsletter/edit/' . $newsletter->getId() . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             $this->view->render('Newsletter/contents.index', array(
-                'contents'   => $this->modelContent->getAll($item->getId()),
-                'categories' => $this->modelCategory->getByModule('Newsletter'),
-                'newsletter' => $item,
+                'categories' => $categories,
+                'newsletter' => $newsletter,
+                'objects'    => $this->model->getOrderObjects($newsletter->getId(), 'Article'),
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -219,5 +228,88 @@ class VSNewsletterBackendController extends VSControllerBackend
     public function contentsDelete()
     {
         $this->delete($this->modelContent);
+    }
+
+    public function postMultiUpdateObjects()
+    {
+        try {
+            $newsletter = $this->model->getItem($this->request->vs(2));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $postData = $this->request->post();
+
+        if (isset($postData['action_multi_change_order']) && !empty($postData['object'])) {
+            if (isset($postData['hdId']) && !empty($postData['hdId'])) {
+                foreach ($postData['hdId'] as $k => $v) {
+                    $this->model->updateObjectOrder($newsletter->getId(), $postData['object'], intval($v), intval($postData['chkOrder'][$k]));
+                }
+
+                VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
+            }
+        }
+
+        if (!empty($postData['action_multi_delete']) && !empty($postData['object'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                $this->model->removeObjects($newsletter->getId(), $postData['object'], $postData['chkId']);
+
+                VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
+            }
+        }
+
+        VSRedirect::to('newsletter/contents/' . $newsletter->getId());
+    }
+
+    public function postAddObjects()
+    {
+        try {
+            $newsletter = $this->model->getItem($this->request->vs(2));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $object       = $this->request->post('object');
+        $objectIds    = $this->request->post('object_ids');
+        $objectOrders = $this->request->post('object_order');
+
+        try {
+            $this->model->addObjects($newsletter->getId(), $object, $objectIds, $objectOrders);
+
+            VSAlert::setSuccess(VSString::format($this->lang->t('newsletter_add_objects_success', 'Thêm các đối tượng cho bản tin <b>%s (#%d)</b> thành công!')), $newsletter->getTitle(), $newsletter->getId());
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('newsletter/contents/' . $newsletter->getId());
+    }
+
+    public function removeObject()
+    {
+        try {
+            $newsletter = $this->model->getItem($this->request->vs(2));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $object   = $this->request->vs(3);
+        $objectId = $this->request->vs(4);
+
+        try {
+            $this->model->removeObjects($newsletter->getId(), $object, array($objectId));
+
+            VSAlert::setSuccess(VSString::format($this->lang->t('newsletter_remove_object_success', 'Gỡ bỏ đối tượng cho bản tin <b>%s</b> thành công!')), $newsletter->getTitle());
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('newsletter/contents/' . $newsletter->getId());
     }
 }
