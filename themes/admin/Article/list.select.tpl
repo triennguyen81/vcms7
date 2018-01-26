@@ -90,7 +90,7 @@
 // Filter button process
 $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-articles').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist{{ ignoreIds|raw }}&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist{{ ignoreIds|raw }}&containerId={{ containerId }}&" + $filterInput.serialize() + "&template={{ filters.template }}";
 
     $.get($url)
     .done(function(data){
