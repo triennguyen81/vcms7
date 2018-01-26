@@ -43,7 +43,7 @@ class VSAlert
      * Load alert from session.
      * @return VSAlertHandler - Loaded handler.
      */
-    function load()
+    public static function load()
     {
         $data  = VSSessionFlash::get(self::SESSION_NAME);
         $alert = VSAlertHandler::getInstance();
@@ -62,7 +62,7 @@ class VSAlert
      * Save alert to session.
      * @return VSAlertHandler - Saved handler.
      */
-    function save()
+    public static function save()
     {
         $alert = VSAlertHandler::getInstance();
         // If alert is not empty
