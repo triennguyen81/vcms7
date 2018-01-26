@@ -93,8 +93,8 @@ class VSAdminmenuModel extends VSModelBackend
      */
     public function edit($menuId = 0, $data = array())
     {
-        $menuId   = intval($menuId);
-        $menu = $this->_entity->init($data);
+        $menuId = intval($menuId);
+        $menu   = $this->_entity->init($data);
         // Check if user choose itself as parent
         if ($menu->getParentId() == $menuId) {
             throw new VSException(
@@ -177,15 +177,15 @@ class VSAdminmenuModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        if(empty($data['title']) && empty($data['path'])) {
-            throw new VSException(__METHOD__.' - Title and path are empty');
+        if (empty($data['title']) && empty($data['path'])) {
+            throw new VSException(__METHOD__ . ' - Title and path are empty');
         }
 
         // Start transaction
         $this->start();
 
         $menuId = parent::add($data);
-        $menu = $this->getItem($menuId);
+        $menu   = $this->getItem($menuId);
         $menu->setTitle($data['title']);
 
         $this->end(); // Commit transaction
@@ -202,15 +202,16 @@ class VSAdminmenuModel extends VSModelBackend
 
         $requestPath = null;
         if ($setActive) {
-            $requestPath = VSRequest::getInstance()->vs();
+            $requestPath = VSURL::base() . VSRequest::getInstance()->vs();
         }
 
         $data = $this->get(array(), $condition,
-            'ORDER BY '.$this->_fieldPrefix.'parent_id,' . $this->_fieldPrefix . 'order DESC');
+            'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'order DESC');
 
         $menus = array();
         foreach ($data as $row) {
             $menuItem = $this->parseEntity($row);
+
             if ($requestPath !== null && $requestPath == $menuItem->getPath()) {
                 $menuItem->setActive();
             }

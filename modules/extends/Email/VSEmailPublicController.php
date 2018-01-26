@@ -62,4 +62,18 @@ class VSEmailPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
+
+    public function postUnsubscribe()
+    {
+        VSJson::process(function () {
+            $email = $this->model->getByEmail($this->request->post('email'));
+
+            if (!empty($email)) {
+                $this->model->remove($email->getId());
+                return ['message' => VSString::format($this->lang->t('email_unsubscribe_success', 'Email %s đã được gỡ khỏi danh sách nhận bản tin.'), $email->getEmail())];
+            }
+
+            return ['status' => false, 'message' => $this->lang->t('email_unsubscribe_error_not_exist', 'Email bạn nhập không tồn tại trong danh sách đăng ký')];
+        }, $this->model);
+    }
 }

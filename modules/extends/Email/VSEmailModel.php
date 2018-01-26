@@ -42,6 +42,21 @@ class VSEmailModel extends VSModelBackend
         return $data;
     }
 
+    public function getByEmail($email = '')
+    {
+        if (empty($email)) {
+            return [];
+        }
+
+        $data = $this->get(array(), array($this->_fieldPrefix . 'email' => $email));
+
+        if (empty($data)) {
+            return [];
+        }
+
+        return $this->parseEntity($data[0]);
+    }
+
     /**
      * check email exist in database
      * @param  string $email  email need check

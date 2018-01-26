@@ -6,6 +6,7 @@
 class VSEmailBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    const IDS                  = 'email_ids';
 
     /**
      * getInstance
@@ -25,67 +26,149 @@ class VSEmailBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::load($this);
 
+        if (VSModule::checkInstall('Newsletter')) {
+            $this->modelNewsletter = VSModel::load('Newsletter');
+            $this->modelCategory   = VSModel::load('Category');
+
+            $this->view->addGlobal('newsletterInstalled', 1);
+        }
+
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
 
-    public function postSend()
+    private function __getContentNewsletter()
     {
-        $result = array('status' => true);
-        $vars = array('status' => true);
+        $contentNewsletter = '';
 
-        try {
-            $valid = array(
-                'to'      => 'required|valid_email',
-                'title'   => 'required',
-                'content' => 'required'
-            );
+        if (VSModule::checkInstall('Newsletter')) {
+            try {
+                $adminLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
-            $data = $this->validate->run($this->request->post(), $valid, false);
+                if (VSSetting::s('global_language_default_public') == $adminLang) {
+                    $adminLang = '';
+                } else {
+                    $adminLang .= '/';
+                }
 
-            if($data === false) {
-                $vars['status'] = false;
-                $vars['messages'] = $this->validate->getErrors($this);
+                $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
+            } catch (VSException $e) {
+                VSArlert::setError($e->message());
+
+                $categories = $this->modelCategory->getByModule('Newsletter');
+                VSArray::shift($categories);
+                $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
+
+                $contentNewsletter = $this->view->pureRender('Newsletter/content', array(
+                    'categories' => $categories,
+                ), false);
             }
-            else {
-                $mail = VSMail::getInstance();
-                
-                $mail->setFrom($data['from'], $data['from_name']);
-                $mail->setTo($data['to'], $data['to_name']);
-                $mail->setSubject($data['title']);
-
-                $content = $data['use_html'] == 1 ? $data['content'] : nl2br($data['content']);
-                $mail->setMessage($content);
-
-                $mail->send();
-            }
-        } catch (VSException $e) {
-            $vars['status']   = false;
-            $vars['messages']  = array($e->message());
-            $result['status'] = false;
         }
 
-        $result['html'] = $this->view->render('Email/send.message', $vars, false);
+        return $contentNewsletter;
+    }
 
-        VSJson::response($result);
+    public function postSend()
+    {
+        VSJson::process(function () {
+            $postData = $this->request->post();
+            $result   = array('status' => true, 'message' => '');
+            $valid    = array(
+                'title'   => 'required',
+                'content' => 'required',
+            );
+            $content = $postData['content'];
+
+            if ($postData['content_selected'] == 'newsletter') {
+                unset($valid['content']);
+                $content = $this->__getContentNewsletter();
+            }
+
+            $data = VSValidate::getInstance()->run($postData, $valid, false);
+
+            if ($data === false) {
+                $result['status']  = false;
+                $result['message'] = $this->validate->getErrors($this);
+            } else {
+                $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
+
+                if (empty($emailsSelected)) {
+                    $emailsSelected = $this->model->getAll(false);
+                }
+
+                $mail = VSMail::getInstance();
+
+                if (!empty($data['from_name'])) {
+                    $mail->setFromName($data['from_name']);
+                }
+
+                $mail->setSubject($data['title']);
+                $mail->setMessage($content);
+
+                foreach ($emailsSelected as $email) {
+                    $mail->setTo($email->getEmail(), $email->getName());
+                    $mail->send();
+
+                    $mail->resetTo();
+                }
+            }
+
+            $result['html'] = $this->view->pureRender('Email/send.message', $result, false);
+
+            return $result;
+        });
     }
 
     public function send()
     {
-        $this->view->make();
+        $this->view->make(array(
+            'contentNewsletter' => $this->__getContentNewsletter(),
+            'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+        ));
+    }
+
+    public function postSearch()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search()
+    {
+        $keyword  = VSRequest::get('keyword');
+        $searchIn = array('name', 'email', 'phone');
+
+        try {
+            $list = $this->model->search($keyword, $searchIn);
+
+            $this->view->render('Email/index', array(
+                'items' => $list,
+                'list'  => $this->model->getByIds(VSSession::get(self::IDS)),
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
     }
 
     public function index()
     {
+        VSSetting::s('email_import_name', 1);
+        VSSetting::s('email_import_email', 2);
+        VSSetting::s('email_import_phone', 3);
+        VSSetting::s('email_import_column_limit', 3);
+
         $this->view->make(array(
-            'items'  => $this->model->getAll(),
-            'paging' => $this->model->getPagingElements(),
+            'items' => $this->model->getAll(),
+            'list'  => $this->model->getByIds(VSSession::get(self::IDS)),
         ));
     }
+
     public function create()
     {
         $this->view->render('email/add_edit');
     }
+
     public function edit()
     {
         $id    = intval(VSRequest::vs(2));
@@ -159,9 +242,146 @@ class VSEmailBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function postSelect()
+    {
+        VSJson::process(function () {
+            $id  = $this->request->post('id');
+            $ids = VSSession::get(self::IDS);
+
+            if (empty($ids)) {
+                $ids = array($id);
+            } else {
+                $ids[] = $id;
+            }
+
+            $idsSelected = $this->model->getByIds($ids);
+
+            VSSession::set(self::IDS, VSArray::keys($idsSelected));
+
+            $dataHTML = $this->view->pureRender('Email/list.selected', array(
+                'list' => $idsSelected,
+            ), false);
+
+            return array('data' => $dataHTML);
+        });
+    }
+
+    public function postUnSelect()
+    {
+        VSJson::process(function () {
+            $id  = $this->request->post('id');
+            $ids = VSSession::get(self::IDS);
+
+            if (empty($ids)) {
+                return array('data' => '');
+            }
+
+            VSArray::removeKeys($ids, VSArray::keys($ids, $id));
+
+            $idsSelected = $this->model->getByIds($ids);
+
+            VSSession::set(self::IDS, $ids);
+
+            $dataHTML = $this->view->pureRender('Email/list.selected', array(
+                'list' => $idsSelected,
+            ), false);
+
+            return array('data' => $dataHTML);
+        });
+    }
+
     public function export()
     {
         $emails = $this->model->getAll(true);
         VSFile::getInstance()->downloadExcel($emails);
+    }
+
+    public function postImport()
+    {
+        try {
+            $file = $this->request->files('import_file');
+
+            $excel = VSFileTypeExcel::read($file['tmp_name']);
+            // Remove temporary file
+            VSFile::unlink($file['tmp_name']);
+
+            $excel->setActiveSheetIndex(0);
+
+            $currentRow = 0;
+            $colsName   = VSString::explode(VSSetting::s('email_import_name', 1), ',');
+            $colsEmail  = VSString::explode(VSSetting::s('email_import_email', 2), ',');
+            $colsPhone  = VSString::explode(VSSetting::s('email_import_phone', 3), ',');
+
+            foreach ($excel->getWorksheetIterator() as $worksheet) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $currentRow++;
+                    // Ignore first row
+                    if ($currentRow === 1) {
+                        continue;
+                    }
+
+                    $cellIterator = $row->getCellIterator();
+                    $cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
+                    $currentCell = 1;
+
+                    $rowData = array();
+                    foreach ($cellIterator as $cell) {
+                        if (VSArray::has($currentCell, $colsName)) {
+                            $name = VSString::trim($cell->getCalculatedValue());
+
+                            if (empty($rowData['name'])) {
+                                $rowData['name'] = $name;
+                            } else {
+                                $rowData['name'] .= " $name";
+                            }
+                        }
+
+                        if (VSArray::has($currentCell, $colsEmail)) {
+                            $email = VSString::trim($cell->getCalculatedValue());
+                            if (empty($email) || $this->model->checkExistEmail($email)) {
+                                break;
+                            }
+
+                            if (empty($rowData['email'])) {
+                                $rowData['email'] = $email;
+                            } else {
+                                $rowData['email'] .= $email;
+                            }
+                        }
+
+                        if (VSArray::has($currentCell, $colsPhone)) {
+                            $phone = VSString::trim($cell->getCalculatedValue());
+
+                            if (empty($rowData['phone'])) {
+                                $rowData['phone'] = $phone;
+                            } else {
+                                $rowData['phone'] .= $phone;
+                            }
+                        }
+
+                        $currentCell++;
+                        if ($currentCell > VSSetting::s('email_import_column_limit', 3)) {
+                            break;
+                        }
+                    }
+
+                    if (empty($rowData)) {
+                        break;
+                    }
+
+                    if (empty($rowData['email'])) {
+                        continue;
+                    }
+
+                    $this->model->add($rowData);
+                }
+
+                break;
+            }
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 }

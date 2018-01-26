@@ -3,6 +3,15 @@
 {% block custom_css %}
 <style type="text/css">
 .modal-dialog { width: 100%; }
+#list-selected .label {
+    padding: 5px
+}
+#list-selected .close {
+    float: none;
+    margin-left: 5px;
+    position: relative;
+    top: 3px
+}
 </style>
 {% endblock %}
 {% block body %}
@@ -12,63 +21,57 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang email_send = 'Gửi email' %}</h3>
+
+            <div class="pull-right">
+                <button type="submit" class="btn btn-primary">{% lang email_send_button = 'Gửi' %}</button>
+            </div>
         </div>
         <div class="box-body">
             <div class="row">
-                <div class="col-md-12" id="send-result">
-                </div>
+                <div class="col-md-12" id="send-result"></div>
                 <div class="col-md-4">
-                    <div class="form-group">
-                        <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
-                        <input placeholder="{{ SETTING.s('global_public_email_from_name','Admin') }}" id="from-name" name="from_name" type="text" class="form-control" />
-                        <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="from">{% lang email_send_from = "Địa chỉ người gửi" %}</label>
-                        <input placeholder="{{ SETTING.s('global_public_email_from_address','cms@vietsol.net') }}" id="from" name="from" type="email" class="form-control" />
-                        <p class="help-block">{% lang email_send_from_help = "Để trống nếu sử dụng email mặc định" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="to-name">{% lang email_send_to_name = "Tên người nhận" %}</label>
-                        <input id="to-name" name="to_name" type="text" class="form-control" />
-                        <p class="help-block">{% lang email_send_to_name_help = "Để trống nếu không hiển thị tên" %}.</p>
-                    </div>
-                    <div class="form-group">
-                        <label for="to">{% lang email_send_to = "Địa chỉ người nhận" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input id="to" name="to" type="email" class="form-control" />
-                    </div>
-                    <div class="form-group">
-                        <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input id="title" name="title" type="text" class="form-control" />
-                    </div>
+                    {% include 'Email/send.form.tpl' %}
                 </div>
                 <div class="col-md-8">
-                    <label for="html">{% lang email_content = "Nội dung" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                    <div class="row">
-                        <div class="col-md-12 btn-group">
-                            <input id="use-html" type="hidden" name="use_html" value="1" />
-                            <button title="{% lang email_send_use_html = "Sử dụng mã HTML" %}" data-ishtml="true" type="button" id="btn-html" class="btn btn-info">HTML</button>
-                            <button data-toggle="modal" data-target="#preview" type="button" id="btn-preview" class="btn btn-default">{% lang email_send_preview = "Xem thử" %}</button>
+                    <div class="nav-tabs-custom">
+                        <ul class="nav nav-tabs">
+                        {% if newsletterInstalled %}
+                            <li class="active">
+                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = "Nội dung bản tin" %}</a>
+                            </li>
+                        {% endif %}
+                            <li>
+                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = "Nội dung tùy biến" %}</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content">
+                        {% if newsletterInstalled %}
+                            <div id="email-content-newsletter" class="tab-pane active">
+                                {{ contentNewsletter|raw }}
+                            </div>
+                        {% endif %}
+                            <div id="email-content" class="tab-pane">
+                                {% include 'Email/send.tab.html.tpl' %}
+                            </div>
                         </div>
                     </div>
-                    <textarea name="content" id="html" rows="15" class="form-control email-editor"></textarea>
-                    <p class="help-block">{% lang email_send_content_help = "Dán mã HTML vào nội dung nếu bạn muốn gửi với định dạng mã này" %}.</p>
-                    {% include 'Email/send.preview.tpl' %}
                 </div>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right">
-                <button type="submit" class="btn btn-primary">Gửi</button>
+                <button type="submit" class="btn btn-primary">{% lang email_send_button = 'Gửi' %}</button>
             </div>
         </div><!-- .box-footer -->
     </div><!-- .box -->
     </form>
 </div>
 {% endblock %}
+
 {% block custom_js %}
+{% include 'partials/rte.tpl' %}
 <script type="text/javascript">
-function nl2br (str, is_xhtml) {
+/*function nl2br (str, is_xhtml) {
     var breakTag = (is_xhtml || typeof is_xhtml === 'undefined') ? '<br />' : '<br>';
     return (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1'+ breakTag +'$2');
 }
@@ -96,7 +99,7 @@ $('#preview').on('show.bs.modal', function (event) {
     $('#preview-body').html($content);
 });
 
-$('#preview').draggable({handle: ".modal-header"});
+$('#preview').draggable({handle: ".modal-header"});*/
 
 // $('#frm-send').submit(function(e){
 
@@ -105,44 +108,62 @@ $('#preview').draggable({handle: ".modal-header"});
 
 $("#frm-send").validate({
     rules: {
-        to: {
+        /*to: {
             required: true,
             email: true
-        },
+        },*/
         title: {
             required: true
         },
-        content: {
+        /*content: {
             required: true
-        }
+        }*/
     },
     messages: {
-        to: {
+        /*to: {
             required: "{% lang noedit email_send_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
             email: "{% lang noedit email_send_invalid_email = "Địa chỉ email không hợp lệ" %}"
-        },
+        },*/
         title: {
             required: "{% lang noedit email_send_required_title = "Bạn chưa nhập vào tiêu đề" %}"
         },
-        content: {
+        /*content: {
             required: "{% lang noedit email_send_required_content = "Bạn chưa nhập vào nội dung" %}"
-        }
+        }*/
     },
     submitHandler: function(){
+        blockPage();
+
         var $url = $(this).attr('action');
         $.post($url,$('#frm-send').serialize())
         .done(function(data){
-            if(data.status==true) {
-                $('#to-name').val('');
-                $('#to').val('');
+            if (data.status === false) {
+                $('#send-result').html(data.message);
+            } else {
+                $('#send-result').html(data.html);
             }
 
-            $('#send-result').html(data.html);
+            unBlockPage();
         })
         .fail(function(jqXHR, textStatus) {
             notie.alert(3, "Request failed: " + textStatus,3 );
+            unBlockPage();
         });
     }
+});
+
+$(document).on('click', '#list-selected .close', function() {
+    $vsAdmin.post('{{ MODULE_URL }}unselect', {
+        data: {
+            id: $(this).data('id')
+        },
+        success: function($response) {
+            $('#list-selected').html($response.data);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
 });
 </script>
 {% endblock %}

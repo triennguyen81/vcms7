@@ -17,6 +17,11 @@ class VSCache
 
     private $__liveTime = 3600; // In second
 
+    /**
+     * Delete cache files by its path.
+     * The path specified is relative path in VCMS HTML Cache path.
+     * @param  string $filePath
+     */
     public static function delete($filePath = '')
     {
         if (empty($filePath)) {
@@ -24,11 +29,14 @@ class VSCache
         }
 
         $cachePath = self::PATH . $filePath.self::FILE_EXTENSION;
-        if (!VSFile::exists($cachePath)) {
-            return;
+        if (VSFile::exists($cachePath)) {
+            VSFile::unlink($cachePath);
         }
 
-        VSFile::unlink($cachePath);
+        $ampCachePath = self::PATH.'amp'.DS.$filePath.self::FILE_EXTENSION;
+        if(VSGoogleAmp::isEnabled() && VSFile::exists($ampCachePath)) {
+            VSFile::unlink($ampCachePath);
+        }
     }
 
     /**
@@ -67,6 +75,10 @@ class VSCache
         }
 
         $filePath = $this->getFilePath();
+        if(VSGoogleAmp::isValid()) {
+            $filePath = 'amp'.DS.$filePath;
+        }
+
         $savePath = self::PATH.$filePath;
 
         $dir = VSString::removeLast($savePath, "/");
@@ -89,6 +101,10 @@ class VSCache
         }
 
         $filePath  = $this->getFilePath();
+        if(VSGoogleAmp::isValid()) {
+            $filePath = 'amp'.DS.$filePath;
+        }
+
         $cachePath = self::PATH . $filePath;
 
         if (!VSFile::exists($cachePath)) {

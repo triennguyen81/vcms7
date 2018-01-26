@@ -49,7 +49,7 @@ class VSFileEntity extends VSEntity
             return $this->getFolderURL() . '/' . $this->getFileName();
         }
 
-        return str_replace(BASE_URL, './', $this->getFolderURL() . '/' . $this->getFileName());
+        return str_replace(BASE_URL, '', $this->getFolderURL() . '/' . $this->getFileName());
     }
 
     /**

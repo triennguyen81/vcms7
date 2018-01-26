@@ -80,7 +80,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('short_name','ft_short_name')->fullText()
         ->addVersion('1.0.3')
             ->addTable('businesses')
-                ->addColumn('lang')->setChar(5)->addComment('Mã ngôn ngữ')
+                ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
                 ->addIndex('lang')
         ;
 

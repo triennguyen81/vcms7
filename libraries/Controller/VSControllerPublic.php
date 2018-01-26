@@ -37,7 +37,8 @@ class VSControllerPublic extends VSController
         $this->module = VSModel::load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme = $this->setting->s('global_public_theme', 'public');
+        $publicTheme = VSGoogleAmp::isValid()?VSGoogleAmp::getTheme():VSSetting::s('global_public_theme', 'public');
+
         require_once VS_THEME_PATH . $publicTheme . DS . 'VSThemeLoader' . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';

@@ -18,7 +18,7 @@ class VSMail// implements VSInterfaceLibrary
     protected $_wrap           = 78;
     private static $__instance = null;
 
-    private $_setFrom = true;
+    private $_name_from = '';
 
     /**
      * @var array $_to
@@ -101,7 +101,8 @@ class VSMail// implements VSInterfaceLibrary
     });
     }*/
 
-    public function notSetFrom() {
+    public function notSetFrom()
+    {
         $this->_setFrom = false;
         return $this;
     }
@@ -127,6 +128,17 @@ class VSMail// implements VSInterfaceLibrary
         $this->_params      = null;
         $this->_attachments = array();
         $this->_uid         = $this->getUniqueId();
+        return $this;
+    }
+
+    /**
+     * Reset to
+     * @return VSMail instance
+     */
+    public function resetTo()
+    {
+        $this->_to = array();
+
         return $this;
     }
 
@@ -280,16 +292,16 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * setFrom
+     * set from name
      *
-     * @param string $email The email to send as from.
      * @param string $name  The name to send as from.
      *
-     * @return SimpleMail
+     * @return VSMail
      */
-    public function setFrom($email, $name)
+    public function setFromName($name)
     {
-        $this->addMailHeader('From', (string) $email, (string) $name);
+        $this->_name_from = $name;
+
         return $this;
     }
 
@@ -486,7 +498,7 @@ class VSMail// implements VSInterfaceLibrary
             $message = $this->getWrapMessage();
         }
 
-        $mail = new PHPMailer();
+        $mail          = new PHPMailer();
         $mail->CharSet = "utf-8";
         $mail->isSMTP(); // Set mailer to use SMTP
         $mail->Host       = VSSetting::s('email_public_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
@@ -495,8 +507,13 @@ class VSMail// implements VSInterfaceLibrary
         $mail->Password   = VSSetting::s('email_public_password', 'csm@kt2015'); // SMTP password
         $mail->SMTPSecure = VSSetting::s('email_public_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $mail->Port       = VSSetting::s('email_public_port', '587'); // TCP port to connect to
+        $this->_from      = VSSetting::s('email_public_username', 'cms@vietsol.net');
 
-        if($this->_setFrom) $mail->setFrom(VSSetting::s('email_public_from_address', 'postmaster@vietsol.net'), VSSetting::s('email_public_from_name', 'Admin'));
+        if (empty($this->_name_from)) {
+            $this->_name_from = VSSetting::s('email_public_from_name', 'Admin');
+        }
+
+        $mail->setFrom(VSSetting::s('email_public_username', 'cms@vietsol.net'), $this->_name_from);
 
         // Add to address from array to
         foreach ($this->_to as $v) {

@@ -47,8 +47,7 @@ var $vsMap = {
 
             if($options.showInfoWindow) {
                 $infowindow.open($vsMap.map, $marker);
-            }
-            else {
+            } else {
                 $marker.addListener('mouseover', function() {
                     $infowindow.open($vsMap.map, this);
                 });

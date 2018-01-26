@@ -164,4 +164,26 @@ class VSBannerBackendController extends VSControllerBackend
 
         VSRedirect::to('Banner');
     }
+
+    public function postSearch()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search()
+    {
+        $keyword = VSRequest::get('keyword');
+
+        try {
+            $list = $this->model->search($keyword);
+
+            $this->view->render('Banner/index', array(
+                'list' => $list,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
 }

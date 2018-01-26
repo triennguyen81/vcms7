@@ -386,7 +386,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             if (VSSetting::s(VSRequest::vs(0) . '_detail_show_item_breadcrumb', 1)) {
-                $this->view->addNav($product->getTitle());
+                $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
             $this->view->setTitle($product->getTitle());
@@ -787,7 +787,7 @@ class VSProductPublicController extends VSControllerPublic
                 $dataFilters['attribute_groups'] = array($groupId);
             }
 
-            $products = $this->model->getByAttributeValue($attribute->getId(), $id, $dataFilters);
+            $products = $this->model->getByAttributeValue($attribute, $id, $dataFilters);
             $modelAttribute->loadByObjects($products);
             VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 

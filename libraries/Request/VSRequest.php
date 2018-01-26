@@ -152,12 +152,13 @@ class VSRequest implements VSInterfaceLibrary
         if (!array_key_exists($index, self::$__vs)) {
             return null;
         }
-        return self::$__vs[$index];
+        return VSString::toLower(self::$__vs[$index]);
     }
 
     private static function __setVS()
     {
         $vsParam = trim(self::get('vs'), "/");
+
         // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
             $vsParam = VSPath::getInstance()->getReal($vsParam);
@@ -353,7 +354,9 @@ class VSRequest implements VSInterfaceLibrary
     public static function get($key = null, $default = null)
     {
         $result = static::lookup($_GET, $key, $default);
-        if(is_string($result)) $result = ltrim($result,'/');
+        if (is_string($result)) {
+            $result = ltrim($result, '/');
+        }
 
         return $result;
     }

@@ -32,7 +32,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Danh mục');
         $this->_setDescription('Chức năng quản lý tất cả Danh mục cây nhị phân cho nhiều module khác có sử dụng danh mục.');
         $this->_setClass($this);
-        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -76,6 +76,9 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('parent_id','key'))
             ->addTable('categories_objects')
                 ->addIndex(array('object_type','object_id'))
+        ->addVersion('1.0.3')
+            ->addTable('categories_objects')
+                ->addIndex(array('object_type','object_id','category_id'))->unique()
         ;
         parent::_init();
     }
