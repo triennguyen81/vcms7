@@ -277,7 +277,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         $object       = $this->request->post('object');
         $objectIds    = $this->request->post('object_ids');
-        $objectOrders = $this->request->post('object_order');
+        $objectOrders = $this->request->post('object_orders');
 
         try {
             $this->model->addObjects($newsletter->getId(), $object, $objectIds, $objectOrders);
