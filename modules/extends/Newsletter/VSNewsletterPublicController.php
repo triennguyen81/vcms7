@@ -62,7 +62,7 @@ class VSNewsletterPublicController extends VSControllerPublic
             $modelAttribute->loadByObjects($categories);
         }
 
-        $newsletter = $this->model->getRecentByStatus(0, $this->lang->getLanguage()->getCode());
+        $newsletter = $this->model->getRecent($this->lang->getLanguage()->getCode());
 
         if (!empty($newsletter)) {
             VSFileHandler::request('Newsletter', $newsletter->getId());

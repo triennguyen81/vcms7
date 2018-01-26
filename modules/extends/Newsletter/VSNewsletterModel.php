@@ -76,6 +76,23 @@ class VSNewsletterModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
+    public function getRecent($langCode = null)
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'lang' => $langCode,
+        ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
+
+        if (empty($data)) {
+            return array();
+        }
+
+        if (!empty($data[0][$this->_primaryKey])) {
+            return $this->getItem($data[0][$this->_primaryKey]);
+        }
+
+        return array();
+    }
+
     public function getRecentByStatus($status = 1, $langCode = null)
     {
         $data = $this->get(array(), array(
