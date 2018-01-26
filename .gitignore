@@ -35,3 +35,4 @@ exchange-detail.php
 /wp-content/*
 /livechat
 /livechat/*
+.DS_Store
