@@ -124,7 +124,16 @@ function sendMail() {
         unBlockPage();
 
         if (data.sending === true) {
-            setTimeout(sendMail, 3000);
+            $vsAdmin.post('{{ MODULE_URL }}select', {
+                success: function($response) {
+                    $('#list-selected').html($response.data);
+
+                    setTimeout(sendMail, 3000);
+                },
+                fail: function($response) {
+                    $vsAdmin.showError($response.message);
+                }
+            });
         }
     })
     .fail(function(jqXHR, textStatus) {

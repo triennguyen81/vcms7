@@ -248,10 +248,12 @@ class VSEmailBackendController extends VSControllerBackend
             $id  = $this->request->post('id');
             $ids = VSSession::get(self::IDS);
 
-            if (empty($ids)) {
-                $ids = array($id);
-            } else {
-                $ids[] = $id;
+            if (!empty($id)) {
+                if (empty($ids)) {
+                    $ids = array($id);
+                } else {
+                    $ids[] = $id;
+                }
             }
 
             $idsSelected = $this->model->getByIds($ids);
