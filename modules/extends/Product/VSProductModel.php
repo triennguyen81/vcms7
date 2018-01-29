@@ -386,7 +386,8 @@ class VSProductModel extends VSModelBackend
             return true;
         }
 
-        $condition = $this->_fieldPrefix . 'sku=' . $this->doQuote($sku);
+        $condition = $this->_fieldPrefix . 'sku=' . $this->doQuote($sku) .
+        ' AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         if (!empty($ignoreId)) {
             $ignoreId = intval($ignoreId);
@@ -956,7 +957,7 @@ class VSProductModel extends VSModelBackend
 
         if (VSSetting::s(VSRequest::vs(0) . '_use_business', 0)) {
             $modelBusiness = VSModel::load('Business');
-            $businesses = $modelBusiness->loadByObject($item);
+            $businesses    = $modelBusiness->loadByObject($item);
             VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
         }
 
