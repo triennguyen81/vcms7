@@ -111,6 +111,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             if (count($emailsSelected) > 0) {
                 $result['sending'] = true;
+                $result['message'] = $this->lang->t('email_send_multi_mail_session_success', 'Hệ thống đang chờ gửi tiếp.');
             }
 
             $result['html'] = $this->view->pureRender('Email/send.message', $result, false);

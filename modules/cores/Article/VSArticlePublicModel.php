@@ -286,7 +286,7 @@ class VSArticlePublicModel extends VSModelPublic
                 ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         }
 
-        $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l';
+        $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l ORDER BY l.' . $this->_fieldPrefix . 'order DESC,l.' . $this->_fieldPrefix . 'published_at DESC';
 
         $data = $this->query($articleSQL);
 
