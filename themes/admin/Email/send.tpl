@@ -123,18 +123,18 @@ function sendMail() {
 
         unBlockPage();
 
-        if (data.sending === true) {
-            $vsAdmin.post('{{ MODULE_URL }}select', {
-                success: function($response) {
-                    $('#list-selected').html($response.data);
+        $vsAdmin.post('{{ MODULE_URL }}select', {
+            success: function($response) {
+                $('#list-selected').html($response.data);
 
+                if (data.sending === true) {
                     setTimeout(sendMail, 3000);
-                },
-                fail: function($response) {
-                    $vsAdmin.showError($response.message);
                 }
-            });
-        }
+            },
+            fail: function($response) {
+                $vsAdmin.showError($response.message);
+            }
+        });
     })
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus,3 );
