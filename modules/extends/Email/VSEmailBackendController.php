@@ -93,8 +93,7 @@ class VSEmailBackendController extends VSControllerBackend
                 $mail->setSubject($data['title']);
                 $mail->setMessage($content);
 
-                $count        = 1;
-                $emailsRemain = $emailsSelected;
+                $count = 1;
                 foreach ($emailsSelected as $email) {
                     if ($count > VSSetting::s('email_session_amount_multi_send', 20)) {
                         break;
@@ -104,13 +103,13 @@ class VSEmailBackendController extends VSControllerBackend
                     $mail->send();
 
                     $mail->resetTo();
-                    unset($emailsRemain[$email->getId()]);
-                    VSSession::set(self::IDS, VSArray::keys($emailsRemain));
+                    unset($emailsSelected[$email->getId()]);
+                    VSSession::set(self::IDS, VSArray::keys($emailsSelected));
                     $count++;
                 }
             }
 
-            if (count($emailsRemain) > 0) {
+            if (count($emailsSelected) > 0) {
                 $result['sending'] = true;
             }
 
