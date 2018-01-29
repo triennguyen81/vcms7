@@ -32,7 +32,7 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
-    public static function process($callback, $model)
+    public static function process($callback, $model = null)
     {
         $result = array('status' => true, 'message' => '');
 

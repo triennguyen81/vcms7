@@ -1,5 +1,7 @@
 {% extends 'layout.tpl' %}
+
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_send_email_header',"Gửi email") }} {% endblock %}
+
 {% block custom_css %}
 <style type="text/css">
 .modal-dialog { width: 100%; }
@@ -14,6 +16,7 @@
 }
 </style>
 {% endblock %}
+
 {% block body %}
 <div class="col-md-12">
     <form id="frm-send" action="{{ MODULE_URL }}send" method="post">
@@ -106,6 +109,30 @@ $('#preview').draggable({handle: ".modal-header"});*/
     // e.preventDefault();
 // });
 
+function sendMail() {
+    blockPage();
+
+    var $url = $('#frm-send').attr('action');
+    $.post($url,$('#frm-send').serialize())
+    .done(function(data){
+        if (data.status === false) {
+            $('#send-result').html(data.message);
+        } else {
+            $('#send-result').html(data.html);
+        }
+
+        unBlockPage();
+
+        if (data.sending === true) {
+            setTimeout(sendMail, 3000);
+        }
+    })
+    .fail(function(jqXHR, textStatus) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+        unBlockPage();
+    });
+}
+
 $("#frm-send").validate({
     rules: {
         /*to: {
@@ -131,25 +158,7 @@ $("#frm-send").validate({
             required: "{% lang noedit email_send_required_content = "Bạn chưa nhập vào nội dung" %}"
         }*/
     },
-    submitHandler: function(){
-        blockPage();
-
-        var $url = $(this).attr('action');
-        $.post($url,$('#frm-send').serialize())
-        .done(function(data){
-            if (data.status === false) {
-                $('#send-result').html(data.message);
-            } else {
-                $('#send-result').html(data.html);
-            }
-
-            unBlockPage();
-        })
-        .fail(function(jqXHR, textStatus) {
-            notie.alert(3, "Request failed: " + textStatus,3 );
-            unBlockPage();
-        });
-    }
+    submitHandler: sendMail
 });
 
 $(document).on('click', '#list-selected .close', function() {

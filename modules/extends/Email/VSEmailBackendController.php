@@ -42,27 +42,15 @@ class VSEmailBackendController extends VSControllerBackend
         $contentNewsletter = '';
 
         if (VSModule::checkInstall('Newsletter')) {
-            try {
-                $adminLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+            $adminLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
-                if (VSSetting::s('global_language_default_public') == $adminLang) {
-                    $adminLang = '';
-                } else {
-                    $adminLang .= '/';
-                }
-
-                $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
-            } catch (VSException $e) {
-                VSArlert::setError($e->message());
-
-                $categories = $this->modelCategory->getByModule('Newsletter');
-                VSArray::shift($categories);
-                $this->modelNewsletter->loadByCategories($categories, array('status' => 1));
-
-                $contentNewsletter = $this->view->pureRender('Newsletter/content', array(
-                    'categories' => $categories,
-                ), false);
+            if (VSSetting::s('global_language_default_public') == $adminLang) {
+                $adminLang = '';
+            } else {
+                $adminLang .= '/';
             }
+
+            $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
         }
 
         return $contentNewsletter;
@@ -80,8 +68,8 @@ class VSEmailBackendController extends VSControllerBackend
             $content = $postData['content'];
 
             if ($postData['content_selected'] == 'newsletter') {
-                unset($valid['content']);
-                $content = $this->__getContentNewsletter();
+                $content             = $this->__getContentNewsletter();
+                $postData['content'] = $content;
             }
 
             $data = VSValidate::getInstance()->run($postData, $valid, false);
@@ -105,15 +93,24 @@ class VSEmailBackendController extends VSControllerBackend
                 $mail->setSubject($data['title']);
                 $mail->setMessage($content);
 
+                $count = 1;
                 foreach ($emailsSelected as $email) {
+                    if ($count > VSSetting::s('email_session_amount_multi_send', 20)) {
+                        break;
+                    }
+
                     $mail->setTo($email->getEmail(), $email->getName());
                     $mail->send();
 
                     $mail->resetTo();
+                    unset($emailsSelected[$email->getId()]);
+                    VSSession::set(self::IDS, VSArray::keys($emailsSelected));
+                    $count++;
                 }
             }
 
-            $result['html'] = $this->view->pureRender('Email/send.message', $result, false);
+            $result['sending'] = true;
+            $result['html']    = $this->view->pureRender('Email/send.message', $result, false);
 
             return $result;
         });
