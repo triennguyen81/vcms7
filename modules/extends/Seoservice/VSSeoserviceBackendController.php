@@ -38,6 +38,46 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->admin             = VSAdmin::getInstance()->getAuthenticated();
     }
 
+    public function postTransfer() {
+        $clientId = $this->request->post('client_id');
+        $ownerId = $this->request->post('owner_id');
+
+        try {
+            // Check if current user has permission
+            if(!$this->admin->hasPermission('seoservice/client/transfer')) {
+                throw new VSException('Bạn không có quyền chuyển người sở hữu', 'seoservice_client_transfer_no_permission');
+            }
+
+            $client = $this->model->getItem($clientId);
+            // Check if new owner is same user with current owner
+            if($client->getOwnerId() == $ownerId) {
+                throw new VSException('Người sở hữu mới và sở hữu cũ trùng nhau', 'seoservice_client_transfer_same_user');
+            }
+
+            $owner = $this->modelAdmin->getItem($ownerId);
+
+            $this->model->start();
+            $this->model->transferOwner($client, $owner);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('seoservice_client_transfer_success', 'Khách hàng <b>%s (#%d)</b> đã được chuyển sang cho <b>%s (#%d)</b> thành công!'),
+                $client->getName(), $client->getId(), $owner->getFirstName().' '.$owner->getLastName(), $owner->getId()
+            ));
+        }
+        catch(VSException $e) {
+            $this->model->back();
+            VSAlert::setError($e->message());
+        }
+
+        $redirectURL = 'seoservice';
+        if(!empty(VSRequest::get('page'))) {
+            $redirectURL .= '&page='.VSRequest::get('page');
+        }
+
+        VSRedirect::to($redirectURL);
+    }
+
     /**
      * Edit keyword.
      */
@@ -261,7 +301,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
         $adminIds = array();
         foreach ($clients as $client) {
-            $adminIds[$client->getCreatorId()] = $client->getCreatorId();
+            $adminIds[$client->getOwnerId()] = $client->getOwnerId();
         }
 
         $users = $this->modelAdmin->getByIds($adminIds);

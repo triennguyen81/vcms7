@@ -22,13 +22,12 @@
                     <th>{% lang seoservice_client_phone = "Điện thoại" %}</th>
                     {% set isCreatorOutput = false %}
                     {% if ADMIN.isRoot or ADMIN.hasPermission('seoservice/client/all') %}
-                    <th>{% lang seoservice_client_creator = "Người tạo" %}</th>
+                    <th>{% lang seoservice_client_owner = "Sở hữu" %}</th>
                     {% set isCreatorOutput = true %}
                     {% endif %}
                     <th>{% lang seoservice_client_total_website = "Tổng website" %}</th>
                     <th>{% lang seoservice_client_total_quotation = "Tổng báo giá" %}</th>
-                    <th style="width: 40px">{% lang seoservice_edit_action = "Sửa" %}</th>
-                    {% hasperm 'seoservice/client/delete' %}<th style="width: 40px"><hasperm>{% lang rest_delete_action = "Xoá" %}</hasperm></th>{% endperm %}
+                    <th style="width: 160px">{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
                 {% for item in clients %}
                 <tr>
@@ -40,7 +39,7 @@
                     <td>{{ item.getEmail }}</td>
                     <td>{{ item.getPhone }}</td>
                     {% if isCreatorOutput %}
-                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&creator_id={{ item.getCreatorId }}">{{ users[item.getCreatorId].getFirstName }}</a></td>
+                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&owner_id={{ item.getOwnerId }}">{{ users[item.getOwnerId].getFirstName }}</a></td>
                     {% endif %}
                     <td>{{ item.totalWebsite }}</td>
                     <td>{{ item.totalQuotation }}
@@ -48,8 +47,11 @@
                         <a title="{% lang seoservice_view_last_quotation = "Xem lần báo giá cuối" %}" href="{{ MODULE_URL }}viewquotation/{{ item.lastWebsiteId }}/{{ item.lastQuotationTime }}"><i class="fa fa-newspaper-o"></i></a>
                         {% endif %}
                     </td>
-                    <td><a title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    {% hasperm 'seoservice/client/delete' %}<td><hasperm><a title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
+                    <td class="btn-group">
+                        {% hasperm 'seoservice/client/transfer' %}<a data-name="{{ item.getName }}" data-id="{{ item.getId }}" class="btn btn-info" title="{% lang noedit seoservice_transfer_title = "Chuyển quyền sở hữ" %}" href="#" data-toggle="modal" data-target="#modal-client-transfer"><i class="fa fa-user"></i></a>{% endperm %}
+                        <a class="btn btn-info" title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
+                        {% hasperm 'seoservice/client/delete' %}<a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" class="btn btn-danger" title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>{% endperm %}
+                    </td>
                 </tr>
                 {% endfor %}
             </table>

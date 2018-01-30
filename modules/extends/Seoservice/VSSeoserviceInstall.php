@@ -6,6 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
+ * @since VCMS 7.3, Seoservice 1.0
  */
 
  class VSSeoserviceInstall extends VSInstaller implements VSInstallerInterface
@@ -31,8 +32,8 @@
          $this->_setTitle('SEO service manager');
          $this->_setDescription('Chức năng hỗ trợ quản lý dịch vụ SEO.');
          $this->_setClass($this);
-         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
-         $this->_setCMSVersion('7.3'); // Compatible version of CMS
+         $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
+         $this->_setCMSVersion('7.5'); // Compatible version of CMS
          // $this->_setParentClass('SampleClass');
          $this->_setDependencies('Admin');
          parent::__construct();
@@ -106,7 +107,17 @@
                 ->addColumn('keyword_id')->setInt(11)->unsigned('Id từ khoá')
                 ->addColumn('position')->setTinyInt(3)->unsigned()->addComment('Thứ hạng')
                 ->addCreatedAt()->addUpdatedAt()
-
+        ->addVersion('1.0.2')
+            ->addTable('seo_clients')
+                ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id người sở hữu')
+                ->addIndex(array('owner_id'))
+                ->addForeignKey('owner_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->addTable('seo_websites')
+                ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id người sở hữu')
+                ->addIndex(array('owner_id'))
+                ->addForeignKey('owner_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->update('seo_clients', array('owner_id' => 'seo_clients_creator_id'))
+            ->update('seo_websites', array('owner_id' => 'seo_websites_creator_id'))
          ;
 
          parent::_init();

@@ -17,5 +17,6 @@
     {% include 'Seoservice/client.list.tpl' %}
 {% endblock %}
 {% block custom_js %}
+{% include 'Seoservice/transfer.modal.tpl' %}
 {% include 'Seoservice/js.tpl' %}
 {% endblock %}

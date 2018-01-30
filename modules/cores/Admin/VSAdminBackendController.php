@@ -58,7 +58,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function suggest()
     {
-        $keyword   = $this->request->get('keyword');
+        $keyword   = trim($this->request->get('keyword'));
         $page      = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 

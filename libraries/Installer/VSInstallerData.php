@@ -497,7 +497,7 @@ class VSInstallerData
 
         foreach ($versionKeys as $version) {
             if(!isset($this->__modifyColumns[$version])) continue;
-            
+
             foreach ($this->__modifyColumns[$version] as $table => $columns) {
                 // Check if the table exists
                 if (!in_array($table, $tables)) {
@@ -757,6 +757,8 @@ class VSInstallerData
                     if (!empty($whereStrings)) {
                         $updateQuery .= ' WHERE ' . VSString::implode(' AND ', $whereStrings);
                     }
+
+                    $this->__queries[] = $updateQuery;
                 }
             }
         }
