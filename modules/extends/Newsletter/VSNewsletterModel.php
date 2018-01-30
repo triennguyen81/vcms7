@@ -209,7 +209,7 @@ class VSNewsletterModel extends VSModelBackend
 
             $newsletterLang = $this->get(array(), $where, '', $this->_langTable);
 
-            if (!empty($data['title_' . $langCode])) {
+            if (isset($data['title_' . $langCode])) {
                 $langData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
 
                 if (empty($newsletterLang)) {
