@@ -389,4 +389,38 @@ class VSEmailBackendController extends VSControllerBackend
 
         VSRedirect::to(VSRequest::vs(0));
     }
+
+    public function unsubscribes()
+    {
+        $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
+        $listUnsubscribes = $unsubscribeModel->getAll(VSSetting::s('email_list_unsubscribes_limit', 50));
+
+        $this->view->make(array(
+            'list' => $listUnsubscribes,
+        ));
+    }
+
+    public function postSearchUnsubscribes($value = '')
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/searchUnsubscribes&' . $paramsString);
+    }
+
+    public function searchUnsubscribes()
+    {
+        $keyword          = VSRequest::get('keyword');
+        $searchIn         = array('name', 'email');
+        $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
+
+        try {
+            $list = $unsubscribeModel->search($keyword, $searchIn);
+
+            $this->view->render('Email/unsubscribes', array(
+                'list' => $list,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/unsubscribes');
+        }
+    }
 }

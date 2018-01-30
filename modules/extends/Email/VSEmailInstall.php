@@ -26,7 +26,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Email nhận tin");
         $this->_setDescription("Module quản lý thông tin đăng ký nhận tin của khách hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Category');
@@ -37,18 +37,28 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Email nhận tin', 'email')->setIcon('envelope-o')
-        // ->addMenu('Danh sách', 'email/index')->setIcon('envelope-o')
-        // ->addMenu('Danh mục', 'category/module/supportonline')->setIcon('list')
+        ->addMenu('Danh sách email', 'email')->setIcon('list')
+        ->addMenu('Danh sách hủy đăng ký', 'unsubscribes')->setIcon('list')
         ;
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('emails')
-            ->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
-            ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
-            ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
-            ->addStatus()->addCreatedAt()->addUpdatedAt();
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
+                ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+        ->addVersion('1.1')
+            ->addTable('emails_unsubscribed')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
+                ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
+                ->addCreatedAt()
+                ->addIndex(array('name','email'))->fullText()
+        ;
+
         parent::_init();
         // Just sample functions
         // ->addVersion("1.1")

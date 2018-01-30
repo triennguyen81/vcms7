@@ -70,6 +70,14 @@ class VSEmailPublicController extends VSControllerPublic
 
             if (!empty($email)) {
                 $this->model->remove($email->getId());
+
+                $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
+                $unsubscribeModel->add(array(
+                    'name'  => $email->getName(),
+                    'email' => $email->getEmail(),
+                    'phone' => $email->getPhone(),
+                ));
+
                 return ['message' => VSString::format($this->lang->t('email_unsubscribe_success', 'Email %s đã được gỡ khỏi danh sách nhận bản tin.'), $email->getEmail())];
             }
 
