@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "autoload" . PHP_EXT;
+require_once __DIR__ . DS . 'autoload' . PHP_EXT;
 
 class VSSeoserviceBackendController extends VSControllerBackend
 {
@@ -33,24 +33,25 @@ class VSSeoserviceBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model             = VSModel::load($this);
-        $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
-        $this->modelAdmin        = VSModel::load("Admin");
+        $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
+        $this->modelAdmin        = VSModel::load('Admin');
         $this->admin             = VSAdmin::getInstance()->getAuthenticated();
     }
 
-    public function postTransfer() {
+    public function postTransfer()
+    {
         $clientId = $this->request->post('client_id');
-        $ownerId = $this->request->post('owner_id');
+        $ownerId  = $this->request->post('owner_id');
 
         try {
             // Check if current user has permission
-            if(!$this->admin->hasPermission('seoservice/client/transfer')) {
+            if (!$this->admin->hasPermission('seoservice/client/transfer')) {
                 throw new VSException('Bạn không có quyền chuyển người sở hữu', 'seoservice_client_transfer_no_permission');
             }
 
             $client = $this->model->getItem($clientId);
             // Check if new owner is same user with current owner
-            if($client->getOwnerId() == $ownerId) {
+            if ($client->getOwnerId() == $ownerId) {
                 throw new VSException('Người sở hữu mới và sở hữu cũ trùng nhau', 'seoservice_client_transfer_same_user');
             }
 
@@ -62,17 +63,16 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('seoservice_client_transfer_success', 'Khách hàng <b>%s (#%d)</b> đã được chuyển sang cho <b>%s (#%d)</b> thành công!'),
-                $client->getName(), $client->getId(), $owner->getFirstName().' '.$owner->getLastName(), $owner->getId()
+                $client->getName(), $client->getId(), $owner->getFirstName() . ' ' . $owner->getLastName(), $owner->getId()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->model->back();
             VSAlert::setError($e->message());
         }
 
         $redirectURL = 'seoservice';
-        if(!empty(VSRequest::get('page'))) {
-            $redirectURL .= '&page='.VSRequest::get('page');
+        if (!empty(VSRequest::get('page'))) {
+            $redirectURL .= '&page=' . VSRequest::get('page');
         }
 
         VSRedirect::to($redirectURL);
@@ -189,7 +189,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
     /**
      * Delete a category. Category want to delete must not have any item in it.
      */
-    public function __deleteCategory() {
+    public function __deleteCategory()
+    {
         $categoryId = $this->request->vs(3);
 
         try {
@@ -202,8 +203,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 $this->lang->t('seoservice_category_delete_success', 'Lĩnh vực <b>%s</b> đã được xoá thành công'),
                 $category->getTitle()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
@@ -215,8 +215,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $action = $this->request->vs(2);
 
         switch ($action) {
-            case 'delete': $this->__deleteCategory();
-            break;
+            case 'delete':$this->__deleteCategory();
+                break;
             case 'edit':$this->__editCategory();
                 break;
         }
@@ -244,7 +244,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
     private function __deleteAchieve()
     {
         VSJson::process(function () {
-            $achieveId = $this->request->post('achieve_id');
+            $achieveId    = $this->request->post('achieve_id');
             $modelAchieve = VSModel::load($this->model, 'Achieve');
             $modelAchieve->remove($achieveId);
         });
@@ -318,48 +318,48 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $quotationTime = $this->request->vs(3);
 
         // Get website
-        $modelWebsite = VSModel::load($this->model, "Website");
+        $modelWebsite = VSModel::load($this->model, 'Website');
         $website      = $modelWebsite->getItem($websiteId);
 
         // Get price list
-        $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
+        $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
         $prices                  = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
 
         $excel = VSFileTypeExcel::create(array(
             'author' => $this->admin->getName(),
-            'title'  => "Viet Solution SEO quotation",
+            'title'  => 'Viet Solution SEO quotation',
         ));
 
         $excel->setActiveSheetIndex(0)
-            ->setCellValue("A1", $this->lang->t('seoservice_quotation_excel_column1', 'STT'))
-            ->setCellValue("B1", $this->lang->t('seoservice_quotation_excel_column2', 'Từ khoá'))
-            ->setCellValue("C1", $this->lang->t('seoservice_quotation_excel_column3', 'Lượng tìm kiếm'))
-            ->setCellValue("D1", $this->lang->t('seoservice_quotation_excel_column4', 'CPC'))
-            ->setCellValue("E1", $this->lang->t('seoservice_quotation_excel_column5', 'Độ khó'))
-            ->setCellValue("F1", $this->lang->t('seoservice_quotation_excel_column6', 'Vị trí hiện tại'))
-            ->setCellValue("G1", $this->lang->t('seoservice_quotation_excel_column7', 'Đẩy Top 10'))
-            ->setCellValue("H1", $this->lang->t('seoservice_quotation_excel_column8', 'Duy trì Top 10'))
-            ->setCellValue("I1", $this->lang->t('seoservice_quotation_excel_column9', 'Đẩy Top 5'))
-            ->setCellValue("J1", $this->lang->t('seoservice_quotation_excel_column10', 'Duy trì Top 5'));
+            ->setCellValue('A1', $this->lang->t('seoservice_quotation_excel_column1', 'STT'))
+            ->setCellValue('B1', $this->lang->t('seoservice_quotation_excel_column2', 'Từ khoá'))
+            ->setCellValue('C1', $this->lang->t('seoservice_quotation_excel_column3', 'Lượng tìm kiếm'))
+            ->setCellValue('D1', $this->lang->t('seoservice_quotation_excel_column4', 'CPC'))
+            ->setCellValue('E1', $this->lang->t('seoservice_quotation_excel_column5', 'Độ khó'))
+            ->setCellValue('F1', $this->lang->t('seoservice_quotation_excel_column6', 'Vị trí hiện tại'))
+            ->setCellValue('G1', $this->lang->t('seoservice_quotation_excel_column7', 'Đẩy Top 10'))
+            ->setCellValue('H1', $this->lang->t('seoservice_quotation_excel_column8', 'Duy trì Top 10'))
+            ->setCellValue('I1', $this->lang->t('seoservice_quotation_excel_column9', 'Đẩy Top 5'))
+            ->setCellValue('J1', $this->lang->t('seoservice_quotation_excel_column10', 'Duy trì Top 5'));
 
         $rowCount = 2;
         foreach ($prices as $price) {
             $excel->setActiveSheetIndex(0)
-                ->setCellValue("A" . $rowCount, $rowCount - 1)
-                ->setCellValue("B" . $rowCount, $price->keyword()->getKeyword())
-                ->setCellValue("C" . $rowCount, $price->getVolume())
-                ->setCellValue("D" . $rowCount, $price->getCpc())
-                ->setCellValue("E" . $rowCount, $price->getDifficulty() * 2)
-                ->setCellValue("F" . $rowCount, $price->getPosition())
-                ->setCellValue("G" . $rowCount, $price->getPositionPrice())
-                ->setCellValue("H" . $rowCount, $price->getPositionPrice() * 0.15)
-                ->setCellValue("I" . $rowCount, $price->getPositionPrice() * 1.8)
-                ->setCellValue("J" . $rowCount, $price->getPositionPrice() * 0.15 * 1.8);
+                ->setCellValue('A' . $rowCount, $rowCount - 1)
+                ->setCellValue('B' . $rowCount, $price->keyword()->getKeyword())
+                ->setCellValue('C' . $rowCount, $price->getVolume())
+                ->setCellValue('D' . $rowCount, $price->getCpc())
+                ->setCellValue('E' . $rowCount, $price->getDifficulty() * 2)
+                ->setCellValue('F' . $rowCount, $price->getPosition())
+                ->setCellValue('G' . $rowCount, $price->getPositionPrice())
+                ->setCellValue('H' . $rowCount, $price->getPositionPrice() * 0.15)
+                ->setCellValue('I' . $rowCount, $price->getPositionPrice() * 1.8)
+                ->setCellValue('J' . $rowCount, $price->getPositionPrice() * 0.15 * 1.8);
             $rowCount++;
         }
 
-        $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', "Báo giá"));
-        $fileName = $website->getDomain() . " - " . $this->lang->t('seoservice_quotation_excel_filename', "Báo giá SEO");
+        $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'));
+        $fileName = $website->getDomain() . ' - ' . $this->lang->t('seoservice_quotation_excel_filename', 'Báo giá SEO');
         VSFileTypeExcel::download($fileName, $excel);
     }
 
@@ -374,7 +374,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
 
         // Get website
-        $modelWebsite = VSModel::load($this->model, "Website");
+        $modelWebsite = VSModel::load($this->model, 'Website');
         $website      = $modelWebsite->getItem($websiteId);
         try {
             // Get client
@@ -402,19 +402,21 @@ class VSSeoserviceBackendController extends VSControllerBackend
     {
         $clientName = trim($this->request->post('client_name'));
         $clientId   = $this->request->post('client_id');
-        $domain     = VSString::replace($this->request->post('website_domain'), "http://");
+        $domain     = VSString::replace($this->request->post('website_domain'), array(
+            'http:', 'https:', '/', 'www',
+        ));
 
         try {
             if (empty($clientName) && empty($clientId)) {
-                throw new VSException("Bạn chưa chọn hay nhập vào tên Khách hàng", 'seoservice_client_empty');
+                throw new VSException('Bạn chưa chọn hay nhập vào tên Khách hàng', 'seoservice_client_empty');
             }
 
             if (empty($domain)) {
-                throw new VSException("Bạn chưa nhập vào tên miền", 'seoservice_domain_empty');
+                throw new VSException('Bạn chưa nhập vào tên miền', 'seoservice_domain_empty');
             }
 
             $client       = null;
-            $modelWebsite = VSModel::load($this->model, "Website");
+            $modelWebsite = VSModel::load($this->model, 'Website');
             $website      = $modelWebsite->has($domain);
             if (false !== $website) {
                 $websiteId = $website->getId();
@@ -438,6 +440,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             if (false === $website) {
                 $websiteId = $modelWebsite->add($websiteData);
+                $website   = $modelWebsite->getItem($websiteId);
             }
 
             $file = $this->request->files('keyword_file');
@@ -448,9 +451,10 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $excel->setActiveSheetIndex(0);
 
             $currentRow              = 0;
+            $processedRow            = 0;
             $quotations              = array();
-            $modelKeyword            = VSModel::load($this->model, "Keyword");
-            $this->modelKeywordPrice = VSModel::load($this->model, "KeywordPrice");
+            $modelKeyword            = VSModel::load($this->model, 'Keyword');
+            $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
             // Get quotation time of current website
             $quotationTime = $this->modelKeywordPrice->getLastQuotationTimeByWebsiteId($websiteId) + 1;
             foreach ($excel->getWorksheetIterator() as $worksheet) {
@@ -498,7 +502,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
                         if ($currentCell == 3) {
                             // Convert cpc to vnd, minimum is 200 vnđ
-                            $cpc = floatval(VSString::replace($cell->getCalculatedValue(), array(",")));
+                            $cpc = floatval(VSString::replace($cell->getCalculatedValue(), array(',')));
                             if (empty($cpc)) {
                                 $cpc = 200;
                             }
@@ -544,15 +548,24 @@ class VSSeoserviceBackendController extends VSControllerBackend
                     $rowData['time']           = $quotationTime;
 
                     $this->modelKeywordPrice->add($rowData);
-                }
 
+                    $processedRow++;
+                }
+                // Just process first sheet
                 break;
             }
 
-            $modelSlack   = VSModel::load("Slack");
+            if(empty($processedRow)) {
+                throw new VSException(
+                    'Không có từ khoá nào được nhập vào hệ thống để báo giá',
+                    'seoservice_no_keyword'
+                );
+            }
+            
+            $modelSlack   = VSModel::load('Slack');
             $slackAccount = $modelSlack->getByAdminId($this->admin->getId());
             if (false !== $slackAccount) {
-                $userText = "<@" . $slackAccount->getUserId() . "|" . $this->admin->getName() . ">";
+                $userText = '<@' . $slackAccount->getUserId() . '|' . $this->admin->getName() . '>';
             } else {
                 $userText = $this->admin->getName();
                 if (empty($userText)) {
@@ -563,14 +576,14 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             $clientText = $client->getName();
             if (!empty($website->getName())) {
-                $clientText .= " (" . $website->getName() . ")";
+                $clientText .= ' (' . $website->getName() . ')';
             }
 
             $responseData = VSJson::encode(array(
                 'text' => sprintf($this->lang->t(
                     'seoservice_slack_quotation_message',
-                    "%s vừa gửi yêu cầu báo giá SEO cho khách hàng %s. Bạn có thể xem và duyệt tại địa chỉ: <%s|tại đây>."),
-                    $userText, $clientText, VSUrl::base() . "seoservice/viewquotation/" . $websiteId . "/" . $quotationTime
+                    '%s vừa gửi yêu cầu báo giá SEO cho khách hàng %s. Bạn có thể xem và duyệt tại địa chỉ: <%s|tại đây>.'),
+                    $userText, $clientText, VSUrl::base() . 'seoservice/viewquotation/' . $websiteId . '/' . $quotationTime
                 ),
             ));
 
@@ -619,7 +632,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             try {
                 if ($client === false) {
                     $this->model->add($data);
-                    $msg = $this->lang->t('rest_add_success', "Thêm khách hàng mới thành công");
+                    $msg = $this->lang->t('rest_add_success', 'Thêm khách hàng mới thành công');
                 } else {
                     $this->model->edit($client->getId(), $data);
                 }
