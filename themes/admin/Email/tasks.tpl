@@ -1,0 +1,67 @@
+{% extends 'layout.tpl' %}
+
+{% block header %}
+    {% lang email_tasks_header_title = 'Quản lý tác vụ gửi email' %}
+{% endblock %}
+
+{% block custom_css %}{% endblock custom_css %}
+
+{% block body %}
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header">
+            <form action="{{ MODULE_URL }}searchTasks" method="post">
+                <div class="col-md-2">
+                    <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit email_search_title_placeholder = 'Nhập vào từ khóa tìm kiếm' %}" value="{{ REQUEST.get('keyword') }}" />
+                </div>
+                <div class="col-md-10">
+                    <button type="submit" class="btn btn-primary btn-search">{% lang email_search_button = 'Tìm kiếm' %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{% lang email_tasks_list = 'Danh sách tác vụ gửi email' %}</h3>
+        </div>
+        <div class="box-body table-responsive no-padding">
+            <table id="list-emails-subscribed" class="table table-responsive table-hover table-striped">
+                <tr>
+                    <th>{% lang email_task_title = 'Tiêu đề email' %}</th>
+                    <th>{% lang email_task_name_from = 'Tên người gửi' %}</th>
+                    <th>{% lang email_task_created_date = 'Ngày tạo' %}</th>
+                    <th>{% lang global_status = 'Trạng thái' %}</th>
+                    <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
+                    <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
+                </tr>
+                {% for row in list %}
+                    <tr>
+                        <td>{{ row.getTitle }}</td>
+                        <td>{{ row.getNameFrom }}</td>
+                        <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
+                        <td>
+                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                        </td>
+                        <td>
+                            <a title="{% lang noedit email_task_btn_edit_hint = "Sửa nội dung tác vụ này" %}" href="{{ MODULE_URL }}editTask/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                        </td>
+                        <td>
+                            <a title="{% lang noedit email_task_btn_delete_hint = "Xoá tác vụ này" %}" data-url="{{ MODULE_URL }}deleteTask/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div><!-- .box-body -->
+        <div class="box-footer">
+            {% include 'partials/paging.tpl' %}
+        </div><!-- .box-footer -->
+    </div><!-- .box -->
+</div>
+
+{% endblock %}
+
+{% block custom_js %}{% endblock custom_js %}

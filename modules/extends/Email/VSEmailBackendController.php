@@ -423,4 +423,118 @@ class VSEmailBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0) . '/unsubscribes');
         }
     }
+
+    public function tasks()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        $listTasks = $taskModel->getAll(true, VSSetting::s('email_tasks_limit', 30));
+
+        $this->view->make(array(
+            'list' => $listTasks,
+        ));
+    }
+
+    public function createTask()
+    {
+        $this->view->render('Email/task.form', array(
+            'contentNewsletter' => $this->__getContentNewsletter(),
+            'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+        ));
+    }
+
+    public function editTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+
+        try {
+            $task = $taskModel->getItem(intval(VSRequest::vs(2)));
+
+            $this->view->render('Email/task.form', array(
+                'contentNewsletter' => $this->__getContentNewsletter(),
+                'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+                'task'              => $task,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/tasks');
+        }
+    }
+
+    public function viewTaskContent()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+
+        try {
+            $task = $taskModel->getItem(intval(VSRequest::vs(2)));
+
+            echo $task->getContent();
+            exit;
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/tasks');
+        }
+    }
+
+    public function postSaveTask()
+    {
+        $task      = $this->_checkRequestId();
+        $taskModel = VSModel::load($this->model, 'Task');
+        $postData  = $this->request->post();
+        $content   = $postData['content'];
+        $valid     = array(
+            'title'   => 'required',
+            'content' => 'required',
+        );
+
+        if ($postData['content_selected'] == 'newsletter') {
+            $content             = $this->__getContentNewsletter();
+            $postData['content'] = $content;
+        }
+
+        $data   = $this->validate->run($postData, $valid, false);
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
+
+                if (empty($emailsSelected)) {
+                    $emailsSelected = $this->model->getAll(false);
+                }
+
+                $taskModel->start();
+
+                if ($task !== false) {
+                    $taskModel->edit($task->getId(), $data);
+                    $taskModel->updateData($task->getId(), $emailsSelected);
+
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('email_task_edit_success', 'Tác vụ <b>%s (#%d)</b> được cập nhật thành công!'),
+                        $task->getTitle(), $task->getId()
+                    ));
+                } else {
+                    $taskId = $taskModel->add($data);
+                    $taskModel->addData($taskId, $emailsSelected);
+
+                    VSAlert::setSuccess($this->lang->t('email_task_add_success', 'Thêm tác vụ gửi email mới thành công!'));
+                }
+
+                $taskModel->end();
+
+                VSRedirect::to(VSRequest::vs(0) . '/tasks');
+            } catch (VSException $e) {
+                $taskModel->back();
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+            $this->view->render('Email/task.form', array(
+                'contentNewsletter' => $this->__getContentNewsletter(),
+                'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+                'task'              => $task,
+            ));
+        }
+    }
 }

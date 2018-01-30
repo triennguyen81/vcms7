@@ -260,7 +260,7 @@ class VSNewsletterModel extends VSModelBackend
         }
 
         $insertSql = 'INSERT INTO `' . $this->_tableObjects . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        '(' . VSDatabase::getColumnString('', VSArray::keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);

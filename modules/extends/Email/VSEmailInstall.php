@@ -38,6 +38,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Email nhận tin', 'email')->setIcon('envelope-o')
         ->addMenu('Danh sách email', 'email')->setIcon('list')
+        ->addMenu('Tác vụ gửi email', 'email/tasks')->setIcon('tasks')
         ->addMenu('Danh sách hủy đăng ký', 'unsubscribes')->setIcon('list')
         ;
 
@@ -57,6 +58,25 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
                 ->addCreatedAt()
                 ->addIndex(array('name','email'))->fullText()
+        ->addVersion('1.2')
+            ->addTable('email_tasks')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề email')
+                ->addColumn('name_from')->setVarchar(128)->addComment('Tên người gửi')
+                ->addColumn('content')->setText()->addComment('Nội dung email')
+                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
+                ->addColumn('sending')->setInt(11)->unsigned()->addComment('Số lượng email đang gửi')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
+            ->addTable('email_task_data')
+                ->setPrimaryKey('id')->setBigInt()->unsigned()
+                ->addColumn('task_id')->setInt(11)->notNull()->unsigned()
+                ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
+                ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
+                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(1)->addComment('Tình trạng gửi email (1: Chờ gửi | 2: Lỗi | 3: Thành công')
+                ->addColumn('error')->setVarchar(255)->addComment('Thông tin lỗi gửi email')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('task_id', 'id', 'email_tasks')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
