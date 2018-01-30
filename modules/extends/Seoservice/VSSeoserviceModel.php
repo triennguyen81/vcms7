@@ -150,9 +150,9 @@ class VSSeoserviceModel extends VSModelBackend
 
         $condition = array();
         if (!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
-            $condition[] = 'cl.' . $this->_fieldPrefix . 'onwer_id = ' . $this->admin->getId();
+            $condition[] = 'cl.' . $this->_fieldPrefix . 'owner_id = ' . $this->admin->getId();
         } elseif (!empty($filters['owner_id'])) {
-            $condition[] = 'cl.' . $this->_fieldPrefix . 'onwer_id = ' . $filters['owner_id'];
+            $condition[] = 'cl.' . $this->_fieldPrefix . 'owner_id = ' . $filters['owner_id'];
         }
 
         if (!empty($condition)) {
