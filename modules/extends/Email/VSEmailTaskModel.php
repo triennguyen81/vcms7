@@ -3,6 +3,8 @@
  * Class VSEmailTaskModel
  */
 
+require_once __DIR__ . DS . 'VSEmailTaskStatus' . PHP_EXT;
+
 class VSEmailTaskModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'email_tasks';
@@ -38,38 +40,39 @@ class VSEmailTaskModel extends VSModelBackend
 
         $list = $this->getPaging($elements);
 
-        return $this->parseEntites($list);
+        return $this->parseEntities($list);
     }
 
-    public function addData($taskId, $emails)
+    public function getDo()
     {
-        $taskId = intval($taskId);
+        $list = $this->get([], [$this->_fieldPrefix . 'status !=' => VSEmailTaskStatus::DONE], 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
 
-        // Start building mass insert query
-        $data = array(
-            $this->_dataPrefix . 'task_id' => $taskId,
-            $this->_dataPrefix . 'name'    => '',
-            $this->_dataPrefix . 'email'   => '',
-        );
-
-        $arrValues = $arrBind = array();
-        foreach ($emails as $e) {
-            $data[$this->_dataPrefix . 'name']  = $e->getName();
-            $data[$this->_dataPrefix . 'email'] = $e->getEmail();
-
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?)';
+        if (empty($list)) {
+            return false;
         }
 
-        $insertSql = 'INSERT INTO `' . $this->_tableData . '` ' .
-        '(' . VSDatabase::getColumnString('', VSArray::keys($data)) . ')' .
-        ' VALUES ' . VSString::implode(',', $arrBind);
+        return $this->parseEntity(VSArray::current($list));
+    }
 
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            throw new VSException(__METHOD__ . ' - Query insert email tasks data error.');
+    public function updateSendSuccess($id = 0, $value = '')
+    {
+        if (empty($id) || empty($value)) {
+            return;
         }
 
-        return true;
+        $id = intval($id);
+
+        $this->updateField($id, 'send_success', $value);
+    }
+
+    public function updateSendFail($id = 0, $value = '')
+    {
+        if (empty($id) || empty($value)) {
+            return;
+        }
+
+        $id = intval($id);
+
+        $this->updateField($id, 'send_fail', $value);
     }
 }

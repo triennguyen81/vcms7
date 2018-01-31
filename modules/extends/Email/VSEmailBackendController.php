@@ -477,8 +477,8 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function postSaveTask()
     {
-        $task      = $this->_checkRequestId();
         $taskModel = VSModel::load($this->model, 'Task');
+        $task      = $this->_checkRequestId($taskModel);
         $postData  = $this->request->post();
         $content   = $postData['content'];
         $valid     = array(
@@ -487,8 +487,7 @@ class VSEmailBackendController extends VSControllerBackend
         );
 
         if ($postData['content_selected'] == 'newsletter') {
-            $content             = $this->__getContentNewsletter();
-            $postData['content'] = $content;
+            $postData['content'] = $this->__getContentNewsletter();
         }
 
         $data   = $this->validate->run($postData, $valid, false);
@@ -506,7 +505,6 @@ class VSEmailBackendController extends VSControllerBackend
 
                 if ($task !== false) {
                     $taskModel->edit($task->getId(), $data);
-                    $taskModel->updateData($task->getId(), $emailsSelected);
 
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('email_task_edit_success', 'Tác vụ <b>%s (#%d)</b> được cập nhật thành công!'),
@@ -514,7 +512,6 @@ class VSEmailBackendController extends VSControllerBackend
                     ));
                 } else {
                     $taskId = $taskModel->add($data);
-                    $taskModel->addData($taskId, $emailsSelected);
 
                     VSAlert::setSuccess($this->lang->t('email_task_add_success', 'Thêm tác vụ gửi email mới thành công!'));
                 }
@@ -535,6 +532,162 @@ class VSEmailBackendController extends VSControllerBackend
                 'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
                 'task'              => $task,
             ));
+        }
+    }
+
+    private function __sendTaskErrors($task, $errors = '')
+    {
+        $mail = VSMail::getInstance();
+        $mail->setSubject($task->getTitle() . '- Email task send errors');
+        $mail->setMessage($errors);
+
+        $mail->setTo(VSSetting::s('contact_admin_email', 'tuananh@vietsol.net'), VSSetting::s('contact_admin_name', 'Admin Website'));
+
+        $mail->send();
+    }
+
+    private function __processTaskResending($task, $taskModel)
+    {
+        $limit       = VSSetting::s('email_task_send_session_limit', 50);
+        $errors      = '';
+        $sendSuccess = VSJson::decode($task->getSendSuccess());
+        $sendFail    = VSJson::decode($task->getSendFail());
+
+        if (empty($sendFail)) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
+            return;
+        }
+
+        $mail = VSMail::getInstance();
+
+        if (!empty($task->getNameFrom())) {
+            $mail->setFromName($task->getNameFrom());
+        }
+
+        $mail->setSubject($task->getTitle());
+        $mail->setMessage($task->getContent());
+
+        foreach ($sendFail as $k => $e) {
+            $mail->setTo($e, '');
+
+            try {
+                $mail->send();
+
+                $sendSuccess[] = $e;
+                unset($sendFail[$k]);
+            } catch (VSException $ex) {
+                $errors .= '<p><strong>' . $e . '</strong>: ' . $ex->message() . '</p>';
+            }
+
+            $mail->resetTo();
+        }
+
+        if (VSJson::encode($sendSuccess) != $task->getSendSuccess()) {
+            $taskModel->updateSendSuccess($task->getId(), VSJson::encode($sendSuccess));
+        }
+        if (VSJson::encode($sendFail) != $task->getSendFail()) {
+            $taskModel->updateSendFail($task->getId(), VSJson::encode($sendFail));
+        }
+
+        $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::RESENDING);
+
+        // send error messages to admin email
+        if (!empty($errors)) {
+            // $this->__sendTaskErrors($task,$errors);
+        }
+    }
+
+    private function __processTaskWaiting($task, $taskModel)
+    {
+        $limit       = VSSetting::s('email_task_send_session_limit', 50);
+        $errors      = '';
+        $sendSuccess = VSJson::decode($task->getSendSuccess());
+        $sendFail    = VSJson::decode($task->getSendFail());
+        $notEmails   = [];
+
+        if (!empty($sendSuccess)) {
+            $notEmails = VSArray::merge($notEmails, $sendSuccess);
+        }
+        if (!empty($sendFail)) {
+            $notEmails = VSArray::merge($notEmails, $sendFail);
+        }
+
+        if (empty($notEmails)) {
+            $emails = $this->model->getAll(false, $limit);
+        } else {
+            $emails = $this->model->getNotEmails($notEmails, $limit);
+
+            if (empty($emails)) {
+                $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
+                return;
+            }
+        }
+
+        $mail = VSMail::getInstance();
+
+        if (!empty($task->getNameFrom())) {
+            $mail->setFromName($task->getNameFrom());
+        }
+
+        $mail->setSubject($task->getTitle());
+        $mail->setMessage($task->getContent());
+
+        foreach ($emails as $e) {
+            $mail->setTo($e->getEmail(), $e->getName());
+
+            try {
+                $mail->send();
+
+                $sendSuccess[] = $e->getEmail();
+            } catch (VSException $ex) {
+                $errors .= '<p><strong>' . $e->getEmail() . '</strong>: ' . $ex->message() . '</p>';
+
+                $sendFail[] = $e->getEmail();
+            }
+
+            $mail->resetTo();
+        }
+
+        if (VSJson::encode($sendSuccess) != $task->getSendSuccess()) {
+            $taskModel->updateSendSuccess($task->getId(), VSJson::encode($sendSuccess));
+        }
+        if (VSJson::encode($sendFail) != $task->getSendFail()) {
+            $taskModel->updateSendFail($task->getId(), VSJson::encode($sendFail));
+        }
+
+        $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::WAITING);
+
+        // send error messages to admin email
+        if (!empty($errors)) {
+            // $this->__sendTaskErrors($task,$errors);
+        }
+    }
+
+    public function doTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        $task      = $taskModel->getDo();
+
+        // return if task to do not exist
+        if ($task === false) {
+            return;
+        }
+
+        // return if previous process is progressing or task has done
+        if ($task->getStatus() == VSEmailTaskStatus::SENDING || $task->getStatus() == VSEmailTaskStatus::DONE) {
+            return;
+        }
+
+        if ($task->getStatus() == VSEmailTaskStatus::WAITING) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::SENDING);
+
+            $this->__processTaskWaiting($task, $taskModel);
+        }
+
+        if ($task->getStatus() == VSEmailTaskStatus::RESENDING) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::SENDING);
+
+            $this->__processTaskResending($task, $taskModel);
         }
     }
 }

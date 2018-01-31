@@ -44,7 +44,10 @@
             <h3 class="box-title">{% lang email_list = 'Danh sách email nhận tin' %}</h3>
 
             <div class="pull-right">
-                {% if SETTING.s('email_send_tool',0) %}<a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_send_btn_title = "Gửi email"%}"><i class="fa fa-send"></i> {% lang email_send = "Gửi email"%}</a>{% endif %}
+                {% if SETTING.s('email_send_tool',0) %}
+                    <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = "Tạo tác vụ" %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = "Tạo tác vụ" %}</a>
+                    <a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_quick_send_btn = "Gửi nhanh" %}"><i class="fa fa-send"></i> {% lang email_quick_send_btn = "Gửi nhanh" %}</a>
+                {% endif %}
                 <a class="btn btn-info" title="{% lang email_import_excel = "Nhập email qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
                 <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang email_export = 'Xuất danh sách ra file excel' %}">
                     <i class="fa fa-download"></i>

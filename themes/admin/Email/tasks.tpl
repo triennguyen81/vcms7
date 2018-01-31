@@ -38,13 +38,17 @@
                     <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
                 </tr>
+                {% set listStatus = constant("VSEmailTaskStatus::STATUS"
+                ) %}
+                {% set listIcons = constant("VSEmailTaskStatus::ICONS") %}
+                {% set listLabels = constant("VSEmailTaskStatus::LABELS") %}
                 {% for row in list %}
                     <tr>
                         <td>{{ row.getTitle }}</td>
                         <td>{{ row.getNameFrom }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
                         <td>
-                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ listStatus[row.getStatus], listStatus[row.getStatus]) }}</span>
                         </td>
                         <td>
                             <a title="{% lang noedit email_task_btn_edit_hint = "Sửa nội dung tác vụ này" %}" href="{{ MODULE_URL }}editTask/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>

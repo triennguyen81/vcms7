@@ -3,6 +3,8 @@
  * Class VSEmailModel
  */
 
+require_once __DIR__ . DS . 'VSEmailTaskStatus' . PHP_EXT;
+
 class VSEmailModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'emails';
@@ -19,27 +21,24 @@ class VSEmailModel extends VSModelBackend
     /**
      * get all emails in table
      * @param  boolean $getDisabled just get any emails with status=1 if false, otherwise get all
+     * @param int     $limit       limit of result
      * @return array array object email entity
      */
-    public function getAll($getDisabled = true)
+    public function getAll($getDisabled = true, $limit = 0)
     {
-        $elements = array();
+        $elements = ['order' => $this->_primaryKey . ' DESC'];
+
+        if (!empty($limit)) {
+            $elements['pagesize'] = $limit;
+        }
 
         if (!$getDisabled) {
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $elements['order'] = $this->_primaryKey . ' DESC';
-        $list              = $this->getPaging($elements);
-        $data              = array();
+        $list = $this->getPaging($elements);
 
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        return $this->parseEntities($list);
     }
 
     public function getByEmail($email = '')
@@ -55,6 +54,54 @@ class VSEmailModel extends VSModelBackend
         }
 
         return $this->parseEntity($data[0]);
+    }
+
+    public function getByEmails($emails = [], $limit = 0)
+    {
+        if (empty($emails)) {
+            return [];
+        }
+
+        if (!VSArray::valid($emails)) {
+            return [];
+        }
+
+        $strEmails = VSString::implode(',', $emails, '"%s"');
+        $sql       = 'SELECT * FROM ' . $this->_tableName . ' ' .
+        'WHERE ' . $this->_fieldPrefix . 'email IN (' . $strEmails . ') ' .
+        'AND ' . $this->_fieldPrefix . 'status=1';
+
+        if (!empty($limit)) {
+            $sql .= ' LIMIT 0,' . intval($limit);
+        }
+
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
+    public function getNotEmails($emails = [], $limit = 0)
+    {
+        if (empty($emails)) {
+            return [];
+        }
+
+        if (!VSArray::valid($emails)) {
+            return [];
+        }
+
+        $strEmails = VSString::implode(',', $emails, '"%s"');
+        $sql       = 'SELECT * FROM ' . $this->_tableName . ' ' .
+        'WHERE ' . $this->_fieldPrefix . 'email NOT IN (' . $strEmails . ') ' .
+        'AND ' . $this->_fieldPrefix . 'status=1';
+
+        if (!empty($limit)) {
+            $sql .= ' LIMIT 0,' . intval($limit);
+        }
+
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
     }
 
     /**

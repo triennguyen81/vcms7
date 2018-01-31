@@ -26,7 +26,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Email nhận tin");
         $this->_setDescription("Module quản lý thông tin đăng ký nhận tin của khách hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Category');
@@ -64,19 +64,11 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề email')
                 ->addColumn('name_from')->setVarchar(128)->addComment('Tên người gửi')
                 ->addColumn('content')->setText()->addComment('Nội dung email')
-                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
-                ->addColumn('sending')->setInt(11)->unsigned()->addComment('Số lượng email đang gửi')
+                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(1)->addComment('Tình trạng xử lý tác vụ (1: Đang xử lý | 2: Gửi lại email lỗi | 3: Hoàn thành)')
+                ->addColumn('send_success')->setText()->addComment('Danh sách email gửi thành công')
+                ->addColumn('send_fail')->setText()->addComment('Danh sách email gửi thất bại')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
-            ->addTable('email_task_data')
-                ->setPrimaryKey('id')->setBigInt()->unsigned()
-                ->addColumn('task_id')->setInt(11)->notNull()->unsigned()
-                ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
-                ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
-                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(1)->addComment('Tình trạng gửi email (1: Chờ gửi | 2: Lỗi | 3: Thành công')
-                ->addColumn('error')->setVarchar(255)->addComment('Thông tin lỗi gửi email')
-                ->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('task_id', 'id', 'email_tasks')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

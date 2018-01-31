@@ -242,22 +242,6 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * UpdateField
-     * @param  integer $itemId
-     * @param  string  $field
-     * @param  string  $value
-     */
-    public function updateField($itemId = 0, $field = '', $value = '')
-    {
-        $result = $this->update(array($this->_fieldPrefix . $field => $value), array($this->_primaryKey => $itemId));
-        if ($result === false) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
-        }
-
-        return $value;
-    }
-
-    /**
      * Remove an item.
      * @param  integer $itemId
      * @return VSEntity - Return removed item if successful.
@@ -360,16 +344,60 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Update order
-     * @param  interger $id
-     * @param  interger  $value
-     * @return integer
+     * UpdateField
+     * @param  integer $itemId
+     * @param  string  $field
+     * @param  string  $value
      */
-    public function updateOrder($id, $value)
+    public function updateField($itemId = 0, $field = '', $value = '')
     {
-        return $this->__db->update($this->_tableName,
+        $result = $this->update(array($this->_fieldPrefix . $field => $value), array($this->_primaryKey => $itemId));
+        if ($result === false) {
+            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Update order
+     * @param  int  $id
+     * @param  int  $value
+     * @param  string $tableName
+     * @return int
+     */
+    public function updateOrder($id, $value, $tableName = '')
+    {
+        if (empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+
+        return $this->__db->update($tableName,
             array(
-                $this->_fieldPrefix . 'order' => $value,
+                $this->_fieldPrefix . 'order' => intval($value),
+            ),
+            array(
+                $this->_primaryKey => $id,
+            )
+        );
+    }
+
+    /**
+     * Update status
+     * @param  int $id
+     * @param  int $value
+     * @param  string $tableName
+     * @return int
+     */
+    public function updateStatus($id, $value, $tableName = '')
+    {
+        if (empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+
+        return $this->__db->update($tableName,
+            array(
+                $this->_fieldPrefix . 'status' => intval($value),
             ),
             array(
                 $this->_primaryKey => $id,
