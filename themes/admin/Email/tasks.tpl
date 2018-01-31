@@ -34,7 +34,10 @@
                     <th>{% lang email_task_title = 'Tiêu đề email' %}</th>
                     <th>{% lang email_task_name_from = 'Tên người gửi' %}</th>
                     <th>{% lang email_task_created_date = 'Ngày tạo' %}</th>
+                    <th>{% lang email_task_total_success = 'Số email gửi thành công' %}</th>
+                    <th>{% lang email_task_total_fail = 'Số email gửi thất bại' %}</th>
                     <th>{% lang global_status = 'Trạng thái' %}</th>
+                    <th style="width: 60px">{% lang email_task_resend = 'Gửi lại' %}</th>
                     <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
                 </tr>
@@ -47,8 +50,15 @@
                         <td>{{ row.getTitle }}</td>
                         <td>{{ row.getNameFrom }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
+                        <td>{{ row.getTotalSuccess }}</td>
+                        <td>{{ row.getTotalFail }}</td>
                         <td>
                             <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ listStatus[row.getStatus], listStatus[row.getStatus]) }}</span>
+                        </td>
+                        <td>
+                        {% if row.getStatus == constant("VSEmailTaskStatus::DONE") and row.getTotalFail > 0 %}
+                            <a title="{% lang email_task_resend_title = 'Gửi lại các email bị lỗi' %}" href="{{ MODULE_URL }}resendTask/{{ row.getId }}"><i class="fa-2x fa fa-reply">&nbsp;</i></a>
+                        {% endif %}
                         </td>
                         <td>
                             <a title="{% lang noedit email_task_btn_edit_hint = "Sửa nội dung tác vụ này" %}" href="{{ MODULE_URL }}editTask/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>

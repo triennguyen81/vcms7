@@ -690,4 +690,18 @@ class VSEmailBackendController extends VSControllerBackend
             $this->__processTaskResending($task, $taskModel);
         }
     }
+
+    public function resendTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        $task      = $this->_checkRequestId($taskModel);
+
+        if ($task->getTotalFail() == 0) {
+            VSAlert::setError($this->lang->t('email_task_fail_empty', 'Không thể gửi lại tác vụ này vì không có email nào gửi thất bại.'));
+        } else {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::RESENDING);
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . '/tasks');
+    }
 }
