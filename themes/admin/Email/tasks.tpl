@@ -48,6 +48,10 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang email_tasks_list = 'Danh sách tác vụ gửi email' %}</h3>
+
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = "Tạo tác vụ" %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = "Tạo tác vụ" %}</a>
+            </div>
         </div>
         <div class="box-body table-responsive no-padding">
             <table id="list-emails-subscribed" class="table table-responsive table-hover table-striped">

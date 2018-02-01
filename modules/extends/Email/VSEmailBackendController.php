@@ -438,6 +438,8 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function createTask()
     {
+        $this->view->addNav($this->lang->t('email_task_nav', 'Tác vụ gửi mail'), VSRequest::vs(0) . '/tasks');
+        $this->view->addNav($this->lang->t('email_task_create_form_title', 'Tạo tác vụ gửi email mới'));
         $this->view->render('Email/task.form', array(
             'contentNewsletter' => $this->__getContentNewsletter(),
             'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
@@ -451,6 +453,8 @@ class VSEmailBackendController extends VSControllerBackend
         try {
             $task = $taskModel->getItem(intval(VSRequest::vs(2)));
 
+            $this->view->addNav($this->lang->t('email_task_nav', 'Tác vụ gửi mail'), VSRequest::vs(0) . '/tasks');
+            $this->view->addNav($this->lang->t('email_task_edit_form_title', 'Sửa tác vụ gửi email'));
             $this->view->render('Email/task.form', array(
                 'contentNewsletter' => $this->__getContentNewsletter(),
                 'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
@@ -570,12 +574,18 @@ class VSEmailBackendController extends VSControllerBackend
         $mail->setMessage($task->getContent());
 
         foreach ($sendFail as $k => $e) {
+            if (VSArray::has($e, $sendSuccess)) {
+                unset($sendFail[$k]);
+                continue;
+            }
+
             $mail->setTo($e, '');
 
             try {
                 $mail->send();
 
                 $sendSuccess[] = $e;
+
                 unset($sendFail[$k]);
             } catch (VSException $ex) {
                 $errors .= '<p><strong>' . $e . '</strong>: ' . $ex->message() . '</p>';
@@ -595,7 +605,7 @@ class VSEmailBackendController extends VSControllerBackend
 
         // send error messages to admin email
         if (!empty($errors)) {
-            // $this->__sendTaskErrors($task,$errors);
+            $this->__sendTaskErrors($task, $errors);
         }
     }
 
@@ -661,7 +671,7 @@ class VSEmailBackendController extends VSControllerBackend
 
         // send error messages to admin email
         if (!empty($errors)) {
-            // $this->__sendTaskErrors($task,$errors);
+            $this->__sendTaskErrors($task, $errors);
         }
     }
 

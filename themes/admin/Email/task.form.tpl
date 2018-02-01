@@ -28,7 +28,7 @@
             {% if not task.getId %}
                 {% lang email_task_create_form_title = 'Tạo tác vụ gửi email mới' %}
             {% else %}
-                {% lang email_task_edit_form_title = 'Sửa tác vụ gửi email:' %} {{ task.getTitle }}
+                {% lang email_task_edit_form_title = 'Sửa tác vụ gửi email' %}: {{ task.getTitle }}
             {% endif %}
             </h3>
 

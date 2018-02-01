@@ -73,11 +73,12 @@ class VSEmailTaskModel extends VSModelBackend
 
     public function updateSendFail($id = 0, $value = '')
     {
-        if (empty($id) || empty($value)) {
+        if (empty($id)) {
             return;
         }
 
-        $id = intval($id);
+        $id    = intval($id);
+        $value = empty($value) ? '' : $value;
 
         $this->updateField($id, 'send_fail', $value);
     }
