@@ -109,7 +109,7 @@ function refreshTaskProgressing() {
 }
 
 $(document).ready(function() {
-    setInterval(refreshTaskProgressing, 3000);
+    setInterval(refreshTaskProgressing, 180000);
 });
 </script>
 {% endblock custom_js %}
