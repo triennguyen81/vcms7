@@ -78,6 +78,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             if (empty($emailsSelected)) {
                 $result['message'][] = $this->lang->t('email_send_quick_selected_empty', 'Bạn chưa chọn email nhận nào.');
+                $data                = false;
             }
 
             if ($data === false) {
@@ -95,7 +96,7 @@ class VSEmailBackendController extends VSControllerBackend
 
                 $count = 1;
                 foreach ($emailsSelected as $email) {
-                    if ($count > VSSetting::s('email_session_amount_multi_send', 20)) {
+                    if ($count > VSSetting::s('email_quick_send_session', 10)) {
                         break;
                     }
 
