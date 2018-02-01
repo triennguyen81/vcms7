@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSBannerModel
+ * @category Module
+ * @package Banner
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.4.1
+ * @since VCMS 7.0, Banner 1.0
  */
 
 class VSBannerModel extends VSModelBackend
@@ -16,6 +22,17 @@ class VSBannerModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
 
         $this->__modelImage = VSModel::load($this, "Image");
+    }
+
+    public function loadByKey($key = '', $varName = '') {
+        if(empty($key) || empty($varName)) return false;
+
+        $banner = $this->publicGet($key);
+        if(false === $banner) return false;
+
+        VSFileHandler::request('Banner', $banner->getId());
+        $view = VSView::getInstance();
+        $view->addGlobal($varName, $banner);
     }
 
     public function getItem($itemId = 0, $reload = false)

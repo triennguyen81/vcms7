@@ -5,7 +5,7 @@
  * @package Banner
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.4
+ * @version 1.4.1
  * @since VCMS 7.0, Banner 1.0
  */
 class VSBannerInstall extends VSInstaller implements VSInstallerInterface

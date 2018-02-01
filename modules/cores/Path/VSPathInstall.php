@@ -35,7 +35,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Setting');
+        $this->_setDependencies(array('Setting', 'Language'));
         parent::__construct();
     }
 
