@@ -188,22 +188,22 @@ class VSNewsletterContentModel extends VSModelBackend
         parent::edit($itemId, $data);
 
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
-            $contentData = array();
+            $contentData = [];
             $langCode    = $lang->getCode();
 
             if ($langCode == VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
                 continue;
             }
 
-            if (!empty($data['title_' . $langCode])) {
+            if (isset($data['title_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
             }
 
-            if (!empty($data['link_' . $langCode])) {
+            if (isset($data['link_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'link'] = $data['link_' . $langCode];
             }
 
-            if (!empty($data['time_' . $langCode])) {
+            if (isset($data['time_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'time'] = $data['time_' . $langCode];
             }
 
