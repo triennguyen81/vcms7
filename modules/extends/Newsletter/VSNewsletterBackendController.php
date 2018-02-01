@@ -137,14 +137,24 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         try {
             $newsletter = $this->model->getItem($newsletterId);
-            $item       = $this->modelContent->getItem($contentId);
+            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            if (!empty($newsletter->getObjects('Article'))) {
+                VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
+            }
 
-            $this->view->addNav($item->getTitle(), 'newsletter/edit/' . $newsletter->getId() . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            $item       = $this->modelContent->getItem($contentId);
+            $categories = $this->modelCategory->getByModule('Newsletter');
+            VSArray::shift($categories);
+
+            $this->modelContent->loadByCategories($categories, $newsletter->getId());
+
+            $this->view->addNav($newsletter->getTitle(), 'newsletter/edit/' . $newsletter->getId() . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             $this->view->render('Newsletter/contents.index', array(
                 'item'       => $item,
                 'contents'   => $this->modelContent->getAll($newsletter->getId()),
-                'categories' => $this->modelCategory->getByModule('Newsletter'),
+                'categories' => $categories,
                 'newsletter' => $newsletter,
+                'objects'    => $this->model->getOrderObjects($newsletter->getId(), 'Article'),
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());

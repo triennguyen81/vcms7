@@ -11,7 +11,7 @@
 
         <div id="sticker" class="pull-right">
             <div class="btn-group pull-right">
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}contents/{{ newsletter.getId }}'"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>
@@ -79,7 +79,7 @@
 
     <div class="box-footer">
         <div class="btn-group pull-right">
-            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}contents/{{ newsletter.getId }}'"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
             <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
         </div>
     </div>
