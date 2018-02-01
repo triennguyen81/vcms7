@@ -22,6 +22,27 @@
     </div>
 </div>
 
+{% if task.getId %}
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-tasks text-light-blue"></i>
+            <h3 class="box-title">{% lang email_task_progressing = 'Tác vụ đang xử lý' %}: <strong>{{ task.getTitle }}</strong></h3>
+
+            <div class="pull-right">
+                <a title="{% lang email_task_pause_title = 'Tạm ngừng tác vụ này' %}" href="{{ MODULE_URL }}pauseTask/{{ task.getId }}" class="btn btn-warning"><i class="fa fa-pause-circle">&nbsp;</i>{% lang email_task_pause_title = 'Tạm ngừng tác vụ này' %}</a>
+            </div>
+        </div>
+        <div class="box-body">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped active" role="progressbar"
+                aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width:40%">40%</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <div class="col-md-12">
     <div class="box box-info">
         <div class="box-header">
@@ -37,7 +58,7 @@
                     <th>{% lang email_task_total_success = 'Số email gửi thành công' %}</th>
                     <th>{% lang email_task_total_fail = 'Số email gửi thất bại' %}</th>
                     <th>{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width: 60px">{% lang email_task_resend = 'Gửi lại' %}</th>
+                    <th style="width: 120px">{% lang email_task_control = 'Điều khiển' %}</th>
                     <th style="width: 50px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
                 </tr>
@@ -53,9 +74,15 @@
                         <td>{{ row.getTotalSuccess }}</td>
                         <td>{{ row.getTotalFail }}</td>
                         <td>
-                            <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ listStatus[row.getStatus], listStatus[row.getStatus]) }}</span>
+                            <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ row.getStatus, listStatus[row.getStatus]) }}</span>
                         </td>
                         <td>
+                        {% if row.getStatus == constant("VSEmailTaskStatus::WAITING") or row.getStatus == constant("VSEmailTaskStatus::PAUSING") %}
+                            <a title="{% lang email_task_start_title = 'Kích hoạt tác vụ này' %}" href="{{ MODULE_URL }}startTask/{{ row.getId }}"><i class="fa-2x fa fa-play-circle">&nbsp;</i></a>
+                        {% endif %}
+                        {% if row.getStatus == constant("VSEmailTaskStatus::PROGRESSING") or row.getStatus == constant("VSEmailTaskStatus::SENDING") or row.getStatus == constant("VSEmailTaskStatus::RESENDING") %}
+                            <a title="{% lang email_task_pause_title = 'Tạm ngừng tác vụ này' %}" href="{{ MODULE_URL }}pauseTask/{{ row.getId }}"><i class="fa-2x fa fa-pause-circle">&nbsp;</i></a>
+                        {% endif %}
                         {% if row.getStatus == constant("VSEmailTaskStatus::DONE") and row.getTotalFail > 0 %}
                             <a title="{% lang email_task_resend_title = 'Gửi lại các email bị lỗi' %}" href="{{ MODULE_URL }}resendTask/{{ row.getId }}"><i class="fa-2x fa fa-reply">&nbsp;</i></a>
                         {% endif %}

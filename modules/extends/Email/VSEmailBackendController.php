@@ -426,11 +426,13 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function tasks()
     {
-        $taskModel = VSModel::load($this->model, 'Task');
-        $listTasks = $taskModel->getAll(true, VSSetting::s('email_tasks_limit', 30));
+        $taskModel       = VSModel::load($this->model, 'Task');
+        $listTasks       = $taskModel->getAll(true, VSSetting::s('email_tasks_limit', 30));
+        $progressingTask = $taskModel->getDo();
 
         $this->view->make(array(
             'list' => $listTasks,
+            'task' => $progressingTask,
         ));
     }
 
@@ -597,7 +599,7 @@ class VSEmailBackendController extends VSControllerBackend
         }
     }
 
-    private function __processTaskWaiting($task, $taskModel)
+    private function __processTaskProgressing($task, $taskModel)
     {
         $limit       = VSSetting::s('email_task_send_session_limit', 50);
         $errors      = '';
@@ -655,7 +657,7 @@ class VSEmailBackendController extends VSControllerBackend
             $taskModel->updateSendFail($task->getId(), VSJson::encode($sendFail));
         }
 
-        $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::WAITING);
+        $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::PROGRESSING);
 
         // send error messages to admin email
         if (!empty($errors)) {
@@ -665,23 +667,29 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function doTask()
     {
-        $taskModel = VSModel::load($this->model, 'Task');
-        $task      = $taskModel->getDo();
+        $taskModel  = VSModel::load($this->model, 'Task');
+        $task       = $taskModel->getDo();
+        $listNoWork = [
+            VSEmailTaskStatus::WAITING,
+            VSEmailTaskStatus::SENDING,
+            VSEmailTaskStatus::PAUSING,
+            VSEmailTaskStatus::DONE,
+        ];
 
         // return if task to do not exist
         if ($task === false) {
             return;
         }
 
-        // return if previous process is progressing or task has done
-        if ($task->getStatus() == VSEmailTaskStatus::SENDING || $task->getStatus() == VSEmailTaskStatus::DONE) {
+        // return if status of this task is waiting, sending, pausing, done
+        if (VSArray::has($task->getStatus(), $listNoWork)) {
             return;
         }
 
-        if ($task->getStatus() == VSEmailTaskStatus::WAITING) {
+        if ($task->getStatus() == VSEmailTaskStatus::PROGRESSING) {
             $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::SENDING);
 
-            $this->__processTaskWaiting($task, $taskModel);
+            $this->__processTaskProgressing($task, $taskModel);
         }
 
         if ($task->getStatus() == VSEmailTaskStatus::RESENDING) {
@@ -700,6 +708,34 @@ class VSEmailBackendController extends VSControllerBackend
             VSAlert::setError($this->lang->t('email_task_fail_empty', 'Không thể gửi lại tác vụ này vì không có email nào gửi thất bại.'));
         } else {
             $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::RESENDING);
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . '/tasks');
+    }
+
+    public function startTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        $task      = $this->_checkRequestId($taskModel);
+
+        if ($task->getStatus() == VSEmailTaskStatus::WAITING || $task->getStatus() == VSEmailTaskStatus::PAUSING) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::PROGRESSING);
+        } else {
+            VSAlert::setError($this->lang->t('email_task_start_invalid', 'Không thể kích hoạt tác vụ này vì trạng thái của tác vụ không hợp lệ.'));
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . '/tasks');
+    }
+
+    public function pauseTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        $task      = $this->_checkRequestId($taskModel);
+
+        if ($task->getStatus() == VSEmailTaskStatus::PROGRESSING || $task->getStatus() == VSEmailTaskStatus::RESENDING) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::PAUSING);
+        } else {
+            VSAlert::setError($this->lang->t('email_task_pause_invalid', 'Không thể tạm ngừng tác vụ này vì trạng thái của tác vụ không hợp lệ.'));
         }
 
         VSRedirect::to(VSRequest::vs(0) . '/tasks');

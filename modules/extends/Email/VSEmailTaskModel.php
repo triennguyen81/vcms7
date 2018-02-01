@@ -45,7 +45,13 @@ class VSEmailTaskModel extends VSModelBackend
 
     public function getDo()
     {
-        $list = $this->get([], [$this->_fieldPrefix . 'status !=' => VSEmailTaskStatus::DONE], 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
+        $arrBinds = [VSEmailTaskStatus::WAITING, VSEmailTaskStatus::PAUSING, VSEmailTaskStatus::DONE];
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' ' .
+        'WHERE ' . $this->_fieldPrefix . 'status NOT IN (?,?,?) ' .
+        'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1';
+
+        $list = $this->query($sql, $arrBinds);
 
         if (empty($list)) {
             return false;
