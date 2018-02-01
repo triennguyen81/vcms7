@@ -740,4 +740,10 @@ class VSEmailBackendController extends VSControllerBackend
 
         VSRedirect::to(VSRequest::vs(0) . '/tasks');
     }
+
+    public function deleteTask()
+    {
+        $taskModel = VSModel::load($this->model, 'Task');
+        parent::delete($taskModel);
+    }
 }

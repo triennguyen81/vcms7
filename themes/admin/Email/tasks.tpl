@@ -105,4 +105,6 @@
 
 {% endblock %}
 
-{% block custom_js %}{% endblock custom_js %}
+{% block custom_js %}
+{% include 'partials/confirm.tpl' %}
+{% endblock custom_js %}
