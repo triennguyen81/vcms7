@@ -20,6 +20,7 @@
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
                     <th>{% lang crontask_title = "Tên tác vụ" %}</th>
                     <th>{% lang crontask_path = "Đường dẫn" %}</th>
+                    <th>{% lang crontask_key = "Mã xác thực" %}</th>
                     <th style="width: 80px">{% lang adminmenu_status = "Trạng thái" %}</th>
                     <th style="width: 40px">{% lang adminmenu_edit_action = "Sửa" %}</th>
                     <th style="width: 40px">{% lang adminmenu_delete_action = "Xoá" %}</th>
@@ -31,6 +32,7 @@
                     </td>
                     <td>{{ item.getName }}</td>
                     <td>{{ item.getPath }}</td>
+                    <td>{{ item.getKeyEncoded }}</td>
                     <td id="td-{{ item.getId }}">{% if item.getStatus %}<a href="javascript:setStatus({{ item.getId }},'disable')" title="{% lang noedit adminmenu_btn_active = "Menu này đang được bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ item.getId }},'enable')" title="{% lang noedit adminmenu_btn_disable = "Menu này đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ item.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
