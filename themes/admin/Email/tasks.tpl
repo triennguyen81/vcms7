@@ -60,7 +60,7 @@
                         <td>{{ row.getTitle }}</td>
                         <td>{{ row.getNameFrom }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
-                        <td>{{ row.getTotalSuccess }}</td>
+                        <td><span class="text-blue">{{ row.getTotalSuccess }}</span></td>
                         <td><span class="text-red">{{ row.getTotalFail }}</span></td>
                         <td>
                             <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ row.getStatus, listStatus[row.getStatus]) }}</span>

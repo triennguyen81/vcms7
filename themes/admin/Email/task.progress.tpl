@@ -9,6 +9,23 @@
             </div>
         </div>
         <div class="box-body">
+            <div class="form-group">
+                <div class="pull-left" style="width: 160px">
+                    <label>{% lang email_task_total_success = 'Số email gửi thành công' %}</label>
+                </div>
+                <div class="pull-left">
+                    <span class="label label-success">{{ task.getTotalSuccess }}</span>
+                </div>
+                <div class="clearfix"></div>
+                <div class="pull-left" style="width: 160px">
+                    <label>{% lang email_task_total_fail = 'Số email gửi thất bại' %}</label>
+                </div>
+                <div class="pull-left">
+                    <span class="label label-danger">{{ task.getTotalFail }}</span>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="clearfix"></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-striped active" role="progressbar"
                 aria-valuenow="{{ task.getProgressPercent }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 20px;width:{{ task.getProgressPercent }}%">{{ task.getProgressPercent }}%</div>
