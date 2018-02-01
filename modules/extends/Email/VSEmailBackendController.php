@@ -554,12 +554,12 @@ class VSEmailBackendController extends VSControllerBackend
 
     private function __processTaskResending($task, $taskModel)
     {
-        $limit       = VSSetting::s('email_task_send_session_limit', 50);
-        $errors      = '';
-        $sendSuccess = VSJson::decode($task->getSendSuccess());
-        $sendFail    = VSJson::decode($task->getSendFail());
+        $limit         = VSSetting::s('email_task_send_session_limit', 50);
+        $errors        = '';
+        $successEmails = $task->getSuccessEmails();
+        $failEmails    = $task->getFailEmails();
 
-        if (empty($sendFail)) {
+        if (empty($failEmails)) {
             $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
             return;
         }
@@ -573,9 +573,9 @@ class VSEmailBackendController extends VSControllerBackend
         $mail->setSubject($task->getTitle());
         $mail->setMessage($task->getContent());
 
-        foreach ($sendFail as $k => $e) {
-            if (VSArray::has($e, $sendSuccess)) {
-                unset($sendFail[$k]);
+        foreach ($failEmails as $k => $e) {
+            if (VSArray::has($e, $successEmails)) {
+                unset($failEmails[$k]);
                 continue;
             }
 
@@ -584,9 +584,9 @@ class VSEmailBackendController extends VSControllerBackend
             try {
                 $mail->send();
 
-                $sendSuccess[] = $e;
+                $successEmails[] = $e;
 
-                unset($sendFail[$k]);
+                unset($failEmails[$k]);
             } catch (VSException $ex) {
                 $errors .= '<p><strong>' . $e . '</strong>: ' . $ex->message() . '</p>';
             }
@@ -594,11 +594,11 @@ class VSEmailBackendController extends VSControllerBackend
             $mail->resetTo();
         }
 
-        if (VSJson::encode($sendSuccess) != $task->getSendSuccess()) {
-            $taskModel->updateSendSuccess($task->getId(), VSJson::encode($sendSuccess));
+        if ($taskModel->encodeEmails($successEmails) != $task->getSendSuccess()) {
+            $taskModel->updateSendSuccess($task->getId(), $taskModel->encodeEmails($successEmails));
         }
-        if (VSJson::encode($sendFail) != $task->getSendFail()) {
-            $taskModel->updateSendFail($task->getId(), VSJson::encode($sendFail));
+        if ($taskModel->encodeEmails($failEmails) != $task->getSendFail()) {
+            $taskModel->updateSendFail($task->getId(), $taskModel->encodeEmails($failEmails));
         }
 
         $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::RESENDING);
@@ -611,23 +611,16 @@ class VSEmailBackendController extends VSControllerBackend
 
     private function __processTaskProgressing($task, $taskModel)
     {
-        $limit       = VSSetting::s('email_task_send_session_limit', 50);
-        $errors      = '';
-        $sendSuccess = VSJson::decode($task->getSendSuccess());
-        $sendFail    = VSJson::decode($task->getSendFail());
-        $notEmails   = [];
+        $limit         = VSSetting::s('email_task_send_session_limit', 50);
+        $errors        = '';
+        $successEmails = $task->getSuccessEmails();
+        $failEmails    = $task->getFailEmails();
+        $sendedEmails  = $task->getSendedEmails();
 
-        if (!empty($sendSuccess)) {
-            $notEmails = VSArray::merge($notEmails, $sendSuccess);
-        }
-        if (!empty($sendFail)) {
-            $notEmails = VSArray::merge($notEmails, $sendFail);
-        }
-
-        if (empty($notEmails)) {
+        if (empty($sendedEmails)) {
             $emails = $this->model->getAll(false, $limit);
         } else {
-            $emails = $this->model->getNotEmails($notEmails, $limit);
+            $emails = $this->model->getNotEmails($sendedEmails, $limit);
 
             if (empty($emails)) {
                 $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
@@ -650,21 +643,21 @@ class VSEmailBackendController extends VSControllerBackend
             try {
                 $mail->send();
 
-                $sendSuccess[] = $e->getEmail();
+                $successEmails[] = $e->getEmail();
             } catch (VSException $ex) {
                 $errors .= '<p><strong>' . $e->getEmail() . '</strong>: ' . $ex->message() . '</p>';
 
-                $sendFail[] = $e->getEmail();
+                $failEmails[] = $e->getEmail();
             }
 
             $mail->resetTo();
         }
 
-        if (VSJson::encode($sendSuccess) != $task->getSendSuccess()) {
-            $taskModel->updateSendSuccess($task->getId(), VSJson::encode($sendSuccess));
+        if ($taskModel->encodeEmails($successEmails) != $task->getSendSuccess()) {
+            $taskModel->updateSendSuccess($task->getId(), $taskModel->encodeEmails($successEmails));
         }
-        if (VSJson::encode($sendFail) != $task->getSendFail()) {
-            $taskModel->updateSendFail($task->getId(), VSJson::encode($sendFail));
+        if ($taskModel->encodeEmails($failEmails) != $task->getSendFail()) {
+            $taskModel->updateSendFail($task->getId(), $taskModel->encodeEmails($failEmails));
         }
 
         $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::PROGRESSING);
@@ -755,5 +748,24 @@ class VSEmailBackendController extends VSControllerBackend
     {
         $taskModel = VSModel::load($this->model, 'Task');
         parent::delete($taskModel);
+    }
+
+    public function showTaskProgressing()
+    {
+        VSJson::process(function () {
+            $taskModel = VSModel::load($this->model, 'Task');
+            $task      = $taskModel->getDo();
+
+            // return if task to do not exist
+            if ($task === false) {
+                return;
+            }
+
+            $html = $this->view->render('Email/task.progress', array(
+                'task' => $task,
+            ), false);
+
+            return ['data' => $html];
+        });
     }
 }

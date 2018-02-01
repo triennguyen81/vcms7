@@ -22,26 +22,11 @@
     </div>
 </div>
 
+<div id="task-progressing">
 {% if task.getId %}
-<div class="col-md-12">
-    <div class="box box-info">
-        <div class="box-header">
-            <i class="fa fa-tasks text-light-blue"></i>
-            <h3 class="box-title">{% lang email_task_progressing = 'Tác vụ đang xử lý' %}: <strong>{{ task.getTitle }}</strong></h3>
-
-            <div class="pull-right">
-                <a title="{% lang email_task_pause_title = 'Tạm ngừng tác vụ này' %}" href="{{ MODULE_URL }}pauseTask/{{ task.getId }}" class="btn btn-warning"><i class="fa fa-pause-circle">&nbsp;</i>{% lang email_task_pause_title = 'Tạm ngừng tác vụ này' %}</a>
-            </div>
-        </div>
-        <div class="box-body">
-            <div class="progress">
-                <div class="progress-bar progress-bar-striped active" role="progressbar"
-                aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width:40%">40%</div>
-            </div>
-        </div>
-    </div>
-</div>
+    {% include 'Email/task.progress.tpl' %}
 {% endif %}
+</div>
 
 <div class="col-md-12">
     <div class="box box-info">
@@ -76,7 +61,7 @@
                         <td>{{ row.getNameFrom }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
                         <td>{{ row.getTotalSuccess }}</td>
-                        <td>{{ row.getTotalFail }}</td>
+                        <td><span class="text-red">{{ row.getTotalFail }}</span></td>
                         <td>
                             <span class="label label-{{ listLabels[row.getStatus] }}"><i class="{{ listIcons[row.getStatus] }}"></i> {{ LANG.t('email_task_status_' ~ row.getStatus, listStatus[row.getStatus]) }}</span>
                         </td>
@@ -111,4 +96,20 @@
 
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+<script type="text/javascript">
+function refreshTaskProgressing() {
+    $vsAdmin.get('{{ MODULE_URL }}showTaskProgressing', {
+        success: function($response) {
+            $('#task-progressing').html($response.data);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+}
+
+$(document).ready(function() {
+    setInterval(refreshTaskProgressing, 3000);
+});
+</script>
 {% endblock custom_js %}

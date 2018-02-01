@@ -41,6 +41,11 @@ class VSEmailModel extends VSModelBackend
         return $this->parseEntities($list);
     }
 
+    public function countListActive()
+    {
+        return $this->count($this->_fieldPrefix . 'status=1');
+    }
+
     public function getByEmail($email = '')
     {
         if (empty($email)) {

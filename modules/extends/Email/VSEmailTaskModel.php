@@ -82,4 +82,26 @@ class VSEmailTaskModel extends VSModelBackend
 
         $this->updateField($id, 'send_fail', $value);
     }
+
+    public static function encodeEmails($list = [])
+    {
+        if (VSArray::valid($list)) {
+            if (empty($list)) {
+                return '';
+            }
+
+            return VSJson::encode($list);
+        }
+    }
+
+    public static function decodeEmails($str = '')
+    {
+        if (VSString::valid($str)) {
+            if (empty($str)) {
+                return [];
+            }
+
+            return VSJson::decode($str);
+        }
+    }
 }
