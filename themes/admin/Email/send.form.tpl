@@ -6,7 +6,6 @@
 <div class="form-group">
     <label>{% lang email_list_selected = 'Danh sách email nhận' %}</label>
     <div id="list-selected">{% include 'Email/list.selected.tpl' %}</div>
-    <p class="help-block">{% lang email_list_selected_help = 'Nếu không có email nào được chọn thì hệ thống sẽ gửi cho tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
 </div>
 <div class="form-group">
     <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>

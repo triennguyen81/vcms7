@@ -74,16 +74,16 @@ class VSEmailBackendController extends VSControllerBackend
 
             $data = VSValidate::getInstance()->run($postData, $valid, false);
 
+            $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
+
+            if (empty($emailsSelected)) {
+                $result['message'][] = $this->lang->t('email_send_quick_selected_empty', 'Bạn chưa chọn email nhận nào.');
+            }
+
             if ($data === false) {
                 $result['status']  = false;
-                $result['message'] = $this->validate->getErrors($this);
+                $result['message'] = VSArray::merge($result['message'], $this->validate->getErrors($this));
             } else {
-                $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
-
-                if (empty($emailsSelected)) {
-                    $emailsSelected = $this->model->getAll(false);
-                }
-
                 $mail = VSMail::getInstance();
 
                 if (!empty($data['from_name'])) {
@@ -107,13 +107,13 @@ class VSEmailBackendController extends VSControllerBackend
                     VSSession::set(self::IDS, VSArray::keys($emailsSelected));
                     $count++;
                 }
-            }
 
-            if (count($emailsSelected) > 0) {
-                $result['sending'] = true;
-                $result['message'] = $this->lang->t('email_send_multi_mail_session_success', 'Hệ thống đang chờ gửi tiếp.');
-            } else {
-                $result['message'] = $this->lang->t('email_send_multi_mail_session_success_all', 'Đã gửi thành công hết tất cả email đã chọn.');
+                if (count($emailsSelected) > 0) {
+                    $result['sending'] = true;
+                    $result['message'] = $this->lang->t('email_send_multi_mail_session_success', 'Hệ thống đang chờ gửi tiếp.');
+                } else {
+                    $result['message'] = $this->lang->t('email_send_multi_mail_session_success_all', 'Đã gửi thành công hết tất cả email đã chọn.');
+                }
             }
 
             $result['html'] = $this->view->pureRender('Email/send.message', $result, false);
