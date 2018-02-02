@@ -794,15 +794,20 @@ class VSEmailBackendController extends VSControllerBackend
     {
         $keyword   = VSRequest::get('keyword');
         $taskModel = VSModel::load($this->model, 'Task');
+        $filters   = ['pagesize' => VSSetting::s('email_tasks_limit', 30)];
+
+        if (empty($keyword)) {
+            $filters = [];
+        }
 
         try {
-            $listTasks       = $taskModel->search($keyword, [], ['pagesize' => VSSetting::s('email_tasks_limit', 30)]);
+            $listTasks       = $taskModel->search($keyword, [], $filters);
             $progressingTask = $taskModel->getDo();
 
-            $this->view->render('Email/tasks', array(
+            $this->view->render('Email/tasks', [
                 'list' => $listTasks,
                 'task' => $progressingTask,
-            ));
+            ]);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0) . '/tasks');
