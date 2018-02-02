@@ -68,7 +68,7 @@
                     <p class="help-block">{{ permission.getDescription }}</p>
                 </td>
                 <td>{{ permission.getPath }}</td>
-                <td id="td-{{ permission.getId }}">
+                <td>
                     <a class="vs-status" data-id="{{ permission.getId }}" data-status={{ permission.getStatus?'true':'false' }} href="#" title="{% if permission.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ permission.getStatus?'on':'off' }}"></i></a>
                 </td>
                 <td><a href="{{ MODULE_URL }}edit/{{ permission.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>

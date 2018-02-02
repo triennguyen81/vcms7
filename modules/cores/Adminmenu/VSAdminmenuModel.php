@@ -202,7 +202,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $requestPath = null;
         if ($setActive) {
-            $requestPath = VSURL::base() . VSRequest::getInstance()->vs();
+            $requestPath = VSRequest::getInstance()->vs();
         }
 
         $data = $this->get(array(), $condition,
