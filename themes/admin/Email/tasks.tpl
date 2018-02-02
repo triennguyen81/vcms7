@@ -98,18 +98,21 @@
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 function refreshTaskProgressing() {
-    $vsAdmin.get('{{ MODULE_URL }}showTaskProgressing', {
+    /*$vsAdmin.get('{{ MODULE_URL }}showTaskProgressing', {
         success: function($response) {
             $('#task-progressing').html($response.data);
         },
         fail: function($response) {
             $vsAdmin.showError($response.message);
         }
-    });
+    });*/
+    location.reload();
 }
 
 $(document).ready(function() {
+{% if task.getId %}
     setInterval(refreshTaskProgressing, 60000);
+{% endif %}
 });
 </script>
 {% endblock custom_js %}
