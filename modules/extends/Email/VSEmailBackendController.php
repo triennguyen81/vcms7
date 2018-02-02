@@ -766,7 +766,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             // return if task to do not exist
             if ($task === false) {
-                return;
+                return ['data' => ''];
             }
 
             $html = $this->view->render('Email/task.progress', array(

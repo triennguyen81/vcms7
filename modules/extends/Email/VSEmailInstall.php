@@ -64,7 +64,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề email')
                 ->addColumn('name_from')->setVarchar(128)->addComment('Tên người gửi')
                 ->addColumn('content')->setText()->addComment('Nội dung email')
-                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(1)->addComment('Tình trạng xử lý tác vụ (1: Đang xử lý | 2: Gửi lại email lỗi | 3: Hoàn thành)')
+                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(1)->addComment('Tình trạng xử lý tác vụ (1: Chờ kích hoạt | 2: Đang xử lý | 3: Đang gửi mail | 4: Tạm dừng | 5: Đang gửi lại email lỗi | 6: Hoàn thành)')
                 ->addColumn('send_success')->setText()->addComment('Danh sách email gửi thành công')
                 ->addColumn('send_fail')->setText()->addComment('Danh sách email gửi thất bại')
                 ->addCreatedAt()->addUpdatedAt()
