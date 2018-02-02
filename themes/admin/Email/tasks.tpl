@@ -110,9 +110,7 @@ function refreshTaskProgressing() {
 }
 
 $(document).ready(function() {
-{% if task.getId %}
     setInterval(refreshTaskProgressing, 60000);
-{% endif %}
 });
 </script>
 {% endblock custom_js %}
