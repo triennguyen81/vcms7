@@ -59,61 +59,61 @@ class VSEmailBackendController extends VSControllerBackend
     public function postSend()
     {
         VSJson::process(function () {
-            $postData = $this->request->post();
-            $result   = array('status' => true, 'message' => '');
-            $valid    = array(
-                'title'   => 'required',
-                'content' => 'required',
-            );
-            $content = $postData['content'];
-
-            if ($postData['content_selected'] == 'newsletter') {
-                $content             = $this->__getContentNewsletter();
-                $postData['content'] = $content;
-            }
-
-            $data = VSValidate::getInstance()->run($postData, $valid, false);
-
+            $result         = ['status' => true, 'message' => [], 'html' => ''];
             $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
 
             if (empty($emailsSelected)) {
+                $result['status']    = false;
                 $result['message'][] = $this->lang->t('email_send_quick_selected_empty', 'Bạn chưa chọn email nhận nào.');
-                $data                = false;
-            }
-
-            if ($data === false) {
-                $result['status']  = false;
-                $result['message'] = VSArray::merge($result['message'], $this->validate->getErrors($this));
             } else {
-                $mail = VSMail::getInstance();
+                $postData = $this->request->post();
+                $valid    = [
+                    'title'   => 'required',
+                    'content' => 'required',
+                ];
+                $content = $postData['content'];
 
-                if (!empty($data['from_name'])) {
-                    $mail->setFromName($data['from_name']);
+                if ($postData['content_selected'] == 'newsletter') {
+                    $content             = $this->__getContentNewsletter();
+                    $postData['content'] = $content;
                 }
 
-                $mail->setSubject($data['title']);
-                $mail->setMessage($content);
+                $data = VSValidate::getInstance()->run($postData, $valid, false);
 
-                $count = 1;
-                foreach ($emailsSelected as $email) {
-                    if ($count > VSSetting::s('email_quick_send_session', 10)) {
-                        break;
+                if ($data === false) {
+                    $result['status']  = false;
+                    $result['message'] = $this->validate->getErrors($this);
+                } else {
+                    $mail = VSMail::getInstance();
+
+                    if (!empty($data['from_name'])) {
+                        $mail->setFromName($data['from_name']);
                     }
 
-                    $mail->setTo($email->getEmail(), $email->getName());
-                    $mail->send();
+                    $mail->setSubject($data['title']);
+                    $mail->setMessage($content);
 
-                    $mail->resetTo();
-                    unset($emailsSelected[$email->getId()]);
-                    VSSession::set(self::IDS, VSArray::keys($emailsSelected));
-                    $count++;
-                }
+                    $count = 1;
+                    foreach ($emailsSelected as $email) {
+                        if ($count > VSSetting::s('email_quick_send_session', 10)) {
+                            break;
+                        }
 
-                if (count($emailsSelected) > 0) {
-                    $result['sending'] = true;
-                    $result['message'] = $this->lang->t('email_send_multi_mail_session_success', 'Hệ thống đang chờ gửi tiếp.');
-                } else {
-                    $result['message'] = $this->lang->t('email_send_multi_mail_session_success_all', 'Đã gửi thành công hết tất cả email đã chọn.');
+                        $mail->setTo($email->getEmail(), $email->getName());
+                        $mail->send();
+
+                        $mail->resetTo();
+                        unset($emailsSelected[$email->getId()]);
+                        VSSession::set(self::IDS, VSArray::keys($emailsSelected));
+                        $count++;
+                    }
+
+                    if (count($emailsSelected) > 0) {
+                        $result['sending'] = true;
+                        $result['message'] = $this->lang->t('email_send_multi_mail_session_success', 'Hệ thống đang chờ gửi tiếp.');
+                    } else {
+                        $result['message'] = $this->lang->t('email_send_multi_mail_session_success_all', 'Đã gửi thành công hết tất cả email đã chọn.');
+                    }
                 }
             }
 
@@ -125,9 +125,16 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function send()
     {
+        $emailsSelected = $this->model->getByIds(VSSession::get(self::IDS));
+
+        if (empty($emailsSelected)) {
+            VSAlert::setError($this->lang->t('email_send_quick_selected_empty', 'Bạn chưa chọn email nhận nào.'));
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
         $this->view->make(array(
             'contentNewsletter' => $this->__getContentNewsletter(),
-            'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+            'list'              => $emailsSelected,
         ));
     }
 

@@ -115,11 +115,7 @@ function sendMail() {
     var $url = $('#frm-send').attr('action');
     $.post($url,$('#frm-send').serialize())
     .done(function(data){
-        if (data.status === false) {
-            $('#send-result').html(data.message);
-        } else {
-            $('#send-result').html(data.html);
-        }
+        $('#send-result').html(data.html);
 
         unBlockPage();
 
