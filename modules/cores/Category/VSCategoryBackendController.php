@@ -102,21 +102,14 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postRemoveObject()
     {
-        $object     = $this->request->post('object');
-        $categoryId = $this->request->post('category_id');
-        $id         = $this->request->post('id');
+        VSJson::process(function() {
+            $object     = $this->request->post('object');
+            $categoryId = $this->request->post('category_id');
+            $id         = $this->request->post('id');
 
-        $result = array('status' => true);
-
-        try {
             $modelCategoryObject = VSModel::load($this->model, 'Object');
             $modelCategoryObject->removeFromItem($object, $id, $categoryId);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+        });
     }
 
     public function postAddObject()

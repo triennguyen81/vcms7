@@ -116,7 +116,7 @@ class VSAdminmenuEntity extends VSEntity
         return true;
     }
 
-    public function getPath()
+    public function getURL()
     {
         $path = parent::getPath();
         if (VSString::has($path, 'https://') || VSString::has($path, 'http://')) {
@@ -125,6 +125,7 @@ class VSAdminmenuEntity extends VSEntity
 
         return VSURL::base() . $path;
     }
+
     /**
      * Just make sure path is lower case string.
      * @param  string $path
