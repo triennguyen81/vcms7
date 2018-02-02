@@ -404,7 +404,8 @@ class VSEmailBackendController extends VSControllerBackend
         $listUnsubscribes = $unsubscribeModel->getAll(VSSetting::s('email_list_unsubscribes_limit', 50));
 
         $this->view->make(array(
-            'list' => $listUnsubscribes,
+            'list'  => $listUnsubscribes,
+            'total' => $unsubscribeModel->getCountAll(),
         ));
     }
 

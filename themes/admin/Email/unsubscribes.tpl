@@ -28,7 +28,10 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang email_unsubscribes_list = 'Danh sách email đã hủy đăng ký' %}</h3>
         </div>
-        <div class="box-body table-responsive no-padding">
+        <div class="box-body table-responsive">
+            <div class="form-group">
+                <label>{% lang email_unsubscribes_total = 'Tổng số email đã hủy đăng ký' %}</label>: <span class="label label-info">{{ total }}</span>
+            </div>
             <table id="list-emails-subscribed" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th>{% lang email_name = 'Tên khách hàng' %}</th>
