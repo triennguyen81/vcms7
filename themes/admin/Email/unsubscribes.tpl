@@ -38,6 +38,7 @@
                     <th>{% lang global_email = 'Email' %}</th>
                     <th>{% lang email_phone = 'Điện thoại' %}</th>
                     <th>{% lang email_unsubscribed_date = 'Ngày hủy đăng ký' %}</th>
+                    <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
                 </tr>
                 {% for row in list %}
                     <tr>
@@ -45,6 +46,9 @@
                         <td>{{ row.getEmail }}</td>
                         <td>{{ row.getPhone }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
+                        <td>
+                            <a title="{% lang noedit email_task_btn_delete_hint = "Xoá tác vụ này" %}" data-url="{{ MODULE_URL }}deleteUnsubscribe/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                        </td>
                     </tr>
                 {% endfor %}
             </table>
@@ -57,4 +61,6 @@
 
 {% endblock %}
 
-{% block custom_js %}{% endblock custom_js %}
+{% block custom_js %}
+{% include 'partials/confirm.tpl' %}
+{% endblock custom_js %}

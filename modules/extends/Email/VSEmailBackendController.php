@@ -433,6 +433,12 @@ class VSEmailBackendController extends VSControllerBackend
         }
     }
 
+    public function deleteUnsubscribe()
+    {
+        $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
+        parent::delete($unsubscribeModel);
+    }
+
     public function tasks()
     {
         $taskModel       = VSModel::load($this->model, 'Task');
@@ -776,5 +782,30 @@ class VSEmailBackendController extends VSControllerBackend
 
             return ['data' => $html];
         });
+    }
+
+    public function postSearchTasks($value = '')
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/searchTasks&' . $paramsString);
+    }
+
+    public function searchTasks()
+    {
+        $keyword   = VSRequest::get('keyword');
+        $taskModel = VSModel::load($this->model, 'Task');
+
+        try {
+            $listTasks       = $taskModel->search($keyword, [], ['pagesize' => VSSetting::s('email_tasks_limit', 30)]);
+            $progressingTask = $taskModel->getDo();
+
+            $this->view->render('Email/tasks', array(
+                'list' => $listTasks,
+                'task' => $progressingTask,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/tasks');
+        }
     }
 }
