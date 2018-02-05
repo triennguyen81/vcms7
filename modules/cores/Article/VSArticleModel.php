@@ -128,7 +128,7 @@ class VSArticleModel extends VSModelBackend
             AND ' . $this->_objectPrefix . 'object_id = ?';
 
         if (!empty($articleIds)) {
-            $sql .= 'AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
+            $sql .= ' AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
         }
 
         $result = $this->query($sql, array($moduleName, $objectId));
