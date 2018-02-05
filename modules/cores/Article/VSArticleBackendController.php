@@ -156,7 +156,7 @@ class VSArticleBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
-            'items' => $items,
+            'articleItems' => $items,
             'ajax'  => true,
         ));
     }

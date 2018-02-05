@@ -12,8 +12,8 @@ $(document).ready(function(){
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
 
-    {% if articleItems|length > 0 %}
-    	$vsAdmin.post('{{ BASE_URL }}article/deleterelated', {
+	if($(this).data('object-id') > 0) {
+		$vsAdmin.post('{{ BASE_URL }}article/deleterelated', {
             data: {
                 article_id: $(this).data('id'),
                 object_type: '{{ REQUEST.vs(0) }}',
@@ -26,8 +26,9 @@ $('#article-list').on('click','.remove-article',function(){
                 $vsAdmin.showError($response.message);
             }
         });
-    {% else %}
-    	$articleItem.remove();
-    {% endif %}
+	}
+	else {
+		$articleItem.remove();
+	}
 });
 </script>
