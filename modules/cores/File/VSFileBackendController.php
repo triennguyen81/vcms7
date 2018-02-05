@@ -110,11 +110,26 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
+    private function __approveFileData() {
+        VSJson::process(function(){
+            $fileDataId = $this->request->post('file_data_id');
+            $this->modelData->start();
+            $this->modelData->updateField($fileDataId, 'is_approved', 1);
+            $this->modelData->end();
+
+            $result['message'] = $this->lang->t('file_data_approve_success', 'File đã được duyệt thành công');
+
+            return $result;
+        });
+    }
+
     public function postData()
     {
         $action = VSString::toLower($this->request->vs(2));
 
         switch ($action) {
+            case 'approve': $this->__approveFileData();
+                break;
             case 'delete':$this->__deleteFileData();
                 break;
             case 'setfeatured':$this->__setFeaturedFile();

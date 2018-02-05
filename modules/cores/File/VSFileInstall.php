@@ -6,7 +6,7 @@
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 2.0.2
+ * @version 2.0.6
  * @since VCMS 7.0, File 1.0
  */
 
@@ -33,7 +33,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('File');
         $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion('2.0.5'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('2.0.6'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin', 'Category'));
         parent::__construct();
@@ -209,6 +209,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('2.0.5')
             ->addTable('file_data')
                 ->dropIndex(array('files_id', 'object_type', 'item_id'))
+        ->addVersion('2.0.6')
+            ->addTable('file_data')
+                ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Trạng thái chờ duyệt')
         ;
         parent::_init();
     }

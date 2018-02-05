@@ -290,6 +290,10 @@ class VSFileModel extends VSFile
             return;
         }
 
+        $user = VSAdmin::getAuthenticated();
+        $isApproved = 1;
+        if(!$user->hasPermission(VSRequest::vs(0).'/file/approve')) $isApproved = 0;
+
         foreach ($dataFiles['object'] as $object => $dataObject) {
             $virtualObject = $object;
             $object        = VSVirtual::translateModule($object);
@@ -305,6 +309,7 @@ class VSFileModel extends VSFile
                     $dataFile['object_type'] = $object;
                     $dataFile['object_id']   = $item->getId();
                     $dataFile['group']       = $group;
+                    $dataFile['is_approved'] = $isApproved;
 
                     try {
                         $file = $this->getItem($dataFile['file_id']);

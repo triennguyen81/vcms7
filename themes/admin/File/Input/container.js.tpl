@@ -1,4 +1,20 @@
 <script type="text/javascript">
+$('body').on('click', '.file-btn-approve', function($event) {
+    var $fileDataId = $(this).data('id');
+    var $target = $(this);
+
+    $vsAdmin.post('{{ BASE_URL }}file/data/approve', {
+        data: { file_data_id: $fileDataId },
+        success: function($response) {
+            $target.parents('.file-container').find('.file-not-approved').removeClass('file-not-approved');
+            $target.parents('.file-approving-container').remove();
+            notie.alert(1, $response.message, 3);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
 /**
  * Process checking featured file.
  * @param  {Object} $event - Event object.
