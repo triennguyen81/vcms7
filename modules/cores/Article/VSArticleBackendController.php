@@ -129,12 +129,9 @@ class VSArticleBackendController extends VSControllerBackend
             $objectType = $this->request->post('object_type');
             $relatedId  = $this->request->post('article_id');
 
-            $result = array('status' => true, 'message' => '');
-
             $this->model->start();
             $this->model->deleteRelated($objectType, $objectId, array($relatedId));
             $this->model->end();
-            // $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
         });
     }
 

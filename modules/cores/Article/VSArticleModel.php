@@ -123,9 +123,9 @@ class VSArticleModel extends VSModelBackend
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
-        'AND ' . $this->_objectPrefix . 'object_id=? ';
+        $sql = 'DELETE FROM ' . $this->_tableObject . '
+            WHERE ' . $this->_objectPrefix . 'object_type = ?
+            AND ' . $this->_objectPrefix . 'object_id = ?';
 
         if (!empty($articleIds)) {
             $sql .= 'AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
