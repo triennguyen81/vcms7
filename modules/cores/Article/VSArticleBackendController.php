@@ -154,7 +154,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $this->view->render($template, array(
             'articleItems' => $items,
-            'ajax'  => true,
+            'ajax'         => true,
         ));
     }
 
@@ -223,7 +223,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         // Permission checking
         $admin = VSAdmin::getAuthenticated();
-        if (!$admin->hasPermission(VSRequest::vs(0).'/all')) {
+        if (!$admin->hasPermission(VSRequest::vs(0) . '/all')) {
             VSRedirect::to('permission/denied');
         }
 
@@ -364,6 +364,10 @@ class VSArticleBackendController extends VSControllerBackend
             }
 
             $list = $this->model->search($title, array(), $extra);
+
+            $categories          = $this->modelCategory->getByModule(VSRequest::vs(0));
+            $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
+            $modelCategoryObject->mapItems($list, $categories);
 
             $adminModel = VSModel::load('Admin');
             if (!empty($list)) {
