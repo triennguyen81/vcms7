@@ -9,6 +9,8 @@
  * @version 1.0
  */
 
+require_once __DIR__ . DS . 'Type' . DS . 'VSStatus' . PHP_EXT;
+
 class VSArticleModel extends VSModelBackend
 {
     private static $__instance = null;
@@ -402,7 +404,7 @@ class VSArticleModel extends VSModelBackend
         if (!empty($result)) {
             if (empty($title)) {
                 foreach ($result as $data) {
-                    $item                         = $this->parseEntity($data);
+                    $item                  = $this->parseEntity($data);
                     $items[$item->getId()] = $item;
                 }
             } else {
@@ -410,7 +412,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             // Get categories
-            if(!empty($extra['load_category'])) {
+            if (!empty($extra['load_category'])) {
                 $modelCategory       = VSModel::load('Category');
                 $modelCategoryObject = VSModel::load($modelCategory, 'Object');
                 $requestModule       = VSRequest::vs(0);
