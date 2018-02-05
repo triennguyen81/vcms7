@@ -199,8 +199,8 @@ class VSArticlePublicController extends VSControllerPublic
 
             if (!empty($highlightArticles)) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
-                $var['highlightArticles'] = $highlightArticles;
-                $filters['ignore_ids']    = VSArray::keys($highlightArticles);
+                $vars['highlightArticles'] = $highlightArticles;
+                $filters['ignore_ids']     = VSArray::keys($highlightArticles);
                 unset($filters['status']);
             }
         }
