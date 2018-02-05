@@ -150,7 +150,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Category', $category->getId());
 
-        $vars             = array();
+        $vars             = [];
         $vars['category'] = $category;
         $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
@@ -180,7 +180,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        $filters = ['paging' => true];
+        $filters = [];
         $cateIds = [$categoryId];
 
         // Load descendants categories
@@ -205,9 +205,10 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        $filters['limit'] = $limit;
-        $articles         = $this->model->getByCategories($cateIds, $filters);
-        $vars['articles'] = $articles;
+        $filters['paging'] = true;
+        $filters['limit']  = $limit;
+        $articles          = $this->model->getByCategories($cateIds, $filters);
+        $vars['articles']  = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
