@@ -194,6 +194,17 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+            $highlightArticles = $this->modelArticle->getByStatus(VSArticleStatus::HIGHLIGHT, [
+                'modules' => [$moduleName],
+                'limit'   => VSSetting::s($moduleName . '_public_category_highlight_limit', 1),
+            ]);
+
+            VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
+            $var['highlightArticles'] = $highlightArticles;
+            $filters['ignore_ids']    = VSArray::keys($highlightArticles);
+        }
+
         $articles         = $this->model->getByCategories($cateIds, $filters);
         $vars['articles'] = $articles;
 
