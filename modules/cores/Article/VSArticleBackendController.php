@@ -224,6 +224,12 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function index()
     {
+        // Permission checking
+        $admin = VSAdmin::getAuthenticated();
+        if (!$admin->hasPermission(VSRequest::vs(0).'/all')) {
+            VSRedirect::to('permission/denied');
+        }
+
         $filters = array(
             'author'   => $this->request->get('author'),
             'sort'     => array($this->request->get('sort') => $this->request->get('order')),
