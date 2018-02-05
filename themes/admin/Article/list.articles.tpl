@@ -1,5 +1,5 @@
 {# Render items when select related articles on pop up #}
-{% for key,item in items %}
+{% for key,item in articleItems %}
 <div class="col-md-4 article-item">
     {% if not objectId %}<input type="hidden" name="article_ids[]" value="{{ item.getId }}" />{% endif %}
     <input type="hidden" name="ignore_article_ids[]" value="{{ item.getId }}" />

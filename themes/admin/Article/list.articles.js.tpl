@@ -12,7 +12,7 @@ $(document).ready(function(){
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
 
-    {% if items|length > 0 %}
+    {% if articleItems|length > 0 %}
     	$vsAdmin.post('{{ BASE_URL }}article/deleterelated', {
             data: {
                 article_id: $(this).data('id'),
