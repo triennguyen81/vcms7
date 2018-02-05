@@ -509,7 +509,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         if (!empty($filters['status'])) {
-            $sql .= ' AND a.' . $this->_fieldPrefix . ' = ' . intval($filters['status']);
+            $sql .= ' AND a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
         }
 
         if (empty($filters['sort'])) {
