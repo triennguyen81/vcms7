@@ -126,7 +126,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $objectId   = $this->request->post('object_id');
-            $objectType = $this->request->post('object_type');
+            $objectType = VSVirtual::translateModule($this->request->post('object_type'));
             $relatedId  = $this->request->post('article_id');
 
             $this->model->start();

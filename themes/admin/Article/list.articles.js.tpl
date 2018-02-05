@@ -21,7 +21,7 @@ $('#article-list').on('click','.remove-article',function(){
                 object_id: $objectId
             },
             success: function($response) {
-                $articleItem.remove();
+                if($response.status == true) $articleItem.remove();
             },
             fail: function($response) {
                 $vsAdmin.showError($response.message);
