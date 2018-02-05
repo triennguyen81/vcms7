@@ -180,12 +180,21 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        $filters = array(
+        $filters = [
             'limit'  => $limit,
             'paging' => true,
-        );
+        ];
+        $cateIds = [$categoryId];
 
-        $articles         = $this->model->getByCategories(array($categoryId), $filters);
+        // Load descendants categories
+        if (VSSetting::s($moduleName . '_category_load_descendants', 0)) {
+            $descendants = $this->modelCategory->getDescendants($categoryId);
+            if (!empty($descendants)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
+            }
+        }
+
+        $articles         = $this->model->getByCategories($cateIds, $filters);
         $vars['articles'] = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
