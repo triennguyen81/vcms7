@@ -135,7 +135,13 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ') ORDER BY fd.' . $this->_prefixData . 'order DESC';
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+
+        if(true !== VS_ADMIN) {
+            $sql .= ' AND fd.'.$this->_prefixData.'is_approved = 1';
+        }
+
+        $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';
         $data = $this->query($sql);
 
         $listFileData = array();
