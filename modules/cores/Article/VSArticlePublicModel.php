@@ -508,6 +508,10 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= ' AND a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
 
+        if (!empty($filters['status'])) {
+            $sql .= ' AND a.' . $this->_fieldPrefix . ' = ' . intval($filters['status']);
+        }
+
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         } else {
