@@ -197,12 +197,12 @@ class VSArticlePublicController extends VSControllerPublic
 
             $highlightArticles = $this->model->getByCategories($cateIds, $filters);
 
-            if (!empty($highlightArticles)) {
-                VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
-                $vars['highlightArticles'] = $highlightArticles;
-                $filters['ignore_ids']     = VSArray::keys($highlightArticles);
-                unset($filters['status']);
-            }
+            VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
+
+            $vars['highlightArticles'] = $highlightArticles;
+            $filters['ignore_ids']     = VSArray::keys($highlightArticles);
+
+            unset($filters['status']);
         }
 
         $filters['paging'] = true;
