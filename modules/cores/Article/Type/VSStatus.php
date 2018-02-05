@@ -9,8 +9,10 @@
  * @since VCMS 7.5, Article 1.5.2
  */
 
-class VSArticleStatus {
-    const DISABLE = 0;
-    const ACTIVE = 1;
-    const ON_HOME = 2;
+class VSArticleStatus
+{
+    const DISABLE   = 0;
+    const ACTIVE    = 1;
+    const ON_HOME   = 2;
+    const HIGHLIGHT = 3;
 }

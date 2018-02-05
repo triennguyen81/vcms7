@@ -112,16 +112,16 @@
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>
                 <div class="checkbox">
-                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if article.getStatus==0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if article.getStatus == 0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                     <br/>
-                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or article.getStatus==1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or article.getStatus == 1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                     <br/>
                     {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
-                    <input type="radio" id="status" name="status" class="minimal" value="2" {% if article.getStatus==2 %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
+                        <input type="radio" id="status" name="status" class="minimal" value="2" {% if article.getStatus == constant('VSArticleStatus::ON_HOME') %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
                     <br/>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0)~'_status_highlight',0) %}
-                    <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus==3 %} checked {% endif %}> {% lang article_status_heighlight = 'Nổi bật' %}
+                        <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
 
                 </div>
