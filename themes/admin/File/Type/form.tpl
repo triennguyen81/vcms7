@@ -81,7 +81,7 @@
             {% else %}<a href="{{ MODULE_URL }}type" class="btn btn-default" title="{% lang global_btn_cancel = "Bỏ qua" %}"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
             <button type="submit" name="submit" class="btn btn-primary">
                 <i class="fa fa-save"></i> {% if not type.getId %}{% lang global_btn_add = "Thêm mới" %}
-                {% else %}{% lang global_btn_edit = "Sủa" %}{% endif %}
+                {% else %}{% lang global_btn_edit = "Sửa" %}{% endif %}
             </button>
         </div>
     </div>
