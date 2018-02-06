@@ -452,7 +452,7 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = $filters['limit'];
         }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit, false);
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = $this->parseEntities($data);
 
@@ -511,6 +511,8 @@ class VSArticlePublicModel extends VSModelPublic
         if (!empty($filters['status'])) {
             $sql .= ' AND a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
         }
+
+        $sql .= ' GROUP BY a.' . $this->_primaryKey;
 
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
