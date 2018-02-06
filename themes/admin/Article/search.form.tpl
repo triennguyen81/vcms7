@@ -5,7 +5,7 @@
         <input name="title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
     <div class="col-md-2">
-        <select id="select-categories" name="categories[]" class="form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" multiple="multiple">
+        <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" multiple="multiple">
         {% for cate in searchingCategories %}
             <option value="{{ cate.getId }}" selected="selected">{{ cate.getTitle }}</option>
         {% endfor %}

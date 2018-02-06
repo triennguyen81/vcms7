@@ -4,6 +4,14 @@
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
 {% endblock header %}
 
+{% block custom_css %}
+<style type="text/css">
+.sticky-wrapper {
+    width: 600px
+}
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="col-md-12">
     <div class="box">
@@ -44,9 +52,10 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
-            <div class="col-md-2">
-                <div id="sticker" class="btn-group">
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
+            <div id="sticker">
+                <div class="col-md-12">
+                    <div class="btn-group">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
@@ -55,8 +64,20 @@
                             <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                         </hasperm>
                     {% endperm %}
+                    {% hasperm REQUEST.vs(0) ~ '/multiAddCategories' %}
+                        <hasperm>
+                            <div class="input-group pull-right" style="margin-left: 10px">
+                                <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" style="width: 400px"></select>
+                                <span class="input-group-btn inline">
+                                    <button name="action_multi_add_cates" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_add_cates_title = 'Thêm vào các danh mục đã chọn' %}"><i class="fa fa-plus-circle"></i></button>
+                                </span>
+                            </div>
+                        </hasperm>
+                    {% endperm %}
+                    </div>
                 </div>
             </div>
+
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
@@ -227,7 +248,7 @@ $(document).ready(function() {
 
     // Apply select2 remote search
     $vsAdmin.selectSearch({
-        container: $('#select-categories'),
+        container: $('.select-categories'),
         url: '{{ MODULE_URL }}suggestCategories',
         tags: true,
         multiple: true

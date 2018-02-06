@@ -378,11 +378,31 @@ class VSControllerBackend extends VSController
             }
         }
 
-        if (!empty(VSRequest::get('return'))) {
-            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+        if (!empty($postData['action_multi_add_cates'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (empty($postData['categories'])) {
+                    VSAlert::setError($this->lang->t('global_multi_add_cates_empty_cate', 'Không có danh mục nào được chọn để thêm.'));
+                } else {
+                    $modelCategory       = VSModel::load('Category');
+                    $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                    $objects             = $model->getByIds($postData['chkId']);
+
+                    foreach ($objects as $obj) {
+                        $modelCategoryObject->addToItem($postData['categories'], $obj);
+                    }
+
+                    VSAlert::setSuccess($this->lang->t('global_multi_add_cates_success', 'Thêm danh mục vào các đối tượng thành công.'));
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_add_cates_empty', 'Không có đối tượng nào được chọn để thêm danh mục.'));
+            }
         }
 
-        VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
+        if (!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', '') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . $urlSuffix . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function disable()
