@@ -332,96 +332,135 @@ class VSArticleModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function search($title = '', $columns = array(), $extra = array())
+    public function search($title = '', $cateIds = [], $extra = [])
     {
-        $result = array();
-        // Adding language filter to extra conditions
-        $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        // Converting datetime input value
-        if (isset($extra['from'])) {
+        if (empty($title) && empty($cateIds) && empty($extra)) {
+            throw new VSException(
+                'Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết',
+                'article_filter_empty'
+            );
+        }
+
+        if (empty($cateIds)) {
+            $sql      = 'SELECT a.* FROM ' . $this->_tableName . ' a WHERE ';
+            $whereSql = 'a.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
+        } else {
+            $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
+            'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
+            'ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . ' ' .
+            'AND co.' . $this->_categoryObjectPrefix . 'object_type = ' . $this->doQuote('Article') . ' WHERE ';
+            $whereSql = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $cateIds) . ') ';
+        }
+
+        if (!empty($title)) {
+            if (VSSetting::s("{$moduleName}_search_clean_keyword", 1)) {
+                $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+            } else {
+                $cleanKeyword = $title;
+            }
+
+            $kwLimit = VSSetting::s("{$moduleName}_search_keywork_limit", 3);
+            $noSpace = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < $kwLimit) {
+                throw new VSException('Từ khoá tìm kiếm phải có ít nhất %d ký tự không bao gồm khoảng trắng và các ký tự đặc biệt', $moduleName . '_search_keyword_length_error', $kwLimit);
+            }
+
+            if (VSSetting::s("{$moduleName}_search_title_fulltext", 1)) {
+                $whereSql .= 'AND MATCH(a.' . $this->_fieldPrefix . 'title) AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE) ';
+            } else {
+                $whereSql .= 'AND ' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote("%$cleanKeyword%") . ' ';
+            }
+        }
+
+        if (!empty($extra['from'])) {
+            // Converting datetime input value
             $from = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+            $whereSql .= 'AND ' . $this->_fieldPrefix . 'published_at>=' . $this->doQuote($from) . ' ';
+            unset($extra['from']);
         }
 
-        if (isset($extra['to'])) {
+        if (!empty($extra['to'])) {
+            // Converting datetime input value
             $to = VSDateTime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+            $whereSql .= 'AND ' . $this->_fieldPrefix . 'published_at<=' . $this->doQuote($to) . ' ';
+            unset($extra['to']);
         }
 
-        // If title is not empty, using fulltext search for title
-        if (!empty($title)) {
-            $conditions['lang'] = $languageCode;
+        if (!empty($extra['author'])) {
+            $whereSql .= 'AND ' . $this->_fieldPrefix . 'author_id=' . $extra['author'] . ' ';
+            unset($extra['author']);
+        }
 
-            if (isset($extra['author'])) {
-                $conditions['author_id'] = $extra['author'];
-            }
+        // Load categories
+        $loadCategory = false;
+        if (!empty($extra['load_category'])) {
+            $loadCategory = $extra['load_category'];
+            unset($extra['load_category']);
+        }
 
-            if (isset($extra['from'])) {
-                $conditions['published_at >='] = $from;
-            }
-
-            if (isset($extra['to'])) {
-                $conditions['published_at <='] = $to;
-            }
-
-            // Just for expanding search and ignore virtual module filter
-            if (isset($extra['virtual'])) {
-                $conditions['virtual'] = $extra['virtual'];
-            }
-
-            $result = parent::search($title, $columns, $conditions);
+        if (!empty($extra['pagesize'])) {
+            $pageSize = intval($extra['pagesize']);
+            unset($extra['pagesize']);
         } else {
-            if (empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
-                throw new VSException(
-                    'Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết',
-                    'article_filter_empty'
-                );
-            }
-
-            $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
-            $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
-
-            if ($this->_entity->hasField('virtual')) {
-                $sql .= 'AND ' . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . ' ';
-            }
-
-            if (!empty($extra['from'])) {
-                $sql .= 'AND ' . $this->_fieldPrefix . 'published_at>=' . $this->doQuote($from) . ' ';
-            }
-
-            if (!empty($extra['to'])) {
-                $sql .= 'AND ' . $this->_fieldPrefix . 'published_at<=' . $this->doQuote($to) . ' ';
-            }
-
-            if (isset($extra['author'])) {
-                $sql .= 'AND ' . $this->_fieldPrefix . 'author_id=' . $extra['author'] . ' ';
-            }
-
-            $result = $this->getPagingByCustomSQL($sql);
+            $pageSize = VSSetting::s('global_admin_default_pagesize', 15);
         }
 
-        $items = array();
-        if (!empty($result)) {
-            if (empty($title)) {
-                foreach ($result as $data) {
-                    $item                  = $this->parseEntity($data);
-                    $items[$item->getId()] = $item;
+        $paging = true;
+        if (isset($extra['paging'])) {
+            $paging = $extra['paging'];
+            unset($extra['paging']);
+        }
+
+        $whereArr = [];
+        if (!empty($extra)) {
+            foreach ($extra as $field => $value) {
+                if (empty($value)) {
+                    continue;
                 }
-            } else {
-                $items = $result;
+
+                if (is_array($value)) {
+                    $whereArr[] = '`' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
+                    continue;
+                }
+
+                if (!is_numeric($value)) {
+                    $value = $this->doQuote($value);
+                }
+
+                if (strstr(trim($field, ' '), ' ')) {
+                    $f = explode(' ', $field);
+
+                    if (count($f) == 2) {
+                        $whereArr[] = '`' . $this->_fieldPrefix . $f[0] . '` ' . $f[1] . ' ' . $value;
+                    } else {
+                        $whereArr[] = $f[0] . '(`' . $this->_fieldPrefix . $f[1] . '`) ' . $f[2] . ' ' . $value;
+                    }
+                } else {
+                    $whereArr[] = '`' . $this->_fieldPrefix . $field . '` = ' . $value;
+                }
+            }
+        }
+
+        if (!empty($whereArr)) {
+            if (!empty($whereSql)) {
+                $whereSql .= ' AND ';
             }
 
-            // Get categories
-            if (!empty($extra['load_category'])) {
-                $modelCategory       = VSModel::load('Category');
-                $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-                $requestModule       = VSRequest::vs(0);
-                $categories          = array();
-                if (!empty($requestModule)) {
-                    $categories = $modelCategory->getByModule($requestModule);
-                }
-                $modelCategoryObject->mapItems($items, $categories);
-            }
+            $whereSql .= VSString::implode(' AND ', $whereArr);
+        }
+
+        $result = $this->getPagingByCustomSQL($sql . $whereSql, $pageSize, $paging);
+        $items  = $this->parseEntities($result);
+
+        // Get categories
+        if ($loadCategory) {
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+            $categories          = [];
+            $categories          = $modelCategory->getByModule($moduleName);
+            $modelCategoryObject->mapItems($items, $categories);
         }
 
         return $items;

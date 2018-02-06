@@ -1,8 +1,26 @@
 {% extends 'layout.tpl' %}
+
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
 {% endblock header %}
+
 {% block body %}
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-header">
+            <i class="fa fa-filter text-light-blue"></i>
+            <h3 class="box-title">{% lang article_filter = 'Bộ lọc' %}</h3>
+
+            <div class="btn-group btn-group-xs pull-right">
+                <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            {% include 'Article/search.form.tpl' %}
+        </div>
+    </div>
+</div>
+
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
@@ -26,7 +44,6 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            {% include 'Article/search.form.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div class="col-md-2">
                 <div id="sticker" class="btn-group">
@@ -70,7 +87,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <th style="width: 120px">
                                 <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
-                                    {{ LANG.t(REQUEST.vs(0) ~ '_published', "Thời gian ban hành") }}
+                                    {{ LANG.t(REQUEST.vs(0) ~ '_published', "Thời gian đăng bài") }}
                                 </a>
                             </th>
                         {% endif %}
@@ -207,6 +224,14 @@ $(document).ready(function() {
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     {% endif %}
+
+    // Apply select2 remote search
+    $vsAdmin.selectSearch({
+        container: $('#select-categories'),
+        url: '{{ MODULE_URL }}suggestCategories',
+        tags: true,
+        multiple: true
+    });
 });
 </script>
 {% endblock custom_js %}

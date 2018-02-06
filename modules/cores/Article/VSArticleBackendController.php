@@ -350,20 +350,39 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function search()
     {
-        $title = $this->request->get('title');
-        // Other filters
-        $extra = array(
-            'author' => $this->request->get('author'),
-            'from'   => $this->request->get('from'),
-            'to'     => $this->request->get('to'),
-        );
+        $title               = VSRequest::get('title');
+        $cateIds             = VSRequest::get('categories');
+        $extra               = [];
+        $searchingCategories = [];
+
+        if (!empty($cateIds)) {
+            foreach ($cateIds as $k => $id) {
+                if (!VSNumber::valid($id)) {
+                    unset($cateIds[$k]);
+                }
+            }
+
+            $searchingCategories = $this->modelCategory->getByIds($cateIds);
+        }
+
+        if (!empty(VSRequest::get('author'))) {
+            $extra['author'] = VSRequest::get('author');
+        }
+
+        if (!empty(VSRequest::get('from'))) {
+            $extra['from'] = VSRequest::get('from');
+        }
+
+        if (!empty(VSRequest::get('to'))) {
+            $extra['to'] = VSRequest::get('to');
+        }
 
         try {
-            if (VSSetting::s('article_separated_virtual_search', 1)) {
+            if (VSSetting::s('article_separated_virtual_search', 1) && !empty($title) && !empty($cateIds)) {
                 $extra['virtual'] = $this->request->vs(0);
             }
 
-            $list = $this->model->search($title, array(), $extra);
+            $list = $this->model->search($title, $cateIds, $extra);
 
             $categories          = $this->modelCategory->getByModule(VSRequest::vs(0));
             $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
@@ -387,10 +406,11 @@ class VSArticleBackendController extends VSControllerBackend
             VSFileHandler::requestFeatured('Article', VSArray::keys($list));
 
             $this->view->render('article/index', array(
-                'list'         => $list,
-                'authors'      => $authors,
-                'users'        => $users,
-                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+                'list'                => $list,
+                'authors'             => $authors,
+                'users'               => $users,
+                'searchingCategories' => $searchingCategories,
+                'paramsReturn'        => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -426,5 +446,26 @@ class VSArticleBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
+    }
+
+    public function suggestCategories()
+    {
+        $keyword = $this->request->get('keyword');
+
+        if (strlen($keyword) < 3) {
+            return [];
+        }
+
+        $categories = $this->modelCategory->suggest($keyword);
+        $result     = [];
+
+        foreach ($categories as $cate) {
+            $result[] = [
+                'id'   => $cate->getId(),
+                'text' => $cate->getTitle(),
+            ];
+        }
+
+        VSJson::response($result);
     }
 }
