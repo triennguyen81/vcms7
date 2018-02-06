@@ -137,8 +137,8 @@ class VSFileModel extends VSFile
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
             AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
 
-        if(true !== VS_ADMIN) {
-            $sql .= ' AND fd.'.$this->_prefixData.'is_approved = 1';
+        if (!defined('VS_ADMIN')) {
+            $sql .= ' AND fd.' . $this->_prefixData . 'is_approved = 1';
         }
 
         $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';
@@ -296,9 +296,11 @@ class VSFileModel extends VSFile
             return;
         }
 
-        $user = VSAdmin::getAuthenticated();
+        $user       = VSAdmin::getAuthenticated();
         $isApproved = 1;
-        if(!$user->hasPermission(VSRequest::vs(0).'/file/approve')) $isApproved = 0;
+        if (!$user->hasPermission(VSRequest::vs(0) . '/file/approve')) {
+            $isApproved = 0;
+        }
 
         foreach ($dataFiles['object'] as $object => $dataObject) {
             $virtualObject = $object;
