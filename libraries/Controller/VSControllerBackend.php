@@ -388,6 +388,10 @@ class VSControllerBackend extends VSController
                     $objects             = $model->getByIds($postData['chkId']);
 
                     foreach ($objects as $obj) {
+                        foreach ($postData['categories'] as $cateId) {
+                            $modelCategoryObject->removeFromItem($obj, $obj->getId(), $cateId);
+                        }
+
                         $modelCategoryObject->addToItem($postData['categories'], $obj);
                     }
 
