@@ -45,7 +45,7 @@
                 <span class="sr-only">Toggle Dropdown</span>
             </button>
             <ul class="dropdown-menu">
-                <li><a href="{{ MODULE_URL }}&category=" title="{% lang article_filter_cate_empty_title = 'Lọc các bài viết không có danh mục' %}">{% lang article_filter_cate_empty = 'Không có danh mục' %}</a></li>
+                <li><a href="{{ MODULE_URL }}&category=0" title="{% lang article_filter_cate_empty_title = 'Lọc các bài viết không có danh mục' %}">{% lang article_filter_cate_empty = 'Không có danh mục' %}</a></li>
             </ul>
         </div>
     </div>
