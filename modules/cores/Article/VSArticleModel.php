@@ -482,9 +482,7 @@ class VSArticleModel extends VSModelBackend
     public function getAll($filters = array())
     {
         if (isset($filters['category'])) {
-            if (is_numeric($filters['category'])) {
-                return $this->getByCategory($filters['category']);
-            }
+            return $this->getByCategory($filters['category']);
         }
 
         $isSearch = false;
@@ -576,12 +574,18 @@ class VSArticleModel extends VSModelBackend
             $categories = $modelCategory->getByModule($requestModule);
         }
 
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+        $sql = 'SELECT a.*,co.' . $this->_categoryObjectPrefix . 'object_id FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_categoryObjectTable . ' co
             ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . '
-            AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . '
-            WHERE co.' . $this->_categoryObjectPrefix . 'category_id =' . intval($categoryId) . '
-            ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
+            AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . ' WHERE ';
+
+        if (empty($categoryId)) {
+            $sql .= 'co.' . $this->_categoryObjectPrefix . 'object_id is null';
+        } else {
+            $sql .= 'co.' . $this->_categoryObjectPrefix . 'category_id=' . intval($categoryId);
+        }
+
+        $sql .= ' ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, null, $paging);
         $articles = array();

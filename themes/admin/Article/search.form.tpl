@@ -38,9 +38,16 @@
         </div>
     </div>
     <div class="col-md-1">
-        <button type="submit" class="btn btn-primary btn-search">
-        {% lang article_search = 'Lọc' %}
-        </button>
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary btn-search">{% lang article_search = 'Lọc' %}</button>
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="caret"></span>
+                <span class="sr-only">Toggle Dropdown</span>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a href="{{ MODULE_URL }}&category=" title="{% lang article_filter_cate_empty_title = 'Lọc các bài viết không có danh mục' %}">{% lang article_filter_cate_empty = 'Không có danh mục' %}</a></li>
+            </ul>
+        </div>
     </div>
     {% endif %}
 </div>
