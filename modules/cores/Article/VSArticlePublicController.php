@@ -449,7 +449,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-        if (VSSetting::s($moduleName . '_public_view_search_load_tags', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_view_search_load_tags', 0)) {
             $this->modelTag->loadByObjects($articles);
         }
 
