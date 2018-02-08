@@ -23,6 +23,34 @@ class VSNewsletterContentEntity extends VSEntity
         return '#' . $this->getId();
     }
 
+    public function getLink()
+    {
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+            $link     = $this->getLinkLang($langCode);
+
+            if (!empty($link)) {
+                return $link;
+            }
+        }
+
+        return '#' . $this->getId();
+    }
+
+    public function getTime()
+    {
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+            $time     = $this->getTimeLang($langCode);
+
+            if (!empty($time)) {
+                return $time;
+            }
+        }
+
+        return '#' . $this->getId();
+    }
+
     public function getTitleLang($langCode = null)
     {
         if (!empty($langCode) && !empty($this->__title[$langCode])) {
