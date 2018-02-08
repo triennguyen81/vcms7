@@ -2,7 +2,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
-var $page = 0;
+var $page = 1;
 $(window).scroll(function() {
    if($(window).scrollTop() + $(window).height() == $(document).height()) {
       $vsAdmin.post('{{ MODULE_URL }}loadpage',{
@@ -21,6 +21,7 @@ $(window).scroll(function() {
       $page++;
    }
 });
+
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 50, zIndex: 999});
     $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');

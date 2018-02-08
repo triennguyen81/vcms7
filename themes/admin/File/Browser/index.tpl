@@ -40,7 +40,7 @@
 							<th style="width: 120px">{% lang file_action = 'Tác vụ'  %}</th>
 						</tr>
 					</thead>
-					<tbody>
+					<tbody id="file-browser-body">
 					{% for folder in folders %}
 						<tr>
 							<td>&nbsp;</td>
