@@ -1,5 +1,5 @@
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vs.jquery.js"></script>
-{#<script type="text/javascript" src="{{ VENDOR_THEME_URL }}lazyload/lazyload.js"></script>#}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}lazyload/lazyload.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
@@ -9,7 +9,8 @@ $(window).scroll(function() {
       $vsAdmin.post('{{ MODULE_URL }}loadpage',{
           data: {
               folder_id: {{ currentFolder.getId }},
-              page: $page
+              page: $page,
+              select_type: '{{ browserSetting.limit(1)>1?'checkbox':'radio' }}'
           },
           success: function($response) {
               $('#file-browser-body').append($response.html);
@@ -26,7 +27,7 @@ $(window).scroll(function() {
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 
-    // lazyload();
+    lazyload();
 });
 
 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');

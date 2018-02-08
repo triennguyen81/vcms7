@@ -912,7 +912,6 @@ class VSFileBackendController extends VSControllerBackend
     public function postLoadPage() {
         VSJson::process(function(){
             $folderId = $this->request->post('folder_id');
-
             $folder = $this->modelFolder->getItem($folderId);
 
             $page = $this->request->post('page');
@@ -922,8 +921,16 @@ class VSFileBackendController extends VSControllerBackend
                 'start' => $start
             ));
 
-            $result['html'] = $this->view->render('File/index.files', array(
-                'files' => $files
+            $selectType = $this->request->post('select_type');
+            $template = 'File/index.files';
+            if(!empty($selectType)) {
+                $template = 'File/Browser/index.files';
+            }
+
+            if(empty($selectType)) $selectType = 'radio';
+            $result['html'] = $this->view->render($template, array(
+                'files' => $files,
+                'selectType' => $selectType
             ), false);
 
             return $result;
