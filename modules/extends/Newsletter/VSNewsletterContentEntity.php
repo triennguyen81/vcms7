@@ -34,7 +34,7 @@ class VSNewsletterContentEntity extends VSEntity
             }
         }
 
-        return '#' . $this->getId();
+        return '';
     }
 
     public function getTime()
@@ -48,7 +48,7 @@ class VSNewsletterContentEntity extends VSEntity
             }
         }
 
-        return '#' . $this->getId();
+        return '';
     }
 
     public function getTitleLang($langCode = null)
