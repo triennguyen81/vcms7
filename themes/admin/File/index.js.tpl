@@ -30,7 +30,7 @@ $(document).ready(function() {
         url: '{{ MODULE_URL }}folder/suggest{{ returnURL }}',
     });
 
-    lazyload();
+    // lazyload();
 });
 
 $('#btn-multi-move').click(function(){
