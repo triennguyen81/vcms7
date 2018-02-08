@@ -150,7 +150,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Category', $category->getId());
 
-        $vars             = array();
+        $vars             = [];
         $vars['category'] = $category;
         $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
@@ -180,13 +180,35 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        $filters = array(
-            'limit'  => $limit,
-            'paging' => true,
-        );
+        $filters = [];
+        $cateIds = [$categoryId];
 
-        $articles         = $this->model->getByCategories(array($categoryId), $filters);
-        $vars['articles'] = $articles;
+        // Load descendants categories
+        if (VSSetting::s($moduleName . '_category_load_descendants', 0)) {
+            $descendants = $this->modelCategory->getDescendants($categoryId);
+            if (!empty($descendants)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
+            }
+        }
+
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+            $filters['limit']  = VSSetting::s($moduleName . '_public_category_highlight_limit', 1);
+            $filters['status'] = VSArticleStatus::HIGHLIGHT;
+
+            $highlightArticles = $this->model->getByCategories($cateIds, $filters);
+
+            VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
+
+            $vars['highlightArticles'] = $highlightArticles;
+            $filters['ignore_ids']     = VSArray::keys($highlightArticles);
+
+            unset($filters['status']);
+        }
+
+        $filters['paging'] = true;
+        $filters['limit']  = $limit;
+        $articles          = $this->model->getByCategories($cateIds, $filters);
+        $vars['articles']  = $articles;
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
@@ -211,7 +233,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Set category nav
         if (VSSetting::s($moduleName . '_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            if (!VSSetting::s($moduleName . '_category_load_module_category', 0)) {
+            if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
                 // Remove root category
                 VSArray::shift($categoryPath);
             }
@@ -427,7 +449,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-        if (VSSetting::s($moduleName . '_public_view_search_load_tags', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_view_search_load_tags', 0)) {
             $this->modelTag->loadByObjects($articles);
         }
 

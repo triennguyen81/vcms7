@@ -106,7 +106,10 @@ class VSBannerBackendController extends VSControllerBackend
             } else {
                 $this->model->edit($banner->getId(), $data);
                 $bannerId = $banner->getId();
-                $msg      = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
+                $msg      = VSString::format(
+                    $this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"),
+                    $title, $id
+                );
             }
             $this->model->end();
 

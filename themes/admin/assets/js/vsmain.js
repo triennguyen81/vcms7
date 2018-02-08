@@ -331,6 +331,7 @@ $vsAdmin = {
 
         if(!$vsSystem.isDefined($data.placeholder)) $data.placeholder = '';
         if(!$vsSystem.isDefined($data.tags)) $data.tags = false;
+        if(!$vsSystem.isDefined($data.multiple)) $data.multiple = false;
         if(!$vsSystem.isDefined($data.tokenSeparators)) $data.tokenSeparators = [','];
         if(!$vsSystem.isDefined($data.minimumInputLength)) $data.minimumInputLength = 3;
         if(!$vsSystem.isDefined($data.cache)) $data.cache = true;
@@ -339,6 +340,7 @@ $vsAdmin = {
             language: $data.language,
             placeholder: $data.placeholder,
             tags: $data.tags,
+            multiple: $data.multiple,
             tokenSeparators: $data.tokenSeparators,
     		createTag: function ($params) {
     		    var $term = $.trim($params.term);

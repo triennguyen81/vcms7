@@ -135,7 +135,13 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ') ORDER BY fd.' . $this->_prefixData . 'order DESC';
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+
+        if (!defined('VS_ADMIN')) {
+            $sql .= ' AND fd.' . $this->_prefixData . 'is_approved = 1';
+        }
+
+        $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';
         $data = $this->query($sql);
 
         $listFileData = array();
@@ -290,6 +296,12 @@ class VSFileModel extends VSFile
             return;
         }
 
+        $user       = VSAdmin::getAuthenticated();
+        $isApproved = 1;
+        if (!$user->hasPermission(VSRequest::vs(0) . '/file/approve')) {
+            $isApproved = 0;
+        }
+
         foreach ($dataFiles['object'] as $object => $dataObject) {
             $virtualObject = $object;
             $object        = VSVirtual::translateModule($object);
@@ -305,6 +317,7 @@ class VSFileModel extends VSFile
                     $dataFile['object_type'] = $object;
                     $dataFile['object_id']   = $item->getId();
                     $dataFile['group']       = $group;
+                    $dataFile['is_approved'] = $isApproved;
 
                     try {
                         $file = $this->getItem($dataFile['file_id']);

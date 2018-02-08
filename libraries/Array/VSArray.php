@@ -235,7 +235,7 @@ class VSArray
     /**
      * Remove elements of array by specific keys.
      * @param  array $array
-     * @param  array  $keys - List of keys to remove.
+     * @param  array $keys - List of keys to remove.
      * @return array
      */
     public static function removeKeys(&$array, $keys = array())

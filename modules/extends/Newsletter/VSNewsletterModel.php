@@ -63,15 +63,18 @@ class VSNewsletterModel extends VSModelBackend
      */
     public function getAll($getDisabled = true)
     {
-        $arrWhere = array(
+        $arrWhere = [
             $this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
-        );
+        ];
 
         if (!$getDisabled) {
             $arrWhere[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $data = $this->getPaging(array('where' => $arrWhere));
+        $data = $this->getPaging([
+            'where' => $arrWhere,
+            'order' => $this->_primaryKey . ' DESC',
+        ]);
 
         return $this->parseEntities($data);
     }

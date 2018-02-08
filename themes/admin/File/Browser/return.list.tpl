@@ -1,3 +1,5 @@
+{% set canApprove = 0 %}
+{% if ADMIN.hasPermission(REQUEST.vs(0)~'/file/approve') %}{% set canApprove = 1 %}{% endif %}
 {% set isReponsive = (browserSetting.limit(1) > 1) and browserSetting.responsive %}
 {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
 {% set browserObject = browserSetting.object|lower %}
@@ -7,7 +9,15 @@
 {% else %}
 	<div class="file-container col-md-12">
 {% endif %}
-		<div class="thumbnail{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' featured' }}">
+		{% if fileData.isApproved == 0 %}
+		<div class="file-approving-container">
+			<div class="file-approving-text">
+				<h4 class="text-red">File đang chờ xét duyệt</h4>
+				{% if canApprove %}<button type="button" data-id="{{ fid }}" class="file-btn-approve btn btn-info"><i class="fa fa-check-circle"></i> Duyệt</button>{% endif %}
+			</div>
+		</div>
+		{% endif %}
+		<div class="thumbnail{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' featured' }}{{ fileData.isApproved?'':' file-not-approved' }}">
 			<input data-file-id="{{ fileData.file.getId }}" class="file-selected"{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][file_id]" value="{{ fileData.file.getId }}"{% endif %} type="hidden" />
 	        <div class="file_image">
 				{% if fileData.file.getExtension in fileIcon|keys %}

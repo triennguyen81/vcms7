@@ -726,9 +726,9 @@ class VSInstallerData
         }
 
         if(!empty($this->__dropIndexs)) {
-            foreach ($this->__dropIndexs as $table => $indexs) {
-                $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
-            }
+            // foreach ($this->__dropIndexs as $table => $indexs) {
+            //     $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
+            // }
         }
 
         // Update tables

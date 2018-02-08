@@ -452,7 +452,7 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = $filters['limit'];
         }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit, false);
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = $this->parseEntities($data);
 
@@ -496,13 +496,23 @@ class VSArticlePublicModel extends VSModelPublic
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
         'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . ' ' .
-        'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . implode(',', $ids) . ') ' .
+        'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
         'AND ' . $this->_fieldPrefix . 'status > 0';
 
         if (!empty($filters['ignore_id'])) {
             $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
         }
+
+        if (!empty($filters['ignore_ids']) && VSArray::valid($filters['ignore_ids'])) {
+            $sql .= ' AND a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
+        }
+
+        if (!empty($filters['status'])) {
+            $sql .= ' AND a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
+        }
+
+        $sql .= ' GROUP BY a.' . $this->_primaryKey;
 
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';

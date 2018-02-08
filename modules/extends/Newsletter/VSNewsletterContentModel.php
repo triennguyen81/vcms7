@@ -103,7 +103,7 @@ class VSNewsletterContentModel extends VSModelBackend
             return [];
         }
 
-        $conditions = ['n.' . $this->_fieldPrefix . $this->_newsletterId => intval($newsletterId)];
+        $conditions = ['n.' . $this->_fieldPrefix . $this->_newsletterId . '=' . intval($newsletterId)];
 
         if (isset($filters['status'])) {
             $conditions[] = 'n.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
@@ -121,7 +121,7 @@ class VSNewsletterContentModel extends VSModelBackend
                 ORDER BY n.' . $this->_fieldPrefix . 'order DESC,n.' . $this->_primaryKey . ' DESC' . (empty($filters['limit']) ? '' : ' LIMIT 0,' . $limit);
         }
 
-        $unionSql = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l';
+        $unionSql = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l ORDER BY l.' . $this->_fieldPrefix . 'order DESC,l.' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($unionSql);
 
@@ -150,10 +150,6 @@ class VSNewsletterContentModel extends VSModelBackend
 
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
             $langCode = $lang->getCode();
-
-            if ($langCode == $data['lang']) {
-                continue;
-            }
 
             $contentData[$this->_langPrefix . 'lang'] = $langCode;
 
@@ -190,10 +186,6 @@ class VSNewsletterContentModel extends VSModelBackend
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
             $contentData = [];
             $langCode    = $lang->getCode();
-
-            if ($langCode == VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
-                continue;
-            }
 
             if (isset($data['title_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];

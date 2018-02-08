@@ -1,5 +1,5 @@
 {# Render items when select related articles on pop up #}
-{% for key,item in items %}
+{% for key,item in articleItems %}
 <div class="col-md-4 article-item">
     {% if not objectId %}<input type="hidden" name="article_ids[]" value="{{ item.getId }}" />{% endif %}
     <input type="hidden" name="ignore_article_ids[]" value="{{ item.getId }}" />
@@ -15,7 +15,7 @@
                 <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
                 {{ item.getPublishedAt|date('d/m/Y H:i:s') }}
                 <div class="pull-right">
-                    <button data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
+                    <button data-object-id="{{ objectId }}" data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
                 </div>
                 </div>
             </div>

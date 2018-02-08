@@ -9,13 +9,46 @@ class VSNewsletterContentEntity extends VSEntity
     private $__link  = array();
     private $__time  = array();
 
-    /**
-     * __construct
-     * @return void
-     */
-    public function __construct()
+    public function getTitle()
     {
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+            $title    = $this->getTitleLang($langCode);
 
+            if (!empty($title)) {
+                return $title;
+            }
+        }
+
+        return '#' . $this->getId();
+    }
+
+    public function getLink()
+    {
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+            $link     = $this->getLinkLang($langCode);
+
+            if (!empty($link)) {
+                return $link;
+            }
+        }
+
+        return '';
+    }
+
+    public function getTime()
+    {
+        foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
+            $langCode = $lang->getCode();
+            $time     = $this->getTimeLang($langCode);
+
+            if (!empty($time)) {
+                return $time;
+            }
+        }
+
+        return '';
     }
 
     public function getTitleLang($langCode = null)

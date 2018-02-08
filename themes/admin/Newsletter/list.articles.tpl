@@ -2,7 +2,7 @@
 <input type="hidden" name="object" value="article">
 <table class="table dataTable table-responsive table-hover table-striped" style="margin-top: 5px">
 <tbody>
-{% for key,item in items %}
+{% for key,item in articleItems %}
 <tr class="article-item">
     <td style="width: 160px">
         <input type="hidden" name="object_ids[]" value="{{ item.getId }}" />

@@ -175,10 +175,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         $item = $this->_checkRequestId($this->modelContent);
 
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'link'  => 'required',
-        ), false);
+        $data = $this->validate->run($this->request->post(), [], false);
 
         $errors = $this->validate->getErrors($this);
 

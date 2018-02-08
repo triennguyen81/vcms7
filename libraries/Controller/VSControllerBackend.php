@@ -278,7 +278,7 @@ class VSControllerBackend extends VSController
         if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging', $paging);
 
-            $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+            $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
             if (!empty($params)) {
                 $this->view->addGlobal('paramString', VSURL::serialize($params));
             }
@@ -378,11 +378,73 @@ class VSControllerBackend extends VSController
             }
         }
 
-        if (!empty(VSRequest::get('return'))) {
-            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+        if (!empty($postData['action_multi_change_status'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (!isset($postData['status'])) {
+                    VSAlert::setError($this->lang->t('global_multi_change_status_empty_status', 'Không có trạng thái nào được chọn để thay đổi.'));
+                } else {
+                    foreach ($postData['chkId'] as $k => $v) {
+                        $model->updateStatus($v, intval($postData['status']));
+                    }
+
+                    VSAlert::setSuccess($this->lang->t('global_multi_change_status_success', 'Thay đổi trạng thái các đối tượng đã chọn thành công.'));
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_change_status_empty', 'Không có đối tượng nào được chọn để thay đổi trạng thái.'));
+            }
         }
 
-        VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
+        if (!empty($postData['action_multi_add_cates'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (empty($postData['categories'])) {
+                    VSAlert::setError($this->lang->t('global_multi_add_cates_empty_cate', 'Không có danh mục nào được chọn để thêm.'));
+                } else {
+                    $modelCategory       = VSModel::load('Category');
+                    $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                    $objects             = $model->getByIds($postData['chkId']);
+
+                    foreach ($objects as $obj) {
+                        foreach ($postData['categories'] as $cateId) {
+                            $modelCategoryObject->removeFromItem($obj, $obj->getId(), $cateId);
+                        }
+
+                        $modelCategoryObject->addToItem($postData['categories'], $obj);
+                    }
+
+                    VSAlert::setSuccess($this->lang->t('global_multi_add_cates_success', 'Thêm danh mục vào các đối tượng thành công.'));
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_add_cates_empty', 'Không có đối tượng nào được chọn để thêm danh mục.'));
+            }
+        }
+
+        if (!empty($postData['action_multi_edit_cates'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (empty($postData['categories'])) {
+                    VSAlert::setError($this->lang->t('global_multi_edit_cates_empty_cate', 'Không có danh mục nào được chọn để thay đổi.'));
+                } else {
+                    $modelCategory       = VSModel::load('Category');
+                    $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                    $objects             = $model->getByIds($postData['chkId']);
+
+                    if ($modelCategoryObject->removeObjects($objects)) {
+                        foreach ($objects as $obj) {
+                            $modelCategoryObject->addToItem($postData['categories'], $obj);
+                        }
+
+                        VSAlert::setSuccess($this->lang->t('global_multi_edit_cates_success', 'Thay đổi danh mục của các đối tượng đã chọn thành công.'));
+                    }
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_edit_cates_empty', 'Không có đối tượng nào được chọn để thay đổi danh mục.'));
+            }
+        }
+
+        if (!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', '') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . $urlSuffix . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function disable()

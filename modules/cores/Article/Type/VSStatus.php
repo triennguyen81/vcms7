@@ -9,8 +9,17 @@
  * @since VCMS 7.5, Article 1.5.2
  */
 
-class VSArticleStatus {
-    const DISABLE = 0;
-    const ACTIVE = 1;
-    const ON_HOME = 2;
+class VSArticleStatus
+{
+    const DISABLE   = 0;
+    const ACTIVE    = 1;
+    const ON_HOME   = 2;
+    const HIGHLIGHT = 3;
+
+    const STATUS = array(
+        self::DISABLE   => 'Vô hiệu hóa',
+        self::ACTIVE    => 'Kích hoạt',
+        self::ON_HOME   => 'Hiển thị trang chủ',
+        self::HIGHLIGHT => 'Nổi bật',
+    );
 }
