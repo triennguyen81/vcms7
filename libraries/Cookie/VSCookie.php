@@ -33,7 +33,11 @@ class VSCookie
             $token = VSPassword::hash(VSString::random());
         }
         // Set cookie secure with request schema
-        self::$__secure = $_SERVER['REQUEST_SCHEME']=='https'?true:false;
+        self::$__secure = false;
+
+        if(VSString::has(BASE_URL,'https')) {
+            self::$__secure = true;
+        }
 
         self::set(self::VS_COOKIE_NAME, $token, 60*24*30);
     }
