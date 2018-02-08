@@ -460,7 +460,13 @@ class VSFileModel extends VSFile
             $conditions[] = 'f.' . $this->_primaryKey . ' NOT IN (' . $stringIgnoreIds . ')';
         }
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        // Default start index
+        $start = 0;
+        if(!empty($filters['start'])) $start = $filters['start'];
+
+        $pageSize = 30;
+
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions).' LIMIT '.$start.',30';
         $data = $this->query($sql);
 
         $files = array();

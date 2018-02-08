@@ -894,6 +894,27 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->render($theme, $data);
     }
 
+    public function postLoadPage() {
+        VSJson::process(function(){
+            $folderId = $this->request->post('folder_id');
+
+            $folder = $this->modelFolder->getItem($folderId);
+
+            $page = $this->request->post('page');
+            $start = $page*30;
+
+            $files   = $this->model->getByFolder($folder, array(
+                'start' => $start
+            ));
+
+            $result['html'] = $this->view->render('File/index.files', array(
+                'files' => $files
+            ), false);
+
+            return $result;
+        });
+    }
+
     private function __getFolderData()
     {
         $requestFolderId = $this->request->vs(2);
