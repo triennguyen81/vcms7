@@ -459,7 +459,10 @@ class VSArticleBackendController extends VSControllerBackend
 
         $rootCategory = $this->modelCategory->getModuleRoot(VSRequest::vs(0));
         $categories   = $this->modelCategory->suggest($keyword, '', VSSetting::s(VSRequest::vs(0) . '_suggest_categories_limit', 10), $rootCategory);
-        $result       = [];
+        $result       = [[
+            'id'   => $rootCategory->getId(),
+            'text' => $this->lang->t('category_root_title', 'Danh mục gốc'),
+        ]];
 
         foreach ($categories as $cate) {
             $result[] = [
