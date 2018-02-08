@@ -7,7 +7,7 @@
 {% block custom_css %}
 <style type="text/css">
 .sticky-wrapper {
-    width: 600px
+    width: 100%
 }
 </style>
 {% endblock %}
@@ -55,34 +55,53 @@
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div id="sticker">
                 <div class="col-md-12">
-                    <div class="btn-group">
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                    {% endif %}
-                    {# hasperm REQUEST.vs(0)~'/changestatus' %}
-                        <hasperm>
-                            <select name="status" class="form-control">
-                                <option>-- {% lang noedit global_select_status_option = 'Chọn trạng thái cần thay đổi' %} --</option>
-                            </select>
-                        </hasperm>
-                    {% endperm #}
-                    {% hasperm REQUEST.vs(0)~'/delete' %}
-                        <hasperm>
-                            <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                        </hasperm>
+                    <div class="col-md-1">
+                        <div class="btn-group">
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                            <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
+                        {% endif %}
+                        {% hasperm REQUEST.vs(0)~'/delete' %}
+                            <hasperm>
+                                <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                            </hasperm>
+                        {% endperm %}
+                        </div>
+                    </div>
+                    {% hasperm REQUEST.vs(0)~'/changestatus' %}
+                    <hasperm>
+                        <div class="col-md-2">
+                            <div class="input-group">
+                                <select name="status" class="form-control">
+                                    <option>-- {% lang noedit global_select_status_option = 'Chọn trạng thái cần thay đổi' %} --</option>
+                                    <option value="1">{% lang article_active = 'Kích hoạt' %}</option>
+                                    <option value="0">{% lang article_hide = 'Ẩn' %}</option>
+                                    {% if SETTING.s(REQUEST.vs(0) ~ '_status_home', 0) %}
+                                        <option value="{{ constant('VSArticleStatus::ON_HOME') }}">{% lang article_status_home = 'Trang chủ' %}</option>
+                                    {% endif %}
+                                    {% if SETTING.s(REQUEST.vs(0) ~ '_status_highlight', 0) %}
+                                        <option value="{{ constant('VSArticleStatus::HIGHLIGHT') }}">{% lang article_status_highlight = 'Nổi bật' %}</option>
+                                    {% endif %}
+                                </select>
+                                <span class="input-group-btn">
+                                    <button name="action_multi_change_status" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_status_title = 'Cập nhật trạng thái' %}"><i class="fa fa-toggle-on"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </hasperm>
                     {% endperm %}
                     {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
-                        <hasperm>
-                            <div class="input-group pull-right" style="margin-left: 10px">
-                                <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" style="width: 400px"></select>
-                                <span class="input-group-btn inline">
+                    <hasperm>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}"></select>
+                                <span class="input-group-btn">
                                     <button name="action_multi_add_cates" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_add_cates_title = 'Thêm vào các danh mục đã chọn' %}"><i class="fa fa-plus-circle"></i></button>
                                     <button name="action_multi_edit_cates" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_edit_cates_title = 'Chuyển đến danh mục đã chọn' %}"><i class="fa fa-edit"></i></button>
                                 </span>
                             </div>
-                        </hasperm>
+                        </div>
+                    </hasperm>
                     {% endperm %}
-                    </div>
                 </div>
             </div>
 

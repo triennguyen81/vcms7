@@ -380,7 +380,7 @@ class VSControllerBackend extends VSController
 
         if (!empty($postData['action_multi_change_status'])) {
             if (isset($postData['chkId']) && !empty($postData['chkId'])) {
-                if (empty($postData['status'])) {
+                if (!isset($postData['status'])) {
                     VSAlert::setError($this->lang->t('global_multi_change_status_empty_status', 'Không có trạng thái nào được chọn để thay đổi.'));
                 } else {
                     foreach ($postData['chkId'] as $k => $v) {
