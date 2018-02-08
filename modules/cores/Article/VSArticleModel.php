@@ -481,8 +481,13 @@ class VSArticleModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
+        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
         if (isset($filters['category'])) {
-            return $this->getByCategory($filters['category']);
+            return $this->getByCategory($filters['category'], $limit);
         }
 
         $isSearch = false;
@@ -543,11 +548,6 @@ class VSArticleModel extends VSModelBackend
             }
         }
 
-        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
-        if (!empty($filters['limit'])) {
-            $limit = $filters['limit'];
-        }
-
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];
@@ -563,7 +563,7 @@ class VSArticleModel extends VSModelBackend
         return $articles;
     }
 
-    public function getByCategory($categoryId = 0, $paging = true)
+    public function getByCategory($categoryId = 0, $paging = true, $limit = 0)
     {
         $modelCategory       = VSModel::load('Category');
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
@@ -587,7 +587,11 @@ class VSArticleModel extends VSModelBackend
 
         $sql .= ' ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
-        $data     = $this->getPagingByCustomSQL($sql, null, $paging);
+        if (empty($limit)) {
+            $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        }
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $articles = array();
 
         foreach ($data as $k => $v) {
