@@ -251,9 +251,10 @@ class VSArticleBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Article', VSArray::keys($list));
 
         $this->view->make(array(
-            'list'    => $list,
-            'authors' => $authors,
-            'users'   => $users,
+            'list'         => $list,
+            'authors'      => $authors,
+            'users'        => $users,
+            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
         ));
     }
 
