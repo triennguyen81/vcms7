@@ -569,7 +569,7 @@ class VSArticleModel extends VSModelBackend
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $requestModule = VSRequest::vs(0);
-        $categories    = array();
+        $categories    = [];
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
             $categories = $modelCategory->getByModule($requestModule);
         }
@@ -580,7 +580,9 @@ class VSArticleModel extends VSModelBackend
             AND co.' . $this->_categoryObjectPrefix . 'object_type =' . $this->doQuote('Article') . ' WHERE ';
 
         if (empty($categoryId)) {
-            $sql .= 'co.' . $this->_categoryObjectPrefix . 'object_id is null';
+            $sql .= 'co.' . $this->_categoryObjectPrefix . 'object_id is null ' .
+            'AND a.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) .
+            ' AND a.' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote($requestModule);
         } else {
             $sql .= 'co.' . $this->_categoryObjectPrefix . 'category_id=' . intval($categoryId);
         }
