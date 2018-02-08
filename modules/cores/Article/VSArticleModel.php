@@ -527,6 +527,10 @@ class VSArticleModel extends VSModelBackend
             $condition[] = 'a.' . $this->_fieldPrefix . 'author_id=' . intval($filters['author']);
         }
 
+        if (isset($filters['status'])) {
+            $condition[] = 'a.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
+        }
+
         /**
          * For sorting
          */

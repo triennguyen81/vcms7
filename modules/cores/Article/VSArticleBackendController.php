@@ -227,16 +227,22 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('permission/denied');
         }
 
-        $filters = array(
+        $filters = [
             'author'   => $this->request->get('author'),
-            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
+            'sort'     => [
+                $this->request->get('sort') => $this->request->get('order'),
+            ],
             'category' => $this->request->get('category'),
             'paging'   => true,
-        );
+        ];
+
+        if (VSRequest::get('status') != '') {
+            $filters['status'] = intval(VSRequest::get('status'));
+        }
 
         $list = $this->model->getAll($filters);
 
-        $authorIds = array();
+        $authorIds = [];
         foreach ($list as $article) {
             $authorIds[] = intval($article->getAuthorId());
         }

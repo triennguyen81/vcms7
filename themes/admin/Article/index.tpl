@@ -13,6 +13,7 @@
 {% endblock %}
 
 {% block body %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
@@ -28,6 +29,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <div class="col-md-12">
     <div class="box">

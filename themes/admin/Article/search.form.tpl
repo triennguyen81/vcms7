@@ -1,6 +1,5 @@
 <form action="{{ MODULE_URL }}search" method="post">
 <div class="picker-container row">
-    {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
     <div class="col-md-3">
         <input name="title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
@@ -46,9 +45,15 @@
             </button>
             <ul class="dropdown-menu">
                 <li><a href="{{ MODULE_URL }}&category=0" title="{% lang article_filter_cate_empty_title = 'Lọc các bài viết không có danh mục' %}">{% lang article_filter_cate_empty = 'Không có danh mục' %}</a></li>
+                {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
+                    <li><a href="{{ MODULE_URL }}&status={{ constant('VSArticleStatus::ON_HOME') }}" title="{% lang article_filter_status_home_title = 'Lọc các bài viết hiển thị trên trang chủ' %}">{% lang article_filter_status_home = 'Hiển thị trang chủ' %}</a></li>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0)~'_status_highlight',0) %}
+                    <li><a href="{{ MODULE_URL }}&status={{ constant('VSArticleStatus::HIGHLIGHT') }}" title="{% lang article_filter_status_highlight_title = 'Lọc các bài viết nổi bật' %}">{% lang article_status_highlight = 'Nổi bật' %}</a></li>
+                {% endif %}
+                <li><a href="{{ MODULE_URL }}&status=0" title="{% lang article_filter_status_disable_title = 'Lọc các bài viết ẩn' %}">{% lang article_filter_status_disable = 'Trạng thái ẩn' %}</a></li>
             </ul>
         </div>
     </div>
-    {% endif %}
 </div>
 </form>
