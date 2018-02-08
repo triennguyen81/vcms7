@@ -151,10 +151,6 @@ class VSNewsletterContentModel extends VSModelBackend
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
             $langCode = $lang->getCode();
 
-            if ($langCode == $data['lang']) {
-                continue;
-            }
-
             $contentData[$this->_langPrefix . 'lang'] = $langCode;
 
             if (!empty($data['title_' . $langCode])) {
@@ -190,10 +186,6 @@ class VSNewsletterContentModel extends VSModelBackend
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
             $contentData = [];
             $langCode    = $lang->getCode();
-
-            if ($langCode == VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
-                continue;
-            }
 
             if (isset($data['title_' . $langCode])) {
                 $contentData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
