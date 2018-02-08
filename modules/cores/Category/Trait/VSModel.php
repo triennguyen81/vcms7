@@ -18,7 +18,7 @@ trait VSCategoryModelTrait
      * @param  integer $limit
      * @return array - List of VSCategoryEntity
      */
-    public function suggest($keyword = '', $ingoreIds = '', $limit = 30)
+    public function suggest($keyword = '', $ingoreIds = '', $limit = 30, $root = 0)
     {
         $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%' . $keyword . '%');
@@ -26,6 +26,11 @@ trait VSCategoryModelTrait
 
         if (!empty($ignoreIds)) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
+
+        if ($root instanceof VSCategoryEntity) {
+            $conditions[] = $this->_fieldPrefix . 'left > ' . $root->getLeft() .
+            ' AND ' . $this->_fieldPrefix . 'right < ' . $root->getRight();
         }
 
         $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
