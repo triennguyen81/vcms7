@@ -20,7 +20,7 @@ class VSNewsletterContentEntity extends VSEntity
             }
         }
 
-        return '';
+        return '#' . $this->getId();
     }
 
     public function getTitleLang($langCode = null)
