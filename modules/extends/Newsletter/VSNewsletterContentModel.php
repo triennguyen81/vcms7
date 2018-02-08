@@ -121,7 +121,7 @@ class VSNewsletterContentModel extends VSModelBackend
                 ORDER BY n.' . $this->_fieldPrefix . 'order DESC,n.' . $this->_primaryKey . ' DESC' . (empty($filters['limit']) ? '' : ' LIMIT 0,' . $limit);
         }
 
-        $unionSql = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l';
+        $unionSql = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l ORDER BY l.' . $this->_fieldPrefix . 'order DESC,l.' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($unionSql);
 
