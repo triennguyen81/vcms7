@@ -103,7 +103,7 @@ class VSNewsletterContentModel extends VSModelBackend
             return [];
         }
 
-        $conditions = ['n.' . $this->_fieldPrefix . $this->_newsletterId => intval($newsletterId)];
+        $conditions = ['n.' . $this->_fieldPrefix . $this->_newsletterId . '=' . intval($newsletterId)];
 
         if (isset($filters['status'])) {
             $conditions[] = 'n.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
