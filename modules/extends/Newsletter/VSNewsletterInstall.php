@@ -64,9 +64,9 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('newsletter_contents')
                 ->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('newsletter_id')->setInt(11)->notNull()->unsigned()
-                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
+                /*->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
                 ->addColumn('link')->setText()->addComment('Liên kết URL')
-                ->addColumn('time')->setVarchar(128)->addComment('Thời gian của nội dung')
+                ->addColumn('time')->setVarchar(128)->addComment('Thời gian của nội dung')*/
                 ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('newsletter_id', 'id', 'newsletters')->fkDelete('CASCADE')->fkUpdate('CASCADE')

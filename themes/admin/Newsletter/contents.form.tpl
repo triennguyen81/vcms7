@@ -30,17 +30,17 @@
             <div class="tab-content">
                 <div id="content-{{ LANG.getContentLanguage.getCode }}" class="tab-pane active">
                 	<div class="form-group">
-                        <label for="title">{% lang newsletter_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="" value="{{ item.getTitle }}">
+                        <label for="title">{% lang newsletter_title = 'Tiêu đề' %}</small></label>
+                        <input type="text" class="form-control inputSlug" id="title" name="title_{{ LANG.getContentLanguage.getCode }}" placeholder="" value="{{ item.getTitleLang(LANG.getContentLanguage.getCode) }}">
                     </div>
                     <div class="form-group">
-                        <label for="link">{% lang newsletter_link = 'URL liên kết đến nội dung này' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control" id="link" name="link" placeholder="" value="{{ item.getLink }}"/>
+                        <label for="link">{% lang newsletter_link = 'URL liên kết đến nội dung này' %}</label>
+                        <input type="text" class="form-control" id="link" name="link_{{ LANG.getContentLanguage.getCode }}" placeholder="" value="{{ item.getLinkLang(LANG.getContentLanguage.getCode) }}"/>
                         <p class="help-block">{% lang newsletter_link_help = 'Định dạng hợp lệ là http://...' %}</p>
                     </div>
                     <div class="form-group">
                         <label for="time">{% lang newsletter_time = 'Thời gian' %}</label>
-                        <input value="{{ item.getTime }}" type="text" id="time" name="time" class="form-control" />
+                        <input value="{{ item.getTimeLang(LANG.getContentLanguage.getCode) }}" type="text" id="time" name="time_{{ LANG.getContentLanguage.getCode }}" class="form-control" />
                     </div>
                     <div class="form-group">
                         <label for="order">{% lang newsletter_order = 'Thứ tự' %}</label>

@@ -102,7 +102,8 @@
                                 <input name="chkAll" id="chkAllContentCate{{ cate.getId }}" class="minimal" type="checkbox">
                             </div>
                         </th>
-                        <th class="sorting">{% lang newsletter_title = 'Tiêu đề' %}</a></th>
+                        <th>#</th>
+                        <th>{% lang newsletter_title = 'Tiêu đề' %}</a></th>
                         <th style="width: 100px">
                             {% lang global_order = 'Thứ tự' %}
                         </th>
@@ -123,12 +124,8 @@
                         <td>
                             <input name="chkId[]" class="minimal chkContentCate{{ cate.getId }}" type="checkbox" value="{{ row.getId }}">
                         </td>
-                        <td>
-                            <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateContentField" href="javascript:void(0);">{{ row.getTitle }}</a>
-                            {% if row.getTime is not empty %}
-                                <br>{{ row.getTime }}
-                            {% endif %}
-                        </td>
+                        <td>{{ row.getId }}</td>
+                        <td>{{ row.getTitle }}</td>
                         <td>
                             <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
