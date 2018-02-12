@@ -37,9 +37,9 @@
         </div>
     </div>
     <div class="col-md-1">
-        <div class="btn-group">
+        <div class="btn-group" style="right: 10px;">
             <button type="submit" class="btn btn-primary btn-search">{% lang article_search = 'Lọc' %}</button>
-            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="position: absolute;">
                 <span class="caret"></span>
                 <span class="sr-only">Toggle Dropdown</span>
             </button>
