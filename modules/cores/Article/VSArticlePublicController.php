@@ -361,6 +361,15 @@ class VSArticlePublicController extends VSControllerPublic
 
             $titleTag = $article->getTitleTag() ? $article->getTitleTag() : $article->getTitle();
             $this->view->setTitleTag($titleTag);
+            // Generate meta description
+            $metaDescription = $article->getDescription();
+            // If user not input meta description, get article introduction
+            if(empty($metaDescription)) $metaDescription = $article->getIntro();
+            // If user also not input introduction, cut it from the beginning of content
+            if(empty($metaDescription)) $metaDescription = VSString::safeTruncate(
+                VSString::stripTags($article->getContent()), 320, ''
+            );
+
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL

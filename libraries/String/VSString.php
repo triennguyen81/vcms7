@@ -908,6 +908,16 @@ class VSString implements VSInterfaceLibrary
         return mb_decode_numericentity($str, $convmap, "UTF-8");
     }
 
+    /**
+     * Strip all HTML tags of a string.
+     * @param  string $string    - String to strip its HTML tags.
+     * @param  string $allowTags - Allowable tags, these specified tags will not be stripped.
+     * @return string - Content after stripped HTML.
+     */
+    public static function stripTags($string, $allowTags = '') {
+        return strip_tags($string, $allowTags);
+    }
+
     public static function safeTruncate($string, $length, $substr = '...')
     {
         return S::create($string)->safeTruncate($length, $substr)->__toString();
