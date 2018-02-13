@@ -370,7 +370,7 @@ class VSArticlePublicController extends VSControllerPublic
                 VSString::stripTags($article->getContent()), 320, ''
             );
 
-            $this->view->setMetaDescription($article->getDescription());
+            $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
             $canonical = VSURL::base() . $article->getItemSlug();
