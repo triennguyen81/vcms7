@@ -598,12 +598,8 @@ class VSArticleModel extends VSModelBackend
         }
 
         $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
-        $articles = array();
 
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
-        }
+        $articles = $this->parseEntities($data);
 
         $modelCategoryObject->mapItems($articles, $categories);
 
