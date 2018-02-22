@@ -347,18 +347,19 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $excel->setActiveSheetIndex(0)
                 ->setCellValue('A' . $rowCount, $rowCount - 1)
                 ->setCellValue('B' . $rowCount, $price->keyword()->getKeyword())
-                ->setCellValue('C' . $rowCount, $price->getVolume())
-                ->setCellValue('D' . $rowCount, $price->getCpc())
+                ->setCellValue('C' . $rowCount, VSNumber::format($price->getVolume()))
+                ->setCellValue('D' . $rowCount, VSNumber::format($price->getCpc()))
                 ->setCellValue('E' . $rowCount, $price->getDifficulty() * 2)
                 ->setCellValue('F' . $rowCount, $price->getPosition())
-                ->setCellValue('G' . $rowCount, $price->getPositionPrice())
-                ->setCellValue('H' . $rowCount, $price->getPositionPrice() * 0.15)
-                ->setCellValue('I' . $rowCount, $price->getPositionPrice() * 1.8)
-                ->setCellValue('J' . $rowCount, $price->getPositionPrice() * 0.15 * 1.8);
+                ->setCellValue('G' . $rowCount, VSNumber::format($price->getPositionPrice()))
+                ->setCellValue('H' . $rowCount, VSNumber::format($price->maintainPrice()))
+                ->setCellValue('I' . $rowCount, VSNumber::format($price->priceAtPosition(5)))
+                ->setCellValue('J' . $rowCount, VSNumber::format($price->maintainPrice(5)));
             $rowCount++;
         }
 
-        $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'));
+        $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'))
+            ->getStyle('C2:J'.($rowCount-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
         $fileName = $website->getDomain() . ' - ' . $this->lang->t('seoservice_quotation_excel_filename', 'Báo giá SEO');
         VSFileTypeExcel::download($fileName, $excel);
     }
@@ -561,7 +562,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                     'seoservice_no_keyword'
                 );
             }
-            
+
             $modelSlack   = VSModel::load('Slack');
             $slackAccount = $modelSlack->getByAdminId($this->admin->getId());
             if (false !== $slackAccount) {
