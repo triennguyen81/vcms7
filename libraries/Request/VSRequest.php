@@ -30,6 +30,9 @@ class VSRequest implements VSInterfaceLibrary
      * @var string
      */
     const OVERRIDE = 'HTTP_X_HTTP_METHOD_OVERRIDE';
+    
+    const TRANSPORT_SOCKET = 'Requests_Transport_fsockopen';
+    const TRANSPORT_CURL = 'Requests_Transport_cURL';
 
     /**
      * An array of trusted proxy IP addresses.

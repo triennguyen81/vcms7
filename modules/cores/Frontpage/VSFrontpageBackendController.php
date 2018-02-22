@@ -74,7 +74,9 @@ class VSFrontpageBackendController extends VSControllerBackend
             $VSNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
-                $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution');
+                $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution',[],[
+                    'transport' => VSRequest::TRANSPORT_SOCKET
+                ]);
                 if (false !== $response) {
                     $rss = VSXML::parse($response->body);
                 }
@@ -88,7 +90,10 @@ class VSFrontpageBackendController extends VSControllerBackend
             $VSTechNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
-                $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article');
+                $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article',[],[
+                    'transport' => VSRequest::TRANSPORT_SOCKET
+                ]);
+
                 if (false !== $response) {
                     $rss = VSXML::parse($response->body);
                 }
