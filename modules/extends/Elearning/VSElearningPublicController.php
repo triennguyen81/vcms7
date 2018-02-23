@@ -17,7 +17,7 @@ class VSElearningPublicController extends VSControllerPublic
     public function category(){
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
-        
+
         $lessons  = $this->model->getByCategory($id);
 
         $categories=$this->modelCategory->getByModule('elearning');
@@ -26,8 +26,9 @@ class VSElearningPublicController extends VSControllerPublic
         foreach ($categories as $key => $value) {
             $ids[]=$value->getId();
         }
-        $categoryImgs=$this->modelFile->getRepresentative('category',$ids);
-       
+
+		VSFileHandler::requestFeatured('Category', $ids);
+
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
 
@@ -35,7 +36,6 @@ class VSElearningPublicController extends VSControllerPublic
             'category' => $category,
             'lessons'  => $lessons,
             'categories' => $categories,
-            'categoryImgs' => $categoryImgs
         ));
     }
 
@@ -46,7 +46,8 @@ class VSElearningPublicController extends VSControllerPublic
         foreach ($categories as $key => $value) {
             $ids[]=$value->getId();
         }
-        $categoryImgs=$this->modelFile->getRepresentative('category',$ids);
+
+		VSFileHandler::requestFeatured('Category', $ids);
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "subject_page_title", 'Môn học'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "subject_page_title_tag", 'Môn học') . $titleTagSuffix);
@@ -55,13 +56,12 @@ class VSElearningPublicController extends VSControllerPublic
 
         $this->view->make(array(
             'categories'=> $categories,
-            'categoryImgs' => $categoryImgs
         ));
     }
 
     public function postGetReply(){
         $answers=$this->modelAnswer->getByObjects('answer',array(intval(VSRequest::post('id'))));
-        
+
         if(empty($answers)){
             echo $this->lang->t('elearning_reply_not_found','Không có trả lời mới nào từ giảng viên');
             exit;
@@ -140,7 +140,7 @@ class VSElearningPublicController extends VSControllerPublic
         $user=$this->__checkUser();
 
         try{
-            $id=intval(VSRequest::vs(2)); 
+            $id=intval(VSRequest::vs(2));
             $exercise=$this->modelExercise->getItem($id);
             $teacher=$this->modelUser->getItem($exercise->getTeacherId());
 
@@ -172,7 +172,7 @@ class VSElearningPublicController extends VSControllerPublic
     }
 
     public function exerciseGroup(){
-       
+
         $user=$this->__checkUser();
 
         try{
@@ -181,7 +181,7 @@ class VSElearningPublicController extends VSControllerPublic
 
             if($class){
                 $exercises = $this->modelExercise->getExerciseObjects('class',array($id));
-                  
+
                 $this->view->setTitle($class->getTitle());
                 $this->view->setTitleTag($class->getTitle(). $titleTagSuffix);
                 $this->view->setMetaDescription($class->getTitle());
@@ -194,7 +194,7 @@ class VSElearningPublicController extends VSControllerPublic
         }catch(Exception  $e){
             VSRedirect::to('elearning');
         }
-    }   
+    }
 
     public function exercises(){
 
@@ -206,12 +206,12 @@ class VSElearningPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_description', 'Nhóm bài tập'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_keyword', 'Nhóm bài tập, trực tuyến'));
 
-        
+
         $this->view->render('elearning/exercise',array('classUser'=>$classUser));
     }
 
     public function index(){
-    	
+
     	$user=$this->__checkUser();
 
     	$classUser = $this->modelClass->getClassOfUser($user);
@@ -247,7 +247,7 @@ class VSElearningPublicController extends VSControllerPublic
                     $lessionDetail = $this->model->getItem($lesson);
                     $videoLesson = VSFile::getInstance()->getRepresentative('elearning', array($lesson));
                     $teacherId = $lessionDetail->getTeacherId();
-                    $teacher = $this->modelUser->getItem($teacherId);                   
+                    $teacher = $this->modelUser->getItem($teacherId);
                }
 
                 $this->view->setTitle($class->getTitle());
@@ -257,13 +257,13 @@ class VSElearningPublicController extends VSControllerPublic
 
                $this->view->render('elearning/detail',
                 array('class' =>$class,
-                    'teacher' => $teacher, 
+                    'teacher' => $teacher,
                     'lessionDetail'=>$lessionDetail,
                     'videoLesson' => $videoLesson
                     )
                 );
             }
-            
+
         }catch(Exception  $e){
             VSRedirect::to('elearning');
         }
@@ -289,7 +289,7 @@ class VSElearningPublicController extends VSControllerPublic
             VSAlert::setError($e->message());
             VSRedirect::to('elearning');
         }
-       
+
     }
 
     private function __checkUser(){
