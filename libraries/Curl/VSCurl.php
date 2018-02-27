@@ -77,9 +77,25 @@ class VSCurl
      *
      * @return string
      */
-    public function post($url, $data = array())
+    public function post($url, $data = [])
     {
         self::$__cUrl->post($url, $data);
+
+        return $this;
+    }
+
+    /**
+     * Get
+     *
+     * @access public
+     * @param  $url
+     * @param  $data
+     *
+     * @return string
+     */
+    public function get($url, $data = [])
+    {
+        self::$__cUrl->get($url, $data);
 
         return $this;
     }
@@ -87,6 +103,11 @@ class VSCurl
     public static function getResponseHeaders()
     {
         return self::$__cUrl->responseHeaders;
+    }
+
+    public static function getResponse()
+    {
+        return self::$__cUrl->response;
     }
 
     public static function getError()

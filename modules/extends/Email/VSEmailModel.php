@@ -10,12 +10,11 @@ class VSEmailModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'emails';
     protected $_primaryKey  = 'emails_id';
     protected $_fieldPrefix = 'emails_';
-    protected $_emails      = array();
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSEmailEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -36,9 +35,13 @@ class VSEmailModel extends VSModelBackend
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $list = $this->getPaging($elements);
+        $list   = $this->getPaging($elements);
+        $emails = $this->parseEntities($list);
 
-        return $this->parseEntities($list);
+        $groupModel = VSModel::load($this, 'Group');
+        $groupModel->loadForEmails($emails);
+
+        return $emails;
     }
 
     public function countListActive()

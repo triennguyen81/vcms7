@@ -22,7 +22,7 @@
 <div class="form-group">
     <label>{% lang newsletter_publish = 'Đăng bản tin lên website' %}</label>
     <div class="checkbox">
-        <label>
+        <label class="no-padding">
             <input type="radio" name="status" class="minimal" value="0"{{ item.getStatus == 0 or not item.getId ? ' checked' }}> {% lang newsletter_no = 'Không' %}
         </label>
         <label>

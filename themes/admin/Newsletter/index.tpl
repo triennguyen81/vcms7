@@ -96,7 +96,7 @@
                             <td>
                                 <hasperm>
                                     <a title="{% lang noedit newsletter_btn_edit_hint = "Sửa nội dung bản tin này" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
-                                    <a href="{{ MODULE_URL }}contents/{{ item.getId }}" title="{% lang newsletter_list_contents = 'Quản lý nội dung bản tin này' %}"><i class="fa fa-2x fa-list-alt">&nbsp;</i></a></hasperm>
+                                    <a href="{{ MODULE_URL }}contents/{{ item.getId }}" title="{% lang newsletter_list_contents = 'Quản lý nội dung bản tin này' %}"><i class="fa fa-2x fa-list-alt">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}

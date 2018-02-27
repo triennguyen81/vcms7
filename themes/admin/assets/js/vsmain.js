@@ -252,16 +252,17 @@ $vsAdmin = {
                         $selector.children('i').addClass('fa-toggle-on');
                     }
 
-                    notie.alert(1,data.message,3);
+                    notie.alert(1, data.message, 3);
                 } else {
                     notie.alert(3, data.message, 3);
                 }
+
+                unBlockPage();
             })
             .fail(function( jqXHR, textStatus ) {
                 notie.alert(3, "Request failed: " + textStatus,3 );
+                unBlockPage();
             });
-
-            unBlockPage();
         });
     },
     /**

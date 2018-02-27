@@ -48,6 +48,16 @@
                     <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = "Tạo tác vụ" %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = "Tạo tác vụ" %}</a>
                     <a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_quick_send_btn = "Gửi nhanh" %}"><i class="fa fa-send"></i> {% lang email_quick_send_btn = "Gửi nhanh" %}</a>
                 {% endif %}
+                {% if groups is not empty %}
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-object-group"></i> {% lang email_group_button_add = 'Thiết lập nhóm' %} <span class="caret"></span></button>
+                        <ul class="dropdown-menu">
+                        {% for group in groups %}
+                            <li><a href="{{ MODULE_URL }}setGroup/{{ group.getId }}" title="{{ group.getTitle }}">{{ group.getTitle }}</a></li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
                 <a class="btn btn-info" title="{% lang email_import_excel = "Nhập email qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
                 <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang email_export = 'Xuất danh sách ra file excel' %}">
                     <i class="fa fa-download"></i>

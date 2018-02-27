@@ -50,7 +50,11 @@ class VSEmailBackendController extends VSControllerBackend
                 $adminLang .= '/';
             }
 
-            $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
+            // $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
+            $contentNewsletter = VSCurl::getInstance()->start()
+                ->setHeader('Content-Type', 'text/html; charset=utf-8')
+                ->get(BASE_URL . $adminLang . 'newsletter/content')->getResponse();
+            VSCurl::getInstance()->end();
         }
 
         return $contentNewsletter;
@@ -169,9 +173,13 @@ class VSEmailBackendController extends VSControllerBackend
         VSSetting::s('email_import_phone', 3);
         VSSetting::s('email_import_column_limit', 3);
 
+        $groupModel = VSModel::load($this->model, 'Group');
+        $listGroups = $groupModel->getAll(false, VSSetting::s('email_groups_limit', 20));
+        ddd($this->model->getAll());
         $this->view->make(array(
-            'items' => $this->model->getAll(),
-            'list'  => $this->model->getByIds(VSSession::get(self::IDS)),
+            'items'  => $this->model->getAll(),
+            'list'   => $this->model->getByIds(VSSession::get(self::IDS)),
+            'groups' => $listGroups,
         ));
     }
 
@@ -286,7 +294,7 @@ class VSEmailBackendController extends VSControllerBackend
             $ids = VSSession::get(self::IDS);
 
             if (empty($ids)) {
-                return array('data' => '');
+                return ['data' => ''];
             }
 
             VSArray::removeKeys($ids, VSArray::keys($ids, $id));
@@ -295,11 +303,11 @@ class VSEmailBackendController extends VSControllerBackend
 
             VSSession::set(self::IDS, $ids);
 
-            $dataHTML = $this->view->pureRender('Email/list.selected', array(
+            $dataHTML = $this->view->pureRender('Email/list.selected', [
                 'list' => $idsSelected,
-            ), false);
+            ], false);
 
-            return array('data' => $dataHTML);
+            return ['data' => $dataHTML];
         });
     }
 
@@ -812,5 +820,112 @@ class VSEmailBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0) . '/tasks');
         }
+    }
+
+    public function groups()
+    {
+        $groupModel = VSModel::load($this->model, 'Group');
+        $listGroups = $groupModel->getAll(true, VSSetting::s('email_groups_limit', 20));
+
+        $this->view->addNav($this->lang->t('email_group_nav', 'Quản lý nhóm email'));
+        $this->view->make([
+            'list' => $listGroups,
+        ]);
+    }
+
+    public function editGroup()
+    {
+        $groupModel = VSModel::load($this->model, 'Group');
+        $listGroups = $groupModel->getAll(true, VSSetting::s('email_groups_limit', 20));
+
+        try {
+            $group = $groupModel->getItem(intval(VSRequest::vs(2)));
+
+            $this->view->addNav($this->lang->t('email_group_nav', 'Quản lý nhóm email'), VSRequest::vs(0) . '/groups');
+            $this->view->addNav($this->lang->t('email_group_edit_form_title', 'Sửa nhóm email'));
+            $this->view->render('Email/groups', [
+                'group' => $group,
+                'list'  => $listGroups,
+            ]);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/groups');
+        }
+    }
+
+    public function postSaveGroup()
+    {
+        $groupModel = VSModel::load($this->model, 'Group');
+        $group      = $this->_checkRequestId($groupModel);
+        $postData   = $this->request->post();
+        $valid      = [
+            'title' => 'required',
+        ];
+
+        $data   = $this->validate->run($postData, $valid, false);
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                $groupModel->start();
+
+                if ($group !== false) {
+                    $groupModel->edit($group->getId(), $data);
+
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('email_group_edit_success', 'Nhóm email <b>%s (#%d)</b> được cập nhật thành công!'),
+                        $group->getTitle(), $group->getId()
+                    ));
+                } else {
+                    $taskId = $groupModel->add($data);
+
+                    VSAlert::setSuccess($this->lang->t('email_group_add_success', 'Thêm nhóm email mới thành công!'));
+                }
+
+                $groupModel->end();
+
+                VSRedirect::to(VSRequest::vs(0) . '/groups');
+            } catch (VSException $e) {
+                $groupModel->back();
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+
+            $listGroups = $groupModel->getAll(true, VSSetting::s('email_groups_limit', 20));
+
+            $this->view->addNav($this->lang->t('email_group_nav', 'Quản lý nhóm email'), VSRequest::vs(0) . '/groups');
+            $this->view->render('Email/groups', [
+                'group' => $group,
+                'list'  => $listGroups,
+            ]);
+        }
+    }
+
+    public function setGroup()
+    {
+        $groupModel = VSModel::load($this->model, 'Group');
+        $group      = $this->_checkRequestId($groupModel);
+
+        if (!$group) {
+            VSAlert::setError($this->lang->t('email_set_group_not_exist', 'Nhóm cần thiết lập không tồn tại'));
+            VSRedirect::to($this->request->vs(0));
+        }
+
+        try {
+            $groupModel->start();
+            $groupModel->addGroups($group->getId(), VSSession::get(self::IDS));
+            $groupModel->end();
+
+            VSSession::forget(self::IDS);
+            VSAlert::setSuccess($this->lang->t('email_set_group_success', 'Thiết lập nhóm thành công!'));
+        } catch (VSException $e) {
+            $groupModel->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 }

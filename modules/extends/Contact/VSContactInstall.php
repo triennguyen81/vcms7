@@ -38,7 +38,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
-            ->addMenu('Danh sách', 'contact')->setIcon('list')
+            ->addMenu('Danh sách', 'contact/index')->setIcon('list')
             ->addMenu('Cấu hình', 'setting/contact')->setIcon('cog')
         ;
 
