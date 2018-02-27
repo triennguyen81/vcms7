@@ -37,7 +37,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Email nhận tin', 'email')->setIcon('envelope-o')
-        ->addMenu('Danh sách email', 'email')->setIcon('list')
+        ->addMenu('Danh sách email', 'email/index')->setIcon('list')
         ->addMenu('Tác vụ gửi email', 'email/tasks')->setIcon('tasks')
         ->addMenu('Danh sách hủy đăng ký', 'unsubscribes')->setIcon('list')
         ;
