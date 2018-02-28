@@ -43,6 +43,22 @@ class VSEmailTaskModel extends VSModelBackend
         return $this->parseEntities($list);
     }
 
+    /**
+     * Overload getItem of VSModel
+     * @param  integer $itemId
+     * @param  boolean $reload reload item (updated from db) or get it from cache
+     * @return object  return Entity object
+     */
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $item = parent::getItem($itemId, $reload);
+
+        $groupModel = VSModel::load($this, 'Group');
+        $groupModel->loadForTasks([$item->getId() => $item]);
+
+        return $item;
+    }
+
     public function getDo()
     {
         $arrBinds = [VSEmailTaskStatus::WAITING, VSEmailTaskStatus::PAUSING, VSEmailTaskStatus::DONE];
@@ -103,5 +119,41 @@ class VSEmailTaskModel extends VSModelBackend
 
             return VSJson::decode($str);
         }
+    }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     */
+    public function add($data = [])
+    {
+        $taskId = parent::add($data);
+
+        if (!empty($data['email_groups']) && VSArray::valid($data['email_groups'])) {
+            $groupModel = VSModel::load($this, 'Group');
+            $groupModel->addTasksGroups($taskId, $data['email_groups']);
+        }
+
+        return $taskId;
+    }
+
+    /**
+     * Overwite edit method of parent.
+     * @param  integer $itemId - Item id to edit.
+     * @param  array   $data   - Data to update.
+     * @return boolean
+     */
+    public function edit($itemId = 0, $data = [])
+    {
+        $task = parent::edit($itemId, $data);
+
+        if (!isset($data['email_groups'])) {
+            $data['email_groups'] = [];
+        }
+
+        $groupModel = VSModel::load($this, 'Group');
+        $groupModel->addTasksGroups($task->getId(), $data['email_groups']);
+
+        return $task;
     }
 }

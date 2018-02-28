@@ -48,8 +48,13 @@
                         <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
                     </div>
                     <div class="form-group">
-                        <label>{% lang email_task_list_send = 'Danh sách email nhận' %}</label>
-                        <p class="help-block">{% lang email_task_list_send_help = 'Tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
+                        <label>{% lang email_task_select_groups = 'Chọn nhóm email nhận' %}</label>
+                        <select name="email_groups[]" class="select-email-groups form-control" multiple="multiple">
+                        {% for g in groups %}
+                            <option value="{{ g.getId }}"{{ g.getId in task.getGroups|keys ? ' selected' }}>{{ g.getTitle }}</option>
+                        {% endfor %}
+                        </select>
+                        <p class="help-block">{% lang email_task_select_groups_help = 'Nếu không có nhóm nào được chọn thì hệ thống sẽ gửi cho tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
                     </div>
                     <div class="form-group">
                         <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
@@ -131,6 +136,11 @@ $(document).ready(function() {
         var tabActive = $(this).find(':selected').data('tab');
 
         $(tabActive).tab('show');
+    });
+
+    $(".select-email-groups").select2({
+        tags: true,
+        multiple: true
     });
 });
 </script>

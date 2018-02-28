@@ -457,6 +457,9 @@ class VSEmailBackendController extends VSControllerBackend
         $listTasks       = $taskModel->getAll(true, VSSetting::s('email_tasks_limit', 30));
         $progressingTask = $taskModel->getDo();
 
+        $groupModel = VSModel::load($this->model, 'Group');
+        $groupModel->loadForTasks($listTasks);
+
         $this->view->make(array(
             'list' => $listTasks,
             'task' => $progressingTask,
@@ -465,17 +468,23 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function createTask()
     {
+        $groupModel = VSModel::load($this->model, 'Group');
+        $listGroups = $groupModel->getAll(false);
+
         $this->view->addNav($this->lang->t('email_task_nav', 'Tác vụ gửi mail'), VSRequest::vs(0) . '/tasks');
         $this->view->addNav($this->lang->t('email_task_create_form_title', 'Tạo tác vụ gửi email mới'));
         $this->view->render('Email/task.form', array(
             'contentNewsletter' => $this->__getContentNewsletter(),
             'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
+            'groups'            => $listGroups,
         ));
     }
 
     public function editTask()
     {
-        $taskModel = VSModel::load($this->model, 'Task');
+        $taskModel  = VSModel::load($this->model, 'Task');
+        $groupModel = VSModel::load($this->model, 'Group');
+        $listGroups = $groupModel->getAll(false);
 
         try {
             $task = $taskModel->getItem(intval(VSRequest::vs(2)));
@@ -486,6 +495,7 @@ class VSEmailBackendController extends VSControllerBackend
                 'contentNewsletter' => $this->__getContentNewsletter(),
                 'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
                 'task'              => $task,
+                'groups'            => $listGroups,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -560,10 +570,15 @@ class VSEmailBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
+
+            $groupModel = VSModel::load($this->model, 'Group');
+            $listGroups = $groupModel->getAll(false);
+
             $this->view->render('Email/task.form', array(
                 'contentNewsletter' => $this->__getContentNewsletter(),
                 'list'              => $this->model->getByIds(VSSession::get(self::IDS)),
                 'task'              => $task,
+                'groups'            => $listGroups,
             ));
         }
     }
@@ -643,16 +658,17 @@ class VSEmailBackendController extends VSControllerBackend
         $successEmails = $task->getSuccessEmails();
         $failEmails    = $task->getFailEmails();
         $sendedEmails  = $task->getSendedEmails();
+        $taskEmails    = $this->model->getByGroups($task->getGroups());
 
-        if (empty($sendedEmails)) {
-            $emails = $this->model->getAll(false, $limit);
-        } else {
-            $emails = $this->model->getNotEmails($sendedEmails, $limit);
+        if (empty($taskEmails)) {
+            $taskEmails = $this->model->getAll(false, $limit);
+        }
 
-            if (empty($emails)) {
-                $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
-                return;
-            }
+        $remainEmails = $this->model->getRemains($taskEmails, $sendedEmails, $limit);
+
+        if (empty($remainEmails)) {
+            $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::DONE);
+            return;
         }
 
         $mail = VSMail::getInstance();
@@ -664,7 +680,7 @@ class VSEmailBackendController extends VSControllerBackend
         $mail->setSubject($task->getTitle());
         $mail->setMessage($task->getContent());
 
-        foreach ($emails as $e) {
+        foreach ($remainEmails as $e) {
             $mail->setTo($e->getEmail(), $e->getName());
 
             try {
@@ -718,6 +734,9 @@ class VSEmailBackendController extends VSControllerBackend
 
         if ($task->getStatus() == VSEmailTaskStatus::PROGRESSING) {
             $taskModel->updateStatus($task->getId(), VSEmailTaskStatus::SENDING);
+
+            $groupModel = VSModel::load($this->model, 'Group');
+            $groupModel->loadForTasks([$task->getId() => $task]);
 
             $this->__processTaskProgressing($task, $taskModel);
         }
@@ -920,7 +939,7 @@ class VSEmailBackendController extends VSControllerBackend
 
         try {
             $groupModel->start();
-            $groupModel->addGroups($group->getId(), VSSession::get(self::IDS));
+            $groupModel->addEmailsGroups($group->getId(), VSSession::get(self::IDS));
             $groupModel->end();
 
             VSSession::forget(self::IDS);
@@ -931,5 +950,39 @@ class VSEmailBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::vs(0));
+    }
+
+    public function postRemoveEmailGroup()
+    {
+        VSJson::process(function () {
+            $groupModel = VSModel::load($this->model, 'Group');
+            $groupId    = VSRequest::post('id');
+            $emailId    = VSRequest::post('email_id');
+
+            $groupModel->start();
+
+            if (empty($groupModel->removeEmailGroup($groupId, $emailId))) {
+                throw new VSException('Xóa nhóm khỏi email không thành công', 'email_remove_group_fail');
+            }
+
+            $groupModel->end();
+        });
+    }
+
+    public function postRemoveTaskGroup()
+    {
+        VSJson::process(function () {
+            $groupModel = VSModel::load($this->model, 'Group');
+            $groupId    = VSRequest::post('id');
+            $taskId     = VSRequest::post('task_id');
+
+            $groupModel->start();
+
+            if (empty($groupModel->removeTaskGroup($groupId, $taskId))) {
+                throw new VSException('Xóa nhóm khỏi email không thành công', 'email_remove_group_fail');
+            }
+
+            $groupModel->end();
+        });
     }
 }

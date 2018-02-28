@@ -544,11 +544,11 @@ class VSModel
         $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging = true;
-        if (!empty($elms['paging'])) {
+        if (isset($elms['paging'])) {
             $paging = $elms['paging'];
         }
 
-        if ($paging) {
+        if ($paging === true) {
             $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
         }
 

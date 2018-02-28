@@ -85,6 +85,12 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('email_id', 'id', 'emails')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'email_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex(['email_id','group_id'])->unique()
+            ->addTable('email_tasks_groups')
+                ->addColumn('task_id')->setInt(11)->unsigned()
+                ->addColumn('group_id')->setInt(11)->unsigned()
+                ->addForeignKey('task_id', 'id', 'email_tasks')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('group_id', 'id', 'email_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex(['task_id','group_id'])->unique()
         ;
 
         parent::_init();
