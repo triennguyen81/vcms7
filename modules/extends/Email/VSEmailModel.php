@@ -35,13 +35,9 @@ class VSEmailModel extends VSModelBackend
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $list   = $this->getPaging($elements);
-        $emails = $this->parseEntities($list);
+        $list = $this->getPaging($elements);
 
-        $groupModel = VSModel::load($this, 'Group');
-        $groupModel->loadForEmails($emails);
-
-        return $emails;
+        return $this->parseEntities($list);
     }
 
     public function countListActive()

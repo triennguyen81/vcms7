@@ -292,7 +292,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setMetaDescription($description);
         $this->view->setMetaKeyword($category->getKeyword());
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/category/' . $category->getId()));
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/category/' . $category->getId(), VSPath::NON_REDIRECT));
 
         $categoryIds = [];
         if (VSSetting::s(VSRequest::vs(0) . '_public_category_get_product_in_descendants', 0)) {

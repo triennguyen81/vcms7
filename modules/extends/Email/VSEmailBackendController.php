@@ -175,12 +175,16 @@ class VSEmailBackendController extends VSControllerBackend
 
         $groupModel = VSModel::load($this->model, 'Group');
         $listGroups = $groupModel->getAll(false, VSSetting::s('email_groups_limit', 20));
-        ddd($this->model->getAll());
-        $this->view->make(array(
-            'items'  => $this->model->getAll(),
+        $emails     = $this->model->getAll();
+
+        $groupModel = VSModel::load($this->model, 'Group');
+        $groupModel->loadForEmails($emails);
+
+        $this->view->make([
+            'items'  => $emails,
             'list'   => $this->model->getByIds(VSSession::get(self::IDS)),
             'groups' => $listGroups,
-        ));
+        ]);
     }
 
     public function create()
