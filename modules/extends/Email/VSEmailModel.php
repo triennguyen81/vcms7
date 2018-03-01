@@ -165,4 +165,18 @@ class VSEmailModel extends VSModelBackend
 
         return $this->parseEntities($list);
     }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     */
+    public function add($data = [])
+    {
+        $itemId = parent::add($data);
+
+        if (!empty($data['group'])) {
+            $groupModel = VSModel::load($this, 'Group');
+            $groupModel->addEmailsGroups(intval($data['group']), [$itemId]);
+        }
+    }
 }
