@@ -534,13 +534,13 @@ class VSControllerBackend extends VSController
         // Get the module name
         $moduleName = VSModule::parseName($this);
         // Get all items for index listing
-        $items = $this->model->getAll(array(
+        $items = $this->model->getAll([
             'paging' => true,
-        ));
+        ]);
 
-        $this->view->render($moduleName . '/index', array(
+        $this->view->render($moduleName . '/index', [
             'items' => $items,
-        ));
+        ]);
     }
 
     public function postUpdateField($model = '')

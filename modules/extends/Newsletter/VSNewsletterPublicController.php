@@ -83,7 +83,5 @@ class VSNewsletterPublicController extends VSControllerPublic
             'categories' => $categories,
             'newsletter' => $newsletter,
         ));
-
-        exit;
     }
 }
