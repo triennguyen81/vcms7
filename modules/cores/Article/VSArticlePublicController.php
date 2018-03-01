@@ -86,7 +86,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $limit = VSSetting::s($moduleName . '_public_index_limit', 10);
 
-        if (VSSetting::s($moduleName . '_public_view_load_categories', 0)) {
+        if (VSSetting::s($moduleName . '_public_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule($moduleName);
             // Remove root category
             VSArray::shift($categories);
@@ -155,7 +155,7 @@ class VSArticlePublicController extends VSControllerPublic
         $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
         // Load module categories
-        if (VSSetting::s($moduleName . '_category_load_module_category', 0)) {
+        if (VSSetting::s($moduleName . 'public_category_load_categories', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
             VSArray::shift($vars['categories']);
         }
@@ -364,11 +364,16 @@ class VSArticlePublicController extends VSControllerPublic
             // Generate meta description
             $metaDescription = $article->getDescription();
             // If user not input meta description, get article introduction
-            if(empty($metaDescription)) $metaDescription = $article->getIntro();
+            if (empty($metaDescription)) {
+                $metaDescription = $article->getIntro();
+            }
+
             // If user also not input introduction, cut it from the beginning of content
-            if(empty($metaDescription)) $metaDescription = VSString::safeTruncate(
-                VSString::stripTags($article->getContent()), 320, ''
-            );
+            if (empty($metaDescription)) {
+                $metaDescription = VSString::safeTruncate(
+                    VSString::stripTags($article->getContent()), 320, ''
+                );
+            }
 
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($article->getKeyword());
