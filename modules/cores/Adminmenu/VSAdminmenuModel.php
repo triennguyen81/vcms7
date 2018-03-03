@@ -206,7 +206,7 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         $data = $this->get(array(), $condition,
-            'ORDER BY ' . $this->_fieldPrefix . 'parent_id,' . $this->_fieldPrefix . 'order DESC');
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
 
         $menus = array();
         foreach ($data as $row) {
