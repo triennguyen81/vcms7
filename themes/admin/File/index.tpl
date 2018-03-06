@@ -48,7 +48,7 @@
 							</td>
 						</tr>
 					{% endif %}
-					{% for folder in folders %}
+					{% for folder in folders if ADMIN.hasPermission('file/index/' ~ folder.getId) %}
 						<tr>
 							<td><input data-title="{{ folder.title }}" data-type='folder' data-not-empty='{{ folder.isEmpty }}' name="chk_folder_ids[]" class="minimal folder chk-file" type="checkbox" value="{{ folder.getId }}"></td>
 							<td>

@@ -68,7 +68,7 @@
                     {% endperm %}
                      {% endif %}
                 </tr>
-                {% for key, row in list %}
+                {% for key, row in list if ADMIN.hasPermission('banner/index/' ~ row.getId) %}
                     <tr>
                         {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
                             {% if SETTING.s('banner_id_button', 1) %}
