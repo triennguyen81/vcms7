@@ -79,9 +79,11 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $this->view->addGlobal('itemContact', $contactModel->getAll());
                 // ddd($contactModel->getAll());
             }
-            // TOTAL_VISITORS
-            $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
-            $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
+            if (VSModule::checkInstall('Log')) {
+                // TOTAL_VISITORS
+                $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
+                $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
+            }
 
             $vars = array(
                 'totalDisk'   => $totalDisk,
