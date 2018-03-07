@@ -241,9 +241,10 @@ class VSRequest implements VSInterfaceLibrary
         if (!empty(self::$__vs)) {
             $moduleName     = self::vs(0) ? self::vs(0) : '';
             $controllerName = ucfirst($moduleName);
-            //echo $controllerName;exit;
+
             return $controllerName;
         }
+
         return null;
     }
 
