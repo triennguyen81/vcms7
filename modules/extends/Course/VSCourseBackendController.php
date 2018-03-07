@@ -8,9 +8,19 @@
  * @version 1.4
  * @since VCMS 7.0, Banner 1.0
  */
+require_once 'Trait/VSSectionBackendController.php';
+require_once 'Trait/VSLectureBackendController.php';
+require_once 'Trait/VSQuizBackendController.php';
+require_once 'Trait/VSQaBackendController.php';
+require_once 'Trait/VSAnnouncementBackendController.php';
 
 class VSCourseBackendController extends VSControllerBackend
 {
+    use VSSectionBackendControllerTrait;
+    use VSLectureBackendControllerTrait;
+    use VSQuizBackendControllerTrait;
+    use VSQaBackendControllerTrait;
+    use VSAnnouncementBackendControllerTrait;
 
     private static $__instance = null;
 
