@@ -73,6 +73,7 @@ class VSNewsletterPublicController extends VSControllerPublic
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
 
+            $this->view->addNav($newsletter->getTitle());
             $this->view->make(array(
                 'categories' => $categories,
                 'newsletter' => $newsletter,
