@@ -151,7 +151,7 @@ class VSEmailModel extends VSModelBackend
      */
     public function getByGroups($groups = [])
     {
-        if (empty($groupIds)) {
+        if (empty($groups)) {
             return [];
         }
 
