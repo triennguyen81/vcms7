@@ -1,6 +1,6 @@
 {
     "name": "vcms",
-    "type": "vcms",
+    "type": "phpdocumentor-template",
     "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
