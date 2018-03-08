@@ -1,6 +1,6 @@
 {
     "name": "vcms/core",
-    "type": "composer-plugin",
+    "type": "project",
     "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
