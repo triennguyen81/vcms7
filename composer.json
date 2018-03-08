@@ -1,5 +1,6 @@
 {
-    "name": "",
+    "name": "vcms/core",
+    "type": "composer-plugin",
     "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
@@ -7,5 +8,15 @@
             "name": "Tony Nguyen",
             "email": "tuananh@vietsol.net"
         }
-    ]
+    ],
+    "extra": {
+        "installer-paths": {
+            "{$name}": ["test"]
+        },
+        "webroot-dir": ".",
+        "webroot-package": "vcms"
+    },
+    "require": {
+        "composer/installers": "^1.5"
+    }
 }
