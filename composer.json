@@ -1,31 +1,12 @@
 {
     "name": "vcms/vcms",
     "type": "library",
-    "description": "Viet Solution's CMS installer",
+    "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
         {
             "name": "Tony Nguyen",
             "email": "tuananh@vietsol.net"
         }
-    ],
-    "minimum-stability": "dev",
-    "repositories": [
-        {
-            "type": "git",
-            "url": "http://gitlab.vietsol.net:81/tuananh/vcms.git"
-        }
-    ],
-    "require": {
-        "mnsami/composer-custom-directory-installer": "^1.1@dev",
-        "vcms/vcms": "*"
-    },
-    "extra":{
-        "installer-paths":{
-            "../": ["vcms/vcms"]
-        }
-    },
-    "config":{
-         "secure-http": false
-     }
+    ]
 }
