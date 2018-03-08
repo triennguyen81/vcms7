@@ -1,6 +1,6 @@
 {
     "name": "vcms/vcms",
-    "type": "composer",
+    "type": "library",
     "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
