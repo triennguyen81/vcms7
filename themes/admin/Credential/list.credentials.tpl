@@ -25,13 +25,13 @@
             </td>
             <td>{{ item.owner.getFirstName }}</td>
             <td>
-                {% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
+                {% if item.isShared or item.isOwner(ADMIN) %}
                 <a aria-label="Copied" data-target="#password-{{ item.getId }}" title="{% lang credential_btn_password_title = 'Bấm vào để copy' %}" class="btn btn-default btn-copy"><i class="fa fa-key"></i></a>
                 <span style="display: none" id="password-{{ item.getId }}">{{ item.decodePassword|raw }}</span>
                 {% endif %}
             </td>
             <td>
-{% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
+{% if item.isShared or item.isOwner(ADMIN) %}
 <div id="information-{{ item.getId }}" style="display: none">
 - Tên: {{ item.getName }}
 - Địa chỉ: {{ item.getLocation }}
