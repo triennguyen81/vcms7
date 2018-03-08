@@ -15,7 +15,11 @@
         "tracy/tracy": "^2.4",
         "twig/twig": "~1.0",
         "stefangabos/zebra_image": "^2.2",
-        "google/apiclient": "^2.2"
+        "google/apiclient": "^2.2",
+        "wixel/gump": "^1.5",
+        "danielstjules/stringy": "^3.1",
+        "facebook/graph-sdk": "^5.6",
+        "phpoffice/phpspreadsheet": "^1.2"
     },
     "scripts": {
         "post-package-install": [

@@ -8,33 +8,36 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-use Composer\Script\Event;
 use Composer\Installer\PackageEvent;
 
-if(!defined('DS')) {
+if (!defined('DS')) {
     // Define DIRECTORY_SEPARATOR constant
     define('DS', DIRECTORY_SEPARATOR);
 }
 
-class VSVendor {
-    public function __construct() {
+class VSVendor
+{
+    public function __construct()
+    {
     }
 
-    public static function gitIgnore(PackageEvent $event) {
+    public static function gitIgnore(PackageEvent $event)
+    {
         // Get vendor directory
-        $vendorDir = $event->getComposer()->getConfig()->get('vendor-dir');
-        $gitIgnoreContent = file_get_contents($vendorDir.DS.'.gitignore');
-        $ignoredPackages = explode(PHP_EOL, $gitIgnoreContent);
+        $vendorDir          = $event->getComposer()->getConfig()->get('vendor-dir');
+        $gitIgnoreContent   = file_get_contents($vendorDir . DS . '.gitignore');
+        $ignoredPackages    = explode(PHP_EOL, $gitIgnoreContent);
         $lastIgnoredPackage = end($ignoredPackages);
-        if(empty($lastIgnoredPackage)) {
+        if (empty($lastIgnoredPackage)) {
             array_pop($ignoredPackages);
         }
 
         $installedPackage = $event->getOperation()->getPackage();
-        $packageNames = explode('/', $installedPackage);
+        $packageNames     = explode('/', $installedPackage);
 
         $ignoredPackages[] = current($packageNames);
-        file_put_contents($vendorDir.DS.'.gitignore', implode(PHP_EOL, $ignoredPackages));
+        $ignoredPackages   = array_unique($ignoredPackages);
+        file_put_contents($vendorDir . DS . '.gitignore', implode(PHP_EOL, $ignoredPackages));
 
         echo "\n";
     }
