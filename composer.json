@@ -1,10 +1,11 @@
 {
-    "repositories": [
-       {
-           "type": "vcs",
-           "url": "http://gitlab.vietsol.net:81/tuananh/vcms.git"
-       }
-   ],
-    "require": {
-    }
+    "name": "vs/vcms",
+    "description": "Viet Solution's CMS",
+    "license": "Viet Solution",
+    "authors": [
+        {
+            "name": "Tony Nguyen",
+            "email": "tuananh@vietsol.net"
+        }
+    ]
 }
