@@ -1,6 +1,6 @@
 {
     "name": "vcms",
-    "type": "project",
+    "type": "vcms",
     "description": "Viet Solution's CMS",
     "license": "Viet Solution",
     "authors": [
