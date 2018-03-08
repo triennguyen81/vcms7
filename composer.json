@@ -8,12 +8,5 @@
             "name": "Tony Nguyen",
             "email": "tuananh@vietsol.net"
         }
-    ],
-    "extra": {
-        "webroot-dir": ".",
-        "webroot-package": "vcms"
-    },
-    "require": {
-        "composer/installers": "^1.5"
-    }
+    ]
 }
