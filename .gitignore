@@ -37,3 +37,4 @@ exchange-detail.php
 /livechat
 /livechat/*
 .DS_Store
+/vendor/.gitignore

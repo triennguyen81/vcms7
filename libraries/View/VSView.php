@@ -10,7 +10,6 @@
  * @since 7.0
  */
 
-require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
 require_once __DIR__ . DS . 'VSCustomTag' . PHP_EXT;
 
 class VSView

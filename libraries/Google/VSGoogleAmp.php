@@ -9,9 +9,6 @@
  * @since VCMS 7.5, Google 1.0
  */
 
-require_once VS_VENDOR_PATH.'amp-library'.DS.'src'.DS.'AMP.php';
-require_once VS_VENDOR_PATH.'amp-library'.DS.'vendor'.DS.'autoload.php';
-
 use Lullabot\AMP\AMP;
 use Lullabot\AMP\Validate\Scope;
 

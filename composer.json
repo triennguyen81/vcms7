@@ -9,14 +9,21 @@
             "email": "tuananh@vietsol.net"
         }
     ],
-    "minimum-stability": "dev",
-    "repositories": [
-        {
-            "type": "git",
-            "url": "http://gitlab.vietsol.net:81/tuananh/vcms.git"
-        }
-    ],
-    "config":{
-         "secure-http": false
-     }
+    "require": {
+        "lullabot/amp": "^1.1",
+        "kint-php/kint": "^2.2",
+        "tracy/tracy": "^2.4",
+        "twig/twig": "~1.0",
+        "stefangabos/zebra_image": "^2.2"
+    },
+    "scripts": {
+        "post-package-install": [
+            "VSVendor::gitIgnore"
+        ]
+    },
+    "autoload": {
+        "classmap": [
+          "libraries/Vendor/VSVendor.php"
+        ]
+    }
 }

@@ -21,10 +21,11 @@ define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 // Load constants, config file
 require_once VS_CONFIG_PATH . 'constants.php';
-
+// Vendor autoload
+require_once VS_VENDOR_PATH.'autoload.php';
 // Load library var dump
-if (true === DEBUG) {
-    require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
+if (false === DEBUG) {
+    Kint::$enabled_mode = false;
 }
 
 // Autoload files class

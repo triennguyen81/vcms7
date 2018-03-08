@@ -5,11 +5,11 @@
  * @package Image
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  * @since VCMS 7.5, Image 1.0
  */
 
-class VSImage implements VSInterfaceLibrary
+class VSImage
 {
     private static $__instance = null;
 
@@ -43,22 +43,6 @@ class VSImage implements VSInterfaceLibrary
     {
         // create images cache folders
         VSDir::make(self::CACHE_PATH);
-
-        $this->autoLoader();
-    }
-
-    public function autoLoader()
-    {
-        $vendors = array(
-            'Zebra_Image' => VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT,
-            'JpegFit'     => VS_VENDOR_PATH . 'jpegfit' . DS . 'class-jpegfit' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-        });
     }
 
     public static function createThumb($sourcePath, $savePath = '', $width = 0, $height = 0, $method = 0, $backgroundColor = '#fff')
