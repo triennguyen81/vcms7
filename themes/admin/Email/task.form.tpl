@@ -41,7 +41,7 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-md-12" id="send-result"></div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
                         <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
                         <input placeholder="{{ SETTING.s('email_public_from_name','Admin') }}" id="from-name" name="name_from" type="text" class="form-control" value="{{ task.getNameFrom }}" />
@@ -76,7 +76,7 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="col-md-8">
+                <div class="col-md-9">
                     <div class="nav-tabs-custom">
                         <ul class="nav nav-tabs">
                         {% if newsletterInstalled %}
