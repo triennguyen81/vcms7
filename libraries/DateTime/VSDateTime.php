@@ -9,8 +9,6 @@
  * @since VCMS 7.0, DateTime 1.0
  */
 
-require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Dates' . PHP_EXT;
 use Carbon\Carbon;
 
 class VSDateTime extends DateTime

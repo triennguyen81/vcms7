@@ -19,7 +19,10 @@
         "wixel/gump": "^1.5",
         "danielstjules/stringy": "^3.1",
         "facebook/graph-sdk": "^5.6",
-        "phpoffice/phpspreadsheet": "^1.2"
+        "phpoffice/phpspreadsheet": "^1.2",
+        "nesbot/carbon": "^1.23",
+        "mobiledetect/mobiledetectlib": "^2.8",
+        "phpmailer/phpmailer": "^6.0"
     },
     "scripts": {
         "post-package-install": [

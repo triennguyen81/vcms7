@@ -7,7 +7,9 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT;
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class VSFileTypeExcel {
     private $__excel = null;
