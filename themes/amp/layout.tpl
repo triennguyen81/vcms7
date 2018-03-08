@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ AppgetLocale }}">
+<html amp lang="{{ LANG.getLanguage.getCode }}">
     <head>
         <title>{{ TITLETAG }}</title>
         <meta charset="utf-8">

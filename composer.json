@@ -1,0 +1,10 @@
+{
+    "repositories": [
+       {
+           "type": "vcs",
+           "url": "http://gitlab.vietsol.net:81/tuananh/vcms.git"
+       }
+   ],
+    "require": {
+    }
+}
