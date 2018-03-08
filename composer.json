@@ -16,9 +16,6 @@
             "url": "http://gitlab.vietsol.net:81/tuananh/vcms.git"
         }
     ],
-    "require": {
-        "mnsami/composer-custom-directory-installer": "^1.1@dev"
-    },
     "config":{
          "secure-http": false
      }
