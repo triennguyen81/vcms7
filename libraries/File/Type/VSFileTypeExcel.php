@@ -32,11 +32,11 @@ class VSFileTypeExcel {
         parent::__construct();
     }
 
-    public static function download($fileName = "", PHPExcel $excel) {
+    public static function download($fileName = "", \PhpOffice\PhpSpreadsheet\Spreadsheet $spreadsheet) {
         // Redirect output to a client’s web browser (Excel5)
-        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         //Set File name
-        header('Content-Disposition: attachment;filename="' .$fileName."-".date("Y-m-d") . '.xls"');
+        header('Content-Disposition: attachment;filename="' .$fileName."-".date("Y-m-d") . '.xlsx"');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');
@@ -47,7 +47,7 @@ class VSFileTypeExcel {
         header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
         header('Pragma: public'); // HTTP/1.0
 
-        $writer = PHPExcel_IOFactory::createWriter($excel, 'Excel5');
+        $writer = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($spreadsheet, "Xlsx");
 
         // ob_end_clean();
         $writer->save('php://output');
@@ -62,8 +62,8 @@ class VSFileTypeExcel {
         if(empty($meta['description'])) $meta['description'] = "Viet Solution document";
         if(empty($meta['category'])) $meta['category'] = "General";
 
-        $excel = new PHPExcel();
-        $excel->getProperties()->setCreator($meta['author'])
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet->getProperties()->setCreator($meta['author'])
             ->setLastModifiedBy($meta['author'])
             ->setTitle($meta['title'])
             ->setSubject($meta['subject'])
@@ -71,11 +71,10 @@ class VSFileTypeExcel {
             ->setKeywords("office 2007 openxml php")
             ->setCategory($meta['category']);
 
-        return $excel;
+        return $spreadsheet;
     }
 
     public static function read($path = "") {
-        $reader = PHPExcel_IOFactory::createReader('Excel2007');
-        return $reader->load($path);
+        return \PhpOffice\PhpSpreadsheet\IOFactory::load($path);
     }
 }
