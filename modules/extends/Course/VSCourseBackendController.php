@@ -48,7 +48,14 @@ class VSCourseBackendController extends VSControllerBackend
 
     public function create()
     {
-        $this->view->render('Course/form');
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $adminModel = VSModel::load('Admin');
+        $admins     = $adminModel->getAll(['paging' => false]);
+
+        $this->view->render('Course/form', [
+            'categories' => $categories,
+            'admins'     => $admins,
+        ]);
     }
 
     public function index()
@@ -57,7 +64,7 @@ class VSCourseBackendController extends VSControllerBackend
 
         VSFileHandler::requestFeatured('Course', VSArray::keys($list));
 
-        $this->view->make([
+        $this->view->render('Course/index', [
             'list' => $list,
         ]);
     }
@@ -81,24 +88,21 @@ class VSCourseBackendController extends VSControllerBackend
 
         try {
             $this->model->start();
-
             if (false === $course) {
                 $courseId = $this->model->add($data);
-                $msg      = $this->lang->t('course_add_success', "Thêm khóa học mới thành công!");
+                $msg      = $this->lang->t('course_add_success', "Thêm Courses mới thành công!");
             } else {
                 $this->model->edit($course->getId(), $data);
-
                 $courseId = $course->getId();
-                $msg      = VSString::format(
-                    $this->lang->t('course_edit_success', "Khóa học %s (#%d) được cập nhật thành công!"),
-                    $title, $id
-                );
-            }
+                $msg      = sprintf($this->lang->t('course_edit_success', "Course %s (#%d) được cập nhật thành công!"), $title, $id);
 
+            }
             $this->model->end();
 
+            VSFileHandler::request('Course', $courseId);
+
             VSAlert::setSuccess($msg);
-            VSRedirect::to(VSRequest::vs(0));
+            VSRedirect::to('Course');
         } catch (VSException $e) {
             $this->model->back();
 
@@ -112,19 +116,24 @@ class VSCourseBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $id = $this->request->vs(2);
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $adminModel = VSModel::load('Admin');
+        $admins     = $adminModel->getAll(['paging' => false]);
+        $id         = $this->request->vs(2);
 
         try {
-            $course = $this->model->getItem($id);
+            $data = $this->model->getItem($id);
 
-            VSFileHandler::request('Course', $course->getId());
+            VSFileHandler::request('Course', $data->getId());
 
-            $this->view->render('Course/form', [
-                'course' => $course,
-            ]);
+            $this->view->render('Course/form', array(
+                'categories' => $categories,
+                'course'     => $data,
+                'admins'     => $admins,
+            ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to(VSRequest::vs(0));
+            VSRedirect::to('Course');
         }
     }
 
@@ -141,12 +150,42 @@ class VSCourseBackendController extends VSControllerBackend
         try {
             $list = $this->model->search($keyword);
 
-            $this->view->render('Banner/index', array(
+            $this->view->render('Course/index', array(
                 'list' => $list,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
+    }
+
+    public function postChangeStatus()
+    {
+        VSJson::process(function () {
+            $id     = $this->request->post('id');
+            $status = $this->request->post('status');
+
+            $this->model->start();
+            $this->model->updateField($id, 'status', $status);
+            $this->model->end();
+
+            return ['message' => $this->lang->t('course_change_status_success', 'Thay đổi trạng thái khoá học thành công !!!')];
+        });
+
+    }
+
+    public function postChangeType()
+    {
+        VSJson::process(function () {
+            $id   = $this->request->post('id');
+            $type = $this->request->post('type');
+
+            $this->model->start();
+            $this->model->updateField($id, 'type', $type);
+            $this->model->end();
+
+            return ['message' => $this->lang->t('course_change_type_success', 'Thay đổi loại khoá học thành công !!!')];
+        });
+
     }
 }
