@@ -18,8 +18,8 @@ Installation
 - MySQL version: Recommend 5.6 and above. Or MariaDB: 10.x and later.
 
 ### How to install
-1. [Download VCMS project](http://gitlab.vietsol.net/tuananh/vcms/repository/archive.zip?ref=master) and upload to your server.
-2. Read the [VCMS installation instruction](http://gitlab.vietsol.net/tuananh/vcms/tree/master/install).
+1. [Download VCMS project](http://gitlab.vietsol.net:81/tuananh/vcms/repository/archive.zip?ref=master) and upload to your server.
+2. Read the [VCMS installation instruction](http://gitlab.vietsol.net:81/tuananh/vcms/tree/master/install).
 
 Please keep in mind that this project is licensed by [Viet Solution](https://www.vietsol.net):
 
