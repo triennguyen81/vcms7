@@ -74,7 +74,7 @@ class VSCourseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('result')->setVarchar(255)->notNull()->addComment('Kết quả đạt được')
                 ->addColumn('order')->setInt(11)->unsigned()->addComment("Thứ tự chương / danh mục")
                 ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Bật | Tắt )')
-                    ->addCreatedAt()->addUpdatedAt()
+                ->addCreatedAt()->addUpdatedAt()
                 ->addColumn('course_id')->setInt(11)->unsigned()
                 ->addForeignKey('course_id', 'id', 'courses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 /*lecture table*/
@@ -84,6 +84,7 @@ class VSCourseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('description')->setText()->addComment('Mô tả ngắn')
                 ->addColumn('order')->setInt(11)->unsigned()->addComment("Thứ tự bài hoc ")
                 ->addColumn('type')->setTinyInt(1)->defaultValue(1)->addComment('Loại bài học [1: article, 2: video, 3: quiz]')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addColumn('section_id')->setInt(11)->unsigned()
                 ->addForeignKey('section_id', 'id', 'course_sections')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 // Resourses table
@@ -98,10 +99,11 @@ class VSCourseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('content')->setText()->notNull()->addComment('Nội dung bài học')
                 ->addForeignKey('lecture_id', 'id', 'course_lectures')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 //quiz question
-            ->addTable('course_quiz_questions')
+            ->addTable('course_quiz_questions')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('lecture_id')->setInt(11)->unsigned()->notNull()
                 ->addColumn('content')->setText()->addComment('nội dung câu hỏi')
                 ->addColumn('order')->setInt(11)->unsigned()->addComment("thứ tự câu hỏi")
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('lecture_id', 'id', 'course_lectures')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                  //quiz answer
             ->addTable('course_quiz_answers')->setPrimaryKey('id')->setInt(11)->unsigned()
