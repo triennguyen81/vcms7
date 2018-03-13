@@ -2,14 +2,22 @@
 /**
  * Class VSCourseEntity
  * @category Module
- * @package Banner
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2018 VCMS Group
+ * @package Course
+ * @author [Thịnh Ngô] <thinh.nlh@vietsol.net>
+ * @copyright 2018 VCMS Group
  * @version 1.0
- * @since VCMS 7.4, Banner 1.3
+ * @since VCMS 7.0, Course 1.0
  */
 
 class VSCourseEntity extends VSEntity
 {
+    private $__teacher = null;
 
+    public function addTeacher(VSAdminEntity $teacher){
+        $this->__teacher = $teacher;
+    }
+
+    public function getTeacher(){
+        return $this->__teacher;
+    }
 }

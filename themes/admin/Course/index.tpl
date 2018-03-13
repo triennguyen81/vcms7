@@ -39,7 +39,11 @@
                     <th style="width:150px;">{% lang course_image = "Hình ảnh" %}</th>
                     <th style="width:250px">{% lang course_title = 'Tiêu đề' %}</th>
                     <th style="width:250px">{% lang course_subtitle = 'Tiêu đề phụ' %}</th>
-                    <th style="width:80px">{% lang global_status = 'Trạng thái' %}</th>
+                    <th style="width:200px">{% lang course_teacher = 'Tên giảng viên' %}</th>
+                    <th style="width:150px">{% lang course_category = 'Danh mục' %}</th>
+                    <th style="width:200px">{% lang course_price = 'Học phí' %}</th>
+                    <th style="width:270px">{% lang global_type = 'Loại' %}</th>
+                    <th style="width:185px">{% lang global_status = 'Trạng thái' %}</th>
                     <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
@@ -54,12 +58,37 @@
                                 <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
                             </a>
                         </td>
+
                         <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         <td><a href="#" data-name="subtitle" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getSubtitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getSubtitle }}</a></td>
                         <td>
-                            <select class="form-control">
+                            <label style="color:darkblue;"> {{ row.getTeacher.getLastName ~ ' ' ~ row.getTeacher.getFirstName }} </label>
+                        </td>
+
+                        <td>
+                                {% for category in row.getParents %}
+                                {# {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                                {% else %}<i class="fa fa-external-link text-disabled"></i> {% endif %} #}
+                                <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                    <span class="label label-default">{{ category.getTitle }}</span>
+                                </a><br>
+                                {% endfor %}
+                        </td>
+                        <td>
+                          {{ row.getPrice|number_format }} <span style="color:red">{% lang course_currency_default %}</span>
+                        </td>
+
+                        <td>
+                            <select class="form-control course_type" style="color:darkred;" data-id="{{ row.getId }}">
+                            {% for types,value in constant('VSCourseTypes::TYPES') %}
+                                <option  value="{{ types }}"{{ row.getType == types ? ' selected' }}>{{ LANG.t('course_type_' ~ types, value) }}</option>
+                            {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                           <select class="form-control course_status" style="color:darkred;" data-id="{{ row.getId }}">
                             {% for status,value in constant('VSCourseStatus::STATUS') %}
-                                <option value="{{ status }}"{{ row.getStatus == status ? ' selected' }}>{{ LANG.t('course_status_' ~ status, value) }}</option>
+                                <option  value="{{ status }}"{{ row.getStatus == status ? ' selected' }}>{{ LANG.t('course_status_' ~ status, value) }}</option>
                             {% endfor %}
                             </select>
                         </td>
@@ -86,9 +115,45 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        $vsAdmin.initCheckAll('#form_multi_update_courses', '#chkAllCourses', '.chkCourse');
+$(document).ready(function() {
+    $vsAdmin.initCheckAll('#form_multi_update_courses', '#chkAllCourses', '.chkCourse');
+
+    $('.course_status').change(function() {
+        var courseId = $(this).data('id');
+        var status = $(this).val();
+
+
+        $vsAdmin.post('{{ MODULE_URL }}changeStatus', {
+            data: {
+                id: courseId,
+                status: status
+            },
+            success: function($response) {
+                notie.alert(1, $response.message, 3);
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
+            }
+         })
+    });
+
+    $('.course_type').change(function() {
+        var courseId = $(this).data('id');
+        var type   = $(this).val();
+
+
+        $vsAdmin.post('{{ MODULE_URL }}changeType', {
+             data: {
+                id: courseId,
+                type: type
+            },
+            success: function($response) {
+                notie.alert(1, $response.message, 3);
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
+            }
+         })
     });
 });
 </script>

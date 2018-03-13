@@ -40,7 +40,10 @@ class VSCourseBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::load($this);
+
+        $this->model             = VSModel::load($this);
+        $this->modelAnnouncement = VSModel::load($this, 'Announcement');
+        $this->modelComment      = VSModel::load($this, 'Comment');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('course_header', 'Quản lý khóa học'), $link);
