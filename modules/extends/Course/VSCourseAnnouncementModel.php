@@ -33,6 +33,11 @@ class VSCourseAnnouncementModel extends VSModelBackend
      */
     public function getAll($courseId, $getDisabled = true)
     {
+        $courseId = intval($courseId);
+        if (empty($courseId)) {
+            return [];
+        }
+
         $where = [$this->__fieldCourseId() => $courseId];
 
         if (!$getDisabled) {

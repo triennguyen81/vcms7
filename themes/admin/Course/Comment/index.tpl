@@ -5,10 +5,7 @@
 {% endblock %}
 
 {% block body %}
-<!--
-* File install không có trạng thái, status
-* Không thực hiện được cập nhật dữ liệu
--->
+
 <div class="col-md-12">
     <div class="box box-info">
         <div class="box-header">
@@ -25,7 +22,7 @@
 </div>
 
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdateComment/{{ announcement.getId }}" method="post" id="form_multi_update_comment">
+    <form action="{{ MODULE_URL }}MultiUpdate/Comment&return=course/comment/{{ announcement.getId }}" method="post" id="form_multi_update_comment">
         <div class="box">
             <div class="box-header">
                 <i class="fa fa-bars text-light-blue"></i>
@@ -81,14 +78,14 @@
                     {% hasperm 'course/changeorder' %}
                     <td id="td-{{ row.getId }}">
                         <hasperm>
-                            <a class="vs-status" data-extend="announcementComment" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-extend="Comment" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </hasperm>
                     </td>
                     {% endperm %}
                     {% endif %}
                     {% if SETTING.s('course_delete_button', 1) %}
                     {% hasperm 'nolock' 'course/deleteComment' %}
-                    <td><a data-url="{{ MODULE_URL }}deleteComment/{{ row.getId }}" data-title="{{ row.getContent }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                    <td><a data-url="{{ MODULE_URL }}delete/Comment/{{ row.getId }}" data-extend="Comment" data-title="{{ row.getContent }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     {% endperm %}
                     {% endif %}
                 </tr>
@@ -99,9 +96,6 @@
         {% if SETTING.s('course_sort_button', 1) %}
         <div class="box-footer">
             <div class="btn-group">
-               <!--  {% hasperm 'nolock' 'course/changeorder' %}
-                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = 'Sắp xếp' %}</button>
-                    {% endperm %} -->
                     {% hasperm 'nolock' 'course/deleteComment' %}
                     <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
                     {% endperm %}

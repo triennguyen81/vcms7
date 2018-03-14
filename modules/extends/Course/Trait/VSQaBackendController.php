@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSCourseSectionBackendControllerTrait
+ * Class VSQaBackendControllerTrait
  * @category Module
  * @package Course
  * @author 
@@ -9,7 +9,7 @@
  * @since VCMS 7.5
  */
 
-trait VSSectionBackendControllerTrait
+trait VSQaBackendControllerTrait
 {
 
 }

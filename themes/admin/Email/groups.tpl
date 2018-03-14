@@ -35,11 +35,12 @@
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th>
+                        <th style="width: 50px">
                             <div id="sticker" class="input-group">
                                 <input name="chkAll" id="chkAllGroups" class="minimal" type="checkbox">
                             </div>
                         </th>
+                        <th style="width: 50px">#</th>
                         <th>{% lang email_group_title = 'Tiêu đề' %}</th>
                         <th style="width: 120px">{% lang email_group_created_at = 'Ngày tạo' %}</th>
                         {% hasperm 'newsletter/changestatus' %}
@@ -65,6 +66,7 @@
                         <td>
                             <input name="chkId[]" class="minimal chkGroup" type="checkbox" value="{{ item.getId }}">
                         </td>
+                        <td>{{ item.getId }}</td>
                         <td>
                             <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);">{{ item.getTitle }}</a>
                         </td>

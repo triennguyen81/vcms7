@@ -25,7 +25,7 @@
 </div>
 
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdateAnnouncement/{{ course.getId }}" method="post" id="form_multi_update_announcements">
+    <form action="{{ MODULE_URL }}MultiUpdate/Announcement&return=course/announcement/{{ course.getId }}" method="post" id="form_multi_update_announcements">
         <div class="box">
             <div class="box-header">
                 <i class="fa fa-bars text-light-blue"></i>
@@ -105,7 +105,7 @@
                         {% endif %}
                         {% if SETTING.s('announcement_delete_button', 1) %}
                         {% hasperm 'nolock' 'course/deleteComent' %}
-                        <td><a data-url="{{ MODULE_URL }}deleteAnnouncement/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a data-url="{{ MODULE_URL }}delete/announcement/{{ row.getId }}" data-extend="announcement" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endperm %}
                         {% endif %}
                     </tr>
@@ -143,7 +143,7 @@
 <script type="text/javascript">
     jQuery(function ($) {
         $(document).ready(function() {
-            $vsAdmin.initCheckAll('#form_multi_update_announcements', '#chkAllAnnouncements', '.chkAnnouncement');
+            $vsAdmin.initCheckAll('#form_multi_update_announcements', '#chkAllAnnouncements', '.chkCourse');
         });
     });
 </script>

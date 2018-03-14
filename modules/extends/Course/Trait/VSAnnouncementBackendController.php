@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSCourseSectionBackendControllerTrait
+ * Class VSAnnouncementBackendControllerTrait
  * @category Module
  * @package Course
  * @author Tai Pham <tai.pt@vietsol.net>
@@ -9,7 +9,7 @@
  * @since VCMS 7.5
  */
 
-trait VSSectionBackendControllerTrait
+trait VSAnnouncementBackendControllerTrait
 {
     public function addAnnouncement()
     {

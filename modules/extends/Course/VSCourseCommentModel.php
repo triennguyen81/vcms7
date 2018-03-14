@@ -33,6 +33,12 @@ class VSCourseCommentModel extends VSModelBackend
      */
     public function getAll($announcementId, $getDisabled = true)
     {
+        $announcementId = intval($announcementId);
+
+        if (empty($announcementId)) {
+            return [];
+        }
+
         $where = [$this->__fieldAnnouncementId() => $announcementId];
 
         if (!$getDisabled) {
