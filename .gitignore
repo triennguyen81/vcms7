@@ -38,3 +38,4 @@ exchange-detail.php
 /livechat/*
 .DS_Store
 /vendor/.gitignore
+/vendor/autoload.php
