@@ -357,7 +357,7 @@ class VSControllerBackend extends VSController
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
     {
-        $postData = $this->request->post();
+        $postData     = $this->request->post();
         $extendMethod = $this->request->vs(2);
 
         if (empty($model) || !($model instanceof VSModelBackend)) {
@@ -509,9 +509,13 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null)
+    protected function _checkRequestId($model = null, $requestId = 0)
     {
         $id = intval($this->request->vs(2));
+
+        if (!empty($requestId)) {
+            $id = intval($requestId);
+        }
 
         if (empty($id)) {
             return false;
