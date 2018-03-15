@@ -11,7 +11,7 @@
 
 trait VSQaBackendControllerTrait
 {
-    public function question()
+    public function questions()
     {
         $courseId = $this->request->vs(2);
         $course   = $this->model->getItem($courseId);
