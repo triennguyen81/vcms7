@@ -211,7 +211,7 @@ class VSCourseBackendController extends VSControllerBackend
         $manage = VSRequest::vs(3);
 
         if (method_exists($this, $manage)) {
-            $this->$manage();
+            $this->$manage($course);
         } else {
             VSAlert::setError($this->lang->t('course_manage_not_exist', 'Chức năng quản lý này không tồn tại'));
             VSRedirect::to(VSRequest::vs(0));
