@@ -54,7 +54,7 @@
                         <td>{{row.getTitle}}</td>
                         <td>{{row.getContent | raw}}</td>
                         <td>{{row.getAuthorId}}</td>
-                        <td><a data-url=""  href="{{ MODULE_URL }}answer/{{row.getId}}"><i class="fa-3x fa fa-book">&nbsp;</i></a></td>
+                        <td><a data-url=""  href="{{ MODULE_URL }}Answer&return=course/manage/{{question.getId}}/answers"><i class="fa-3x fa fa-book">&nbsp;</i></a></td>
                         <td>{{row.getUpdatedAt}}</td>
                         <td>{{row.getUpdatedAt}}</td>
                         <td id="td-{{ row.getId }}">

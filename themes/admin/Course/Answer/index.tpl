@@ -24,7 +24,7 @@
 </div>
 
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdateAnswer/{{question.getId}}" method="post" id="form_multi_update_answers">
+    <form action="{{ MODULE_URL }}MultiUpdate/Answer&return=course/manage/{{question.getId}}/answers" method="post" id="form_multi_update_answers">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -32,7 +32,7 @@
              <div class="pull-right">
             {% hasperm 'answer/add' %}
                 <hasperm>
-                    <a href="{{ MODULE_URL }}addAnswer/{{question.getId}}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang Answers_btn_add = "Thêm Câu trả lời mới" %}</a>
+                    <a href="{{ MODULE_URL }}mange/{{question.getId}}/addAnswer/" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang Answers_btn_add = "Thêm Câu trả lời mới" %}</a>
                 </hasperm>
             {% endperm %}
             </div>
