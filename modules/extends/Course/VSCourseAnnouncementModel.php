@@ -3,7 +3,7 @@
  * Class VSCourseModel
  * @category Module
  * @package Course Announcement
- * @author Tai Pham <tai.pt@vietsol.net>
+ * @author Tai.pham
  * @copyright 2018
  * @version 1.0.0
  * @since VCMS 7.0, Course Announcement 1.0
@@ -21,16 +21,17 @@ class VSCourseAnnouncementModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * get all announcement of course in table
+     * @param  boolean $getDisabled just get any courses with status=1 if false, otherwise get all
+     * @return array array object course entity
+     */
+
     private function __fieldCourseId()
     {
         return $this->_fieldPrefix . 'course_id';
     }
 
-    /**
-     * get all courses in table
-     * @param  boolean $getDisabled just get any courses with status=1 if false, otherwise get all
-     * @return array array object course entity
-     */
     public function getAll($courseId, $getDisabled = true)
     {
         $courseId = intval($courseId);
@@ -46,6 +47,24 @@ class VSCourseAnnouncementModel extends VSModelBackend
 
         $list = $this->get([], $where);
 
-        return $this->parseEntities($list);
+        $announcements = $this->parseEntities($list);
+
+        $adminModel = VSModel::load('Admin');
+
+        $authorIds = array();
+
+        foreach ($announcements as $announcement) {
+            $authorIds[] = $announcement->getAuthorId();
+        }
+
+        $authors = $adminModel->getByIds($authorIds);
+
+        foreach ($announcements as $announcement) {
+            if (isset($authors[$announcement->getAuthorId()]) && $authors[$announcement->getAuthorId()] instanceof VSAdminEntity) {
+                $announcement->addAuthor($authors[$announcement->getAuthorId()]);
+            }
+        }
+
+        return $announcements;
     }
 }

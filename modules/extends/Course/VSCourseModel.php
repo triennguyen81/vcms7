@@ -4,7 +4,7 @@
  */
 
 require_once __DIR__ . DS . 'VSCourseStatus' . PHP_EXT;
-require_once __DIR__ . DS . 'VSCourseTypes' . PHP_EXT;
+require_once __DIR__ . DS . 'VSCourseType' . PHP_EXT;
 class VSCourseModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'courses';

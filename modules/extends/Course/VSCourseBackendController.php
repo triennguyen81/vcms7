@@ -44,9 +44,26 @@ class VSCourseBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
         $this->modelAnnouncement = VSModel::load($this->model, 'Announcement');
         $this->modelComment      = VSModel::load($this->model, 'Comment');
+        $this->modelSection      = VSModel::load($this->model, 'Section');
+        $this->modelLecture      = VSModel::load($this->model, 'Lecture');
+        $this->modelQuizQuestion = VSModel::load($this->model, 'QuizQuestion');
+        $this->modelQuizAnswer   = VSModel::load($this->model, 'QuizAnswer');
+
+        $this->modelCategory = VSModel::load('Category');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('course_header', 'Quản lý khóa học'), $link);
+    }
+
+    public function index()
+    {
+        $courses = $this->model->getAll();
+
+        VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
+
+        $this->view->render('Course/index', [
+            'courses' => $courses,
+        ]);
     }
 
     public function create()
@@ -61,15 +78,27 @@ class VSCourseBackendController extends VSControllerBackend
         ]);
     }
 
-    public function index()
+    public function edit()
     {
-        $list = $this->model->getAll();
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $adminModel = VSModel::load('Admin');
+        $admins     = $adminModel->getAll(['paging' => false]);
+        $id         = $this->request->vs(2);
 
-        VSFileHandler::requestFeatured('Course', VSArray::keys($list));
+        try {
+            $data = $this->model->getItem($id);
 
-        $this->view->render('Course/index', [
-            'list' => $list,
-        ]);
+            VSFileHandler::request('Course', $data->getId());
+
+            $this->view->render('Course/form', array(
+                'categories' => $categories,
+                'course'     => $data,
+                'admins'     => $admins,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('Course');
+        }
     }
 
     public function postSave()
@@ -114,29 +143,6 @@ class VSCourseBackendController extends VSControllerBackend
             $this->view->render('Course/form', array(
                 'course' => $this->model->parseEntity($data),
             ));
-        }
-    }
-
-    public function edit()
-    {
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
-        $adminModel = VSModel::load('Admin');
-        $admins     = $adminModel->getAll(['paging' => false]);
-        $id         = $this->request->vs(2);
-
-        try {
-            $data = $this->model->getItem($id);
-
-            VSFileHandler::request('Course', $data->getId());
-
-            $this->view->render('Course/form', array(
-                'categories' => $categories,
-                'course'     => $data,
-                'admins'     => $admins,
-            ));
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('Course');
         }
     }
 
@@ -189,6 +195,24 @@ class VSCourseBackendController extends VSControllerBackend
 
             return ['message' => $this->lang->t('course_change_type_success', 'Thay đổi loại khoá học thành công !!!')];
         });
+    }
 
+    public function manage()
+    {
+        $course = $this->_checkRequestId();
+
+        if ($course === false) {
+            VSAlert::setError($this->lang->t('course_manage_course_not_exist', 'Khóa học cần quản lý không tồn tại'));
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $manage = VSRequest::vs(3);
+
+        if (method_exists($this, $manage)) {
+            $this->$manage();
+        } else {
+            VSAlert::setError($this->lang->t('course_manage_not_exist', 'Chức năng quản lý này không tồn tại'));
+            VSRedirect::to(VSRequest::vs(0));
+        }
     }
 }

@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-class VSCourseTypes
+class VSCourseType
 {
     const COMMON     = 1;
     const PARTICULAR = 2;

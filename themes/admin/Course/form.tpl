@@ -57,9 +57,9 @@
                 <div class="col-md-4 form-group" style="text-align: center;">
                     <label>{% lang course_type = 'Loại khoá học' %}</label>
                     <div class="checkbox">
-                    {% for types,value in constant('VSCourseTypes::TYPES') %}
+                    {% for type,value in constant('VSCourseType::TYPES') %}
                         <label{{ loop.first ? ' class="no-padding"' }}>
-                            <input type="radio" name="type" class="minimal" value="{{ types }}"{{ (course.getId and course.getType == types) or (not course.getId and types == constant('VSCourseTypes::_PUBLIC')) ? ' checked' }}> {{ LANG.t('course_type_' ~ types, value) }}
+                            <input type="radio" name="type" class="minimal" value="{{ type }}"{{ (course.getId and course.getType == type) or (not course.getId and type == constant('VSCourseType::COMMON')) ? ' checked' }}> {{ LANG.t('course_type_' ~ type, value) }}
                         </label>
                     {% endfor %}
                     </div>
