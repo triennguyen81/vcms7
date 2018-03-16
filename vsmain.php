@@ -28,6 +28,14 @@ if (false === DEBUG) {
     Kint::$enabled_mode = false;
 }
 
+// add ddd function
+function ddd(...$vars)
+{
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'ddd';
+
 // Autoload files class
 spl_autoload_register(function ($className) {
     $libraryName   = substr($className, 2, strlen($className));

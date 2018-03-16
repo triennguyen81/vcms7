@@ -1,12 +1,11 @@
 {% extends "layout.tpl" %}
 
 {% block header %}
-    Quản lý khóa học
+    {% lang course_index_header = 'Quản lý khóa học' %}
 {% endblock %}
 
 {% block body %}
 <div class="col-md-12">
-
     <form id="frm-course" name="frm" role="form" action="{{ MODULE_URL }}save/{{ course.getId }}" method="post">
     <div class="box">
         <div class="box-header with-border">
@@ -39,11 +38,6 @@
                     <label for="course_subtitle">{% lang course_subtitle = 'Tiêu đề phụ' %}</label>
                     <input type="text" class="form-control" id="course_subtitle" name="subtitle" value="{{ course.getSubtitle }}">
                 </div>
-
-                <div id="course-images" class="tab-pane">
-                    {% fileinput REQUEST.vs(0) = course.getId group = 'image'  %}
-                </div>
-
                 <div class="col-md-4 form-group" style="text-align: center;">
                     <label>{% lang course_teacher = 'Tên giảng viên' %}</label>
                     <select class="vs-select form-control" name="teacher_id" >
@@ -84,6 +78,7 @@
                     <label>{% lang article_categories_id = 'Danh mục' %}</label>
                     {% set categoryPrefix = 'courses_' %}
                     {% set data = course %}
+                    {% set height = 333 %}
                     {% include 'Category/checklist.tpl' %}
                 </div>
 
@@ -92,11 +87,16 @@
                     <div class="input-group">
                         <input data-type="price" name="price" data-id="{{ course_price }}" value="{{ course.getPrice }}" style="text-align: right;" data-v-min="0" type="text" class="vsnumber form-control">
                         <span class="input-group-addon">{% lang course_currency_default = 'đ' %}</span>
-
                     </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-6 form-group">
 
                 </div>
 
+                <div class="col-md-6 form-group">
+                    {% fileinput REQUEST.vs(0) = course.getId group = 'image'  %}
+                </div>
             </div>
         </div><!-- /.box-body -->
 
@@ -106,6 +106,7 @@
 </div>
 
 {% endblock %}
+
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'File/Input/container.js.tpl' %}

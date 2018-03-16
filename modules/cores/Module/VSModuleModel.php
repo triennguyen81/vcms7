@@ -40,8 +40,7 @@ class VSModuleModel extends VSModule
             );
         }
 
-        $moduleItem = $this->getItem($moduleId);
-
+        $moduleItem     = $this->getItem($moduleId);
         $moduleClass    = ucfirst($moduleItem->getClass());
         $installerClass = VSInstaller::parse($moduleClass);
         $installerPath  = VSInstaller::getPath($moduleClass);
@@ -59,6 +58,7 @@ class VSModuleModel extends VSModule
         // Start installing module
         // Start installer data transaction
         $installer->start();
+
         if (!$installer->uninstall()) {
             // Rollback
             $installer->back();
@@ -401,7 +401,8 @@ class VSModuleModel extends VSModule
         }
     }
 
-    public function getUninstalledDirectories() {
+    public function getUninstalledDirectories()
+    {
         // Get all installed module
         $installedModules = $this->getAll();
         // Set array of installed class
@@ -414,7 +415,9 @@ class VSModuleModel extends VSModule
         $moduleDirs    = VSDir::allDir($this->__extendPath);
         $extendModules = array();
         foreach ($moduleDirs as $directory) {
-            if(in_array($directory->name(), $installedClass)) continue;
+            if (in_array($directory->name(), $installedClass)) {
+                continue;
+            }
 
             $extendModules[] = $directory->name();
         }
