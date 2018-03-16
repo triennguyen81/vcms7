@@ -1,4 +1,4 @@
-<h4>{{ LANG.t(REQUEST.vs(0) ~ '_email_notify_header', 'Thông tin đăng ký mua web nhấp nhấp gửi từ website') }} <strong>{{ BASE_URL }}</strong></h4>
+<h4>{{ LANG.t(REQUEST.vs(0) ~ '_email_notify_header', 'Thông tin liên hệ được gửi từ website') }} <strong>{{ BASE_URL }}</strong></h4>
 
 <div class="content">
 	<p><em>{{ LANG.t(REQUEST.vs(0) ~ '_email_notify_name', 'Họ tên') }}:</em> <strong>{{ contact.getName }}</strong></p>
