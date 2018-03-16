@@ -125,6 +125,7 @@ class VSCourseInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('author_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('course_id', 'id', 'courses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('lecture_id', 'id', 'course_lectures')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('title')->fullText()
                 //answer course
             ->addTable('course_answers')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('content')->setText()->addComment('nội dung câu trả lời')
@@ -142,6 +143,7 @@ class VSCourseInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('author_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('course_id', 'id', 'courses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('title')->fullText()
                 //comment course
             ->addTable('course_announcement_comments')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('content')->setText()
