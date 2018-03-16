@@ -42,7 +42,7 @@ class VSAdminmenuModel extends VSModelBackend
         $item  = $this->getItem($id);
         $item->setParentId($parentId);
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => $item->getParentId(),
             $this->_fieldPrefix . 'status'    => 1,
         ), 'ORDER BY ' . $this->_fieldPrefix . 'order LIMIT ' . intval($order) . ',1');
@@ -91,7 +91,7 @@ class VSAdminmenuModel extends VSModelBackend
      * @param  array   $data
      * @return VSAdminMenuEntity
      */
-    public function edit($menuId = 0, $data = array())
+    public function edit($menuId = 0, $data = [])
     {
         $menuId = intval($menuId);
         $menu   = $this->_entity->init($data);
@@ -121,7 +121,7 @@ class VSAdminmenuModel extends VSModelBackend
     {
         $parentId = intval($parentId);
         // First getting all children
-        $childrenData = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => $parentId));
+        $childrenData = $this->get([], array($this->_fieldPrefix . 'parent_id' => $parentId));
         foreach ($childrenData as $data) {
             $menu = $this->_entity->init($data);
             $menu->removeTitle();
@@ -158,7 +158,7 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function getMenuByPath($path = '')
     {
-        $menuData = $this->get(array(), array($this->_fieldPrefix . 'path' => $path));
+        $menuData = $this->get([], array($this->_fieldPrefix . 'path' => $path));
 
         if (empty($menuData)) {
             return false;
@@ -175,12 +175,12 @@ class VSAdminmenuModel extends VSModelBackend
      * @param  array $data
      * @return integer - Admin menu id.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data['title']) && empty($data['path'])) {
             throw new VSException(__METHOD__ . ' - Title and path are empty');
         }
-
+        // ddd($data);
         // Start transaction
         $this->start();
 
@@ -195,7 +195,7 @@ class VSAdminmenuModel extends VSModelBackend
     public function getAll($getActive = false, $setActive = false)
     {
 
-        $condition = array();
+        $condition = [];
         if ($getActive) {
             $condition = array($this->_fieldPrefix . 'status' => 1);
         }
@@ -205,28 +205,42 @@ class VSAdminmenuModel extends VSModelBackend
             $requestPath = VSRequest::getInstance()->vs();
         }
 
-        $data = $this->get(array(), $condition,
+        $list = $this->get([], $condition,
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
+        $menus = $this->parseEntities($list);
 
-        $menus = array();
-        foreach ($data as $row) {
-            $menuItem = $this->parseEntity($row);
-
-            if ($requestPath !== null && $requestPath == $menuItem->getPath()) {
-                $menuItem->setActive();
+        foreach ($menus as $menuId => $menu) {
+            if ($requestPath !== null && $requestPath == $menu->getPath()) {
+                $menu->setActive();
             }
 
-            if ($menuItem->getParentId() > 0) {
-                if (!isset($menus[$menuItem->getParentId()])) {
+            if ($menu->getParentId() > 0) {
+                if (!isset($menus[$menu->getParentId()])) {
                     continue;
                 }
 
-                $menus[$menuItem->getParentId()]->addChild($menuItem);
-            } else {
-                $menus[$menuItem->getId()] = $menuItem;
+                $menus[$menu->getParentId()]->addChild($menu);
+                unset($menus[$menuId]);
             }
-
         }
+        /*foreach ($data as $row) {
+        $menuItem = $this->parseEntity($row);
+
+        if ($requestPath !== null && $requestPath == $menuItem->getPath()) {
+        $menuItem->setActive();
+        }
+
+        if ($menuItem->getParentId() > 0) {
+        if (!isset($menus[$menuItem->getParentId()])) {
+        continue;
+        }
+
+        $menus[$menuItem->getParentId()]->addChild($menuItem);
+        } else {
+        $menus[$menuItem->getId()] = $menuItem;
+        }
+
+        }*/
 
         $this->_items = $menus;
 

@@ -39,12 +39,11 @@
                     <input type="text" class="form-control" id="course_subtitle" name="subtitle" value="{{ course.getSubtitle }}">
                 </div>
                 <div class="col-md-4 form-group" style="text-align: center;">
-                    <label>{% lang course_teacher = 'Tên giảng viên' %}</label>
+                    <label>{% lang course_teacher = 'Giảng viên' %}</label>
                     <select class="vs-select form-control" name="teacher_id" >
                     {% for  admin in admins %}
                         <option value="{{ admin.getId }}"{{ course.getTeacherId == admin.getId ? 'selected' }}>{{ admin.getLastName ~ ' ' ~ admin.getFirstName }}</option>
                     {% endfor %}
-
                     </select>
                 </div>
 
