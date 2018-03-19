@@ -58,3 +58,12 @@ function ddd(...$vars)
     exit;
 }
 Kint::$aliases[] = 'ddd';
+
+function vt(...$vars)
+{
+    if(empty($_GET['vstest'])) return;
+
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'vt';
