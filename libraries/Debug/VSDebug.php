@@ -53,3 +53,11 @@ class VSDebug
         echo Debugger::timer($string);
     }
 }
+
+// Added for kint alias
+function ddd(...$vars)
+{
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'ddd';
