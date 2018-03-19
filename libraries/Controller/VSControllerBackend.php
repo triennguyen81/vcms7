@@ -554,13 +554,18 @@ class VSControllerBackend extends VSController
 
     public function postUpdateField($model = '')
     {
+        $id           = $this->request->post('pk');
+        $name         = $this->request->post('name');
+        $value        = $this->request->post('value');
+        $extendMethod = $this->request->vs(2);
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
+        }
+
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
         }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
 
         try {
             $newValue = $model->updateField($id, $name, $value);
