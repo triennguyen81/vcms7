@@ -43,7 +43,8 @@
                     <th style="width:200px">{% lang course_price = 'Học phí' %}</th>
                     <th style="width:150px">{% lang global_type = 'Loại' %}</th>
                     <th style="width:150px">{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width:120px">{% lang global_edit = 'Sửa' %}</th>
+                    <th style="width:150px">{% lang course_manage = 'Quản lý' %}</th>
+                    <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
                 {% for course in courses %}
@@ -90,8 +91,11 @@
                             </select>
                         </td>
                         <td>
+                            <a href="{{ MODULE_URL }}manage/{{ course.getId }}/content" title="{% lang course_manage_content_title = 'Quản lý nội dung của khó học' %}"><i class="fa fa-2x fa-list-alt">&nbsp;</i></a>
                             <a href="{{ MODULE_URL }}manage/{{ course.getId }}/announcements" title="{% lang course_manage_announcement_title = 'Quản lý thông báo của khó học' %}"><i class="fa fa-2x fa-bullhorn">&nbsp;</i></a>
                             <a href="{{ MODULE_URL }}manage/{{ course.getId }}/questions" title="{% lang course_manage_question_title = 'Quản lý Câu hỏi của học viên' %}"><i class="fa fa-2x fa-question-circle">&nbsp;</i></a>
+                        </td>
+                        <td>
                             <a href="{{ MODULE_URL }}edit/{{ course.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td><a data-url="{{ MODULE_URL }}delete/{{ course.getId }}" data-title="{{ course.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
