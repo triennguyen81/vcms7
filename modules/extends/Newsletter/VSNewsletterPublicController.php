@@ -52,8 +52,37 @@ class VSNewsletterPublicController extends VSControllerPublic
         $this->view->make(array(
             'categories' => $categories,
             'newsletter' => $newsletter,
-            'isPublic'   => 1,
+            'remains'    => $this->model->getRemains(VSSetting::s('newsletter_public_index_remains_limit', 10)),
         ));
+    }
+
+    public function detail()
+    {
+        $newsletterId = intval($this->request->vs(2));
+
+        try {
+            $newsletter = $this->model->getItem($newsletterId);
+            $categories = $this->modelCategory->getByModule('Newsletter');
+            VSArray::shift($categories);
+
+            VSFileHandler::request('Newsletter', $newsletter->getId());
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
+
+            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            if (!empty($newsletter->getObjects('Article'))) {
+                VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
+            }
+
+            $this->view->addNav($newsletter->getTitle());
+            $this->view->make(array(
+                'categories' => $categories,
+                'newsletter' => $newsletter,
+                'remains'    => $this->model->getRemains(VSSetting::s('newsletter_public_index_remains_limit', 10)),
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            $this->error404();
+        }
     }
 
     public function content()

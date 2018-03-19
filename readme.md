@@ -1,6 +1,6 @@
 VCMS
 =====
-VCMS (**V**iet Solution - **C**ontent **M**anagement **S**ystem) version 7.0 is an PHP Web-application with MVC model.
+VCMS (**V**iet Solution - **C**ontent **M**anagement **S**ystem) version 7.0 is an PHP Web-application with HMVC model.
 
 ---------
 
@@ -8,20 +8,20 @@ Project information
 ----------------------------
 - Started: November 2015.
 - Project Manager: [BabyWolf (Tony Nguyen)](http://www.babywolfvn.com) <tuananh@vietsol.net>.
-- Copyrights: 2004 - 2016 VCMS Group.
-- Version: 7.0.
+- Copyrights: 2004 - 2018 VCMS Group.
+- Version: 7.5.
 
 Installation
 ----------------
 ### System requirements
 - PHP version: 5.6.0 and above.
-- MySQL version: Recommend 5.6 and above.
+- MySQL version: Recommend 5.6 and above. Or MariaDB: 10.x and later.
 
 ### How to install
-1. [Download VCMS project](http://gitlab.vietsol.net/tuananh/vcms/repository/archive.zip?ref=master) and upload to your server.
-2. Read the [VCMS installation instruction](http://gitlab.vietsol.net/tuananh/vcms/tree/master/install).
+1. [Download VCMS project](http://gitlab.vietsol.net:81/tuananh/vcms/repository/archive.zip?ref=master) and upload to your server.
+2. Read the [VCMS installation instruction](http://gitlab.vietsol.net:81/tuananh/vcms/tree/master/install).
 
-Please keep in mind that this project is licensed by [Viet Solution](http://www.vietsol.net):
+Please keep in mind that this project is licensed by [Viet Solution](https://www.vietsol.net):
 
  1. Only authenticated developers can download from the link above.
  2. Published website must be Viet Solution's authorised clients.

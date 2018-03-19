@@ -91,8 +91,7 @@ class VSCredentialBackendController extends VSControllerERP
             ));
 
             $this->view->render('Credential/index', array(
-                'credentials' => $credentials,
-                'isSearch'    => true,
+                'credentials' => $credentials
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());

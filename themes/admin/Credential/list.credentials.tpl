@@ -25,13 +25,13 @@
             </td>
             <td>{{ item.owner.getFirstName }}</td>
             <td>
-                {% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
+                {% if item.isShared or item.isOwner(ADMIN) %}
                 <a aria-label="Copied" data-target="#password-{{ item.getId }}" title="{% lang credential_btn_password_title = 'Bấm vào để copy' %}" class="btn btn-default btn-copy"><i class="fa fa-key"></i></a>
                 <span style="display: none" id="password-{{ item.getId }}">{{ item.decodePassword|raw }}</span>
                 {% endif %}
             </td>
             <td>
-{% if not isSearch or item.isShared or item.isOwner(ADMIN) %}
+{% if item.isShared or item.isOwner(ADMIN) %}
 <div id="information-{{ item.getId }}" style="display: none">
 - Tên: {{ item.getName }}
 - Địa chỉ: {{ item.getLocation }}
@@ -41,7 +41,7 @@
 </div>
 {% endif %}
                 <div class="btn-group">
-                    {% if isSearch and not item.isShared and not item.isOwner(ADMIN) %}
+                    {% if not item.isShared and not item.isOwner(ADMIN) %}
                         {% if item.isRequested %}
                         <button type="button" title="{% lang credential_btn_requested_title = 'Yêu cầu chia sẻ đã được gửi' %}" class="btn btn-default"><i class="fa fa-check"></i></button>
                         {% else %}<button data-id="{{ item.getId }}" type="button" title="{% lang credetial_btn_request_title = 'Gửi yêu cầu chia sẻ' %}" class="btn-share-request btn btn-default"><i class="fa fa-user-plus"></i></button>{% endif %}

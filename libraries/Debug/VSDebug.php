@@ -8,9 +8,6 @@
  * @version 1.0
  */
 
-if(TRACY_USE_PHAR) require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
-else require_once VS_VENDOR_PATH . 'tracy' . DS . 'src'.DS.'tracy'.PHP_EXT;
-
 use Tracy\Debugger;
 
 class VSDebug

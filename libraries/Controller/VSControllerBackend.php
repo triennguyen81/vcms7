@@ -357,10 +357,15 @@ class VSControllerBackend extends VSController
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
     {
-        $postData = $this->request->post();
+        $postData     = $this->request->post();
+        $extendMethod = $this->request->vs(2);
 
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
+        }
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
         }
 
         if (isset($postData['action_multi_change_order'])) {
@@ -450,7 +455,7 @@ class VSControllerBackend extends VSController
         }
 
         if (!empty(VSRequest::get('return'))) {
-            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', '') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::get('return'));
         }
 
         VSRedirect::to(VSRequest::vs(0) . $urlSuffix . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
@@ -504,9 +509,13 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null)
+    protected function _checkRequestId($model = null, $requestId = 0)
     {
         $id = intval($this->request->vs(2));
+
+        if (!empty($requestId)) {
+            $id = intval($requestId);
+        }
 
         if (empty($id)) {
             return false;
@@ -545,13 +554,18 @@ class VSControllerBackend extends VSController
 
     public function postUpdateField($model = '')
     {
+        $id           = $this->request->post('pk');
+        $name         = $this->request->post('name');
+        $value        = $this->request->post('value');
+        $extendMethod = $this->request->vs(2);
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
+        }
+
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
         }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
 
         try {
             $newValue = $model->updateField($id, $name, $value);

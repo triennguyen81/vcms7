@@ -46,7 +46,7 @@ class VSNewsletterModel extends VSModelBackend
                 $this->_langPrefix . 'lang'               => $langCode,
             );
 
-            $newsletter = $this->get(array(), $where, '', $this->_langTable);
+            $newsletter = $this->get([], $where, '', $this->_langTable);
 
             if (!empty($newsletter)) {
                 $item->setTitleLang($newsletter[0][$this->_langPrefix . 'title'], $langCode);
@@ -81,37 +81,53 @@ class VSNewsletterModel extends VSModelBackend
 
     public function getRecent($langCode = null)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'lang' => $langCode,
         ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         if (!empty($data[0][$this->_primaryKey])) {
             return $this->getItem($data[0][$this->_primaryKey]);
         }
 
-        return array();
+        return [];
     }
 
     public function getRecentByStatus($status = 1, $langCode = null)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'lang'   => $langCode,
             $this->_fieldPrefix . 'status' => intval($status),
         ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         if (!empty($data[0][$this->_primaryKey])) {
             return $this->getItem($data[0][$this->_primaryKey]);
         }
 
-        return array();
+        return [];
+    }
+
+    /**
+     * Get newsletters remain
+     * @param  integer $limit Limit of newsletters
+     * @return array          List newsletter entities remain
+     */
+    public function getRemains($limit = 0)
+    {
+        $limit = intval($limit);
+        $list  = $this->get([], array(
+            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'status' => 1,
+        ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 1,' . $limit);
+
+        return $this->parseEntities($list);
     }
 
     /**
@@ -162,7 +178,7 @@ class VSNewsletterModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
@@ -193,12 +209,12 @@ class VSNewsletterModel extends VSModelBackend
      * @param  array   $data   - Data to update.
      * @return boolean
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [])
     {
         $newsletter = parent::edit($itemId, $data);
 
         foreach (VSLanguageBackend::getInstance()->getAll(true) as $lang) {
-            $langData = array();
+            $langData = [];
             $langCode = $lang->getCode();
 
             if ($langCode == VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
@@ -210,7 +226,7 @@ class VSNewsletterModel extends VSModelBackend
                 $this->_langPrefix . 'lang'               => $langCode,
             );
 
-            $newsletterLang = $this->get(array(), $where, '', $this->_langTable);
+            $newsletterLang = $this->get([], $where, '', $this->_langTable);
 
             if (isset($data['title_' . $langCode])) {
                 $langData[$this->_langPrefix . 'title'] = $data['title_' . $langCode];
@@ -231,7 +247,7 @@ class VSNewsletterModel extends VSModelBackend
      * @param array   $objectIds    List object ids
      * @param integer $objectOrders List orders of objects
      */
-    public function addObjects($newsletterId = 0, $object = null, $objectIds = array(), $objectOrders = array())
+    public function addObjects($newsletterId = 0, $object = null, $objectIds = [], $objectOrders = [])
     {
         if (empty($newsletterId)) {
             throw new VSException('Bản tin cần thêm đối tượng không tồn tại', 'newsletter_add_objects_error_exist');
@@ -250,7 +266,7 @@ class VSNewsletterModel extends VSModelBackend
             $this->_prefixObjects . 'order'              => 0,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($objectIds as $key => $objId) {
             $data[$this->_prefixObjects . 'object_id'] = intval($objId);
 
@@ -279,7 +295,7 @@ class VSNewsletterModel extends VSModelBackend
      * @param  mixid  $object      Object type (string or object)
      * @param  array  $newsletters List objects newsletter entity
      */
-    public function loadObjects($object = null, $newsletters = array())
+    public function loadObjects($object = null, $newsletters = [])
     {
         if (empty($object) || empty($newsletters)) {
             return;
@@ -328,7 +344,7 @@ class VSNewsletterModel extends VSModelBackend
      * @param  mixed   $object       Object type (string or object entity)
      * @param  array   $objectIds    Array of object id
      */
-    public function removeObjects($newsletterId = 0, $object = null, $objectIds = array())
+    public function removeObjects($newsletterId = 0, $object = null, $objectIds = [])
     {
         if (empty($newsletterId)) {
             throw new VSException('Bản tin cần xóa đối tượng không tồn tại', 'newsletter_remove_object_error_exist');
@@ -390,7 +406,7 @@ class VSNewsletterModel extends VSModelBackend
         $newsletterId = intval($newsletterId);
         $moduleName   = VSModule::parseName($object);
         $list         = [];
-        $data         = $this->get(array(), array(
+        $data         = $this->get([], array(
             $this->_prefixObjects . $this->_newsletterId => $newsletterId,
             $this->_prefixObjects . 'object_type'        => $moduleName,
         ), '', $this->_tableObjects);

@@ -9,8 +9,6 @@
  * @version 1.0
  */
 
-require_once VS_VENDOR_PATH . 'Google/vendor/autoload.php';
-
 class VSGoogle {
     private static $__instance = null;
 

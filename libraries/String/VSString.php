@@ -5,13 +5,12 @@
  * @package String
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
 
-require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
 use Stringy\Stringy as S;
 
-class VSString implements VSInterfaceLibrary
+class VSString
 {
     private static $__instance = null;
     private static $langCode   = null;
@@ -36,22 +35,6 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * Autoloader implement. @see VSInterfaceLibrary
-     */
-    public function autoLoader()
-    {
-        // $vendors = array(
-        //     'Stringy' => VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT
-        // );
-        //
-        // spl_autoload_register(function($name) {
-        //     if(isset($vendors[$name])) {
-        //         require_once $vendors[$name];
-        //     }
-        // });
-    }
-
-    /**
      * GetInstance
      * @return $__instance
      */
@@ -66,7 +49,6 @@ class VSString implements VSInterfaceLibrary
 
     public function __construct()
     {
-        $this->autoLoader();
     }
 
     /**

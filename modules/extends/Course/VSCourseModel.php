@@ -1,41 +1,61 @@
 <?php
 /**
  * Class VSCourseModel
- * @category Module
- * @package Banner
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.4.1
- * @since VCMS 7.0, Banner 1.0
  */
 
 require_once __DIR__ . DS . 'VSCourseStatus' . PHP_EXT;
-
+require_once __DIR__ . DS . 'VSCourseType' . PHP_EXT;
 class VSCourseModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'courses';
     protected $_primaryKey  = 'courses_id';
     protected $_fieldPrefix = 'courses_';
+    protected $_useCategory = true;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+
     }
 
     /**
-     * Get all courses in table
-     * @return array array object banner entity
+     * get all courses in table
+     * @param  boolean $getDisabled just get any courses with status=1 if false, otherwise get all
+     * @return array array object course entity
      */
-    public function getAll()
+    public function getAll($getDisabled = true)
     {
+
         $elements = [
             'paging' => true,
             'order'  => $this->_primaryKey . ' DESC',
         ];
+        // ddd($elements);
+        $list    = $this->getPaging($elements);
+        $courses = $this->parseEntities($list);
 
-        $list = $this->getPaging($elements);
+        $adminModel = VSModel::load('Admin');
+        $teacherIds = array();
 
-        return $this->parseEntities($list);
+        foreach ($courses as $course) {
+            $teacherIds[] = $course->getTeacherId();
+        }
+
+        $teachers = $adminModel->getByIds($teacherIds);
+
+        foreach ($courses as $course) {
+            if (isset($teachers[$course->getTeacherId()]) && $teachers[$course->getTeacherId()] instanceof VSAdminEntity) {
+                $course->addTeacher($teachers[$course->getTeacherId()]);
+            }
+        }
+
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+        $categories          = $modelCategory->getByModule('Course');
+
+        $modelCategoryObject->mapItems($courses, $categories);
+
+        return $courses;
     }
 }

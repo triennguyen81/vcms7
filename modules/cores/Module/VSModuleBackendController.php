@@ -36,7 +36,9 @@ class VSModuleBackendController extends VSControllerBackend
     public function clean()
     {
         $uninstalledModules = $this->model->getUninstalledDirectories();
-        if(empty($uninstalledModules)) VSRedirect::to('module');
+        if (empty($uninstalledModules)) {
+            VSRedirect::to('module');
+        }
 
         $count       = 1;
         $maxPerCycle = 10;

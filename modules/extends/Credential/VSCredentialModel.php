@@ -212,7 +212,8 @@ class VSCredentialModel extends VSModelERP
             }
 
             if (empty($row[$this->_prefixShare . 'id'])
-                || $credential->getOwnerId() == $currentUserId) {
+                || $credential->getOwnerId() == $currentUserId
+                || $row[$this->_prefixShare.'object_id'] != $currentUserId) {
                 continue;
             }
 
