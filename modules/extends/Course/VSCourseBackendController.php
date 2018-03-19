@@ -41,7 +41,8 @@ class VSCourseBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model             = VSModel::load($this);
+        $this->model = VSModel::load($this);
+
         $this->modelAnnouncement = VSModel::load($this->model, 'Announcement');
         $this->modelComment      = VSModel::load($this->model, 'Comment');
         $this->modelSection      = VSModel::load($this->model, 'Section');

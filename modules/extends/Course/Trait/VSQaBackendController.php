@@ -13,13 +13,13 @@ trait VSQaBackendControllerTrait
 {
     public function questions()
     {
-        $courseId = $this->request->vs(2);
-        $course   = $this->model->getItem($courseId);
-        $list     = $this->modelQuestion->getAll($courseId);
+        $courseId  = $this->request->vs(2);
+        $course    = $this->model->getItem($courseId);
+        $questions = $this->modelQuestion->getAll($courseId);
 
         $this->view->render('Course/Question/index', [
-            'list'   => $list,
-            'course' => $course,
+            'questions' => $questions,
+            'course'    => $course,
         ]);
     }
 
@@ -102,44 +102,22 @@ trait VSQaBackendControllerTrait
         parent::postMultiUpdate('/question/' . $questionId, $this->modelQuestion);
     }
 
-    public function answers()
+    public function answers($course)
     {
-        $questionId = $this->request->vs(2);
+        $adminModel = VSModel::load('Admin');
+        $admins     = $adminModel->getAll();
+        $questionId = $this->request->vs(4);
         $question   = $this->modelQuestion->getItem($questionId);
         $answers    = $this->modelAnswer->getAll($questionId);
-        // ddd($list);
-        $link = VSRequest::vs(0) . '/question/1';
+
+        $link = VSRequest::vs(0) . '/manage/' . $question->getCourseId() . '/questions';
         $this->view->addNav($this->lang->t('question_header', 'Quản lý câu hỏi'), $link);
 
         $this->view->render('Course/Answer/index', [
+            'admins'   => $admins,
             'answers'  => $answers,
             'question' => $question,
-        ]);
-    }
-    public function addAnswer()
-    {
-        $Admins = $this->modelAdmin->getAll();
-
-        $questionId = $this->request->vs(2);
-        $question   = $this->modelQuestion->getItem($questionId);
-        $data       = array('Admins' => $Admins, 'question' => $question);
-
-        $this->view->render('Course/Answer/form', $data);
-
-    }
-
-    public function editAnswer()
-    {
-        $Admins   = $this->modelAdmin->getAll();
-        $answerId = $this->request->vs(2);
-        $answer   = $this->modelAnswer->getItem($answerId);
-        $question = $this->modelQuestion->getItem($answer->getQuestionId());
-
-        $this->view->render('Course/Answer/form', [
-            'listAdmin' => $Admins,
-            'answer'    => $answer,
-            'question'  => $question,
-
+            'course'   => $course,
         ]);
     }
 
@@ -153,7 +131,7 @@ trait VSQaBackendControllerTrait
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Course/Question/form.answer', array(
+            $this->view->render('Course/Answer/form', array(
                 'question' => $this->modelQuestion->parseEntity($this->request->post()),
             ));
 

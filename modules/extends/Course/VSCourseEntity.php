@@ -13,11 +13,13 @@ class VSCourseEntity extends VSEntity
 {
     private $__teacher = null;
 
-    public function addTeacher(VSAdminEntity $teacher){
+    public function addTeacher(VSAdminEntity $teacher)
+    {
         $this->__teacher = $teacher;
     }
 
-    public function getTeacher(){
+    public function getTeacher()
+    {
         return $this->__teacher;
     }
 }

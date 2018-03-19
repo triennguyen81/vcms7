@@ -31,13 +31,12 @@
         <div class="box-body">
             <div class="row">
               <div class="col-md-3 form-group">
-                    <label for="course_questions_author_id  ">{% lang course_questions_author_id = 'Tác giả' %}</label>
+                    <label for="course_questions_author_id  ">{% lang course_questions_author_id = 'Người trả lời' %}</label>
                    <div class="input-group">
                                <select name="author_id" class="form-control">
                                    <option>--- Chọn tác giả ---</option>
-                                   {% for key, admin in listAdmin %}
-                                   <option value="{{ admin.getId }}" {{ question.getAuthorId == admin.Id ? ' selected' }}>{{ admin.getFirstName }}</option>
-                                   {% endfor %}
+                                   <option value ="{{ admin.getId }}" {{ answer.getAuthorId == admin.Id ? ' selected' }}>{{ row.getAuthor.getFirstName }}</option>
+            
                                </select>
                            </div>
                 </div>
@@ -54,7 +53,7 @@
                            </div>
                 </div>
                 <div class="col-md-12 form-group">
-                    <label for="course_question_description">{% lang course_answer_content = 'Nội dung' %}</label>
+                    <label for="course_question_description">{% lang course_answer_content = 'Nội dung câu hỏi' %}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="course_description" name="content">{{ answer.getContent }}</textarea>
                 </div>
                 <div class="col-md-6 form-group">

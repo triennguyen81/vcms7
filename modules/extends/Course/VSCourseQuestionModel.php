@@ -45,7 +45,6 @@ class VSCourseQuestionModel extends VSModelBackend
     public function getAll($courseId)
     {
         $courseId = intval($courseId);
-
         if (empty($courseId)) {
             return null;
         }

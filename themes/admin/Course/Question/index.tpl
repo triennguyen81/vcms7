@@ -42,26 +42,24 @@
                     <th style="width:250px">{% lang course_questions_created_at = 'Ngày tạo' %}</th>
                     <th style="width:250px">{% lang course_questions_updated_at = 'Ngày cập nhật' %}</th>
                     <th style="width:80px">{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
-                {% for key, row in list %}
+                {% for key, question in questions %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chkCourse" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkCourse" type="checkbox" value="{{ question.getId }}">
                         </td>
-                        <td>{{ row.getId }}</td>
-                        <td>{{row.getTitle}}</td>
-                        <td>{{row.getContent | raw}}</td>
-                        <td>{{row.getAuthorId}}</td>
-                        <td><a data-url=""  href="{{ MODULE_URL }}Answer&return=course/manage/{{question.getId}}/answers"><i class="fa-3x fa fa-book">&nbsp;</i></a></td>
-                        <td>{{row.getUpdatedAt}}</td>
-                        <td>{{row.getUpdatedAt}}</td>
-                        <td id="td-{{ row.getId }}">
-                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="qa" href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                        <td>{{ question.getId }}</td>
+                        <td>{{ question.getTitle }}</td>
+                        <td>{{ question.getContent | raw }}</td>
+                        <td>{{ question.getAuthorId }}</td>
+                        <td><a href="{{ MODULE_URL }}manage/{{ course.getId }}/answers/{{ question.getId }}"><i class="fa-3x fa fa-book">&nbsp;</i></a></td>
+                        <td>{{ question.getCreatedAt }}</td>
+                        <td>{{ question.getUpdatedAt }}</td>
+                        <td id="td-{{ question.getId }}">
+                            <a class="vs-status" data-id="{{ question.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="question" href="#" title="{% if question.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ question.getStatus?'on':'off' }}"></i></a>
                         </td>
-                        <td><a href="{{ MODULE_URL }}editQuestion/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a data-url="{{ MODULE_URL }}delete/question/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a data-url="{{ MODULE_URL }}delete/question/{{ question.getId }}" data-title="{{ question.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>

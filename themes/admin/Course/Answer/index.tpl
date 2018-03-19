@@ -29,13 +29,6 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang course_answers_list = 'Danh sách câu trả lời: ' %}  </h3>
-             <div class="pull-right">
-            {% hasperm 'answer/add' %}
-                <hasperm>
-                    <a href="{{ MODULE_URL }}mange/{{question.getId}}/addAnswer/" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang Answers_btn_add = "Thêm Câu trả lời mới" %}</a>
-                </hasperm>
-            {% endperm %}
-            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
@@ -47,23 +40,21 @@
                     <th style="width:250px">{% lang course_answers_author_id = 'Người trả lời' %}</th>
                     <th style="width:250px">{% lang course_answers_question_id = 'Nội dung câu hỏi' %} </th>
                     <th style="width:80px">{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
-                {% for key, row in list %}
+                {% for key, answer in answers %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chkCourse" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkCourse" type="checkbox" value="{{ answer.getId }}">
                         </td>
-                        <td>{{ row.getId }}</td>
-                        <td>{{row.getContent | raw}}</td>
-                        <td>{{row.getAuthorId}}</td>
+                        <td>{{ answer.getId }}</td>
+                        <td>{{answer.getContent | raw}}</td>
+                        <td>{{answer.getAuthorId}}</td>
                         <td>{{ question.getContent | raw }} </td>
-                        <td id="td-{{ row.getId }}">
-                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="answer" href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                        <td id="td-{{ answer.getId }}">
+                            <a class="vs-status" data-id="{{ answer.getId }}" data-status={{ answer.getStatus?'true':'false' }} data-extend="answer" href="#" title="{% if answer.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ answer.getStatus?'on':'off' }}"></i></a>
                         </td>
-                        <td><a href="{{ MODULE_URL }}editAnswer/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a data-url="{{ MODULE_URL }}delete/Answer/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a data-url="{{ MODULE_URL }}delete/Answer/{{ answer.getId }}" data-title="{{ answer.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>
