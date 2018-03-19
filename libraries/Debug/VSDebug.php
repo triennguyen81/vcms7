@@ -65,7 +65,7 @@ function vt(...$vars)
         return;
     }
 
-    if (Kint::$enabled_mode !== false) {
+    if (Kint::$enabled_mode !== true) {
         Kint::$enabled_mode = true;
     }
 
