@@ -31,6 +31,27 @@ class VSCourseCommentModel extends VSModelBackend
      * @param  boolean $getDisabled just get any courses with status=1 if false, otherwise get all
      * @return array array object course entity
      */
+    private function loadForAuthor($data)
+    {
+        $modelUser = VSModel::load('User');
+
+        $authorIds = array();
+
+        foreach ($data as $item) {
+            $authorIds[] = $item->getAuthorId();
+        }
+
+        $authors = $modelUser->getByIds($authorIds);
+
+        foreach ($data as $item) {
+            if (isset($authors[$item->getAuthorId()]) && $authors[$item->getAuthorId()] instanceof VSUserEntity) {
+                $item->addAuthor($authors[$item->getAuthorId()]);
+            }
+        }
+
+        return $data;
+    }
+
     public function getAll($announcementId, $getDisabled = true)
     {
         $announcementId = intval($announcementId);
@@ -47,7 +68,23 @@ class VSCourseCommentModel extends VSModelBackend
 
         $list = $this->get([], $where);
 
-        return $this->parseEntities($list);
+        $comments = $this->parseEntities($list);
+        
+        return $this->loadForAuthor($comments);
     }
 
+    public function search($keyword, $announcementId)
+    {
+        $list = parent::search($keyword, ['content']);
+
+        $comments = array();
+
+        foreach ($list as $key => $comment) {
+            if ($comment->getAnnouncementId() == $announcementId) {
+                $comments[$comment->getId()] = $comment;
+            }            
+        }
+        
+        return $this->loadForAuthor($comments);
+    }
 }

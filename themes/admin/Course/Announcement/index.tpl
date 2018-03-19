@@ -12,7 +12,7 @@
 <div class="col-md-12">
     <div class="box box-info">
         <div class="box-header">
-            <form action="{{ MODULE_URL }}search" method="post">
+            <form action="{{ MODULE_URL }}searchAnnouncement/{{ course.getId }}" method="post">
                 <div class="col-md-2">
                     <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit email_search_title_placeholder = 'Nhập vào từ khóa tìm kiếm' %}" value="{{ REQUEST.get('keyword') }}" />
                 </div>
@@ -25,7 +25,7 @@
 </div>
 
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate/Announcement&return=course/announcement/{{ course.getId }}" method="post" id="form_multi_update_announcements">
+    <form action="{{ MODULE_URL }}MultiUpdate/Announcement&return=course/manage/{{ course.getId }}/announcements" method="post" id="form_multi_update_announcements">
         <div class="box">
             <div class="box-header">
                 <i class="fa fa-bars text-light-blue"></i>
@@ -72,7 +72,7 @@
                     {% endperm %}
                     {% endif %}
                 </tr>
-                {% for key, row in list %}
+                {% for key, row in announcements %}
                 <tr>
                     {% if ADMIN.hasPermission('course/changeorder') or ADMIN.hasPermission('course/deleteComment') %}
                     {% if SETTING.s('course_announcement_comment_id_button', 1) %}
@@ -84,11 +84,9 @@
                     <td>{{ row.getId }}</td>
                     <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getContent | raw }}</td>
-                    <td>{% for admin in listAdmin %}
-                        {{ admin.getId == row.getAuthorId ? admin.getFirstName ~ ' ' ~ admin.getLastName }} 
-                    {% endfor %}</td>
+                    <td>{{ row.getAuthor.getFirstName }} {{ row.getAuthor.getLastName }}</td>
                     <td>{{ row.getUpdatedAt}}</td>
-                    <td><a href="{{ MODULE_URL }}comment/{{ row.getId }}"><i class="fa fa-2x fa-comments">&nbsp;</i></a></td>                
+                    <td><a href="{{ MODULE_URL }}manage/{{ row.getId }}/comments"><i class="fa fa-2x fa-comments">&nbsp;</i></a></td>                
                     {% if SETTING.s('announcement_status_button', 1) %}
                     {% hasperm 'course/changeorder' %}
                     <td id="td-{{ row.getId }}">
@@ -100,7 +98,7 @@
                     {% endif %}
                          {% if SETTING.s('course_edit_button', 1) %}
                         {% hasperm 'nolock' 'course/editConment' %}
-                            <td><a href="{{ MODULE_URL }}editAnnouncement/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a href="{{ MODULE_URL }}manage/{{ course.getId }}/editAnnouncement/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}
                         {% endif %}
                         {% if SETTING.s('announcement_delete_button', 1) %}

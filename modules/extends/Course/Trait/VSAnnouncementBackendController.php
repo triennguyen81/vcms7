@@ -21,16 +21,14 @@ trait VSAnnouncementBackendControllerTrait
         $this->view->render('Course/Announcement/form', $data);
     }
 
-    public function announcement()
+    public function announcements()
     {
         $courseId   = $this->request->vs(2);
-        $list       = $this->modelAnnouncement->getAll($courseId);
+        $announcements       = $this->modelAnnouncement->getAll($courseId);
         $course     = $this->model->getItem($courseId);
-        $listAdmin  = $this->modelAdmin->getAll();
         $outputData = array(
-            'list'      => $list,
+            'announcements'      => $announcements,
             'course'    => $course,
-            'listAdmin' => $listAdmin,
         );
 
         $this->view->render('Course/Announcement/index', $outputData);
@@ -39,12 +37,9 @@ trait VSAnnouncementBackendControllerTrait
     public function postSaveAnnouncement()
     {
         $announcement = $this->_checkRequestId($this->modelAnnouncement);
-
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ), false);
-
-        // $listFileIds = $this->request->post('hd_file_course_ids');
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
@@ -54,17 +49,17 @@ trait VSAnnouncementBackendControllerTrait
 
             return;
         }
-        // ddd($data);
+        
         try {
             $this->modelAnnouncement->start();
             if (false === $announcement) {
                 $announcementId = $this->modelAnnouncement->add($data);
-                $msg            = $this->lang->t('course_add_success', "Thêm thông báo mới thành công!");
+                $msg            = $this->lang->t('course_announcement_add_success', "Thêm thông báo mới thành công!");
             } else {
                 $this->modelAnnouncement->edit($announcement->getId(), $data);
                 $announcementId = $announcement->getId();
                 $msg            = VSString::format(
-                    $this->lang->t('course_edit_success', "Thông báo %s (#%d) được cập nhật thành công!"),
+                    $this->lang->t('course_announcement_edit_success', "Thông báo %s (#%d) được cập nhật thành công!"),
                     $title, $id
                 );
             }
@@ -73,7 +68,7 @@ trait VSAnnouncementBackendControllerTrait
             VSAlert::setSuccess($msg);
 
             $courseId = $this->modelAnnouncement->getItem($announcementId)->getCourseId();
-            VSRedirect::to(VSRequest::vs(0) . '/announcement/' . $courseId);
+            VSRedirect::to(VSRequest::vs(0) . '/manage/' . $courseId.'/announcements');
         } catch (VSException $e) {
             $this->modelAnnouncement->back();
 
@@ -85,29 +80,28 @@ trait VSAnnouncementBackendControllerTrait
         }
     }
 
-    public function editAnnouncement()
+    public function editAnnouncement($course)
     {
-        $id = $this->request->vs(2);
+        $announcementId = $this->request->vs(4);
+
+        //đường dẫn
+        // course/manage/{{courseId}}/function: editAnnouncement/{{announcementId}}
 
         try {
-            $announcement = $this->modelAnnouncement->getItem($id);
-            $course       = $this->model->getItem($announcement->getCourseId());
+            $announcement = $this->modelAnnouncement->getItem($announcementId);
             $admin        = $this->modelAdmin->getItem($announcement->getAuthorId());
 
             $data = array(
-                'course'             => $course,
-                'admin'              => $admin,
-                'courseAnnouncement' => $announcement,
+                'course'       => $course,
+                'admin'        => $admin,
+                'announcement' => $announcement,
             );
-
-            // VSFileHandler::request('CourseAnnouncement', $courseAnnouncement->getId());
 
             $this->view->render('Course/Announcement/form', $data);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
 
-            VSRedirect::to(VSRequest::vs(0) . '/announcement/' . $course->getId());
-            // VSRedirect::to('Course');
+            VSRedirect::to(VSRequest::vs(0) . '/manage/' . $course->getId() . '/announcements');
         }
     }
 
@@ -131,50 +125,45 @@ trait VSAnnouncementBackendControllerTrait
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to(VSRequest::vs(0) . '/announcement/' . $courseId);
-    }
-
-    public function postMultiUpdateAnnouncement()
-    {
-        $courseId = $this->request->vs(2);
-        parent::postMultiUpdate('/announcement/' . $courseId, $this->modelAnnouncement);
+        VSRedirect::to(VSRequest::vs(0) . '/manage/' . $course->getId() . '/announcements');
     }
 
     public function postSearchAnnouncement()
     {
         $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
-        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+        VSRedirect::to(VSRequest::vs(0) . '/searchAnnouncement/' . $this->request->vs(2) . '&' . $paramsString);
     }
 
     public function searchAnnouncement()
     {
-        $keyword = VSRequest::get('keyword');
+        $keyword  = VSRequest::get('keyword');
+        $courseId = $this->request->vs(2);
+        $course   = $this->model->getItem($courseId);
 
         try {
-            $list = $this->model->search($keyword);
+            $announcements = $this->modelAnnouncement->search($keyword, $courseId);
 
             $this->view->render('Course/Announcement/index', array(
-                'list' => $list,
+                'announcements' => $announcements,
+                'course'        => $course,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to(VSRequest::vs(0));
+            VSRedirect::to(VSRequest::vs(0) . '/manage/' . $courseId . '/announcements');
         }
     }
 
-    public function comment()
+    public function comments()
     {
-        $courseAnnouncementId = $this->request->vs(2);
-        $courseAnnouncement   = $this->modelAnnouncement->getItem($courseAnnouncementId);
-        $listComment          = $this->modelComment->getAll($courseAnnouncementId);
-        $listAdmin            = $this->modelAdmin->getAll();
+        $announcementId = $this->request->vs(2);
+        $announcement   = $this->modelAnnouncement->getItem($announcementId);
+        $comments          = $this->modelComment->getAll($announcementId);
         $data                 = array(
-            'listComment'  => $listComment,
-            'announcement' => $courseAnnouncement,
-            'listAdmin'    => $listAdmin,
+            'comments'  => $comments,
+            'announcement' => $announcement,
         );
 
-        $link = VSRequest::vs(0) . '/announcement/' . $courseAnnouncement->getCourseId();
+        $link = VSRequest::vs(0) . '/manage/' . $announcement->getCourseId() . '/announcements';
         $this->view->addNav($this->lang->t('announcement_header', 'Quản lý thông báo'), $link);
 
         $this->view->render('Course/Comment/index', $data);
@@ -200,12 +189,35 @@ trait VSAnnouncementBackendControllerTrait
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to(VSRequest::vs(0) . '/comment/' . $announcementId);
+        VSRedirect::to(VSRequest::vs(0) . '/manage/' . $announcementId->getId() . '/comments');
     }
 
-    public function postMultiUpdateComment()
+    public function postSearchComment()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/searchComment/' . $this->request->vs(2) . '&' . $paramsString);
+    }
+
+    public function searchComment()
     {
         $announcementId = $this->request->vs(2);
-        parent::postMultiUpdate('/comment/' . $announcementId, $this->modelComment);
+        $announcement   = $this->modelAnnouncement->getItem($announcementId);
+
+        $keyword = VSRequest::get('keyword');
+
+        try {
+            $comments = $this->modelComment->search($keyword, $announcementId);
+
+            $link = VSRequest::vs(0) . '/manage/' . $announcement->getCourseId() . '/announcements';
+            $this->view->addNav($this->lang->t('announcement_header', 'Quản lý thông báo'), $link);
+
+            $this->view->render('Course/Comment/index', array(
+                'comments'      => $comments,
+                'announcement'  => $announcement,
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/manage/' . $announcementId . '/comments');
+        }
     }
 }

@@ -32,6 +32,27 @@ class VSCourseAnnouncementModel extends VSModelBackend
         return $this->_fieldPrefix . 'course_id';
     }
 
+    private function loadForAuthor($data)
+    {
+        $modelAdmin = VSModel::load('Admin');
+
+        $authorIds = array();
+
+        foreach ($data as $item) {
+            $authorIds[] = $item->getAuthorId();
+        }
+
+        $authors = $modelAdmin->getByIds($authorIds);
+
+        foreach ($data as $item) {
+            if (isset($authors[$item->getAuthorId()]) && $authors[$item->getAuthorId()] instanceof VSAdminEntity) {
+                $item->addAuthor($authors[$item->getAuthorId()]);
+            }
+        }
+
+        return $data;
+    }
+
     public function getAll($courseId, $getDisabled = true)
     {
         $courseId = intval($courseId);
@@ -49,22 +70,21 @@ class VSCourseAnnouncementModel extends VSModelBackend
 
         $announcements = $this->parseEntities($list);
 
-        $adminModel = VSModel::load('Admin');
+        return $this->loadForAuthor($announcements);
+    }
 
-        $authorIds = array();
+    public function search($keyword, $courseId)
+    {
+        $list = parent::search($keyword);
 
-        foreach ($announcements as $announcement) {
-            $authorIds[] = $announcement->getAuthorId();
+        $announcements = array();
+
+        foreach ($list as $key => $announcement) {
+            if ($announcement->getCourseId() == $courseId) {
+                $announcements[$announcement->getId()] = $announcement;
+            }            
         }
 
-        $authors = $adminModel->getByIds($authorIds);
-
-        foreach ($announcements as $announcement) {
-            if (isset($authors[$announcement->getAuthorId()]) && $authors[$announcement->getAuthorId()] instanceof VSAdminEntity) {
-                $announcement->addAuthor($authors[$announcement->getAuthorId()]);
-            }
-        }
-
-        return $announcements;
+        return $this->loadForAuthor($announcements);
     }
 }

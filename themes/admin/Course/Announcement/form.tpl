@@ -6,19 +6,19 @@
 {% block body %}
 <div class="col-md-12">
     <hasperm>
-        <form id="frm-course-announcement" name="frm" role="form" action="{{ MODULE_URL }}saveAnnouncement/{{ courseAnnouncement.getId }}" method="post" enctype="multipart/form-data">
+        <form id="frm-course-announcement" name="frm" role="form" action="{{ MODULE_URL }}saveAnnouncement/{{ announcement.getId }}" method="post" enctype="multipart/form-data">
             <div class="box">
                 <div class="box-header with-border">                    
-                    {% if not courseAnnouncement.getId %}
+                    {% if not announcement.getId %}
                     <i class="fa fa-plus-circle text-light-blue"></i>
                     {% else %}
                     <i class="fa fa-edit text-light-blue"></i>
                     {% endif %}
                     <h3 class="box-title">
-                        {% if not courseAnnouncement.getId %}
+                        {% if not announcement.getId %}
                         {% lang course_announcement_create_title = 'Tạo thông báo mới' %}
                         {% else %}
-                        {% lang course_announcement_edit_title = 'Chỉnh sửa thông báo: ' %} <b>{{ courseAnnouncement.getTitle }}</b>
+                        {% lang course_announcement_edit_title = 'Chỉnh sửa thông báo: ' %} <b>{{ announcement.getTitle }}</b>
                         {% endif %}
                     </h3>
                     <div id="sticker" class="pull-right">
@@ -32,26 +32,26 @@
                     <div class="row">
                         <div class="col-md-12 form-group">
                             <label for="course_announcements_title">{% lang course_announcement_title = 'Tiêu đề' %} <small class="label bg-red">{% lang course_announcement_required = 'Bắt buộc' %}</small></label>
-                            <input type="text" class="form-control inputSlug" id="course_announcement_title" name="title" placeholder="" value="{{ courseAnnouncement.getTitle }}" >
+                            <input type="text" class="form-control inputSlug" id="course_announcement_title" name="title" placeholder="" value="{{ announcement.getTitle }}" >
                         </div>
                         <div class="col-md-12 form-group">
                             <label for="course_announcement_content">{% lang course_announcement_content = 'Nội dung' %} </label>
-                            <textarea rows="3" class="form-control vcms-rte" id="course_announcement_content" name="content">{{ courseAnnouncement.getContent }}</textarea>                                    
+                            <textarea rows="3" class="form-control vcms-rte" id="course_announcement_content" name="content">{{ announcement.getContent }}</textarea>                                    
                         </div>
                         <div class="col-md-4 form-group">
                             <label for="course_announcement_author_id">{% lang course_announcement_author_id = 'Người đăng' %} </label>
                             <div class="input-group">
                                 <select name="author_id" class="form-control" id="course_announcement_author_id">
                                     <option value=" 
-                                        {% if not courseAnnouncement.getId %}
+                                        {% if not announcement.getId %}
                                         {{ ADMIN.getId }}
                                         {% else %}
                                         {{ admin.getId }}
                                         {% endif %}
-                                    ">{% if not courseAnnouncement.getId %}
-                                        {{ ADMIN.getFirstName }}
+                                    ">{% if not announcement.getId %}
+                                        {{ ADMIN.getFirstName }} {{ ADMIN.getLastName }}
                                         {% else %}
-                                        {{ admin.getLastName }}
+                                        {{ admin.getFirstName }} {{ admin.getLastName }}
                                     {% endif %}</option>
                                 </select>                                
                             </div>
@@ -76,12 +76,12 @@
                                 <label>{% lang global_status = "Trạng thái" %}</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="1" {{ courseAnnouncement.getStatus == 1 ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                        <input type="radio" name="status" value="1" {{ announcement.getStatus == 1 ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="0" {{ courseAnnouncement.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                        <input type="radio" name="status" value="0" {{ announcement.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                                     </label>
                                 </div>
                             </div>

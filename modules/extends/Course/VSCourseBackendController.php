@@ -50,6 +50,7 @@ class VSCourseBackendController extends VSControllerBackend
         $this->modelAnswer       = VSModel::load($this->model, 'Answer');
         $this->modelQuizQuestion = VSModel::load($this->model, 'QuizQuestion');
         $this->modelQuizAnswer   = VSModel::load($this->model, 'QuizAnswer');
+        $this->modelAdmin        = VSModel::load('Admin');
 
         $this->modelCategory = VSModel::load('Category');
 

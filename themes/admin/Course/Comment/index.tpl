@@ -9,7 +9,7 @@
 <div class="col-md-12">
     <div class="box box-info">
         <div class="box-header">
-            <form action="{{ MODULE_URL }}search" method="post">
+            <form action="{{ MODULE_URL }}searchComment/{{ announcement.getId }}" method="post">
                 <div class="col-md-2">
                     <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit email_search_title_placeholder = 'Nhập vào từ khóa tìm kiếm' %}" value="{{ REQUEST.get('keyword') }}" />
                 </div>
@@ -22,7 +22,7 @@
 </div>
 
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate/Comment&return=course/comment/{{ announcement.getId }}" method="post" id="form_multi_update_comment">
+    <form action="{{ MODULE_URL }}MultiUpdate/Comment&return=course/manage/{{ announcement.getId }}/comments" method="post" id="form_multi_update_comment">
         <div class="box">
             <div class="box-header">
                 <i class="fa fa-bars text-light-blue"></i>
@@ -59,7 +59,7 @@
                     {% endperm %}
                     {% endif %}
                 </tr>
-                {% for key, row in listComment %}
+                {% for key, row in comments %}
                 <tr>
                     {% if ADMIN.hasPermission('course/changeorder') or ADMIN.hasPermission('course/deleteComment') %}
                     {% if SETTING.s('course_announcement_comment_id_button', 1) %}
@@ -70,10 +70,7 @@
                     {% endif %}
                     <td>{{ row.getId }}</td>
                     <td>{{ row.getContent | raw }}</td>
-                    <td>
-                        {% for admin in listAdmin %}
-                        {{ admin.getId == row.getAuthorId ? admin.getFirstName ~ ' ' ~ admin.getLastName }}
-                    {% endfor %}</td>                       
+                    <td>{{ row.getAuthor.getLastName }} {{ row.getAuthor.getFirstName }}</td>                       
                     {% if SETTING.s('comment_status_button', 1) %}
                     {% hasperm 'course/changeorder' %}
                     <td id="td-{{ row.getId }}">
