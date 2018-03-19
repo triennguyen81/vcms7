@@ -61,7 +61,13 @@ Kint::$aliases[] = 'ddd';
 
 function vt(...$vars)
 {
-    if(empty($_GET['vstest'])) return;
+    if (empty($_GET['vstest'])) {
+        return;
+    }
+
+    if (Kint::$enabled_mode !== false) {
+        Kint::$enabled_mode = true;
+    }
 
     Kint::dump(...$vars);
     exit;
