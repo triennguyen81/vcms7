@@ -35,10 +35,11 @@
                         <small class="label bg-red">{% lang section_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control" id="section_title" name="title" value="{{ section.getTitle }}"/>
                     </div>
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-2 form-group">
                         <label for="section_order">{% lang section_order = 'Thứ tự chương' %}</label>
-                        <input type="text" class="form-control" id="section_order" name="order" value="{{ section.getOder }}"/>
+                        <input type="text" class="form-control" id="section_order" name="order" value="{{ section.getOrder }}"/>
                     </div>
+                    <div class="clearfix"></div>
                     <div class="col-md-6 form-group">
                         <label for="section_introduce">{% lang section_introduce = 'Mô tả Chương' %}</label>
                         <textarea rows="3" class="form-control" id="section_introduce" name="introduce" value="{{ section.getIntroduce }}">{{ section.getIntroduce }}</textarea>
@@ -48,7 +49,7 @@
                         <textarea rows="3" class="form-control" id="section_result" name="result" value="{{ section.getResult }}">{{ section.getResult }}</textarea>
                     </div>
                     <div class="col-md-12 form-group">
-                        <label>{% lang global_status = "Trạng thái" %}</label>
+                        <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
                         <div class="radio">
                             <label class="no-padding">
                                 <input type="radio" name="status" value="1"{{ section.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}

@@ -11,32 +11,24 @@
 
 trait VSLectureBackendControllerTrait
 {
-    public function lecturecontent()
+    public function addLecture($course)
     {
-        $idlecture = $this->request->vs(2);
+        $sectionId = intval(VSRequest::vs(4));
+        $type      = intval(VSRequest::vs(5));
 
-        $link = (VSRequest::vs(2) || VSRequest::vs(1) == 'lecturecontent') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t('lecture_header', 'Quản Lý bài học'), $link);
+        try {
+            $section = $this->modelSection->getItem($sectionId);
 
-        $lecture = $this->modelLecture->getAll($idlecture);
+            $this->view->addNav($this->lang->t('course_content_index_header', 'Quản lý nội dung khóa học'), VSRequest::vs(0) . '/manage/' . $course->getId() . '/content');
+            $this->view->render('Course/Lecture/form', [
+                'section' => $section,
+            ]);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/manage/' . $course->getId() . '/content');
+        }
+    }
 
-        $outputData = array(
-            'listlecture' => $lecture,
-        );
-        $this->view->render('Course/section/index', $outputData);
-    }
-    public function addarticle()
-    {
-        $this->view->render('Course/lecture/formarticle');
-    }
-    public function addlecture()
-    {
-        $this->view->render('Course/lecture/formlecture');
-    }
-    public function addvideo()
-    {
-        $this->view->render('course/lecture/formvideo');
-    }
     public function postSaveVideo()
     {
         $idlecture = $this->_checkRequestId();

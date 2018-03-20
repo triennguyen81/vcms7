@@ -14,8 +14,8 @@ class VSCourseLectureType
     const QUIZ    = 3;
 
     const TYPES = [
-        self::ARTICLE => 'Bài Viết',
+        self::ARTICLE => 'Bài viết',
         self::VIDEO   => 'Video',
-        self::QUIZ    => 'Trắc Nghiệm',
+        self::QUIZ    => 'Bài tập trắc nghiệm',
     ];
 }

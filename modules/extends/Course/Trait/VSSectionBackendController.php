@@ -50,7 +50,7 @@ trait VSSectionBackendControllerTrait
 
             $this->view->addNav($this->lang->t('course_content_index_header', 'Quản lý nội dung khóa học'), VSRequest::vs(0) . '/manage/' . $course->getId() . '/content');
             $this->view->render('Course/Section/form', [
-                'section' => $this->modelSection->parseEntity($this->request->post()),
+                'section' => $this->modelSection->parseEntity($this->request->post(), $this->modelSection->getFieldPrefix()),
                 'course'  => $course,
             ]);
             return;
