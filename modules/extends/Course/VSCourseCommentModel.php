@@ -69,22 +69,7 @@ class VSCourseCommentModel extends VSModelBackend
         $list = $this->get([], $where);
 
         $comments = $this->parseEntities($list);
-        
-        return $this->loadForAuthor($comments);
-    }
 
-    public function search($keyword, $announcementId)
-    {
-        $list = parent::search($keyword, ['content']);
-
-        $comments = array();
-
-        foreach ($list as $key => $comment) {
-            if ($comment->getAnnouncementId() == $announcementId) {
-                $comments[$comment->getId()] = $comment;
-            }            
-        }
-        
         return $this->loadForAuthor($comments);
     }
 }

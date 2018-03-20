@@ -91,7 +91,7 @@
                             </select>
                         </td>
                         <td>
-                            <a href="{{ MODULE_URL }}manage/{{ course.getId }}/content" title="{% lang course_manage_content_title = 'Quản lý nội dung của khó học' %}"><i class="fa fa-2x fa-list-alt">&nbsp;</i></a>
+                            <a href="{{ MODULE_URL }}manage/{{ course.getId }}/content" title="{% lang course_manage_content_title = 'Quản lý nội dung của khóa học' %}"><i class="fa fa-2x fa-list-alt">&nbsp;</i></a>
                             <a href="{{ MODULE_URL }}manage/{{ course.getId }}/announcements" title="{% lang course_manage_announcement_title = 'Quản lý thông báo của khó học' %}"><i class="fa fa-2x fa-bullhorn">&nbsp;</i></a>
                             <a href="{{ MODULE_URL }}manage/{{ course.getId }}/questions" title="{% lang course_manage_question_title = 'Quản lý Câu hỏi của học viên' %}"><i class="fa fa-2x fa-question-circle">&nbsp;</i></a>
                         </td>

@@ -72,19 +72,4 @@ class VSCourseAnnouncementModel extends VSModelBackend
 
         return $this->loadForAuthor($announcements);
     }
-
-    public function search($keyword, $courseId)
-    {
-        $list = parent::search($keyword);
-
-        $announcements = array();
-
-        foreach ($list as $key => $announcement) {
-            if ($announcement->getCourseId() == $courseId) {
-                $announcements[$announcement->getId()] = $announcement;
-            }            
-        }
-
-        return $this->loadForAuthor($announcements);
-    }
 }

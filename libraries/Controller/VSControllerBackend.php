@@ -509,13 +509,10 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null, $requestId = 0)
+    protected function _checkRequestId($model = null, $requestVS = 2)
     {
-        $id = intval($this->request->vs(2));
-
-        if (!empty($requestId)) {
-            $id = intval($requestId);
-        }
+        $requestVS = intval($requestVS);
+        $id        = intval($this->request->vs($requestVS));
 
         if (empty($id)) {
             return false;

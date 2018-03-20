@@ -201,6 +201,17 @@ class VSCourseBackendController extends VSControllerBackend
         });
     }
 
+    public function content($course)
+    {
+        $sections = $this->modelSection->getAll($course->getId());
+
+        $this->view->addNav($this->lang->t('course_content_index_header', 'Quản lý nội dung khóa học'));
+        $this->view->render('Course/content', [
+            'sections' => $sections,
+            'course'   => $course,
+        ]);
+    }
+
     public function manage()
     {
         $course = $this->_checkRequestId();
@@ -213,10 +224,17 @@ class VSCourseBackendController extends VSControllerBackend
         $manage = VSRequest::vs(3);
 
         if (method_exists($this, $manage)) {
+            $this->view->addGlobal('MANAGE_URL', VSURL::base() . VSRequest::vs(0) . '/manage/' . $course->getId() . '/');
+
             $this->$manage($course);
         } else {
             VSAlert::setError($this->lang->t('course_manage_not_exist', 'Chức năng quản lý này không tồn tại'));
             VSRedirect::to(VSRequest::vs(0));
         }
+    }
+
+    public function postManage()
+    {
+        $this->manage();
     }
 }
