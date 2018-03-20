@@ -69,4 +69,11 @@ class VSCourseQuizAnswerModel extends VSModelBackend
             }
         }
     }
+
+    public function setResult($answerId)
+    {
+        $answer = $this->getItem($answerId);
+        $this->update([$this->_fieldPrefix . 'result' => 0], [$this->_fieldPrefix . 'question_id' => $answer->getQuestionId()]);
+        $this->update([$this->_fieldPrefix . 'result' => 1], [$this->_primaryKey => $answer->getId()]);
+    }
 }

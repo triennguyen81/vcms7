@@ -43,7 +43,7 @@ trait VSQuizBackendControllerTrait
     {
         $questionId = $this->request->vs(2);
         $question   = $this->modelQuizQuestion->getItem($questionId);
-        // ddd($answer);
+
         $this->view->render('Course/Quiz/form.answer', [
             'question' => $question,
         ]);
@@ -68,12 +68,17 @@ trait VSQuizBackendControllerTrait
 
     public function indexQuiz()
     {
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'indexQuiz') ? '' : VSRequest::vs(1);
+        $this->view->addNav($this->lang->t('course_quiz', 'Quản lý câu trắc nghiệm'), $link);
+
         $lecture   = $this->_checkRequestId($this->modelLecture);
         $questions = $this->modelQuizQuestion->getAll($lecture->getId());
 
         $outputData = array(
             'questions' => $questions,
             'lecture'   => $lecture,
+
         );
 
         $this->view->render('Course/Quiz/indexQuiz', $outputData);
@@ -128,6 +133,60 @@ trait VSQuizBackendControllerTrait
             $this->view->render('Course/Quiz/form.question', array(
                 'question' => $this->modelQuizQuestion->parseEntity($data),
                 'lecture'  => $this->modelLecture->getItem($lectureId),
+            ));
+        }
+    }
+
+    public function postSaveQuizAnswer()
+    {
+        $answer     = $this->_checkRequestId($this->modelQuizAnswer);
+        $questionId = $this->request->vs(3);
+        $lectureId  = $this->request->vs(4);
+
+        $data = $this->validate->run($this->request->post(), [
+            'content' => 'required',
+        ], false);
+
+        // $listFileIds = $this->request->post('hd_file_course_ids');
+        if ($data === false) {
+            VSAlert::setError($this->validate->getErrors($this));
+            $this->view->render('Course/Quiz/form.answer', array(
+                'answer' => $this->modelQuizAnswer->parseEntity($this->request->post()),
+            ));
+            return;
+        }
+        try {
+            $this->modelQuizAnswer->start();
+
+            if (false === $answer) {
+
+                $data['question_id'] = $questionId;
+                $answerId            = $this->modelQuizAnswer->add($data);
+
+                $msg = $this->lang->t('quiz_add_success_answer', "Thêm câu trã lời mới thành công!");
+            } else {
+
+                $this->modelQuizAnswer->edit($answer->getId(), $data);
+                $answerId = $answer->getId();
+                $msg      = VSString::format(
+                    $this->lang->t('quiz_edit_success_aswer', "Câu trã lời %s (#%d) được cập nhật thành công!"),
+                    $content, $id
+                );
+            }
+            $this->modelQuizAnswer->end();
+
+            VSAlert::setSuccess($msg);
+
+            VSRedirect::to(VSRequest::vs(0) . '/indexQuiz/' . $lectureId);
+
+        } catch (VSException $e) {
+            $this->modelQuizAnswer->back();
+
+            VSAlert::setError($e->message());
+
+            $this->view->render('Course/Quiz/form.answer', array(
+                'answer'   => $this->modelQuizAnswer->parseEntity($data),
+                'question' => $this->modelQuizQuestion->getItem($questionId),
             ));
         }
     }

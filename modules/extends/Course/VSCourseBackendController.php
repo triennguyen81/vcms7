@@ -57,6 +57,7 @@ class VSCourseBackendController extends VSControllerBackend
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('course_header', 'Quản lý khóa học'), $link);
+
     }
 
     public function index()
@@ -174,6 +175,7 @@ class VSCourseBackendController extends VSControllerBackend
 
     public function postChangeStatus()
     {
+
         VSJson::process(function () {
             $id     = $this->request->post('id');
             $status = $this->request->post('status');
@@ -198,6 +200,20 @@ class VSCourseBackendController extends VSControllerBackend
             $this->model->end();
 
             return ['message' => $this->lang->t('course_change_type_success', 'Thay đổi loại khoá học thành công !!!')];
+        });
+    }
+
+    public function postChangeQuizResult()
+    {
+
+        VSJson::process(function () {
+            $answerId = $this->request->post('id');
+
+            $this->modelQuizAnswer->start();
+            $this->modelQuizAnswer->setResult($answerId);
+            $this->modelQuizAnswer->end();
+
+            return ['message' => $this->lang->t('course_change_result_success', 'Thay đổi kết quả thành công !!!')];
         });
     }
 
