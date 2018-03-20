@@ -1,6 +1,6 @@
 VCMS
 =====
-VCMS (**V**iet Solution - **C**ontent **M**anagement **S**ystem) version 7.0 is an PHP Web-application with HMVC model.
+VCMS (**V**iet Solution - **C**ontent **M**anagement **S**ystem) version 7.5 is an PHP Web-application with HMVC model.
 
 ---------
 
