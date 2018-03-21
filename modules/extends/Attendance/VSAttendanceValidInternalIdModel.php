@@ -38,7 +38,7 @@ class VSAttendanceValidInternalIdModel extends VSModelERP {
       * @return VSAttendanceValidInternalIdEntity
       */
      public function getBySid($sid = '') {
-         if(empty($sid) || strlen($sid) < 32) return false;
+         if(empty($sid)) return false;
 
          $data = $this->first([],[
              $this->_fieldPrefix.'sid' => $sid
