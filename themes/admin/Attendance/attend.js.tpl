@@ -71,6 +71,19 @@ var reloadPanel = function() {
                 $('#client_lan_ip').val(clientLANIP);
                 pc.onicecandidate = noop;
             };
+
+            $vs.post('{{ apiURL }}attendance/internalvalidate', {
+                data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
+                success: function($response) {
+                    if($response.code == 300) {
+                        $internalCheckin = true;
+                        $('#note').remove();
+                    }
+                },
+                fail: function($response) {
+                    $('#note').show();
+                }
+            });
         },
         fail: function($response) {
         }
