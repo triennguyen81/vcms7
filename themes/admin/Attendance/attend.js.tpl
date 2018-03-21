@@ -1,14 +1,18 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vcms.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
+var $internalCheckin = false;
 $(document).ready(function() {
     $vs.post('{{ apiURL }}attendance/internalvalidate', {
         data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
         success: function($response) {
-            console.log('Success');
+            if($response.code == 300) {
+                $internalCheckin = true;
+                $('#note').remove();
+            }
         },
         fail: function($response) {
-            console.log('Failed');
+            $('#note').show();
         }
     });
 });
