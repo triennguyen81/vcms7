@@ -2,7 +2,7 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function() {
-    $vs.post('http://localapi.tony.com/rest/attendance/internalvalidate', {
+    $vs.post('{{ apiURL }}attendance/internalvalidate', {
         data: { id: $vsCookie.getPHPSessionId() },
         success: function($response) {
             console.log('Success');

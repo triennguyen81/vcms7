@@ -104,10 +104,12 @@ class VSAttendanceBackendController extends VSControllerERP {
 
     public function index() {
         $attendance = $this->model->getTodayAttending();
+        $apiURL = VSSetting::s('attendance_validate_api_url', 'http://localapi.tony.com/');
 
         $this->view->make(array(
             'attendanceHandler' => VSAttendanceHandler::getInstance(),
-            'attendance' => $attendance
+            'attendance' => $attendance,
+            'apiURL' => $apiURL
         ));
     }
 }
