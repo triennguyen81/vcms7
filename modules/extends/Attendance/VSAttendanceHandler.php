@@ -18,12 +18,12 @@ class VSAttendanceHandler {
      * Some company not allow outside check in/out.
      * @return boolean
      */
-    public function isValidAttend() {
+    public function isInternalAttend() {
         $modelAttendance = VSModel::load('Attendance');
         $modelAttendanceId = VSModel::load($modelAttendance, 'ValidInternalId');
-        $attendanceId = $modelAttendanceId->getBySid(VSSession::id());
+        $attendanceSid = $modelAttendanceId->getBySid(VSSession::id());
 
-        if(false === $attendanceId) return false;
+        if(false === $attendanceSid || 0 == $attendanceSid->getStatus()) return false;
 
         return true;
         // if(empty($this->__ipAddresses) || !is_array($this->__ipAddresses)) return true;

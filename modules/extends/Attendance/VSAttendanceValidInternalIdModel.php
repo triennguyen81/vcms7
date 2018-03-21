@@ -9,12 +9,28 @@
  * @since VCMS 7.5, Attendance 1.0
  */
 
-class VSAttendanceValidInternalIdModel extends VSModelBackend {
+class VSAttendanceValidInternalIdModel extends VSModelERP {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'attendance_valid_internal_ids';
      protected $_primaryKey     = 'attendance_valid_internal_ids_id';
      protected $_fieldPrefix    = 'attendance_valid_internal_ids_';
      //protected $_multipleCategory = true;
+
+     public function init() {
+         // Deleting all session of current user
+         $userId = $this->_getCreatorId();
+         $this->massDelete([ $this->_fieldPrefix.'user_id' => $userId]);
+         // Adding new session
+         $data = [
+             'user_id' => $userId,
+             'sid' => VSSession::id(),
+             'status' => 0
+         ];
+
+         $id = parent::add($data);
+
+         return parent::getItem($id);
+     }
 
      /**
       * Get validation internal id record.
@@ -24,13 +40,13 @@ class VSAttendanceValidInternalIdModel extends VSModelBackend {
      public function getBySid($sid = '') {
          if(empty($sid) || strlen($sid) < 32) return false;
 
-         $data = $this->get([],[
+         $data = $this->first([],[
              $this->_fieldPrefix.'sid' => $sid
          ]);
 
          if(empty($data)) return false;
 
-         return $this->parseEntity(VSArray::first($data));
+         return $this->parseEntity($data);
      }
 
      /**

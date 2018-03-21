@@ -3,7 +3,7 @@
 <script type="text/javascript">
 $(document).ready(function() {
     $vs.post('{{ apiURL }}attendance/internalvalidate', {
-        data: { id: $vsCookie.getPHPSessionId() },
+        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
         success: function($response) {
             console.log('Success');
         },
