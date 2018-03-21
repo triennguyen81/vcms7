@@ -10,11 +10,12 @@
 
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterMapObject' . PHP_EXT;
 require_once __DIR__ . DS . 'Tools' . DS . 'VSConverterDB' . PHP_EXT;
+require_once __DIR__ . DS . 'VSCustomToolInterface' . PHP_EXT;
 
 class VSConverterBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__toolName = '';
+    private $__toolName        = '';
 
     const TOOL_PATH = __DIR__ . DS . 'Tools' . DS;
 
@@ -36,7 +37,7 @@ class VSConverterBackendController extends VSControllerBackend
         parent::__construct();
 
         $chosenToolName = VSSession::get('converter_tool_name');
-        if(!empty($chosenToolName)) {
+        if (!empty($chosenToolName)) {
             // Require tool module list
             require_once __DIR__ . DS . 'Tools' . DS . $chosenToolName . DS . 'VSModules' . PHP_EXT;
             $this->__toolName = $chosenToolName;
@@ -79,7 +80,7 @@ class VSConverterBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('importer');
+        VSRedirect::to('converter');
     }
 
     public function postMap()
@@ -187,7 +188,8 @@ class VSConverterBackendController extends VSControllerBackend
     //     }
     // }
 
-    public function chooseTool() {
+    public function chooseTool()
+    {
         // Get tool name
         $toolName = $this->request->vs(2);
         VSSession::set('converter_tool_name', $toolName);
@@ -202,11 +204,11 @@ class VSConverterBackendController extends VSControllerBackend
     public function index()
     {
         $toolDirectories = VSDir::allDir(self::TOOL_PATH);
-        $vars = array(
+        $vars            = array(
             'tools' => $toolDirectories,
         );
 
-        if(!empty($this->__toolName)) {
+        if (!empty($this->__toolName)) {
             $vars['modules'] = VSConverterModule::LIST_MODS;
         }
 

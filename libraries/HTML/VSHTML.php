@@ -11,6 +11,18 @@
 
 class VSHTML
 {
+    public static function clean($content = '', $pureTag = false) {
+        $config = HTMLPurifier_Config::createDefault();
+        if($pureTag) {
+            $config->set('CSS.AllowedProperties', []);
+            $config->set('HTML.ForbiddenAttributes', ['class']);
+        }
+
+        $purifier = new HTMLPurifier($config);
+
+        return $purifier->purify($content);
+    }
+
     public static function minify($content = '') {
         $search = array(
             '/\>[^\S ]+/s',     // strip whitespaces after tags, except space
