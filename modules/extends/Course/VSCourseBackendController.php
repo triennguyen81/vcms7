@@ -132,7 +132,6 @@ class VSCourseBackendController extends VSControllerBackend
                 $this->model->edit($course->getId(), $data);
                 $courseId = $course->getId();
                 $msg      = sprintf($this->lang->t('course_edit_success', "Course %s (#%d) được cập nhật thành công!"), $title, $id);
-
             }
             $this->model->end();
 
