@@ -77,8 +77,6 @@ class VSAttendanceBackendController extends VSControllerERP {
 
     public function postAttend() {
         VSJson::process(function() {
-            $isCheckedIn = true;
-
             $data = $this->request->post();
 
             $attendance = $this->model->attend($data);

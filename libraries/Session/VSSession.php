@@ -27,6 +27,14 @@ class VSSession
         return self::$__instance;
     }
 
+    /**
+     * Get session id.
+     * @return string
+     */
+    public static function id() {
+        return session_id();
+    }
+
     public static function all() {
         return $_SESSION;
     }

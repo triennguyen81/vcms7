@@ -64,7 +64,10 @@
                  ->addIndex('creator_id')
                  ->addIndex('user_id')
                  ->addForeignKey('creator_id', 'id', 'admin')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-
+            ->addTable('attendance_valid_internal_ids')
+                ->addColumn('sid')->setVarchar(32)->addComment('Id để valiadate')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('sid')->unique()
          ;
 
          parent::_init();

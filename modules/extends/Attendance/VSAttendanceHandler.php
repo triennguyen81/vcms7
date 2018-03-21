@@ -19,10 +19,17 @@ class VSAttendanceHandler {
      * @return boolean
      */
     public function isValidAttend() {
-        if(empty($this->__ipAddresses) || !is_array($this->__ipAddresses)) return true;
+        $modelAttendance = VSModel::load('Attendance');
+        $modelAttendanceId = VSModel::load($modelAttendance, 'ValidInternalId');
+        $attendanceId = $modelAttendanceId->getBySid(VSSession::id());
 
-        $ipAddress = VSSystem::ipAddress();
-        return in_array($ipAddress, $this->__ipAddresses);
+        if(false === $attendanceId) return false;
+
+        return true;
+        // if(empty($this->__ipAddresses) || !is_array($this->__ipAddresses)) return true;
+        //
+        // $ipAddress = VSSystem::ipAddress();
+        // return in_array($ipAddress, $this->__ipAddresses);
     }
 
     /**

@@ -1,4 +1,18 @@
+<script src="{{ GLOBAL_ASSETS_URL }}js/vcms.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
+$(document).ready(function() {
+    $vs.post('http://localapi.tony.com/rest/attendance/internalvalidate', {
+        data: { id: $vsCookie.getPHPSessionId() },
+        success: function($response) {
+            console.log('Success');
+        },
+        fail: function($response) {
+            console.log('Failed');
+        }
+    });
+});
+
 window.RTCPeerConnection = window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection;   //compatibility for firefox and chrome
 var pc = new RTCPeerConnection({iceServers:[]}), noop = function(){};
 pc.createDataChannel("");    //create a bogus data channel
