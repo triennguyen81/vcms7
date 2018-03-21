@@ -8,7 +8,7 @@ $(document).ready(function() {
         success: function($response) {
             if($response.code == 300) {
                 $internalCheckin = true;
-                $('#note').hide();
+                $('#note').remove();
             }
         },
         fail: function($response) {
