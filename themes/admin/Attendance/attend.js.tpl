@@ -1,4 +1,22 @@
+<script src="{{ GLOBAL_ASSETS_URL }}js/vcms.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
+var $internalCheckin = false;
+$(document).ready(function() {
+    $vs.post('{{ apiURL }}attendance/internalvalidate', {
+        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
+        success: function($response) {
+            if($response.code == 300) {
+                $internalCheckin = true;
+                $('#note').remove();
+            }
+        },
+        fail: function($response) {
+            $('#note').show();
+        }
+    });
+});
+
 window.RTCPeerConnection = window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection;   //compatibility for firefox and chrome
 var pc = new RTCPeerConnection({iceServers:[]}), noop = function(){};
 pc.createDataChannel("");    //create a bogus data channel
@@ -53,6 +71,19 @@ var reloadPanel = function() {
                 $('#client_lan_ip').val(clientLANIP);
                 pc.onicecandidate = noop;
             };
+
+            $vs.post('{{ apiURL }}attendance/internalvalidate', {
+                data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
+                success: function($response) {
+                    if($response.code == 300) {
+                        $internalCheckin = true;
+                        $('#note').remove();
+                    }
+                },
+                fail: function($response) {
+                    $('#note').show();
+                }
+            });
         },
         fail: function($response) {
         }

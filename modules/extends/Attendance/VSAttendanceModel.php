@@ -76,7 +76,7 @@ class VSAttendanceModel extends VSModelERP {
          if(!empty($data['note'])) $note = $data['note'];
 
          $status = 0;
-         if($attendanceHanlder->isValidAttend()) $status = 1;
+         if($attendanceHanlder->isInternalAttend()) $status = 1;
          // Checkin process
          if(false === $attendance) {
              $dataCheckIn = array(

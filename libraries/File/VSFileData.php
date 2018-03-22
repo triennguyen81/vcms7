@@ -9,24 +9,31 @@
  * @since VCMs 7.5, File 1.0
  */
 
-class VSFileData {
+class VSFileData
+{
     private static $__instance = null;
-    private $__id = 0;
-    private $__file = null;
-    private $__data = array();
+    private $__id              = 0;
+    private $__file            = null;
+    private $__data            = array();
 
     /**
      * Check if file is featured one.
      * @return boolean
      */
-    public function isFeatured() {
+    public function isFeatured()
+    {
         return $this->featured() == 1;
     }
     /**
      * Shortcut to get file URL.
      * @return string
      */
-    public function getURL() {
+    public function getURL()
+    {
+        if (!$this->isApproved()) {
+            return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+        }
+
         return $this->__file->getURL();
     }
 
@@ -34,7 +41,12 @@ class VSFileData {
      * Shortcut to get file thumb URL.
      * @return string
      */
-    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
+    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    {
+        if (!$this->isApproved()) {
+            return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
+        }
+
         return $this->__file->getThumbURL($width, $height, $cropMethod, $backgroundColor);
     }
 
@@ -51,8 +63,9 @@ class VSFileData {
         return self::$__instance;
     }
 
-    public function __construct(VSFileEntity $file, $data = array()) {
-        if(!empty($data['file_data_id'])) {
+    public function __construct(VSFileEntity $file, $data = array())
+    {
+        if (!empty($data['file_data_id'])) {
             $this->__id = $data['file_data_id'];
         }
 
@@ -76,43 +89,51 @@ class VSFileData {
         // Identify the declared property in child class
         $methodType = substr($method, 0, 3);
 
-        if($methodType == 'set') {
+        if ($methodType == 'set') {
             // Set code
             return $this;
         }
 
-        if(isset($this->$method)) return $this->$method;
+        if (isset($this->$method)) {
+            return $this->$method;
+        }
 
         $names = VSString::splitTitleCase($method);
-        $key = VSString::toLower(VSString::implode('_', $names));
+        $key   = VSString::toLower(VSString::implode('_', $names));
 
-        if(!isset($this->__data['file_data_'.$key])) return null;
+        if (!isset($this->__data['file_data_' . $key])) {
+            return null;
+        }
 
-
-        if(!isset($this->$method)) {
-            $this->$method = $this->__data['file_data_'.$key];
+        if (!isset($this->$method)) {
+            $this->$method = $this->__data['file_data_' . $key];
         }
 
         return $this->$method;
     }
 
-    public function setData($data = array()) {
+    public function setData($data = array())
+    {
         $this->__data = $data;
     }
 
-    public function file() {
+    public function file()
+    {
         return $this->__file;
     }
 
-    public function setFile(VSFileEntity $file) {
+    public function setFile(VSFileEntity $file)
+    {
         $this->__file = $file;
     }
 
-    public function id() {
+    public function id()
+    {
         return $this->__id;
     }
 
-    public function setId($id = 0) {
+    public function setId($id = 0)
+    {
         $this->__id = intval($id);
         return $this;
     }

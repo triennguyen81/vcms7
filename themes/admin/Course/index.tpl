@@ -35,15 +35,14 @@
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width:20px"><input id="chkAllCourses" name="chkAll" class="minimal" type="checkbox"></th>
-                    <th style="width:50px;">ID</th>
                     <th style="width:150px;">{% lang course_image = "Hình ảnh" %}</th>
                     <th style="width:250px">{% lang course_title = 'Tiêu đề' %}</th>
                     <th style="width:200px">{% lang course_teacher = 'Tên giảng viên' %}</th>
                     <th style="width:150px">{% lang course_category = 'Danh mục' %}</th>
                     <th style="width:200px">{% lang course_price = 'Học phí' %}</th>
-                    <th style="width:150px">{% lang global_type = 'Loại' %}</th>
+                    <th style="width:220px">{% lang global_type = 'Loại' %}</th>
                     <th style="width:150px">{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width:150px">{% lang course_manage = 'Quản lý' %}</th>
+                    <th style="min-width:150px">{% lang course_manage = 'Quản lý' %}</th>
                     <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
@@ -52,7 +51,6 @@
                         <td>
                             <input name="chkId[]" class="minimal chkCourse" type="checkbox" value="{{ course.getId }}">
                         </td>
-                        <td>{{ course.getId }}</td>
                         <td>
                             <a href="{{ FILE.getFeatured(course).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(course).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
                                 <img src="{{ FILE.getFeatured(course).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(course).file.getName }}" />
@@ -77,7 +75,7 @@
                         </td>
 
                         <td>
-                            <select class="form-control course_type" style="color:darkred;" data-id="{{ course.getId }}">
+                            <select class="form-control course_type" style="color:darkblue;" data-id="{{ course.getId }}">
                             {% for types,value in constant('VSCourseType::TYPES') %}
                                 <option  value="{{ types }}"{{ course.getType == types ? ' selected' }}>{{ LANG.t('course_type_' ~ types, value) }}</option>
                             {% endfor %}

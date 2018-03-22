@@ -14,7 +14,7 @@
                 </div>
             </form>
         </div><!-- .box-body -->
-        {% if not attendanceHandler.isValidAttend %}
+        {% if not attendanceHandler.isInternalAttend %}
         <div class="box-footer">
             <p class="help-block"><b>* <u>Lưu ý:</u></b> Trong trường hợp bạn điểm danh tại nơi không thuộc địa điểm cho phép của công ty, vui lòng nhập vào lý do để được xét duyệt.</p>
         </div>

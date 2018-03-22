@@ -17,6 +17,8 @@ trait VSQuizBackendControllerTrait
         $lectureId = $this->request->vs(2);
         $lecture   = $this->modelLecture->getItem($lectureId);
         // ddd($lecture);
+
+        $this->view->addNav($this->lang->t('quiz_index_header', 'Quản lý câu trắc nghiệm'), VSRequest::vs(0) . '/indexQuiz/' . $lectureId);
         $this->view->render('Course/Quiz/form.question', [
             'lecture' => $lecture,
         ]);
@@ -29,6 +31,7 @@ trait VSQuizBackendControllerTrait
             $question = $this->modelQuizQuestion->getItem($questionId);
             $lecture  = $this->modelLecture->getItem($question->getLectureId());
 
+            $this->view->addNav($this->lang->t('quiz_index_header', 'Quản lý câu trắc nghiệm'), VSRequest::vs(0) . '/indexQuiz/' . $question->getLectureId());
             $this->view->render('Course/Quiz/form.question', [
                 'question' => $question,
                 'lecture'  => $lecture,
@@ -44,6 +47,7 @@ trait VSQuizBackendControllerTrait
         $questionId = $this->request->vs(2);
         $question   = $this->modelQuizQuestion->getItem($questionId);
 
+        $this->view->addNav($this->lang->t('quiz_index_header', 'Quản lý câu trắc nghiệm'), VSRequest::vs(0) . '/indexQuiz/' . $question->getLectureId());
         $this->view->render('Course/Quiz/form.answer', [
             'question' => $question,
         ]);
@@ -56,6 +60,7 @@ trait VSQuizBackendControllerTrait
             $answer   = $this->modelQuizAnswer->getItem($answerId);
             $question = $this->modelQuizQuestion->getItem($answer->getQuestionId());
 
+            $this->view->addNav($this->lang->t('quiz_index_header', 'Quản lý câu trắc nghiệm'), VSRequest::vs(0) . '/indexQuiz/' . $question->getLectureId());
             $this->view->render('Course/Quiz/form.answer', [
                 'answer'   => $answer,
                 'question' => $question,
@@ -69,9 +74,6 @@ trait VSQuizBackendControllerTrait
     public function indexQuiz()
     {
 
-        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'indexQuiz') ? '' : VSRequest::vs(1);
-        $this->view->addNav($this->lang->t('course_quiz', 'Quản lý câu trắc nghiệm'), $link);
-
         $lecture   = $this->_checkRequestId($this->modelLecture);
         $questions = $this->modelQuizQuestion->getAll($lecture->getId());
 
@@ -81,6 +83,7 @@ trait VSQuizBackendControllerTrait
 
         );
 
+        $this->view->addNav($this->lang->t('quiz_index_header', 'Quản lý câu hỏi trắc nghiệm'));
         $this->view->render('Course/Quiz/indexQuiz', $outputData);
     }
 

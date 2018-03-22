@@ -77,8 +77,6 @@ class VSAttendanceBackendController extends VSControllerERP {
 
     public function postAttend() {
         VSJson::process(function() {
-            $isCheckedIn = true;
-
             $data = $this->request->post();
 
             $attendance = $this->model->attend($data);
@@ -106,10 +104,17 @@ class VSAttendanceBackendController extends VSControllerERP {
 
     public function index() {
         $attendance = $this->model->getTodayAttending();
+        // Intilize session for validation
+        $modelAttendanceId = VSModel::load($this->model, 'ValidInternalId');
+        $attendanceSid = $modelAttendanceId->init();
+        // Get URL setting for internal validation api
+        $apiURL = VSSetting::s('attendance_validate_api_url', 'http://localapi.tony.com/');
 
-        $this->view->make(array(
+        $this->view->make([
             'attendanceHandler' => VSAttendanceHandler::getInstance(),
-            'attendance' => $attendance
-        ));
+            'attendance' => $attendance,
+            'apiURL' => $apiURL,
+            'attendanceSid' => $attendanceSid
+        ]);
     }
 }
