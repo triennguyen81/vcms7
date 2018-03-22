@@ -5,47 +5,55 @@
  * @package Mail
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.5, Mail 1.0
  */
-require_once VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT;
 
-class VSMail// implements VSInterfaceLibrary
+use PHPMailer\PHPMailer\Exception;
+use PHPMailer\PHPMailer\PHPMailer;
 
+class VSMail
 {
-    /**
-     * @var int $_wrap
-     */
-    protected $_wrap           = 78;
     private static $__instance = null;
-
-    private $_name_from = '';
+    /**
+     * Mailer
+     * @var PHPMailer
+     */
+    protected $_mailer = null;
 
     /**
-     * @var array $_to
+     * Save sent email to Sent Mail box. This one currently just test with Gmail.
+     * @var boolean
      */
-    protected $_to = array();
-    protected $_email_to;
-    protected $_name_to;
+    protected $_saveSentMail = false;
 
     /**
-     * @var array $_cc
+     * List of Recipients place in TO.
+     * @var array - Key is address and value is the name
      */
-    protected $_cc = array();
+    protected $_to = [];
 
     /**
-     * @var array $_bcc
+     * List of Reply-To.
+     * @var array - Key is address and value is the name
      */
-    protected $_bcc = array();
+    protected $_replyTo = [];
 
     /**
-     * @var string $_subject
+     * List of Recipients place in CC.
+     * @var array - Key is address and value is the name
      */
-    protected $_subject;
+    protected $_cc = [];
 
     /**
-     * @var string $_message
+     * List of Recipients place in BCC.
+     * @var array - Key is address and value is the name
      */
-    protected $_message;
+    protected $_bcc = [];
+
+    protected $_subject = '';
+    protected $_body = '';
+    protected $_altBody = '';
 
     /**
      * @var array $_headers
@@ -81,53 +89,70 @@ class VSMail// implements VSInterfaceLibrary
         return self::$__instance;
     }
 
-    public function __construct()
+    /**
+     * Make this one private to prevent many instance
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __construct()
     {
+        // General configuration
+        $this->_mailer          = new PHPMailer(true);
+        $this->_mailer->CharSet = "utf-8";
+        $this->_mailer->isSMTP(); // Set mailer to use SMTP
+        $this->_mailer->Host       = VSSetting::s('email_smtp_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
+        $this->_mailer->SMTPAuth   = true; // Enable SMTP authentication
+        $this->_mailer->Username   = VSSetting::s('email_stmp_username', 'mailer@gmail.com'); // SMTP username
+        $this->_mailer->Password   = VSSetting::s('email_smtp_password', 'password'); // SMTP password
+        $this->_mailer->SMTPSecure = VSSetting::s('email_smtp_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
+        $this->_mailer->Port       = VSSetting::s('email_smtp_port', '587'); // TCP port to connect to
+        // Set default sender information
+        $this->setFrom(VSSetting::s('email_admin_address', 'tech@vietsol.net'), VSSetting::s('email_admin_name', 'VS System Adminstrator'));
+        // Set default content
+        $this->_mailer->isHTML(true); // Set email format to HTML
+        // Other configuration
+        $this->_saveSentMail = empty(VSSetting::s('email_save_sent_email', 0)) ? false : true;
+
         $this->reset();
-        // $this->autoLoader();
-    }
-
-    /*public function autoLoader()
-    {
-    $vendors = array(
-    'PHPMailer' => VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT,
-    );
-
-    spl_autoload_register(function ($name) use ($vendors) {
-    if (isset($vendors[$name])) {
-    require_once $vendors[$name];
-    return;
-    }
-    });
-    }*/
-
-    public function notSetFrom()
-    {
-        $this->_setFrom = false;
-        return $this;
     }
 
     /**
-     * reset
-     *
-     * Resets all properties to initial state.
-     *
-     * @return SimpleMail
+     * Method to save sent email to Sent Folder.
+     * This method just placed here for more later option. It currently does not tested yet.
+     * IMAP commands requires the PHP IMAP Extension, found at: https://php.net/manual/en/imap.setup.php
+     * Function to call which uses the PHP imap_*() functions to save messages: https://php.net/manual/en/book.imap.php
+     * You can use imap_getmailboxes($imapStream, '/imap/ssl') to get a list of available folders or labels, this can
+     * be useful if you are trying to get this working on a non-Gmail IMAP server.
+     * @param  PHPMailer $mailer
+     * @return bool
+     */
+    public function save($mailer, $folderName = 'Sent Mail')
+    {
+        // // You can change 'Sent Mail' to any other folder or tag
+        // $path = '{imap.gmail.com:993/imap/ssl}[Gmail]/'.$folderName;
+        // // Tell your server to open an IMAP connection using the same username and password as you used for SMTP
+        // $imapStream = imap_open($path, $mail->Username, $mail->Password);
+        // $result = imap_append($imapStream, $path, $mail->getSentMIMEMessage());
+        // imap_close($imapStream);
+        // return $result;
+    }
+
+    /**
+     * Reset all data.
+     * @return VSMail
      */
     public function reset()
     {
-        $this->_to          = array();
-        $this->_cc          = array();
-        $this->_bcc         = array();
-        $this->_email_to    = null;
-        $this->_name_to     = null;
-        $this->_headers     = array();
-        $this->_subject     = null;
-        $this->_message     = null;
-        $this->_wrap        = 78;
-        $this->_params      = null;
-        $this->_attachments = array();
-        $this->_uid         = $this->getUniqueId();
+        $this->_to          = [];
+        $this->_cc          = [];
+        $this->_bcc         = [];
+        $this->_replyTo = [];
+        $this->_headers     = [];
+        $this->_subject     = '';
+        $this->_body     = '';
+        $this->_altBody = '';
+        $this->_attachments = [];
+        // $this->_uid         = $this->getUniqueId();
+
         return $this;
     }
 
@@ -138,42 +163,6 @@ class VSMail// implements VSInterfaceLibrary
     public function resetTo()
     {
         $this->_to = array();
-
-        return $this;
-    }
-
-    /**
-     * setTo
-     *
-     * @param string $email The email address to send to.
-     * @param string $name  The name of the person to send to.
-     *
-     * @return SimpleMail
-     */
-    public function setTo($email, $name)
-    {
-        $this->_to[] = array(
-            'email' => $this->filterEmail($email),
-            'name'  => $this->encodeUtf8($this->filterName($name)),
-        );
-
-        return $this;
-    }
-
-    /**
-     * setCC
-     *
-     * @param string $email The email address to send to.
-     * @param string $name  The name of the person to send to.
-     *
-     * @return VSMail object
-     */
-    public function setCC($email, $name)
-    {
-        $this->_cc[] = array(
-            'email' => $this->filterEmail($email),
-            'name'  => $this->encodeUtf8($this->filterName($name)),
-        );
 
         return $this;
     }
@@ -209,17 +198,16 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * setSubject
-     *
+     * Set the email subject.
      * @param string $subject The email subject
-     *
-     * @return SimpleMail
+     * @return VSMail
      */
-    public function setSubject($subject)
+    public function setSubject($subject = '')
     {
         $this->_subject = $this->encodeUtf8(
-            $this->filterOther((string) $subject)
+            $this->makeSafe((string) $subject)
         );
+
         return $this;
     }
 
@@ -234,26 +222,23 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * setMessage
-     *
+     * Set email message (body).
      * @param string $message The message to send.
-     *
-     * @return SimpleMail
+     * @return VSMail
      */
-    public function setMessage($message)
+    public function setMessage($message = '')
     {
-        $this->_message = str_replace("\n.", "\n..", (string) $message);
+        $this->_body = str_replace("\n.", "\n..", (string) $message);
         return $this;
     }
 
     /**
-     * getMessage
-     *
+     * Get the current set message.
      * @return string
      */
     public function getMessage()
     {
-        return $this->_message;
+        return $this->_body;
     }
 
     /**
@@ -289,20 +274,6 @@ class VSMail// implements VSInterfaceLibrary
         $attachment = fread($handle, $filesize);
         fclose($handle);
         return chunk_split(base64_encode($attachment));
-    }
-
-    /**
-     * set from name
-     *
-     * @param string $name  The name to send as from.
-     *
-     * @return VSMail
-     */
-    public function setFromName($name)
-    {
-        $this->_name_from = $name;
-
-        return $this;
     }
 
     /**
@@ -374,33 +345,6 @@ class VSMail// implements VSInterfaceLibrary
     public function getParameters()
     {
         return $this->_params;
-    }
-
-    /**
-     * setWrap
-     *
-     * @param int $wrap The number of characters at which the message will wrap.
-     *
-     * @return SimpleMail
-     */
-    public function setWrap($wrap = 78)
-    {
-        $wrap = (int) $wrap;
-        if ($wrap < 1) {
-            $wrap = 78;
-        }
-        $this->_wrap = $wrap;
-        return $this;
-    }
-
-    /**
-     * getWrap
-     *
-     * @return int
-     */
-    public function getWrap()
-    {
-        return $this->_wrap;
     }
 
     /**
@@ -478,75 +422,128 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * send
-     *
-     * @throws \RuntimeException on no 'To: ' address to send to.
+     * Check if a string is a valid email address format.
+     * @param  string  $string
+     * @return mixed - FALSE if not valid, otherwise email address.
+     */
+    public static function filterAddress($string = '')
+    {
+        $rule = [
+            "\r" => '',
+            "\n" => '',
+            "\t" => '',
+            '"'  => '',
+            ','  => '',
+            '<'  => '',
+            '>'  => '',
+        ];
+
+        $string = strtr($string, $rule);
+        return VSFilter::email($string);
+    }
+
+    /**
+     * Add to recipients list in CC.
+     * @param  string $email
+     * @param  string $name
+     * @return VSMail
+     */
+    public function setCc($email = '', $name = '') {
+        if (empty($email) || false === self::filterAddress()) return;
+
+        $this->_cc[] = [
+            'email' => $this->filterAddress($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        ];
+
+        return $this;
+    }
+
+    /**
+     * Add to recipients list in TO.
+     * @param  string $email
+     * @param  string $name
+     * @return VSMail
+     */
+    public function setTo($email = '', $name = '') {
+        if (empty($email) || false === $this->filterAddress($email)) return;
+
+        $this->_to[] = [
+            'email' => $this->filterAddress($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        ];
+
+        return $this;
+    }
+
+    /**
+     * Set sender email information.
+     * @param  string $email
+     * @param  string $name
+     * @throws VSException
+     * @return VSMail
+     */
+    public function setFrom($email = '', $name = '')
+    {
+        if (empty($email) || false === self::filterAddress($email)) {
+            throw new VSException('Email address is empty or not valid');
+        }
+
+        $this->_mailer->setFrom($email, $name);
+
+        return $this;
+    }
+
+    /**
+     * Start sending email process.
+     * @throws VSException on no 'To: ' address to send to.
      * @return boolean
      */
     public function send()
     {
         if (empty($this->_to)) {
-            throw new \RuntimeException(
-                'Unable to send, no To address has been set.'
-            );
+            throw new VSException('Unable to send, no recipients address has been set.');
         }
-
-        if ($this->hasAttachments()) {
-            $message = $this->assembleAttachmentBody();
-            $headers .= PHP_EOL . $this->assembleAttachmentHeaders();
-        } else {
-            $message = $this->getWrapMessage();
-        }
-
-        $mail          = new PHPMailer();
-        $mail->CharSet = "utf-8";
-        $mail->isSMTP(); // Set mailer to use SMTP
-        $mail->Host       = VSSetting::s('email_public_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
-        $mail->SMTPAuth   = true; // Enable SMTP authentication
-        $mail->Username   = VSSetting::s('email_public_username', 'cms@vietsol.net'); // SMTP username
-        $mail->Password   = VSSetting::s('email_public_password', 'csm@kt2015'); // SMTP password
-        $mail->SMTPSecure = VSSetting::s('email_public_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
-        $mail->Port       = VSSetting::s('email_public_port', '587'); // TCP port to connect to
-        $this->_from      = VSSetting::s('email_public_username', 'cms@vietsol.net');
-
-        if (empty($this->_name_from)) {
-            $this->_name_from = VSSetting::s('email_public_from_name', 'Admin');
-        }
-
-        $mail->setFrom(VSSetting::s('email_public_username', 'cms@vietsol.net'), $this->_name_from);
 
         // Add to address from array to
-        foreach ($this->_to as $v) {
-            $mail->addAddress($v['email'], $v['name']);
+        foreach ($this->_to as $to) {
+            $this->_mailer->addAddress($to['email'], $to['name']);
         }
 
         // Add cc address from array cc
-        foreach ($this->_cc as $v) {
-            $mail->AddCC($v['email'], $v['name']);
+        foreach ($this->_cc as $cc) {
+            $this->_mailer->AddCC($cc['email'], $cc['name']);
         }
 
         // Add bcc address from array bcc
-        foreach ($this->_bcc as $v) {
-            $mail->AddBCC($v['email'], $v['name']);
+        foreach ($this->_bcc as $bcc) {
+            $this->_mailer->AddBCC($bcc['email'], $bcc['name']);
         }
 
+        $message = $this->_body;
         if ($this->hasAttachments()) {
+            $message = $this->assembleAttachmentBody();
+            $headers .= PHP_EOL . $this->assembleAttachmentHeaders();
+
             foreach ($this->_attachments as $attachment) {
-                $mail->addAttachment($attachment['path'] . $attachment['file']); // Add attachments
+                $this->_mailer->addAttachment($attachment['path'] . $attachment['file']); // Add attachments
             }
         }
-        $mail->isHTML(true); // Set email format to HTML
+        // else {
+        //     $message = $this->getWrapMessage();
+        // }
 
-        $mail->Subject = $this->_subject;
-        $mail->Body    = $this->_message;
+        $this->_mailer->Subject = $this->_subject;
+        $this->_mailer->Body    = $message;
 
-        if (!$mail->send()) {
-            throw new VSException('Mailer Error: ' . $mail->ErrorInfo);
-        } else {
-            return true;
+        if (!$this->_mailer->send()) {
+            throw new VSException('Mailer Error: ' . $this->_mailer->ErrorInfo);
         }
 
-        //return mail($to, $this->_subject, $message, $headers, $this->_params);
+        // Clear all address after email sent
+        $this->_mailer->clearAddresses();
+
+        return true;
     }
 
     /**
@@ -636,33 +633,6 @@ class VSMail// implements VSInterfaceLibrary
     }
 
     /**
-     * filterEmail
-     *
-     * Removes any carriage return, line feed, tab, double quote, comma
-     * and angle bracket characters before sanitizing the email address.
-     *
-     * @param string $email The email to filter.
-     *
-     * @return string
-     */
-    public function filterEmail($email)
-    {
-        $rule = array(
-            "\r" => '',
-            "\n" => '',
-            "\t" => '',
-            '"'  => '',
-            ','  => '',
-            '<'  => '',
-            '>'  => '',
-        );
-
-        $email = strtr($email, $rule);
-        $email = filter_var($email, FILTER_SANITIZE_EMAIL);
-        return $email;
-    }
-
-    /**
      * filterName
      *
      * Removes any carriage return, line feed or tab characters. Replaces
@@ -688,20 +658,17 @@ class VSMail// implements VSInterfaceLibrary
             FILTER_SANITIZE_STRING,
             FILTER_FLAG_NO_ENCODE_QUOTES
         );
+
         return trim(strtr($filtered, $rule));
     }
 
     /**
-     * filterOther
-     *
      * Removes ASCII control characters including any carriage return, line
      * feed or tab characters.
-     *
      * @param string $data The data to filter.
-     *
      * @return string
      */
-    public function filterOther($data)
+    public static function makeSafe($data)
     {
         return filter_var($data, FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW);
     }
@@ -740,15 +707,5 @@ class VSMail// implements VSInterfaceLibrary
     public function getUniqueId()
     {
         return md5(uniqid(time()));
-    }
-
-    /**
-     * getWrapMessage
-     *
-     * @return string
-     */
-    public function getWrapMessage()
-    {
-        return wordwrap($this->_message, $this->_wrap);
     }
 }

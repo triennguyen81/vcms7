@@ -39,3 +39,4 @@ exchange-detail.php
 .DS_Store
 /vendor/.gitignore
 /vendor/autoload.php
+/customdata
