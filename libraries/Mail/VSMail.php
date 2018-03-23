@@ -163,7 +163,7 @@ class VSMail
      */
     public function resetTo()
     {
-        $this->_to = array();
+        $this->_to = [];
 
         return $this;
     }
@@ -205,9 +205,7 @@ class VSMail
      */
     public function setSubject($subject = '')
     {
-        $this->_subject = $this->encodeUtf8(
-            $this->makeSafe((string) $subject)
-        );
+        $this->_subject = $this->makeSafe((string) $subject);
 
         return $this;
     }
