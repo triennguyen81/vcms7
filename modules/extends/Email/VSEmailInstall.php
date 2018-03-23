@@ -40,7 +40,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         ->addMenu('Danh sách email', 'email/index')->setIcon('list')
         ->addMenu('Danh sách nhóm', 'email/groups')->setIcon('object-group')
         ->addMenu('Tác vụ gửi email', 'email/tasks')->setIcon('tasks')
-        ->addMenu('Danh sách hủy đăng ký', 'unsubscribes')->setIcon('list')
+        ->addMenu('Danh sách hủy đăng ký', 'email/unsubscribes')->setIcon('list')
         ;
 
         // Table schema
