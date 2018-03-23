@@ -170,41 +170,41 @@
                 {% if not LANG.getContentLanguage.isDefault %}
                     {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
                 {% endif %}
-                {% for key, row in list %}
+                {% for article in list %}
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
                             <td>
-                                <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
+                                <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ article.getId }}">
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <td>{{ row.getId }}</td>
+                            <td>{{ article.getId }}</td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
-                            {% if FILE.getFeatured(row) is not empty %}
-                                <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
+                            {% if FILE.getFeatured(article) is not empty %}
+                                <a href="{{ FILE.getFeatured(article).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(article).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
                                 </a>
                             {% endif %}
                             </td>
                         {% endif %}
                         <td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
-                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ row.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
-                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a>
+                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
                         </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
-                                <a title="{% lang noedit article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
-                                    {{ row.getAuthorId ? authors[row.getAuthorId].getFirstName }}
+                                <a title="{% lang noedit article_view_author = "Xem bài viết gửi bởi" %} {% if article.getAuthorId == 0 %}Root{% else %}{{ authors[article.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorId }}">
+                                    {{ article.getAuthorId ? authors[article.getAuthorId].getFirstName }}
                                 </a>
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
-                                {% for category in row.getParents %}
+                                {% for category in article.getParents %}
                                 {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
                                 {% else %}<i class="fa fa-external-link text-disabled"></i> {% endif %}
                                 <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
@@ -214,32 +214,32 @@
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.getPublishedAt|date('d/m/Y H:i:s') }}</td>
+                            <td>{{ article.getPublishedAt|date('d/m/Y H:i:s') }}</td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>
-                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ article.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ article.getId }}" />
                         </td>
                         {% endif %}
                         {% hasperm REQUEST.vs(0)~'/changestatus' %}
-                            <td id="td-{{ row.getId }}">
+                            <td id="td-{{ article.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
                                 <hasperm>
-                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
                                 <hasperm>
-                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
