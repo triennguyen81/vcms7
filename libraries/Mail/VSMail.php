@@ -9,6 +9,7 @@
  * @since VCMS 7.5, Mail 1.0
  */
 
+
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 
