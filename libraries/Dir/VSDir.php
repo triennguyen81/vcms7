@@ -9,9 +9,6 @@
  */
 
 require_once __DIR__.DS."VSDirectoryEntity".PHP_EXT;
-// require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Url' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Path' . PHP_EXT;
-// use Webmozart\PathUtil\Path;
 
 class VSDir
 {

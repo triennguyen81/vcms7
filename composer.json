@@ -25,7 +25,8 @@
         "phpmailer/phpmailer": "^6.0",
         "jaybizzle/crawler-detect": "^1.2",
         "rmccue/requests": "^1.7",
-        "ezyang/htmlpurifier": "^4.10"
+        "ezyang/htmlpurifier": "^4.10",
+        "php-curl-class/php-curl-class": "^8.0"
     },
     "scripts": {
         "post-package-install": [
