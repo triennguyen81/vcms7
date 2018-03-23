@@ -59,18 +59,17 @@
                 <div class="col-md-12">
                     <div class="col-md-1">
                         <div class="btn-group">
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                            <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
+                        {% if ADMIN.hasPermission(REQUEST.vs(0)~'/edit') %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
+                            {% endif %}
                         {% endif %}
-                        {% hasperm REQUEST.vs(0)~'/delete' %}
-                            <hasperm>
-                                <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                            </hasperm>
-                        {% endperm %}
+                        {% if ADMIN.hasPermission(REQUEST.vs(0)~'/delete') %}
+                            <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                        {% endif %}
                         </div>
                     </div>
-                    {% hasperm REQUEST.vs(0)~'/changestatus' %}
-                    <hasperm>
+                    {% hasperm REQUEST.vs(0)~'/multiChangeStatus' %}
                         <div class="col-md-2">
                             <div class="input-group">
                                 <select name="status" class="form-control">
@@ -89,10 +88,8 @@
                                 </span>
                             </div>
                         </div>
-                    </hasperm>
                     {% endperm %}
                     {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
-                    <hasperm>
                         <div class="col-md-3">
                             <div class="input-group">
                                 <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}"></select>
@@ -102,7 +99,6 @@
                                 </span>
                             </div>
                         </div>
-                    </hasperm>
                     {% endperm %}
                 </div>
             </div>
@@ -174,7 +170,9 @@
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
                             <td>
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
                                 <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ article.getId }}">
+                            {% endif %}
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
@@ -193,7 +191,11 @@
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
                                 <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
-                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/quickEditTitle') %}
+                                <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
+                            {% else %}
+                                {{ article.getTitle }}
+                            {% endif %}
                         </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
@@ -222,25 +224,25 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ article.getId }}" />
                         </td>
                         {% endif %}
-                        {% hasperm REQUEST.vs(0)~'/changestatus' %}
+                        {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td id="td-{{ article.getId }}">
-                                <hasperm>
-                                    <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
-                                </hasperm>
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
+                                <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
+                            {% endif %}
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
-                                <hasperm>
-                                    <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
-                                </hasperm>
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
+                                <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            {% endif %}
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
-                                <hasperm>
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
                                 <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
-                                </hasperm>
+                            {% endif %}
                             </td>
                         {% endperm %}
                     </tr>

@@ -433,7 +433,14 @@ class VSArticleBackendController extends VSControllerBackend
         $articleId = intval($this->request->vs(2));
 
         try {
-            $article    = $this->model->getItem($articleId);
+            $article = $this->model->getItem($articleId);
+
+            // Permission checking
+            $admin = VSAdmin::getAuthenticated();
+            if (!$admin->hasPermission(VSRequest::vs(0) . '/editAll') && $admin->getId() != $article->getAuthorId()) {
+                VSRedirect::to('permission/denied');
+            }
+
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
             $arrData = array(
