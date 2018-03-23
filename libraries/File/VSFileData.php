@@ -30,7 +30,7 @@ class VSFileData
      */
     public function getURL()
     {
-        if (!$this->isApproved()) {
+        if (!$this->isApproved() && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
             return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
         }
 
@@ -43,7 +43,7 @@ class VSFileData
      */
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
-        if (!$this->isApproved()) {
+        if (!$this->isApproved() && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
             return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
         }
 

@@ -191,7 +191,7 @@
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
                                 <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
-                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/quickEditTitle') %}
+                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
                                 <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
                             {% else %}
                                 {{ article.getTitle }}
