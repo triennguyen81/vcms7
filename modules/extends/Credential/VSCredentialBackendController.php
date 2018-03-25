@@ -41,6 +41,30 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function postAcceptShareRequest() {
+        VSJson::process(function () {
+            $requestId = $this->request->post('requestId');
+
+            $modelRequest = VSModel::load($this->model,'Request');
+            $request = $modelRequest->getItem($requestId);
+
+
+            $modelRequest->start();
+            $modelRequest->accept($request);
+            $modelRequest->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('credential_accept_request_success', 'Yêu cầu truy cập <b>%s</b> đã được chấp nhận'),
+                $request->credential()->getName()
+            );
+
+            return $result;
+        });
+    }
+
+    /**
+     * Process post a request sharing for a credential.
+     */
     public function postRequestShare()
     {
         VSJson::process(function () {
@@ -50,32 +74,13 @@ class VSCredentialBackendController extends VSControllerERP
 
             $modelRequest = VSModel::load($this->model,'Request');
             $modelRequest->start();
-            $modelRequest->add(array(
-                'credential_id' => $credentialId,
-                'user_id'       => $this->user->getId(),
-                'status'        => 0
-            ));
+            $modelRequest->post($credential);
             $modelRequest->end();
 
             $result['message'] = VSString::format(
                 $this->lang->t('credential_share_request_success', 'Thông tin đăng nhập <b>%s</b> đã được gửi yêu cầu chia sẻ thành công'),
                 $credential->getName()
             );
-
-            return $result;
-        });
-    }
-
-    public function postTab()
-    {
-        VSJson::process(function () {
-            $type = $this->request->vs(2);
-
-            $requests = $modelRequest->getAll();
-
-            $result['html'] = $this->view->render('Credential/list.request', array(
-                'requests' => $requests,
-            ), false);
 
             return $result;
         });
@@ -117,6 +122,9 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
+    /**
+     * Load shared list and edit sharing.
+     */
     public function share()
     {
         $credential = $this->_checkRequestId();
@@ -225,9 +233,66 @@ class VSCredentialBackendController extends VSControllerERP
         }
     }
 
+    /**
+     * Load tab content.
+     */
+    public function tab() {
+        $type = $this->request->vs(2);
+
+        if($type == 'request') {
+            $modelRequest = VSModel::load($this->model, 'Request');
+            $requests = $modelRequest->toMe();
+
+            $this->view->render('Credential/index', array(
+                'requests' => $requests,
+            ));
+
+            return;
+        }
+
+        $credentials = $this->model->getAll();
+
+        $this->view->render('Credential/index', array(
+            'credentials' => $credentials,
+        ));
+    }
+
+    /**
+     * Tab render process
+     */
+    public function postTab()
+    {
+        VSJson::process(function () {
+            $type = $this->request->vs(2);
+
+            switch($type) {
+                // case 'shared':
+                //     $credentials = $this->model->getSharedToMe();
+                //     break;
+                case 'request':
+                    $modelRequest = VSModel::load($this->model, 'Request');
+                    $credentials = $modelRequest->toMe();
+                    break;
+                default:
+                    $credentials = $this->model->getAll();
+                    break;
+            }
+
+            $result['html'] = $this->view->render('Credential/list.credentials', array(
+                'credentials' => $credentials,
+            ), false);
+
+            return $result;
+        });
+    }
+
+    /**
+     * Default action, display credential list owned by current logged in user.
+     */
     public function index()
     {
         $credentials = $this->model->getAll();
+
         $this->view->make(array(
             'credentials' => $credentials,
         ));

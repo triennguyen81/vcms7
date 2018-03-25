@@ -5,7 +5,7 @@
  * @package Credential
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
  * @since VCMS 7.5, Credential 1.0
  */
 
@@ -30,7 +30,7 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Thông tin đăng nhập');
         $this->_setDescription('Module quản lý các thông tin đăng nhập');
         $this->_setClass($this);
-        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin'));
         // ->_setParentClass('SampleClass');
@@ -76,6 +76,9 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
 				->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id user request')
 				->addStatus()->addCreatedAt()->addUpdatedAt()
 				->addIndex('status')
+		->addVersion('1.1')
+			->addTable('credential_request_shares')
+				->addColumn('sharer_id')->setInt(11)->unsigned()->addComment('Id người được yêu cầu')
         ;
         parent::_init();
     }

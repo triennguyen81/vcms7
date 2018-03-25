@@ -23,7 +23,23 @@ var $formUserSearchData = {
 $(document).ready(function(){
     $vsAdmin.selectSearch($formUserSearchData);
 });
-{% if isSearch %}
+
+$('#credential-request').on('click', '.btn-accept-request', function(){
+    var $btn = $(this);
+
+    $vsAdmin.post('{{ MODULE_URL }}acceptsharerequest', {
+        data: { requestId: $(this).data('id') },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $btn.parents('tr').remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+
+{% if not item.isSharedToMe and not item.isOwner(ADMIN) %}
 $('.btn-share-request').click(function(){
     var $btn = $(this);
 

@@ -18,7 +18,37 @@ class VSCredentialShareModel extends VSModelBackend {
      protected $_tableUser = TABLE_PREFIX.'admin';
      protected $_prefixUser = 'admin_';
 
-     public function loadCredentialSharingMe(VSAdminEntity $user, VSCredentialEntity $credential) {
+     /**
+      * Retrieve list of users that has edit permission of a credential.
+      * @param  VSCredentialEntity $credential
+      * @return array
+      */
+     public function filterUsersHasEditPermissionOfCredential(VSCredentialEntity $credential) {
+         $sql = 'SELECT u.* FROM '.$this->_tableName.' cs
+            LEFT JOIN '.$this->_tableUser.' u
+                ON (u.'.$this->_prefixUser.'id = cs.'.$this->_fieldPrefix.'object_id
+                AND cs.'.$this->_fieldPrefix.'object_type = '.$this->doQuote('User').')
+            WHERE cs.'.$this->_fieldPrefix.'permission = '.VSCredentialShareType::EDIT.'
+                AND cs.'.$this->_fieldPrefix.'credential_id = '.$credential->getId();
+        $data = $this->query($sql);
+
+        $users = [];
+        $modelUser = VSModel::load('Admin');
+        foreach($data as $row) {
+            $user = $modelUser->parseEntity($row);
+            $users[$user->getId()] = $user;
+        }
+
+        return $users;
+     }
+
+     /**
+      * Load sharing privilege of user for specified credential.
+      * @param  VSAdminEntity      $user
+      * @param  VSCredentialEntity $credential
+      * @return VSCredentialShareEntity - The sharing privilege entity.
+      */
+     public function loadPrevilege(VSAdminEntity $user, VSCredentialEntity $credential) {
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'credential_id = '.$credential->getId().'
             AND '.$this->_fieldPrefix.'object_type = '.$this->doQuote('User').'
@@ -29,9 +59,27 @@ class VSCredentialShareModel extends VSModelBackend {
 
          $share = $this->parseEntity(VSArray::first($data));
          $credential->setSharingMe($share);
+
+         return $share;
      }
 
-     public function addUserToCredential(VSCredentialEntity $credential, $data = array()) {
+     /**
+      * Add a user previllege to credential.
+      * @param  VSCredentialEntity $credential
+      * @param  VSAdminEntity      $user
+      */
+     public function addUserToCredential(VSCredentialEntity $credential, VSAdminEntity $user, $permission = VSCredentialShareType::VIEW) {
+         $dataShare = array(
+             'credential_id' => $credential->getId(),
+             'object_type' => 'User',
+             'object_id' => $user->getId(),
+             'permission' => $permission
+         );
+
+         return parent::add($dataShare);
+     }
+
+     public function addUsersToCredential(VSCredentialEntity $credential, $data = array()) {
          if(empty($data)) {
              throw new VSException(__METHOD__.' - Data is empty to share');
          }
@@ -53,6 +101,11 @@ class VSCredentialShareModel extends VSModelBackend {
          }
      }
 
+     /**
+      * Get list of users by a credential.
+      * @param  VSCredentialEntity $credential
+      * @return array
+      */
      public function getUsersByCredential(VSCredentialEntity $credential) {
          $sql = 'SELECT * FROM '.$this->_tableName.' cs
             LEFT JOIN '.$this->_tableUser.' u
