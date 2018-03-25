@@ -1,11 +1,11 @@
 Chào bạn,
 <br />
-{{ requester.getFullname }} vừa gửi yêu cầu truy cập <u>Thông tin đăng nhập</u>
-<strong>{{ credential.getName }}</strong>.
+<p>{{ requester.getFullname }} vừa gửi yêu cầu truy cập <u>Thông tin đăng nhập</u>
+<strong>{{ credential.getName }}</strong>.</p>
 <br />
-Để chấp nhận yêu cầu này. Vui lòng xem danh sách tại đường dẫn dưới đây:
+<p>Để chấp nhận yêu cầu này. Vui lòng xem danh sách tại đường dẫn dưới đây:
 <br />
-<a href="{{ BASE_URL }}credential/tab/request">{{ BASE_URL }}credential/tab/request</a>
+<a href="{{ BASE_URL }}credential/tab/request">{{ BASE_URL }}credential/tab/request</a></p>
 <br />
 <div class="signature"><b style="font-size:12pt;font-family:verdana,sans-serif;color:rgb(136,136,136)"><span lang="VI" style="font-size:7.5pt"><font color="#c0c0c0"><font color="#222222">______________________________<wbr>____________________________</font><br></font></span></b><b style="font-size:12.8px;color:rgb(80,0,80);font-family:verdana,sans-serif"><span lang="VI" style="font-size:8.5pt;color:rgb(204,0,0)">VIET&nbsp;</span></b><b style="font-size:12.8px;color:rgb(80,0,80);font-family:verdana,sans-serif"><span lang="VI" style="font-size:8.5pt;color:rgb(11,83,148)">SOLUTION</span></b><b style="font-size:12.8px;color:rgb(80,0,80);font-family:verdana,sans-serif"><span lang="VI" style="font-size:8.5pt;color:rgb(136,136,136)">&nbsp;- Leading difference<br></span></b><span style="font-size:12.8px;color:rgb(80,0,80);font-family:verdana,sans-serif"><span lang="VI" style="font-size:8.5pt;color:rgb(102,102,102)">Office:</span></span><span style="font-size:8.5pt;font-family:verdana,sans-serif;color:rgb(102,102,102)">&nbsp;No 25, Street #23 (Pham Van Dong)</span><span lang="VI" style="font-size:8.5pt;font-family:verdana,sans-serif;color:rgb(102,102,102)">, Hiep Binh Chanh Wd., &nbsp;Thu Duc Dist., HCMC, Vietnam<br></span><span style="font-size:8.5pt;font-family:verdana,sans-serif;color:rgb(102,102,102)">Tel: (84)-28-6297 2066&nbsp;-&nbsp;Hotline: (84) 983 522 344 - Email: sales@vietsol.net<br>Website:&nbsp;</span><span style="font-size:8.5pt;font-family:verdana,sans-serif;color:blue"><a href="https://www.vietsol.net/" style="color:rgb(17,85,204)" target="_blank">https://www.vietsol.<wbr>net</a>/</span><span style="font-size:7.5pt;color:blue;font-family:Arial,sans-serif"><br></span></div>
 <br />

@@ -535,48 +535,54 @@ class VSMail
             throw new VSException('Unable to send, no recipients address has been set.');
         }
 
-        // Add to address from array to
-        foreach ($this->_to as $to) {
-            $this->_mailer->addAddress($to['email'], $to['name']);
-        }
-
-        // Add reply to address
-        foreach($this->_replyTo as $replyTo) {
-            $this->_mailer->addReplyTo($replyTo['email'], $to['name']);
-        }
-
-        // Add cc address from array cc
-        foreach ($this->_cc as $cc) {
-            $this->_mailer->AddCC($cc['email'], $cc['name']);
-        }
-
-        // Add bcc address from array bcc
-        foreach ($this->_bcc as $bcc) {
-            $this->_mailer->AddBCC($bcc['email'], $bcc['name']);
-        }
-
-        $message = $this->_body;
-        if ($this->hasAttachments()) {
-            $message = $this->assembleAttachmentBody();
-            $headers .= PHP_EOL . $this->assembleAttachmentHeaders();
-
-            foreach ($this->_attachments as $attachment) {
-                $this->_mailer->addAttachment($attachment['path'] . $attachment['file']); // Add attachments
+        try {
+            // Add to address from array to
+            foreach ($this->_to as $to) {
+                $this->_mailer->addAddress($to['email'], $to['name']);
             }
+
+            // Add reply to address
+            foreach($this->_replyTo as $replyTo) {
+                $this->_mailer->addReplyTo($replyTo['email'], $to['name']);
+            }
+
+            // Add cc address from array cc
+            foreach ($this->_cc as $cc) {
+                $this->_mailer->AddCC($cc['email'], $cc['name']);
+            }
+
+            // Add bcc address from array bcc
+            foreach ($this->_bcc as $bcc) {
+                $this->_mailer->AddBCC($bcc['email'], $bcc['name']);
+            }
+
+            $message = $this->_body;
+            if ($this->hasAttachments()) {
+                $message = $this->assembleAttachmentBody();
+                $headers .= PHP_EOL . $this->assembleAttachmentHeaders();
+
+                foreach ($this->_attachments as $attachment) {
+                    $this->_mailer->addAttachment($attachment['path'] . $attachment['file']); // Add attachments
+                }
+            }
+            // else {
+            //     $message = $this->getWrapMessage();
+            // }
+
+            $this->_mailer->Subject = $this->_subject;
+            $this->_mailer->Body    = $message;
+
+            if (!$this->_mailer->send()) {
+                throw new VSException('Mailer Error: ' . $this->_mailer->ErrorInfo);
+            }
+
+            // Clear all address after email sent
+            $this->_mailer->clearAddresses();
         }
-        // else {
-        //     $message = $this->getWrapMessage();
-        // }
-
-        $this->_mailer->Subject = $this->_subject;
-        $this->_mailer->Body    = $message;
-
-        if (!$this->_mailer->send()) {
-            throw new VSException('Mailer Error: ' . $this->_mailer->ErrorInfo);
+        catch(PHPMailer\PHPMailer\Exception $e) {
+            throw new VSExcepton($e->getMessage());
         }
-
-        // Clear all address after email sent
-        $this->_mailer->clearAddresses();
+        catch(VSException $e) { throw $e; }
 
         return true;
     }

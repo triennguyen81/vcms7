@@ -41,8 +41,16 @@ class VSAdminEntity extends VSEntity
         'admin/logout', 'admin/forcechangepassword',
     );
 
+    /**
+     * Get user fullname (combined of First and Last name).
+     * If it's empty, return the email address.
+     * @return string
+     */
     public function getFullname() {
-        $this->getFirstName().' '.$this->getLastName();
+        $fullname = $this->getFirstName().' '.$this->getLastName();
+        if(empty($fullname)) $fullname = $this->getEmail();
+
+        return $fullname;
     }
 
     /**
