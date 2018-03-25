@@ -74,8 +74,29 @@ class VSCredentialBackendController extends VSControllerERP
 
             $modelRequest = VSModel::load($this->model,'Request');
             $modelRequest->start();
-            $modelRequest->post($credential);
+            $sharers = $modelRequest->post($credential);
             $modelRequest->end();
+
+            $mailer = VSMail::getInstance();
+            $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
+            // Add all sharers to TO list
+            foreach($sharers as $sharer) {
+                $mailer->addTo($sharer->getEmail(), $sharer->getFullname());
+            }
+            // Add requester to cc
+            $mailer->addCc($this->user->getEmail(), $this->user->getFullname());
+            // Set the subject
+            $subject = VSString::format(
+                $this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập từ %s'),
+                $this->user->getFullname()
+            );
+            $mailer->setSubject($subject);
+            // Set message
+            $mailer->setMessage($this->view->render('Credential/request.share.email',[
+                'requester' => $this->user,
+                'credential' => $credential
+            ], false));
+            $mailer->send();
 
             $result['message'] = VSString::format(
                 $this->lang->t('credential_share_request_success', 'Thông tin đăng nhập <b>%s</b> đã được gửi yêu cầu chia sẻ thành công'),

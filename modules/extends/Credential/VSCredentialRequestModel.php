@@ -132,7 +132,7 @@ class VSCredentialRequestModel extends VSModelBackend
     /**
      * Post request sharing for a credential.
      * @param  VSCredentialEntity
-     * @return boolean
+     * @return array - List of peopel who has share permission.
      */
     public function post(VSCredentialEntity $credential)
     {
@@ -153,7 +153,7 @@ class VSCredentialRequestModel extends VSModelBackend
             ]);
         }
 
-        return true;
+        return $sharers;
     }
 
     /**

@@ -30,7 +30,7 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Thông tin đăng nhập');
         $this->_setDescription('Module quản lý các thông tin đăng nhập');
         $this->_setClass($this);
-        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Admin'));
         // ->_setParentClass('SampleClass');
