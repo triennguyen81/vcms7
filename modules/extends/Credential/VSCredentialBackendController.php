@@ -48,10 +48,35 @@ class VSCredentialBackendController extends VSControllerERP
             $modelRequest = VSModel::load($this->model,'Request');
             $request = $modelRequest->getItem($requestId);
 
-
             $modelRequest->start();
-            $modelRequest->accept($request);
+            $credential = $modelRequest->accept($request);
             $modelRequest->end();
+            // Send email notification
+            $mailer = VSMail::getInstance();
+            $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
+            // Add one who request to TO list
+            $mailer->addTo($request->requester()->getEmail(), $request->requester()->getFullname());
+            // Add sharers to cc list
+            // Load sharing model
+            $sharers = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
+            foreach($sharers as $sharer) {
+                $mailer->addCc($sharer->getEmail(), $sharer->getFullname());
+            }
+            // Set the subject
+            // Use credential name to group all email with same credential request
+            // in one conversion in Gmail
+            $subject = VSString::format(
+                'Re: '.$this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                $credential->getName()
+            );
+            $mailer->setSubject($subject);
+            // Set message
+            $mailer->setMessage($this->view->render('Credential/request.accept.email',[
+                'accepter' => $this->user,
+                'requester' => $request->requester(),
+                'credential' => $credential
+            ], false));
+            $mailer->send();
 
             $result['message'] = VSString::format(
                 $this->lang->t('credential_accept_request_success', 'Yêu cầu truy cập <b>%s</b> đã được chấp nhận'),
@@ -86,9 +111,11 @@ class VSCredentialBackendController extends VSControllerERP
             // Add requester to cc
             $mailer->addCc($this->user->getEmail(), $this->user->getFullname());
             // Set the subject
+            // Use credential name to group all email with same credential request
+            // in one conversion in Gmail
             $subject = VSString::format(
-                $this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập từ %s'),
-                $this->user->getFullname()
+                $this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                $credential->getName()
             );
             $mailer->setSubject($subject);
             // Set message
@@ -286,22 +313,20 @@ class VSCredentialBackendController extends VSControllerERP
         VSJson::process(function () {
             $type = $this->request->vs(2);
 
-            switch($type) {
-                // case 'shared':
-                //     $credentials = $this->model->getSharedToMe();
-                //     break;
-                case 'request':
-                    $modelRequest = VSModel::load($this->model, 'Request');
-                    $credentials = $modelRequest->toMe();
-                    break;
-                default:
-                    $credentials = $this->model->getAll();
-                    break;
-            }
+            if($type == 'request') {
+                $modelRequest = VSModel::load($this->model, 'Request');
+                $requests = $modelRequest->toMe();
 
-            $result['html'] = $this->view->render('Credential/list.credentials', array(
-                'credentials' => $credentials,
-            ), false);
+                $result['html'] = $this->view->render('Credential/list.request', array(
+                    'requests' => $requests,
+                ), false);
+            }
+            else {
+                $credentials = $this->model->getAll();
+                $result['html'] = $this->view->render('Credential/list.credentials', array(
+                    'credentials' => $credentials,
+                ), false);
+            }
 
             return $result;
         });

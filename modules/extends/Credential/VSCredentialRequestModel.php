@@ -25,7 +25,7 @@ class VSCredentialRequestModel extends VSModelBackend
     /**
      * Accept a sharing request.
      * @param  VSCredentialRequestEntity $request
-     * @return boolean
+     * @return VSCredentialEntity - The accepted credential.
      */
     public function accept(VSCredentialRequestEntity $request) {
         // Check if the request is posted to current user
@@ -61,6 +61,7 @@ class VSCredentialRequestModel extends VSModelBackend
         if(!$request->hasSetRequester()) {
             $modelUser = VSModel::load('Admin');
             $user = $modelUser->getItem($request->getUserId());
+            $request->setRequester($user);
         }
 
         $modelShare = VSModel::load($modelCredential, 'Share');
@@ -72,7 +73,7 @@ class VSCredentialRequestModel extends VSModelBackend
             $request->credential()->getId(), $request->requester()->getId()
         ]);
 
-        return true;
+        return $request->credential();
     }
 
     public function getItem($requestId = 0, $reload = false) {
