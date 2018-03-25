@@ -1,3 +1,8 @@
+### Content
+*  [Configuration](#configuration)  
+*  [Send email instruciton](#send-email-instruction)
+*  [Issue by upgrade from 1.0](#issue-by-upgrade-from-10)
+
 ### Configuration
 **Note:** These setting keys will be just generated after first refresh or processed. Othewise, you have to create it manually in Setting module.
 ```php
