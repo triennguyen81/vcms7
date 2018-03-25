@@ -34,7 +34,6 @@
 <!-- Global js -->
 
 <script type="text/javascript">
-var admin_id = '{{ SESSION.get('admin_id') }}';
 var $baseURL = '{{ BASE_URL }}';
 var $moduleURL = '{{ MODULE_URL }}';
 var $languageCode = '{{ LANG.getLanguage.getCode }}';

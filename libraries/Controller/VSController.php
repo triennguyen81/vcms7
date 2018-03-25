@@ -55,7 +55,6 @@ class VSController
         }
 
         $this->request = VSRequest::getInstance();
-        $this->session = VSSession::getInstance();
         $this->setting = VSSetting::getInstance();
     }
 
