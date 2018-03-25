@@ -1,10 +1,10 @@
 Chào {{ requester.getFirstName }},
-<br /><br />
+<br />
 <p>
     Yêu cầu truy cập <em>Thông tin đăng nhập</em> {{ credential.getName }}
     đã được chấp nhận bởi <strong>{{ accepter.getFullname }}</strong>.
 </p>
-<br /><br />
+<br />
 <p>Bạn có thể truy xuất thông tin này theo đường dẫn bên dưới:
 <br />
 <a href="{{ BASE_URL }}credential/search&keyword={{ credential.getName }}">{{ BASE_URL }}credential/search&keyword={{ credential.getName }}</a></p>

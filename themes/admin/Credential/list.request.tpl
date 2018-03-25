@@ -7,7 +7,7 @@
                 <th style="max-width: 250px; word-wrap: break;">{% lang credential_username = 'Tài khoản' %}</th>
                 <th>{% lang credential_owner = 'Sở hữu' %}</th>
                 <th>{% lang credential_share_requester = 'Người yêu cầu' %}</th>
-                <th style="width: 80px">{% lang global_action = 'Tác vụ' %}</th>
+                <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
             </tr>
         </thead>
         <tbody>
