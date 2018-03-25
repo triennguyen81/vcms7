@@ -474,7 +474,7 @@ class VSMail
     public function addReplyTo($email = '', $name = '') {
         if (empty($email) || false === $this->filterAddress($email)) return;
 
-        $this->_replyToto[] = [
+        $this->_replyTo[] = [
             'email' => $this->filterAddress($email),
             'name'  => $this->encodeUtf8($this->filterName($name)),
         ];

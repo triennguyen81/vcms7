@@ -1,8 +1,8 @@
 Chào bạn,
-<br />
+<br /><br />
 <p>{{ requester.getFullname }} vừa gửi yêu cầu truy cập <u>Thông tin đăng nhập</u>
 <strong>{{ credential.getName }}</strong>.</p>
-<br />
+<br /><br />
 <p>Để chấp nhận yêu cầu này. Vui lòng xem danh sách tại đường dẫn dưới đây:
 <br />
 <a href="{{ BASE_URL }}credential/tab/request">{{ BASE_URL }}credential/tab/request</a></p>
