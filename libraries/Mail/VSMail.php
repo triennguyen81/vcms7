@@ -442,12 +442,19 @@ class VSMail
     }
 
     /**
+     * Deprecated.
+     */
+    public function setCc($email = '', $name = '') {
+        VSException::deprecated(__METHOD__, 'VSMail::addCc()');
+    }
+
+    /**
      * Add to recipients list in CC.
      * @param  string $email
      * @param  string $name
      * @return VSMail
      */
-    public function setCc($email = '', $name = '') {
+    public function addCc($email = '', $name = '') {
         if (empty($email) || false === self::filterAddress()) return;
 
         $this->_cc[] = [
@@ -459,12 +466,36 @@ class VSMail
     }
 
     /**
+     * Add to recipients list in REPLY-TO.
+     * @param  string $email
+     * @param  string $name
+     * @return VSMail
+     */
+    public function addReplyTo($email = '', $name = '') {
+        if (empty($email) || false === $this->filterAddress($email)) return;
+
+        $this->_replyToto[] = [
+            'email' => $this->filterAddress($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        ];
+
+        return $this;
+    }
+
+    /**
+     * Deprecated from version 7.5, VSMail 1.1
+     */
+    public function setTo($email = '', $name = '') {
+        VSException::deprecated(__METHOD__, 'VSMail::addTo');
+    }
+
+    /**
      * Add to recipients list in TO.
      * @param  string $email
      * @param  string $name
      * @return VSMail
      */
-    public function setTo($email = '', $name = '') {
+    public function addTo($email = '', $name = '') {
         if (empty($email) || false === $this->filterAddress($email)) return;
 
         $this->_to[] = [
@@ -507,6 +538,11 @@ class VSMail
         // Add to address from array to
         foreach ($this->_to as $to) {
             $this->_mailer->addAddress($to['email'], $to['name']);
+        }
+
+        // Add reply to address
+        foreach($this->_replyTo as $replyTo) {
+            $this->_mailer->addReplyTo($replyTo['email'], $to['name']);
         }
 
         // Add cc address from array cc

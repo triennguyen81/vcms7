@@ -201,7 +201,7 @@ class VSUserPublicController extends VSControllerPublic
             $modelPasswordReset->add($resetData);
 
             $mail = VSMail::getInstance();
-            $mail->setTo($user->getEmail(), $user->getName());
+            $mail->addTo($user->getEmail(), $user->getName());
             $mail->setSubject(
                 $this->lang->t('user_forgot_password_email_title', "Phục hồi mật khẩu") .
                 " - " . VSSetting::s('global_website_name', "Viet Solution")

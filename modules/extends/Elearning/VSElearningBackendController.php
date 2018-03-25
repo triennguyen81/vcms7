@@ -801,7 +801,7 @@ class VSElearningBackendController extends VSControllerBackend
                             'class'       => $class,
                         );
                         $mail = VSMail::getInstance();
-                        $mail->setTo($val->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
+                        $mail->addTo($val->getEmail(), VSSetting::s('contact_admin_name', 'BQT Website'));
                         $mail->setSubject('Send mã vào lớp');
                         $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
                         $mail->send();

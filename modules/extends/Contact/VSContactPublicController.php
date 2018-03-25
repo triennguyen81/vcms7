@@ -231,7 +231,7 @@ class VSContactPublicController extends VSControllerPublic
             $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
         }
 
-        $mail->setTo($toEmail, $toName);
+        $mail->addTo($toEmail, $toName);
         // Just for developer debug
         if(DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');

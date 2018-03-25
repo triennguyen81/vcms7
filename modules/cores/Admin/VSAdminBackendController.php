@@ -452,7 +452,7 @@ class VSAdminBackendController extends VSControllerBackend
 
                 // Send email
                 $mail = VSMail::getInstance();
-                $mail->setTo($data['email'])
+                $mail->addTo($data['email'])
                     ->setSubject($this->lang->t('admin_forgotpass_email_subject', 'Phục hồi mật khẩu'))
                     ->setMessage($message);
                 $mail->send();

@@ -41,6 +41,10 @@ class VSAdminEntity extends VSEntity
         'admin/logout', 'admin/forcechangepassword',
     );
 
+    public function getFullname() {
+        $this->getFirstName().' '.$this->getLastName();
+    }
+
     /**
      * Get last time of failed login.
      * @return VSAdminFailedLoginEntity

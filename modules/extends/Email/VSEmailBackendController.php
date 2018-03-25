@@ -103,7 +103,7 @@ class VSEmailBackendController extends VSControllerBackend
                             break;
                         }
 
-                        $mail->setTo($email->getEmail(), $email->getName());
+                        $mail->addTo($email->getEmail(), $email->getName());
                         $mail->send();
 
                         $mail->resetTo();
@@ -589,7 +589,7 @@ class VSEmailBackendController extends VSControllerBackend
         $mail->setSubject($task->getTitle() . '- Email task send errors');
         $mail->setMessage($errors);
 
-        $mail->setTo(VSSetting::s('contact_admin_email', 'tuananh@vietsol.net'), VSSetting::s('contact_admin_name', 'Admin Website'));
+        $mail->addTo(VSSetting::s('contact_admin_email', 'tuananh@vietsol.net'), VSSetting::s('contact_admin_name', 'Admin Website'));
 
         $mail->send();
     }
@@ -621,7 +621,7 @@ class VSEmailBackendController extends VSControllerBackend
                 continue;
             }
 
-            $mail->setTo($e, '');
+            $mail->addTo($e, '');
 
             try {
                 $mail->send();
@@ -681,7 +681,7 @@ class VSEmailBackendController extends VSControllerBackend
         $mail->setMessage($task->getContent());
 
         foreach ($remainEmails as $e) {
-            $mail->setTo($e->getEmail(), $e->getName());
+            $mail->addTo($e->getEmail(), $e->getName());
 
             try {
                 $mail->send();

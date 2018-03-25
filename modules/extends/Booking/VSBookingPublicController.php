@@ -47,8 +47,8 @@ class VSBookingPublicController extends VSControllerPublic
 			$this->model->add($postData);
 
 			$mail = VSMail::getInstance();
-			$mail->setTo($postData['email'], $postData['name']);
-			$mail->setTo($business->getEmail(), $business->getName());
+			$mail->addTo($postData['email'], $postData['name']);
+			$mail->addTo($business->getEmail(), $business->getName());
 			$mail->setSubject('Đặt lịch bảo dưỡng xe - ' . $business->getName() . ' - ' . $postData['name']);
 			$mail->setMessage($content);
 			$mail->send();
@@ -251,7 +251,7 @@ class VSBookingPublicController extends VSControllerPublic
                     }
                     // Send notification to admin email
                     $mail = VSMail::getInstance();
-                    $mail->setTo(VSSetting::s(VSRequest::vs(0) . '_admin_email', 'tuananh@vietsol.net'), VSSetting::s(VSRequest::vs(0) . '_admin_name', 'BQT Website'));
+                    $mail->addTo(VSSetting::s(VSRequest::vs(0) . '_admin_email', 'tuananh@vietsol.net'), VSSetting::s(VSRequest::vs(0) . '_admin_name', 'BQT Website'));
                     $mail->setCC($booking->getEmail(), $booking->getName());
                     $mail->setSubject($postData['title']);
                     $mail->setMessage($this->view->render('Booking/email.notify', array(
