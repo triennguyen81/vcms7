@@ -90,7 +90,7 @@
                         </td>
                         <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% if SETTING.s('banner_show_not_approved', 0) %}
-                            <td><span class="label label-success">{{ FILE.getNotApproved(row) ?: '' }}</span></td>
+                            <td><span class="label label-warning">{{ FILE.getNotApproved(row) ?: '' }}</span></td>
                         {% endif %}
                         <td>{{ row.getDescription }}</td>
                         {% hasperm 'banner/changeorder' %}
