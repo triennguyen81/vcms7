@@ -48,6 +48,9 @@
                     <th style="width:50px;">ID</th>
                     <th style="width:150px;">{% lang banner_photo = "Hình ảnh" %}</th>
                     <th style="width:250px">{% lang banner_title = 'Tiêu đề' %}</th>
+                    {% if SETTING.s('banner_show_not_approved', 0) %}
+                        <th style="width:200px">{% lang banner_not_approved = 'Chưa duyệt' %}</th>
+                    {% endif %}
                     <th>{% lang banner_description = "Mô tả" %}</th>
                     {% hasperm 'banner/changeorder' %}
                         <th style="width:100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
@@ -86,6 +89,9 @@
                         {% endif %}
                         </td>
                         <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        {% if SETTING.s('banner_show_not_approved', 0) %}
+                            <td><span class="label label-success">{{ FILE.getNotApproved(row) ?: '' }}</span></td>
+                        {% endif %}
                         <td>{{ row.getDescription }}</td>
                         {% hasperm 'banner/changeorder' %}
                             <td>
