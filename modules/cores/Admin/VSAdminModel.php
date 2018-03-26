@@ -493,11 +493,11 @@ class VSAdminModel extends VSAdmin
 
     private function __addGroups($adminId = 0, $groupIds = array())
     {
+        // Do nothing if no group ids
         if (empty($adminId) || count($groupIds) < 1) {
             return;
         }
 
-        // Do nothing if no group ids
         $sql = 'INSERT INTO ' . $this->_tableAdminGroup . '
             (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'group_id) VALUES ';
 
@@ -520,6 +520,7 @@ class VSAdminModel extends VSAdmin
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
         $sqlDelete = 'DELETE FROM ' . $this->_tableAdminGroup . ' WHERE ' . $this->_prefixAdminGroup . 'admin_id=?';
+
         $this->query($sqlDelete, array($adminId));
     }
 
