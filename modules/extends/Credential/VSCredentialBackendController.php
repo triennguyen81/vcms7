@@ -41,6 +41,52 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function postDeleteShareRequest() {
+        SJson::process(function () {
+            $requestId = $this->request->post('requestId');
+
+            $modelRequest = VSModel::load($this->model,'Request');
+            $request = $modelRequest->getItem($requestId);
+
+            $modelRequest->start();
+            $credential = $modelRequest->delete($request);
+            $modelRequest->end();
+            // Send email notification
+            $mailer = VSMail::getInstance();
+            $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
+            // Add one who request to TO list
+            $mailer->addTo($request->requester()->getEmail(), $request->requester()->getFullname());
+            // Add sharers to cc list
+            // Load sharing model
+            $sharers = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
+            foreach($sharers as $sharer) {
+                $mailer->addCc($sharer->getEmail(), $sharer->getFullname());
+            }
+            // Set the subject
+            // Use credential name to group all email with same credential request
+            // in one conversion in Gmail
+            $subject = VSString::format(
+                'Re: '.$this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                $credential->getName()
+            );
+            $mailer->setSubject($subject);
+            // Set message
+            $mailer->setMessage($this->view->render('Credential/request.accept.email',[
+                'accepter' => $this->user,
+                'requester' => $request->requester(),
+                'credential' => $credential
+            ], false));
+            $mailer->send();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('credential_accept_request_success', 'Yêu cầu truy cập <b>%s</b> đã được chấp nhận'),
+                $request->credential()->getName()
+            );
+
+            return $result;
+        });
+    }
+
     public function postAcceptShareRequest() {
         VSJson::process(function () {
             $requestId = $this->request->post('requestId');
@@ -142,6 +188,13 @@ class VSCredentialBackendController extends VSControllerERP
             $credentials = $this->model->getAll(array(
                 'search' => $keyword,
             ));
+
+            if(empty($credentials)) {
+                VSAlert::setInfo(VSString::format(
+                        $this->lang->t('credential_search_not_found_message', 'Không tìm thấy thông tin đăng nhập với từ khóa <b>%s</b>'),
+                        $keyword
+                ));
+            }
 
             $this->view->render('Credential/index', array(
                 'credentials' => $credentials

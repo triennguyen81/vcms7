@@ -23,7 +23,26 @@ var $formUserSearchData = {
 $(document).ready(function(){
     $vsAdmin.selectSearch($formUserSearchData);
 });
+/**
+ * Delete sharing request
+ */
+$('#credential-request').on('click', '.btn-delete-request', function() {
+    var $btn = $(this);
 
+    $vsAdmin.post('{{ MODULE_URL }}deletesharerequest', {
+        data: { requestId: $(this).data('id') },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $btn.parents('tr').remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+/**
+ * Accept sharing request
+ */
 $('#credential-request').on('click', '.btn-accept-request', function(){
     var $btn = $(this);
 

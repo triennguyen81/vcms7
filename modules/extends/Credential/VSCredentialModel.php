@@ -337,7 +337,7 @@ class VSCredentialModel extends VSModelERP
             $credential->setSharingMe($share);
         }
 
-        if($isSearch) {
+        if($isSearch && !empty($credentials)) {
             $sqlRequest = 'SELECT DISTINCT '.$this->_prefixRequest.'credential_id AS id
                 FROM '.$this->_tableRequest.' WHERE '.$this->_prefixRequest.'user_id = '.$currentUserId.'
                     AND '.$this->_prefixRequest.'credential_id IN ('.VSString::implode(',', VSArray::keys($credentials)).')';
