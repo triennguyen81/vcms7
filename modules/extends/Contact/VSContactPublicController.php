@@ -152,11 +152,16 @@ class VSContactPublicController extends VSControllerPublic
             $errors = $this->validate->getErrors($this);
         }
 
-        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) && !VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
-        } elseif (!empty($data['captcha']) && !VSSession::isLaterThanStart(5)
-        && !VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
-            $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
+            if(!VSCaptcha::verify($data['captcha'])) {
+                $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
+            }
+        } else {
+            if (!empty($data['captcha'])) {
+                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+            } elseif(!VSSession::isLaterThanStart(5)) {
+                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+            }
         }
 
         if (empty($errors)) {
