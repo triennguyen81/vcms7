@@ -41,43 +41,46 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
-    public function postDeleteShareRequest() {
+    public function postDeleteShareRequest()
+    {
         VSJson::process(function () {
             $requestId = $this->request->post('requestId');
             // Get the request by its id
-            $modelRequest = VSModel::load($this->model,'Request');
+            $modelRequest = VSModel::load($this->model, 'Request');
             $modelRequest->start();
             $request = $modelRequest->remove($requestId);
             $modelRequest->end();
 
             $credential = $request->credential();
-            $sharers = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
+            $sharers    = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
 
-            if(!empty($sharers)) {
+            if (!empty($sharers)) {
                 // Send email notification
                 $mailer = VSMail::getInstance();
                 $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
                 // Add sharers to TO list
-                foreach($sharers as $sharer) {
+                foreach ($sharers as $sharer) {
                     // No need to send email to the current user
-                    if($sharer->getId() == $this->user->getId()) continue;
-                    
+                    if ($sharer->getId() == $this->user->getId()) {
+                        continue;
+                    }
+
                     $mailer->addTo($sharer->getEmail(), $sharer->getFullname());
                 }
                 // Set the subject
                 // Use credential name to group all email with same credential request
                 // in one conversion in Gmail
                 $subject = VSString::format(
-                    'Re: '.$this->lang->t('credential_delete_request_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                    'Re: ' . $this->lang->t('credential_delete_request_email_subject', 'Yêu cầu quyền truy cập cho %s'),
                     $credential->getName()
                 );
 
                 $mailer->setSubject($subject);
                 // Set message
-                $mailer->setMessage($this->view->render('Credential/request.email.delete',[
-                    'deleter' => $this->user,
-                    'requester' => $request->requester(),
-                    'credential' => $credential
+                $mailer->setMessage($this->view->render('Credential/request.email.delete', [
+                    'deleter'    => $this->user,
+                    'requester'  => $request->requester(),
+                    'credential' => $credential,
                 ], false));
                 $mailer->send();
             }
@@ -91,12 +94,13 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
-    public function postAcceptShareRequest() {
+    public function postAcceptShareRequest()
+    {
         VSJson::process(function () {
             $requestId = $this->request->post('requestId');
 
-            $modelRequest = VSModel::load($this->model,'Request');
-            $request = $modelRequest->getItem($requestId);
+            $modelRequest = VSModel::load($this->model, 'Request');
+            $request      = $modelRequest->getItem($requestId);
 
             $modelRequest->start();
             $credential = $modelRequest->accept($request);
@@ -109,9 +113,11 @@ class VSCredentialBackendController extends VSControllerERP
             // Add sharers to cc list
             // Load sharing model
             $sharers = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
-            foreach($sharers as $sharer) {
+            foreach ($sharers as $sharer) {
                 // No need to send email to the current user
-                if($sharer->getId() == $this->user->getId()) continue;
+                if ($sharer->getId() == $this->user->getId()) {
+                    continue;
+                }
 
                 $mailer->addCc($sharer->getEmail(), $sharer->getFullname());
             }
@@ -119,15 +125,15 @@ class VSCredentialBackendController extends VSControllerERP
             // Use credential name to group all email with same credential request
             // in one conversion in Gmail
             $subject = VSString::format(
-                'Re: '.$this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                'Re: ' . $this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
                 $credential->getName()
             );
             $mailer->setSubject($subject);
             // Set message
-            $mailer->setMessage($this->view->render('Credential/request.email.accept',[
-                'accepter' => $this->user,
-                'requester' => $request->requester(),
-                'credential' => $credential
+            $mailer->setMessage($this->view->render('Credential/request.email.accept', [
+                'accepter'   => $this->user,
+                'requester'  => $request->requester(),
+                'credential' => $credential,
             ], false));
             $mailer->send();
 
@@ -150,7 +156,7 @@ class VSCredentialBackendController extends VSControllerERP
 
             $credential = $this->model->getItem($credentialId);
 
-            $modelRequest = VSModel::load($this->model,'Request');
+            $modelRequest = VSModel::load($this->model, 'Request');
             $modelRequest->start();
             $sharers = $modelRequest->post($credential);
             $modelRequest->end();
@@ -158,9 +164,11 @@ class VSCredentialBackendController extends VSControllerERP
             $mailer = VSMail::getInstance();
             $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
             // Add all sharers to TO list
-            foreach($sharers as $sharer) {
+            foreach ($sharers as $sharer) {
                 // No need to send email to the current user
-                if($sharer->getId() == $this->user->getId()) continue;
+                if ($sharer->getId() == $this->user->getId()) {
+                    continue;
+                }
 
                 $mailer->addTo($sharer->getEmail(), $sharer->getFullname());
             }
@@ -175,9 +183,9 @@ class VSCredentialBackendController extends VSControllerERP
             );
             $mailer->setSubject($subject);
             // Set message
-            $mailer->setMessage($this->view->render('Credential/request.email.share',[
-                'requester' => $this->user,
-                'credential' => $credential
+            $mailer->setMessage($this->view->render('Credential/request.email.share', [
+                'requester'  => $this->user,
+                'credential' => $credential,
             ], false));
             $mailer->send();
 
@@ -199,15 +207,15 @@ class VSCredentialBackendController extends VSControllerERP
                 'search' => $keyword,
             ));
 
-            if(empty($credentials)) {
+            if (empty($credentials)) {
                 VSAlert::setInfo(VSString::format(
-                        $this->lang->t('credential_search_not_found_message', 'Không tìm thấy thông tin đăng nhập với từ khóa <b>%s</b>'),
-                        $keyword
+                    $this->lang->t('credential_search_not_found_message', 'Không tìm thấy thông tin đăng nhập với từ khóa <b>%s</b>'),
+                    $keyword
                 ));
             }
 
             $this->view->render('Credential/index', array(
-                'credentials' => $credentials
+                'credentials' => $credentials,
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -224,7 +232,7 @@ class VSCredentialBackendController extends VSControllerERP
 
             $this->modelShare = VSModel::load($this->model, 'Share');
             $this->modelShare->start();
-            $this->modelShare->addUserToCredential($credential, $dataShare);
+            $this->modelShare->addUsersToCredential($credential, $dataShare);
             $this->modelShare->end();
 
             $result['message'] = $this->lang->t('credential_share_success', 'Thông tin đăng nhập đã được chia sẻ thành công!');
@@ -347,12 +355,13 @@ class VSCredentialBackendController extends VSControllerERP
     /**
      * Load tab content.
      */
-    public function tab() {
+    public function tab()
+    {
         $type = $this->request->vs(2);
 
-        if($type == 'request') {
+        if ($type == 'request') {
             $modelRequest = VSModel::load($this->model, 'Request');
-            $requests = $modelRequest->toMe();
+            $requests     = $modelRequest->toMe();
 
             $this->view->render('Credential/index', array(
                 'requests' => $requests,
@@ -376,16 +385,15 @@ class VSCredentialBackendController extends VSControllerERP
         VSJson::process(function () {
             $type = $this->request->vs(2);
 
-            if($type == 'request') {
+            if ($type == 'request') {
                 $modelRequest = VSModel::load($this->model, 'Request');
-                $requests = $modelRequest->toMe();
+                $requests     = $modelRequest->toMe();
 
                 $result['html'] = $this->view->render('Credential/list.request', array(
                     'requests' => $requests,
                 ), false);
-            }
-            else {
-                $credentials = $this->model->getAll();
+            } else {
+                $credentials    = $this->model->getAll();
                 $result['html'] = $this->view->render('Credential/list.credentials', array(
                     'credentials' => $credentials,
                 ), false);
