@@ -42,37 +42,34 @@ class VSCredentialBackendController extends VSControllerERP
     }
 
     public function postDeleteShareRequest() {
-        SJson::process(function () {
+        VSJson::process(function () {
             $requestId = $this->request->post('requestId');
-
+            // Get the request by its id
             $modelRequest = VSModel::load($this->model,'Request');
-            $request = $modelRequest->getItem($requestId);
-
             $modelRequest->start();
-            $credential = $modelRequest->delete($request);
+            $request = $modelRequest->remove($requestId);
             $modelRequest->end();
             // Send email notification
             $mailer = VSMail::getInstance();
             $mailer->addReplyTo($this->user->getEmail(), $this->user->getFullname());
-            // Add one who request to TO list
-            $mailer->addTo($request->requester()->getEmail(), $request->requester()->getFullname());
             // Add sharers to cc list
-            // Load sharing model
+            $credential = $request->credential();
             $sharers = $this->modelShare->filterUsersHasEditPermissionOfCredential($credential);
             foreach($sharers as $sharer) {
-                $mailer->addCc($sharer->getEmail(), $sharer->getFullname());
+                $mailer->addTo($sharer->getEmail(), $sharer->getFullname());
             }
             // Set the subject
             // Use credential name to group all email with same credential request
             // in one conversion in Gmail
             $subject = VSString::format(
-                'Re: '.$this->lang->t('credential_request_share_email_subject', 'Yêu cầu quyền truy cập cho %s'),
+                'Re: '.$this->lang->t('credential_delete_request_email_subject', 'Yêu cầu quyền truy cập cho %s'),
                 $credential->getName()
             );
+
             $mailer->setSubject($subject);
             // Set message
-            $mailer->setMessage($this->view->render('Credential/request.accept.email',[
-                'accepter' => $this->user,
+            $mailer->setMessage($this->view->render('Credential/request.email.delete',[
+                'deleter' => $this->user,
                 'requester' => $request->requester(),
                 'credential' => $credential
             ], false));
@@ -117,7 +114,7 @@ class VSCredentialBackendController extends VSControllerERP
             );
             $mailer->setSubject($subject);
             // Set message
-            $mailer->setMessage($this->view->render('Credential/request.accept.email',[
+            $mailer->setMessage($this->view->render('Credential/request.email.accept',[
                 'accepter' => $this->user,
                 'requester' => $request->requester(),
                 'credential' => $credential
@@ -165,7 +162,7 @@ class VSCredentialBackendController extends VSControllerERP
             );
             $mailer->setSubject($subject);
             // Set message
-            $mailer->setMessage($this->view->render('Credential/request.share.email',[
+            $mailer->setMessage($this->view->render('Credential/request.email.share',[
                 'requester' => $this->user,
                 'credential' => $credential
             ], false));

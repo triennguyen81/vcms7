@@ -1,8 +1,8 @@
-Chào {{ requester.getFirstName }},
+Chào bạn,
 <br />
 <p>
     Yêu cầu truy cập <em>Thông tin đăng nhập</em> {{ credential.getName }}
-    đã được chấp nhận bởi <strong>{{ accepter.getFullname }}</strong>.
+    đã bị hủy bởi <strong>{{ deleter.getFullname }}</strong>.
 </p>
 <br />
 <p>Bạn có thể truy xuất thông tin này theo đường dẫn bên dưới:

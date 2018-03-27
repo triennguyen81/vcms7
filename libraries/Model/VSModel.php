@@ -7,7 +7,7 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.2
+ * @version 1.3
  * @since VCMS 7.0, Model 1.0
  */
 class VSModel

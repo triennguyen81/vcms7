@@ -22,6 +22,29 @@ class VSCredentialRequestModel extends VSModelBackend
     protected $_tableUser = TABLE_PREFIX.'admin';
     protected $_prefixUser = 'admin_';
 
+    public $user = null;
+    /**
+     * Overwrite parent method.
+     * If the one who remove is not owner, just remove request to him.
+     * If the one who remove is owner, remove all request of requester with have same credential.
+     * @param  integer $requestId
+     * @return VSCredentialRequestEntity - The deleting request
+     */
+    public function remove($requestId = 0) {
+        // First call remove process from parent
+        $request = parent::remove($requestId);
+        $credential = $request->credential();
+        // If current user is owner, remove all request of this requester that are same credential
+        if($credential->isOwner($this->user)) {
+            $this->massDelete([
+                $this->_fieldPrefix.'credential_id' => $request->getCredentialId(),
+                $this->_fieldPrefix.'user_id' => $request->getUserId()
+            ]);
+        }
+
+        return $request;
+    }
+
     /**
      * Accept a sharing request.
      * @param  VSCredentialRequestEntity $request
