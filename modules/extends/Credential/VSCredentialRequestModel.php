@@ -34,6 +34,12 @@ class VSCredentialRequestModel extends VSModelBackend
         // First call remove process from parent
         $request = parent::remove($requestId);
         $credential = $request->credential();
+        // Make sure credential has set
+        $modelCredential = VSModel::load('Credential');
+        if(!$request->hasSetCredential()) {
+            $credential = $modelCredential->getItem($request->getCredentialId());
+            $request->setCredential($credential);
+        }
         // If current user is owner, remove all request of this requester that are same credential
         if($credential->isOwner($this->user)) {
             $this->massDelete([
@@ -161,12 +167,7 @@ class VSCredentialRequestModel extends VSModelBackend
     public function post(VSCredentialEntity $credential)
     {
         // Gathering users who can share
-        $sharers = [];
-        // The owner is first potential sharer
-        $sharers[$credential->owner()->getId()] = $credential->owner();
-        // Next are people who have edit permission
-        $modelShare = VSModel::load($this, 'Share');
-        $sharers += $modelShare->filterUsersHasEditPermissionOfCredential($credential);
+        $sharers = $modelShare->filterUsersHasEditPermissionOfCredential($credential);
         // Sending request to list of users who can share
         foreach ($sharers as $sharer) {
             parent::add([

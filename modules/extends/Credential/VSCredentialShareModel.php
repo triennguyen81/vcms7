@@ -39,6 +39,9 @@ class VSCredentialShareModel extends VSModelBackend {
             $users[$user->getId()] = $user;
         }
 
+        // Make sure owner is in sharer as well
+        $users[$credential->owner()->getId()] = $credential->owner();
+
         return $users;
      }
 
