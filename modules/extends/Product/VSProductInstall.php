@@ -205,6 +205,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
 
     public function initData()
     {
-
+        // Some default settings
+        VSSetting::s('product_fileinput_show_image', 1);
+        VSSetting::s('product_file_image_limit', 20);
 	}
 }
