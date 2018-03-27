@@ -312,6 +312,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Sending a request to review the quotation
+     */
+    public function requestReviewQuotation() {
+
+    }
+
     public function downloadQuotation()
     {
         $websiteId     = $this->request->vs(2);

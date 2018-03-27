@@ -79,6 +79,11 @@ class VSControllerBackend extends VSController
             $totalNewContacts += $modelBooking->countByStatus();
         }
 
+        if (VSSetting::s('banner_show_not_approved', 0)) {
+            // Load count banner's image that not approved yet
+            $totalNewContacts['banner'] = VSModel::load('File')->countNotApproved('Banner');
+        }
+
         $this->view->addGlobal('totalNewContact', $totalNewContacts);
     }
 

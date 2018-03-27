@@ -4,7 +4,7 @@
         <li class="{{ menu.hasChild ? 'treeview ' }}{{ menu.isActive ? 'active' }}">
             <a href="{{ menu.getURL }}" title="{{ menu.getTitle }}">
                 <i class="fa {{ menu.getIcon }}"></i> <span>{{ menu.getTitle }}</span>
-                {% if totalNewContact[menu.getPath] is not empty %}
+                {% if totalNewContact[menu.getPath] %}
                     <span class="label label-success">{{ totalNewContact[menu.getPath] }}</span>
                 {% endif %}
                 {% if menu.hasChild %}
