@@ -167,7 +167,6 @@ class VSCredentialRequestModel extends VSModelBackend
     public function post(VSCredentialEntity $credential)
     {
         // Gathering users who can share
-        $modelShare = VSModel::load($this, 'Share');
         $sharers = $modelShare->filterUsersHasEditPermissionOfCredential($credential);
         // Sending request to list of users who can share
         foreach ($sharers as $sharer) {
