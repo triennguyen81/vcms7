@@ -10,6 +10,7 @@ Project information
 - Project Manager: [BabyWolf (Tony Nguyen)](http://gitlab.vietsol.net:81/tonynguyen) <tuananh@vietsol.net>.
 - Copyrights: 2004 - 2018 VCMS Group.
 - Version: 7.5.x
+- View [Wiki Homepage](http://gitlab.vietsol.net:81/vietsolution/sdd/vcms/wikis/home) for more information.
 
 Installation
 ----------------
