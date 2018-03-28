@@ -7,9 +7,9 @@ VCMS (**V**iet Solution - **C**ontent **M**anagement **S**ystem) version 7.5 is 
 Project information
 ----------------------------
 - Started: November 2015.
-- Project Manager: [BabyWolf (Tony Nguyen)](http://www.babywolfvn.com) <tuananh@vietsol.net>.
+- Project Manager: [BabyWolf (Tony Nguyen)](http://gitlab.vietsol.net:81/tonynguyen) <tuananh@vietsol.net>.
 - Copyrights: 2004 - 2018 VCMS Group.
-- Version: 7.5.
+- Version: 7.5.x
 
 Installation
 ----------------
@@ -31,6 +31,7 @@ Any other cases of uses not mentioned above is prohibited. If you have illegal c
 VCMS Group
 ==========
 
- 1. BabyWolf (Tony Nguyen) - Project Manager/Developer.
- 2. Nguyễn Đình Nguyên - Senior Developer.
- 3. Nguyễn Viết Nam - Senior Developer.
+ 1. [BabyWolf (Tony Nguyen)](http://gitlab.vietsol.net:81/tonynguyen) - Project Manager/Developer.
+ 2. [Nguyễn Đình Nguyên](http://gitlab.vietsol.net:81/nguyen.dn) - Senior Developer.
+ 3. [Nguyễn Viết Nam](http://gitlab.vietsol.net:81/nam.nv) - Senior Developer.
+ 4. [Andy Đoàn](http://gitlab.vietsol.net:81/andydoan) - QA/QC.
