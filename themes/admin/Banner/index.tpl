@@ -52,6 +52,7 @@
                         <th style="width:200px">{% lang banner_not_approved = 'Chưa duyệt' %}</th>
                     {% endif %}
                     <th>{% lang banner_description = "Mô tả" %}</th>
+                    <th style="200px">{% lang banner_code = 'Khóa' %}</th>
                     {% hasperm 'banner/changeorder' %}
                         <th style="width:100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
                     {% endperm %}
@@ -71,53 +72,54 @@
                     {% endperm %}
                      {% endif %}
                 </tr>
-                {% for key, row in list if ADMIN.hasPermission('banner/index/' ~ row.getId) %}
+                {% for banner in list if ADMIN.hasPermission('banner/index/' ~ banner.getId) %}
                     <tr>
                         {% if ADMIN.hasPermission('banner/changeorder') or ADMIN.hasPermission('banner/delete') %}
                             {% if SETTING.s('banner_id_button', 1) %}
                                 <td>
-                                    <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ row.getId }}">
+                                    <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ banner.getId }}">
                                 </td>
                             {% endif %}
                         {% endif %}
-                        <td>{{ row.getId }}</td>
+                        <td>{{ banner.getId }}</td>
                         <td>
-                        {% if FILE.getFeatured(row) is not empty %}
-                            <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
+                        {% if FILE.getFeatured(banner) is not empty %}
+                            <a href="{{ FILE.getFeatured(banner).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(banner).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured(banner).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(banner).file.getName }}" />
                             </a>
                         {% endif %}
                         </td>
-                        <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ banner.getId }}" data-value="{{ banner.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ banner.getTitle }}</a></td>
                         {% if SETTING.s('banner_show_not_approved', 0) %}
-                            <td><span class="label label-warning">{{ FILE.getNotApproved(row) ?: '' }}</span></td>
+                            <td><span class="label label-warning">{{ FILE.getNotApproved(banner) ?: '' }}</span></td>
                         {% endif %}
-                        <td>{{ row.getDescription }}</td>
+                        <td>{{ banner.getDescription }}</td>
+                        <td>{{ banner.getKey }}</td>
                         {% hasperm 'banner/changeorder' %}
                             <td>
                                 <hasperm>
-                                    <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                                    <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                                    <input name="chkOrder[]" type="text" class="form-control" value="{{ banner.getOrder }}" />
+                                    <input name="hdId[]" type="hidden" class="form-control" value="{{ banner.getId }}" />
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% if SETTING.s('banner_status_button', 1) %}
                         {% hasperm 'banner/changeorder' %}
-                            <td id="td-{{ row.getId }}">
+                            <td id="td-{{ banner.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ banner.getId }}" data-status={{ banner.getStatus?'true':'false' }} href="#" title="{% if banner.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ banner.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                     {% endif %}
                          {% if SETTING.s('banner_edit_button', 1) %}
                         {% hasperm 'nolock' 'banner/edit' %}
-                            <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a href="{{ MODULE_URL }}edit/{{ banner.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}
                     {% endif %}
                         {% if SETTING.s('banner_delete_button', 1) %}
                         {% hasperm 'nolock' 'banner/delete' %}
-                            <td><a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                            <td><a data-url="{{ MODULE_URL }}delete/{{ banner.getId }}" data-title="{{ banner.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endperm %}
                     {% endif %}
                     </tr>
