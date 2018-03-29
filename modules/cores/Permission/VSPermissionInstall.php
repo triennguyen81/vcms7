@@ -60,13 +60,13 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
                 ->addTitle('Tên quyền')->notNull()->addDescription()
                 ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('title', 'path'))->fullText()
+                ->addIndex(['title', 'path'])->fullText()
             // Group & Permission relationship
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
                 ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
                 ->addColumn('permissions_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('groups_id', 'permissions_id'))
+                ->addIndex(['groups_id', 'permissions_id'])
                 ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('permissions_id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             // Admin & Group relationship
@@ -74,7 +74,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
                 ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('admin_id', 'groups_id'))->unique()
+                ->addIndex(['admin_id', 'groups_id'])->unique()
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             // Role schema
@@ -86,7 +86,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
                 ->addColumn('roles_id')->setSmallInt(3)->unsigned()->addComment('Id role')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('admin_id', 'roles_id'))
+                ->addIndex(['admin_id', 'roles_id'])
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             // Group & Permission relationship
@@ -94,19 +94,19 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
                 ->addColumn('roles_id')->setSmallInt(6)->unsigned()->addComment('Id role')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('groups_id', 'roles_id'))
+                ->addIndex(['groups_id', 'roles_id'])
                 ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.1')
             ->addTable('groups')
                 ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
                 ->addColumn('view_in_other')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện khác')
-                ->addIndex(array('view_in_admin_form', 'view_in_other'))
+                ->addIndex(['view_in_admin_form', 'view_in_other'])
                 ->addIndex('view_in_other')
                 ->addTable('roles')
                 ->addColumn('view_in_admin_form')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện tạo admin')
                 ->addColumn('view_in_other')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Hiển thị ở giao diện khác')
-                ->addIndex(array('view_in_admin_form', 'view_in_other'))
+                ->addIndex(['view_in_admin_form', 'view_in_other'])
                 ->addIndex('view_in_other')
             ->addTable('groups_permissions')
                 ->renameColumn('groups_id', 'group_id')->setTinyInt(3)->unsigned()->addComment('Id group')
@@ -142,58 +142,62 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     public function initData()
     {
         $permission  = VSAdminPermission::getInstance();
-        $permissions = array(
-            array(
+        $permissions = [
+            [
                 'title'       => 'Chọn chế độ quản trị',
                 'description' => 'Cho phép chọn chế độ quản trị ở Top Right Menu',
                 'path'        => 'admin/changemode',
-            ),
-            array(
+            ],
+            [
                 'title'       => 'Thêm quyền',
                 'description' => 'Thêm phân quyền mới cho quản trị viên',
                 'path'        => 'permission/add',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Thêm ngôn ngữ mới',
                 'path'  => 'language/add',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Vô hiệu hóa ngôn ngữ',
                 'path'  => 'language/setstatus',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản lý module',
                 'path'  => 'module',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản trị phân quyền',
                 'path'  => 'permission',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản lý module ảo',
                 'path'  => 'virtual',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản lý menu admin',
                 'path'  => 'adminmenu',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản lý nội dung hướng dẫn sử dụng',
                 'path'  => 'helper',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Quản lý tag',
                 'path'  => 'tag',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Cấu hình các thông số lập trình',
                 'path'  => 'setting/dev',
-            ),
-            array(
+            ],
+            [
                 'title' => 'Xem danh sách loại file',
                 'path'  => 'file/type',
-            ),
-        );
+            ],
+            [
+                'title' => 'Quyền root',
+                'path'  => 'full',
+            ]
+        ];
 
         foreach ($permissions as $data) {
             if (!$permission->add($data)) {
