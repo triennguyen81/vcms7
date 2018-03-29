@@ -222,4 +222,22 @@ class VSArticleEntity extends VSEntity
     {
         return $this->getKeyword();
     }
+
+    public function parseBbcode($property = 'Content')
+    {
+        if (empty($property)) {
+            return null;
+        }
+
+        if (VSModule::checkInstall('Bbcode')) {
+            $modelBbcode = VSModel::load('Bbcode');
+            $bbcodes     = $modelBbcode->getForParsing();
+
+            if (!empty($bbcodes)) {
+                $this->setContent(strtr($this->getContent(), $bbcodes));
+            }
+        }
+
+        return $this->getContent();
+    }
 }
