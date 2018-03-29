@@ -141,7 +141,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $permission  = VSAdminPermission::getInstance();
+        $permissionModel  = VSModel::load('Permission');
         $permissions = [
             [
                 'title'       => 'Chọn chế độ quản trị',
@@ -200,10 +200,19 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         ];
 
         foreach ($permissions as $data) {
-            if (!$permission->add($data)) {
+            if (!$permissionModel->add($data)) {
                 throw new VSException('Có lỗi xảy ra trong quá trình tạo các phân quyền mặc định');
             }
         }
+
+        $groupModel = VSModel::load($permissionModel,'Group');
+        if (!($groupDevId = $groupModel->add(['title'=>'Developers'])) {
+            throw new VSException('Có lỗi xảy ra trong quá trình tạo tài khoản Developer');
+        }
+
+        $fullPermission = $permissionModel->getByPath('full');
+
+        $groupModel->addPermission($groupDevId,$fullPermission->getId());
 
         return true;
     }
