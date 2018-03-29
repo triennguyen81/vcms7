@@ -234,10 +234,10 @@ class VSArticleEntity extends VSEntity
             $bbcodes     = $modelBbcode->getForParsing();
 
             if (!empty($bbcodes)) {
-                $this->setContent(strtr($this->getContent(), $bbcodes));
+                $this->{"set$property"}(strtr($this->{"get$property"}(), $bbcodes));
             }
         }
 
-        return $this->getContent();
+        return $this->{"get$property"}();
     }
 }
