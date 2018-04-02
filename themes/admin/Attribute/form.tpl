@@ -39,13 +39,13 @@
                         <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}" />
                         <p class="help-block">{% lang attribute_title_public_help = 'Trong trường hợp tiêu đề website khác trên admin, nhập vào tiêu đề tại đây.' %}</p>
                     </div>
-                    {% if ADMIN.isRoot %}
+                    {% hasperm 'full' %}
                         <div class="form-group">
                             <label for="key">{% lang attribute_key = 'Khoá' %}</label>
                             <input type="text" class="form-control" id="key" name="key" value="{{ attribute.getKey }}">
                             <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                         </div>
-                    {% endif %}
+                    {% endperm %}
                     <input id="attribute-type" type="hidden" value="{{ attribute.getType }}">
                     <div class="form-group">
                         {% if not attribute.getId %}
