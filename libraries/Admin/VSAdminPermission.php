@@ -64,6 +64,6 @@ class VSAdminPermission extends VSModelBackend
 
         $data = $this->get([], $where, 'LIMIT 1');
 
-        return $this->parseEntities($data[0]);
+        return $this->parseEntity($data[0]);
     }
 }
