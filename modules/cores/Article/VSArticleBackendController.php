@@ -385,7 +385,7 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            if (VSSetting::s('article_separated_virtual_search', 1) && !empty($title) && !empty($cateIds)) {
+            if (VSSetting::s('article_separated_virtual_search', 1) && (!empty($title) || !empty($cateIds))) {
                 $extra['virtual'] = $this->request->vs(0);
             }
 
