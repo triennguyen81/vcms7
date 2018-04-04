@@ -33,7 +33,7 @@
                         <option value="2"{{ share.getPermission==2?' selected'}}>Chỉnh sửa</option>
                     </select>
                 </td>
-                <td><button data-id="{{ share.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" type="button" class="pos-role-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                <td><button data-id="{{ share.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" type="button" class="share-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
             </tr>
             {% endfor %}
             <tr>

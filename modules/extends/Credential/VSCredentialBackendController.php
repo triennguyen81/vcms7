@@ -5,7 +5,6 @@
  * @package Credential
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
  * @since VCMS 7.5, Credential 1.0
  */
 
@@ -41,6 +40,9 @@ class VSCredentialBackendController extends VSControllerERP
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    /**
+     * Delete the sharing request
+     */
     public function postDeleteShareRequest()
     {
         VSJson::process(function () {
@@ -94,6 +96,9 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
+    /**
+     * Accept sharing request
+     */
     public function postAcceptShareRequest()
     {
         VSJson::process(function () {
@@ -221,6 +226,19 @@ class VSCredentialBackendController extends VSControllerERP
             VSAlert::setError($e->message());
             VSRedirect::to('credential');
         }
+    }
+
+    /**
+     * Delete a shared record.
+     */
+    public function postDeleteShare() {
+        VSJson::process(function(){
+            $shareId = $this->request->post('shareId');
+
+            $this->modelShare->start();
+            $this->modelShare->remove($shareId);
+            $this->modelShare->end();
+        });
     }
 
     public function postShare()
