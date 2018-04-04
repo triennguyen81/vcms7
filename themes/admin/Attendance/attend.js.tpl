@@ -3,7 +3,7 @@
 <script type="text/javascript">
 var $internalCheckin = false;
 $(document).ready(function() {
-    $vs.post('{{ apiURL }}attendance/internalvalidate', {
+    $vsAdmin.post('{{ apiURL }}attendance/internalvalidate', {
         data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
         success: function($response) {
             if($response.code == 300) {
@@ -13,6 +13,11 @@ $(document).ready(function() {
         },
         fail: function($response) {
             $('#note').show();
+            $('#attend-footer-note').show();
+        },
+        always: function() {
+            $('#attend-validate-panel').remove();
+            $('#attend-panel').show();
         }
     });
 });
