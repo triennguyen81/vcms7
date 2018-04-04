@@ -29,3 +29,18 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
 .list-files .file-not-approved { opacity: 0.5; }
 .list-files .file-approving-container { position: absolute; top: 10%; width: 90%; text-align: center; z-index: 1 }
 .list-files .file-approving-container .file-approving-text { border-radius: 5px; background: rgba(255,255,255,0.6); width: 85%; margin: 0 auto; padding: 10px; }
+
+div.picker-container div.col-md-1 div.btn-group {
+    right: 10px;
+}
+
+div.picker-container div.col-md-1 div.btn-group ul.dropdown-menu {
+    right : -26px !important;
+}
+
+@media only screen and (max-width: 768px) {
+    div.picker-container div.btn-group {
+        float: right;
+        right: 24px !important;
+    }
+}

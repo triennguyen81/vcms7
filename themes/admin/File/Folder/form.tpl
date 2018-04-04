@@ -12,7 +12,7 @@
     // });
     $('#folder-name').focus();
 
-    $('#btn-save-folder').click(function (event) {
+    function createFolder() {
         var $folderName = $('#folder-name');
         var $name = $folderName.val();
 
@@ -36,32 +36,14 @@
                 $('#folder-name-message').show('slow');
             }
         });
+    };
+    $('#btn-save-folder').click(function (event) {
+        return createFolder();
     });
 
     $(document).keypress(function (event) {
-        var $folderName = $('#folder-name');
-        var $name = $folderName.val();
         if (event.which == 13) {
-            if ($name == '') {
-                $('#folder-name-message').append('{% lang file_folder_name_required = ' Tên thư mục không được để trống ' %}');
-                $('#folder-name-message').show('slow');
-                return false;
-            }
-
-            $vsAdmin.post('{{ MODULE_URL }}folder/save', {
-                data: {
-                    id: {{ folder.getId?folder.getId:0 }},
-                    parent_id: {{ folder.getId?folder.getParentId:parentFolder.getId }},
-                    name: $name
-                },
-                success: function ($response) {
-                    location.reload();
-                },
-                fail: function ($response) {
-                    $('#folder-name-message').append($response.message);
-                    $('#folder-name-message').show('slow');
-                }
-            });
+            return createFolder();
         }
     });
 </script>
