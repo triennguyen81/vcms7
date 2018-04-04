@@ -209,6 +209,11 @@ $vsAdmin = {
         .fail(function( $jqXHR, $textStatus ) {
             var $response = { jqXHR: $jqXHR, message: $textStatus };
             $options.fail($response);
+        })
+        .always(function(){
+            if($vsSystem.isFunction($options.always)) {
+                $options.always();
+            }
         });
 
         return false;
