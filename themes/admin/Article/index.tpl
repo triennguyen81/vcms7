@@ -281,7 +281,7 @@ $(document).ready(function() {
     $vsAdmin.selectSearch({
         container: $('.select-categories'),
         url: '{{ MODULE_URL }}suggestCategories',
-        tags: true,
+        tags: false,
         multiple: true
     });
 });
