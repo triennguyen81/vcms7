@@ -1,6 +1,6 @@
 **Steps:**
 
- - 
+ 1. 
  
 **Screenshots:**
  
@@ -17,3 +17,4 @@
 
 /assign @
 
+/follower @
