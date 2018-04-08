@@ -160,7 +160,7 @@ class VSArticlePublicController extends VSControllerPublic
             VSArray::shift($vars['categories']);
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_category_file_image', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_file_image', 0)) {
             VSFileHandler::request('Category', $category->getId());
         }
 
@@ -184,7 +184,7 @@ class VSArticlePublicController extends VSControllerPublic
         $cateIds = [$categoryId];
 
         // Load descendants categories
-        if (VSSetting::s($moduleName . '_category_load_descendants', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_load_descendants', 0)) {
             $descendants = $this->modelCategory->getDescendants($categoryId);
             if (!empty($descendants)) {
                 $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
@@ -231,9 +231,9 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         // Set category nav
-        if (VSSetting::s($moduleName . '_category_show_category_breadcrumb', 1)) {
+        if (VSSetting::s($moduleName . '_public_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            if (VSSetting::s($moduleName . '_category_load_module_category', 0) == 0) {
+            if (VSSetting::s($moduleName . '_public_category_load_categories', 0) == 0) {
                 // Remove root category
                 VSArray::shift($categoryPath);
             }
