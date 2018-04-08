@@ -155,7 +155,7 @@ class VSArticlePublicController extends VSControllerPublic
         $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
         // Load module categories
-        if (VSSetting::s($moduleName . 'public_category_load_categories', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_load_categories', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
             VSArray::shift($vars['categories']);
         }
