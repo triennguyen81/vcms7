@@ -67,10 +67,10 @@ function openPopup(url) {
     var win = window.open(url, 'ResponsiveFilemanager', "scrollbars=1,width=" + w + ",height=" + h + ",top=" + t + ",left=" + l);
 }
 
-function blockPage()
+function blockPage($msg = '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>')
 {
     $.blockUI({
-        message: '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>',
+        message: $msg,
         baseZ: 999999,
         css: {
             paddingBottom: '15px'
