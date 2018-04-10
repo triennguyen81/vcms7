@@ -8,7 +8,7 @@ blockPage();
 var $page = 1;
 $(window).scroll(function() {
    if($(window).scrollTop() + $(window).height() == $(document).height()) {
-        blockPage();
+        blockPage('<h1>{% lang file_loading_more = "Đang tải thêm file..." %}</h1>');
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
