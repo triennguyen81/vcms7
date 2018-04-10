@@ -16,6 +16,8 @@ $(window).scroll(function() {
             },
             success: function($response) {
                 $('#file-browser-body').append($response.html);
+                $vsAdmin.initCheck();
+                $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
                 unBlockPage();
             },
             fail: function($response) {
@@ -40,14 +42,64 @@ $(document).ready(function() {
     });
 
     // lazyload();
-});
+    $('#btn-multi-move').click(function(){
+        $('#toolbar-extend').toggle('slow');
+    });
 
-$('#btn-multi-move').click(function(){
-    $('#toolbar-extend').toggle('slow');
-});
+    $('#select-destination').change(function(){
+        $('#folder-destination').val($(this).val());
+    });
 
-$('#select-destination').change(function(){
-    $('#folder-destination').val($(this).val());
+    $('.btn-file-multi-update').click(function() {
+        if($(this).data('type') == 'delete') {
+            // Deleting type
+            var $isError = false;
+            var $html = '';
+            $('.folder:checked').each(function(){
+                if($(this).data('not-empty') == '') {
+                    $html += '- '+$(this).data('title')+'<br />';
+                    $isError = true;
+                }
+            });
+
+            if($isError) {
+                // Reset error message
+                $('#ajax-error-msg').html('')
+                .append('{% lang file_folder_multi_delete_not_empty = 'Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng' %}:<br />')
+                .append($html);
+                $('#ajax-error').show('slow');
+
+                $('#ajax-info-title').text('{% lang global_instruction = 'Hướng dẫn' %}');
+                $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = 'Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>.' %}');
+                $('#ajax-info').show('slow');
+
+                return false;
+            }
+        }
+
+        $('#form-multi-update-file').attr('action', $(this).data('url')).submit();
+    });
+
+    $(function(){
+        var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
+
+        $('a[data-modal-id]').click(function(e) {
+            e.preventDefault();
+        $("body").append(appendthis);
+        $(".modal-overlay").fadeTo(500, 0.7);
+        //$(".js-modalbox").fadeIn(500);
+            var modalBox = $(this).attr('data-modal-id');
+            $('#'+modalBox).fadeIn($(this).data());
+        });
+
+
+        $(".js-modal-close, .modal-overlay").click(function() {
+            $(".modal-box, .modal-overlay").fadeOut(500, function() {
+                $(".modal-overlay").remove();
+            });
+
+        });
+    });
 });
 
 $('body').on('click','#file-folder-unselect-inempty',function($event) {
@@ -62,64 +114,9 @@ $('body').on('click','#file-folder-unselect-inempty',function($event) {
     $('#ajax-info').hide('slow');
 });
 
-$('.btn-file-multi-update').click(function() {
-    if($(this).data('type') == 'delete') {
-        // Deleting type
-        var $isError = false;
-        var $html = '';
-        $('.folder:checked').each(function(){
-            if($(this).data('not-empty') == '') {
-                $html += '- '+$(this).data('title')+'<br />';
-                $isError = true;
-            }
-        });
-
-        if($isError) {
-            // Reset error message
-            $('#ajax-error-msg').html('')
-            .append('{% lang file_folder_multi_delete_not_empty = 'Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng' %}:<br />')
-            .append($html);
-            $('#ajax-error').show('slow');
-
-            $('#ajax-info-title').text('{% lang global_instruction = 'Hướng dẫn' %}');
-            $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = 'Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>.' %}');
-            $('#ajax-info').show('slow');
-
-            return false;
-        }
-    }
-
-    $('#form-multi-update-file').attr('action', $(this).data('url')).submit();
-});
-
-$(function(){
-
-var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
-
-	$('a[data-modal-id]').click(function(e) {
-		e.preventDefault();
-    $("body").append(appendthis);
-    $(".modal-overlay").fadeTo(500, 0.7);
-    //$(".js-modalbox").fadeIn(500);
-		var modalBox = $(this).attr('data-modal-id');
-		$('#'+modalBox).fadeIn($(this).data());
-	});
-
-
-$(".js-modal-close, .modal-overlay").click(function() {
-    $(".modal-box, .modal-overlay").fadeOut(500, function() {
-        $(".modal-overlay").remove();
-    });
-
-});
-
 $(window).resize(function() {
     $(".modal-box").css({
         top: -100,
     });
-});
-
-$(window).resize();
-
 });
 </script>
