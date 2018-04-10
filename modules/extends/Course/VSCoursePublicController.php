@@ -77,4 +77,119 @@ class VSCoursePublicController extends VSControllerPublic
 
     }
 
+    /**
+     * Render category page.
+     */
+    public function category()
+    {
+        // link: course/category/id
+        $categoryId = intval($this->request->vs(2));
+        $category   = $this->modelCategory->getItem($categoryId);
+        $moduleName = $this->request->vs(0);
+
+        if ($category->getStatus() == 0) {
+            $this->error404();
+        }
+
+        VSFileHandler::requestFeatured('Category', $category->getId());
+
+        $vars             = [];
+        $vars['category'] = $category;
+        $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
+
+        // Load module categories
+        if (VSSetting::s($moduleName . '_public_category_load_categories', 0)) {
+            $vars['categories'] = $this->modelCategory->getByModule($moduleName);
+            VSArray::shift($vars['categories']);
+        }
+
+        if (VSSetting::s($moduleName . '_public_category_file_image', 0)) {
+            VSFileHandler::request('Category', $category->getId());
+        }
+
+        // Load attribute for this category
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+
+            if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects(array($category->getId() => $category));
+
+                // if category has attribute pagesize then reset limit show list articles
+                if ($category->attribute('pagesize') instanceof VSAttribute) {
+                    if (!empty($category->attribute('pagesize')->value())) {
+                        $limit = intval($category->attribute('pagesize')->value());
+                    }
+                }
+            }
+        }
+
+        $filters = [];
+        $cateIds = [$categoryId];
+
+        // Load descendants categories
+        if (VSSetting::s($moduleName . '_public_category_load_descendants', 0)) {
+            $descendants = $this->modelCategory->getDescendants($categoryId);
+            if (!empty($descendants)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
+            }
+        }
+
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+            $filters['limit']  = VSSetting::s($moduleName . '_public_category_highlight_limit', 1);
+            $filters['status'] = VSArticleStatus::HIGHLIGHT;
+
+            $highlightArticles = $this->model->getByCategories($cateIds, $filters);
+
+            VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
+
+            $vars['highlightArticles'] = $highlightArticles;
+            $filters['ignore_ids']     = VSArray::keys($highlightArticles);
+
+            unset($filters['status']);
+        }
+
+        $filters['paging'] = true;
+        $filters['limit']  = $limit;
+
+        // Load attribute for articles of this category
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+
+            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+                $modelAttribute->loadByObjects($courses);
+            }
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($courses)) {
+            $course = VSArray::first($courses);
+            VSFileHandler::request('Course', $course->getId());
+        }
+
+        if (VSSetting::s($moduleName . '_public_view_category_load_tags', 0)) {
+            $this->modelTag->loadByObjects($courses);
+        }
+
+        // Set category nav
+        if (VSSetting::s($moduleName . '_public_category_show_category_breadcrumb', 1)) {
+            $categoryPath = $this->modelCategory->getPath($category->getId());
+            if (VSSetting::s($moduleName . '_public_category_load_categories', 0) == 0) {
+                // Remove root category
+                VSArray::shift($categoryPath);
+            }
+
+            foreach ($categoryPath as $c) {
+                $this->view->addNav($c->getTitle(), $c->getItemSlug());
+            }
+        }
+
+        // set page title
+        $this->view->setTitle($category->getTitle());
+        $this->view->setTitleTag($category->getTitleTag());
+        $this->view->setMetaDescription($category->getDescription());
+        $this->view->setMetaKeyword($category->getKeyword());
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
+
+        $this->view->make($vars);
+    }
 }

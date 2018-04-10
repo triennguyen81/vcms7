@@ -54,4 +54,9 @@ class VSCoursePublicModel extends VSModelPublic
 
         return $courses;
     }
+
+    public function getByCategories($ids = [], $filters = [])
+    {
+
+    }
 }
