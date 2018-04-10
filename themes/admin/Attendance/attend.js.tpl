@@ -4,6 +4,7 @@
 var $internalCheckin = false;
 $(document).ready(function() {
     $vsAdmin.post('{{ apiURL }}attendance/internalvalidate', {
+        timeout: 10000,
         data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
         success: function($response) {
             if($response.code == 300) {
