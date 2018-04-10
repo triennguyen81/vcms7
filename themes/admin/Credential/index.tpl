@@ -190,5 +190,4 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'Credential/list.js.tpl' %}
-{% include 'Credential/share.js.tpl' %}
 {% endblock %}
