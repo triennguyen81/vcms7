@@ -15,7 +15,55 @@ class VSControllerERP extends VSControllerBackend {
 
     public function __contruct() {
         parent::__construct();
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin = VSAdmin::getAuthenticated();
+    }
+
+    public function getDateTimeRange() {
+        $startDateTime = $this->getStartDateTime();
+        $endDateTime = $this->getEndDateTime();
+        $dateTimeRange = VSDateTimeRange::createFromFormat(VSDateTime::DB_DATETIME, $startDateTime, $endDateTime);
+
+        return $dateTimeRange;
+    }
+
+    /**
+     * Get saved start date in session. Using for report.
+     * If there is no saved start date, return 7 days ago.
+     * @return string - Iso Date string.
+     */
+    public function getStartDateTime() {
+        $stringStartDateTime = VSSessionERP::get('saved_start_datetime');
+        if(!empty($stringStartDateTime)) return $stringStartDateTime;
+
+        $startDateTime = VSDateTime::create()->subtractDay(7);
+        $stringStartDateTime = $startDateTime->format(VSDateTime::DB_DATETIME);
+        $this->saveStartDate($stringStartDateTime);
+
+        return $stringStartDateTime;
+    }
+
+    /**
+     * Get saved end date in session. Using for report.
+     * If there is no saved end date, return current.
+     * @return string - Iso Date string.
+     */
+    public function getEndDateTime() {
+        $stringEndDateTime = VSSessionERP::get('saved_end_datetime');
+        if(!empty($stringEndDateTime)) return $stringEndDateTime;
+
+        $endDateTime = VSDateTime::create();
+        $stringEndDateTime = $endDateTime->format(VSDateTime::DB_DATETIME);
+        $this->saveEndDateTime($stringEndDateTime);
+
+        return $stringEndDateTime;
+    }
+
+    public function saveEndDateTime($dateTime = '') {
+        VSSessionERP::set('saved_end_datetime', $dateTime);
+    }
+
+    public function saveStartDateTime($dateTime = '') {
+        VSSessionERP::set('saved_start_datetime', $dateTime);
     }
 
     /**

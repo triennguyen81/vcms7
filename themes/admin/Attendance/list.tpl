@@ -6,14 +6,39 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang admin_list = 'Danh sách Quản trị viên' %}</h3>
-            <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang admin_add_button = "Tạo tài khoản mới" %}</a>
-            </div>
+            {% include 'partials/paging.tpl' %}
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
+            <div class="col-md-4">
+                <label>Chọn ngày</label>
+                <div class="input-group">
+                    <div class="input-group-addon">
+                         <i class="fa fa-calendar"></i>
+                    </div>
+                   <input id="attendance-view-date" class="form-control" type="text" placeholder="{% lang noedit attendance_date_today = "Hôm nay" %}" />
+                </div>
+            </div>
+            {% hasperm 'attendance/manage' %}
+            <div class="col-md-3">
+                <label>Người dùng</label>
+                <div class="input-group">
+                    <div class="input-group-addon">
+                         <i class="fa fa-user"></i>
+                    </div>
+                   <input class="form-control" type="text" placeholder="{% lang noedit attendance_search_user = "Nhập vào tên, email người dùng" %}" />
+                </div>
+            </div>
+            {% endperm %}
+            <div class="col-md-3">
+                <label for="attendance-view-status">Trạng thái</label>
+                <select id="attendance-view-status" class="vs-select form-control">
+                    <option value="-1">Tất cả</option>
+                    <option value="1"{{ REQUEST.get('status')==1?' selected' }}>Hợp lệ</option>
+                    <option value="0"{{ REQUEST.get('status')==0?' selected' }}>Chờ duyệt</option>
+                </select>
+            </div>
             <div class="col-md-12">
-                {% include 'partials/paging.tpl' %}
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
@@ -55,8 +80,10 @@
                         </tr>
                     {% endfor %}
                     </tbody>
+                    <tfoot>
+                        <td colspan="7">{% include 'partials/paging.tpl' %}</td>
+                    </tfoot>
                 </table>
-                {% include 'partials/paging.tpl' %}
             </div>
         </div>
         <!-- /.box-body -->
