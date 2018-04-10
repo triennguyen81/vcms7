@@ -2,7 +2,7 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
 var $internalCheckin = false;
-$(document).ready(function() {
+$('#attend-validate-panel').ready(function() {
     internalValidate();
 });
 
