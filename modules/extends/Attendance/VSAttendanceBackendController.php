@@ -103,15 +103,23 @@ class VSAttendanceBackendController extends VSControllerERP {
     }
 
     public function index() {
-        $attendance = $this->model->getTodayAttending();
-        // Intilize session for validation
-        $modelAttendanceId = VSModel::load($this->model, 'ValidInternalId');
-        $attendanceSid = $modelAttendanceId->init();
+        $attendance = null;
+        $attendanceSid = false;
         // Get URL setting for internal validation api
         $apiURL = VSSetting::s('attendance_validate_api_url', 'http://localapi.tony.com/');
 
+        try {
+            $attendance = $this->model->getTodayAttending();
+            // Intilize session for validation
+            $modelAttendanceId = VSModel::load($this->model, 'ValidInternalId');
+            $attendanceSid = $modelAttendanceId->init();
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
         $this->view->make([
-            'attendanceHandler' => VSAttendanceHandler::getInstance(),
+            // 'attendanceHandler' => VSAttendanceHandler::getInstance(),
             'attendance' => $attendance,
             'apiURL' => $apiURL,
             'attendanceSid' => $attendanceSid

@@ -2,7 +2,15 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
 var $internalCheckin = false;
+var $needToValidate = {{ attendanceSid?'true':'false'}};
 $('#attend-validate-panel').ready(function() {
+    if(false == $needToValidate) {console.log('here');
+        $('#note').show();
+        $('#attend-validate-panel').remove();
+        $('#attend-panel').show();
+
+        return;
+    }
     internalValidate();
 });
 
@@ -48,7 +56,7 @@ $('#frm-attend').submit(function(e) {
 var internalValidate = function() {
     $vsAdmin.post('{{ apiURL }}attendance/internalvalidate', {
         timeout: 10000,
-        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
+        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId is not empty?attendanceSid.getUserId:0 }} },
         success: function($response) {
             if($response.code == 300) {
                 $internalCheckin = true;
