@@ -61,4 +61,3 @@
         </tfoot>
     </table>
 </form>
-{% include 'Credential/share.js.tpl' %}
