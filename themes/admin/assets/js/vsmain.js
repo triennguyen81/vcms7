@@ -192,7 +192,9 @@ $vsAdmin = {
      * @return {boolean}
      */
     post: function($url, $options) {
-        $.post($url, $options.data)
+        $options.method = 'POST';
+
+        $.ajax($url, $options)
         .done(function($response) {
             if(false == $response.status) {
                 if($vsSystem.isFunction($options.fail)) {
