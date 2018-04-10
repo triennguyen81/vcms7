@@ -2,27 +2,35 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
+blockPage();
+
 var $page = 1;
 $(window).scroll(function() {
-   if($(window).scrollTop() + $(window).height() == $(document).height()) {
-      $vsAdmin.post('{{ MODULE_URL }}loadpage',{
-          data: {
-              folder_id: {{ currentFolder.getId }},
-              page: $page
-          },
-          success: function($response) {
-              $('#file-browser-body').append($response.html);
-          },
-          fail: function($response) {
-              notie.alert(3, $response.message, 3);
-          }
-      });
+    if($(window).scrollTop() + $(window).height() == $(document).height()) {
+        blockPage('<h1>{% lang file_loading_more = "Đang tải thêm file..." %}</h1>');
 
-      $page++;
-   }
+        $vsAdmin.post('{{ MODULE_URL }}loadpage',{
+            data: {
+                folder_id: {{ currentFolder.getId }},
+                page: $page
+            },
+            success: function($response) {
+                $('#file-browser-body').append($response.html);
+                unBlockPage();
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
+                unBlockPage();
+            }
+        });
+
+        $page++;
+    }
 });
 
 $(document).ready(function() {
+    unBlockPage();
+
     $("#sticker").sticky({topSpacing: 50, zIndex: 999});
     $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
     // Apply select2 remote search
