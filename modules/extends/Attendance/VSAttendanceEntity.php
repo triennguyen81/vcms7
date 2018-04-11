@@ -11,6 +11,28 @@
 
 class VSAttendanceEntity extends VSEntity {
     private $__user = null;
+    private $__checkInTime = null;
+    private $__checkOutTime = null;
+
+    public function isCheckIn() {
+        return empty($this->getEndTime());
+    }
+
+    public function checkOutTime() {
+        if(null === $this->__checkOutTime) {
+            $this->__checkOutTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getEndTime());
+        }
+
+        return $this->__checkOutTime;
+    }
+
+    public function checkInTime() {
+        if(null === $this->__checkIntime) {
+            $this->__checkInTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getStartTime());
+        }
+
+        return $this->__checkInTime;
+    }
 
     public function user() {
         return $this->__user;

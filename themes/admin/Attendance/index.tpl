@@ -1,10 +1,10 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-datetimepicker/css/bootstrap-datetimepicker.min.css">
 {% endblock %}
 {% block header %}{% lang attendance_index_header = 'Check in/Check out' %}{% endblock %}
 {% block body %}
-<div class="col-lg-12" style="max-width: 400px;">
+<div class="col-lg-4">
     <div class="box box-info">
         <!-- /.box-header -->
         <div class="box-body">
@@ -23,7 +23,11 @@
         </div>
     </div><!-- .box -->
 </div>
+<div class="col-lg-8">
+    {% include 'Attendance/additional.tpl' %}
+</div>
 {% endblock %}
 {% block custom_js %}
 {% include 'Attendance/attend.js.tpl' %}
+{% include 'Attendance/additional.js.tpl' %}
 {% endblock custom_js %}

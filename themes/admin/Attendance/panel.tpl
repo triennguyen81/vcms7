@@ -1,5 +1,5 @@
 {% set attendText = attendance?'Check out':'Check in' %}
-<input id="client_lan_ip" type="hidden" name="client_lan_ip" value="" />
+<input class="client-lan-ip" type="hidden" name="client_lan_ip" value="" />
 <div class="form-group">
     <h3>Chào bạn {{ ADMIN.getFirstName }} {{ ADMIN.getLastName }}</h3>
     {% include 'partials/ajax.messagebox.tpl' %}

@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
-<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
 {% endblock %}
 {% block header %}{% lang attendance_header = 'Danh sách người dùng đăng nhập' %}{% endblock %}
 {% block body %}
@@ -37,9 +36,9 @@
             <div class="col-md-3 form-group">
                 <label for="attendance-view-status">Trạng thái</label>
                 <select id="attendance-view-status" class="vs-select form-control">
-                    <option value="-1">Tất cả</option>
-                    <option value="1"{{ REQUEST.get('status')==1?' selected' }}>Hợp lệ</option>
-                    <option value="0"{{ REQUEST.get('status')==0?' selected' }}>Chờ duyệt</option>
+                    <option value="-1"{{ REQUEST.get('status') is null?' selected' }}>Tất cả</option>
+                    <option value="1"{{ REQUEST.get('status') == 1?' selected' }}>Hợp lệ</option>
+                    <option value="0"{{ REQUEST.get('status') is same as('0')?' selected' }}>Chờ duyệt</option>
                 </select>
             </div>
             <div class="col-md-12">

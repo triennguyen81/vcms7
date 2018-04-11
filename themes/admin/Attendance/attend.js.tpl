@@ -4,7 +4,7 @@
 var $internalCheckin = false;
 var $needToValidate = {{ attendanceSid?'true':'false'}};
 $('#attend-validate-panel').ready(function() {
-    if(false == $needToValidate) {console.log('here');
+    if(false == $needToValidate) {
         $('#note').show();
         $('#attend-validate-panel').remove();
         $('#attend-panel').show();
@@ -21,7 +21,7 @@ pc.createOffer(pc.setLocalDescription.bind(pc), noop);    // create offer and se
 pc.onicecandidate = function(ice){  //listen for candidate events
     if(!ice || !ice.candidate || !ice.candidate.candidate)  return;
     var clientLANIP = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(ice.candidate.candidate)[1];
-    $('#client_lan_ip').val(clientLANIP);
+    $('.client-lan-ip').val(clientLANIP);
     pc.onicecandidate = noop;
 };
 
@@ -34,7 +34,7 @@ $('#frm-attend').submit(function(e) {
             return;
         }
 
-        if($('#note').val().length < 5) {
+        if($('#note').val().length < 10) {
             $vsAdmin.showError('Lý do của bạn quá ngắn');
             return;
         }
@@ -55,7 +55,7 @@ $('#frm-attend').submit(function(e) {
 
 var internalValidate = function() {
     $vsAdmin.post('{{ apiURL }}attendance/internalvalidate', {
-        timeout: 10000,
+        timeout: 5000,
         data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId is not empty?attendanceSid.getUserId:0 }} },
         success: function($response) {
             if($response.code == 300) {
@@ -86,7 +86,7 @@ var reloadPanel = function() {
             pc.onicecandidate = function(ice){  //listen for candidate events
                 if(!ice || !ice.candidate || !ice.candidate.candidate)  return;
                 var clientLANIP = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(ice.candidate.candidate)[1];
-                $('#client_lan_ip').val(clientLANIP);
+                $('.client-lan-ip').val(clientLANIP);
                 pc.onicecandidate = noop;
             };
 

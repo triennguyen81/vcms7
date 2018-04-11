@@ -9,6 +9,7 @@
  * @since VCMS 7.5, 1.0
  */
 
+require_once __DIR__ . DS . 'VSAttendance' . PHP_EXT;
 require_once __DIR__ . DS . 'VSAttendanceHandler' . PHP_EXT;
 
 class VSAttendanceBackendController extends VSControllerERP
@@ -32,6 +33,59 @@ class VSAttendanceBackendController extends VSControllerERP
     {
         parent::__construct();
         $this->model = VSModel::load($this);
+    }
+
+    public function postAddAttend()
+    {
+        $data = $this->validate->run($this->request->post(), array(
+            'user_id' => 'required', // Just make sure, it's already filled by dropdown
+            'note'    => 'required|min_len,10'
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        $clientLanIp = $this->request->post('client_lan_ip');
+        $ipCheck     = $this->validate->isValid(['client_lan_ip' => $clientLanIp], ['client_lan_ip' => 'valid_ip']);
+        if (true !== $ipCheck) {
+            $errors[] = $this->lang->t('attendance_add_attend_invalid', 'Dữ liệu điểm danh không hợp lệ. Vui lòng liên hệ người quản trị.');
+        }
+
+        if(empty($errors)) {
+            try {
+                $this->model->start();
+                $attendance = $this->model->additionalAttend($data);
+                $this->model->end();
+
+                if($attendance->isCheckIn()) {
+                    $text = 'Check in';
+                    $time = $attendance->checkInTime();
+                } else {
+                    $text = 'Check out';
+                    $time = $attendance->checkOutTime();
+                }
+
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('attendance_add_attending_success', 'Bạn đã <b>%s</b> cho thời điểm <b>%s</b>!'),
+                    $text, $time->format('d/m/Y H:i')
+                ));
+
+                if($attendance->getStatus() == 0) {
+                    VSAlert::setInfo(VSString::format(
+                        $this->lang->t('attendance_add_awaiting_approve', '<b><u>Lưu ý</u>:</b> <b>%s</b> của bạn đang chờ xét duyệt.'),
+                        $text
+                    ));
+                }
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            VSAlert::setError($errors);
+        }
+
+        VSRedirect::to('attendance/index');
     }
 
     public function changeStatus()
@@ -69,7 +123,7 @@ class VSAttendanceBackendController extends VSControllerERP
 
     public function all()
     {
-        $filters    = $this->request->get();
+        $filters = $this->request->get();
         // Set date time range
         $startDate = $this->request->get('start_date');
         if (empty($startDate)) {
@@ -88,7 +142,7 @@ class VSAttendanceBackendController extends VSControllerERP
         }
 
         $filters['dt_start'] = $dtStart;
-        $filters['dt_end'] = $dtEnd;
+        $filters['dt_end']   = $dtEnd;
 
         $attendances = $this->model->getAll($filters);
 
