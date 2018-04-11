@@ -10,7 +10,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <div class="col-md-4">
+            <div class="col-md-4 form-group">
                 <label>Chọn ngày</label>
                 <div class="input-group">
                     <div class="input-group-addon">
@@ -20,7 +20,7 @@
                 </div>
             </div>
             {% hasperm 'attendance/manage' %}
-            <div class="col-md-3">
+            <div class="col-md-3 form-group">
                 <label>Người dùng</label>
                 <div class="input-group">
                     <div class="input-group-addon">
@@ -30,7 +30,7 @@
                 </div>
             </div>
             {% endperm %}
-            <div class="col-md-3">
+            <div class="col-md-3 form-group">
                 <label for="attendance-view-status">Trạng thái</label>
                 <select id="attendance-view-status" class="vs-select form-control">
                     <option value="-1">Tất cả</option>

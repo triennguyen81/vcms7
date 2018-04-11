@@ -64,7 +64,7 @@ class VSAttendanceBackendController extends VSControllerERP
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('attendance/list');
+        VSRedirect::to('attendance/all');
     }
 
     public function all()
