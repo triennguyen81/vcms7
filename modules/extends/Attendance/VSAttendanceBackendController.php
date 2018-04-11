@@ -39,7 +39,7 @@ class VSAttendanceBackendController extends VSControllerERP
     {
         $data = $this->validate->run($this->request->post(), array(
             'user_id' => 'required', // Just make sure, it's already filled by dropdown
-            'note'    => 'required|min_len,10'
+            'note'    => 'required|min_len,10',
         ), false);
 
         $errors = $this->validate->getErrors($this);
@@ -50,13 +50,13 @@ class VSAttendanceBackendController extends VSControllerERP
             $errors[] = $this->lang->t('attendance_add_attend_invalid', 'Dữ liệu điểm danh không hợp lệ. Vui lòng liên hệ người quản trị.');
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $this->model->start();
                 $attendance = $this->model->additionalAttend($data);
                 $this->model->end();
 
-                if($attendance->isCheckIn()) {
+                if ($attendance->isCheckIn()) {
                     $text = 'Check in';
                     $time = $attendance->checkInTime();
                 } else {
@@ -69,19 +69,18 @@ class VSAttendanceBackendController extends VSControllerERP
                     $text, $time->format('d/m/Y H:i')
                 ));
 
-                if($attendance->getStatus() == 0) {
+                if ($attendance->getStatus() == 0) {
                     VSAlert::setInfo(VSString::format(
                         $this->lang->t('attendance_add_awaiting_approve', '<b><u>Lưu ý</u>:</b> <b>%s</b> của bạn đang chờ xét duyệt.'),
                         $text
                     ));
                 }
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             VSAlert::setError($errors);
         }
 
