@@ -132,14 +132,14 @@ class VSAttendanceModel extends VSModelERP {
          if(isset($filters['dt_end'])) {
              if($filters['dt_end'] instanceof VSDateTime) {
                  $dtEnd = $filters['dt_end'];
-                 $conditions[] = 'a.'.$this->_fieldPrefix.'end_time <= '.$this->doQuote($dtEnd->format(VSDateTime::DB_DATETIME));
+                 $conditions[] = 'a.'.$this->_fieldPrefix.'start_time <= '.$this->doQuote($dtEnd->format(VSDateTime::DB_DATETIME));
              }
          }
 
          if(isset($filters['status'])) {
              $conditions[] = 'a.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
          }
-         
+
          if(!empty($conditions)) {
             $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
          }
