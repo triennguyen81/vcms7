@@ -1,4 +1,8 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/erp.css">
+{% endblock %}
 {% block header %}{% lang attendance_header = 'Danh sách người dùng đăng nhập' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
