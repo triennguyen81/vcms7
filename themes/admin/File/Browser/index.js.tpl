@@ -1,5 +1,4 @@
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vs.jquery.js"></script>
-{#<script type="text/javascript" src="{{ VENDOR_THEME_URL }}lazyload/lazyload.js"></script>#}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
@@ -34,9 +33,9 @@ $(window).scroll(function() {
 
 $(document).ready(function() {
     unBlockPage();
+
     $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 
-    // lazyload();
     $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
     // Apply select2 remote search
     $vsAdmin.selectSearch({
@@ -68,15 +67,14 @@ $(document).ready(function() {
             if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
             if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
             if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
-        }
-        else { // For other return type
+        } else { // For other return type
             var $selectedQuantity = $('.chk-file:checked').length;
             if($selectedQuantity > ($limit-$quantity)) {
                 $vsAdmin.showError('{% lang file_selected_over_limit = 'Bạn đã chọn file quá số lượng cho phép.' %}');
                 $infoMessage = '- {% lang file_input_limit = 'Số lượng file cho phép' %} ' + $limit + '<br />'
                     + '- {% lang file_input_selected_quantity = 'Số lượng đã chọn' %}:' + ($selectedQuantity+$quantity) + '<br />'
                     + '- {% lang file_input_ignore_quantity = 'Số lượng cần loại bỏ' %}:' + ($selectedQuantity+$quantity-$limit) + '<br />'
-                    + '{% lang file_input_auto_ingore = 'Vui lòng bỏ chọn bớt số file cần lựa chọn. Bạn muốn hệ thống tự động bỏ chọn file?<br />- <a href="#" class="file-unselect-top">Bấm vào đây để bỏ chọn từ trên xuống</a>.<br />- <a href="#" class="file-unselect-bottom">Bấm vào đây để bỏ chọn từ dưới lên</a>.' %}';
+                    + "{% lang file_input_auto_ingore = 'Vui lòng bỏ chọn bớt số file cần lựa chọn. Bạn muốn hệ thống tự động bỏ chọn file?<br />- <a href="#" class="file-unselect-top">Bấm vào đây để bỏ chọn từ trên xuống</a>.<br />- <a href="#" class="file-unselect-bottom">Bấm vào đây để bỏ chọn từ dưới lên</a>.' %}";
                 $vsAdmin.showInfo($infoMessage);
                 $('html, body').animate({
                    scrollTop: parseInt($("#file-folder-list").offset().top)
@@ -84,15 +82,34 @@ $(document).ready(function() {
                 return false;
             }
 
-            $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}',{
+            /*$vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}',
+                {
+                    data: $('.chk-file:checked').serialize(),
+                    success: function($response) {
+                        console.log('test');
+                        window.parent.$('#file-list-'+$object+'-'+$group).append($response.html);
+                    },
+                    fail: function($response) {
+                        $vsAdmin.showError($response.message);
+                    }
+                }
+            );*/
+
+            $.ajax('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}', {
+                method: 'post',
                 data: $('.chk-file:checked').serialize(),
-                success: function($response) {
-                    parent.$('#file-list-'+$object+'-'+$group).append($response.html);
-                },
-                fail: function($response) {
+            })
+            .done(function($response) {
+                if($response.status == false) {
                     $vsAdmin.showError($response.message);
                 }
+                else {
+                    window.parent.$('#file-list-' + $object + '-' + $group).append($response.html);
+                }
             })
+            .fail(function($response) {
+                $vsAdmin.showError($response.message);
+            });
         }
 
         // Close the box

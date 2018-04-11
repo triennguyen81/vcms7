@@ -1,4 +1,3 @@
-{#<script type="text/javascript" src="{{ VENDOR_THEME_URL }}lazyload/lazyload.js"></script>#}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script type="text/javascript">
@@ -65,12 +64,12 @@ $(document).ready(function() {
             if($isError) {
                 // Reset error message
                 $('#ajax-error-msg').html('')
-                .append('{% lang file_folder_multi_delete_not_empty = 'Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng' %}:<br />')
+                .append('{% lang file_folder_multi_delete_not_empty = "Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng" %}:<br />')
                 .append($html);
                 $('#ajax-error').show('slow');
 
                 $('#ajax-info-title').text('{% lang global_instruction = 'Hướng dẫn' %}');
-                $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = 'Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>.' %}');
+                $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = "Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>." %}');
                 $('#ajax-info').show('slow');
 
                 return false;
