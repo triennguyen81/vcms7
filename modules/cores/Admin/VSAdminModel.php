@@ -246,7 +246,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Mật khẩu không đúng. Vui lòng thử lại!', 'admin_password_incorrect');
         }
 
-        $this->__createSession($admin);
+        $this->__createSession($admin, $remember);
         $failedLoginModel->removeByAdminId($admin->getId());
         $this->__updateLastLogin($admin->getId());
 
