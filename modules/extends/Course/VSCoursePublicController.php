@@ -53,13 +53,15 @@ class VSCoursePublicController extends VSControllerPublic
 
     public function index()
     {
-        $categories = array();
-        $courses    = array();
+        $categories = [];
+        $courses    = [];
 
         $moduleName = $this->request->vs(0);
         if (empty($moduleName)) {
             $moduleName = 'course';
         }
+
+        $limit = VSSetting::s($moduleName . '_public_index_limit', 2);
 
         if (VSSetting::s($moduleName . '_public_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule($moduleName);
@@ -68,7 +70,17 @@ class VSCoursePublicController extends VSControllerPublic
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
-        $courses = $this->model->getAll();
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
+            $courses = $this->model->loadByCategories($categories, array('limit' => $limit));
+        }
+
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
+            // Getting recent courses
+            $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+            $courses      = $this->model->virtualFilters(array($moduleName))
+                ->getAll($limit, $loadCategory, array(), true);
+        }
+
         VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
 
         $this->view->render('Course/home', [
@@ -140,7 +152,7 @@ class VSCoursePublicController extends VSControllerPublic
 
             $highlightArticles = $this->model->getByCategories($cateIds, $filters);
 
-            VSFileHandler::requestFeatured('Article', VSArray::keys($highlightArticles));
+            VSFileHandler::requestFeatured('Course', VSArray::keys($highlightArticles));
 
             $vars['highlightArticles'] = $highlightArticles;
             $filters['ignore_ids']     = VSArray::keys($highlightArticles);
@@ -150,6 +162,8 @@ class VSCoursePublicController extends VSControllerPublic
 
         $filters['paging'] = true;
         $filters['limit']  = $limit;
+        $courses           = $this->model->getByCategories($cateIds, $filters);
+        $vars['courses']   = $courses;
 
         // Load attribute for articles of this category
         if (VSModule::checkInstall('Attribute')) {
@@ -190,6 +204,7 @@ class VSCoursePublicController extends VSControllerPublic
         // Set canonical URL
         $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
 
+        VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
         $this->view->make($vars);
     }
 }
