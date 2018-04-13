@@ -69,7 +69,7 @@ $(document).ready(function() {
                 $('#ajax-error').show('slow');
 
                 $('#ajax-info-title').text('{% lang global_instruction = 'Hướng dẫn' %}');
-                $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = "Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>." %}');
+                $('#ajax-info-msg').html('{% lang file_folder_multi_delete_not_empty_help = 'Bạn muốn <b>bỏ chọn những thư mục không rỗng</b>? <a href="#" id="file-folder-unselect-inempty">Bấm vào đây</a>.' %}');
                 $('#ajax-info').show('slow');
 
                 return false;
