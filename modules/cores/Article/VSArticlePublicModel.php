@@ -21,6 +21,9 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixCategory = 'categories_objects_';
 
+    protected $_tableObject  = TABLE_PREFIX . 'articles_objects';
+    protected $_objectPrefix = 'articles_objects_';
+
     protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
     protected $_attributeObjectPrefix      = 'attributes_objects_';
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . 'attribute_groups_objects';
