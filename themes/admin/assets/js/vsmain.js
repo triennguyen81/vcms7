@@ -193,6 +193,12 @@ $vsAdmin = {
      */
     post: function($url, $options) {
         $options.method = 'POST';
+        // Fix for duplicate post calling when success
+        var $success = null;
+        if($vsSystem.isDefined($options.success)) {
+            $success = $options.success;
+            $options.success = null;
+        }
 
         $.ajax($url, $options)
         .done(function($response) {
@@ -202,8 +208,8 @@ $vsAdmin = {
                 }
             }
             else {
-                if($vsSystem.isFunction($options.success)) {
-                    $options.success($response);
+                if($vsSystem.isFunction($success)) {
+                    $success($response);
                 }
                 return true;
             }
