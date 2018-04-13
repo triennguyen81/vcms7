@@ -1,6 +1,9 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.css">
+<style type="text/css">
+#attendance-view-panel { width: 250px; position: absolute; background: #fff; padding: 10px; z-index: 10; box-shadow: 3px 3px 5px 0px; border-radius: 3px; }
+</style>
 {% endblock %}
 {% block header %}{% lang attendance_header = 'Danh sách người dùng đăng nhập' %}{% endblock %}
 {% block body %}
@@ -72,7 +75,7 @@
                             <td class="btn-group">
                                 {% hasperm 'attendance/changestatus' %}
                                 {% if row.getStatus %}<a class="btn btn-info" title="{% lang attendance_btn_unapprove_title = 'Chuyển sang chế độ chờ duyệt' %}" href="{{ MODULE_URL }}changestatus/{{ row.getId }}"><i class="fa fa-refresh"></i></a>
-                                {% else %}<a class="btn btn-info" title="{% lang attendance_btn_approve_title = 'Duyệt đăng nhập này' %}" href="{{ MODULE_URL }}changestatus/{{ row.getId }}"><i class="fa fa-check"></i></a>{% endif %}
+                                {% else %}<a class="attendance-view btn btn-info" data-checkin-note="{{ row.getCheckinNote }}" data-checkout-note="{{ row.getCheckoutNote }}" title="{% lang attendance_btn_approve_title = 'Duyệt đăng nhập này' %}" href="{{ MODULE_URL }}changestatus/{{ row.getId }}"><i class="fa fa-check"></i></a>{% endif %}
                                 {% endperm %}
                                 {% hasperm 'attendance/delete' %}
                                 <a class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-title="{{ row.getFirstName }} {{ row.getLastName }}" data-toggle="modal" data-target="#modal-confirm" href="#">
@@ -92,6 +95,10 @@
         <!-- /.box-body -->
     </div>
     <!-- /.box -->
+</div>
+<div id="attendance-view-panel" style="display: none;">
+    <p><strong>Check in:</strong> <span id="attendance-checkin-note"></span></p>
+    <p><strong>Check out:</strong> <span id="attendance-checkout-note"></span></p>
 </div>
 {% endblock body %}
 {% block custom_js %}

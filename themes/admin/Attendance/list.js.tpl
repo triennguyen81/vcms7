@@ -34,4 +34,14 @@ $('#attendance-view-status').change(function(){
 
     $vsURL.setParam('status',$(this).val());
 });
+
+var $viewPanel = $('#attendance-view-panel');
+$('.attendance-view').hover(function(){
+    $('#attendance-checkin-note').text($(this).data('checkin-note'));
+    $('#attendance-checkout-note').text($(this).data('checkout-note'));
+    $viewPanel.css({ 'top': $(this).offset().top, 'left': $(this).offset().left-253 });
+    $viewPanel.show('slow');
+}, function(){
+    $viewPanel.hide();
+});
 </script>
