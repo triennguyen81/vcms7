@@ -60,9 +60,38 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->delete($rateId);
                 $this->model->end();
             } else {
-                $data = array(
+                $data = [
                     'user_id'     => $user->getId(),
                     'type'        => VSRateType::LIKE,
+                    'object_type' => $object,
+                    'object_id'   => $objectId,
+                ];
+
+                $this->model->start();
+                $this->model->add($data);
+                $this->model->end();
+            }
+
+            return ['like' => $this->model->countLikeByObject($object, $objectId)];
+        });
+    }
+
+    public function postWishList()
+    {
+        VSJson::process(function () {
+            $user     = $this->checkLogin();
+            $object   = $this->request->post('object');
+            $objectId = $this->request->post('object_id');
+
+            // If obejct has belong in wishlish, then remove it
+            if (($rateId = $this->model->inWishLish($user->getId(), $object, $objectId)) !== false) {
+                $this->model->start();
+                $this->model->delete($rateId);
+                $this->model->end();
+            } else {
+                $data = array(
+                    'user_id'     => $user->getId(),
+                    'type'        => VSRateType::WISHLIST,
                     'object_type' => $object,
                     'object_id'   => $objectId,
                 );
@@ -71,8 +100,6 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->add($data);
                 $this->model->end();
             }
-
-            return array('like' => $this->model->countLikeByObject($object, $objectId));
         });
     }
 
