@@ -303,13 +303,24 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get products
         $products = $this->model->getByCategoryIds($categoryIds, array(
-            'limit'  => VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24),
-            'paging' => true,
-            'sort'   => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
+            'limit'         => VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24),
+            'paging'        => true,
+            'sort'          => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
+            'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0),
         ));
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_recents', 0)) {
+            $recentProducts = $this->model->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_category_recents_limit', 10), VSArray::keys($products), VSSetting::s(VSRequest::vs(0) . '_public_category_load_categories_for_recent_products', 0));
+            $this->view->addGlobal('recentProducts', $recentProducts);
+            VSFileHandler::requestFeatured('Product', VSArray::keys($recentProducts));
+        }
 
         VSFileHandler::requestFeatured('Category', $category->getId());
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_all_image', 0)) {
+            VSFileHandler::request('Product', VSArray::keys($products));
+        }
+
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');

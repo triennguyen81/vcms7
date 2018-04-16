@@ -582,11 +582,12 @@ class VSProductPublicModel extends VSModelPublic
 
     /**
      * Get recently updated products.
-     * @param  integer $limit
-     * @param  integer $ignoreId
+     * @param integer $limit
+     * @param array   $ignoreId
+     * @param bool    $loadCategory
      * @return array - List of VSProductEntity
      */
-    public function getRecent($limit = 0, $ignoreId = 0)
+    public function getRecent($limit = 0, $ignoreIds = [], $loadCategory = false)
     {
         $filters = array(
             'sort'       => array('order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'),
@@ -598,10 +599,16 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         if (!empty($ignoreId)) {
-            $filters['ignore_ids'] = array($ignoreId);
+            $filters['ignore_ids'] = $ignoreIds;
         }
 
         $products = $this->getAll($filters);
+
+        if ($loadCategory) {
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+        }
 
         return $products;
     }
