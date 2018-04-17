@@ -15,7 +15,7 @@ class VSPermissionRoleModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__groupModel = VSModel::load($this, 'Group');
+        $this->__groupModel = VSModel::load('Permission', 'Group');
     }
 
     public function removeRole($roleId = 0)
