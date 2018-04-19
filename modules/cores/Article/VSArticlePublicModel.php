@@ -592,6 +592,14 @@ class VSArticlePublicModel extends VSModelPublic
 
         $filters = VSArray::merge($filters, $extra);
 
+        if (VSSetting::s(VSRequest::vs(0) . '_public_search_intro', 0)) {
+            $filters['like_columns'][] = 'intro';
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_search_content', 0)) {
+            $filters['like_columns'][] = 'content';
+        }
+
         return $this->search($keyword, ['title'], $filters);
     }
 

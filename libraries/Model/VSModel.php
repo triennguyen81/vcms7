@@ -801,8 +801,13 @@ class VSModel
                 $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
             }
 
-            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0)) {
-                foreach ($columns as $c) {
+            if (!empty($extra['like_columns'])) {
+                $likeColumns = $extra['like_columns'];
+                unset($extra['like_columns']);
+            }
+
+            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0) && VSArray::valid($likeColumns) && !empty($likeColumns)) {
+                foreach ($likeColumns as $c) {
                     $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
                 }
 
