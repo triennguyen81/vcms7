@@ -889,6 +889,9 @@ class VSModel
             // Build paging
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+        } elseif (!empty($pagesize)) {
+            // Setting limit record set
+            $searchSql .= ' LIMIT ' . $pageSize;
         }
         // ddd($searchSql);
         $results = $this->query($searchSql);
