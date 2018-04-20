@@ -501,8 +501,14 @@ class VSProductPublicController extends VSControllerPublic
                 $products = $this->model->getAll($params);
             }
 
-            $totalRows = $this->model->getTotalRows();
             VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+
+            $totalRows = $this->model->getTotalRows();
+            if ($totalRows > 0) {
+                VSAlert::setSuccess(sprintf($this->lang->t('product_search_success', 'Tìm được <strong>%d</strong> sản phẩm với từ khoá <strong>%s</strong>.'), $totalRows, $keyword));
+            } else {
+                VSAlert::setSuccess(sprintf($this->lang->t('product_find_not_found', 'Không có sản phẩm nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
+            }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
