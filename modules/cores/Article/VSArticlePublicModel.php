@@ -586,8 +586,8 @@ class VSArticlePublicModel extends VSModelPublic
     public function searchTitle($keyword = '', $extra = [])
     {
         $filters = array(
-            'status >' => 1,
-            'lang'     => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            'status >=' => 1,
+            'lang'      => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
 
         $filters = VSArray::merge($filters, $extra);
