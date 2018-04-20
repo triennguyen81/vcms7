@@ -502,12 +502,15 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+            if (VSSetting::s(VSRequest::vs(0) . '_public_search_load_all_image', 0)) {
+                VSFileHandler::request('Product', VSArray::keys($products));
+            }
 
             $totalRows = $this->model->getTotalRows();
             if ($totalRows > 0) {
-                VSAlert::setSuccess(sprintf($this->lang->t('product_search_success', 'Tìm được <strong>%d</strong> sản phẩm với từ khoá <strong>%s</strong>.'), $totalRows, $keyword));
+                VSAlert::setSuccess(sprintf($this->lang->t('product_search_success', 'Tìm được <strong>%d</strong> sản phẩm với từ khoá <strong>%s</strong>.'), $totalRows, $title));
             } else {
-                VSAlert::setSuccess(sprintf($this->lang->t('product_find_not_found', 'Không có sản phẩm nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
+                VSAlert::setSuccess(sprintf($this->lang->t('product_find_not_found', 'Không có sản phẩm nào phù hợp với từ khoá <strong>%s</strong>.'), $title));
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
