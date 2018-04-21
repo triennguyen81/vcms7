@@ -77,7 +77,7 @@ class VSRateModel extends VSModelBackend
             return false;
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return false;
@@ -114,7 +114,7 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return 0;
@@ -176,7 +176,7 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return 0;
@@ -206,7 +206,7 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return 0;
@@ -234,7 +234,7 @@ class VSRateModel extends VSModelBackend
             throw new VSException('User ID or Object or Object ID is empty');
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return false;
@@ -270,7 +270,7 @@ class VSRateModel extends VSModelBackend
             throw new VSException('User ID or Object or Object ID is empty');
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return false;
@@ -297,15 +297,15 @@ class VSRateModel extends VSModelBackend
      * Get objects by list type
      * @param  integer $userId   User ID
      * @param  string  $object   Object type
-     * @return array             Array of object entities
+     * @return array             Array of object ids
      */
-    public function getObjectsByWishList($userId = 0, $object = '')
+    public function getObjectIdsByWishList($userId = 0, $object = '')
     {
         if (empty($userId) || empty($object)) {
             throw new VSException('User ID or Object is empty');
         }
 
-        $object = VSModule::parse($object);
+        $object = VSModule::parseName($object);
 
         if (!VSModule::checkExist($object)) {
             return [];
@@ -314,7 +314,7 @@ class VSRateModel extends VSModelBackend
         $userId = intval($userId);
         $list   = $this->get(
             [
-                $this->_fieldPrefix . 'object_id' => $objectId,
+                // $this->_fieldPrefix . 'object_id' => $objectId,
             ],
             [
                 $this->_fieldPrefix . 'user_id'     => $userId,
@@ -328,7 +328,7 @@ class VSRateModel extends VSModelBackend
             $objectIds[] = $v[$this->_fieldPrefix . 'object_id'];
         }
 
-        return VSModel::load($object)->getByIds($objectIds);
+        return $objectIds;
     }
 
     /**
@@ -340,7 +340,7 @@ class VSRateModel extends VSModelBackend
     public function add($data = [])
     {
         if (isset($data['object_type']) && !empty($data['object_type'])) {
-            $data['object_type'] = VSModule::parse($data['object_type']);
+            $data['object_type'] = VSModule::parseName($data['object_type']);
 
             if (!VSModule::checkExist($data['object_type'])) {
                 throw new VSException(

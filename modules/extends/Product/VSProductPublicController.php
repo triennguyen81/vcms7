@@ -37,6 +37,11 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelCategory = VSModel::load('Category');
         $this->modelFile     = VSFile::getInstance();
 
+        // Load attribute model
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+        }
+
         // Module breadcrumb
         if (VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
@@ -819,5 +824,33 @@ class VSProductPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSRedirect::to('product');
         }
+    }
+
+    public function wishlist()
+    {
+        $products = [];
+
+        if (VSModule::checkInstall('Rate') && VSModule::checkInstall('User')) {
+            $modelRate = VSModel::load('Rate');
+            $modelUser = VSModel::load('User');
+
+            $userLogined = $modelUser->getLoggedIn();
+
+            if ($userLogined instanceof VSUserEntity) {
+                $products = $this->model->getByIds($modelRate->getObjectIdsByWishList($userLogined->getId(), $this));
+            }
+        }
+
+        // Load attribute for products
+        if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_wishlish_load_attributes', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+            $this->modelAttribute->loadByObjects($products);
+        }
+
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+
+        $this->view->make([
+            'products' => $products,
+        ]);
     }
 }

@@ -151,42 +151,4 @@ class VSRatePublicController extends VSControllerPublic
             );
         });
     }
-
-    /*public function point()
-{
-VSJson::process(function () {
-$user     = $this->checkLogin();
-$object   = $this->request->get('object');
-$objectId = $this->request->get('object_id');
-$point    = $this->request->get('point');
-$rate     = $this->model->getPoint($user, $object, $objectId);
-// If user has rated point, then update new point
-if (($rate = $this->model->getPoint($user, $object, $objectId)) !== false) {
-$this->model->start();
-$this->model->updatePoint($rate->getId(), $point);
-$this->model->end();
-} else {
-$data = array(
-'user_id'     => $user->getId(),
-'type'        => VSRateType::POINT,
-'object_type' => $object,
-'object_id'   => $objectId,
-);
-
-$this->model->start();
-$rateId = $this->model->add($data);
-$this->model->addPoint($rateId, $point);
-$this->model->end();
-}
-
-return array(
-'message' => $this->lang->t('rate_point',
-vsprintf('%s điểm/%d người đánh giá', array(
-$this->model->getPointAverage($object, $objectId),
-$this->model->countRatedPoint($object, $objectId),
-))
-),
-);
-});
-}*/
 }
