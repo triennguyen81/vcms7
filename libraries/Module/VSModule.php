@@ -210,7 +210,7 @@ class VSModule extends VSModelBackend
      */
     public static function checkExist($moduleClass = '')
     {
-        $real = $this->checkInstall($moduleClass);
+        $real = self::getInstance()->checkInstall($moduleClass);
 
         if (!$real) {
             return VSVirtual::getInstance()->hasModule($moduleClass);

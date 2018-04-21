@@ -83,11 +83,13 @@ class VSRatePublicController extends VSControllerPublic
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
 
-            // If obejct has belong in wishlish, then remove it
+            // If object has belong in wishlish, then remove it
             if (($rateId = $this->model->inWishLish($user->getId(), $object, $objectId)) !== false) {
                 $this->model->start();
                 $this->model->delete($rateId);
                 $this->model->end();
+
+                return ['wishlish' => false];
             } else {
                 $data = array(
                     'user_id'     => $user->getId(),
@@ -99,6 +101,8 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->start();
                 $this->model->add($data);
                 $this->model->end();
+
+                return ['wishlish' => true];
             }
         });
     }
