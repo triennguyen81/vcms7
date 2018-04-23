@@ -182,12 +182,11 @@ class VSCartPublicController extends VSControllerPublic
             }
 
             if (($itemQuantity + $quantity) > VSSetting::s('cart_quantity_product_limit', 20)) {
-                $this->setErrors($this->lang->t(
+                VSAlert::setError($this->lang->t(
                     'cart_add_quantity_over_limit',
-                    "Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép."
+                    'Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép.'
                 ));
                 VSRedirect::to($this->request->vs(0));
-
             }
 
             // Add to cart

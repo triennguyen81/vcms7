@@ -7,7 +7,7 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once __DIR__ . DS . "VSCartEntity" . PHP_EXT;
+require_once __DIR__ . DS . 'VSCartEntity' . PHP_EXT;
 
 class VSCartModel
 {
@@ -59,6 +59,14 @@ class VSCartModel
                 }
 
                 continue;
+            }
+
+            if (($item->quantity() + $itemData) > VSSetting::s('cart_quantity_product_limit', 20)) {
+                VSAlert::setError(VSLanguagePublic::getInstance()->t(
+                    'cart_add_quantity_over_limit',
+                    'Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép.'
+                ));
+                $itemData = VSSetting::s('cart_quantity_product_limit', 20);
             }
 
             $item->setQuantity($itemData);
