@@ -242,7 +242,7 @@ class VSContactPublicController extends VSControllerPublic
         if(DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
             $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
-            $mail->setCc($toDevEmail, $toDevName);
+            $mail->addCc($toDevEmail, $toDevName);
         }
 
         $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_subject', 'Liên hệ từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');
