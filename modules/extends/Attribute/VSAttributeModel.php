@@ -474,11 +474,20 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectPrefix . 'object_id = ? ';
 
-        $data = $this->query($joinSql, array($moduleName, $objectId));
-
+        $data   = $this->query($joinSql, array($moduleName, $objectId));
         $values = array();
+
         foreach ($data as $row) {
-            $values[$row[$this->_objectPrefix . 'attribute_id']] = $row[$this->_objectPrefix . 'value'];
+            if (isset($values[$row[$this->_objectPrefix . 'attribute_id']])) {
+                if (!VSArray::valid($values[$row[$this->_objectPrefix . 'attribute_id']])) {
+                    $values[$row[$this->_objectPrefix . 'attribute_id']] = [$values[$row[$this->_objectPrefix . 'attribute_id']]];
+                }
+
+                $values[$row[$this->_objectPrefix . 'attribute_id']][] = $row[$this->_objectPrefix . 'value'];
+
+            } else {
+                $values[$row[$this->_objectPrefix . 'attribute_id']] = $row[$this->_objectPrefix . 'value'];
+            }
         }
 
         return $values;
@@ -519,16 +528,27 @@ class VSAttributeModel extends VSModelBackend
             $this->_objectPrefix . 'object_id'   => $objectId,
         );
         $arrValues = $arrBind = array();
+
         foreach ($values as $attributeId => $value) {
             if ($value === null) {
                 continue;
             }
 
-            $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
-            $data[$this->_objectPrefix . 'value']        = $value;
+            if (VSArray::valid($value)) {
+                foreach ($value as $attrItemId) {
+                    $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
+                    $data[$this->_objectPrefix . 'value']        = $attrItemId;
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?)';
+                    $arrValues = array_merge(array_values($data), $arrValues);
+                    $arrBind[] = '(?,?,?,?)';
+                }
+            } else {
+                $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
+                $data[$this->_objectPrefix . 'value']        = $value;
+
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?,?)';
+            }
         }
 
         $insertSql = 'INSERT INTO `' . $this->_tableObject . '` ' .

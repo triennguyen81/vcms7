@@ -178,6 +178,7 @@ class VSControllerBackend extends VSController
             $this->view->addGlobal('attributes', $attributes);
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($item));
+
             return;
         }
 
