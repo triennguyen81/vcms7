@@ -615,13 +615,13 @@ class VSProductPublicController extends VSControllerPublic
         if (isset($filters['tpl'])) {
             $template  = current($filters['tpl']);
             $themePath = $this->view->getPath();
-            $path      = $themePath . "Product" . DS . $template . VIEW_EXT;
+            $path      = $themePath . 'Product' . DS . $template . VIEW_EXT;
             if (!VSFile::exists($path)) {
-                $template = "filter";
+                $template = 'filter';
             }
 
         } else {
-            $template = "filter";
+            $template = 'filter';
         }
 
         $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
@@ -632,12 +632,15 @@ class VSProductPublicController extends VSControllerPublic
         if ($limit = $this->request->get('pagesize')) {
             $filters['limit'] = $limit;
         } else {
-            $filters['limit'] = VSSetting::s(VSRequest::vs(0) . "_filter_limit", 12);
+            $filters['limit'] = VSSetting::s(VSRequest::vs(0) . '_public_filter_limit', 12);
         }
 
         $filters['paging'] = true;
         $products          = $this->model->getAll($filters);
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_all_image', 0)) {
+            VSFileHandler::request('Product', VSArray::keys($products));
+        }
 
         // Get attributes that allow filters
         $attributes = array();
