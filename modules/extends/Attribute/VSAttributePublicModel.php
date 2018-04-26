@@ -245,8 +245,8 @@ class VSAttributePublicModel extends VSModelPublic
         }
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
-        'WHERE ' . $this->_groupDataFieldPrefix . 'group_id = ' . intval($groupId) . ' ' .
+        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableAttributeGroup . '.' . $this->_attributeGroupPrefix . 'attribute_id ' .
+        'WHERE ' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId) . ' ' .
         'AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
 
         $list = $this->query($joinSql);
