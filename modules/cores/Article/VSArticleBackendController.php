@@ -289,16 +289,18 @@ class VSArticleBackendController extends VSControllerBackend
                 }
 
                 if (false !== $article) {
-                    $updatedArticle = $this->model->edit($article->getId(), $data);
+                    // Assign for later use
+                    $articleId = $article->getId();
+                    $updatedArticle = $this->model->edit($articleId, $data);
                     // Set real path of article
-                    $realPath = $this->request->vs(0) . '/detail/' . $article->getId();
+                    $realPath = $this->request->vs(0) . '/detail/' . $articleId;
                     // Deleting cache
                     VSCache::delete($realPath);
                     // Get public URL
                     $publicURL = $languageCode . VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_edit_success', 'Bài viết <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
-                        $article->getTitle(), $article->getId(), $publicURL
+                        $article->getTitle(), $articleId, $publicURL
                     ));
 
                     if (VSSetting::s('path_auto_add', 1)) {
@@ -321,6 +323,12 @@ class VSArticleBackendController extends VSControllerBackend
                         $modelPath = VSModel::load('Path');
                         $modelPath->addPath($article);
                     }
+                }
+
+                // Add & edit both adding new hreflangs if specified
+                if(VSSetting::s('seo_enable_hreflang', 0)) {
+                    $modelSEO = VSModel::load('Seo');
+                    $modelSEO->addHrefLang('Article', $articleId, $data);
                 }
 
                 $this->model->end();
@@ -450,6 +458,11 @@ class VSArticleBackendController extends VSControllerBackend
 
             if (!empty(VSRequest::get('return'))) {
                 $arrData['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
+            }
+
+            if(VSSetting::s('seo_enable_hreflang', 0)) {
+                $modelSEO = VSModel::load('Seo');
+                $arrData['hreflangs'] = $modelSEO->getHrefLang($article);
             }
 
             VSFileHandler::request('Article', $article->getId());
