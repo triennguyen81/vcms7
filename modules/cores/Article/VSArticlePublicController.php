@@ -97,15 +97,15 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
-        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
-            $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
-        }
-
-        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
             // Getting recent articles
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
             $articles     = $this->model->virtualFilters(array($moduleName))
                 ->getRecent($limit, $loadCategory, array(), true);
+        }
+
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
+            $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
         }
 
         // Load attribute for articles

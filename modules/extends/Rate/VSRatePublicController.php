@@ -31,7 +31,8 @@ class VSRatePublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model = VSModel::load($this);
+        $this->model     = VSModel::load($this);
+        $this->modelUser = VSModel::load('User');
     }
 
     /**
@@ -39,9 +40,8 @@ class VSRatePublicController extends VSControllerPublic
      */
     public function checkLogin()
     {
-        $modelUser = VSModel::load('User');
-        if (!($user = $modelUser->getLoggedIn())) {
-            throw new VSException($this->lang->t('global_require_login', 'Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu'));
+        if (!($user = $this->modelUser->getLoggedIn())) {
+            return $this->lang->t('rate_require_login', 'Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu.');
         }
 
         return $user;
@@ -50,7 +50,12 @@ class VSRatePublicController extends VSControllerPublic
     public function postLike()
     {
         VSJson::process(function () {
-            $user     = $this->checkLogin();
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
 
@@ -79,7 +84,12 @@ class VSRatePublicController extends VSControllerPublic
     public function postWishList()
     {
         VSJson::process(function () {
-            $user     = $this->checkLogin();
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
 
@@ -110,7 +120,12 @@ class VSRatePublicController extends VSControllerPublic
     public function postPoint()
     {
         VSJson::process(function () {
-            $user     = $this->checkLogin();
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
             $point    = $this->request->post('point');

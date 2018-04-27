@@ -174,7 +174,7 @@ class VSEmailBackendController extends VSControllerBackend
         VSSetting::s('email_import_column_limit', 3);
 
         $groupModel = VSModel::load($this->model, 'Group');
-        $listGroups = $groupModel->getAll(false, VSSetting::s('email_groups_limit', 20));
+        $listGroups = $groupModel->getAll(false, VSSetting::s('email_groups_limit', 20), false);
         $emails     = $this->model->getAll();
 
         $groupModel = VSModel::load($this->model, 'Group');
