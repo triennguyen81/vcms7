@@ -77,3 +77,6 @@ $(document).ready(function(){
 {% if not article.getId %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
+{% if SETTING.s('seo_enable_hreflang', 0) %}
+{% include 'Article/form.js.hreflang.tpl' %}
+{% endif %}

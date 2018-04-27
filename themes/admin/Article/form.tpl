@@ -58,6 +58,11 @@
                         <a id="tab-article-products" href="#article-products" data-toggle="tab">{% lang article_tab_product = "Sản phẩm liên quan"%}</a>
                     </li>
                     {% endif %}
+                    {% if SETTING.s('seo_enable_hreflang',0) %}
+                    <li>
+                        <a id="tab-article-hreflang" href="#article-hreflang" data-toggle="tab">{% lang article_tab_hreflang = "Phiên bản ngôn ngữ"%}</a>
+                    </li>
+                    {% endif %}
                 </ul>
                 <div class="tab-content">
                     {% include 'Article/form.tab.info.tpl' %}
@@ -66,6 +71,7 @@
                     {% include 'Article/form.tab.attribute.tpl' %}
                     {% include 'Article/form.tab.related.tpl' %}
                     {% include 'Article/form.tab.product.tpl' %}
+                    {% include 'Article/form.tab.hreflang.tpl' %}
                 </div>
             </div>
         </div><!-- /.box-body -->

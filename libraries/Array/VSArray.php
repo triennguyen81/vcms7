@@ -171,7 +171,7 @@ class VSArray
         $count = 1;
         foreach ($array as $key => $value) {
             if ($count == $total) {
-                self::remove($array, $key);
+                self::remove($key, $array);
                 return $value;
             }
 
@@ -184,7 +184,7 @@ class VSArray
      * @param  array $array
      * @param  string $key
      */
-    public static function remove(&$array, $key)
+    public static function remove($key, &$array)
     {
         unset($array[$key]);
 
@@ -246,7 +246,7 @@ class VSArray
 
         foreach ($keys as $key) {
             if (self::hasKey($key, $array)) {
-                self::remove($array, $key);
+                self::remove($key, $array);
             }
 
         }
@@ -324,7 +324,7 @@ class VSArray
             if ($recursive && self::valid($element)) {
                 $element = self::removeNull($element, $recursive);
                 if (empty($element)) {
-                    self::remove($array, $key);
+                    self::remove($key, $array);
                 }
 
                 continue;
@@ -334,7 +334,7 @@ class VSArray
             }
 
             if (is_null($element) || $element == '') {
-                self::remove($array, $key);
+                self::remove($key, $array);
             }
 
         }

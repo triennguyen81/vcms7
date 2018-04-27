@@ -5,7 +5,7 @@
  * @package SEO
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
 
 class VSSeoInstall extends VSInstaller implements VSInstallerInterface
@@ -31,7 +31,7 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Search Engine Optimization');
         $this->_setDescription('Chức năng hỗ trợ tối ưu hoá cỗ máy tìm kiếm.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Setting');
@@ -53,6 +53,14 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả')
                 ->addIndex(array('language_id', 'path'))->unique()
+        ->addVersion('1.1')
+            ->addTable('seo_hreflangs')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('language_code')->setVarchar(8)->notNull()->addComment('Mã ngôn ngữ')
+                ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('Id đối tượng ngôn ngữ mặc định')
+                ->addColumn('alternative_id')->setInt(11)->unsigned()->notNull()->addComment('Id đối tượng alternative')
+                ->addIndex(['object_type', 'object_id'])
+                ->addIndex(['object_type', 'alternative_id'])
         ;
 
         parent::_init();

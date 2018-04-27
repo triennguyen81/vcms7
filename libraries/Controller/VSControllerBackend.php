@@ -50,6 +50,9 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('GLOBAL_ASSETS_URL', VS_GLOBAL_THEME_URL);
 
         $this->view->addGlobal('LANG', $this->lang);
+        // Get all enabled languages
+        $this->view->addGlobal('LANGUAGES', $this->lang->getAll(true));
+        
         $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
