@@ -5,7 +5,7 @@
  * @package Seoservice
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @since Seoservice 1.0
  */
 
 require_once __DIR__ . DS . 'autoload' . PHP_EXT;
@@ -296,7 +296,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
     public function index()
     {
-        $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $params = $this->request->get();
+        $filters = VSArray::removeKeys($params, ['vs', 'page']);
         $clients = $this->model->getAll($filters);
 
         $adminIds = array();

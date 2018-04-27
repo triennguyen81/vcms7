@@ -54,7 +54,7 @@ class VSSeoserviceModel extends VSModelBackend
      */
     public function addByName($name = '')
     {
-        $data['creator_id'] = $this->admin->getId();
+        $data['creator_id'] = $data['owner_id'] = $this->admin->getId();
         $data['name']       = $name;
 
         $id = parent::add($data);
@@ -69,7 +69,7 @@ class VSSeoserviceModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $creatorId          = VSAdmin::getInstance()->getAuthenticated()->getId();
+        $creatorId          = $this->admin->getId();
         $data['creator_id'] = $creatorId;
         $data['owner_id']   = $creatorId;
 
@@ -110,7 +110,7 @@ class VSSeoserviceModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->admin   = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin   = VSAdmin::getAuthenticated();
     }
 
     public function getSimpleList()
