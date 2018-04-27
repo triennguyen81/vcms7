@@ -10,7 +10,6 @@
  * @since 7.0
  */
 
-require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
 require_once __DIR__ . DS . 'VSCustomTag' . PHP_EXT;
 
 class VSView
@@ -28,9 +27,9 @@ class VSView
     private static $__metaDescription = '';
     private static $__metaKeyword     = '';
     private static $__canonical       = '';
-    private static $__ampURL = '';
+    private static $__ampURL          = '';
 
-    public static $output             = '';
+    public static $output = '';
 
     public function getPath()
     {
@@ -287,13 +286,13 @@ class VSView
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
 
             $canonicalDomain = VSSetting::s('google_amp_canonical_domain', '');
-            if(VSGoogleAmp::isValid() && !empty($canonicalDomain)) {
-                $ampDomain = VSSetting::s('google_amp_domain');
-                self::$__ampURL = self::$__canonical;
+            if (VSGoogleAmp::isValid() && !empty($canonicalDomain)) {
+                $ampDomain         = VSSetting::s('google_amp_domain');
+                self::$__ampURL    = self::$__canonical;
                 self::$__canonical = str_replace($ampDomain, $canonicalDomain, self::$__canonical);
             }
 
-            if(VSGoogleAmp::isEnabled()) {
+            if (VSGoogleAmp::isEnabled()) {
                 self::$__ampURL = str_replace(VSRequest::host(), VSGoogleAmp::host(), self::$__canonical);
             }
 

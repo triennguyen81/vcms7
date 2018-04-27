@@ -1,6 +1,6 @@
 <?php
 
-class VSQuocanhConverter {
+class VSQuocanhConverter implements VSCustomToolInterface {
     public function run($controller) {
         $page = intval($controller->request->get('page'));
         if($page < 1) $page = 1;

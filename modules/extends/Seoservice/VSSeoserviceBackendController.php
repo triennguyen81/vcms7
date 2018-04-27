@@ -312,6 +312,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Sending a request to review the quotation
+     */
+    public function requestReviewQuotation() {
+
+    }
+
     public function downloadQuotation()
     {
         $websiteId     = $this->request->vs(2);
@@ -359,7 +366,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
 
         $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'))
-            ->getStyle('C2:J'.($rowCount-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+            ->getStyle('C2:J'.($rowCount-1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
         $fileName = $website->getDomain() . ' - ' . $this->lang->t('seoservice_quotation_excel_filename', 'Báo giá SEO');
         VSFileTypeExcel::download($fileName, $excel);
     }

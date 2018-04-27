@@ -31,7 +31,8 @@ class VSRatePublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model = VSModel::load($this);
+        $this->model     = VSModel::load($this);
+        $this->modelUser = VSModel::load('User');
     }
 
     /**
@@ -39,9 +40,8 @@ class VSRatePublicController extends VSControllerPublic
      */
     public function checkLogin()
     {
-        $modelUser = VSModel::load('User');
-        if (!($user = $modelUser->getLoggedIn())) {
-            throw new VSException($this->lang->t('global_require_login', 'Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu'));
+        if (!($user = $this->modelUser->getLoggedIn())) {
+            return $this->lang->t('rate_require_login', 'Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu.');
         }
 
         return $user;
@@ -50,7 +50,12 @@ class VSRatePublicController extends VSControllerPublic
     public function postLike()
     {
         VSJson::process(function () {
-            $user     = $this->checkLogin();
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
 
@@ -60,9 +65,45 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->delete($rateId);
                 $this->model->end();
             } else {
-                $data = array(
+                $data = [
                     'user_id'     => $user->getId(),
                     'type'        => VSRateType::LIKE,
+                    'object_type' => $object,
+                    'object_id'   => $objectId,
+                ];
+
+                $this->model->start();
+                $this->model->add($data);
+                $this->model->end();
+            }
+
+            return ['like' => $this->model->countLikeByObject($object, $objectId)];
+        });
+    }
+
+    public function postWishList()
+    {
+        VSJson::process(function () {
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
+            $object   = $this->request->post('object');
+            $objectId = $this->request->post('object_id');
+
+            // If object has belong in wishlish, then remove it
+            if (($rateId = $this->model->inWishLish($user->getId(), $object, $objectId)) !== false) {
+                $this->model->start();
+                $this->model->delete($rateId);
+                $this->model->end();
+
+                return ['wishlish' => false];
+            } else {
+                $data = array(
+                    'user_id'     => $user->getId(),
+                    'type'        => VSRateType::WISHLIST,
                     'object_type' => $object,
                     'object_id'   => $objectId,
                 );
@@ -70,16 +111,21 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->start();
                 $this->model->add($data);
                 $this->model->end();
-            }
 
-            return array('like' => $this->model->countLikeByObject($object, $objectId));
+                return ['wishlish' => true];
+            }
         });
     }
 
     public function postPoint()
     {
         VSJson::process(function () {
-            $user     = $this->checkLogin();
+            $user = $this->checkLogin();
+
+            if (!($user instanceof VSUserEntity)) {
+                return ['status' => false, 'message' => $user, 'login' => true];
+            }
+
             $object   = $this->request->post('object');
             $objectId = $this->request->post('object_id');
             $point    = $this->request->post('point');
@@ -120,42 +166,4 @@ class VSRatePublicController extends VSControllerPublic
             );
         });
     }
-
-    /*public function point()
-{
-VSJson::process(function () {
-$user     = $this->checkLogin();
-$object   = $this->request->get('object');
-$objectId = $this->request->get('object_id');
-$point    = $this->request->get('point');
-$rate     = $this->model->getPoint($user, $object, $objectId);
-// If user has rated point, then update new point
-if (($rate = $this->model->getPoint($user, $object, $objectId)) !== false) {
-$this->model->start();
-$this->model->updatePoint($rate->getId(), $point);
-$this->model->end();
-} else {
-$data = array(
-'user_id'     => $user->getId(),
-'type'        => VSRateType::POINT,
-'object_type' => $object,
-'object_id'   => $objectId,
-);
-
-$this->model->start();
-$rateId = $this->model->add($data);
-$this->model->addPoint($rateId, $point);
-$this->model->end();
-}
-
-return array(
-'message' => $this->lang->t('rate_point',
-vsprintf('%s điểm/%d người đánh giá', array(
-$this->model->getPointAverage($object, $objectId),
-$this->model->countRatedPoint($object, $objectId),
-))
-),
-);
-});
-}*/
 }

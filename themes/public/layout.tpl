@@ -27,6 +27,8 @@
             <meta name="robots" content="noindex">
         {% endif %}
         <base href="{{ ROOT_URL }}" >
+        {% include 'partials/fb.opengraph.tpl' %}
+        {% include 'partials/twitter.card.tpl' %}
         {% include 'partials/link.rel.tpl' %}
         {% if SETTING.s('global_favicon_url') is not empty %}
             <link rel="shortcut icon" href="{{ BASE_URL }}favicon.ico" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">

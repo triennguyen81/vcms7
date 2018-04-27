@@ -393,7 +393,7 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            if (VSSetting::s('article_separated_virtual_search', 1) && !empty($title) && !empty($cateIds)) {
+            if (VSSetting::s('article_separated_virtual_search', 1) && (!empty($title) || !empty($cateIds))) {
                 $extra['virtual'] = $this->request->vs(0);
             }
 
@@ -441,7 +441,14 @@ class VSArticleBackendController extends VSControllerBackend
         $articleId = intval($this->request->vs(2));
 
         try {
-            $article    = $this->model->getItem($articleId);
+            $article = $this->model->getItem($articleId);
+
+            // Permission checking
+            $admin = VSAdmin::getAuthenticated();
+            if (!$admin->hasPermission(VSRequest::vs(0) . '/editAll') && $admin->getId() != $article->getAuthorId()) {
+                VSRedirect::to('permission/denied');
+            }
+
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
             $arrData = array(

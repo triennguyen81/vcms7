@@ -29,11 +29,11 @@
      public function __construct()
      {
          // These must be declared, the latest info of module
-         $this->_setTitle("Chấm công");
-         $this->_setDescription("Module quản lý chấm công và Check in/Check out nhân viên.");
+         $this->_setTitle('Chấm công');
+         $this->_setDescription('Module quản lý chấm công và Check in/Check out nhân viên.');
          $this->_setClass($this);
-         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-         $this->_setCMSVersion("7.5"); // Compatible version of CMS
+         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+         $this->_setCMSVersion('7.5'); // Compatible version of CMS
          $this->_setDependencies(array('Admin'));
          parent::__construct();
      }
@@ -43,12 +43,12 @@
          // Adding menu
          $this->addMenu('Chấm công', 'attendance')->setIcon('user-plus')
              ->addMenu('Check in/Check out', 'attendance/index')->setIcon('user-plus')
-             ->addMenu('Danh sách nhân viên', 'attendance/list')->setIcon('users')
+             ->addMenu('Danh sách nhân viên', 'attendance/all')->setIcon('users')
              ;
          // Adding settings
 
          // Table schema
-         $this->_installerData->addVersion("1.0")
+         $this->_installerData->addVersion('1.0')
              ->addTable('attendances')->setPrimaryKey('id')->setInt(11)->unsigned()
                  ->addColumn('creator_id')->setInt(11)->unsigned()->notNull()->addComment('Id người tạo')
                  ->addColumn('user_id')->setInt(11)->unsigned()->notNull()->addComment('Id người điểm danh')
@@ -64,7 +64,12 @@
                  ->addIndex('creator_id')
                  ->addIndex('user_id')
                  ->addForeignKey('creator_id', 'id', 'admin')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-
+            ->addTable('attendance_valid_internal_ids')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
+                ->addColumn('sid')->setVarchar(32)->addComment('Id để valiadate')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('sid')->unique()
+                ->addForeignKey('user_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
          ;
 
          parent::_init();

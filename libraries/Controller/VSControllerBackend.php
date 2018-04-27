@@ -82,6 +82,11 @@ class VSControllerBackend extends VSController
             $totalNewContacts += $modelBooking->countByStatus();
         }
 
+        if (VSSetting::s('banner_show_not_approved', 0)) {
+            // Load count banner's image that not approved yet
+            $totalNewContacts['banner'] = VSModel::load('File')->countNotApproved('Banner');
+        }
+
         $this->view->addGlobal('totalNewContact', $totalNewContacts);
     }
 
@@ -176,6 +181,7 @@ class VSControllerBackend extends VSController
             $this->view->addGlobal('attributes', $attributes);
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($item));
+
             return;
         }
 
@@ -323,6 +329,15 @@ class VSControllerBackend extends VSController
             $model = current($args);
         }
 
+        if (!VSNumber::valid($itemId)) {
+            $itemId       = $this->request->vs(3);
+            $extendMethod = $this->request->vs(2);
+
+            if (!empty($extendMethod)) {
+                $model = VSModel::load($this->model, $extendMethod);
+            }
+        }
+
         try {
             $item  = $model->getItem($itemId);
             $title = $this->lang->t('global_object', 'Đối tượng');
@@ -351,10 +366,15 @@ class VSControllerBackend extends VSController
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
     {
-        $postData = $this->request->post();
+        $postData     = $this->request->post();
+        $extendMethod = $this->request->vs(2);
 
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
+        }
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
         }
 
         if (isset($postData['action_multi_change_order'])) {
@@ -444,7 +464,7 @@ class VSControllerBackend extends VSController
         }
 
         if (!empty(VSRequest::get('return'))) {
-            VSRedirect::to(VSURL::baseAdmin() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', '') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to(VSRequest::get('return'));
         }
 
         VSRedirect::to(VSRequest::vs(0) . $urlSuffix . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
@@ -498,9 +518,10 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null)
+    protected function _checkRequestId($model = null, $requestVS = 2)
     {
-        $id = intval($this->request->vs(2));
+        $requestVS = intval($requestVS);
+        $id        = intval($this->request->vs($requestVS));
 
         if (empty($id)) {
             return false;
@@ -528,24 +549,29 @@ class VSControllerBackend extends VSController
         // Get the module name
         $moduleName = VSModule::parseName($this);
         // Get all items for index listing
-        $items = $this->model->getAll(array(
+        $items = $this->model->getAll([
             'paging' => true,
-        ));
+        ]);
 
-        $this->view->render($moduleName . '/index', array(
+        $this->view->render($moduleName . '/index', [
             'items' => $items,
-        ));
+        ]);
     }
 
     public function postUpdateField($model = '')
     {
+        $id           = $this->request->post('pk');
+        $name         = $this->request->post('name');
+        $value        = $this->request->post('value');
+        $extendMethod = $this->request->vs(2);
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
+        }
+
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
         }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
 
         try {
             $newValue = $model->updateField($id, $name, $value);

@@ -357,10 +357,10 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $id         - Attribute id.
      * @param  mixed  $objectType - String of object name or instance of object.
      * @param  integer $objectId   - Object id.
-     * @param  string  $value      - Value.
+     * @param  mixed   $values      - String value or array of itemIds.
      * @return boolean
      */
-    public function editValue($id = 0, $object = null, $objectId = 0, $value = '')
+    public function editValue($id = 0, $object = null, $objectId = 0, $values)
     {
         if (empty($id) || empty($object)) {
             throw new VSException(__METHOD__ . ' - Attribute id or object type is empty');
@@ -380,64 +380,59 @@ class VSAttributeModel extends VSModelBackend
         $objectId   = intval($objectId);
 
         // if attribute type is having item type
-        if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
+        if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM) && VSArray::valid($values)) {
+            $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
+            'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
+            'AND ' . $this->_objectPrefix . 'object_id=? ' .
+            'AND ' . $this->_objectPrefix . 'attribute_id=?';
+
+            $result = $this->query($sql, array($moduleName, $objectId, $attribute->getId()));
+            if ($result === false) {
+                throw new VSException(__METHOD__ . ' - An error occur while deleting attribute object value');
+            }
+
             // if value empty then delete attribute object value
-            if (empty($value)) {
-                $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
-                'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
-                'AND ' . $this->_objectPrefix . 'object_id=? ' .
-                'AND ' . $this->_objectPrefix . 'attribute_id=?';
-
-                $result = $this->query($sql, array($moduleName, $objectId, $attribute->getId()));
-                if ($result === false) {
-                    throw new VSException(__METHOD__ . ' - An error occur while deleting attribute object value');
-                }
-
+            if (empty($values)) {
                 return true;
             }
 
-            try {
-                $item  = $this->_modelItem->getItem($value);
-                $value = $item->getId();
-            } catch (VSException $e) {
-                $value = $this->_modelItem->addOne(array(
-                    'attribute_id' => $attribute->getId(),
-                    'title'        => $value,
-                ));
-            }
-        }
+            foreach ($values as $itemId) {
+                try {
+                    $item = $this->_modelItem->getItem($itemId);
+                } catch (VSException $e) {
+                    $newItemId = $this->_modelItem->addOne(array(
+                        'attribute_id' => $attribute->getId(),
+                        'title'        => $value,
+                    ));
 
-        $count = $this->count(
-            $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
-            ' AND ' . $this->_objectPrefix . 'object_id=' . intval($objectId) .
-            ' AND ' . $this->_objectPrefix . 'attribute_id=' . $attribute->getId()
-            , $this->_tableObject);
-
-        if ($count < 1) {
-            $data = array(
-                $this->_objectPrefix . 'object_type'  => $moduleName,
-                $this->_objectPrefix . 'object_id'    => $objectId,
-                $this->_objectPrefix . 'attribute_id' => $id,
-                $this->_objectPrefix . 'value'        => $value,
-            );
-
-            $result = $this->insert($data, $this->_tableObject);
-
-            if ($result === false) {
-                throw new VSException(__METHOD__ . ' - Error while inserting new value');
+                    $values[] = $newItemId;
+                }
             }
 
-            return true;
-        }
+            $this->addObjectValues($moduleName, $objectId, [$attribute->getId() => $values]);
+        } else {
+            $count = $this->count(
+                $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
+                ' AND ' . $this->_objectPrefix . 'object_id=' . intval($objectId) .
+                ' AND ' . $this->_objectPrefix . 'attribute_id=' . $attribute->getId()
+                , $this->_tableObject);
 
-        $result = $this->update(array($this->_objectPrefix . 'value' => $value), array(
-            $this->_objectPrefix . 'object_type'  => $moduleName,
-            $this->_objectPrefix . 'object_id'    => $objectId,
-            $this->_objectPrefix . 'attribute_id' => $id,
-        ), '', $this->_tableObject);
+            if ($count < 1) {
+                $data = [
+                    $this->_objectPrefix . 'object_type'  => $moduleName,
+                    $this->_objectPrefix . 'object_id'    => $objectId,
+                    $this->_objectPrefix . 'attribute_id' => $id,
+                    $this->_objectPrefix . 'value'        => $values,
+                ];
 
-        if ($result === false) {
-            throw new VSException(__METHOD__ . ' - Error while updating attribute value');
+                $result = $this->insert($data, $this->_tableObject);
+            } else {
+                $result = $this->update([$this->_objectPrefix . 'value' => $values], [
+                    $this->_objectPrefix . 'object_type'  => $moduleName,
+                    $this->_objectPrefix . 'object_id'    => $objectId,
+                    $this->_objectPrefix . 'attribute_id' => $id,
+                ], '', $this->_tableObject);
+            }
         }
 
         return true;
@@ -474,11 +469,20 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectPrefix . 'object_id = ? ';
 
-        $data = $this->query($joinSql, array($moduleName, $objectId));
-
+        $data   = $this->query($joinSql, array($moduleName, $objectId));
         $values = array();
+
         foreach ($data as $row) {
-            $values[$row[$this->_objectPrefix . 'attribute_id']] = $row[$this->_objectPrefix . 'value'];
+            if (isset($values[$row[$this->_objectPrefix . 'attribute_id']])) {
+                if (!VSArray::valid($values[$row[$this->_objectPrefix . 'attribute_id']])) {
+                    $values[$row[$this->_objectPrefix . 'attribute_id']] = [$values[$row[$this->_objectPrefix . 'attribute_id']]];
+                }
+
+                $values[$row[$this->_objectPrefix . 'attribute_id']][] = $row[$this->_objectPrefix . 'value'];
+
+            } else {
+                $values[$row[$this->_objectPrefix . 'attribute_id']] = $row[$this->_objectPrefix . 'value'];
+            }
         }
 
         return $values;
@@ -519,16 +523,27 @@ class VSAttributeModel extends VSModelBackend
             $this->_objectPrefix . 'object_id'   => $objectId,
         );
         $arrValues = $arrBind = array();
+
         foreach ($values as $attributeId => $value) {
             if ($value === null) {
                 continue;
             }
 
-            $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
-            $data[$this->_objectPrefix . 'value']        = $value;
+            if (VSArray::valid($value)) {
+                foreach ($value as $attrItemId) {
+                    $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
+                    $data[$this->_objectPrefix . 'value']        = $attrItemId;
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?)';
+                    $arrValues = array_merge(array_values($data), $arrValues);
+                    $arrBind[] = '(?,?,?,?)';
+                }
+            } else {
+                $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
+                $data[$this->_objectPrefix . 'value']        = $value;
+
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?,?)';
+            }
         }
 
         $insertSql = 'INSERT INTO `' . $this->_tableObject . '` ' .

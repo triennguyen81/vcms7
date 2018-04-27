@@ -35,7 +35,7 @@ class VSFileModel extends VSFile
 
     public function getByName($name = '')
     {
-        $data = $this->first(array(), array(
+        $data = $this->first([], array(
             $this->_fieldPrefix . 'name' => $name,
         ));
 
@@ -56,9 +56,9 @@ class VSFileModel extends VSFile
         return $this->count($this->_fieldPrefix . 'name = ' . $this->doQuote($name)) > 0;
     }
 
-    public function updateData(VSEntity $file, $objectType, $itemId, $group, $data = array())
+    public function updateData(VSEntity $file, $objectType, $itemId, $group, $data = [])
     {
-        $updateData = array();
+        $updateData = [];
         // $object     = VSVirtual::translateModule($objectType);
 
         foreach ($data as $k => $v) {
@@ -96,11 +96,11 @@ class VSFileModel extends VSFile
         }
     }
 
-    public function getFeatured($types = array(), $object = '', $objectIds = array())
+    public function getFeatured($types = [], $object = '', $objectIds = [])
     {
         $objectIds = VSArray::removeNull($objectIds);
         if (empty($object) || empty($objectIds)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
@@ -111,7 +111,7 @@ class VSFileModel extends VSFile
             AND fd.' . $this->_prefixData . 'featured = 1';
         $data = $this->query($sql);
 
-        $listFileData = array();
+        $listFileData = [];
         foreach ($data as $row) {
             $file = $this->parseEntity($row);
             if (isset($types[$file->getTypeId()])) {
@@ -125,10 +125,47 @@ class VSFileModel extends VSFile
         return $listFileData;
     }
 
-    public function getData($types = array(), $object = '', $objectIds = array())
+    public function countNotApproved($object = '', $objectIds = [])
+    {
+        if (empty($object)) {
+            return 0;
+        }
+
+        $objectType = VSModule::parseName($object);
+
+        if (empty($objectIds)) {
+            $sqlWhere = $this->_prefixData . 'object_type =' . $this->doQuote($objectType) . ' AND ' . $this->_prefixData . 'is_approved = 0';
+
+            if (!empty($objectId)) {
+                $sqlWhere .= ' AND ' . $this->_prefixData . 'object_id =' . intval($objectId);
+            }
+
+            return $this->count($sqlWhere, $this->_tableData);
+        }
+
+        $sql = 'SELECT * FROM ' . $this->_tableData . '
+            WHERE ' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
+            AND ' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+        $list = $this->query($sql);
+
+        $listFileData = [];
+        foreach ($list as $row) {
+            if (!isset($listFileData[$row[$this->_prefixData . 'group']][$row[$this->_prefixData . 'object_id']])) {
+                $listFileData[$row[$this->_prefixData . 'group']][$row[$this->_prefixData . 'object_id']] = 0;
+            }
+
+            if (!$row[$this->_prefixData . 'is_approved']) {
+                $listFileData[$row[$this->_prefixData . 'group']][$row[$this->_prefixData . 'object_id']] += 1;
+            }
+        }
+
+        return $listFileData;
+    }
+
+    public function getData($types = [], $object = '', $objectIds = [])
     {
         if (empty($object) || empty($objectIds)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
@@ -144,7 +181,7 @@ class VSFileModel extends VSFile
         $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';
         $data = $this->query($sql);
 
-        $listFileData = array();
+        $listFileData = [];
         foreach ($data as $row) {
             $file = $this->parseEntity($row);
             if (isset($types[$file->getTypeId()])) {
@@ -178,6 +215,7 @@ class VSFileModel extends VSFile
             $fileHandler->addFeatureds($object, $featuredFiles);
         }
 
+        // Loading the request
         foreach ($fileHandler->getRequested() as $object => $objectIds) {
             $files = $this->getData($types, $object, $objectIds);
             if (empty($files)) {
@@ -185,6 +223,17 @@ class VSFileModel extends VSFile
             }
 
             $fileHandler->adds($object, $files);
+        }
+
+        // Loading the not approved request
+        foreach ($fileHandler->getRequestedNotApprove() as $object => $objectIds) {
+            $notApprovedFiles = $this->countNotApproved($object, $objectIds);
+
+            if (empty($notApprovedFiles)) {
+                continue;
+            }
+
+            $fileHandler->addNotApproveds($object, $notApprovedFiles);
         }
     }
 
@@ -227,17 +276,17 @@ class VSFileModel extends VSFile
      * @param  array $fileIds - List of files' id.
      * @return array          - List of VSFileData.
      */
-    public function loadDataByIds($fileIds = array(), $initData = array())
+    public function loadDataByIds($fileIds = [], $initData = [])
     {
         if (empty($fileIds)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $fileIds) . ')';
         $data = $this->query($sql);
 
-        $listFileData = array();
+        $listFileData = [];
         foreach ($data as $row) {
             $file = $this->parseEntity($row);
 
@@ -258,7 +307,7 @@ class VSFileModel extends VSFile
      * @param  VSEntity $item
      * @return array - List of files & their data loaded.
      */
-    public function loadData($objectType, $objectId, $group = '', $filters = array())
+    public function loadData($objectType, $objectId, $group = '', $filters = [])
     {
         $conditions   = [];
         $conditions[] = 'fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
@@ -280,7 +329,7 @@ class VSFileModel extends VSFile
 
         $data = $this->query($sql);
 
-        $listFileData = array();
+        $listFileData = [];
         foreach ($data as $row) {
             $file                          = $this->parseEntity($row);
             $fileData                      = new VSFileData($file, $row);
@@ -290,7 +339,7 @@ class VSFileModel extends VSFile
         return $listFileData;
     }
 
-    public function addData(VSEntity $item, $dataFiles = array())
+    public function addData(VSEntity $item, $dataFiles = [])
     {
         if (empty($dataFiles)) {
             return;
@@ -373,7 +422,7 @@ class VSFileModel extends VSFile
      * @param  array  $fileIds
      * @return boolean
      */
-    public function moveToFolder(VSFileFolderEntity $folder, $fileIds = array())
+    public function moveToFolder(VSFileFolderEntity $folder, $fileIds = [])
     {
         $sqlUpdate = 'UPDATE ' . $this->_tableName . ' SET ' . $this->_fieldPrefix . 'folder_id = ?
             WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $fileIds) . ')';
@@ -434,7 +483,7 @@ class VSFileModel extends VSFile
      * @param  array $data
      * @return VSFileEntity
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data['name'])) {
             throw new VSException('Tên file rỗng', 'file_add_empty_name');
@@ -454,13 +503,13 @@ class VSFileModel extends VSFile
      * @param  VSFileFolderEntity $folder
      * @return array - List of VSFileEntity
      */
-    public function getByFolder(VSFileFolderEntity $folder, $filters = array())
+    public function getByFolder(VSFileFolderEntity $folder, $filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableType . ' t
             ON t.' . $this->_prefixType . 'id = f.' . $this->_fieldPrefix . 'type_id';
 
-        $conditions   = array();
+        $conditions   = [];
         $conditions[] = 'f.' . $this->_fieldPrefix . 'folder_id = ' . $folder->getId();
 
         if (!empty($filters['ignore_ids'])) {
@@ -475,14 +524,16 @@ class VSFileModel extends VSFile
 
         // Default start index
         $start = 0;
-        if(!empty($filters['start'])) $start = $filters['start'];
+        if (!empty($filters['start'])) {
+            $start = $filters['start'];
+        }
 
         $pageSize = 30;
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions).' LIMIT '.$start.',30';
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . ' ORDER BY ' . $this->_primaryKey . ' DESC LIMIT ' . $start . ',30';
         $data = $this->query($sql);
 
-        $files = array();
+        $files = [];
         foreach ($data as $row) {
             $file = $this->parseEntity($row);
             $type = $this->modelType->parseEntity($row);
@@ -524,7 +575,7 @@ class VSFileModel extends VSFile
      * @param  array  $filters
      * @return array - List of VSFileEntity
      */
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT f.*, t.* FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableType . ' t
@@ -551,14 +602,14 @@ class VSFileModel extends VSFile
         }
 
         if (true === $isSearch && empty($conditions)) {
-            return array();
+            return [];
         }
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
 
         $data = $this->query($sql);
 
-        $files = array();
+        $files = [];
         foreach ($data as $row) {
             $file = $this->parseEntity($row);
             $type = $this->modelType->parseEntity($row);

@@ -586,12 +586,21 @@ class VSArticlePublicModel extends VSModelPublic
     public function searchTitle($keyword = '', $extra = [])
     {
         $filters = array(
-            'status' => 1,
-            'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            'status >=' => 1,
+            'lang'      => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
+
         $filters = VSArray::merge($filters, $extra);
 
-        return $this->search($keyword, array('title'), $filters);
+        if (VSSetting::s(VSRequest::vs(0) . '_public_search_intro', 0)) {
+            $filters['like_columns'][] = 'intro';
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_search_content', 0)) {
+            $filters['like_columns'][] = 'content';
+        }
+
+        return $this->search($keyword, ['title'], $filters);
     }
 
     public function getAll($filters = [])

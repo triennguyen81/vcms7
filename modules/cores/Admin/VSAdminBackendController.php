@@ -452,7 +452,7 @@ class VSAdminBackendController extends VSControllerBackend
 
                 // Send email
                 $mail = VSMail::getInstance();
-                $mail->setTo($data['email'])
+                $mail->addTo($data['email'])
                     ->setSubject($this->lang->t('admin_forgotpass_email_subject', 'Phục hồi mật khẩu'))
                     ->setMessage($message);
                 $mail->send();
@@ -676,8 +676,8 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                $data['group_ids'] = $this->request->post('group_ids');
-                $data['role_ids']  = $this->request->post('role_ids');
+                $data['group_ids'] = empty(VSRequest::post('group_ids')) ? [] : VSRequest::post('group_ids');
+                $data['role_ids']  = empty(VSRequest::post('role_ids')) ? [] : VSRequest::post('role_ids');
 
                 // Begining transaction
                 $this->model->start();

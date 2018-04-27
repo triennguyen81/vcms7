@@ -17,7 +17,7 @@ class VSSystem {
 	 */
 	public static function init() {
 		// Initialize session
-		VSSession::start();
+		VSSession::init();
 		// Enable VSDebug (tracy)
 		VSDebug::enable();
 		VSAlert::load();

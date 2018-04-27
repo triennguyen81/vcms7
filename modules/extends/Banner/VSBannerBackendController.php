@@ -74,7 +74,8 @@ class VSBannerBackendController extends VSControllerBackend
             'list' => $list,
         );
 
-        VSFileHandler::requestFeatured('Banner', VSArray::keys($list));
+        VSFileHandler::requestFeatured('Banner', VSArray::keys($list))
+            ->requestNotApproved('Banner', VSArray::keys($list));
 
         $this->view->render('Banner/index', $outputData);
     }

@@ -59,7 +59,7 @@ if (defined('VS_INSTALL')) {
     define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
 }
 
-define('BASE_URL', $_SERVER['REQUEST_SCHEME'].'://' . $_SERVER['HTTP_HOST'] . LOCAL_URL); // Base URL
+define('BASE_URL', $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . LOCAL_URL); // Base URL
 define('VS_URI', '?vs='); // VS URI
 define('BASE_ADMIN_URL', BASE_URL . BASE_ADMIN); // Base Admin Url
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS); // Vendor path constant
@@ -84,4 +84,5 @@ define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS); // Upload path constant
 define('VS_UPLOAD_URL', BASE_URL . 'uploads/'); // Upload url
 define('VS_UPLOAD_FILE_PATH', VS_UPLOAD_PATH . 'files' . DS); // Upload files path constant
 define('VS_UPLOAD_FILE_URL', VS_UPLOAD_URL . 'files/'); // Upload files url
-require_once __DIR__.DS.'site.constants'.PHP_EXT;
+
+require_once 'site.constants' . PHP_EXT;

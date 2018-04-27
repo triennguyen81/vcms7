@@ -19,7 +19,10 @@
                     <option value="{{ item }}">Lần {{ item }}</option>
                     {% endfor %}
                 </select>
-                <a class="btn btn-primary" href="{{ MODULE_URL }}downloadquotation/{{ website.getId }}/{{ (prices|first).getTime }}"><i class="fa fa-download"></i> {% lang seoservice_download_quotation = 'Tải báo giá' %}</a>
+                <div class="btn-group">
+                    <a class="btn btn-primary" href="{{ MODULE_URL }}downloadquotation/{{ website.getId }}/{{ (prices|first).getTime }}"><i class="fa fa-download"></i> {% lang seoservice_quotation_download = 'Tải' %}</a>
+                    <a class="btn btn-warning" href="{{ MODULE_URL }}requestreviewquotation/{{ website.getId }}/{{ (prices|first).getTime }}" title="Gửi yêu cầu xét duyệt"><i class="fa fa-check"></i> {% lang seoservice_quotation_request_review = 'Yêu cầu duyệt' %}</a>
+                </div>
             </div>
         </div>
         <div class="box-body table-responsive">

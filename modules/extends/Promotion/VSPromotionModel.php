@@ -17,14 +17,14 @@ class VSPromotionModel extends VSModelBackend
     protected $_primaryKey  = 'promotions_id';
     protected $_fieldPrefix = 'promotions_';
 
-    protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
+    /*protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
     protected $_objectPrefix = 'promotions_objects_';
 
     protected $_tableCouponCode  = TABLE_PREFIX . 'promotion_coupon_codes';
     protected $_couponCodePrefix = 'promotion_coupon_codes_';
 
     protected $_tableLog  = TABLE_PREFIX . 'promotion_logs';
-    protected $_logPrefix = 'promotion_logs_';
+    protected $_logPrefix = 'promotion_logs_';*/
 
     protected $_promotions = array();
 

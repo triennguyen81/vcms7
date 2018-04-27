@@ -9,9 +9,11 @@
  * @since VCMS 7.5, 1.0
  */
 
-require_once __DIR__.DS.'VSAttendanceHandler'.PHP_EXT;
+require_once __DIR__ . DS . 'VSAttendance' . PHP_EXT;
+require_once __DIR__ . DS . 'VSAttendanceHandler' . PHP_EXT;
 
-class VSAttendanceBackendController extends VSControllerERP {
+class VSAttendanceBackendController extends VSControllerERP
+{
     private static $__instance = null;
 
     /**
@@ -33,83 +35,173 @@ class VSAttendanceBackendController extends VSControllerERP {
         $this->model = VSModel::load($this);
     }
 
-    public function changeStatus() {
+    public function postAddAttend()
+    {
+        $data = $this->validate->run($this->request->post(), array(
+            'user_id' => 'required', // Just make sure, it's already filled by dropdown
+            'note'    => 'required|min_len,10',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        $clientLanIp = $this->request->post('client_lan_ip');
+        $ipCheck     = $this->validate->isValid(['client_lan_ip' => $clientLanIp], ['client_lan_ip' => 'valid_ip']);
+        if (true !== $ipCheck) {
+            $errors[] = $this->lang->t('attendance_add_attend_invalid', 'Dữ liệu điểm danh không hợp lệ. Vui lòng liên hệ người quản trị.');
+        }
+
+        if (empty($errors)) {
+            try {
+                $this->model->start();
+                $attendance = $this->model->additionalAttend($data);
+                $this->model->end();
+
+                if ($attendance->isCheckIn()) {
+                    $text = 'Check in';
+                    $time = $attendance->checkInTime();
+                } else {
+                    $text = 'Check out';
+                    $time = $attendance->checkOutTime();
+                }
+
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('attendance_add_attending_success', 'Bạn đã <b>%s</b> cho thời điểm <b>%s</b>!'),
+                    $text, $time->format('d/m/Y H:i')
+                ));
+
+                if ($attendance->getStatus() == 0) {
+                    VSAlert::setInfo(VSString::format(
+                        $this->lang->t('attendance_add_awaiting_approve', '<b><u>Lưu ý</u>:</b> <b>%s</b> của bạn đang chờ xét duyệt.'),
+                        $text
+                    ));
+                }
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+        }
+
+        VSRedirect::to('attendance/index');
+    }
+
+    public function changeStatus()
+    {
         $attendanceId = $this->request->vs(2);
 
         try {
             $attendance = $this->model->getItem($attendanceId);
 
-            $status = $attendance->getStatus()?0:1;
+            $status = $attendance->getStatus() ? 0 : 1;
             $this->model->updateField($attendance->getId(), 'status', $status);
 
             $actionText = 'Check out';
-            if(empty($attendance->getEndTime())) {
+            if (empty($attendance->getEndTime())) {
                 $actionText = 'Check in';
             }
 
-            if(empty($status)) {
+            if (empty($status)) {
                 VSAlert::setSuccess(VSString::format(
                     $this->lang->t('attendance_status_disapprove_success', '%s của <b>%s</b> đã được chuyển sang trạng thái chờ duyệt!'),
-                    $actionText, $attendance->user()->getFirstName().' '.$attendance->user()->getLastName()
+                    $actionText, $attendance->user()->getFirstName() . ' ' . $attendance->user()->getLastName()
                 ));
-            }
-            else {
+            } else {
                 VSAlert::setSuccess(VSString::format(
                     $this->lang->t('attendance_status_approve_success', '%s của <b>%s</b> đã được duyệt thành công!'),
-                    $actionText, $attendance->user()->getFirstName().' '.$attendance->user()->getLastName()
+                    $actionText, $attendance->user()->getFirstName() . ' ' . $attendance->user()->getLastName()
                 ));
             }
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('attendance/list');
+        VSRedirect::to('attendance/all');
     }
 
-    public function all() {
-        $attendances = $this->model->getAll();
+    public function all()
+    {
+        $filters = $this->request->get();
+        // Set date time range
+        $startDate = $this->request->get('start_date');
+        if (empty($startDate)) {
+            // Start time should be beginning time of current month by default
+            $dtStart = VSDateTime::startOfMonth();
+        } else {
+            $dtStart = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $startDate);
+        }
+
+        $endDate = $this->request->get('end_date');
+        if (empty($endDate)) {
+            // End time should be the current time by default
+            $dtEnd = VSDateTime::create();
+        } else {
+            $dtEnd = VSDateTime::createFromFormat(VSDateTime::DB_DATE, $endDate);
+        }
+
+        $filters['dt_start'] = $dtStart;
+        $filters['dt_end']   = $dtEnd;
+
+        $attendances = $this->model->getAll($filters);
 
         $this->view->render('Attendance/list', array(
-            'attendances' => $attendances
+            'startTime'   => $dtStart,
+            'endTime'     => $dtEnd,
+            'attendances' => $attendances,
         ));
     }
 
-    public function postAttend() {
-        VSJson::process(function() {
-            $isCheckedIn = true;
-
+    public function postAttend()
+    {
+        VSJson::process(function () {
             $data = $this->request->post();
 
             $attendance = $this->model->attend($data);
 
             $result['html'] = $this->view->render('Attendance/attend.message', array(
-                'attendance' => $attendance
+                'attendance' => $attendance,
             ), false);
 
             return $result;
         });
     }
 
-    public function panel() {
-        VSJson::process(function() {
+    public function panel()
+    {
+        VSJson::process(function () {
             $attendance = $this->model->getTodayAttending();
 
             $result['html'] = $this->view->render('Attendance/panel', array(
                 'attendanceHandler' => VSAttendanceHandler::getInstance(),
-                'attendance' => $attendance
+                'attendance'        => $attendance,
             ), false);
 
             return $result;
         });
     }
 
-    public function index() {
-        $attendance = $this->model->getTodayAttending();
+    public function index()
+    {
+        $attendance    = null;
+        $attendanceSid = false;
+        // Get URL setting for internal validation api
+        $apiURL = VSSetting::s('attendance_validate_api_url', 'http://localapi.tony.com/');
 
-        $this->view->make(array(
-            'attendanceHandler' => VSAttendanceHandler::getInstance(),
-            'attendance' => $attendance
-        ));
+        try {
+            $attendance = $this->model->getTodayAttending();
+            // Intilize session for validation
+            $modelAttendanceId = VSModel::load($this->model, 'ValidInternalId');
+            $attendanceSid     = $modelAttendanceId->init();
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $this->view->make([
+            // 'attendanceHandler' => VSAttendanceHandler::getInstance(),
+            'attendance'    => $attendance,
+            'apiURL'        => $apiURL,
+            'attendanceSid' => $attendanceSid,
+        ]);
     }
 }

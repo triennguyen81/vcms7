@@ -5,7 +5,8 @@
  * @package Contact
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
+ * @since VCMS 7.0, Contact 1.0
  */
 
 class VSContactPublicController extends VSControllerPublic
@@ -151,10 +152,16 @@ class VSContactPublicController extends VSControllerPublic
             $errors = $this->validate->getErrors($this);
         }
 
-        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) && !VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
-        } elseif (!VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) && !empty($data['captcha'])) {
-            $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
+            if(!VSCaptcha::verify($data['captcha'])) {
+                $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
+            }
+        } else {
+            if (!empty($data['captcha'])) {
+                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+            } elseif(!VSSession::isLaterThanStart(5)) {
+                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+            }
         }
 
         if (empty($errors)) {
@@ -164,20 +171,7 @@ class VSContactPublicController extends VSControllerPublic
                 $this->model->end();
 
                 if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
-                    $contact = $this->model->getItem($contactId);
-
-                    if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                        VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
-                    }
-                    // Send notification to admin email
-                    $mail = VSMail::getInstance();
-                    $mail->setTo(VSSetting::s(VSRequest::vs(0) . '_admin_email', 'tuananh@vietsol.net'), VSSetting::s(VSRequest::vs(0) . '_admin_name', 'BQT Website'));
-                    $mail->setCC($contact->getEmail(), $contact->getName());
-                    $mail->setSubject($postData['title']);
-                    $mail->setMessage($this->view->render('Contact/email.notify', array(
-                        'contact' => $contact,
-                    ), false));
-                    $mail->send();
+                    $this->_notifyAdmin($contactId);
                 }
 
                 $message = $this->lang->t(VSRequest::vs(0) . '_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
@@ -216,5 +210,47 @@ class VSContactPublicController extends VSControllerPublic
                 'captcha'        => $captcha->imageURL(),
             ));
         }
+    }
+
+    public function _notifyAdmin($contactId) {
+        if(empty($contactId)) return;
+
+        $contact = $this->model->getItem($contactId);
+
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
+        }
+
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
+            $toEmail = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
+
+            $toName = '';
+            if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', '')))  {
+                $toName = VSSetting::s(VSRequest::vs(0) . '_admin_name', '');
+            }
+        }
+        else {
+            $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
+            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+        }
+
+        $mail->addTo($toEmail, $toName);
+        // Just for developer debug
+        if(DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_subject', 'Liên hệ từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Contact/email.notify.admin', [
+            'contact' => $contact,
+        ], false));
+
+        return $mail->send();
     }
 }

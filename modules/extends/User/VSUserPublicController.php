@@ -201,7 +201,7 @@ class VSUserPublicController extends VSControllerPublic
             $modelPasswordReset->add($resetData);
 
             $mail = VSMail::getInstance();
-            $mail->setTo($user->getEmail(), $user->getName());
+            $mail->addTo($user->getEmail(), $user->getName());
             $mail->setSubject(
                 $this->lang->t('user_forgot_password_email_title', "Phục hồi mật khẩu") .
                 " - " . VSSetting::s('global_website_name', "Viet Solution")
@@ -448,7 +448,7 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($errors)) {
             VSAlert::setError($errors);
             VSSessionFlash::set('register_data', $this->request->post());
-            VSSessionFlash::set('register_error_message', $errors);
+            VSSessionFlash::set('register_error_messages', $errors);
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -466,7 +466,7 @@ class VSUserPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSSession::set('register_data', $this->request->post());
-            VSSession::set('register_error_message', $e->message());
+            VSSession::set('register_error_messages', $e->message());
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -482,7 +482,7 @@ class VSUserPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $errorMsg = $this->lang->t('user_register_auto_login_error', "Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ") . $this->request->post('email');
             VSAlert::setError($errorMsg);
-            VSSession::set('register_error_message', $errorMsg);
+            VSSession::set('register_error_messages', $errorMsg);
             VSRedirect::to(VSRequest::referrer());
         }
 

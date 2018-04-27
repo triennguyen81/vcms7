@@ -938,8 +938,8 @@ class VSOrderPublicController extends VSControllerPublic
             ), false);
 
             $mail = VSMail::getInstance();
-            $mail->setTo($order->getEmail(), $order->getName());
-            $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+            $mail->addTo($order->getEmail(), $order->getName());
+            $mail->addTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
 
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {
@@ -952,7 +952,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'tuananh@vietsol.net');
                 }
 
-                $mail->setTo($areaEmail, 'Sapa Kitchen');
+                $mail->addTo($areaEmail, 'Sapa Kitchen');
             }
 
             $subject = VSSetting::s('order_email_title', 'Thông tin đặt hàng') . ": " . $order->getCode();

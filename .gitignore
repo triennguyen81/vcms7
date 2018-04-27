@@ -1,3 +1,4 @@
+.htaccess
 .idea/*
 *.lock
 /cache
@@ -22,6 +23,7 @@
 !/themes/admin
 !/themes/global
 !/themes/public*
+!/themes/amp*
 !/themes/vendor*
 !/themes/customtags*
 exchange-detail.php
@@ -36,3 +38,6 @@ exchange-detail.php
 /livechat
 /livechat/*
 .DS_Store
+/vendor/.gitignore
+/vendor/autoload.php
+/customdata

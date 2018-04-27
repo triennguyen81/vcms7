@@ -23,7 +23,42 @@ var $formUserSearchData = {
 $(document).ready(function(){
     $vsAdmin.selectSearch($formUserSearchData);
 });
-{% if isSearch %}
+/**
+ * Delete sharing request
+ */
+$('#credential-request').on('click', '.btn-delete-request', function() {
+    var $btn = $(this);
+
+    $vsAdmin.post('{{ MODULE_URL }}deletesharerequest', {
+        data: { requestId: $(this).data('id') },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $btn.parents('tr').remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+/**
+ * Accept sharing request
+ */
+$('#credential-request').on('click', '.btn-accept-request', function(){
+    var $btn = $(this);
+
+    $vsAdmin.post('{{ MODULE_URL }}acceptsharerequest', {
+        data: { requestId: $(this).data('id') },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $btn.parents('tr').remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+
+{% if not item.isSharedToMe and not item.isOwner(ADMIN) %}
 $('.btn-share-request').click(function(){
     var $btn = $(this);
 
@@ -89,5 +124,33 @@ $('.btn-copy').click(function(){
     var $content = $($(this).data('target')).text();
     $vsAdmin.copyToClipboard($content);
     $(this).addClass('tooltipped').addClass('tooltipped-s');
+});
+
+$('body').on('submit', '#frm-credential-share', function(e) {
+    e.preventDefault();
+
+    $vsAdmin.post('{{ MODULE_URL }}share', {
+        data: $(this).serialize(),
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $('#modal-ajax').modal('hide');
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
+$('body').on('click','.share-btn-delete', function() {
+    var $btnDelete = $(this);
+    $vsAdmin.post('{{ MODULE_URL }}deleteshare', {
+        data: { shareId: $(this).data('id') },
+        success: function($response) {
+            $btnDelete.parents('tr').remove();
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
 });
 </script>

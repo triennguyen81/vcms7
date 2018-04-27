@@ -10,8 +10,6 @@
  * @since VCMS 7.0, Facebook 1.0
  */
 
-require_once VS_VENDOR_PATH . 'Facebook/autoload.php';
-
 class VSFacebook
 {
     private static $__instance = null;

@@ -281,6 +281,13 @@ class VSInstallerData
         $this->__disconnectDB();
     }
 
+    public function setForeignKeyCheck($set = 1)
+    {
+        $set = intval($set);
+
+        $this->__pdo->exec('SET FOREIGN_KEY_CHECKS = ' . $set);
+    }
+
     public function uninstall()
     {
         // Getting tables
@@ -290,6 +297,9 @@ class VSInstallerData
         if (VSArray::count($tables) < 1) {
             return true;
         }
+
+        // Do not check foreign key constraints
+        $this->setForeignKeyCheck(0);
 
         // First getting reference tables in foreign key
         $refTables = array();
@@ -309,6 +319,8 @@ class VSInstallerData
         try {
             $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
         } catch (PDOException $e) {
+            // Specify to check foreign key constraints (this is the default)
+            $this->setForeignKeyCheck(1);
             $this->__errorMsgs[] = $e->getMessage();
             return false;
         }
@@ -316,6 +328,8 @@ class VSInstallerData
         $refKeyTables = array_intersect($keyTables, $refTables);
         $dropResult   = $this->__dropRefTables($refKeyTables);
         if ($dropResult === false) {
+            // Specify to check foreign key constraints (this is the default)
+            $this->setForeignKeyCheck(1);
             return false;
         }
 
@@ -326,9 +340,13 @@ class VSInstallerData
         try {
             $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
         } catch (PDOException $e) {
+            // Specify to check foreign key constraints (this is the default)
+            $this->setForeignKeyCheck(1);
             $this->__errorMsgs[] = $e->getMessage();
             return false;
         }
+
+        $this->setForeignKeyCheck(1);
 
         return true;
     }
@@ -496,7 +514,9 @@ class VSInstallerData
         }
 
         foreach ($versionKeys as $version) {
-            if(!isset($this->__modifyColumns[$version])) continue;
+            if (!isset($this->__modifyColumns[$version])) {
+                continue;
+            }
 
             foreach ($this->__modifyColumns[$version] as $table => $columns) {
                 // Check if the table exists
@@ -725,10 +745,10 @@ class VSInstallerData
             $result = $alterResult;
         }
 
-        if(!empty($this->__dropIndexs)) {
-            // foreach ($this->__dropIndexs as $table => $indexs) {
-            //     $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
-            // }
+        if (!empty($this->__dropIndexs)) {
+            foreach ($this->__dropIndexs as $table => $indexs) {
+                $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
+            }
         }
 
         // Update tables
@@ -947,18 +967,21 @@ class VSInstallerData
                 }
             }
 
-            if(!empty($columnStrings)) {
-                $sqlTable          = $this->__getQuery('alter_table');
+            if (!empty($columnStrings)) {
+                $sqlTable = $this->__getQuery('alter_table');
 
-                if($this->__fulltextCount > 1) {
+                if ($this->__fulltextCount > 1) {
                     $fulltextCount = 0;
 
-                    foreach($columnStrings as $key => $columnString) {
-                        if($fulltextCount == $this->__fulltextCount) break;
-                        if(VSString::has($columnString, 'ADD FULLTEXT')) {
+                    foreach ($columnStrings as $key => $columnString) {
+                        if ($fulltextCount == $this->__fulltextCount) {
+                            break;
+                        }
+
+                        if (VSString::has($columnString, 'ADD FULLTEXT')) {
                             $fulltextCount++;
 
-                            if($fulltextCount > 1) {
+                            if ($fulltextCount > 1) {
                                 $this->__queries[] = sprintf($sqlTable, $table, $columnString);
                                 unset($columnStrings[$key]);
                             }
@@ -2169,10 +2192,15 @@ class VSInstallerData
     /**
      * Shortcut of status field.
      */
-    public function addStatus()
+    public function addStatus($defaultValue = 1)
     {
         return $this->addColumn('status')
-            ->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Bật | Tắt)');
+            ->setTinyInt(1)->notNull()->defaultValue($defaultValue)->addComment('Tình trạng (Bật | Tắt)');
+    }
+
+    public function addOrder($defaultValue = 0)
+    {
+        return $this->addColumn('order')->setInt(11)->unsigned()->defaultValue($defaultValue)->addComment('Thứ tự');
     }
 
     /**
@@ -2196,10 +2224,10 @@ class VSInstallerData
     /**
      * Shortcut to add is_deleted field.
      */
-    public function addIsDeleted()
+    public function addIsDeleted($defaultValue = 0)
     {
         return $this->addColumn('is_deleted')
-            ->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Trạng thái xoá/thùng rác')
+            ->setTinyInt(1)->unsigned()->notNull()->defaultValue($defaultValue)->addComment('Trạng thái xoá/thùng rác')
             ->addIndex('is_deleted');
     }
 

@@ -155,6 +155,7 @@ class VSPathBackendController extends VSControllerBackend
 
             $items = $model->getAll(array(
                 'module' => $moduleName,
+                'status' => true,
                 'paging' => true,
             ));
 

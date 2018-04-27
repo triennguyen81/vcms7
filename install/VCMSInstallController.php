@@ -76,7 +76,6 @@ class VCMSInstallController
     public function __construct()
     {
         $this->request = VSRequest::getInstance();
-        $this->session = VSSession::getInstance();
         $this->view    = VSView::getInstance($this, VS_INSTALL_PATH, VS_CACHE_PATH . "install");
 
         $this->view->addGlobal('INSTALL_THEME_URL', BASE_URL . 'install/Themes/');
@@ -136,7 +135,7 @@ class VCMSInstallController
     {
         try {
             $coreModules    = VSModule::getCores();
-            $checkedModules = $this->session->get('checked_modules');
+            $checkedModules = VSSession::get('checked_modules');
             $extendModules  = array_diff($checkedModules, $coreModules);
 
             $moduleModel = VSModel::load('VSModuleModel');
@@ -147,8 +146,8 @@ class VCMSInstallController
 
             // Creating admin user
             $adminData = array(
-                'email'      => $this->session->get('admin_email'),
-                'password'   => $this->session->get('admin_password'),
+                'email'      => VSSession::get('admin_email'),
+                'password'   => VSSession::get('admin_password'),
                 'first_name' => 'Admin',
                 'status'     => '1',
             );
@@ -167,8 +166,8 @@ class VCMSInstallController
 
     public function setting()
     {
-        $webName    = $this->session->get('website_name');
-        $webAddress = $this->session->get('website_address');
+        $webName    = VSSession::get('website_name');
+        $webAddress = VSSession::get('website_address');
 
         VSSetting::s('global_website_name', $webName);
         VSSetting::s('global_base_url', $webAddress);
@@ -298,7 +297,7 @@ class VCMSInstallController
             $this->__modules[$moduleName] = $installer;
         }
 
-        $this->session->set('checked_modules', array_keys($this->__modules));
+        VSSession::set('checked_modules', array_keys($this->__modules));
     }
 
     private function __addMenus($installer)
@@ -565,12 +564,12 @@ class VCMSInstallController
             }
         }
 
-        $this->session->set('dbb_host', $dbbHost);
-        $this->session->set('dbb_name', $dbbName);
-        $this->session->set('dbb_user', $dbbUser);
-        $this->session->set('dbb_pass', $dbbPass);
-        $this->session->set('dbp_user', $dbpUser);
-        $this->session->set('dbp_pass', $dbpPass);
+        VSSession::set('dbb_host', $dbbHost);
+        VSSession::set('dbb_name', $dbbName);
+        VSSession::set('dbb_user', $dbbUser);
+        VSSession::set('dbb_pass', $dbbPass);
+        VSSession::set('dbp_user', $dbpUser);
+        VSSession::set('dbp_pass', $dbpPass);
 
         if ($testDB === false) {
             $this->redirect('database');
@@ -598,10 +597,10 @@ class VCMSInstallController
     public function database()
     {
         // Backend database
-        $dbbHost = $this->session->get('dbb_host');
-        $dbbName = $this->session->get('dbb_name');
-        $dbbUser = $this->session->get('dbb_user');
-        $dbbPass = $this->session->get('dbb_pass');
+        $dbbHost = VSSession::get('dbb_host');
+        $dbbName = VSSession::get('dbb_name');
+        $dbbUser = VSSession::get('dbb_user');
+        $dbbPass = VSSession::get('dbb_pass');
         // Check if data is in session
         if (!empty($dbbName)) {
             $data['dbb_name'] = $dbbName;
@@ -616,8 +615,8 @@ class VCMSInstallController
         }
 
         // Public database
-        $dbpUser = $this->session->get('dbp_user');
-        $dbpPass = $this->session->get('dbp_pass');
+        $dbpUser = VSSession::get('dbp_user');
+        $dbpPass = VSSession::get('dbp_pass');
         // Check if data is in session
         if (!empty($dbpUser)) {
             $data['dbp_user'] = $dbpUser;
@@ -662,10 +661,10 @@ class VCMSInstallController
         }
 
         // All valid? Just store to session for using later
-        $this->session->set('website_name', $webName);
-        $this->session->set('website_address', $webAddress);
-        $this->session->set('admin_email', $adminEmail);
-        $this->session->set('admin_password', $adminPassword);
+        VSSession::set('website_name', $webName);
+        VSSession::set('website_address', $webAddress);
+        VSSession::set('admin_email', $adminEmail);
+        VSSession::set('admin_password', $adminPassword);
 
         if ($valid === false) {
             $this->redirect();
@@ -676,9 +675,9 @@ class VCMSInstallController
 
     public function index()
     {
-        $webName       = $this->session->get('website_name');
-        $adminEmail    = $this->session->get('admin_email');
-        $adminPassword = $this->session->get('admin_password');
+        $webName       = VSSession::get('website_name');
+        $adminEmail    = VSSession::get('admin_email');
+        $adminPassword = VSSession::get('admin_password');
 
         if (!empty($webName)) {
             $data['website_name'] = $webName;
@@ -692,7 +691,7 @@ class VCMSInstallController
             $data['admin_password'] = $adminPassword;
         }
 
-        $webAddress = $this->session->get('website_address');
+        $webAddress = VSSession::get('website_address');
 
         if (empty($webAddress)) {
             $webAddress = 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'];

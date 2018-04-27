@@ -60,15 +60,15 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array  $range - List of range (min,max).
      * @return array        - List of VSProductEntity.
      */
-    public function getByPriceRange($range = array(), $filters = array())
+    public function getByPriceRange($range = [], $filters = [])
     {
         if (empty($range)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ';
 
-        $condition = array();
+        $condition = [];
         if (!empty($filters['attribute_groups'])) {
             $modelAttribute      = VSModel::load('Attribute');
             $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
@@ -148,7 +148,7 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array   $filters        - Data filters.
      * @return array                   - List of VSProductEntity.
      */
-    public function getByAttributeValue(VSAttributeEntity $attribute, $value = '', $filters = array())
+    public function getByAttributeValue(VSAttributeEntity $attribute, $value = '', $filters = [])
     {
         if (empty($value)) {
             throw new VSException(__METHOD__ . ' - Object, attribute id or item value is empty');
@@ -158,7 +158,7 @@ class VSProductPublicModel extends VSModelPublic
             LEFT JOIN ' . $this->_tableAttributeObject . ' ao
                 ON p.' . $this->_primaryKey . ' = ao.' . $this->_prefixAttributeObject . 'object_id';
 
-        $condition = array();
+        $condition = [];
         // Main condition filter
         $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
             AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_prefixAttributeObject . 'attribute_id = ' . $attribute->getId() . '
@@ -202,6 +202,12 @@ class VSProductPublicModel extends VSModelPublic
 
         $products = $this->parseEntities($data);
 
+        if (!empty($filters['load_category'])) {
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+        }
+
         return $products;
     }
 
@@ -211,10 +217,10 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array   $attributeItemIds - List of attribute items' id.
      * @return array                    - List of min price (object_id => min_price).
      */
-    public function getMinPriceOfAttributeItem($attributeId = 0, $attributeItemIds = array())
+    public function getMinPriceOfAttributeItem($attributeId = 0, $attributeItemIds = [])
     {
         if (empty($attributeId) || empty($attributeItemIds)) {
-            return array();
+            return [];
         }
 
         $prefixAttributeObject = 'attributes_objects_';
@@ -229,7 +235,7 @@ class VSProductPublicModel extends VSModelPublic
             ) ap GROUP BY ap.' . $prefixAttributeObject . 'value';
 
         $data   = $this->query($sql);
-        $result = array();
+        $result = [];
         foreach ($data as $row) {
             $result[$row['object_id']] = $row['min_price'];
         }
@@ -242,7 +248,7 @@ class VSProductPublicModel extends VSModelPublic
      * @param array $objects
      * @return array - List of objects after loaded related products.
      */
-    public function loadRelatedProducts($objects = array())
+    public function loadRelatedProducts($objects = [])
     {
         if (empty($objects)) {
             return;
@@ -312,12 +318,12 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
-    public function getByIds($productIds = array(), $filters = array())
+    public function getByIds($productIds = [], $filters = [])
     {
         $productIds = VSArray::parseInt($productIds);
 
         if (empty($productIds)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
@@ -356,15 +362,15 @@ class VSProductPublicModel extends VSModelPublic
         return $products;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ';
 
-        $condition = array();
+        $condition = [];
         /**
          * Build condition
          */
-        $condition   = array();
+        $condition   = [];
         $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
         ' AND p.' . $this->_fieldPrefix . 'status = 1';
 
@@ -482,7 +488,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Assign sort
-        $sort = array();
+        $sort = [];
         if (!empty($filters['sort'])) {
             $sort = $filters['sort'];
             unset($filters['sort']);
@@ -505,7 +511,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Attribute filters
-        $subSql       = array();
+        $subSql       = [];
         $subSqlString = '';
         if (!empty($filters)) {
             $modelAttribute = VSModel::load('Attribute');
@@ -582,11 +588,12 @@ class VSProductPublicModel extends VSModelPublic
 
     /**
      * Get recently updated products.
-     * @param  integer $limit
-     * @param  integer $ignoreId
+     * @param integer $limit
+     * @param array   $ignoreId
+     * @param bool    $loadCategory
      * @return array - List of VSProductEntity
      */
-    public function getRecent($limit = 0, $ignoreId = 0)
+    public function getRecent($limit = 0, $ignoreIds = [], $loadCategory = false)
     {
         $filters = array(
             'sort'       => array('order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'),
@@ -598,10 +605,16 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         if (!empty($ignoreId)) {
-            $filters['ignore_ids'] = array($ignoreId);
+            $filters['ignore_ids'] = $ignoreIds;
         }
 
         $products = $this->getAll($filters);
+
+        if ($loadCategory) {
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
+            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+        }
 
         return $products;
     }
@@ -612,13 +625,13 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array  $categories - List of VSCategoryEntity.
      * @return array - List of VSProductEntity.
      */
-    public function loadByCategories($categories = array(), $limit = 10)
+    public function loadByCategories($categories = [], $limit = 10)
     {
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
-        $sql = array();
+        $sql = [];
         foreach ($categories as $categoryId => $category) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p
                 LEFT JOIN ' . $this->_tableCategory . ' co
@@ -648,13 +661,13 @@ class VSProductPublicModel extends VSModelPublic
      * @param array - List of VSCategoryEntity.
      * @return array - List of VSProductEntity stored in top level categories's id.
      */
-    public function loadByTopLevelCategories($categories = array(), $limit = 10)
+    public function loadByTopLevelCategories($categories = [], $limit = 10)
     {
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
-        $levels           = array();
+        $levels           = [];
         $previousParentId = 0;
         foreach ($categories as $category) {
             if ($category->isRoot()) {
@@ -671,7 +684,7 @@ class VSProductPublicModel extends VSModelPublic
 
         }
 
-        $sql = array();
+        $sql = [];
         foreach ($levels as $categoryId => $categoryIds) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->_tableCategory . ' co ' .
@@ -705,11 +718,11 @@ class VSProductPublicModel extends VSModelPublic
      * @param  boolean $loadCategory load categories in result return or not
      * @return array                 return array of object product entity
      */
-    public function getByCategoryIds($ids = array(), $filters = array())
+    public function getByCategoryIds($ids = [], $filters = [])
     {
         if (empty($ids)) {
             VSDebug::logError('Get product by category in public error: category id is empty.');
-            return array();
+            return [];
         }
 
         $limit = 12;
@@ -728,7 +741,7 @@ class VSProductPublicModel extends VSModelPublic
         ' LEFT JOIN ' . $this->_tableCategory . ' co' .
         ' ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
-        $condition   = array();
+        $condition   = [];
         $condition[] = 'p.' . $this->_fieldPrefix . 'status = 1
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
@@ -797,7 +810,7 @@ class VSProductPublicModel extends VSModelPublic
         ));
 
         if (empty($products)) {
-            return array();
+            return [];
         }
 
         return $products;
@@ -812,7 +825,7 @@ class VSProductPublicModel extends VSModelPublic
         $viewedProducts = VSCookie::get(self::VIEWED);
 
         if (!is_array($viewedProducts)) {
-            $viewedProducts = array();
+            $viewedProducts = [];
         }
 
         if (!in_array($productId, $viewedProducts)) {
@@ -851,7 +864,7 @@ class VSProductPublicModel extends VSModelPublic
         ' AND ' . $this->__objectPrefix . 'object_type=?';
 
         $data = $this->query($sql, array($productId, 'Article'));
-        $ids  = array();
+        $ids  = [];
 
         foreach ($data as $v) {
             $ids[] = $v[$this->__objectPrefix . 'object_id'];

@@ -37,10 +37,38 @@ var $vs = {
         sessionStorage.poppedUp = 1;
     },
     /**
+     * Ajax calling with get method.
+     * @return {boolean}
+     */
+    get: function($url, $options) {
+        $.get($url, $options.data)
+        .done(function($response) {
+            if(false == $response.status) {
+                if($vsSystem.isFunction($options.fail)) {
+                    $options.fail($response);
+                }
+            }
+            else {
+                if($vsSystem.isFunction($options.success)) {
+                    $options.success($response);
+                }
+                return true;
+            }
+        })
+        .fail(function( $jqXHR, $textStatus ) {
+            var $response = { jqXHR: $jqXHR, message: $textStatus };
+            $options.fail($response);
+        });
+
+        return false;
+    },
+    /**
      * Ajax calling with post method.
      * @return {boolean}
      */
     post: function($url, $options) {
+        $options.method = 'POST';
+
         $.post($url, $options.data)
         .done(function($response) {
             if(false == $response.status) {

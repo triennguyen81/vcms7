@@ -26,7 +26,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Email nhận tin");
         $this->_setDescription("Module quản lý thông tin đăng ký nhận tin của khách hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Category');
@@ -37,9 +37,10 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Email nhận tin', 'email')->setIcon('envelope-o')
-        ->addMenu('Danh sách email', 'email')->setIcon('list')
+        ->addMenu('Danh sách email', 'email/index')->setIcon('list')
+        ->addMenu('Danh sách nhóm', 'email/groups')->setIcon('object-group')
         ->addMenu('Tác vụ gửi email', 'email/tasks')->setIcon('tasks')
-        ->addMenu('Danh sách hủy đăng ký', 'unsubscribes')->setIcon('list')
+        ->addMenu('Danh sách hủy đăng ký', 'email/unsubscribes')->setIcon('list')
         ;
 
         // Table schema
@@ -69,6 +70,27 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('send_fail')->setText()->addComment('Danh sách email gửi thất bại')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
+        ->addVersion('1.3')
+            ->addTable('emails')
+                ->addIndex('email')->unique()
+            ->addTable('email_groups')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addTitle('Tiêu đề nhóm', 128)
+                ->addDescription('Mô tả nhóm')
+                ->addStatus()
+                ->addCreatedAt()->addUpdatedAt()
+            ->addTable('emails_groups')
+                ->addColumn('email_id')->setInt(11)->unsigned()
+                ->addColumn('group_id')->setInt(11)->unsigned()
+                ->addForeignKey('email_id', 'id', 'emails')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('group_id', 'id', 'email_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex(['email_id','group_id'])->unique()
+            ->addTable('email_tasks_groups')
+                ->addColumn('task_id')->setInt(11)->unsigned()
+                ->addColumn('group_id')->setInt(11)->unsigned()
+                ->addForeignKey('task_id', 'id', 'email_tasks')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('group_id', 'id', 'email_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex(['task_id','group_id'])->unique()
         ;
 
         parent::_init();

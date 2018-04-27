@@ -6,7 +6,6 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.3
  * @since VCMS 7.0, Model 1.0
  */
 
@@ -157,9 +156,11 @@ class VSModelBackend extends VSModel
                 // if attribute type is having item type
                 if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
                     try {
-                        $attrItem = $attributeItemModel->getItem($data['attribute_' . $attribute->getId()]);
+                        foreach ($data['attribute_' . $attribute->getId()] as $itemId) {
+                            $attrItem = $attributeItemModel->getItem($itemId);
 
-                        $data['attribute_' . $attribute->getId()] = $attrItem->getId();
+                            $attributeValues[$attribute->getId()][] = $attrItem->getId();
+                        }
                     } catch (VSException $e) {
                         $data['attribute_' . $attribute->getId()] = $attributeItemModel->addOne(array(
                             'attribute_id' => $attribute->getId(),
@@ -168,7 +169,10 @@ class VSModelBackend extends VSModel
                     }
                 }
 
-                $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                if (!isset($attributeValues[$attribute->getId()])) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                }
+
                 continue;
             }
 

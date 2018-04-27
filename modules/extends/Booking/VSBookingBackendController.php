@@ -187,7 +187,7 @@ class VSBookingBackendController extends VSControllerBackend
 
         $info       = VSRequest::post();
         $this->mail = VSMail::getInstance();
-        $this->mail->setTo($info['email'], $info['name']);
+        $this->mail->addTo($info['email'], $info['name']);
         $this->mail->setSubject($this->lang->t(VSRequest::vs(0) . '_reply_subject', '[Viet Solution] Trả lời liên hệ'));
         $this->mail->setMessage($info['reply']);
 

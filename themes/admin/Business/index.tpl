@@ -1,8 +1,26 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock %}
+
+{% block custom_css %}{% endblock %}
+
 {% block header %}{% lang business_index_header = "Doanh nghiệp/Chi nhánh/Văn phòng" %} {% endblock %}
+
 {% block body %}
+<div class="col-md-12">
+    <div class="box collapsed-box">
+        <div class="box-header">
+            <i class="fa fa-filter text-light-blue"></i>
+            <h3 class="box-title">{% lang business_filter = 'Bộ lọc' %}</h3>
+
+            <div class="btn-group btn-group-xs pull-right">
+                <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            {% include 'Business/search.form.tpl' %}
+        </div>
+    </div>
+</div>
+
 <div class="col-md-12">
     <form id="frm-business-list" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
@@ -52,7 +70,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-amount-asc"></i></button>
+                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
             </div>
             {% include 'partials/paging.tpl' %}

@@ -38,7 +38,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Newsletter', 'newsletter')->setIcon('newspaper-o')
         ->addMenu('Email đăng ký', 'email')->setIcon('envelope-o')
-        ->addMenu('Danh sách', 'newsletter')->setIcon('list')
+        ->addMenu('Danh sách', 'newsletter/index')->setIcon('list')
         ->addMenu('Danh mục', 'category/index/newsletter')->setIcon('list-alt')
         ->addMenu('Cấu hình', 'setting/newsletter')->setIcon('cog')
         ;

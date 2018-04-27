@@ -48,8 +48,10 @@
       <div class="col-lg-4">
           <!-- /.box-right-->
           {% include "Dashboard/news.tpl" %}
-        {% include "Dashboard/analytic.tpl" %}
-        {% include "Dashboard/members.tpl" %}
+          {% include "Dashboard/analytic.tpl" %}
+          {% if ADMIN.hasPermission('dashboard/view/admins') %}
+               {% include "Dashboard/members.tpl" %}
+          {% endif %}
         {% include "Dashboard/host.tpl" %}
         {# include "Dashboard/vscontact.tpl" #}
       </div>

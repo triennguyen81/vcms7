@@ -8,9 +8,6 @@
  * @version 1.0
  */
 
-if(TRACY_USE_PHAR) require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
-else require_once VS_VENDOR_PATH . 'tracy' . DS . 'src'.DS.'tracy'.PHP_EXT;
-
 use Tracy\Debugger;
 
 class VSDebug
@@ -53,3 +50,26 @@ class VSDebug
         echo Debugger::timer($string);
     }
 }
+
+// Added for kint alias
+function ddd(...$vars)
+{
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'ddd';
+
+function vt(...$vars)
+{
+    if (empty($_GET['vstest'])) {
+        return;
+    }
+
+    if (Kint::$enabled_mode !== true) {
+        Kint::$enabled_mode = true;
+    }
+
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'vt';

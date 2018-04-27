@@ -7,9 +7,10 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen Viet
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.3
  * @since VCMS 7.0, Session 1.0
  */
+
 class VSSession
 {
     private static $__instance = null;
@@ -27,7 +28,41 @@ class VSSession
         return self::$__instance;
     }
 
-    public static function all() {
+    private function __construct()
+    {}
+
+    /**
+     * Check if current point is later than session start in second.
+     * Remember that this can be counted in whole PHP process.
+     * @param  integer $second
+     * @return boolean
+     */
+    public static function isLaterThanStart($second = 0) {
+        $startTime = self::get('session_start_time');
+        $currentTime = time();
+
+        return $currentTime - $second > $startTime;
+    }
+
+    public static function init()
+    {
+        self::start();
+        $timer = self::get('session_start_time');
+
+        if(empty($timer)) self::set('session_start_time', time());
+    }
+
+    /**
+     * Get session id.
+     * @return string
+     */
+    public static function id()
+    {
+        return session_id();
+    }
+
+    public static function all()
+    {
         return $_SESSION;
     }
 
@@ -37,7 +72,7 @@ class VSSession
     public static function start()
     {
         // if no session exist, start the session
-        if (session_id() == '') {
+        if (self::id() == '') {
             session_start();
         }
     }
@@ -49,8 +84,8 @@ class VSSession
      */
     public static function set($key, $value)
     {
-        if(!is_string($key)) {
-            throw new VSException(__METHOD__." - Session key must be string");
+        if (!is_string($key)) {
+            throw new VSException(__METHOD__ . " - Session key must be string");
         }
 
         $_SESSION[$key] = $value;

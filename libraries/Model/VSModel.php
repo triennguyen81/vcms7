@@ -7,7 +7,7 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.2
+ * @version 1.3
  * @since VCMS 7.0, Model 1.0
  */
 class VSModel
@@ -544,11 +544,11 @@ class VSModel
         $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging = true;
-        if (!empty($elms['paging'])) {
+        if (isset($elms['paging'])) {
             $paging = $elms['paging'];
         }
 
-        if ($paging) {
+        if ($paging === true) {
             $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
         }
 
@@ -801,8 +801,13 @@ class VSModel
                 $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
             }
 
-            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0)) {
-                foreach ($columns as $c) {
+            if (!empty($extra['like_columns'])) {
+                $likeColumns = $extra['like_columns'];
+                unset($extra['like_columns']);
+            }
+
+            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0) && VSArray::valid($likeColumns) && !empty($likeColumns)) {
+                foreach ($likeColumns as $c) {
                     $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
                 }
 
@@ -889,6 +894,9 @@ class VSModel
             // Build paging
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+        } elseif (!empty($pagesize)) {
+            // Setting limit record set
+            $searchSql .= ' LIMIT ' . $pageSize;
         }
         // ddd($searchSql);
         $results = $this->query($searchSql);

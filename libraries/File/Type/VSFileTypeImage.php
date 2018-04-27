@@ -14,23 +14,24 @@ class VSFileTypeImage implements VSFileTypeInterface
     public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
         $baseURL = BASE_URL;
-        if(VSGoogleAmp::isValid()) {
+        if (VSGoogleAmp::isValid()) {
             $baseURL = VSString::replace($baseURL, VSSetting::s('google_amp_domain'), VSSetting::s('google_amp_canonical_domain'));
         }
 
         $noImagePath = VSString::replace(VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE), $baseURL);
+
         $noImagePath = VS_ROOT_PATH . VSString::replace($noImagePath, '/', DS);
 
-        $noImageFile      = VSString::getLast($noImagePath, '/');
+        $noImageFile      = VSString::getLast($noImagePath, DS);
         $thumbFolder      = self::generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
-        $thumbFolderPath  = VS_UPLOAD_FILE_PATH . IMAGE_THUMBS . DS . $thumbFolder;
+        $thumbFolderPath  = VS_UPLOAD_FILE_PATH . IMAGE_THUMBS . '-' . $thumbFolder;
         $noImageThumbPath = $thumbFolderPath . DS . $noImageFile;
 
         VSDir::make($thumbFolderPath);
         $result = VSImage::getInstance()->createThumb($noImagePath, $noImageThumbPath, $width, $height, $cropMethod, $backgroundColor);
 
         if (true === $result) {
-            $noImageThumbURL = VS_UPLOAD_FILE_URL . IMAGE_THUMBS . '/' . $thumbFolder . '/' . $noImageFile;
+            $noImageThumbURL = VS_UPLOAD_FILE_URL . IMAGE_THUMBS . '-' . $thumbFolder . '/' . $noImageFile;
             return $noImageThumbURL;
         }
 

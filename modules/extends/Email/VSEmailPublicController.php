@@ -32,13 +32,25 @@ class VSEmailPublicController extends VSControllerPublic
 
     public function postIndex()
     {
-        $data = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run(VSRequest::post(), array(
             'email' => 'required|valid_email',
         ));
 
         $errors = $this->validate->getErrors($this);
 
-        if ($this->model->checkExistEmail($this->request->post('email'))) {
+        if ($this->model->checkExistEmail(VSRequest::post('email'))) {
+            $groupId = intval(VSRequest::post('group'));
+
+            if (!empty(VSRequest::post('group'))) {
+                $email      = $this->model->getByEmail(VSRequest::post('email'));
+                $groupModel = VSModel::load($this->model, 'Group');
+                $groupModel->addEmailsGroups($groupId, [$email->getId()]);
+
+                VSAlert::setSuccess($message, $this->lang->t('email_add_group_success', 'Đăng ký email nhận bản tin với nhóm thành công'));
+                VSSessionFlash::set('email_subscribe_success_message', $message);
+                VSRedirect::to(VSRequest::referrer());
+            }
+
             $errors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được đăng ký.');
         }
 

@@ -5,7 +5,6 @@
  * @package Credential
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
  * @since VCMS 7.5, Credential 1.0
  */
 
@@ -17,13 +16,15 @@ class VSCredentialEntity extends VSEntity {
     public function isRequested() {
         return $this->__requested;
     }
-    
+
     public function setRequested() {
         $this->__requested = true;
         return $this;
     }
 
     public function isOwner(VSAdminEntity $user) {
+        if(empty($this->__owner)) return false;
+
         return $this->__owner->getId() == $user->getId();
     }
 
@@ -36,7 +37,7 @@ class VSCredentialEntity extends VSEntity {
         return $this;
     }
 
-    public function isShared() {
+    public function isSharedToMe() {
         return null !== $this->__sharingMe;
     }
 

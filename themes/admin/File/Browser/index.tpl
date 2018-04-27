@@ -30,7 +30,7 @@
 						<tr>
 							<th style="width: 40px;">{% if browserSetting.limit(1) > 1 %}<input id="chk-all-file" name="chkAll" class="minimal" type="checkbox">{% endif %}</th>
 							<th style="width: 120px; ">
-								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}{{ action }}/{{ currentFolder.getParentId ~ returnURL }}" title="{% lang file_back = 'Về thư mục cha' %}">
+								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL ~ action }}/{{ currentFolder.getParentId ~ returnURL }}" title="{% lang file_back = 'Về thư mục cha' %}">
 								<i class="fa fa-long-arrow-left fa-2x"></i></a>{% endif %}
 							</th>
 							<th>{% lang file_name = 'Tên file' %}</th>
@@ -41,28 +41,28 @@
 						</tr>
 					</thead>
 					<tbody id="file-browser-body">
-					{% for folder in folders %}
+					{% for folder in folders if ADMIN.hasPermission('file/' ~ action ~ '/' ~ folder.getId) %}
 						<tr>
 							<td>&nbsp;</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL ~ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
 									<i class="fa fa-folder fa-2x icon-folder"></i>
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL ~ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
 									{{ folder.getTitle }}
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL ~ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
 									{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
 								</a>
 							</td>
-							<td><a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ returnURL }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
+							<td><a href="{{ MODULE_URL ~ action }}/{{ folder.getId ~ returnURL }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
 								({{ folder.numberOfChildren|number_format }})</a></td>
 							<td>
-								<a href="{{ MODULE_URL }}{{ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL ~ action }}/{{ folder.getId ~ returnURL }}" title="{{ folder.getTitle }}">
 									{{ folder.getCreatedAt|date('d/m/Y') }}
 								</a>
 							</td>

@@ -5,12 +5,21 @@
  * @package Filter
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
- * @since 7.0
+ * @version 1.0.1
+ * @since VCMS 7.0
  */
 
 class VSFilter
 {
+    /**
+     * Filter string if its a valid email.
+     * @param  string  $string - String to filter.
+     * @return mixed - FALSE if not valid, otherwise email address.
+     */
+    public static function email($string = '') {
+        return filter_var($string, FILTER_VALIDATE_EMAIL);
+    }
+
     /**
      * The XSS filter: This simply removes "code" from any data, used to prevent Cross-Site Scripting Attacks.
      *

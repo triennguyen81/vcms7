@@ -4,7 +4,21 @@
     {% lang email_tasks_header_title = 'Quản lý tác vụ gửi email' %}
 {% endblock %}
 
-{% block custom_css %}{% endblock custom_css %}
+{% block custom_css %}
+<style type="text/css">
+.task-groups .label {
+    padding: 0 5px 10px 5px;
+    margin-bottom: 5px;
+    display: inline-block
+}
+.task-groups .close {
+    float: none;
+    margin-left: 5px;
+    position: relative;
+    top: 3px
+}
+</style>
+{% endblock custom_css %}
 
 {% block body %}
 <div class="col-md-12">
@@ -43,6 +57,7 @@
                 <tr>
                     <th>{% lang email_task_title = 'Tiêu đề email' %}</th>
                     <th>{% lang email_task_name_from = 'Tên người gửi' %}</th>
+                    <th>{% lang email_group_th = 'Nhóm' %}</th>
                     <th>{% lang email_task_created_date = 'Ngày tạo' %}</th>
                     <th>{% lang email_task_total_success = 'Số email gửi thành công' %}</th>
                     <th>{% lang email_task_total_fail = 'Số email gửi thất bại' %}</th>
@@ -59,6 +74,11 @@
                     <tr>
                         <td>{{ row.getTitle }}</td>
                         <td>{{ row.getNameFrom }}</td>
+                        <td class="task-groups">
+                        {% for g in row.getGroups %}
+                            <span class="label label-info">{{ g.getTitle }}<button type="button" class="close" aria-hidden="true" data-id="{{ g.getId }}" data-task-id="{{ row.getId }}">×</button></span>&nbsp;
+                        {% endfor %}
+                        </td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
                         <td><span class="text-blue">{{ row.getTotalSuccess }}</span></td>
                         <td><span class="text-red">{{ row.getTotalFail }}</span></td>
@@ -111,6 +131,29 @@ function refreshTaskProgressing() {
 
 $(document).ready(function() {
     setInterval(refreshTaskProgressing, 60000);
+});
+
+$(document).on('click', '.task-groups .close', function() {
+    blockPage();
+
+    var obj = $(this);
+
+    $vsAdmin.post('{{ MODULE_URL }}removeTaskGroup', {
+        data: {
+            id: obj.data('id'),
+            task_id: obj.data('task-id')
+        },
+        success: function($response) {
+            obj.parent().remove();
+            unBlockPage();
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+            unBlockPage();
+        }
+    });
+
+    unBlockPage();
 });
 </script>
 {% endblock custom_js %}

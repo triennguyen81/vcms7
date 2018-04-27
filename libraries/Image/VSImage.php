@@ -5,11 +5,11 @@
  * @package Image
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  * @since VCMS 7.5, Image 1.0
  */
 
-class VSImage implements VSInterfaceLibrary
+class VSImage
 {
     private static $__instance = null;
 
@@ -43,22 +43,6 @@ class VSImage implements VSInterfaceLibrary
     {
         // create images cache folders
         VSDir::make(self::CACHE_PATH);
-
-        $this->autoLoader();
-    }
-
-    public function autoLoader()
-    {
-        $vendors = array(
-            'Zebra_Image' => VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT,
-            'JpegFit'     => VS_VENDOR_PATH . 'jpegfit' . DS . 'class-jpegfit' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-        });
     }
 
     public static function createThumb($sourcePath, $savePath = '', $width = 0, $height = 0, $method = 0, $backgroundColor = '#fff')
@@ -112,35 +96,5 @@ class VSImage implements VSInterfaceLibrary
         }
 
         return false;
-    }
-
-    public static function getOptimizeEncode($filePath = '', $size = 500000)
-    {
-        if (empty($filePath)) {
-            return '';
-        }
-
-        // Create jpegfit object
-        $obj = new JpegFit();
-
-        // Set filename of image - you MUST change this!
-        $obj->setImageFilePath($filePath);
-
-        // Set target size in bytes
-        $obj->setTargetSize($size);
-
-        // Run function
-        $obj->fit();
-
-        $tmpFilePath = self::IMGS_CACHE_PATH . VSString::getLast($filePath, DS);
-
-        // Save image with filename
-        $obj->saveImage($tmpFilePath);
-
-        $code = base64_encode(file_get_contents($tmpFilePath));
-
-        @unlink($tmpFilePath);
-
-        return $code;
     }
 }

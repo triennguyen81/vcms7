@@ -31,7 +31,7 @@ class VSBusinessBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model = VSModel::load($this);
+        $this->model         = VSModel::load($this);
         $this->modelCategory = VSModel::load('Category');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -100,7 +100,7 @@ class VSBusinessBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
 
         $this->view->render('Business/list.select', array(
-            'businesses'    => $businesses,
+            'businesses'  => $businesses,
             'containerId' => $containerId,
             'filters'     => $filters,
         ));
@@ -109,24 +109,26 @@ class VSBusinessBackendController extends VSControllerBackend
     /**
      * Edit action.
      */
-    public function edit() {
+    public function edit()
+    {
         $business   = $this->_checkRequestId();
         $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
-        $this->view->render('Business/form',array(
-            'business' => $business,
-            'categories' => $categories
+        $this->view->render('Business/form', array(
+            'business'   => $business,
+            'categories' => $categories,
         ));
     }
 
     /**
      * Add action.
      */
-    public function add() {
+    public function add()
+    {
         $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
         $this->view->render('Business/form', array(
-            'categories' => $categories
+            'categories' => $categories,
         ));
     }
 
@@ -154,7 +156,10 @@ class VSBusinessBackendController extends VSControllerBackend
         // Required validate
         $valid = array('name' => 'required');
         // If email input
-        if(!empty($data['email'])) $valid['email'] = 'valid_email';
+        if (!empty($data['email'])) {
+            $valid['email'] = 'valid_email';
+        }
+
         // Validate
         $data = $this->validate->run($data, $valid, false);
 
@@ -171,7 +176,7 @@ class VSBusinessBackendController extends VSControllerBackend
                     ));
                 } else {
                     $businessId = $this->model->add($data);
-                    $business = $this->model->getItem($businessId);
+                    $business   = $this->model->getItem($businessId);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('business_add_success', 'Thêm doanh nghiệp mới <b>%s (#%d)</b> thành công!'),
                         $business->getName(), $business->getId()
@@ -197,11 +202,38 @@ class VSBusinessBackendController extends VSControllerBackend
 
             VSAlert::setError($errors);
             $this->view->render('Business/form', array(
-                'items' => $this->model->getAll(),
-                'business'    => $this->model->parseInput($this->request->post())
+                'items'    => $this->model->getAll(),
+                'business' => $this->model->parseInput($this->request->post()),
             ));
 
             return;
+        }
+    }
+
+    public function postSearch()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
+    }
+
+    public function search()
+    {
+        $title = VSRequest::get('title');
+
+        try {
+
+            $list = $this->model->getAll([
+                'paging' => true,
+                'search' => $title,
+            ]);
+
+            $this->view->render('Business/index', [
+                'items'        => $list,
+                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+            ]);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
         }
     }
 }

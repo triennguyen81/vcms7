@@ -10,12 +10,14 @@ class VSEmailModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'emails';
     protected $_primaryKey  = 'emails_id';
     protected $_fieldPrefix = 'emails_';
-    protected $_emails      = array();
+
+    protected $_tableGroups  = TABLE_PREFIX . 'emails_groups';
+    protected $_groupsPrefix = 'emails_groups_';
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSEmailEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -85,9 +87,16 @@ class VSEmailModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
-    public function getNotEmails($emails = [], $limit = 0)
+    /**
+     * Get emails remain with list email entites and list email string
+     * @param  array   $list   List email entities
+     * @param  array   $emails List email string
+     * @param  integer $limit  Limit of result
+     * @return array           List email entities
+     */
+    public function getRemains($list = [], $emails = [], $limit = 0)
     {
-        if (empty($emails)) {
+        if (empty($list)) {
             return [];
         }
 
@@ -95,9 +104,14 @@ class VSEmailModel extends VSModelBackend
             return [];
         }
 
+        if (empty($emails)) {
+            return $list;
+        }
+
         $strEmails = VSString::implode(',', $emails, '"%s"');
         $sql       = 'SELECT * FROM ' . $this->_tableName . ' ' .
         'WHERE ' . $this->_fieldPrefix . 'email NOT IN (' . $strEmails . ') ' .
+        'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', VSArray::keys($list)) . ') ' .
         'AND ' . $this->_fieldPrefix . 'status=1';
 
         if (!empty($limit)) {
@@ -128,5 +142,41 @@ class VSEmailModel extends VSModelBackend
         }
 
         return $this->count($where);
+    }
+
+    /**
+     * Get emails by list groups
+     * @param  array  $groups List email group entities
+     * @return array  List email entities
+     */
+    public function getByGroups($groups = [])
+    {
+        if (empty($groups)) {
+            return [];
+        }
+
+        $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN `' . $this->_tableGroups . '` ' .
+        'ON ' . $this->_primaryKey . '=' . $this->_groupsPrefix . 'email_id ' .
+        'WHERE ' . $this->_groupsPrefix . 'group_id IN (' . VSString::implode(',', VSArray::keys($groups)) . ') ' .
+        'GROUP BY ' . $this->_primaryKey;
+
+        $list = $this->query($sql);
+
+        return $this->parseEntities($list);
+    }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     */
+    public function add($data = [])
+    {
+        $itemId = parent::add($data);
+
+        if (!empty($data['group'])) {
+            $groupModel = VSModel::load($this, 'Group');
+            $groupModel->addEmailsGroups(intval($data['group']), [$itemId]);
+        }
     }
 }

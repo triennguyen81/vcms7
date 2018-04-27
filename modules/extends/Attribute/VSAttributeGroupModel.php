@@ -526,9 +526,7 @@ class VSAttributeGroupModel extends VSModelBackend
         if (empty($id)) {
             throw new VSException(__METHOD__ . " - Group id is empty");
         }
-        $this->start();
 
-        parent::setNoCommit();
         parent::remove($id);
 
         $result = $this->massDelete(array($this->_fieldPrefix . 'parent_id' => $id));
@@ -536,8 +534,6 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->back();
             throw new VSException(__METHOD__ . " - There is an error while deleting group's children");
         }
-
-        $this->end();
     }
     /**
      * Add list of modules to group.

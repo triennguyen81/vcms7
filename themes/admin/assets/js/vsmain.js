@@ -192,7 +192,15 @@ $vsAdmin = {
      * @return {boolean}
      */
     post: function($url, $options) {
-        $.post($url, $options.data)
+        $options.method = 'POST';
+        // Fix for duplicate post calling when success
+        var $success = null;
+        if($vsSystem.isDefined($options.success)) {
+            $success = $options.success;
+            $options.success = null;
+        }
+
+        $.ajax($url, $options)
         .done(function($response) {
             if(false == $response.status) {
                 if($vsSystem.isFunction($options.fail)) {
@@ -200,8 +208,8 @@ $vsAdmin = {
                 }
             }
             else {
-                if($vsSystem.isFunction($options.success)) {
-                    $options.success($response);
+                if($vsSystem.isFunction($success)) {
+                    $success($response);
                 }
                 return true;
             }
@@ -209,6 +217,11 @@ $vsAdmin = {
         .fail(function( $jqXHR, $textStatus ) {
             var $response = { jqXHR: $jqXHR, message: $textStatus };
             $options.fail($response);
+        })
+        .always(function(){
+            if($vsSystem.isFunction($options.always)) {
+                $options.always();
+            }
         });
 
         return false;
@@ -252,16 +265,17 @@ $vsAdmin = {
                         $selector.children('i').addClass('fa-toggle-on');
                     }
 
-                    notie.alert(1,data.message,3);
+                    notie.alert(1, data.message, 3);
                 } else {
                     notie.alert(3, data.message, 3);
                 }
+
+                unBlockPage();
             })
             .fail(function( jqXHR, textStatus ) {
                 notie.alert(3, "Request failed: " + textStatus,3 );
+                unBlockPage();
             });
-
-            unBlockPage();
         });
     },
     /**

@@ -9,7 +9,7 @@
     </div>
 {% endfor %}
 <div class="form-group">
-    <label for="intro">{% lang newsletter_intro = 'Giới thiệu' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+    <label for="intro">{% lang newsletter_intro = 'Giới thiệu' %}</label>
     <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ item.getIntro|raw }}</textarea>
 </div>
 {% if SETTING.s('newsletter_show_order', 0) %}
@@ -22,7 +22,7 @@
 <div class="form-group">
     <label>{% lang newsletter_publish = 'Đăng bản tin lên website' %}</label>
     <div class="checkbox">
-        <label>
+        <label class="no-padding">
             <input type="radio" name="status" class="minimal" value="0"{{ item.getStatus == 0 or not item.getId ? ' checked' }}> {% lang newsletter_no = 'Không' %}
         </label>
         <label>

@@ -37,7 +37,7 @@ class VSControllerPublic extends VSController
         $this->module = VSModel::load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme = VSGoogleAmp::isValid()?VSGoogleAmp::getTheme():VSSetting::s('global_public_theme', 'public');
+        $publicTheme = VSGoogleAmp::isValid() ? VSGoogleAmp::getTheme() : VSSetting::s('global_public_theme', 'public');
 
         require_once VS_THEME_PATH . $publicTheme . DS . 'VSThemeLoader' . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
@@ -74,7 +74,7 @@ class VSControllerPublic extends VSController
 
         $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
-        $this->view->addNav($this->lang->t('home_page_link_title', 'Trang chủ'), '');
+        $this->view->addNav($this->lang->t('home_page_link_title', 'Trang chủ'), VSURL::base());
     }
 
     /**

@@ -41,15 +41,20 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-md-12" id="send-result"></div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form-group">
                         <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
                         <input placeholder="{{ SETTING.s('email_public_from_name','Admin') }}" id="from-name" name="name_from" type="text" class="form-control" value="{{ task.getNameFrom }}" />
                         <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
                     </div>
                     <div class="form-group">
-                        <label>{% lang email_task_list_send = 'Danh sách email nhận' %}</label>
-                        <p class="help-block">{% lang email_task_list_send_help = 'Tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
+                        <label>{% lang email_task_select_groups = 'Chọn nhóm email nhận' %}</label>
+                        <select name="email_groups[]" class="select-email-groups form-control" multiple="multiple">
+                        {% for g in groups %}
+                            <option value="{{ g.getId }}"{{ g.getId in task.getGroups|keys ? ' selected' }}>{{ g.getTitle }}</option>
+                        {% endfor %}
+                        </select>
+                        <p class="help-block">{% lang email_task_select_groups_help = 'Nếu không có nhóm nào được chọn thì hệ thống sẽ gửi cho tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
                     </div>
                     <div class="form-group">
                         <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
@@ -71,7 +76,7 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="col-md-8">
+                <div class="col-md-9">
                     <div class="nav-tabs-custom">
                         <ul class="nav nav-tabs">
                         {% if newsletterInstalled %}
@@ -131,6 +136,11 @@ $(document).ready(function() {
         var tabActive = $(this).find(':selected').data('tab');
 
         $(tabActive).tab('show');
+    });
+
+    $(".select-email-groups").select2({
+        tags: true,
+        multiple: true
     });
 });
 </script>

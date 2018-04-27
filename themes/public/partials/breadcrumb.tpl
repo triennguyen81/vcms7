@@ -7,7 +7,7 @@
 			{% for nav in BREADCRUMB %}
 				<li>
 				    {% if loop.first %}
-				        <a href="{{ BASE_URL }}" title="Trang chủ" class="bre-first">
+				        <a href="{{ nav.path }}" title="Trang chủ" class="bre-first">
 				        	<img src="{{ PUBLIC_ASSETS_URL }}images/home.png">
 				        </a>
 				    {% else %}

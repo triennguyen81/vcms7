@@ -55,7 +55,7 @@ class VSArticleModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
-    public function migrate($moduleClass = '', $articleIds = array())
+    public function migrate($moduleClass = '', $articleIds = [])
     {
         if (empty($moduleClass) || empty($articleIds)) {
             throw new VSException('Module rỗng hoặc không có danh sách bài viết để di chuyển', 'article_migrate_empty');
@@ -114,7 +114,7 @@ class VSArticleModel extends VSModelBackend
      * @param  array   $productIds - List of related product's id to delete.
      * @return boolean             - Result of deleting.
      */
-    public function deleteRelated($object = null, $objectId = 0, $articleIds = array())
+    public function deleteRelated($object = null, $objectId = 0, $articleIds = [])
     {
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__ . ' - Object or object id is empty');
@@ -145,7 +145,7 @@ class VSArticleModel extends VSModelBackend
      * @param  array   $data   - Data to update.
      * @return boolean
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [])
     {
         $itemId = intval($itemId);
 
@@ -171,7 +171,7 @@ class VSArticleModel extends VSModelBackend
      * This is a hook function called in parent model for edit process.
      * @see VSModelBackend::edit()
      */
-    protected function _editHookProcess($itemId, $data = array())
+    protected function _editHookProcess($itemId, $data = [])
     {
         if (isset($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
@@ -195,7 +195,7 @@ class VSArticleModel extends VSModelBackend
      * @param  string  $tags   - Tag string separated by comma.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __addTags($itemId = 0, $tags = array())
+    private function __addTags($itemId = 0, $tags = [])
     {
         if (empty($itemId) && empty($tags)) {
             return;
@@ -228,7 +228,7 @@ class VSArticleModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
@@ -273,7 +273,7 @@ class VSArticleModel extends VSModelBackend
      * @param  integer $objectId     - Object id.
      * @param  array   $articleIds - List id of products.
      */
-    public function addToObject($object = null, $objectId = 0, $articleIds = array())
+    public function addToObject($object = null, $objectId = 0, $articleIds = [])
     {
         // No need to do anything if there is no id.
         if (empty($articleIds)) {
@@ -293,7 +293,7 @@ class VSArticleModel extends VSModelBackend
             $this->_objectPrefix . 'object_type' => $moduleName,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($articleIds as $articleId) {
             $data[$this->_objectPrefix . 'article_id'] = intval($articleId);
 
@@ -473,13 +473,13 @@ class VSArticleModel extends VSModelBackend
             $this->_fieldPrefix . 'status' => 1,
         );
 
-        $data     = $this->get(array(), $where, 'ORDER BY ' . $this->_fieldPrefix . 'created_at DESC LIMIT 0,15');
+        $data     = $this->get([], $where, 'ORDER BY ' . $this->_fieldPrefix . 'created_at DESC LIMIT 0,15');
         $articles = $this->parseEntities($data);
 
         return $articles;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
         if (!empty($filters['limit'])) {
@@ -499,7 +499,7 @@ class VSArticleModel extends VSModelBackend
         /**
          * Determine condition
          */
-        $condition   = array();
+        $condition   = [];
         $condition[] = 'a.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         // Get modules category
         // Identify request module
@@ -508,7 +508,7 @@ class VSArticleModel extends VSModelBackend
             $requestModule = $filters['module'];
         }
 
-        $categories = array();
+        $categories = [];
         if (!empty($requestModule)) {
             $categories = $modelCategory->getByModule($requestModule);
         }
@@ -597,7 +597,7 @@ class VSArticleModel extends VSModelBackend
             $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = $this->parseEntities($data);
 

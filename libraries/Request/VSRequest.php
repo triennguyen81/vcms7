@@ -5,18 +5,12 @@
  * @package Request
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
-
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
 
 use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
-class VSRequest implements VSInterfaceLibrary
+class VSRequest
 {
     private static $__instance = null;
     private static $__vs       = null;
@@ -30,7 +24,7 @@ class VSRequest implements VSInterfaceLibrary
      * @var string
      */
     const OVERRIDE = 'HTTP_X_HTTP_METHOD_OVERRIDE';
-    
+
     const TRANSPORT_SOCKET = 'Requests_Transport_fsockopen';
     const TRANSPORT_CURL = 'Requests_Transport_cURL';
 
@@ -98,26 +92,6 @@ class VSRequest implements VSInterfaceLibrary
     public function __construct()
     {
         self::__setVS();
-        $this->autoLoader();
-    }
-
-    public function autoLoader()
-    {
-        $vendors = array(
-            'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-
-            switch ($name) {
-                case 'Requests':
-                    Requests::register_autoloader();
-                    break;
-            }
-        });
     }
 
     /**
@@ -241,9 +215,10 @@ class VSRequest implements VSInterfaceLibrary
         if (!empty(self::$__vs)) {
             $moduleName     = self::vs(0) ? self::vs(0) : '';
             $controllerName = ucfirst($moduleName);
-            //echo $controllerName;exit;
+
             return $controllerName;
         }
+
         return null;
     }
 

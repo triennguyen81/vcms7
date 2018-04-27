@@ -9,7 +9,7 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
- class VSAdminPermission extends VSModelBackend
+class VSAdminPermission extends VSModelBackend
 {
     private static $__instance = null;
 
@@ -36,15 +36,34 @@
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($active=false)
+    public function getAll($active = false)
     {
-        $where = array();
-        if($active) $where[$this->_fieldPrefix.'status'] = 1;
+        $where = [];
+        if ($active) {
+            $where[$this->_fieldPrefix . 'status'] = 1;
+        }
 
-        $data = $this->get(array(), array(), "ORDER BY permissions_path");
+        $data = $this->get([], [], 'ORDER BY permissions_path');
 
         $permissions = $this->parseEntities($data);
 
         return $permissions;
+    }
+
+    public function getByPath($path = '', $getDisabled = true)
+    {
+        if (empty($path)) {
+            return false;
+        }
+
+        $where = [$this->_fieldPrefix . 'path' => $path];
+
+        if (!$getDisabled) {
+            $where[$this->_fieldPrefix . 'status'] = 1;
+        }
+
+        $data = $this->get([], $where, 'LIMIT 1');
+
+        return $this->parseEntity($data[0]);
     }
 }

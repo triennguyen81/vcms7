@@ -9,8 +9,6 @@
  * @since VCMS 7.0, DateTime 1.0
  */
 
-require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Dates' . PHP_EXT;
 use Carbon\Carbon;
 
 class VSDateTime extends DateTime
@@ -57,6 +55,23 @@ class VSDateTime extends DateTime
         $this->sub(new DateInterval('P' . intval($day) . 'D'));
 
         return $this;
+    }
+
+    /**
+     * Get begin time point of current month.
+     * @param  string $month - Month with format Y-m. If not specified, it will be default with the current month.
+     * @return VSDateTime - Beginning point of current month (yyyy-mm-01 00:00:00).
+     */
+    public static function startOfMonth($month = null) {
+        if (null === $month) {
+            $time = self::create();
+        } else {
+            $time = self::createFromFormat('Y-m', $month);
+        }
+
+        $beginTime = self::create($time->format('Y') . '-' . $time->format('m') . '-01 00:00:00');
+
+        return $beginTime;
     }
 
     /**

@@ -42,6 +42,18 @@ class VSAdminEntity extends VSEntity
     );
 
     /**
+     * Get user fullname (combined of First and Last name).
+     * If it's empty, return the email address.
+     * @return string
+     */
+    public function getFullname() {
+        $fullname = $this->getFirstName().' '.$this->getLastName();
+        if(empty($fullname)) $fullname = $this->getEmail();
+
+        return $fullname;
+    }
+
+    /**
      * Get last time of failed login.
      * @return VSAdminFailedLoginEntity
      */
@@ -80,7 +92,7 @@ class VSAdminEntity extends VSEntity
         $lastLogin = VSDateTime::getHumanDiff($lastLogin);
 
         if (!$lastLogin) {
-            $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login', "Chưa đăng nhập");
+            $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
         }
 
         return $lastLogin;
@@ -107,7 +119,7 @@ class VSAdminEntity extends VSEntity
      * Set current mode for admin, stored in session.
      * @param  string $mode - type of mode
      */
-    public function setMode($mode = "")
+    public function setMode($mode = '')
     {
         VSSession::set('admin_mode', $mode);
     }
@@ -129,7 +141,7 @@ class VSAdminEntity extends VSEntity
     public function setPermission($path, $type)
     {
         if (empty($path)) {
-            throw new VSException(__METHOD__ . " - Path cannot be empty to add permission");
+            throw new VSException(__METHOD__ . ' - Path cannot be empty to add permission');
         }
 
         $this->__permissions[$path] = $type;
@@ -140,7 +152,7 @@ class VSAdminEntity extends VSEntity
      * @param  string  $path - Path for checking.
      * @return boolean       - allow or not.
      */
-    public function hasPermission($path = "")
+    public function hasPermission($path = '')
     {
         // Root has all access
         if ($this->isRoot()) {
@@ -171,10 +183,10 @@ class VSAdminEntity extends VSEntity
         }
 
         // Start checking permission
-        $pathParts    = explode("/", trim($path, "/"));
-        $combinedPart = "";
+        $pathParts    = explode('/', trim($path, '/'));
+        $combinedPart = '';
         foreach ($pathParts as $part) {
-            $combinedPart = trim($combinedPart . "/" . $part, "/");
+            $combinedPart = trim($combinedPart . '/' . $part, '/');
             // Not set permission case
             if (!isset($this->__permissions[$combinedPart])) {
                 if ($notDefine === false && !is_numeric($part)) {
