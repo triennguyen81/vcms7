@@ -855,6 +855,7 @@ class VSProductPublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
+        $this->view->addNav($this->lang->t('product_wishlist_breadcrumb', 'Sản phẩm yêu thích'));
         $this->view->make([
             'products' => $products,
         ]);
