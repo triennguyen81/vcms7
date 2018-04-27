@@ -458,6 +458,7 @@ class VSProductPublicController extends VSControllerPublic
     public function search()
     {
         $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $title  = '';
 
         try {
             // Filter parameter with empty value
@@ -472,7 +473,6 @@ class VSProductPublicController extends VSControllerPublic
                 throw new VSException("Không có giá trị tìm kiếm nào được yêu cầu", 'product_search_empty_parameter');
             }
 
-            $title = '';
             if (isset($params['keyword'])) {
                 if (VSString::length($params['keyword']) < 3) {
                     throw new VSException("Bạn phải nhập vào ít nhất 4 ký tự để tìm kiếm", 'product_search_short_title');
@@ -523,7 +523,10 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
         $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
-        $this->view->addNav($title);
+        if (!empty($title)) {
+            $this->view->addNav($title);
+        }
+
         $this->view->render('Product/search', array(
             'products'  => $products,
             'keyword'   => $title,
