@@ -90,6 +90,7 @@
                         </div>
                     {% endperm %}
                     {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                         <div class="col-md-3">
                             <div class="input-group">
                                 <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}"></select>
@@ -99,6 +100,7 @@
                                 </span>
                             </div>
                         </div>
+                        {% endif %}
                     {% endperm %}
                 </div>
             </div>

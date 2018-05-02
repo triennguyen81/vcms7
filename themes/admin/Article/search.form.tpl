@@ -3,13 +3,15 @@
     <div class="col-md-3">
         <input name="title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
-    <div class="col-md-2">
-        <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" multiple="multiple">
-        {% for cate in searchingCategories %}
-            <option value="{{ cate.getId }}" selected="selected">{{ cate.getTitle }}</option>
-        {% endfor %}
-        </select>
-    </div>
+    {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+        <div class="col-md-2">
+            <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}" multiple="multiple">
+            {% for cate in searchingCategories %}
+                <option value="{{ cate.getId }}" selected="selected">{{ cate.getTitle }}</option>
+            {% endfor %}
+            </select>
+        </div>
+    {% endif %}
     <div class="col-md-2">
         <select name="author" class="select2 form-control">
             <option value="">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
