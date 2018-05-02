@@ -1,13 +1,19 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
-{% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
-{% include 'Product/list.products.css.tpl' %}
-{% endif %}
-{% endblock %}
+
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
 {% endblock %}
+
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+{% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
+    {% include 'Product/list.products.css.tpl' %}
+{% endif %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
+    {% include 'Article/list.articles.css.tpl' %}
+{% endif %}
+{% endblock custom_css %}
+
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
@@ -34,44 +40,56 @@
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = "Nội dung chính" %}</a>
                     </li>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                    <li>
-                        <a id="tab-article-images" href="#article-images" data-toggle="tab">{% lang article_tab_image = "Hình ảnh"%}</a>
-                    </li>
+                        <li>
+                            <a id="tab-article-images" href="#article-images" data-toggle="tab">{% lang article_tab_image = "Hình ảnh"%}</a>
+                        </li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_doc', 1) %}
-                    <li>
-                        <a id="tab-article-images" href="#article-documents" data-toggle="tab">{% lang article_tab_doc = "Tài liệu"%}</a>
-                    </li>
+                        <li>
+                            <a id="tab-article-images" href="#article-documents" data-toggle="tab">{% lang article_tab_doc = "Tài liệu"%}</a>
+                        </li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
-                    <li>
-                        <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{{ LANG.t(REQUEST.vs(0) ~ '_tab_attribute', 'Thuộc tính') }}</a>
-                    </li>
+                        <li>
+                            <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{{ LANG.t(REQUEST.vs(0) ~ '_tab_attribute', 'Thuộc tính') }}</a>
+                        </li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
-                    <li>
-                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang article_tab_realted = "Bài viết liên quan"%}</a>
-                    </li>
+                        <li>
+                            <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang article_tab_realted = "Bài viết liên quan"%}</a>
+                        </li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
-                    <li>
-                        <a id="tab-article-products" href="#article-products" data-toggle="tab">{% lang article_tab_product = "Sản phẩm liên quan"%}</a>
-                    </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
+                        <li>
+                            <a id="tab-article-products" href="#article-products" data-toggle="tab">{% lang article_tab_product = "Sản phẩm liên quan"%}</a>
+                        </li>
                     {% endif %}
                     {% if SETTING.s('seo_enable_hreflang',0) %}
-                    <li>
-                        <a id="tab-article-hreflang" href="#article-hreflang" data-toggle="tab">{% lang article_tab_hreflang = "Phiên bản ngôn ngữ"%}</a>
-                    </li>
+                        <li>
+                            <a id="tab-article-hreflang" href="#article-hreflang" data-toggle="tab">{% lang article_tab_hreflang = "Phiên bản ngôn ngữ"%}</a>
+                        </li>
                     {% endif %}
                 </ul>
                 <div class="tab-content">
                     {% include 'Article/form.tab.info.tpl' %}
-                    {% include 'Article/form.tab.image.tpl' %}
-                    {% include 'Article/form.tab.doc.tpl' %}
-                    {% include 'Article/form.tab.attribute.tpl' %}
-                    {% include 'Article/form.tab.related.tpl' %}
-                    {% include 'Article/form.tab.product.tpl' %}
-                    {% include 'Article/form.tab.hreflang.tpl' %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) %}
+                        {% include 'Article/form.tab.image.tpl' %}
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) %}
+                        {% include 'Article/form.tab.doc.tpl' %}
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+                        {% include 'Article/form.tab.attribute.tpl' %}
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
+                        {% include 'Article/form.tab.related.tpl' %}
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
+                        {% include 'Article/form.tab.product.tpl' %}
+                    {% endif %}
+                    {% if SETTING.s('seo_enable_hreflang',0) %}
+                        {% include 'Article/form.tab.hreflang.tpl' %}
+                    {% endif %}
                 </div>
             </div>
         </div><!-- /.box-body -->
@@ -80,7 +98,8 @@
     </div><!-- /.box -->
     </form>
 </div>
-{% endblock %}
+{% endblock body %}
+
 {% block custom_js %}
 {% include 'Article/form.js.tpl' %}
 {% endblock %}

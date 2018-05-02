@@ -1,5 +1,3 @@
-{% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
-{% include 'Article/list.articles.css.tpl' %}
 <div id="article-related" class="tab-pane">
     <div class="row">
         <div class="col-md-12 form-group">
@@ -21,4 +19,3 @@
         </div>
     </div>
 </div>
-{% endif %}
