@@ -80,7 +80,7 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if ($this->_entity->hasField('slug')) {
-            if (VSSetting::s('seo_disable_slug', 0) == 0) {
+            if (VSSetting::s(VSRequest::vs(0) . '_seo_auto_fix_slug_duplicated', 0) == 0) {
                 $result = $this->count($this->_fieldPrefix . 'slug=' . $this->doQuote($data['slug']));
                 if ($result > 0) {
                     throw new VSException(
