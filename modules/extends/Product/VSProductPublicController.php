@@ -559,7 +559,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (!empty($data['price_range'])) {
             $priceFrom = floatval(@$data['price_range'][0]);
-            $priceTo   = floatval($data['price_range'][1]);
+            $priceTo   = floatval(@$data['price_range'][1]);
 
             if (empty($priceFrom) && empty($priceTo)) {
                 VSArray::removeKeys($data, ['price_range']);

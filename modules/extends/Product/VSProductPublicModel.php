@@ -461,7 +461,7 @@ class VSProductPublicModel extends VSModelPublic
         // Price range filter
         if (!empty($filters['price_range'])) {
             $priceFrom = floatval(@$filters['price_range'][0]);
-            $priceTo   = floatval($filters['price_range'][1]);
+            $priceTo   = floatval(@$filters['price_range'][1]);
 
             if (!empty($priceFrom) || !empty($priceTo)) {
                 $priceSql   = '((p.' . $this->_fieldPrefix . 'price >= ' . $priceFrom;
