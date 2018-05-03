@@ -218,7 +218,7 @@ class VSBusinessModel extends VSModelBackend
         }
 
         if (!empty($filters['ignore_ids'])) {
-            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode($filters['ignore_ids']) . ')';
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
 
         $limit = VSSetting::s('business_admin_pagesize', 20);
