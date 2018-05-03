@@ -460,21 +460,25 @@ class VSProductPublicModel extends VSModelPublic
 
         // Price range filter
         if (!empty($filters['price_range'])) {
-            $range      = $filters['price_range'];
-            $priceSql   = '((p.' . $this->_fieldPrefix . 'price >= ' . $range[0];
-            $specialSql = 'OR (p.' . $this->_fieldPrefix . 'special_from <= NOW() ' .
-            'AND (p.' . $this->_fieldPrefix . 'special_to >= NOW() ' .
-            'OR p.' . $this->_fieldPrefix . 'special_to = ' . $this->doQuote('0000-00-00 00:00:00') . ') ' .
-            'AND p.' . $this->_fieldPrefix . 'special_price > ' . $range[0];
+            $priceFrom = floatval(@$filters['price_range'][0]);
+            $priceTo   = floatval($filters['price_range'][1]);
 
-            if (!empty($range[1])) {
-                $priceSql .= ' AND p.' . $this->_fieldPrefix . 'price <= ' . $range[1];
-                $specialSql .= ' AND p.' . $this->_fieldPrefix . 'special_price <= ' . $range[1];
+            if (!empty($priceFrom) || !empty($priceTo)) {
+                $priceSql   = '((p.' . $this->_fieldPrefix . 'price >= ' . $priceFrom;
+                $specialSql = 'OR (p.' . $this->_fieldPrefix . 'special_from <= NOW() ' .
+                'AND (p.' . $this->_fieldPrefix . 'special_to >= NOW() ' .
+                'OR p.' . $this->_fieldPrefix . 'special_to = ' . $this->doQuote('0000-00-00 00:00:00') . ') ' .
+                'AND p.' . $this->_fieldPrefix . 'special_price > ' . $priceFrom;
+
+                if (!empty($priceTo)) {
+                    $priceSql .= ' AND p.' . $this->_fieldPrefix . 'price <= ' . $priceTo;
+                    $specialSql .= ' AND p.' . $this->_fieldPrefix . 'special_price <= ' . $priceTo;
+                }
+
+                $priceSql .= ') ';
+                $specialSql .= '))';
+                $condition[] = $priceSql . $specialSql;
             }
-
-            $priceSql .= ') ';
-            $specialSql .= '))';
-            $condition[] = $priceSql . $specialSql;
 
             unset($filters['price_range']);
         }
