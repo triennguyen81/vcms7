@@ -591,6 +591,9 @@ class VSControllerBackend extends VSController
         }
     }
 
+    /**
+     * Make a string become slug.
+     */
     public function doSlug()
     {
         $slug = $this->request->get('slug');

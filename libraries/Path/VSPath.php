@@ -5,7 +5,7 @@
  * @package Path
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 2.0
  * @since 7.0
  */
 class VSPath extends VSModelBackend
@@ -401,15 +401,16 @@ class VSPath extends VSModelBackend
         if (empty($slug)) {
             return;
         }
+
         $lastValue = VSString::getLast($slug, '-');
         // Slug have no hyphen
         if ($lastValue == $slug) {
             return $slug;
         }
 
-        if (is_numeric($lastValue)) {
-            $slug = substr($slug, 0, strrpos($slug, '-'));
-        }
+        // if (is_numeric($lastValue)) {
+        //     $slug = substr($slug, 0, strrpos($slug, '-'));
+        // }
 
         return $slug;
     }
