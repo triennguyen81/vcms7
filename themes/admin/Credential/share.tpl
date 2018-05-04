@@ -24,7 +24,6 @@
                 <td>{{ share.user.getFullname }}</td>
                 <td>
                     <select data-id="{{ share.getId }}" style="width: 100%;" class="share-permission-autosave share-select-permission vs-select form-control">
-                        <option value="0"{{ share.getPermission==0?' selected'}}>Không</option>
                         <option value="1"{{ share.getPermission==1?' selected'}}>Chỉ xem</option>
                         <option value="2"{{ share.getPermission==2?' selected'}}>Chỉnh sửa</option>
                     </select>

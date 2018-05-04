@@ -35,6 +35,35 @@ class VSAttendanceBackendController extends VSControllerERP
         $this->model = VSModel::load($this);
     }
 
+    public function postWorkhours() {
+        $data = $this->request->post();
+
+        try {
+            $modelWorkhour = VSModel::load($this->model, 'Workhour');
+            $modelWorkhour->start();
+            $modelWorkhour->save($data);
+            $modelWorkhour->end();
+
+            VSAlert::setSuccess(
+                $this->lang->t('attendance_workhour_save_success', 'Thời gian làm việc đã được thiết lập thành công')
+            );
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('attendance/workhours');
+    }
+
+    public function workhours() {
+        $modelWorkhour = VSModel::load($this->model, 'Workhour');
+        $workhours = $modelWorkhour->getCurrent();
+
+        $this->view->render('Attendance/workhours',[
+            'workhours' => $workhours
+        ]);
+    }
+
     public function postAddAttend()
     {
         $data = $this->validate->run($this->request->post(), array(

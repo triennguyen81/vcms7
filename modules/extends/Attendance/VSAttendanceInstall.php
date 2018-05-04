@@ -5,7 +5,7 @@
  * @package Attendance
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  * @since VCMS 7.5, Attendance 1.0
  */
 
@@ -32,7 +32,7 @@
          $this->_setTitle('Chấm công');
          $this->_setDescription('Module quản lý chấm công và Check in/Check out nhân viên.');
          $this->_setClass($this);
-         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
          $this->_setCMSVersion('7.5'); // Compatible version of CMS
          $this->_setDependencies(array('Admin'));
          parent::__construct();
@@ -44,6 +44,7 @@
          $this->addMenu('Chấm công', 'attendance')->setIcon('user-plus')
              ->addMenu('Check in/Check out', 'attendance/index')->setIcon('user-plus')
              ->addMenu('Danh sách nhân viên', 'attendance/all')->setIcon('users')
+             ->addMenu('Giờ làm việc','attendance/workhours')->setIcon('clock')
              ;
          // Adding settings
 
@@ -70,6 +71,17 @@
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('sid')->unique()
                 ->addForeignKey('user_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('work_hours')->setPrimaryKey('id')->setSmallInt(5)->unsigned()
+                ->addColumn('title')->setVarchar(32)->addComment('Tên ghi nhớ')
+                ->addColumn('weekday')->setTinyInt(1)->unsigned()->addComment('Ngày trong tuần')
+                ->addColumn('start_time')->setTime()->addComment('Thời gian bắt đầu')
+                ->addColumn('end_time')->setTime()->addComment('Thời gian kết thúc')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addTable('public_holidays')->setPrimaryKey('id')->setSmallInt(5)->unsigned()
+                ->addColumn('name')->setVarchar(64)->addComment('Tên ngày lễ')
+                ->addColumn('date')->setDate()->addComment('Ngày nghỉ')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
          ;
 
          parent::_init();

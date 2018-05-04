@@ -5,13 +5,12 @@
  * @package Attendance
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
  * @since VCMS 7.5, Attendance 1.0
  */
 
 class VSAttendanceHandler {
     private static $__instance = null;
-    private $__ipAddresses = array();
+    private $__ipAddresses = [];
 
     /**
      * Check if current user have valid attend.
