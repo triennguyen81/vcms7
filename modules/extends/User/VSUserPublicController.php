@@ -650,15 +650,15 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
 
             if ($postData['day'] < 10) {
-                $postData['day'] = '0'.intval($postData['day']);
+                $postData['day'] = '0' . intval($postData['day']);
             }
 
             if ($postData['month'] < 10) {
-                $postData['month'] = '0'.intval($postData['month']);
+                $postData['month'] = '0' . intval($postData['month']);
             }
 
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
-        }elseif (!empty($postData['birthday'])) {
+        } elseif (!empty($postData['birthday'])) {
             $dt                   = VSDateTime::createFromFormat('d/m/Y', $postData['birthday']);
             $postData['birthday'] = $dt->format('Y-m-d');
         }
@@ -668,7 +668,7 @@ class VSUserPublicController extends VSControllerPublic
         ));
 
         $condValid = array(
-            'name' => 'required',
+            'name'     => 'required',
             'birthday' => 'date',
         );
 
