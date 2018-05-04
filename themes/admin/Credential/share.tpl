@@ -21,13 +21,9 @@
             {% for share in shares %}
             <tr>
                 <td class="share-no">{{ loop.index }}</td>
+                <td>{{ share.user.getFullname }}</td>
                 <td>
-                    <select data-permission-target="#permission-{{ loop.index }}" data-user-id="{{ share.user.getId }}" data-current-user-id="{{ share.user.getId }}" data-id="{{ share.getId }}" style="width: 100%;" class="share-select-user share-user-autosave">
-                        <option value="{{ share.user.getId }}" selected>{{ share.user.getFirstName }} {{ share.user.getLastName }}</option>
-                    </select>
-                </td>
-                <td>
-                    <select id="permission-{{ loop.index }}" data-id="{{ share.getId }}" data-user-id="{{ share.user.getId }}" style="width: 100%;" class="share-permission-autosave share-select-permission vs-select form-control">
+                    <select data-id="{{ share.getId }}" style="width: 100%;" class="share-permission-autosave share-select-permission vs-select form-control">
                         <option value="0"{{ share.getPermission==0?' selected'}}>Không</option>
                         <option value="1"{{ share.getPermission==1?' selected'}}>Chỉ xem</option>
                         <option value="2"{{ share.getPermission==2?' selected'}}>Chỉnh sửa</option>

@@ -555,7 +555,17 @@ class VSProductPublicController extends VSControllerPublic
 
     public function postFilter()
     {
-        $data    = $this->request->post();
+        $data = $this->request->post();
+
+        if (!empty($data['price_range'])) {
+            $priceFrom = floatval(@$data['price_range'][0]);
+            $priceTo   = floatval(@$data['price_range'][1]);
+
+            if (empty($priceFrom) && empty($priceTo)) {
+                VSArray::removeKeys($data, ['price_range']);
+            }
+        }
+
         $filters = $this->__buildFiltersFromUrl(2);
         $filters = VSArray::add($filters, $data);
         $filters = VSArray::removeNull($filters, true);
@@ -563,10 +573,10 @@ class VSProductPublicController extends VSControllerPublic
         if (isset($filters['special_price']) && isset($filters['no_special_price'])) {
             $filters = VSArray::removeKeys($filters, array('special_price', 'no_special_price'));
         }
-        if (isset($filters['price_range'])
-            && $filters['price_range'] == VSSetting::s('product_filter_price_min', 1000) . "," . VSSetting::s('product_filter_price_max', 5000000)) {
-            $filters = VSArray::removeKeys($filters, array('price_range'));
-        }
+        /*if (isset($filters['price_range'])
+        && $filters['price_range'] == VSSetting::s('product_filter_price_min', 1000) . "," . VSSetting::s('product_filter_price_max', 5000000)) {
+        $filters = VSArray::removeKeys($filters, array('price_range'));
+        }*/
 
         $filterPath = $this->__buildFilterPath($filters);
 

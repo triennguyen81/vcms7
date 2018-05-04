@@ -126,6 +126,21 @@ $('.btn-copy').click(function(){
     $(this).addClass('tooltipped').addClass('tooltipped-s');
 });
 
+$('body').on('change','.share-permission-autosave', function(e) {
+    $vsAdmin.post('{{ MODULE_URL }}changepermission', {
+        data: {
+            shareId: $(this).data('id'),
+            permission: $(this).val()
+        },
+        success: function($response) {
+            console.log($response.message);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
 $('body').on('submit', '#frm-credential-share', function(e) {
     e.preventDefault();
 

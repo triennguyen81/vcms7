@@ -241,6 +241,23 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
+    public function postChangePermission() {
+        VSJson::process(function () {
+            $shareId = $this->request->post('shareId');
+            $share = $this->modelShare->getItem($shareId);
+
+            $permission = $this->request->post('permission');
+
+            $this->modelShare->start();
+            $this->modelShare->edit($share->getId(), ['permission' => $permission]);
+            $this->modelShare->end();
+
+            $result['message'] = $this->lang->t('credential_change_permission_success', 'Thông tin đăng nhập đã thay đổi quyền thành công!');
+
+            return $result;
+        });
+    }
+
     public function postShare()
     {
         VSJson::process(function () {
@@ -248,7 +265,6 @@ class VSCredentialBackendController extends VSControllerERP
             $credential   = $this->model->getItem($credentialId);
             $dataShare    = $this->request->post('shares');
 
-            $this->modelShare = VSModel::load($this->model, 'Share');
             $this->modelShare->start();
             $this->modelShare->addUsersToCredential($credential, $dataShare);
             $this->modelShare->end();

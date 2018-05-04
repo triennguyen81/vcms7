@@ -17,6 +17,7 @@ class VSBusinessModel extends VSModelBackend
 
     protected $_tableObject  = TABLE_PREFIX . 'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
+    protected $_businessId   = 'business_id';
 
     protected $_useCategory = true;
 
@@ -40,8 +41,8 @@ class VSBusinessModel extends VSModelBackend
         'WHERE ' . $this->_prefixObject . 'object_type=? ' .
         'AND ' . $this->_prefixObject . 'object_id=? ';
 
-        if (!empty($articleIds)) {
-            $sql .= 'AND ' . $this->_prefixObject . 'article_id IN (' . VSString::implode(',', $businessIds) . ')';
+        if (!empty($businessIds)) {
+            $sql .= 'AND ' . $this->_prefixObject . $this->_businessId . ' IN (' . VSString::implode(',', $businessIds) . ')';
         }
 
         $result = $this->query($sql, array($moduleName, $objectId));
@@ -74,7 +75,7 @@ class VSBusinessModel extends VSModelBackend
 
         $sql = 'SELECT b.* FROM ' . $this->_tableName . ' b
             LEFT JOIN ' . $this->_tableObject . ' o
-            ON b.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'business_id
+            ON b.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . $this->_businessId . '
             WHERE o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) . '
             AND o.' . $this->_prefixObject . 'object_id = ' . $objectId . '
             ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
@@ -116,7 +117,7 @@ class VSBusinessModel extends VSModelBackend
 
         $arrValues = $arrBind = array();
         foreach ($businessIds as $businessId) {
-            $data[$this->_prefixObject . 'business_id'] = intval($businessId);
+            $data[$this->_prefixObject . $this->_businessId] = intval($businessId);
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?)';
@@ -218,7 +219,7 @@ class VSBusinessModel extends VSModelBackend
         }
 
         if (!empty($filters['ignore_ids'])) {
-            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode($filters['ignore_ids']) . ')';
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
 
         $limit = VSSetting::s('business_admin_pagesize', 20);

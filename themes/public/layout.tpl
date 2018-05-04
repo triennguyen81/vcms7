@@ -31,7 +31,7 @@
         {% include 'partials/twitter.card.tpl' %}
         {% include 'partials/link.rel.tpl' %}
         {% if SETTING.s('global_favicon_url') is not empty %}
-            <link rel="shortcut icon" href="{{ BASE_URL }}favicon.ico" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
+            <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
         {% endif %}
 
         {% include 'partials/header.css.tpl' %}
