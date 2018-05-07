@@ -63,7 +63,7 @@
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 				<option value="">------</option>
 			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attr.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+				<option value="{{ item.getId }}"{{ (not attr.getItemType and attributeValues[attr.getId] == item.getId) or (attr.getItemType and item.getId in attributeValues[attr.getId]) ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
