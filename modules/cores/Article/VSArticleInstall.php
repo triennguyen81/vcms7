@@ -32,7 +32,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bài viết');
         $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion('1.5.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.5.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(array('Category', 'Admin'));
         // ->_setParentClass('SampleClass');
@@ -102,6 +102,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('articles')
                 // This update because Google now allow longer meta description
                 ->modifyColumn('description')->setVarchar(320)->addComment('Thẻ meta mô tả')
+        ->addVersion('1.5.3')
+            ->addTable('articles')
+                ->addIndex(['slug','lang'])->unique()
+                ->dropIndex('slug')
         ;
         parent::_init();
     }

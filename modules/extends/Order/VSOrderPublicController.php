@@ -939,7 +939,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             $mail = VSMail::getInstance();
             $mail->addTo($order->getEmail(), $order->getName());
-            $mail->addTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+            $mail->addTo(VSSetting::s('order_admin_email', 'tuananh@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
 
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {
