@@ -58,7 +58,7 @@
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>STT</th>
                             <!-- <th>{% lang admin_avatar = 'Hình' %}</th> -->
                             <th>{% lang admin_lastname = 'Họ' %}</th>
                             <th>{% lang admin_firstname = 'Tên' %}</th>
@@ -72,7 +72,7 @@
                     <tbody>
                     {% for row in attendances %}
                         <tr>
-                            <td>{{ row.id }}</td>
+                            <td>{{ loop.index }}<p class="help-block">#{{ row.id }}</p></td>
                             {# <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> #}
                             <td>{{ row.user.getLastName }}</td>
                             <td>{{ row.user.getFirstName }}</td>
