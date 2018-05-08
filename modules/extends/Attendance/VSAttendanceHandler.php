@@ -41,18 +41,19 @@ class VSAttendanceHandler {
     }
 
     public function calculateDuration(VSAttendanceEntity $attendance) {
+        $duration = VSDateTimeInterval::create();
+
         if(empty($attendance->getStartTime()) || empty($attendance->getEndTime())
         || $attendance->getStatus() == 0) {
-            return 0;
+            return $duration;
         }
 
         $checkinTime = $attendance->checkInTime();
         // $checkoutTime = $attendance->checkOutTime();
         $weekdayNumber = $checkinTime->format('N');
 
-        if(!isset($this->__workhours[$weekdayNumber])) return 0;
+        if(!isset($this->__workhours[$weekdayNumber])) return $duration;
 
-        $duration = VSDateTimeInterval::create();
         foreach($this->__workhours[$weekdayNumber] as $workhour) {
             $workhour->setDate($checkinTime->getYear(), $checkinTime->getMonth(), $checkinTime->getDay());
             if(!$workhour->isInSession($attendance)) continue;
