@@ -17,7 +17,7 @@ class VSAttendanceReportModel extends VSModelERP {
      protected $_prefixUser = 'admin_';
 
      public $modelAdmin = null;
-     // public $admin = null;
+     public $admin = null;
      //protected $_multipleCategory = true;
 
      public function getUserReport($user, $month) {
@@ -94,7 +94,7 @@ class VSAttendanceReportModel extends VSModelERP {
          $this->_entity = VSEntity::getInstance()->load($this);
 
          $this->modelAdmin = VSModel::load('Admin');
-         // $this->admin = VSAdmin::getAuthenticated();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
      public function getAll($active = false)
@@ -102,6 +102,17 @@ class VSAttendanceReportModel extends VSModelERP {
          $sql = 'SELECT * FROM ' . $this->_tableName . ' r
              LEFT JOIN ' . $this->_tableUser . ' u
                  ON u.' . $this->_prefixUser . 'id = r.' . $this->_fieldPrefix . 'user_id';
+
+         $conditions = [];
+         if (!$this->admin->hasPermission('attendance/report/manage')) {
+             $conditions[] = 'r.' . $this->_fieldPrefix . 'user_id = ' . $this->admin->getId();
+         } elseif(isset($filters['user_id'])) {
+             $conditions[] = 'r.' . $this->_fieldPrefix . 'user_id = ' . intval($filters['user_id']);
+         }
+
+         if (!empty($conditions)) {
+             $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+         }
 
          $order = ' ORDER BY ' . $this->_fieldPrefix . 'month DESC';
          $sql .= $order;
