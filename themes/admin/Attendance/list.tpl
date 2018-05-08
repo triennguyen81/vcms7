@@ -70,9 +70,10 @@
                         </tr>
                     </thead>
                     <tbody>
+                    {% set startNumber = max(0, REQUEST.get('page')-1)*15 %}
                     {% for row in attendances %}
                         <tr>
-                            <td>{{ loop.index }}<p class="help-block">#{{ row.id }}</p></td>
+                            <td>{{ startNumber+loop.index }}<p class="help-block">#{{ row.id }}</p></td>
                             {# <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> #}
                             <td>{{ row.user.getLastName }}</td>
                             <td>{{ row.user.getFirstName }}</td>
