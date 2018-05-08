@@ -185,7 +185,7 @@
                             <div id="frm_attr_item_{{ row.getId }}" class="item-image">
                                 {% if row.getValue %}
                                     <div class="thumbnail">
-                                        <img src="{{ row.getValue }}" class="img-responsive">
+                                        <img id="attr_img_item_{{ row.getId }}" src="{{ row.getValue }}" class="img-responsive">
                                     </div>
                                 {% endif %}
                             </div>
@@ -205,8 +205,8 @@
                             <div class="input-group">
                                 <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
                                 <span class="input-group-btn">
-                                    <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                                        <i class="fa fa-file"></i>
+                                    <a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ row.getId }}&target_image=attr_img_item_{{ row.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+                                        <i class="fa fa-image"></i>
                                     </a>
                                 </span>
                             </div>
