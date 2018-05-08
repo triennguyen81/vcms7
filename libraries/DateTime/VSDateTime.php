@@ -20,6 +20,24 @@ class VSDateTime extends DateTime
     private static $__lang     = null;
     private static $__dto      = null;
 
+    public function diff($dt, $absolute = NULL) {
+        $dti = parent::diff($dt, $absolute);
+
+        return VSDateTimeInterval::create($dti);
+    }
+
+    public function getDay() {
+        return $this->format('d');
+    }
+
+    public function getMonth() {
+        return $this->format('m');
+    }
+
+    public function getYear() {
+        return $this->format('Y');
+    }
+
     public function __toString()
     {
         return $this->format(self::DB_DATETIME);
