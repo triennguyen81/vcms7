@@ -200,6 +200,7 @@ class VSAttendanceBackendController extends VSControllerERP
     {
         $filters = $this->request->get();
 
+        $user = null;
         try {
             // Set date time range
             $startDate = $this->request->get('start_date');

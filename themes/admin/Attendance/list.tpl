@@ -80,7 +80,7 @@
                             <td>{{ row.getStartTime|date('d/m/Y H:i:s') }}
                                 <p class="help-block">{{ row.getCheckinIp }}<br />{{ row.getCheckinLanIp }}</p>
                             </td>
-                            <td>{{ row.getEndTime|date('d/m/Y H:i:s') }}
+                            <td>{{ row.getEndTime is empty?'':row.getEndTime|date('d/m/Y H:i:s') }}
                                 <p class="help-block">{{ row.getCheckoutIp }}<br />{{ row.getCheckoutLanIp }}</p>
                             </td>
                             <td>{{ row.getDuration.format('%Hh%I') }}</td>
