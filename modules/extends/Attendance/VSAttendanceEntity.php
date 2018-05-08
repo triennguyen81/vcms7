@@ -14,6 +14,12 @@ class VSAttendanceEntity extends VSEntity {
     private $__checkInTime = null;
     private $__checkOutTime = null;
 
+    public function getDuration() {
+        $handler = VSAttendanceHandler::getInstance();
+
+        return $handler->calculateDuration($this);
+    }
+
     public function isCheckIn() {
         return empty($this->getEndTime());
     }

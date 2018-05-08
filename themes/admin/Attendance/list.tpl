@@ -7,6 +7,7 @@
 {% endblock %}
 {% block header %}{% lang attendance_header = 'Danh sách người dùng đăng nhập' %}{% endblock %}
 {% block body %}
+<form id="frm-attendance" action="{{ MODULE_URL }}all" method="post">
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
@@ -22,7 +23,7 @@
                     <div class="input-group-addon">
                          <i class="fa fa-calendar"></i>
                     </div>
-                   <input id="attendance-view-date" class="form-control" type="text" placeholder="{% lang noedit attendance_date_today = "Hôm nay" %}" />
+                   <input name="date" id="attendance-view-date" class="form-control" type="text" placeholder="{% lang noedit attendance_date_today = "Hôm nay" %}" />
                 </div>
             </div>
             {% hasperm 'attendance/manage' %}
@@ -32,17 +33,26 @@
                     <div class="input-group-addon">
                          <i class="fa fa-user"></i>
                     </div>
-                   <input class="form-control" type="text" placeholder="{% lang noedit attendance_search_user = "Nhập vào tên, email người dùng" %}" />
+                   <select data-placeholder="{% lang noedit attendance_search_user = "Nhập vào tên, email người dùng" %}" name="user_id" class="select-user form-control">
+                       <option></option>
+                       {% if user is not empty %}
+                       <option value="{{ user.getId }}" selected>{{ user.getFullname }}</option>
+                       {% endif %}
+                   </select>
                 </div>
             </div>
             {% endperm %}
             <div class="col-md-3 form-group">
                 <label for="attendance-view-status">Trạng thái</label>
-                <select id="attendance-view-status" class="vs-select form-control">
+                <select name="status" id="attendance-view-status" class="vs-select form-control">
                     <option value="-1"{{ REQUEST.get('status') is null?' selected' }}>Tất cả</option>
                     <option value="1"{{ REQUEST.get('status') == 1?' selected' }}>Hợp lệ</option>
                     <option value="0"{{ REQUEST.get('status') is same as('0')?' selected' }}>Chờ duyệt</option>
                 </select>
+            </div>
+            <div class="col-md-2 form-group">
+                <label>&nbsp;</label><br/>
+                <button class="btn btn-info"><i class="fa fa-search"></i> Lọc</button>
             </div>
             <div class="col-md-12">
                 <table class="table table-hover table-striped">
@@ -54,6 +64,7 @@
                             <th>{% lang admin_firstname = 'Tên' %}</th>
                             <th>{% lang attendance_check_in = 'Check in' %}</th>
                             <th>{% lang attendance_check_out = 'Check out ' %}</th>
+                            <th>Giờ</th>
                             <th>{% lang attendance_status = 'Trạng thái' %}</th>
                             <th>{% lang attendance_action = 'Tác vụ' %}
                         </tr>
@@ -71,6 +82,7 @@
                             <td>{{ row.getEndTime|date('d/m/Y H:i:s') }}
                                 <p class="help-block">{{ row.getCheckoutIp }}<br />{{ row.getCheckoutLanIp }}</p>
                             </td>
+                            <td>{{ row.getDuration.format('%Hh%I') }}</td>
                             <td>{% if row.getStatus %}<span class="label label-success">Hợp lệ</span>{% else %}<span class="label label-warning">Chờ duyệt</span>{% endif %}</td>
                             <td class="btn-group">
                                 {% hasperm 'attendance/changestatus' %}
@@ -87,7 +99,7 @@
                     {% endfor %}
                     </tbody>
                     <tfoot>
-                        <td colspan="7">{% include 'partials/paging.tpl' %}</td>
+                        <td colspan="8">{% include 'partials/paging.tpl' %}</td>
                     </tfoot>
                 </table>
             </div>
@@ -96,6 +108,7 @@
     </div>
     <!-- /.box -->
 </div>
+</form>
 <div id="attendance-view-panel" style="display: none;">
     <p><strong>Check in:</strong> <span id="attendance-checkin-note"></span></p>
     <p><strong>Check out:</strong> <span id="attendance-checkout-note"></span></p>

@@ -5,7 +5,7 @@
  * @package Attendance
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0.1
+ * @version 1.0.2
  * @since VCMS 7.5, Attendance 1.0
  */
 
@@ -32,7 +32,7 @@
          $this->_setTitle('Chấm công');
          $this->_setDescription('Module quản lý chấm công và Check in/Check out nhân viên.');
          $this->_setClass($this);
-         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+         $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
          $this->_setCMSVersion('7.5'); // Compatible version of CMS
          $this->_setDependencies(array('Admin'));
          parent::__construct();
@@ -45,6 +45,7 @@
              ->addMenu('Check in/Check out', 'attendance/index')->setIcon('user-plus')
              ->addMenu('Danh sách nhân viên', 'attendance/all')->setIcon('users')
              ->addMenu('Giờ làm việc','attendance/workhours')->setIcon('clock')
+             ->addMenu('Tổng kết','attendance/report')->setIcon('address-card')
              ;
          // Adding settings
 
@@ -81,6 +82,15 @@
             ->addTable('public_holidays')->setPrimaryKey('id')->setSmallInt(5)->unsigned()
                 ->addColumn('name')->setVarchar(64)->addComment('Tên ngày lễ')
                 ->addColumn('date')->setDate()->addComment('Ngày nghỉ')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+        ->addVersion('1.0.2')
+            ->addTable('attendance_reports')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
+                ->addColumn('month')->setDate()->addComment('Tháng báo cáo')
+                ->addColumn('base_minutes')->setSmallInt(5)->unsigned()->addComment('Số phút cơ sở')
+                ->addColumn('work_minutes')->setSmallInt(5)->unsigned()->addComment('Số phút làm việc')
+                ->addColumn('allowance_minutes')->setSmallInt(5)->unsigned()->addComment('Số phút nghỉ phép')
+                ->addColumn('salary_per_hour')->setDecimal()->unsigned()->addComment('Lương theo giờ')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
          ;
 
