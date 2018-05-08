@@ -172,52 +172,46 @@
         <div class="box-body table-responsive">
             <table class="table table-hover">
                 <tr>
-                    {% if listType[attribute.getType] == 'image' %}
-                        <th style="width: 100px">{% lang attribute_item_image = 'Hình ảnh' %}</th>
-                    {% endif %}
+                    <th id="item-th-image" style="width: 100px{{ listType[attribute.getType] != 'image' ? ';display:none' }}">{% lang attribute_item_image = 'Hình ảnh' %}</th>
                     <th>{% lang attribute_item_title = 'Tiêu đề' %}</th>
-                    {% if listType[attribute.getType] in ['color', 'image'] %}
-                        <th>{% lang attribute_item_value = 'Giá trị' %}</th>
-                    {% endif %}
+                    <th id="item-th-value"{{ listType[attribute.getType] not in ['color', 'image'] ? ' style="display:none"' }}>{% lang attribute_item_value = 'Giá trị' %}</th>
                     <th>{% lang attribute_item_order = 'Thứ tự' %}</th>
                     <th></th>
                 </tr>
                 {% for row in items %}
                     <tr>
+                        <td{{ listType[attribute.getType] != 'image' ? ' style="display:none"' }}>
                         {% if listType[attribute.getType] == 'image' %}
-                            <td>
-                                <div id="frm_attr_item_{{ row.getId }}" class="item-image">
-                                    {% if row.getValue %}
-                                        <div class="thumbnail">
-                                            <img src="{{ row.getValue }}" class="img-responsive">
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </td>
+                            <div id="frm_attr_item_{{ row.getId }}" class="item-image">
+                                {% if row.getValue %}
+                                    <div class="thumbnail">
+                                        <img src="{{ row.getValue }}" class="img-responsive">
+                                    </div>
+                                {% endif %}
+                            </div>
                         {% endif %}
+                        </td>
                         <td>
                             <input type="text" class="form-control item-autosave" data-field="title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
                         </td>
-                        {% if listType[attribute.getType] in ['color', 'image'] %}
-                            <td>
-                                {% if listType[attribute.getType] == 'color' %}
-                                    <p class="input-group attribute-colorpicker">
-                                        <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
-                                        <span class="input-group-addon"><i></i></span>
-                                    </p><!-- .input-group -->
-                                {% endif %}
-                                {% if listType[attribute.getType] == 'image' %}
-                                    <div class="input-group">
-                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
-                                        <span class="input-group-btn">
-                                            <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                                                <i class="fa fa-file"></i>
-                                            </a>
-                                        </span>
-                                    </div>
-                                {% endif %}
-                            </td>
+                        <td>
+                        {% if listType[attribute.getType] == 'color' %}
+                            <p class="input-group attribute-colorpicker">
+                                <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
+                                <span class="input-group-addon"><i></i></span>
+                            </p><!-- .input-group -->
                         {% endif %}
+                        {% if listType[attribute.getType] == 'image' %}
+                            <div class="input-group">
+                                <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
+                                <span class="input-group-btn">
+                                    <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                        <i class="fa fa-file"></i>
+                                    </a>
+                                </span>
+                            </div>
+                        {% endif %}
+                        </td>
                         <td>
                             <input type="text" class="form-control item-autosave" data-field="order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
@@ -310,16 +304,33 @@ $(document).ready(function() {
         $("#attribute-type").val(id);
         $('.attribute_item_new').remove();
 
-        if (id < 20) {
+        if (id < {{ constant('VSAttributeType::DROPDOWN') }}) {
             $('#box-items').hide();
+            $('#item-th-value').hide();
+            $('#item-th-image').hide();
         } else {
             $('#box-items').show();
         }
 
-        if ($.inArray(id, ['20', '25', '35']) == -1) {
+        if ($.inArray(id, ['{{ constant('VSAttributeType::DROPDOWN') }}', '{{ constant('VSAttributeType::COLOR') }}', '{{ constant('VSAttributeType::IMAGE') }}']) == -1) {
             $('#item-type').hide();
         } else {
             $('#item-type').show();
+        }
+
+        if (id == {{ constant('VSAttributeType::DROPDOWN') }}) {
+            $('#item-th-value').hide();
+            $('#item-th-image').hide();
+        }
+
+        if (id == {{ constant('VSAttributeType::COLOR') }}) {
+            $('#item-th-image').hide();
+            $('#item-th-value').show();
+        }
+
+        if (id == {{ constant('VSAttributeType::IMAGE') }}) {
+            $('#item-th-image').show();
+            $('#item-th-value').show();
         }
         /*var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
@@ -339,7 +350,7 @@ $(document).ready(function() {
         var color = image = showImage = '';
 
         // type color
-        if (type == 25) {
+        if (type == {{ constant('VSAttributeType::COLOR') }}) {
             color = '<td>'
                   + '   <p class="input-group attribute-colorpicker">'
                   + '       <input name="item_value[]" type="text" class="form-control attribute_color" value="">'
@@ -349,16 +360,16 @@ $(document).ready(function() {
         }
 
         // type image
-        if (type == 35) {
+        if (type == {{ constant('VSAttributeType::IMAGE') }}) {
             attributeId += 1;
 
-            showImage = '<td><div id="frm_new_attr_item_' + attributeId + '" class="item-image"></div>';
+            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + attributeId + '" class="img-responsive"></div></td>';
 
             image = '<td><div class="input-group">'
                   + '   <input name="item_value[]" id="new_attr_item_' + attributeId + '" type="text" value="{{ row.getValue }}" class="form-control">'
                   + '   <span class="input-group-btn">'
-                  + '       <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=new_attr_item_' + attributeId + '&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">'
-                  + '           <i class="fa fa-file"></i>'
+                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + attributeId + '&target_image=frm_new_attr_item_' + attributeId + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
+                  + '           <i class="fa fa-image"></i>'
                   + '       </a>'
                   + '   </span>'
                   + '</div></td>';
@@ -381,14 +392,14 @@ $(document).ready(function() {
                       + '       </div>'
                       + '   </td>';
 
-        if (type >= 20) {
+        if (type >= {{ constant('VSAttributeType::DROPDOWN') }}) {
             pos.before(html_text);
 
-            if (type == 25) {
+            if (type == {{ constant('VSAttributeType::COLOR') }}) {
                 initAttributeColorPicker();
             }
 
-            if (type == 35) {
+            if (type == {{ constant('VSAttributeType::IMAGE') }}) {
                 initVSBox();
             }
         }
