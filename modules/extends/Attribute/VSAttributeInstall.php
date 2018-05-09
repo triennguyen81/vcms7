@@ -33,7 +33,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Thuộc tính đối tượng');
         $this->_setDescription('Module quản lý Thuộc tính dành cho quản trị viên VCMS');
         $this->_setClass($this);
-        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
@@ -133,6 +133,9 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.0.2')
             ->addTable('attributes_objects')
                 ->dropIndex('object_type_object_id_attribute_id')
+        ->addVersion('1.0.3')
+            ->addTable('attributes_objects')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
         ;
 
         parent::_init();
