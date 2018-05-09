@@ -15,6 +15,7 @@ require_once __DIR__ . DS . 'VSAttendanceHandler' . PHP_EXT;
 class VSAttendanceBackendController extends VSControllerERP
 {
     private static $__instance = null;
+    public $user = null;
 
     /**
      * getInstance
@@ -33,6 +34,7 @@ class VSAttendanceBackendController extends VSControllerERP
     {
         parent::__construct();
         $this->model = VSModel::load($this);
+        $this->user = VSAdmin::getAuthenticated();
     }
 
     public function postReport() {
@@ -45,6 +47,10 @@ class VSAttendanceBackendController extends VSControllerERP
             }
 
             $userId = $this->request->post('user_id');
+            if(!$this->user->hasPermission('attendance/report/manage')) {
+                $userId = $this->user->getId();
+            }
+            
             $modelReport = VSModel::load($this->model,'Report');
             $report = $modelReport->generateByUserId($userId, $dt);
         }
