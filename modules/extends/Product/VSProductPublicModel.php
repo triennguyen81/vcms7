@@ -701,9 +701,11 @@ class VSProductPublicModel extends VSModelPublic
         }
         $productSQL = 'SELECT a.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS a';
         $data       = $this->query($productSQL);
+        $products   = [];
 
         foreach ($data as $row) {
-            $product = $this->parseEntity($row);
+            $product                     = $this->parseEntity($row);
+            $products[$product->getId()] = $product;
 
             if (isset($categories[$row['category_id']]) && $categories[$row['category_id']] instanceof VSEntity) {
                 $categories[$row['category_id']]->addChild($product);
@@ -711,7 +713,7 @@ class VSProductPublicModel extends VSModelPublic
 
         }
 
-        return $categories;
+        return $products;
     }
 
     /**
