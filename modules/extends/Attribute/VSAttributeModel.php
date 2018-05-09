@@ -396,16 +396,16 @@ class VSAttributeModel extends VSModelBackend
                 return true;
             }
 
-            foreach ($values as $itemId) {
+            foreach ($values as $k => $itemId) {
                 try {
                     $item = $this->_modelItem->getItem($itemId);
                 } catch (VSException $e) {
                     $newItemId = $this->_modelItem->addOne(array(
                         'attribute_id' => $attribute->getId(),
-                        'title'        => $value,
+                        'title'        => $itemId,
                     ));
 
-                    $values[] = $newItemId;
+                    $values[$k] = $newItemId;
                 }
             }
 
