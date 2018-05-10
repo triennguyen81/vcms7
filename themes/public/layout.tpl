@@ -6,6 +6,17 @@
 <html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js">
 <!--<![endif]-->
     <head>
+        {% if SETTING.s('global_google_analytics_code') is not empty %}
+            <!-- Global site tag (gtag.js) - Google Analytics -->
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ SETTING.s('global_google_analytics_code') }}"></script>
+            <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', '{{ SETTING.s("global_google_analytics_code") }}');
+            </script>
+        {% endif %}
         <title>{{ TITLETAG }}</title>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
