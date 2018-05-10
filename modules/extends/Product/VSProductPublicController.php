@@ -381,11 +381,18 @@ class VSProductPublicController extends VSControllerPublic
         // Set viewed
         $this->model->setViewed($product->getId());
 
-        // Load attribute & group
-        // Get attribute
+        // Load attribute for products
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects(array($product->getId() => $product));
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_related_products', 0)) {
+                $modelAttribute->loadByObjects($product->getRelatedProducts());
+            }
+
+            if (!empty($sameCategoryProducts) && VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_same_category_products', 0)) {
+                $modelAttribute->loadByObjects($sameCategoryProducts);
+            }
         }
 
         try {
@@ -401,7 +408,7 @@ class VSProductPublicController extends VSControllerPublic
                 }
             }
 
-            if (VSSetting::s(VSRequest::vs(0) . '_detail_show_item_breadcrumb', 1)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_show_item_breadcrumb', 1)) {
                 $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
@@ -413,7 +420,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/detail/' . $product->getId()));
 
             // Increase view
-            if (VSSetting::s(VSRequest::vs(0) . '_view_tracking', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . 'public_detail_view_tracking', 0)) {
                 $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
             }
