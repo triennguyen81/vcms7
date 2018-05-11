@@ -868,6 +868,7 @@ class VSProductPublicController extends VSControllerPublic
 
             if ($userLogined instanceof VSUserEntity) {
                 $products = $this->model->getByIds($modelRate->getObjectIdsByWishList($userLogined->getId(), $this));
+                $modelRate->loadByObjects($modelUser->getLoggedIn(), $products);
             }
         }
 
