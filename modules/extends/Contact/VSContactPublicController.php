@@ -156,13 +156,29 @@ class VSContactPublicController extends VSControllerPublic
             if(!VSCaptcha::verify($data['captcha'])) {
                 $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
             }
-        } else {
+        }
+
+        $spamText = '';
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) == 0
+        && VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_captcha_input', 1)) {
             if (!empty($data['captcha'])) {
-                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
-            } elseif(!VSSession::isLaterThanStart(5)) {
-                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+                $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
             }
         }
+
+        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_time', 1)) {
+            if(!VSSession::isLaterThanStart(8)) {
+               $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
+           }
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_askimet', 0) && !empty($postData['email'])) {
+            if(VSAskimet::check($postData['email'], $postData['name'])) {
+                $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
+            }
+        }
+
+        if(!empty($spamText)) $errors[] = $spamText;
 
         if (empty($errors)) {
             try {
