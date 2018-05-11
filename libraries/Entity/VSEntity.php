@@ -345,12 +345,12 @@ class VSEntity
      * Check this entity has belong in rate wishlish
      * @return bool
      */
-    public function inWishLish()
+    public function inWishList()
     {
         if (VSModule::checkInstall('User') && VSModule::checkInstall('Rate')) {
             $user = VSModel::load('User')->getLoggedIn();
             if ($user instanceof VSUserEntity && $user->getId()) {
-                return VSModel::load('Rate')->inWishLish($user->getId(), $this->getModuleName(), $this->getId());
+                return VSModel::load('Rate')->inWishList($user->getId(), $this->getModuleName(), $this->getId());
             }
         }
 

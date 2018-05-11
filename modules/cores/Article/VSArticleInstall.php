@@ -112,6 +112,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-
+        // Some default settings
+        VSSetting::s('article_fileinput_show_image', 1);
     }
 }

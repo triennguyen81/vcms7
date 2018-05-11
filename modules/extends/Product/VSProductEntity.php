@@ -54,27 +54,35 @@ class VSProductEntity extends VSEntity
      * @var VSArticleViewEntity
      */
     private $__tracking = null;
-    private $__unit = null;
+    private $__unit     = null;
 
-    public function businesses() {
+    protected $_wishList = false;
+    protected $_like     = false;
+
+    public function businesses()
+    {
         return $this->__businesses;
     }
 
-    public function addBusinesses($businesses = array()) {
+    public function addBusinesses($businesses = array())
+    {
         $this->__businesses += $businesses;
 
         return $this;
     }
 
-    public function unit() {
+    public function unit()
+    {
         return $this->__unit;
     }
 
-    public function setUnit(VSEntity $unit) {
+    public function setUnit(VSEntity $unit)
+    {
         $this->__unit = $unit;
     }
 
-    public function tracking() {
+    public function tracking()
+    {
         return $this->__tracking;
     }
 
@@ -512,5 +520,15 @@ class VSProductEntity extends VSEntity
         $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
 
         return $typeName;
+    }
+
+    public function setLike($value = true)
+    {
+        $this->_like = $value;
+    }
+
+    public function setWishList($value = true)
+    {
+        $this->_wishList = $value;
     }
 }
