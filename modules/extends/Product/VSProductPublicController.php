@@ -666,7 +666,7 @@ class VSProductPublicController extends VSControllerPublic
         $attributes = array();
         if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
             $this->modelAttribute->loadByObjects($products);
-            $attributes = $modelAttribute->getByFilter();
+            $attributes = $this->modelAttribute->getByFilter();
         }
 
         // Build filter path
