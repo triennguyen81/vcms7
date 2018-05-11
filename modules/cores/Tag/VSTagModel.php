@@ -92,9 +92,8 @@ class VSTagModel extends VSTag
      * @param integer $itemId id of object item
      * @param string $tagsString - Tag list separated by comma.
      * @return boolean return true if add tags success, throw 1 object VSException if failed
-     * @author BabyWolf (Tony Nguyen)
      */
-    public function addTags($object, $itemId = 0, $tags = array())
+    public function save($object, $itemId = 0, $tags = array())
     {
         if (empty($itemId)) {
             throw new VSException(__METHOD__ . ' - Item id cannot be empty to add categories');
@@ -143,11 +142,8 @@ class VSTagModel extends VSTag
                         'name' => $tag,
                         'slug' => $path->doSlug($tag),
                     );
-                    try {
-                        $tagId = $this->add($tagData);
-                    } catch (VSException $e) {
-                        throw $e;
-                    }
+
+                    $tagId = $this->add($tagData);
                 }
 
                 $data[$this->_prefixObject . $this->_primaryKey] = $tagId;
@@ -189,7 +185,17 @@ class VSTagModel extends VSTag
         // Parsing slug in case user input slug directly
         $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
         if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'], $tagId)) {
-            throw new VSException('Slug bị trùng lặp', 'tag_slug_duplicated');
+            $tag = $this->getBySlug($data['slug']);
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('tag_slug_duplicate_hint', 'Vui lòng nhập hoặc chọn tag <b>%s</b> thay cho tag bạn đã nhập <b>%s</b>'),
+                $tag->getName(), $data['name']
+            ));
+
+            throw new VSException(
+                'Slug bị trùng lặp với tag <b>%s</b>',
+                'tag_slug_duplicated', $tag->getName()
+            );
         }
 
         parent::edit($tagId, $data);
@@ -257,7 +263,17 @@ class VSTagModel extends VSTag
         // Parsing slug in case user input slug directly
         $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__isSlugExisted($data['slug'])) {
-            throw new VSException('Slug bị trùng lặp', 'tag_slug_duplicated');
+            $tag = $this->getBySlug($data['slug']);
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('tag_slug_duplicate_hint', 'Vui lòng nhập hoặc chọn tag <b>%s</b> thay cho tag bạn đã nhập <b>%s</b>'),
+                $tag->getName(), $data['name']
+            ));
+
+            throw new VSException(
+                'Slug bị trùng lặp với tag <b>%s</b>',
+                'tag_slug_duplicated', $tag->getName()
+            );
         }
 
         return parent::add($data);
