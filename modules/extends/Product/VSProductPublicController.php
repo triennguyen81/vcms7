@@ -664,9 +664,8 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get attributes that allow filters
         $attributes = array();
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load("Attribute");
-            $modelAttribute->loadByObjects($products);
+        if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
+            $this->modelAttribute->loadByObjects($products);
             $attributes = $modelAttribute->getByFilter();
         }
 
@@ -866,7 +865,6 @@ class VSProductPublicController extends VSControllerPublic
 
         // Load attribute for products
         if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_wishlish_load_attributes', 0)) {
-            $this->modelAttribute = VSModel::load('Attribute');
             $this->modelAttribute->loadByObjects($products);
         }
 
