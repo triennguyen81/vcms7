@@ -39,7 +39,8 @@ class VSAskimet
         }
 
         $askimet = self::getInstance();
-
+        if(empty($askimet->__apiKey)) return false;
+        
         $request = 'blog=' . urlencode(BASE_URL) .
             '&user_ip=' . urlencode(VSSystem::ipAddress()) .
             '&user_agent=' . urlencode(VSRequest::agent()) .
