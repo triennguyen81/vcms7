@@ -669,6 +669,14 @@ class VSProductPublicController extends VSControllerPublic
             $attributes = $this->modelAttribute->getByFilter();
         }
 
+        // Load categories
+        if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            // remove root category of this module
+            VSArray::shift($categories);
+            $this->view->addGlobal('categories', $categories);
+        }
+
         // Build filter path
         $filterPath = $this->__buildFilterPath($filters);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
