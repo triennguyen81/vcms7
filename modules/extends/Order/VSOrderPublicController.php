@@ -257,6 +257,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Load products to cart
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
         if (VSModule::checkInstall("Promotion")
             && !empty($products)) {
