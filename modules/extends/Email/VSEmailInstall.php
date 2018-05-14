@@ -73,6 +73,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.3')
             ->addTable('emails')
                 ->addIndex('email')->unique()
+                ->modifyColumn('phone')->setVarchar(255)->addComment('Số điện thoại của khách hàng')
             ->addTable('email_groups')
                 ->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addTitle('Tiêu đề nhóm', 128)

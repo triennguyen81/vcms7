@@ -381,11 +381,18 @@ class VSProductPublicController extends VSControllerPublic
         // Set viewed
         $this->model->setViewed($product->getId());
 
-        // Load attribute & group
-        // Get attribute
+        // Load attribute for products
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects(array($product->getId() => $product));
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_related_products', 0)) {
+                $modelAttribute->loadByObjects($product->getRelatedProducts());
+            }
+
+            if (!empty($sameCategoryProducts) && VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_same_category_products', 0)) {
+                $modelAttribute->loadByObjects($sameCategoryProducts);
+            }
         }
 
         try {
@@ -401,7 +408,7 @@ class VSProductPublicController extends VSControllerPublic
                 }
             }
 
-            if (VSSetting::s(VSRequest::vs(0) . '_detail_show_item_breadcrumb', 1)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_show_item_breadcrumb', 1)) {
                 $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
@@ -413,7 +420,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/detail/' . $product->getId()));
 
             // Increase view
-            if (VSSetting::s(VSRequest::vs(0) . '_view_tracking', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . 'public_detail_view_tracking', 0)) {
                 $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
             }
@@ -555,7 +562,17 @@ class VSProductPublicController extends VSControllerPublic
 
     public function postFilter()
     {
-        $data    = $this->request->post();
+        $data = $this->request->post();
+
+        if (!empty($data['price_range'])) {
+            $priceFrom = floatval(@$data['price_range'][0]);
+            $priceTo   = floatval(@$data['price_range'][1]);
+
+            if (empty($priceFrom) && empty($priceTo)) {
+                VSArray::removeKeys($data, ['price_range']);
+            }
+        }
+
         $filters = $this->__buildFiltersFromUrl(2);
         $filters = VSArray::add($filters, $data);
         $filters = VSArray::removeNull($filters, true);
@@ -563,10 +580,10 @@ class VSProductPublicController extends VSControllerPublic
         if (isset($filters['special_price']) && isset($filters['no_special_price'])) {
             $filters = VSArray::removeKeys($filters, array('special_price', 'no_special_price'));
         }
-        if (isset($filters['price_range'])
-            && $filters['price_range'] == VSSetting::s('product_filter_price_min', 1000) . "," . VSSetting::s('product_filter_price_max', 5000000)) {
-            $filters = VSArray::removeKeys($filters, array('price_range'));
-        }
+        /*if (isset($filters['price_range'])
+        && $filters['price_range'] == VSSetting::s('product_filter_price_min', 1000) . "," . VSSetting::s('product_filter_price_max', 5000000)) {
+        $filters = VSArray::removeKeys($filters, array('price_range'));
+        }*/
 
         $filterPath = $this->__buildFilterPath($filters);
 
@@ -647,10 +664,17 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get attributes that allow filters
         $attributes = array();
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load("Attribute");
-            $modelAttribute->loadByObjects($products);
-            $attributes = $modelAttribute->getByFilter();
+        if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
+            $this->modelAttribute->loadByObjects($products);
+            $attributes = $this->modelAttribute->getByFilter();
+        }
+
+        // Load categories
+        if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            // remove root category of this module
+            VSArray::shift($categories);
+            $this->view->addGlobal('categories', $categories);
         }
 
         // Build filter path
@@ -844,17 +868,18 @@ class VSProductPublicController extends VSControllerPublic
 
             if ($userLogined instanceof VSUserEntity) {
                 $products = $this->model->getByIds($modelRate->getObjectIdsByWishList($userLogined->getId(), $this));
+                $modelRate->loadByObjects($modelUser->getLoggedIn(), $products);
             }
         }
 
         // Load attribute for products
         if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_wishlish_load_attributes', 0)) {
-            $this->modelAttribute = VSModel::load('Attribute');
             $this->modelAttribute->loadByObjects($products);
         }
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
+        $this->view->addNav($this->lang->t('product_wishlist_breadcrumb', 'Sản phẩm yêu thích'));
         $this->view->make([
             'products' => $products,
         ]);

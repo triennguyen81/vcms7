@@ -33,7 +33,6 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->modelUser       = VSModel::load('User');
         $this->modelCategory   = VSModel::load('VSCategoryModel');
         $this->modelProduct    = VSModel::load('Product');
-        $this->modelFile       = VSFile::getInstance();
     }
 
     public function postUse()
@@ -43,22 +42,21 @@ class VSPromotionPublicController extends VSControllerPublic
         try {
             $couponCode = $this->model->applyCouponCode($code);
 
-            VSAlert::setSuccess(sprintf($this->lang->t('promotion_use_private_coupon_code','Bạn đã sử dụng mã %s cho giỏ hàng'),$couponCode->getCode()));
+            VSAlert::setSuccess(sprintf($this->lang->t('promotion_use_private_coupon_code', 'Bạn đã sử dụng mã %s cho giỏ hàng'), $couponCode->getCode()));
             VSRedirect::to($this->request->referrer());
-        }
-        catch(VSUnauthenticatedUserException $e) {
+        } catch (VSUnauthenticatedUserException $e) {
             VSAlert::setError($e->message());
             VSSession::set('login_return', $this->request->referrer());
             VSRedirect::to('user/login');
-        }
-        catch(VSInvalidCouponCodeException $e) {
+        } catch (VSInvalidCouponCodeException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to($this->request->referrer());
         }
     }
 
-    private function __checkLogin($return = '') {
-        if(!($user = $this->modelUser->getLoggedIn())) {
+    private function __checkLogin($return = '')
+    {
+        if (!($user = $this->modelUser->getLoggedIn())) {
             VSAlert::setError($this->lang->t('coin_require_login', 'Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác'));
             VSSession::set('login_return', $return);
             VSRedirect::to('user/login');
@@ -83,9 +81,8 @@ class VSPromotionPublicController extends VSControllerPublic
      */
     public function index()
     {
-
-        $promotions    = $this->model->getAll();
-        $promotionImgs = $this->modelFile->getRepresentative('promotion', array_keys($promotions));
+        $promotions = $this->model->getAll(VSSetting::s('promotion_public_index_limit', 12));
+        VSFileHandler::requestFeatured('Promotion', VSArray::keys($promotions));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
@@ -93,8 +90,7 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
 
         $this->view->render('Promotion/home', array(
-            'promotions'    => $promotions,
-            'promotionImgs' => $promotionImgs,
+            'promotions' => $promotions,
         ));
     }
 
@@ -115,18 +111,18 @@ class VSPromotionPublicController extends VSControllerPublic
             $productImgs = array();
             $couponCodes = array();
             if ($promotion->getType() == VSPromotionType::COUPON_CODE) {
-                $productIds  = VSArray::keys($promotion->couponCode()->products());
-                $productImgs = $this->modelFile->getRepresentative('Product', $productIds);
+                $productIds = VSArray::keys($promotion->couponCode()->products());
+                VSFileHandler::requestFeatured('Promotion', $productIds);
                 // Build coupon codes list
                 foreach ($productIds as $productId) {
                     $promotion->couponCode()->addParent($promotion);
                     $couponCodes[$productId] = $promotion->couponCode();
                 }
             }
+
             $this->view->make(array(
                 'promotion'   => $promotion,
                 'couponCodes' => $couponCodes,
-                'productImgs' => $productImgs,
             ));
         } catch (VSException $e) {
             VSDebug::logError($e->message());

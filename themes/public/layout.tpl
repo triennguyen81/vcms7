@@ -6,6 +6,17 @@
 <html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js">
 <!--<![endif]-->
     <head>
+        {% if SETTING.s('global_google_analytics_code') is not empty %}
+            <!-- Global site tag (gtag.js) - Google Analytics -->
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ SETTING.s('global_google_analytics_code') }}"></script>
+            <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', '{{ SETTING.s("global_google_analytics_code") }}');
+            </script>
+        {% endif %}
         <title>{{ TITLETAG }}</title>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -31,7 +42,7 @@
         {% include 'partials/twitter.card.tpl' %}
         {% include 'partials/link.rel.tpl' %}
         {% if SETTING.s('global_favicon_url') is not empty %}
-            <link rel="shortcut icon" href="{{ BASE_URL }}favicon.ico" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
+            <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
         {% endif %}
 
         {% include 'partials/header.css.tpl' %}

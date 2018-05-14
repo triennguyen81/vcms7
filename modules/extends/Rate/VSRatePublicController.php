@@ -56,8 +56,10 @@ class VSRatePublicController extends VSControllerPublic
                 return ['status' => false, 'message' => $user, 'login' => true];
             }
 
-            $object   = $this->request->post('object');
-            $objectId = $this->request->post('object_id');
+            $object      = $this->request->post('object');
+            $objectId    = $this->request->post('object_id');
+            $objectModel = VSModel::load($object);
+            $objectItem  = $objectModel->getItem($objectId); // throw vsexception if object id not exist
 
             // If user has liked, then unlike
             if (($rateId = $this->model->checkUserLiked($user->getId(), $object, $objectId)) !== false) {
@@ -90,16 +92,18 @@ class VSRatePublicController extends VSControllerPublic
                 return ['status' => false, 'message' => $user, 'login' => true];
             }
 
-            $object   = $this->request->post('object');
-            $objectId = $this->request->post('object_id');
+            $object      = $this->request->post('object');
+            $objectId    = $this->request->post('object_id');
+            $objectModel = VSModel::load($object);
+            $objectItem  = $objectModel->getItem($objectId); // throw vsexception if object id not exist
 
             // If object has belong in wishlish, then remove it
-            if (($rateId = $this->model->inWishLish($user->getId(), $object, $objectId)) !== false) {
+            if (($rateId = $this->model->inWishList($user->getId(), $object, $objectId)) !== false) {
                 $this->model->start();
                 $this->model->delete($rateId);
                 $this->model->end();
 
-                return ['wishlish' => false];
+                return ['wishlist' => false];
             } else {
                 $data = array(
                     'user_id'     => $user->getId(),
@@ -112,7 +116,7 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->add($data);
                 $this->model->end();
 
-                return ['wishlish' => true];
+                return ['wishlist' => true];
             }
         });
     }
@@ -126,10 +130,12 @@ class VSRatePublicController extends VSControllerPublic
                 return ['status' => false, 'message' => $user, 'login' => true];
             }
 
-            $object   = $this->request->post('object');
-            $objectId = $this->request->post('object_id');
-            $point    = $this->request->post('point');
-            $rate     = $this->model->getPoint($user, $object, $objectId);
+            $object      = $this->request->post('object');
+            $objectId    = $this->request->post('object_id');
+            $objectModel = VSModel::load($object);
+            $objectItem  = $objectModel->getItem($objectId); // throw vsexception if object id not exist
+            $point       = $this->request->post('point');
+            $rate        = $this->model->getPoint($user, $object, $objectId);
             // If user has rated point, then update new point
             if (($rate = $this->model->getPoint($user, $object, $objectId)) !== false) {
                 if (VSSetting::s($object . '_allow_update_rate_point', 1)) {

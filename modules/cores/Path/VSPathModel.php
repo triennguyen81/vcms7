@@ -158,14 +158,13 @@ class VSPathModel extends VSPath
             foreach ($path as $category) {
                 $slug .= $category->getSlug() . '/';
             }
-        } elseif(VSSetting::s($moduleName.'_seo_slug_use_last_category', 1)) {
+        } elseif (VSSetting::s($moduleName . '_seo_slug_use_last_category', 1)) {
             $lastCategory = end($path);
-            $slug     = $lastCategory->getSlug();
-        }
-        else {
+            $slug         = $lastCategory->getSlug();
+        } else {
             VSArray::shift($path);
             $firstCategory = current($path);
-            $slug     = $firstCategory->getSlug();
+            $slug          = $firstCategory->getSlug();
         }
 
         return trim($slug, '/');
@@ -348,14 +347,14 @@ class VSPathModel extends VSPath
         $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
-        $pathData = array(
+        $pathData = [
             'language_id'      => $languageId,
             'real'             => $realPath,
             'alias'            => $aliasPath,
             'item_slug'        => $this->doInputSlug($itemSlug),
-            'duplicated_count' => ($duplicatedCount + 1),
+            'duplicated_count' => $duplicatedCount + 1,
             'redirect'         => self::NON_REDIRECT,
-        );
+        ];
 
         parent::add($pathData);
     }
@@ -928,8 +927,8 @@ class VSPathModel extends VSPath
         }
 
         $sqlOrder = ' ORDER BY ' . $this->_fieldPrefix . 'real, ' . $this->_fieldPrefix . 'redirect';
-        $sqlMain  = $sqlSelect . ' WHERE (' . VSString::implode(' OR ', $conditions) .')
-            AND '.$this->_fieldPrefix.'language_id = '.$this->lang->getContentLanguage()->getId(). $sqlOrder;
+        $sqlMain  = $sqlSelect . ' WHERE (' . VSString::implode(' OR ', $conditions) . ')
+            AND ' . $this->_fieldPrefix . 'language_id = ' . $this->lang->getContentLanguage()->getId() . $sqlOrder;
 
         $data = $this->query($sqlMain);
 
@@ -985,7 +984,7 @@ class VSPathModel extends VSPath
         $data['alias'] = VSString::replace($data['alias'], BASE_URL);
 
         // Slugify real & alias
-        if(!VSString::has($data['alias'],'http://') && !VSString::has($data['alias'],'https://')) {
+        if (!VSString::has($data['alias'], 'http://') && !VSString::has($data['alias'], 'https://')) {
             $data['alias'] = $this->doInputSlug($data['alias']);
         }
 

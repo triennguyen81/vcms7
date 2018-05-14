@@ -52,7 +52,7 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('LANG', $this->lang);
         // Get all enabled languages
         $this->view->addGlobal('LANGUAGES', $this->lang->getAll(true));
-        
+
         $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
@@ -538,6 +538,13 @@ class VSControllerBackend extends VSController
             VSRedirect::to($this->request->vs(0));
         }
 
+        if ($item->hasField('lang')) {
+            // if access object wrong lang
+            if ($item->getLang() != $this->lang->getContentLanguage()->getCode()) {
+                VSRedirect::to($this->request->vs(0));
+            }
+        }
+
         return $item;
     }
 
@@ -584,6 +591,9 @@ class VSControllerBackend extends VSController
         }
     }
 
+    /**
+     * Make a string become slug.
+     */
     public function doSlug()
     {
         $slug = $this->request->get('slug');

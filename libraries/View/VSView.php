@@ -261,7 +261,6 @@ class VSView
 
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-
         // If title is empty, set default title
         if (empty(self::$__title) && defined('VS_VCMS')) {
             self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');

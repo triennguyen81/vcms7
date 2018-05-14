@@ -375,7 +375,7 @@ class VSEmailBackendController extends VSControllerBackend
                         }
 
                         if (VSArray::has($currentCell, $colsPhone)) {
-                            $phone = VSString::trim($cell->getCalculatedValue());
+                            $phone = VSString::clearSpace(VSString::trim($cell->getCalculatedValue()));
 
                             if (empty($rowData['phone'])) {
                                 $rowData['phone'] = $phone;

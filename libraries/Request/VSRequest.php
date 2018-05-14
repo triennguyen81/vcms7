@@ -26,7 +26,7 @@ class VSRequest
     const OVERRIDE = 'HTTP_X_HTTP_METHOD_OVERRIDE';
 
     const TRANSPORT_SOCKET = 'Requests_Transport_fsockopen';
-    const TRANSPORT_CURL = 'Requests_Transport_cURL';
+    const TRANSPORT_CURL   = 'Requests_Transport_cURL';
 
     /**
      * An array of trusted proxy IP addresses.
@@ -120,16 +120,24 @@ class VSRequest
         if (is_null(self::$__vs)) {
             self::__setVS();
         }
+
         if (empty(self::$__vs[1])) {
             self::$__vs[1] = DEFAULT_ADMIN_ACTION;
         }
+
         if (is_null($index)) {
             return self::$__vsString;
         }
+
         if (!array_key_exists($index, self::$__vs)) {
             return null;
         }
-        return VSString::toLower(self::$__vs[$index]);
+
+        if ($index == 0) {
+            return VSString::toLower(self::$__vs[$index]);
+        }
+
+        return self::$__vs[$index];
     }
 
     private static function __setVS()

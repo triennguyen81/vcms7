@@ -1127,7 +1127,7 @@ class VSProductBackendController extends VSControllerBackend
             'sku'   => 'required',
         );
 
-        if (VSSetting::s(VSRequest::vs(0) . '_use_slug', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
             $valid['slug'] = 'required';
         }
 
@@ -1165,7 +1165,7 @@ class VSProductBackendController extends VSControllerBackend
                         $product->getTitle(), $product->getId(), $publicURL
                     ));
 
-                    if (VSSetting::s('path_auto_add', 1)) {
+                    if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
                         $modelPath = VSModel::load('Path');
                         $modelPath->editPath($product, $updatedProduct);
                     }
@@ -1180,7 +1180,7 @@ class VSProductBackendController extends VSControllerBackend
                     ));
 
                     // Add article path
-                    if (VSSetting::s('path_auto_add', 1)) {
+                    if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
                         $modelPath = VSModel::load('Path');
                         $modelPath->addPath($product);
                     }

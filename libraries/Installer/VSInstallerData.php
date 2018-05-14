@@ -405,7 +405,7 @@ class VSInstallerData
                 $this->__errorMsgs[] = $e->getMessage();
                 $this->__errorMsgs[] = 'SQL query: ' . $query;
                 // Rollback transaction
-                $this->__pdo->rollback();
+                $this->__pdo->rollBack();
                 return false;
             }
         }
@@ -746,8 +746,14 @@ class VSInstallerData
         }
 
         if (!empty($this->__dropIndexs)) {
-            foreach ($this->__dropIndexs as $table => $indexs) {
-                $this->__queries[] = VSString::implode(', ', $indexs, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
+            foreach ($__dropIndexs as $versionKey => $table) {
+                if (!in_array($versionKey, $versions)) {
+                    continue;
+                }
+
+                foreach ($table as $index) {
+                    $this->__queries[] = VSString::implode(', ', $index, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
+                }
             }
         }
 
@@ -1739,7 +1745,17 @@ class VSInstallerData
         unset($this->__indexs[$tableKey]['name'][$key]);
         unset($this->__indexs[$tableKey]['type'][$key]);
 
-        $this->__dropIndexs[$tableKey][] = $indexName;
+        $version = $this->__getVersionKey();
+
+        if (empty($version)) {
+            throw new VSException(__METHOD__ . ' - Version must be declared before dropping table');
+        }
+
+        $this->__dropIndexs[$version][$tableKey][] = $indexName;
+
+        if (VSArray::count($this->__dropTables[$version]) > 1) {
+            next($this->__dropIndexs[$version]);
+        }
 
         return $this;
     }

@@ -24,11 +24,16 @@ class VSBannerModel extends VSModelBackend
         $this->__modelImage = VSModel::load($this, "Image");
     }
 
-    public function loadByKey($key = '', $varName = '') {
-        if(empty($key) || empty($varName)) return false;
+    public function loadByKey($key = '', $varName = '')
+    {
+        if (empty($key) || empty($varName)) {
+            return false;
+        }
 
         $banner = $this->publicGet($key);
-        if(false === $banner) return false;
+        if (false === $banner) {
+            return false;
+        }
 
         VSFileHandler::request('Banner', $banner->getId());
         $view = VSView::getInstance();
@@ -110,10 +115,11 @@ class VSBannerModel extends VSModelBackend
 
     /**
      * get 1 banner with key
-     * @param  string $key key of banner, key allow a-z, A-Z, 0-9 and underscore (_)
-     * @return array|object return object banner entity if key exist, otherwise an empty array
+     * @param  string $key     key of banner, key allow a-z, A-Z, 0-9 and underscore (_)
+     * @param  string $title   title of banner
+     * @return array|object    return object banner entity if key exist, otherwise an empty array
      */
-    public function publicGet($key = '')
+    public function publicGet($key = '', $title = '')
     {
         if (empty($key)) {
             VSDebug::logError('Get banner fail because key is empty');
@@ -129,11 +135,14 @@ class VSBannerModel extends VSModelBackend
 
         if (empty($data)) {
             try {
+                if (empty($title)) {
+                    $title = VSString::convertDataKey2Humanize($key);
+                }
                 // Use parent method to avoid auto language code from backend
                 $newBannerId = parent::add(array(
                     'key'    => $key,
                     'lang'   => $langCode,
-                    'title'  => VSString::convertDataKey2Humanize($key),
+                    'title'  => $title,
                     'status' => 1,
                 ));
 

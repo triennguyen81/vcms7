@@ -80,7 +80,7 @@ class VSProductModel extends VSModelBackend
         } catch (VSException $e) {return;}
     }
 
-    public function importRow($id = 0, $data = array(), $attributes = array(), $attr = array())
+    public function importRow($id = 0, $data = [], $attributes = [], $attr = [])
     {
         if (empty($data)) {
             return;
@@ -146,7 +146,7 @@ class VSProductModel extends VSModelBackend
             AND a.attributes_key IN (' . VSString::implode(',', $aFields, '\'%s\'') . ')';
         $attributeValueData = $this->query($sqlAttributeValue);
 
-        $products = array();
+        $products = [];
         foreach ($productData as $row) {
             $products[$row['products_id']] = $row;
         }
@@ -221,7 +221,7 @@ class VSProductModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    private function __addOptions($itemId = 0, $data = array())
+    private function __addOptions($itemId = 0, $data = [])
     {
         if (empty($data['product_option_new']) || empty($itemId)) {
             return;
@@ -262,7 +262,7 @@ class VSProductModel extends VSModelBackend
             $optionId = $optionModel->add($optionData);
 
             // Add bundle items to option
-            $productIds = array();
+            $productIds = [];
             $itemOrder  = 0;
             foreach ($data['product_option_new_item_' . $optionNewId] as $optionItemId) {
                 // Ignore duplicate product in option items
@@ -298,7 +298,7 @@ class VSProductModel extends VSModelBackend
      * @param  integer $itemId - Bundle product id.
      * @param  array  $data   - Data with bundle product options.
      */
-    private function __addNewBundleOptions($itemId, $data = array())
+    private function __addNewBundleOptions($itemId, $data = [])
     {
         // Just process this when there is new bundle option
         if (empty($data['option_new'])
@@ -345,7 +345,7 @@ class VSProductModel extends VSModelBackend
             $optionId = $bundleOptionModel->add($optionData);
 
             // Add bundle items to option
-            $productIds = array();
+            $productIds = [];
             $itemOrder  = 0;
             foreach ($data['option_item_' . $optionNewId] as $optionItemId) {
                 // Ignore duplicate product in option items
@@ -423,7 +423,7 @@ class VSProductModel extends VSModelBackend
         'WHERE ' . $itemPrefix . 'product_id=' . $product->getId();
         $data = $this->query($sql);
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row['id'];
         }
@@ -478,7 +478,7 @@ class VSProductModel extends VSModelBackend
      * @param  integer $productId - Configurable product id.
      * @param  array  $data      - List of products as configurable attributes.
      */
-    private function __addConfigurableProducts($productId, $data = array())
+    private function __addConfigurableProducts($productId, $data = [])
     {
         if ((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
             || empty($data['configurable_attributes'])
@@ -490,7 +490,7 @@ class VSProductModel extends VSModelBackend
         $attributePrefix = 'product_configurable_attributes_';
         $attributeData   = array($attributePrefix . 'product_id' => $productId);
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($data['configurable_attributes'] as $attributeId) {
             $attributeData[$attributePrefix . 'attribute_id'] = intval($attributeId);
 
@@ -513,7 +513,7 @@ class VSProductModel extends VSModelBackend
         $itemPrefix  = 'product_configurable_products_';
         $productData = array($itemPrefix . 'product_id' => $productId);
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($data['configurable_product_ids'] as $itemId) {
             $productData[$itemPrefix . 'item_id'] = intval($itemId);
 
@@ -567,27 +567,26 @@ class VSProductModel extends VSModelBackend
      * @param  string  $tags   - Tag string separated by comma.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __addTags($itemId = 0, $tags = array())
+    private function __addTags($itemId = 0, $tags = [])
     {
         if (empty($itemId) && empty($tags)) {
             return;
         }
 
         // Adding tags
-        $tagModel = VSModel::load('Tag');
-        $tagModel->addTags($this, $itemId, $tags);
+        $modelTag = VSModel::load('Tag');
+        $modelTag->save($this, $itemId, $tags);
     }
 
     /**
      * Add a product.
      * @param  array $data - Product data.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
-        if (!isset($data['lang']) || empty($data['lang'])) {
-            // Auto set language with admin's current content language selection
-            $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        }
+        // Auto set language with admin's current content language selection
+        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
         // Product type switching
         if (isset($data['has_weight'])) {
             // Simple product has no weight must be converted to virtual product
@@ -666,7 +665,7 @@ class VSProductModel extends VSModelBackend
         return $productId;
     }
 
-    public function edit($productId = 0, $data = array())
+    public function edit($productId = 0, $data = [])
     {
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
 
@@ -741,7 +740,7 @@ class VSProductModel extends VSModelBackend
      * @param  array   $productIds - List of related product's id to delete.
      * @return boolean             - Result of deleting.
      */
-    public function deleteRelated($object = null, $objectId = 0, $productIds = array())
+    public function deleteRelated($object = null, $objectId = 0, $productIds = [])
     {
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__ . ' - Object or object id is empty');
@@ -785,7 +784,7 @@ class VSProductModel extends VSModelBackend
      * @param  integer $itemId     - Object id.
      * @param  array   $productIds - List id of products.
      */
-    public function addToObject($object = null, $objectId = 0, $productIds = array())
+    public function addToObject($object = null, $objectId = 0, $productIds = [])
     {
         // No need to do anything if there is no id.
         if (empty($productIds)) {
@@ -808,7 +807,7 @@ class VSProductModel extends VSModelBackend
             $this->__objectPrefix . 'object_type' => $moduleName,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($productIds as $productId) {
             $data[$this->__objectPrefix . 'product_id'] = intval($productId);
 
@@ -865,7 +864,7 @@ class VSProductModel extends VSModelBackend
     {
         if (empty($categoryId)) {
             VSDebug::logError('Count product by cateogry error: category id is empty.');
-            return array();
+            return [];
         }
 
         $modelCategory       = VSModel::load('Category');
@@ -886,7 +885,7 @@ class VSProductModel extends VSModelBackend
     {
         if (empty($categoryId)) {
             VSDebug::logError('Get product by cateogry error: category id is empty.');
-            return array();
+            return [];
         }
 
         $modelCategory       = VSModel::load('Category');
@@ -903,7 +902,7 @@ class VSProductModel extends VSModelBackend
         }
 
         $list = $this->getPagingByCustomSQL($sql, $pageSize);
-        $data = array();
+        $data = [];
 
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -982,14 +981,14 @@ class VSProductModel extends VSModelBackend
      * @param  array  $filters.
      * @return array - List of VSProductEntity.
      */
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ';
 
         /**
          * Build condition
          */
-        $condition   = array();
+        $condition   = [];
         $condition[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         $isSearch = false;
@@ -1098,7 +1097,7 @@ class VSProductModel extends VSModelBackend
         $langCode            = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $totalRow            = 0;
         $requestModule       = VSRequest::vs(0);
-        $arrayBind           = array();
+        $arrayBind           = [];
 
         if (empty($cate) && empty($property)) {
             $arrayBind[] = $langCode;
@@ -1215,7 +1214,7 @@ class VSProductModel extends VSModelBackend
 
         $results = $this->query($selectSql . $searchSql, $arrayBind);
         $data    = array(
-            'list'  => array(),
+            'list'  => [],
             'total' => $totalRow,
         );
 

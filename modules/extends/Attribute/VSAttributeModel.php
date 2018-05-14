@@ -380,7 +380,7 @@ class VSAttributeModel extends VSModelBackend
         $objectId   = intval($objectId);
 
         // if attribute type is having item type
-        if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM) && VSArray::valid($values)) {
+        if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
             $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
             'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
             'AND ' . $this->_objectPrefix . 'object_id=? ' .
@@ -392,20 +392,20 @@ class VSAttributeModel extends VSModelBackend
             }
 
             // if value empty then delete attribute object value
-            if (empty($values)) {
+            if (empty($values) && !VSArray::valid($values)) {
                 return true;
             }
 
-            foreach ($values as $itemId) {
+            foreach ($values as $k => $itemId) {
                 try {
                     $item = $this->_modelItem->getItem($itemId);
                 } catch (VSException $e) {
                     $newItemId = $this->_modelItem->addOne(array(
                         'attribute_id' => $attribute->getId(),
-                        'title'        => $value,
+                        'title'        => $itemId,
                     ));
 
-                    $values[] = $newItemId;
+                    $values[$k] = $newItemId;
                 }
             }
 

@@ -243,6 +243,18 @@ class VSAttendanceModel extends VSModelERP
         return $attendance;
     }
 
+    public function getValidByMonthOfUser(VSAdminEntity $user, VSDateTime $month) {
+        $filters = [
+            'user_id' => $user->getId(),
+            'dt_start' => VSDateTime::startOfMonth($month->format('Y-m')),
+            'dt_end' => VSDateTime::lastDayOfMonth($month->format('Y-m')),
+            'all' => true,
+            'status' => 1
+        ];
+
+        return $this->getAll($filters);
+    }
+
     public function getAll($filters = array())
     {
         $sql = 'SELECT * FROM ' . $this->_tableName . ' a
@@ -252,6 +264,8 @@ class VSAttendanceModel extends VSModelERP
         $conditions = [];
         if (!$this->admin->hasPermission('attendance/manage')) {
             $conditions[] = 'a.' . $this->_fieldPrefix . 'user_id = ' . $this->admin->getId();
+        } elseif(isset($filters['user_id'])) {
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'user_id = ' . intval($filters['user_id']);
         }
 
         if (isset($filters['dt_start'])) {
@@ -279,7 +293,11 @@ class VSAttendanceModel extends VSModelERP
         $order = ' ORDER BY ' . $this->_fieldPrefix . 'start_time DESC';
         $sql .= $order;
 
-        $data = $this->getPagingByCustomSQL($sql, null, true);
+        if(empty($filters['all']))
+            $data = $this->getPagingByCustomSQL($sql, null, true);
+        else {
+            $data = $this->query($sql);
+        }
 
         $attendances = [];
         foreach ($data as $row) {
