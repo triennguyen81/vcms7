@@ -72,7 +72,7 @@ class VSProductConverter extends VSModelBackend
             $modelTag->start();
 
             try {
-                $modelTag->addTags($modelProduct, $productId, VSArray::unique($tags));
+                $modelTag->save($modelProduct, $productId, VSArray::unique($tags));
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
                 $modelTag->back();

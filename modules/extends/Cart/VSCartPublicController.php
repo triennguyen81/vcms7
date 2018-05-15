@@ -112,7 +112,7 @@ class VSCartPublicController extends VSControllerPublic
                 $vars['promotionHandler'] = VSPromotionHandler::getInstance();
             }
 
-            $allProducts = $boughtProducts + $products;
+            $allProducts = $boughtProducts + $products + $this->modelProduct->getItems();
             // Load user group price
             if ($user instanceof VSUserEntity && !empty($allProducts)) {
                 $modelUserGroupPrice = VSModel::load($this->modelProduct, 'UserGroupPrice');

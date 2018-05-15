@@ -258,13 +258,13 @@ class VSRateModel extends VSModelBackend
     }
 
     /**
-     * Check user has add object into wishlish yet
+     * Check user has add object into wishlist yet
      * @param  integer $userId   User ID
      * @param  string  $object   Object type
      * @param  integer $objectId Object ID
      * @return Rate ID|boolean - Return Rate ID if user has liked, false otherwise
      */
-    public function inWishLish($userId = 0, $object = '', $objectId = 0)
+    public function inWishList($userId = 0, $object = '', $objectId = 0)
     {
         if (empty($userId) || empty($object) || empty($objectId)) {
             throw new VSException('User ID or Object or Object ID is empty');
@@ -368,5 +368,45 @@ class VSRateModel extends VSModelBackend
             array($this->_prefixPoint . 'rate_id' => intval($rateId)),
             '', $this->_pointTable
         );
+    }
+
+    /**
+     * Load rates for objects
+     * @param  entity  $userId  User entity
+     * @param  array   $objects List of object entities
+     * @return void
+     */
+    public function loadByObjects($user, $objects = [])
+    {
+        if (!($user instanceof VSUserEntity) || empty($objects)) {
+            return;
+        }
+
+        $object = VSModule::parseName(VSArray::current($objects));
+
+        if (!VSModule::checkExist($object)) {
+            return [];
+        }
+
+        $sql = 'SELECT *,p.' . $this->_prefixPoint . 'value FROM ' . $this->_tableName . ' r ' .
+        'LEFT JOIN ' . $this->_pointTable . ' p ' .
+        'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
+        'WHERE ' . $this->_fieldPrefix . 'user_id=? ' .
+        'AND ' . $this->_fieldPrefix . 'object_type=?';
+
+        $list = $this->query($sql, [$user->getId(), $object]);
+
+        foreach ($list as $row) {
+            if (isset($objects[$row[$this->_fieldPrefix . 'object_id']])) {
+                switch ($row[$this->_fieldPrefix . 'type']) {
+                    case VSRateType::WISHLIST:
+                        $objects[$row[$this->_fieldPrefix . 'object_id']]->setWishList(true);
+                        break;
+                    case VSRateType::LIKE:
+                        $objects[$row[$this->_fieldPrefix . 'object_id']]->setLike(true);
+                        break;
+                }
+            }
+        }
     }
 }

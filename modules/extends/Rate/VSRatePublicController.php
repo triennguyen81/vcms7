@@ -98,12 +98,12 @@ class VSRatePublicController extends VSControllerPublic
             $objectItem  = $objectModel->getItem($objectId); // throw vsexception if object id not exist
 
             // If object has belong in wishlish, then remove it
-            if (($rateId = $this->model->inWishLish($user->getId(), $object, $objectId)) !== false) {
+            if (($rateId = $this->model->inWishList($user->getId(), $object, $objectId)) !== false) {
                 $this->model->start();
                 $this->model->delete($rateId);
                 $this->model->end();
 
-                return ['wishlish' => false];
+                return ['wishlist' => false];
             } else {
                 $data = array(
                     'user_id'     => $user->getId(),
@@ -116,7 +116,7 @@ class VSRatePublicController extends VSControllerPublic
                 $this->model->add($data);
                 $this->model->end();
 
-                return ['wishlish' => true];
+                return ['wishlist' => true];
             }
         });
     }

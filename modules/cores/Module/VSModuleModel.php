@@ -178,6 +178,8 @@ class VSModuleModel extends VSModule
             );
         }
 
+        $installer->end();
+
         return $installer;
     }
 

@@ -574,8 +574,8 @@ class VSProductModel extends VSModelBackend
         }
 
         // Adding tags
-        $tagModel = VSModel::load('Tag');
-        $tagModel->addTags($this, $itemId, $tags);
+        $modelTag = VSModel::load('Tag');
+        $modelTag->save($this, $itemId, $tags);
     }
 
     /**
