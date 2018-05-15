@@ -65,6 +65,7 @@ class VSCoursePublicController extends VSControllerPublic
 
         if (VSSetting::s($moduleName . '_public_index_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule($moduleName);
+
             // Remove root category
             VSArray::shift($categories);
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
@@ -72,15 +73,16 @@ class VSCoursePublicController extends VSControllerPublic
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
             $courses = $this->model->loadByCategories($categories, array('limit' => $limit));
+
         }
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent courses
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
-            $courses      = $this->model->virtualFilters(array($moduleName))
-                ->getAll($limit, $loadCategory, array(), true);
-        }
 
+            $courses = $this->model->virtualFilters(array($moduleName))->getAll($limit, $loadCategory, array(), true);
+        }
+        // ddd($courses);
         VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
 
         $this->view->render('Course/home', [
@@ -206,5 +208,27 @@ class VSCoursePublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
         $this->view->make($vars);
+    }
+    public function detail()
+    {
+
+        $courses    = array();
+        $idcourse   = $this->request->vs(2);
+        $moduleName = $this->request->vs(0);
+
+        if (empty($moduleName)) {
+            $moduleName = 'course';
+        }
+        $courses = $this->model->getItem($idcourse);
+
+        $sections = $this->modelSection->getAll($idcourse);
+        // ddd($courses, $sections);
+        VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
+        // ddd($courses);
+        //load course goal and requirement
+        $this->view->render('Course/detail', [
+            'courses'  => $courses,
+            'sections' => $sections,
+        ]);
     }
 }

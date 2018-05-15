@@ -96,7 +96,7 @@
                             <a class="vs-status" data-id="{{ lecture.getId }}" data-status={{ lecture.getStatus?'true':'false' }} href="#" title="{% if lecture.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ lecture.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                            <a href="{{ MODULE_URL }}editlecture/{{ lecture.getId }}/{{lecture.getType}}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            <a href="{{ MANAGE_URL }}editLecture/{{ lecture.getId }}/{{ lecture.getType }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
                             <a data-url="{{ MODULE_URL }}deletelecture/{{ lecture.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>

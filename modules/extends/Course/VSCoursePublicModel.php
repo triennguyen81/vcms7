@@ -23,6 +23,9 @@ class VSCoursePublicModel extends VSModelPublic
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_attributeGroupObjectPrefix = 'attribute_groups_objects_';
 
+    protected $_tableCourseGoal = TABLE_PREFIX . 'course_goals';
+    protected $_prefixGoal      = 'course_goals_';
+
     private $__virtualFilters = [];
 
     public function __construct()
@@ -239,5 +242,22 @@ class VSCoursePublicModel extends VSModelPublic
         $this->__virtualFilters = VSArray::unique(VSArray::merge($vValues, $this->__virtualFilters));
 
         return $this;
+    }
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $item = parent::getItem($itemId, $reload);
+
+        $Id         = $item->getID();
+        $data       = $this->get([$this->_prefixGoal . 'title', $this->_prefixGoal . 'type'], [$this->_prefixGoal . 'course_id' => $Id], '', $this->_tableCourseGoal);
+        $coursegoal = array();
+        foreach ($data as $value) {
+            $coursegoal[$value[$this->_prefixGoal . 'type']] = $value[$this->_prefixGoal . 'title'];
+            $item->addGoal($coursegoal);
+        }
+        $adminModel = VSModel::load('Admin');
+        $adminId    = $item->getTeacherId();
+        $teachers   = $adminModel->getItem($adminId);
+        $item->addTeacher($teachers);
+        return $item;
     }
 }

@@ -12,6 +12,7 @@
 class VSCourseEntity extends VSEntity
 {
     private $__teacher = null;
+    private $__goals   = null;
 
     public function addTeacher(VSAdminEntity $teacher)
     {
@@ -21,5 +22,13 @@ class VSCourseEntity extends VSEntity
     public function getTeacher()
     {
         return $this->__teacher;
+    }
+    public function addGoal($goals = [])
+    {
+        $this->__goals = $goals;
+    }
+    public function getGoal()
+    {
+        return $this->__goals;
     }
 }

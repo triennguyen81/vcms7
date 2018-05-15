@@ -7,7 +7,7 @@
 {% block body %}
 <div class="col-md-12">
     <form id="frm-course" name="frm" role="form" action="{{ MODULE_URL }}save/{{ course.getId }}" method="post">
-    <div class="box">
+        <div class="box">
         <div class="box-header with-border">
             {% if not course.getId %}
                 <i class="fa fa-plus-circle text-light-blue"></i>
@@ -97,10 +97,11 @@
                     {% fileinput REQUEST.vs(0) = course.getId group = 'image'  %}
                 </div>
             </div>
+            
         </div><!-- /.box-body -->
-
+        
         <div class="box-footer"></div><!-- /.box-footer-->
-    </div><!-- /.box -->
+        </div><!-- /.box -->
     </form>
 </div>
 
