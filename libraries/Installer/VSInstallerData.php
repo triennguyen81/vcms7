@@ -746,12 +746,12 @@ class VSInstallerData
         }
 
         if (!empty($this->__dropIndexs)) {
-            foreach ($__dropIndexs as $versionKey => $table) {
+            foreach ($this->__dropIndexs as $versionKey => $tables) {
                 if (!in_array($versionKey, $versions)) {
                     continue;
                 }
 
-                foreach ($table as $index) {
+                foreach ($tables as $table => $index) {
                     $this->__queries[] = VSString::implode(', ', $index, 'DROP INDEX %s ON ' . TABLE_PREFIX . $table);
                 }
             }
