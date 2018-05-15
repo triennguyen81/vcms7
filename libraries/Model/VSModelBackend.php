@@ -81,7 +81,13 @@ class VSModelBackend extends VSModel
         // Check if slug existed
         if ($this->_entity->hasField('slug')) {
             if (VSSetting::s(VSRequest::vs(0) . '_seo_auto_fix_slug_duplicated', 0) == 0) {
-                $result = $this->count($this->_fieldPrefix . 'slug=' . $this->doQuote($data['slug']));
+                $checkCondition = $this->_fieldPrefix . 'slug = ' . $this->doQuote($data['slug']);
+                if ($this->_entity->hasField('lang')) {
+                    $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+                    $checkCondition .= ' AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode);
+                }
+
+                $result = $this->count($checkCondition);
                 if ($result > 0) {
                     throw new VSException(
                         'SEO link <b>%s</b> đã tồn tại, vui lòng nhập vào giá trị khác',
