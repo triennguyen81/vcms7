@@ -71,7 +71,7 @@
                                 {% endfor %}
                         </td>
                         <td>
-                          {{ course.getPrice|number_format }} <span style="color:red">{% lang course_currency_default %}</span>
+                            {{ course.getPrice|number_format }} <span style="color:red">{% lang course_currency_default %}</span>
                         </td>
 
                         <td>
