@@ -199,6 +199,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
         ->addVersion('1.4.2')
             ->addTable('products')
                 ->dropIndex('sku')
+                ->dropIndex('title_sku')
         ->addVersion('1.4.3')
             ->addTable('products')
                 ->addIndex(['slug','lang'])->unique()
