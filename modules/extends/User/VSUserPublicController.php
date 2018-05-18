@@ -465,8 +465,8 @@ class VSUserPublicController extends VSControllerPublic
             $userId = $this->model->add($postData);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSSession::set('register_data', $this->request->post());
-            VSSession::set('register_error_messages', $e->message());
+            VSSessionFlash::set('register_data', $this->request->post());
+            VSSessionFlash::set('register_error_messages', $e->message());
             VSRedirect::to(VSRequest::referrer());
         }
 
