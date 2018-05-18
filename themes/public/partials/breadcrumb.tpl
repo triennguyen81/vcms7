@@ -1,7 +1,7 @@
 {% if BREADCRUMB is not empty %}
 <div class="breacrumbs">
 	<div class="container">
-		<div class="clear20 show768"></div>
+		<div class="clear20"></div>
 		<div class="breacrumb">
 			<ul>
 			{% for nav in BREADCRUMB %}
@@ -11,9 +11,13 @@
 				        	<img src="{{ PUBLIC_ASSETS_URL }}images/home.png">
 				        </a>
 				    {% else %}
-			        	<a{{ nav.path is not empty ? ' href=' ~  BASE_URL ~ nav.path }} title="{{ nav.title }}">
+				    	{% if not loop.last and nav.path %}
+			        		<a href={{ BASE_URL ~ nav.path }} title="{{ nav.title }}">
+			        	{% endif %}
 			            	{{ nav.title }}
-			        	</a>
+			        	{% if not loop.last and nav.path %}
+			        		</a>
+			        	{% endif %}
 				    {% endif %}
 				</li>
 				{% if not loop.last %}
