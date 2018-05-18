@@ -122,7 +122,11 @@ class VSProductPublicController extends VSControllerPublic
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
             // remove root category of this module
             VSArray::shift($categories);
-            VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_image_categories', 0)) {
+                VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+            }
+
             $vars['categories'] = $categories;
         }
 
@@ -245,6 +249,10 @@ class VSProductPublicController extends VSControllerPublic
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
             // remove root category of this module
             VSArray::shift($categories);
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_image_categories', 0)) {
+                VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+            }
         }
 
         // Get category
@@ -358,12 +366,12 @@ class VSProductPublicController extends VSControllerPublic
             // VSFileHandler::request('Product',$productId,'doc');
 
             // Get products in same categories
-            if (VSSetting::s('product_public_detail_show_same_categories', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_show_same_categories', 0)) {
                 $sameCategories = $product->parents();
 
                 $sameCategoryProducts = $this->model->getByCategoryIds(VSArray::keys($sameCategories), array(
-                    'limit'         => VSSetting::s('product_public_detail_same_categories_limit', 12),
-                    'load_category' => empty(VSSetting::s('product_public_detail_same_categories_load_category', 0)) ? false : true,
+                    'limit'         => VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_limit', 12),
+                    'load_category' => empty(VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_load_category', 0)) ? false : true,
                     'ignore_ids'    => array($product->getId()),
                 ));
 
@@ -401,7 +409,11 @@ class VSProductPublicController extends VSControllerPublic
             if ($lastCategory instanceof VSCategoryEntity) {
                 // Get category path to build breadcrumb
                 $categoryPath = $this->modelCategory->getPath($lastCategory->getId());
-                // VSArray::shift($categoryPath);
+
+                if (!VSSetting::s(VSRequest::vs(0) . '_public_detail_show_same_categories', 0) || !VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_load_category', 0)) {
+                    VSArray::shift($categoryPath);
+                }
+
                 // Build breadcrumb
                 foreach ($categoryPath as $pathItem) {
                     $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
@@ -672,6 +684,11 @@ class VSProductPublicController extends VSControllerPublic
         // Load categories
         if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_image_categories', 0)) {
+                VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+            }
+
             // remove root category of this module
             VSArray::shift($categories);
             $this->view->addGlobal('categories', $categories);
