@@ -694,6 +694,13 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('categories', $categories);
         }
 
+        $totalRows = $this->model->getTotalRows();
+        if ($totalRows > 0) {
+            VSAlert::setSuccess(sprintf($this->lang->t('product_filter_success', 'Tìm được <strong>%d</strong> sản phẩm phù hợp.'), $totalRows));
+        } else {
+            VSAlert::setSuccess($this->lang->t('product_filter_not_found', 'Không có sản phẩm nào phù hợp.'));
+        }
+
         // Build filter path
         $filterPath = $this->__buildFilterPath($filters);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
