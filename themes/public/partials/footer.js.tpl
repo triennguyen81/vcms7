@@ -1,23 +1,30 @@
 <script type="text/javascript" src="{{ PUBLIC_ASSETS_URL }}js/global.js"></script>
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vcms.js"></script>
-<script type="text/javascript">
-$(document).ready(function() {
-{% for alertGroup in ALERT.groups(true) %}
-    $.alert({
-    {% if alertGroup.title is not empty %}
-        title: '{{ alertGroup.title }}',
-    {% endif %}
-        content: '{% for message in alertGroup.messages %}<p>{{ message|e("js") }}</p>{% endfor %}',
-        icon: 'fa fa-{{ alertGroup.icon }}',
-        closeIcon: true,
-        closeIconClass: 'fa fa-close',
-        type: '{{ alertGroup.label == 'danger' ? 'red' : 'green' }}',
-        typeAnimated: true,
-        theme: 'bootstrap'
-    });
-{% endfor %}
-});
-</script>
+
+{% if SESSION.get('email_subscribe_success_message') is not empty %}
+    <script type="text/javascript">
+        $.alert({
+            title: '{% lang emai_user_content = 'Chúc mừng' %}',
+            content: '{% lang email_content = 'Đăng Kí Thành Công' %}',
+            type: 'green',
+            icon: 'fa fa-check'
+        });
+    </script>
+   {{ SESSION.forget('email_subscribe_success_message') }}
+{% endif %}
+{% if SESSION.get('email_subscribe_error_message') is not empty %}
+   <script type="text/javascript">
+        $.alert({
+            title: '{% lang email_content_error = 'Đăng Kí Thất Bại ' %}',
+            content: '{% for message in SESSION.get("email_subscribe_error_message") %}<p>{{ message|e("js") }}</p>{% endfor %}',
+            type: 'red',
+            typeAnimated: true,
+            icon: 'fa fa-warning'
+        });
+    </script>
+    {{ SESSION.forget('email_subscribe_error_message') }}
+{% endif %}
+
 {% if SETTING.s('global_google_analytics_code') %}
 <script type="text/javascript">
 (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
