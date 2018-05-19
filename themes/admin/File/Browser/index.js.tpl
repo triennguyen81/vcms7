@@ -74,7 +74,7 @@ $(document).ready(function() {
                 $infoMessage = '- {% lang file_input_limit = 'Số lượng file cho phép' %} ' + $limit + '<br />'
                     + '- {% lang file_input_selected_quantity = 'Số lượng đã chọn' %}:' + ($selectedQuantity+$quantity) + '<br />'
                     + '- {% lang file_input_ignore_quantity = 'Số lượng cần loại bỏ' %}:' + ($selectedQuantity+$quantity-$limit) + '<br />'
-                    + "{% lang file_input_auto_ingore = 'Vui lòng bỏ chọn bớt số file cần lựa chọn. Bạn muốn hệ thống tự động bỏ chọn file?<br />- <a href="#" class="file-unselect-top">Bấm vào đây để bỏ chọn từ trên xuống</a>.<br />- <a href="#" class="file-unselect-bottom">Bấm vào đây để bỏ chọn từ dưới lên</a>.' %}";
+                    + '{% lang file_input_auto_ingore = 'Vui lòng bỏ chọn bớt số file cần lựa chọn. Bạn muốn hệ thống tự động bỏ chọn file?<br />- <a href="#" class="file-unselect-top">Bấm vào đây để bỏ chọn từ trên xuống</a>.<br />- <a href="#" class="file-unselect-bottom">Bấm vào đây để bỏ chọn từ dưới lên</a>.' %}';
                 $vsAdmin.showInfo($infoMessage);
                 $('html, body').animate({
                    scrollTop: parseInt($("#file-folder-list").offset().top)
