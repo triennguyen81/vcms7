@@ -211,6 +211,12 @@ class VSContactPublicController extends VSControllerPublic
                 $message = VSArray::first($errors);
             }
 
+            if(DEBUG) {
+                foreach($errors as $message) {
+                    VSDebug::logError($message);
+                }
+            }
+
             $result['message'] = $message;
             $result['status']  = false;
             VSJson::response($result);
