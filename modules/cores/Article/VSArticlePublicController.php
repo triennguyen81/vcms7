@@ -97,6 +97,9 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
+        /**
+         * Load articles
+         */
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
             // Getting recent articles
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
@@ -106,6 +109,18 @@ class VSArticlePublicController extends VSControllerPublic
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
             $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
+        }
+
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'order') {
+            $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+
+            $articles = $this->model->getAll([
+                'modules'       => [$moduleName],
+                'limit'         => $limit,
+                'load_category' => $loadCategory,
+                'sort'          => array('order' => 'DESC'),
+                'paging'        => true
+            ];);
         }
 
         // Load attribute for articles
