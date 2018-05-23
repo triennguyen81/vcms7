@@ -120,7 +120,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'load_category' => $loadCategory,
                 'sort'          => array('order' => 'DESC'),
                 'paging'        => true
-            ];);
+            ]);
         }
 
         // Load attribute for articles
