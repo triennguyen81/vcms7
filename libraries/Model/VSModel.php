@@ -158,14 +158,14 @@ class VSModel
      * @param  array  $sort with structure (field => type)
      * @return string       - MySQL order query.
      */
-    protected function _buildSortQuery($sort = array())
+    protected function _buildSortQuery($sort = array(), $alias = '')
     {
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
             if (empty($key) || !$this->_entity->hasField($key)) {
                 continue;
             }
-            $arrayOrder[] = $this->_fieldPrefix . $key . ' ' . $order;
+            $arrayOrder[] = $alias.$this->_fieldPrefix . $key . ' ' . $order;
         }
 
         if (empty($arrayOrder)) {

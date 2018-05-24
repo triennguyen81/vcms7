@@ -274,6 +274,12 @@ class VSArticlePublicModel extends VSModelPublic
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
         . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
+        if (empty($filters['sort'])) {
+            $order .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_fieldPrefix . 'published_at DESC';
+        } else {
+            $order .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+        }
+
         $sql = [];
         foreach ($categories as $categoryId => $category) {
             $conditions['category'] = 'co.' . $this->_prefixCategory . 'category_id = ' . $categoryId;
@@ -282,11 +288,17 @@ class VSArticlePublicModel extends VSModelPublic
             $sql[] = 'SELECT a.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' a
                 LEFT JOIN ' . $this->_tableCategory . ' co
                     ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
-                WHERE ' . $stringCondition . '
-                ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
+                WHERE ' . $stringCondition . $order.'
+                LIMIT 0,' . $limit;
         }
 
-        $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l ORDER BY l.' . $this->_fieldPrefix . 'order DESC,l.' . $this->_fieldPrefix . 'published_at DESC';
+        if (empty($filters['sort'])) {
+            $orderMain .= ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC, l.' . $this->_fieldPrefix . 'published_at DESC';
+        } else {
+            $orderMain .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort'], 'l.');
+        }
+
+        $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l '.$orderMain;
 
         $data = $this->query($articleSQL);
 
