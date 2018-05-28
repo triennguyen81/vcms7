@@ -119,7 +119,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'limit'         => $limit,
                 'load_category' => $loadCategory,
                 'sort'          => array('order' => 'DESC'),
-                'paging'        => true
+                'paging'        => true,
             ]);
         }
 
@@ -336,6 +336,25 @@ class VSArticlePublicController extends VSControllerPublic
                 }
             }
 
+            // Get newer articles
+            $newerArticles = array();
+            if (VSSetting::s($moduleName . '_public_detail_show_newer_article', 0)) {
+                $filters = array(
+                    'limit'        => $limit,
+                    'category_ids' => $article->parentIds(),
+                    'modules'      => array($this->request->vs(0)),
+                    'other'        => array(
+                        'id' => '>' . $article->getId(),
+                    ),
+                );
+
+                $newerArticles = $this->model->getAll($filters);
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadByObjects($olderArticles);
+                }
+            }
+
             // Get older articles
             $olderArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_older_article', 0)) {
@@ -366,6 +385,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
+                'newerArticles'        => $newerArticles,
                 'olderArticles'        => $olderArticles,
             );
 
