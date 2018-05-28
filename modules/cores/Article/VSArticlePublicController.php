@@ -343,6 +343,7 @@ class VSArticlePublicController extends VSControllerPublic
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
                     'modules'      => array($this->request->vs(0)),
+                    'sort'         => ['id' => 'ASC'],
                     'other'        => array(
                         'id' => '>' . $article->getId(),
                     ),
