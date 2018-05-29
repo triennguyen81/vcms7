@@ -32,6 +32,12 @@ class VSAskimet
         $this->__commentType = 'contact-form';
     }
 
+    /**
+     * Check spaming.
+     * @param  string $email - Email address need to check.
+     * @param  string $name  - Name to check. Optional, just for more information.
+     * @return bool - true if spam.
+     */
     public static function check($email = '', $name = '')
     {
         if (empty($email)) {
@@ -40,7 +46,7 @@ class VSAskimet
 
         $askimet = self::getInstance();
         if(empty($askimet->__apiKey)) return false;
-        
+
         $request = 'blog=' . urlencode(BASE_URL) .
             '&user_ip=' . urlencode(VSSystem::ipAddress()) .
             '&user_agent=' . urlencode(VSRequest::agent()) .

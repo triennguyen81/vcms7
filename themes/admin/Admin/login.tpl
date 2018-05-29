@@ -81,7 +81,7 @@ $("#frm").validate({
             minlength: 6
         },
         captcha: {
-            required: {{ constant('CAPTCHA') }}
+            required: {{ constant('CAPTCHA')?'true':'false' }}
         }
     },
     messages: {
