@@ -186,7 +186,7 @@ class VSContactPublicController extends VSControllerPublic
                 $contactId = $this->model->add($postData);
                 $this->model->end();
 
-                if (VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 1)) {
+                if (VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 0)) {
                     // $assigneePaths = [
                     //     'vietsolution/bsd/hau'
                     // ];
@@ -204,7 +204,12 @@ class VSContactPublicController extends VSControllerPublic
                         'assignee_ids' => 40 // Doan Cong Hau
                     ];
 
-                    VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
+                    try {
+                        VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
+                    }
+                    catch(VSException $e) {
+
+                    }
                 }
 
                 if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
@@ -253,6 +258,48 @@ class VSContactPublicController extends VSControllerPublic
                 'captcha'        => $captcha->imageURL(),
             ));
         }
+    }
+
+    public function _notifyGitlabError($contactId) {
+        if(empty($contactId)) return;
+
+        $contact = $this->model->getItem($contactId);
+
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
+        }
+
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
+            $toEmail = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
+
+            $toName = '';
+            if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', '')))  {
+                $toName = VSSetting::s(VSRequest::vs(0) . '_admin_name', '');
+            }
+        }
+        else {
+            $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
+            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+        }
+
+        $mail->addTo($toEmail, $toName);
+        // Just for developer debug
+        if(DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_gitlab_error_subject', 'Gửi thông tin đến Gitlab thất bại').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Contact/gitlab.issue.error', [
+            'contact' => $contact,
+        ], false));
+
+        return $mail->send();
     }
 
     public function _notifyAdmin($contactId) {

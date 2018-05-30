@@ -27,7 +27,7 @@ class VSGitlab
     {
         $url = $this->__rootUrl .$path;
 
-        $response = VSRequest::doPost($data, $url, $headers, $options);ddd($path,$url,$response);
+        $response = VSRequest::doPost($data, $url, $headers, $options);
         $result   = VSJson::decode($response->body, true);
 
         if (false === $response->success) {
@@ -62,9 +62,10 @@ class VSGitlab
         if(empty($data['confidential'])) $data['confidential'] = true;
         if(empty($data['labels'])) $data['labels'] = 'New';
         if(empty($data['due_date'])) $data['due_date'] = VSDateTime::create()->addDay(3)->format(VSDateTime::DB_DATE);
-        
+
         $result = $instance->post($data, 'projects/' . $projectId . '/issues', ['PRIVATE-TOKEN' => $instance->__accessToken]);
-        ddd($result);
+
+        return $result;
     }
 
     /**
