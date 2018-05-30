@@ -208,7 +208,7 @@ class VSContactPublicController extends VSControllerPublic
                         VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
                     }
                     catch(VSException $e) {
-
+                        $this->_notifyGitlabError($contactId);
                     }
                 }
 
