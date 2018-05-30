@@ -186,6 +186,27 @@ class VSContactPublicController extends VSControllerPublic
                 $contactId = $this->model->add($postData);
                 $this->model->end();
 
+                if (VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 1)) {
+                    // $assigneePaths = [
+                    //     'vietsolution/bsd/hau'
+                    // ];
+
+                    $title = VSSetting::s('gitlab_issue_prefix', '[KH]');
+                    $title .= ' '.$postData['name'];
+                    if(!empty($postData['phone'])) $title .= ' - '.$postData['phone'];
+                    if(!empty($postData['email']) && empty($postData['phone'])) $title .= ' - '.$postData['email'];
+
+                    $data = [
+                        'due_date' => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
+                        'description' => $this->view->render('Contact/gitlab.issue', [
+                                            'contact' => $this->model->parseInput($postData)
+                                        ], false),
+                        'assignee_ids' => 40 // Doan Cong Hau
+                    ];
+
+                    VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
+                }
+
                 if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
                     $this->_notifyAdmin($contactId);
                 }
