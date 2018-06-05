@@ -35,35 +35,45 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
         $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
         $this->modelAdmin        = VSModel::load('Admin');
-        $this->admin             = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin             = VSAdmin::getAuthenticated();
     }
 
-    public function postTransfer()
+    public function postMassTransfer()
     {
-        $clientId = $this->request->post('client_id');
         $ownerId  = $this->request->post('owner_id');
+        $receiverId = $this->request->post('receiver_id');
 
         try {
             // Check if current user has permission
             if (!$this->admin->hasPermission('seoservice/client/transfer')) {
                 throw new VSException('Bạn không có quyền chuyển người sở hữu', 'seoservice_client_transfer_no_permission');
             }
-
-            $client = $this->model->getItem($clientId);
-            // Check if new owner is same user with current owner
-            if ($client->getOwnerId() == $ownerId) {
-                throw new VSException('Người sở hữu mới và sở hữu cũ trùng nhau', 'seoservice_client_transfer_same_user');
+            // Transer to same person
+            if($ownerId == $receiverId) {
+                throw new VSException('Người chuyển và người nhận trùng nhau', 'seoservice_client_transfer_same_person');
             }
 
             $owner = $this->modelAdmin->getItem($ownerId);
+            $receiver = $this->modelAdmin->getItem($receiverId);
+            // Check if user is root or can manage all clients
+            if(!$this->admin->isRoot() && $this->admin->hasPermission('seoservice/client/all')) {
+                if($ownerId !== $this->admin->getId()) {
+                    $owner = $this->modelAdmin->getItem($ownerId);
+                    throw new VSException(
+                        'Bạn không có quyền chuyển sở hữu từ <b>%s</b> đến <b>%s</b>',
+                        'seoservice_client_transfer_no_permission_to_other',
+                        $owner->getFirstName(), $receiver->getFirstName()
+                    );
+                }
+            }
 
             $this->model->start();
-            $this->model->transferOwner($client, $owner);
+            $this->model->massTransfer($owner, $receiver);
             $this->model->end();
 
             VSAlert::setSuccess(VSString::format(
-                $this->lang->t('seoservice_client_transfer_success', 'Khách hàng <b>%s (#%d)</b> đã được chuyển sang cho <b>%s (#%d)</b> thành công!'),
-                $client->getName(), $client->getId(), $owner->getFirstName() . ' ' . $owner->getLastName(), $owner->getId()
+                $this->lang->t('seoservice_client_mass_transfer_success', 'Toàn bộ Khách hàng của <b>%s (#%d)</b> đã được chuyển sang cho <b>%s (#%d)</b> thành công!'),
+                $owner->getFirstName(), $owner->getId(), $receiver->getFirstName(), $receiver->getId()
             ));
         } catch (VSException $e) {
             $this->model->back();

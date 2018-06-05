@@ -8,7 +8,8 @@
             {% if creatorId > 0 %}
             <a id="creator-name" title="{% lang noedit seoservice_view_all = "Bỏ chế độ lọc bởi người này" %}" class="btn btn-info" href="#"><i class="fa fa-close"></i> {{ users[creatorId].getFirstName }} {{ users[creatorId].getLastName }}</a>
             {% endif %}
-            <div class="pull-right">
+            <div class="pull-right btn-group">
+                <button data-toggle="modal" data-target="#modal-client-transfer" type="button" class="btn btn-default"><i class="fa fa-mail-forward"></i></button>
                 <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang seoservice_btn_create_quotation = "Tạo báo giá mới" %}</a>
             </div>
         </div>
