@@ -36,11 +36,13 @@
                         <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
                     </td>
                     <td>{{ item.getId }}</td>
-                    <td>{{ item.getName }}</td>
+                    <td>
+                        {{ item.getName }}<p class="help-block">Tạo bởi {{ creators[item.getCreatorId].getFirstName }}</p>
+                    </td>
                     <td>{{ item.getEmail }}</td>
                     <td>{{ item.getPhone }}</td>
                     {% if isCreatorOutput %}
-                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&owner_id={{ item.getOwnerId }}">{{ users[item.getOwnerId].getFirstName }}</a></td>
+                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&owner_id={{ item.getOwnerId }}">{{ owners[item.getOwnerId].getFirstName }}</a></td>
                     {% endif %}
                     <td>{{ item.totalWebsite }}</td>
                     <td>{{ item.totalQuotation }}

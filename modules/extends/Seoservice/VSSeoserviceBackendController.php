@@ -40,7 +40,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
     public function postMassTransfer()
     {
-        $ownerId  = $this->request->post('owner_id');
+        $ownerId    = $this->request->post('owner_id');
         $receiverId = $this->request->post('receiver_id');
 
         try {
@@ -49,15 +49,15 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 throw new VSException('Bạn không có quyền chuyển người sở hữu', 'seoservice_client_transfer_no_permission');
             }
             // Transer to same person
-            if($ownerId == $receiverId) {
+            if ($ownerId == $receiverId) {
                 throw new VSException('Người chuyển và người nhận trùng nhau', 'seoservice_client_transfer_same_person');
             }
 
-            $owner = $this->modelAdmin->getItem($ownerId);
+            $owner    = $this->modelAdmin->getItem($ownerId);
             $receiver = $this->modelAdmin->getItem($receiverId);
             // Check if user is root or can manage all clients
-            if(!$this->admin->isRoot() && $this->admin->hasPermission('seoservice/client/all')) {
-                if($ownerId !== $this->admin->getId()) {
+            if (!$this->admin->isRoot() && $this->admin->hasPermission('seoservice/client/all')) {
+                if ($ownerId !== $this->admin->getId()) {
                     $owner = $this->modelAdmin->getItem($ownerId);
                     throw new VSException(
                         'Bạn không có quyền chuyển sở hữu từ <b>%s</b> đến <b>%s</b>',
@@ -306,27 +306,37 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
     public function index()
     {
-        $params = $this->request->get();
+        $params  = $this->request->get();
         $filters = VSArray::removeKeys($params, ['vs', 'page']);
         $clients = $this->model->getAll($filters);
-
-        $adminIds = array();
+        // Get list of creators
+        $creatorIds = [];
         foreach ($clients as $client) {
-            $adminIds[$client->getOwnerId()] = $client->getOwnerId();
+            $creatorIds[$client->getCreatorId()] = $client->getCreatorId();
         }
 
-        $users = $this->modelAdmin->getByIds($adminIds);
+        $creators = $this->modelAdmin->getByIds($creatorIds);
+
+        // Get list of owners
+        $ownerIds = [];
+        foreach ($clients as $client) {
+            $ownerIds[$client->getOwnerId()] = $client->getOwnerId();
+        }
+
+        $owners = $this->modelAdmin->getByIds($ownerIds);
 
         $this->view->make(array(
-            'clients' => $clients,
-            'users'   => $users,
+            'clients'  => $clients,
+            'creators' => $creators,
+            'owners'   => $owners,
         ));
     }
 
     /**
      * Sending a request to review the quotation
      */
-    public function requestReviewQuotation() {
+    public function requestReviewQuotation()
+    {
 
     }
 
@@ -377,7 +387,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         }
 
         $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'))
-            ->getStyle('C2:J'.($rowCount-1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            ->getStyle('C2:J' . ($rowCount - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
         $fileName = $website->getDomain() . ' - ' . $this->lang->t('seoservice_quotation_excel_filename', 'Báo giá SEO');
         VSFileTypeExcel::download($fileName, $excel);
     }
@@ -574,7 +584,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 break;
             }
 
-            if(empty($processedRow)) {
+            if (empty($processedRow)) {
                 throw new VSException(
                     'Không có từ khoá nào được nhập vào hệ thống để báo giá',
                     'seoservice_no_keyword'
