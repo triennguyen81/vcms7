@@ -37,7 +37,7 @@
                     </td>
                     <td>{{ item.getId }}</td>
                     <td>
-                        {{ item.getName }}<p class="help-block">Tạo bởi {{ creators[item.getCreatorId].getFirstName }}</p>
+                        <strong>{{ item.getName }}</strong><p class="help-block">Tạo bởi {{ creators[item.getCreatorId].getFirstName }}</p>
                     </td>
                     <td>{{ item.getEmail }}</td>
                     <td>{{ item.getPhone }}</td>
@@ -51,7 +51,7 @@
                         {% endif %}
                     </td>
                     <td class="btn-group">
-                        {% hasperm 'seoservice/client/transfer' %}<a data-name="{{ item.getName }}" data-id="{{ item.getId }}" class="btn btn-info" title="{% lang noedit seoservice_transfer_title = "Chuyển quyền sở hữ" %}" href="#" data-toggle="modal" data-target="#modal-client-transfer"><i class="fa fa-user"></i></a>{% endperm %}
+                        {#{% hasperm 'seoservice/client/transfer' %}<a data-name="{{ item.getName }}" data-id="{{ item.getId }}" class="btn btn-info" title="{% lang noedit seoservice_transfer_title = "Chuyển quyền sở hữ" %}" href="#" data-toggle="modal" data-target="#modal-client-transfer"><i class="fa fa-user"></i></a>{% endperm %}#}
                         <a class="btn btn-info" title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
                         {% hasperm 'seoservice/client/delete' %}<a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" class="btn btn-danger" title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>{% endperm %}
                     </td>
