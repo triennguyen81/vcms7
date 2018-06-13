@@ -37,6 +37,23 @@ class VSArticleEntity extends VSEntity
      */
     private $__attributes = array();
 
+    public function getContent($length = null, $raw = false, $substr = '...') {
+        $content = parent::getContent();
+
+        if($raw) $content = VSString::stripTags($content);
+        if(null === $length) return $content;
+
+        return VSString::safeTruncate($content, $length, $substr);
+    }
+
+    public function getIntro($length = null, $substr = '...') {
+        $intro = parent::getIntro();
+
+        if(null === $length) return $intro;
+
+        return VSString::safeTruncate($intro, $length, $substr);
+    }
+
     public function author()
     {
         return $this->__author;
