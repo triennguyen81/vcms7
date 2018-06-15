@@ -114,6 +114,56 @@ class VSProductPublicController extends VSControllerPublic
 
     }
 
+    public function quotation()
+    {
+        $vars       = [];
+        $categories = [];
+        if (VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_categories', 0)) {
+            $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
+            // remove root category of this module
+            VSArray::shift($categories);
+
+            if (VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_image_categories', 0)) {
+                VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
+            }
+
+            $vars['categories'] = $categories;
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_recent_products', 1)) {
+            $filters = array(
+                'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+                'limit'      => VSSetting::s(VSRequest::vs(0) . "_public_index_recent_limit", 12),
+                'paging'     => true,
+            );
+
+            $products         = $this->model->getAll($filters);
+            $vars['products'] = $products;
+        }
+
+        if (VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_products_by_categories', 0) && !empty($categories)) {
+            $limit                      = VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_products_by_categories_limit', 10);
+            $categorizeProducts         = $this->model->loadByTopLevelCategories($categories, $limit);
+            $vars['categorizeProducts'] = $categorizeProducts;
+        }
+
+        // Request images for all products
+        $allProducts = $this->model->getItems();
+        VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
+
+        // For SEO and meta information
+        $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . " " . $this->request->get('page') : '';
+
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_quotation_title", 'Sản phẩm'));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_quotation_title_tag", 'Sản phẩm') . $titleTagSuffix);
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_quotation_meta_description', 'Sản phẩm'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_quotation_meta_keyword', 'sản phẩm, san pham, shop online'));
+        // Set canonical URL
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0)));
+
+        $this->view->make($vars);
+    }
+
     public function index()
     {
         $vars       = [];
