@@ -312,11 +312,12 @@ class VSAdminBackendController extends VSControllerBackend
     {
         // Get current url
         // If admin is already logged in and authenticated
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if ($admin instanceof VSAdminEntity) {
             VSRedirect::to('');
         }
 
+        // VSAdmin::clearSession();
         $currentURL = VSSession::get('current_url');
         // Create captcha
         $captcha = VSCaptcha::create();

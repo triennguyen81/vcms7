@@ -45,6 +45,23 @@ class VSAdmin extends VSModelBackend
      */
     public $login;
 
+    /**
+     * Clear all cookie and session related to login.
+     * This still testing function.
+     * @return boolean
+     */
+    public static function clearSession()
+    {
+        VSSession::forget('admin_id');
+        VSSession::forget('admin_login_token');
+
+        VSCookie::destroy('admin_login_remember');
+        VSCookie::destroy('admin_id');
+        VSCookie::destroy('admin_login_token');
+
+        return true;
+    }
+
     public function routeGroup()
     {
         // No need to do anything if admin is not authenticated
@@ -177,12 +194,14 @@ class VSAdmin extends VSModelBackend
 
         $result = $this->login->validate($adminId, $token);
         if (false === $result) {
+            // $this->_clearSession();
             return false;
         }
 
         try {
             $this->__loadAdmin($adminId);
         } catch (VSException $e) {
+            // $this->_clearSession();
             return false;
         }
 
