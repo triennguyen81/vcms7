@@ -11,6 +11,10 @@ class VSLanguagePublic extends VSLanguage
 {
     private static $__instance = null;
 
+    public function getAll() {
+        return parent::getAll(true);
+    }
+
     /**
      * GetInstance
      * @return $__instance

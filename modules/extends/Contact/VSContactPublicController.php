@@ -134,9 +134,12 @@ class VSContactPublicController extends VSControllerPublic
 
         $errors = array();
         $valid  = array(
-            'name'  => 'required',
-            'title' => 'required',
+            'name'  => 'required'
         );
+
+        if(VSSetting::s(VSRequest::vs(0).'_require_title', 1)) {
+            $valid['title'] = 'required';
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_phone', 0)) {
             $valid['phone'] = 'required';

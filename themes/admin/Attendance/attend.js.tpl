@@ -49,7 +49,9 @@ $('#frm-attend').submit(function(e) {
             $('#attend-panel').html($response.html);
             setTimeout(reloadPanel, 5000);
         },
-        fail: function() {}
+        fail: function($response) {
+            console.log($response.message);
+        }
     });
 });
 

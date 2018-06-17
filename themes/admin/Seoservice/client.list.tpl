@@ -8,7 +8,8 @@
             {% if creatorId > 0 %}
             <a id="creator-name" title="{% lang noedit seoservice_view_all = "Bỏ chế độ lọc bởi người này" %}" class="btn btn-info" href="#"><i class="fa fa-close"></i> {{ users[creatorId].getFirstName }} {{ users[creatorId].getLastName }}</a>
             {% endif %}
-            <div class="pull-right">
+            <div class="pull-right btn-group">
+                <button data-toggle="modal" data-target="#modal-client-transfer" type="button" class="btn btn-default"><i class="fa fa-mail-forward"></i></button>
                 <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang seoservice_btn_create_quotation = "Tạo báo giá mới" %}</a>
             </div>
         </div>
@@ -35,11 +36,13 @@
                         <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
                     </td>
                     <td>{{ item.getId }}</td>
-                    <td>{{ item.getName }}</td>
+                    <td>
+                        <strong>{{ item.getName }}</strong><p class="help-block">Tạo bởi {{ creators[item.getCreatorId].getFirstName }}</p>
+                    </td>
                     <td>{{ item.getEmail }}</td>
                     <td>{{ item.getPhone }}</td>
                     {% if isCreatorOutput %}
-                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&owner_id={{ item.getOwnerId }}">{{ users[item.getOwnerId].getFirstName }}</a></td>
+                    <td><a title="{% lang noedit seoservice_view_by_creator = "Xem báo giá của người này" %}" href="{{ MODULE_URL }}&owner_id={{ item.getOwnerId }}">{{ owners[item.getOwnerId].getFirstName }}</a></td>
                     {% endif %}
                     <td>{{ item.totalWebsite }}</td>
                     <td>{{ item.totalQuotation }}
@@ -48,7 +51,7 @@
                         {% endif %}
                     </td>
                     <td class="btn-group">
-                        {% hasperm 'seoservice/client/transfer' %}<a data-name="{{ item.getName }}" data-id="{{ item.getId }}" class="btn btn-info" title="{% lang noedit seoservice_transfer_title = "Chuyển quyền sở hữ" %}" href="#" data-toggle="modal" data-target="#modal-client-transfer"><i class="fa fa-user"></i></a>{% endperm %}
+                        {#{% hasperm 'seoservice/client/transfer' %}<a data-name="{{ item.getName }}" data-id="{{ item.getId }}" class="btn btn-info" title="{% lang noedit seoservice_transfer_title = "Chuyển quyền sở hữ" %}" href="#" data-toggle="modal" data-target="#modal-client-transfer"><i class="fa fa-user"></i></a>{% endperm %}#}
                         <a class="btn btn-info" title="{% lang noedit seoservice_edit_title = "Chỉnh sửa thông tin" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
                         {% hasperm 'seoservice/client/delete' %}<a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" class="btn btn-danger" title="{% lang noedit seoservice_client_delete_title = "Xoá khách hàng này" %}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>{% endperm %}
                     </td>
