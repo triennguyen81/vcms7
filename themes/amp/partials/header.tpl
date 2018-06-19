@@ -1,15 +1,20 @@
+<!--header-->
 <header>
+    <div class="container">
+       <div id="logo">
+            <a title="{{ SETTING.s('global_website_name',"Viet Solution") }} - {{ SETTING.s('global_slogan',"Dẫn đầu khác biệt") }}" href="{{ BASE_URL }}">
+                <amp-img layout="responsive" width="286" height="78" alt="{{ SETTING.s('global_website_name',"Viet Solution") }} - {{ SETTING.s('global_slogan',"Dẫn đầu khác biệt") }}" src="{{ PUBLIC_ASSETS_URL }}img/logo.png"></amp-img>
+                <noscript><img width="286" height="78" alt="{{ SETTING.s('global_website_name',"Viet Solution") }} - {{ SETTING.s('global_slogan',"Dẫn đầu khác biệt") }}" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" /></noscript>
+            </a>
+       </div>
+       <address>
+            <a href="tel:+84983522344"><p><span>{% lang global_hotline = 'Hotline' %}: </span><span>{{ SETTING.s('global_hotline',"0936 567 345") }}</span></p></a>
+       </address>
+       <div class="clear"></div>
+    </div>
     <nav id="nav-menu-page">
-        Game Bắn Cá Đổi Thưởng <button on="tap:main-menu.toggle" class="ampstart-btn caps m2">Menu</button>
+        <button on="tap:main-menu.toggle" class="ampstart-btn caps m2">Menu</button>
     </nav><!-- #nav menu page -->
-    <amp-sidebar id="main-menu" layout="nodisplay" side="left">
-        <div class="logo"><a href="{{ BASE_URL }}">
-            <amp-img width="40" height="40" src="{{PUBLIC_ASSETS_URL}}img/logo.png" alt="Bắn cá đổi thưởng, bắn cá siêu thị, đổi xu, đổi thẻ cào"></amp-img>
-            <noscript><img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/logo.png" alt="Bắn cá đổi thưởng, bắn cá siêu thị, đổi xu, đổi thẻ cào"/></noscript>
-        </a></div>
-        {{ MENU.render('mainmenu') }}
-        <div class="close">
-            <button on="tap:main-menu.close" class="ampstart-btn caps m2"><i class="fa fa-2x fa-close"></i></button>
-        </div>
-    </amp-sidebar>
-</header><!-- #header -->
+</header>
+<!-- #header -->
+{{ MENU.render('main') }}
