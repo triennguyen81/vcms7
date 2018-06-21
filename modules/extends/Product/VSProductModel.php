@@ -928,12 +928,15 @@ class VSProductModel extends VSModelBackend
         }
         // Add product options
         if ($item->getType() != VSProductType::GROUPED) {
-            $optionModel = VSModel::load($this, 'Option/');
+            $optionModel = VSModel::load('Product', 'Option/');
             $item->addOptions($optionModel->getByProductId($item->getId()));
         }
 
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
-        $this->loadConfigurableData($item);
+        if ($item->getType() == VSProductType::CONFIGURABLE) {
+            $this->loadConfigurableData($item);
+        }
+
         // Get tier price
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
             $modelTierPrice = VSModel::load($this, 'TierPrice/');

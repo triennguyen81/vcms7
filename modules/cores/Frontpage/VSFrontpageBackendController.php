@@ -43,12 +43,12 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $this->view->addGlobal('recentArticle', $recentArticle);
                 $this->view->addGlobal('totalArticle', $article->countByStatus());
             }
-            if (VSModule::checkInstall('Product')) {
-                // Get recent Product in admin
-                $this->modelProduct = VSModel::load('Product');
-                $recentProduct      = $this->modelProduct->getAll();
-                $this->view->addGlobal('recentProduct', $recentProduct);
-            }
+            // if (VSModule::checkInstall('Product')) {
+            //     // Get recent Product in admin
+            //     $this->modelProduct = VSModel::load('Product');
+            //     $recentProduct      = $this->modelProduct->getAll();
+            //     $this->view->addGlobal('recentProduct', $recentProduct);
+            // }
             // Get free ram
             $freeRam = exec('free -m', $freeRam);
             // Get info of Disk

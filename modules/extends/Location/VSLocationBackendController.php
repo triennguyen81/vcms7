@@ -35,23 +35,28 @@ class VSLocationBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('location_nav', "Địa danh & Địa điểm"), 'location');
     }
 
-    public function buildPath() {
+    public function buildPath()
+    {
         $maxArea = 30;
 
         $areas = $this->modelArea->getAll(array(
-            'limit' => $maxArea
+            'limit' => $maxArea,
         ));
 
-        if(empty($areas) || count($areas) < $maxArea) VSRedirect::to('location');
+        if (empty($areas) || count($areas) < $maxArea) {
+            VSRedirect::to('location');
+        }
 
-        foreach($areas as $area) {
-            if($area->isRoot()) continue;
+        foreach ($areas as $area) {
+            if ($area->isRoot()) {
+                continue;
+            }
 
             $paths = $this->modelArea->getPath($area->getId());
             $paths = array_reverse($paths);
 
             $pathAreas = [];
-            foreach($paths as $pathArea) {
+            foreach ($paths as $pathArea) {
                 $pathAreas[] = $pathArea->getTitle();
             }
 
@@ -64,10 +69,12 @@ class VSLocationBackendController extends VSControllerBackend
         }
 
         $page = intval(VSRequest::get('page'));
-        if(empty($page)) $page = 1;
+        if (empty($page)) {
+            $page = 1;
+        }
 
         $this->view->render('Location/buildpath', array(
-            'page' => $page
+            'page' => $page,
         ));
     }
 
@@ -263,6 +270,30 @@ class VSLocationBackendController extends VSControllerBackend
         }
 
         VSJson::response($result);
+    }
+
+    public function postLoadAreaChildren()
+    {
+        VSJson::process(function () {
+            $parentId  = $this->request->post('id');
+            $level     = intval($this->request->post('level')) + 1;
+            $areaIds   = VSArray::parseInt($this->request->get('areaIds'));
+            $itemId    = $this->request->post('itemId');
+            $areaPrefix = $this->request->post('areaPrefix');
+
+            $areas          = $this->modelArea->getChildren($parentId);
+
+            $result['html'] = $this->view->render('Location/Area/checklist.children', [
+                'parentId'   => $parentId,
+                'areaPrefix' => $areaPrefix,
+                'areas'      => $areas,
+                'level'      => $level,
+                'areaIds'   => $areaIds,
+                'itemId'     => $itemId,
+            ], false);
+
+            return $result;
+        });
     }
 
     public function loadChildren()

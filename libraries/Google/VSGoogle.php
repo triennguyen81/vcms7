@@ -88,17 +88,17 @@ class VSGoogle {
 
     private function __initAPI()
     {
-        // $this->__clientId   = VSSetting::s('google_client_id', '');
-        // $this->__secret  = VSSetting::s('google_api_secret', '');
-        //
-        // if(empty($this->__clientId) || empty($this->__secret)) {
-        //     throw new VSException(__METHOD__." - Google client id, secret are empty");
-        // }
+        $this->__clientId   = VSSetting::s('google_client_id', '');
+        $this->__secret  = VSSetting::s('google_api_secret', '');
+
+        if(empty($this->__clientId) || empty($this->__secret)) {
+            throw new VSException(__METHOD__." - Google client id, secret are empty");
+        }
 
         $client = new Google_Client();
         $client->setAuthConfig($this->__getOAuthCredentialsFile());
-        // $client->setClientId($this->__clientId);
-        // $client->setClientSecret($this->__secret);
+        $client->setClientId($this->__clientId);
+        $client->setClientSecret($this->__secret);
 
         $this->__google = $client;
 

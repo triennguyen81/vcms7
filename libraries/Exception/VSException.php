@@ -52,7 +52,7 @@ class VSException extends Exception {
         }
         else $msg = $this->getMessage().": ".$this->getLine();
 
-        if(DEBUG_TRACE) $msg .= $this->getTraceAsString();
+        if(DEBUG_TRACE) $msg .= '<br />'.nl2br($this->getTraceAsString());
 
         return $msg;
     }
