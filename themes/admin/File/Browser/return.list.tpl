@@ -15,16 +15,16 @@
 {% else %}
 	<div class="file-container col-md-12">
 {% endif %}
-		{% if fileData.isApproved == 0 and browserSetting.show_approve(0) %}
-			<div class="file-approving-container">
-				<div class="file-approving-text">
-					<h4 class="text-red">File đang chờ xét duyệt</h4>
-					{% if canApprove %}
-						<button type="button" data-id="{{ fid }}" class="file-btn-approve btn btn-info"><i class="fa fa-check-circle"></i> Duyệt</button>
-					{% endif %}
-				</div>
+	{% if fileData.isApproved == 0 and browserSetting.show_approve(0) %}
+		<div class="file-approving-container">
+			<div class="file-approving-text">
+				<h4 class="text-red">File đang chờ xét duyệt</h4>
+				{% if canApprove %}
+					<button type="button" data-id="{{ fid }}" class="file-btn-approve btn btn-info"><i class="fa fa-check-circle"></i> Duyệt</button>
+				{% endif %}
 			</div>
-		{% endif %}
+		</div>
+	{% endif %}
 		<div class="thumbnail{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' featured' }}{{ fileData.isApproved or not browserSetting.show_approve(0) ? '' : ' file-not-approved' }}">
 			<input data-file-id="{{ fileData.file.getId }}" class="file-selected"{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][file_id]" value="{{ fileData.file.getId }}"{% endif %} type="hidden" />
 	        <div class="file_image">
@@ -52,38 +52,38 @@
 				</div>
 			</div>
 			{% if browserSetting.data(0) %}
-			<div class="data">
-				{% if browserSetting.title(0) %}
-				<div class="input-group">
-				    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][title]"{% else %} data-id="{{ fileData.id }}" data-field="title"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.title }}" />
+				<div class="data">
+					{% if browserSetting.title(0) %}
+					<div class="input-group">
+					    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
+					    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][title]"{% else %} data-id="{{ fileData.id }}" data-field="title"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.title }}" />
+					</div>
+					{% endif %}
+					{% if browserSetting.description(0) %}
+					<div class="input-group">
+					    <span class="input-group-addon">{% lang global_description = 'Mô tả' %}</span>
+					    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][description]"{% else %} data-id="{{ fileData.id }}" data-field="description"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.description }}" />
+					</div>
+					{% endif %}
+					{% if browserSetting.alt(0) %}
+					<div class="input-group">
+					    <span class="input-group-addon">{% lang global_alt = 'Nội dung thay thế' %}</span>
+					    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][alt]"{% else %} data-id="{{ fileData.id }}" data-field="alt"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.alt }}" />
+					</div>
+					{% endif %}
+					{% if browserSetting.url(0) %}
+					<div class="input-group">
+					    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
+					    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][link]"{% else %} data-id="{{ fileData.id }}" data-field="link"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.link }}" />
+					</div>
+					{% endif %}
+					{% if browserSetting.order(0) %}
+					<div class="input-group">
+					    <span class="input-group-addon">{% lang global_order = 'Thứ tự' %}</span>
+					    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][order]"{% else %} data-id="{{ fileData.id }}" data-field="order"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.order }}" />
+					</div>
+					{% endif %}
 				</div>
-				{% endif %}
-				{% if browserSetting.description(0) %}
-				<div class="input-group">
-				    <span class="input-group-addon">{% lang global_description = 'Mô tả' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][description]"{% else %} data-id="{{ fileData.id }}" data-field="description"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.description }}" />
-				</div>
-				{% endif %}
-				{% if browserSetting.alt(0) %}
-				<div class="input-group">
-				    <span class="input-group-addon">{% lang global_alt = 'Nội dung thay thế' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][alt]"{% else %} data-id="{{ fileData.id }}" data-field="alt"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.alt }}" />
-				</div>
-				{% endif %}
-				{% if browserSetting.url(0) %}
-				<div class="input-group">
-				    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][link]"{% else %} data-id="{{ fileData.id }}" data-field="link"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.link }}" />
-				</div>
-				{% endif %}
-				{% if browserSetting.order(0) %}
-				<div class="input-group">
-				    <span class="input-group-addon">{% lang global_order = 'Thứ tự' %}</span>
-				    <input{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][order]"{% else %} data-id="{{ fileData.id }}" data-field="order"{% endif %} type="text" class="file-data-field form-control" value="{{ fileData.order }}" />
-				</div>
-				{% endif %}
-			</div>
 			{% endif %}
 		</div><!-- .thumbnail -->
 	</div><!-- .file-container -->

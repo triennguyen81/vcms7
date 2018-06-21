@@ -90,6 +90,7 @@
                         </div>
                     {% endperm %}
                     {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                         <div class="col-md-3">
                             <div class="input-group">
                                 <select name="categories[]" class="select-categories form-control" data-placeholder="{% lang noedit article_search_categories_placeholder = 'Nhập vào tiêu đề danh mục' %}"></select>
@@ -99,6 +100,7 @@
                                 </span>
                             </div>
                         </div>
+                        {% endif %}
                     {% endperm %}
                 </div>
             </div>
@@ -207,8 +209,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in article.getParents %}
-                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
-                                {% else %}<i class="fa fa-external-link text-disabled"></i> {% endif %}
+                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
                                 <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
                                     <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
@@ -281,7 +282,7 @@ $(document).ready(function() {
     $vsAdmin.selectSearch({
         container: $('.select-categories'),
         url: '{{ MODULE_URL }}suggestCategories',
-        tags: true,
+        tags: false,
         multiple: true
     });
 });

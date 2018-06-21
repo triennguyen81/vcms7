@@ -16,10 +16,24 @@ class VSAttendanceValidInternalIdModel extends VSModelERP {
      protected $_fieldPrefix    = 'attendance_valid_internal_ids_';
      //protected $_multipleCategory = true;
 
+     /**
+      * Initialize the session of current user
+      * @return VSEntity - Session object or FALSE if session is invalid
+      */
      public function init() {
          // Deleting all session of current user
          $userId = $this->_getCreatorId();
          $this->massDelete([ $this->_fieldPrefix.'user_id' => $userId]);
+         // There might be same session but different user
+         $sid = $this->getBySid(VSSession::id());
+         if(false !== $sid) {
+             VSAlert::setInfo(
+                 $this->lang->t('attendance_invalid_session_info', 'Khả năng máy tính bạn đã từng đăng nhập tài khoản khác.')
+             );
+
+             throw new VSException('Session của bạn không hợp lệ để tiến hành điểm danh', 'attendance_invalid_session');
+         }
+
          // Adding new session
          $data = [
              'user_id' => $userId,

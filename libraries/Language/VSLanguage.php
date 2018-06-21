@@ -84,7 +84,7 @@ class VSLanguage extends VSModelBackend
     public function getByCode($languageCode = '')
     {
         if(empty($languageCode)) return false;
-        
+
         $languageData = $this->get(array(), array($this->_fieldPrefix . 'code' => $languageCode));
 
         if (empty($languageData)) {
@@ -213,6 +213,20 @@ class VSLanguage extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Key must be specified to set language item');
         }
         return $this->_itemModel->set($key, $value);
+    }
+
+    /**
+     * Make an array of VSLanguageEntity to an array with language code is array keys.
+     * @param  array  $languages
+     * @return array - List of VSLanguageEntity with array keys is language code.
+     */
+    public function makeArrayKeyByCode($languages = []) {
+        $results = [];
+        foreach($languages as $language) {
+            $results[$language->getCode()] = $language;
+        }
+
+        return $results;
     }
 
     /**

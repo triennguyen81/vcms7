@@ -155,7 +155,7 @@ class VSPathBackendController extends VSControllerBackend
 
             $items = $model->getAll(array(
                 'module' => $moduleName,
-                'status' => true,
+                // 'status' => true, // Some module have different value of status like highlight
                 'paging' => true,
             ));
 

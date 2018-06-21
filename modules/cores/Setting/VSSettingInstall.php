@@ -79,14 +79,13 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     {
         VSSetting::s('global_language_default_admin', 'vi');
         VSSetting::s('global_language_default_public', 'vi');
-        VSSetting::s('email_public_driver', 'smtp');
-        VSSetting::s('email_public_host', 'smtp.gmail.com');
-        VSSetting::s('email_public_port', '587');
-        VSSetting::s('email_public_from_address', 'cms@vietsol.net');
-        VSSetting::s('email_public_from_name', 'Viet Solution');
-        VSSetting::s('email_public_encryption', 'tls');
-        VSSetting::s('email_public_username', 'cms@vietsol.net');
-        VSSetting::s('email_public_password', 'csm@kt2015');
+        VSSetting::s('email_admin_address', 'cms@vietsol.net');
+        VSSetting::s('email_admin_name', 'Viet Solution');
+        VSSetting::s('email_smtp_host', 'smtp.gmail.com');
+        VSSetting::s('email_smtp_port', '587');
+        VSSetting::s('email_smtp_encryption', 'tls');
+        VSSetting::s('email_stmp_username', 'mailer@gmail.com');
+        VSSetting::s('email_smtp_password', 'password');
         VSSetting::s('global_google_site_verification', '');
         VSSetting::s('global_google_analytics_code', '');
         VSSetting::s('global_meta_author', 'Viet Solution');

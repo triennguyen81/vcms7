@@ -20,6 +20,24 @@ class VSDateTime extends DateTime
     private static $__lang     = null;
     private static $__dto      = null;
 
+    public function diff($dt, $absolute = NULL) {
+        $dti = parent::diff($dt, $absolute);
+
+        return VSDateTimeInterval::create($dti);
+    }
+
+    public function getDay() {
+        return $this->format('d');
+    }
+
+    public function getMonth() {
+        return $this->format('m');
+    }
+
+    public function getYear() {
+        return $this->format('Y');
+    }
+
     public function __toString()
     {
         return $this->format(self::DB_DATETIME);
@@ -55,6 +73,23 @@ class VSDateTime extends DateTime
         $this->sub(new DateInterval('P' . intval($day) . 'D'));
 
         return $this;
+    }
+
+    /**
+     * Get begin time point of current month.
+     * @param  string $month - Month with format Y-m. If not specified, it will be default with the current month.
+     * @return VSDateTime - Beginning point of current month (yyyy-mm-01 00:00:00).
+     */
+    public static function startOfMonth($month = null) {
+        if (null === $month) {
+            $time = self::create();
+        } else {
+            $time = self::createFromFormat('Y-m', $month);
+        }
+
+        $beginTime = self::create($time->format('Y') . '-' . $time->format('m') . '-01 00:00:00');
+
+        return $beginTime;
     }
 
     /**

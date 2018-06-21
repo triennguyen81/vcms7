@@ -10,11 +10,13 @@
 
 class VSRateType
 {
-    const LIKE  = 1;
-    const POINT = 5;
+    const LIKE     = 1;
+    const WISHLIST = 3;
+    const POINT    = 5;
 
     const TYPE = array(
-        self::LIKE  => 'Thích',
-        self::POINT => 'Điểm',
+        self::LIKE     => 'Thích',
+        self::WISHLIST => 'Danh sách yêu thích',
+        self::POINT    => 'Điểm',
     );
 }

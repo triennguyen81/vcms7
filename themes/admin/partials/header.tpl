@@ -30,7 +30,7 @@
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> <span class="hidden-xs">{{ LANG.getContentLanguage.getNative }}</span></a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
-                    {% for language in LANG.getAll(true) %}
+                    {% for language in LANGUAGES %}
                     <li><a href="{{ BASE_URL }}language/change/{{ language.getId }}&url={{ REQUEST.vs() }}">{{ language.getName }} - {{ language.getNative }}</a></li>
                     {% endfor %}
                     </ul>

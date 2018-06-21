@@ -53,7 +53,7 @@ class VSRateModel extends VSModelBackend
     {
         $item = parent::getItem($itemId, $reload);
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_prefixPoint . 'rate_id' => $item->getId(),
         ), '', $this->_pointTable);
 
@@ -77,7 +77,12 @@ class VSRateModel extends VSModelBackend
             return false;
         }
 
-        $object   = VSVirtual::translateModule($object);
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return false;
+        }
+
         $objectId = intval($objectId);
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
@@ -109,7 +114,12 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object   = VSVirtual::translateModule($object);
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return 0;
+        }
+
         $objectId = intval($objectId);
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
@@ -166,7 +176,12 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object   = VSVirtual::translateModule($object);
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return 0;
+        }
+
         $objectId = intval($objectId);
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' r ' .
@@ -191,7 +206,12 @@ class VSRateModel extends VSModelBackend
             return 0;
         }
 
-        $object   = VSVirtual::translateModule($object);
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return 0;
+        }
+
         $objectId = intval($objectId);
 
         return $this->count(
@@ -214,11 +234,16 @@ class VSRateModel extends VSModelBackend
             throw new VSException('User ID or Object or Object ID is empty');
         }
 
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return false;
+        }
+
         $userId   = intval($userId);
-        $object   = VSVirtual::translateModule($object);
         $objectId = intval($objectId);
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'user_id'     => $userId,
             $this->_fieldPrefix . 'type'        => VSRateType::LIKE,
             $this->_fieldPrefix . 'object_type' => $object,
@@ -233,15 +258,96 @@ class VSRateModel extends VSModelBackend
     }
 
     /**
+     * Check user has add object into wishlist yet
+     * @param  integer $userId   User ID
+     * @param  string  $object   Object type
+     * @param  integer $objectId Object ID
+     * @return Rate ID|boolean - Return Rate ID if user has liked, false otherwise
+     */
+    public function inWishList($userId = 0, $object = '', $objectId = 0)
+    {
+        if (empty($userId) || empty($object) || empty($objectId)) {
+            throw new VSException('User ID or Object or Object ID is empty');
+        }
+
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return false;
+        }
+
+        $userId   = intval($userId);
+        $objectId = intval($objectId);
+
+        $data = $this->get([], array(
+            $this->_fieldPrefix . 'user_id'     => $userId,
+            $this->_fieldPrefix . 'type'        => VSRateType::WISHLIST,
+            $this->_fieldPrefix . 'object_type' => $object,
+            $this->_fieldPrefix . 'object_id'   => $objectId,
+        ));
+
+        if (empty($data)) {
+            return false;
+        }
+
+        return $data[0][$this->_primaryKey];
+    }
+
+    /**
+     * Get objects by list type
+     * @param  integer $userId   User ID
+     * @param  string  $object   Object type
+     * @return array             Array of object ids
+     */
+    public function getObjectIdsByWishList($userId = 0, $object = '')
+    {
+        if (empty($userId) || empty($object)) {
+            throw new VSException('User ID or Object is empty');
+        }
+
+        $object = VSModule::parseName($object);
+
+        if (!VSModule::checkExist($object)) {
+            return [];
+        }
+
+        $userId = intval($userId);
+        $list   = $this->get(
+            [
+                // $this->_fieldPrefix . 'object_id' => $objectId,
+            ],
+            [
+                $this->_fieldPrefix . 'user_id'     => $userId,
+                $this->_fieldPrefix . 'type'        => VSRateType::WISHLIST,
+                $this->_fieldPrefix . 'object_type' => $object,
+            ]
+        );
+
+        $objectIds = [];
+        foreach ($list as $v) {
+            $objectIds[] = $v[$this->_fieldPrefix . 'object_id'];
+        }
+
+        return $objectIds;
+    }
+
+    /**
      * Add data to table.
      * @param array $data
      * @return integer - Id of data added to table.
      * @throws VSException
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (isset($data['object_type']) && !empty($data['object_type'])) {
-            $data['object_type'] = VSVirtual::translateModule($data['object_type']);
+            $data['object_type'] = VSModule::parseName($data['object_type']);
+
+            if (!VSModule::checkExist($data['object_type'])) {
+                throw new VSException(
+                    'Module để thực hiện chức năng này không tồn tại',
+                    'rate_module_not_exist'
+                );
+            }
         }
 
         if (isset($data['object_id']) && !empty($data['object_id'])) {
@@ -262,5 +368,45 @@ class VSRateModel extends VSModelBackend
             array($this->_prefixPoint . 'rate_id' => intval($rateId)),
             '', $this->_pointTable
         );
+    }
+
+    /**
+     * Load rates for objects
+     * @param  entity  $userId  User entity
+     * @param  array   $objects List of object entities
+     * @return void
+     */
+    public function loadByObjects($user, $objects = [])
+    {
+        if (!($user instanceof VSUserEntity) || empty($objects)) {
+            return;
+        }
+
+        $object = VSModule::parseName(VSArray::current($objects));
+
+        if (!VSModule::checkExist($object)) {
+            return [];
+        }
+
+        $sql = 'SELECT *,p.' . $this->_prefixPoint . 'value FROM ' . $this->_tableName . ' r ' .
+        'LEFT JOIN ' . $this->_pointTable . ' p ' .
+        'ON r.' . $this->_primaryKey . '=p.' . $this->_prefixPoint . 'rate_id ' .
+        'WHERE ' . $this->_fieldPrefix . 'user_id=? ' .
+        'AND ' . $this->_fieldPrefix . 'object_type=?';
+
+        $list = $this->query($sql, [$user->getId(), $object]);
+
+        foreach ($list as $row) {
+            if (isset($objects[$row[$this->_fieldPrefix . 'object_id']])) {
+                switch ($row[$this->_fieldPrefix . 'type']) {
+                    case VSRateType::WISHLIST:
+                        $objects[$row[$this->_fieldPrefix . 'object_id']]->setWishList(true);
+                        break;
+                    case VSRateType::LIKE:
+                        $objects[$row[$this->_fieldPrefix . 'object_id']]->setLike(true);
+                        break;
+                }
+            }
+        }
     }
 }

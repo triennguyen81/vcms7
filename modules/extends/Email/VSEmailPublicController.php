@@ -47,6 +47,7 @@ class VSEmailPublicController extends VSControllerPublic
                 $groupModel->addEmailsGroups($groupId, [$email->getId()]);
 
                 VSAlert::setSuccess($message, $this->lang->t('email_add_group_success', 'Đăng ký email nhận bản tin với nhóm thành công'));
+                VSSessionFlash::set('email_subscribe_success_message', $message);
                 VSRedirect::to(VSRequest::referrer());
             }
 

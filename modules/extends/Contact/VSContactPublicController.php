@@ -134,9 +134,12 @@ class VSContactPublicController extends VSControllerPublic
 
         $errors = array();
         $valid  = array(
-            'name'  => 'required',
-            'title' => 'required',
+            'name'  => 'required'
         );
+
+        if(VSSetting::s(VSRequest::vs(0).'_require_title', 1)) {
+            $valid['title'] = 'required';
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_phone', 0)) {
             $valid['phone'] = 'required';
@@ -156,19 +159,61 @@ class VSContactPublicController extends VSControllerPublic
             if(!VSCaptcha::verify($data['captcha'])) {
                 $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
             }
-        } else {
+        }
+
+        $spamText = '';
+        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) == 0
+        && VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_captcha_input', 1)) {
             if (!empty($data['captcha'])) {
-                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
-            } elseif(!VSSession::isLaterThanStart(5)) {
-                $errors[] = $this->lang->t('error_bot', 'Bạn chính là robot');
+                $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
             }
         }
+
+        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_time', 1)) {
+            if(!VSSession::isLaterThanStart(8)) {
+               $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
+           }
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_askimet', 0) && !empty($postData['email'])) {
+            if(VSAskimet::check($postData['email'], $postData['name'])) {
+                $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
+            }
+        }
+
+        if(!empty($spamText)) $errors[] = $spamText;
 
         if (empty($errors)) {
             try {
                 $this->model->start();
                 $contactId = $this->model->add($postData);
                 $this->model->end();
+
+                if (VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 0)) {
+                    // $assigneePaths = [
+                    //     'vietsolution/bsd/hau'
+                    // ];
+
+                    $title = VSSetting::s('gitlab_issue_prefix', '[KH]');
+                    $title .= ' '.$postData['name'];
+                    if(!empty($postData['phone'])) $title .= ' - '.$postData['phone'];
+                    if(!empty($postData['email']) && empty($postData['phone'])) $title .= ' - '.$postData['email'];
+
+                    $data = [
+                        'due_date' => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
+                        'description' => $this->view->render('Contact/gitlab.issue', [
+                                            'contact' => $this->model->parseInput($postData)
+                                        ], false),
+                        'assignee_ids' => 40 // Doan Cong Hau
+                    ];
+
+                    try {
+                        VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
+                    }
+                    catch(VSException $e) {
+                        $this->_notifyGitlabError($contactId);
+                    }
+                }
 
                 if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
                     $this->_notifyAdmin($contactId);
@@ -195,6 +240,12 @@ class VSContactPublicController extends VSControllerPublic
                 $message = VSArray::first($errors);
             }
 
+            if(DEBUG) {
+                foreach($errors as $message) {
+                    VSDebug::logError($message);
+                }
+            }
+
             $result['message'] = $message;
             $result['status']  = false;
             VSJson::response($result);
@@ -210,6 +261,48 @@ class VSContactPublicController extends VSControllerPublic
                 'captcha'        => $captcha->imageURL(),
             ));
         }
+    }
+
+    public function _notifyGitlabError($contactId) {
+        if(empty($contactId)) return;
+
+        $contact = $this->model->getItem($contactId);
+
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
+        }
+
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
+            $toEmail = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
+
+            $toName = '';
+            if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', '')))  {
+                $toName = VSSetting::s(VSRequest::vs(0) . '_admin_name', '');
+            }
+        }
+        else {
+            $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
+            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+        }
+
+        $mail->addTo($toEmail, $toName);
+        // Just for developer debug
+        if(DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_gitlab_error_subject', 'Gửi thông tin đến Gitlab thất bại').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Contact/gitlab.issue.error', [
+            'contact' => $contact,
+        ], false));
+
+        return $mail->send();
     }
 
     public function _notifyAdmin($contactId) {
@@ -242,7 +335,7 @@ class VSContactPublicController extends VSControllerPublic
         if(DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
             $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
-            $mail->setCc($toDevEmail, $toDevName);
+            $mail->addCc($toDevEmail, $toDevName);
         }
 
         $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_subject', 'Liên hệ từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');

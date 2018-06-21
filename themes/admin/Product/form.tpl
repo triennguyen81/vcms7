@@ -66,7 +66,7 @@
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li><a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a></li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_seo', 1) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_tab_seo', 1) %}
                     <li><a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a></li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}

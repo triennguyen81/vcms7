@@ -23,27 +23,28 @@ class VSSeoserviceModel extends VSModelBackend
     public $admin = null;
 
     /**
-     * Transfer a client to new owner.
-     * @param  VSSeoserviceEntity $client
-     * @param  VSAdminEntity      $owner  - New owner to transfer to.
+     * Transfer all clients of a user to new owner.
+     * @param  VSAdminEntity      $owner  - Current owner to transfer his/her clients.
+     * @param  VSAdminEntity      $receiver  - New owner to transfer to.
      * @return boolean
      */
-    public function transferOwner(VSSeoserviceEntity $client, VSAdminEntity $owner) {
-        // First update owner for client
-        $this->updateField($client->getId(), 'owner_id', $owner->getId());
+    public function massTransfer(VSAdminEntity $owner, VSAdminEntity $receiver)
+    {
+        // First update owner for clients
+        $sql = 'UPDATE ' . $this->_tableName . '
+            SET ' . $this->_fieldPrefix . 'owner_id = ?
+            WHERE ' . $this->_fieldPrefix . 'owner_id = ?';
+        $result = $this->query($sql, [$receiver->getId(), $owner->getId()]);
 
-        // Update owner of all website of this client
-        $sql = 'UPDATE '.$this->_tableWebsite.'
-            SET '.$this->_prefixWebsite.'owner_id = ?
-            WHERE '.$this->_prefixWebsite.'client_id = ?';
-        $result = $this->query($sql, array($owner->getId(), $client->getId()));
-
-        if(false === $result) {
+        if (false === $result) {
             throw new VSException(
-                'Có lỗi xảy ra trong quá trình chuyển quyền sở hữu cho các website thuộc khách hàng này',
-                'seoservice_update_website_owner_fail'
+                'Có lỗi xảy ra trong quá trình chuyển sở hữu khách hàng',
+                'seoservice_client_mass_transfer_client_fail'
             );
         }
+
+        $modelWebsite = VSModel::load($this, 'Website');
+        $modelWebsite->massTransfer($owner, $receiver);
 
         return true;
     }
@@ -54,7 +55,7 @@ class VSSeoserviceModel extends VSModelBackend
      */
     public function addByName($name = '')
     {
-        $data['creator_id'] = $this->admin->getId();
+        $data['creator_id'] = $data['owner_id'] = $this->admin->getId();
         $data['name']       = $name;
 
         $id = parent::add($data);
@@ -66,14 +67,11 @@ class VSSeoserviceModel extends VSModelBackend
 
     public function add($data = array())
     {
-        $this->start();
-        parent::setNoCommit();
-
-        $creatorId          = VSAdmin::getInstance()->getAuthenticated()->getId();
+        $creatorId          = $this->admin->getId();
         $data['creator_id'] = $creatorId;
         $data['owner_id']   = $creatorId;
 
-        $clientId           = parent::add($data);
+        $clientId = parent::add($data);
         // First make address clean
         $modelSeoWebsite = VSModel::load($this, 'Website');
         foreach ($data['website'] as $key => $website) {
@@ -84,8 +82,6 @@ class VSSeoserviceModel extends VSModelBackend
 
             $modelSeoWebsite->add($website);
         }
-
-        $this->end();
 
         return $clientId;
     }
@@ -110,7 +106,7 @@ class VSSeoserviceModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->admin   = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin   = VSAdmin::getAuthenticated();
     }
 
     public function getSimpleList()

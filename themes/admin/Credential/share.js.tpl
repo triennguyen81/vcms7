@@ -16,23 +16,9 @@ var $userSearchData = {
         }
     }
 }
+
 $(document).ready(function(){
     $vsAdmin.selectSearch($userSearchData);
-});
-
-$('#frm-credential-share').submit(function(e) {
-    e.preventDefault();
-
-    $vsAdmin.post('{{ MODULE_URL }}share', {
-        data: $(this).serialize(),
-        success: function($response) {
-            notie.alert(1, $response.message, 3);
-            $('#modal-ajax').modal('hide');
-        },
-        fail: function($response) {
-            $vsAdmin.showError($response.message);
-        }
-    });
 });
 
 /**

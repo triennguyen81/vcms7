@@ -7,7 +7,7 @@
 {% block body %}
 <div class="col-md-12">
     <form id="frm-course" name="frm" role="form" action="{{ MODULE_URL }}save/{{ course.getId }}" method="post">
-    <div class="box">
+        <div class="box">
         <div class="box-header with-border">
             {% if not course.getId %}
                 <i class="fa fa-plus-circle text-light-blue"></i>
@@ -90,17 +90,23 @@
                 </div>
                 <div class="clearfix"></div>
                 <div class="col-md-6 form-group">
-
+                    <label for="course_goals">{% lang course_goals = 'Mục tiêu khóa học' %}</label>
+                    <input type="text" class="form-control" id="course_goals" name="goals" value="{{ course.getGoals }}">
+                    <label for="course_rightperson">{% lang course_rightperson = 'Ai có thể tham gia' %}</label>
+                    <input type="text" class="form-control" id="course_rightperson" name="rightperson" value="{{ course.getRightPerson }}">
+                    <label for="course_requirement">{% lang course_requirement = 'Yêu cầu để tham gia' %}</label>
+                    <input type="text" class="form-control" id="course_requirement" name="requirement" value="{{ course.getRequirement }}">
                 </div>
 
                 <div class="col-md-6 form-group">
                     {% fileinput REQUEST.vs(0) = course.getId group = 'image'  %}
                 </div>
             </div>
+            
         </div><!-- /.box-body -->
-
+        
         <div class="box-footer"></div><!-- /.box-footer-->
-    </div><!-- /.box -->
+        </div><!-- /.box -->
     </form>
 </div>
 

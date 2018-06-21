@@ -125,4 +125,47 @@ $('.btn-copy').click(function(){
     $vsAdmin.copyToClipboard($content);
     $(this).addClass('tooltipped').addClass('tooltipped-s');
 });
+
+$('body').on('change','.share-permission-autosave', function(e) {
+    $vsAdmin.post('{{ MODULE_URL }}changepermission', {
+        data: {
+            shareId: $(this).data('id'),
+            permission: $(this).val()
+        },
+        success: function($response) {
+            console.log($response.message);
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
+$('body').on('submit', '#frm-credential-share', function(e) {
+    e.preventDefault();
+
+    $vsAdmin.post('{{ MODULE_URL }}share', {
+        data: $(this).serialize(),
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $('#modal-ajax').modal('hide');
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
+
+$('body').on('click','.share-btn-delete', function() {
+    var $btnDelete = $(this);
+    $vsAdmin.post('{{ MODULE_URL }}deleteshare', {
+        data: { shareId: $(this).data('id') },
+        success: function($response) {
+            $btnDelete.parents('tr').remove();
+        },
+        fail: function($response) {
+            $vsAdmin.showError($response.message);
+        }
+    });
+});
 </script>

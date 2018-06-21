@@ -158,14 +158,14 @@ class VSModel
      * @param  array  $sort with structure (field => type)
      * @return string       - MySQL order query.
      */
-    protected function _buildSortQuery($sort = array())
+    protected function _buildSortQuery($sort = array(), $alias = '')
     {
         $arrayOrder = array();
         foreach ($sort as $key => $order) {
             if (empty($key) || !$this->_entity->hasField($key)) {
                 continue;
             }
-            $arrayOrder[] = $this->_fieldPrefix . $key . ' ' . $order;
+            $arrayOrder[] = $alias.$this->_fieldPrefix . $key . ' ' . $order;
         }
 
         if (empty($arrayOrder)) {
@@ -801,8 +801,13 @@ class VSModel
                 $whereSql = 'MATCH(' . $columnString . ') AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
             }
 
-            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0)) {
-                foreach ($columns as $c) {
+            if (!empty($extra['like_columns'])) {
+                $likeColumns = $extra['like_columns'];
+                unset($extra['like_columns']);
+            }
+
+            if (VSSetting::s("{$setting_module}_{$type}_search_use_like", 0) && VSArray::valid($likeColumns) && !empty($likeColumns)) {
+                foreach ($likeColumns as $c) {
                     $orSql[] = '(' . $this->_fieldPrefix . $c . ' LIKE ' . $this->doQuote("%$cleanKeyword%") . ')';
                 }
 
@@ -889,6 +894,9 @@ class VSModel
             // Build paging
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+        } elseif (!empty($pagesize)) {
+            // Setting limit record set
+            $searchSql .= ' LIMIT ' . $pageSize;
         }
         // ddd($searchSql);
         $results = $this->query($searchSql);

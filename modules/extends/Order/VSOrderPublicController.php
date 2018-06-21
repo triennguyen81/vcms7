@@ -257,6 +257,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Load products to cart
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
         if (VSModule::checkInstall("Promotion")
             && !empty($products)) {
@@ -346,13 +347,16 @@ class VSOrderPublicController extends VSControllerPublic
             $orderImgName = "";
             if ($fileHandler->getFeatured('Product', 'image', $productId)) {
                 $productImgPath = $fileHandler->getFeatured('Product', 'image', $productId)->file()->getPath();
-                $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
-                $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
 
-                if (!copy($productImgPath, $orderImgPath)) {
-                    VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
-                    VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
-                    VSRedirect::to(VSRequest::vs(0));
+                if (VSFile::isValid($productImgPath)) {
+                    $orderImgName = time() . '-' . VSString::getLast($productImgPath, DS);
+                    $orderImgPath = self::ORDER_IMG_PATH . $orderImgName;
+
+                    if (!copy($productImgPath, $orderImgPath)) {
+                        VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
+                        VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                        VSRedirect::to(VSRequest::vs(0));
+                    }
                 }
             }
 
@@ -525,8 +529,8 @@ class VSOrderPublicController extends VSControllerPublic
         $data   = $this->request->post();
         $errors = array();
         $valid  = array(
-            'name'    => 'required',
-            'email'   => 'required|valid_email',
+            'name'  => 'required',
+            'email' => 'required|valid_email',
             // 'phone'   => 'required',
             // 'address' => 'required',
         );
@@ -668,9 +672,9 @@ class VSOrderPublicController extends VSControllerPublic
             );
         }
 
-        $postData=$data;
-        $data   = $this->validate->run($data, $valid);
-        $errors = VSArray::merge($errors, $this->validate->getErrors($this));
+        $postData = $data;
+        $data     = $this->validate->run($data, $valid);
+        $errors   = VSArray::merge($errors, $this->validate->getErrors($this));
 
         $userData = array();
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
@@ -939,7 +943,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             $mail = VSMail::getInstance();
             $mail->addTo($order->getEmail(), $order->getName());
-            $mail->addTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+            $mail->addTo(VSSetting::s('order_admin_email', 'tuananh@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
 
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {

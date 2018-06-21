@@ -63,7 +63,7 @@
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 				<option value="">------</option>
 			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{  attributeValues[attr.getId]==item.getId? ' selected="selected"' }} data-id="{{ item.getValue }}">
+				<option value="{{ item.getId }}"{{ (not attr.getItemType and attributeValues[attr.getId] == item.getId) or (attr.getItemType and item.getId in attributeValues[attr.getId]) ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
@@ -74,15 +74,15 @@
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 						<div class="thumbnail">
-							<img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+							<img id="attr_img_item_{{ item.getId }}" src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
 						</div>
 					{% endif %}
 					<div class="input-group">
 						<span class="input-group-addon">{{ item.getTitle }}</span>
 						<input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
 						<span class="input-group-btn">
-							<a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-								<i class="fa fa-file"></i>
+							<a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ item.getId }}&target_image=attr_img_item_{{ item.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+								<i class="fa fa-image"></i>
 							</a>
 						</span>
 					</div>
@@ -192,7 +192,7 @@
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attr.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
@@ -217,16 +217,16 @@
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 		                <div class="thumbnail">
-		                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+		                    <img id="attr_img_item_{{ item.getId }}" src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
 		                </div>
 		            {% endif %}
 			        <div class="input-group">
 			        	<span class="input-group-addon">{{ item.getTitle }}</span>
 		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
 		                <span class="input-group-btn">
-		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-		                        <i class="fa fa-file"></i>
-		                    </a>
+		                    <a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ item.getId }}&target_image=attr_img_item_{{ item.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+								<i class="fa fa-image"></i>
+							</a>
 		                </span>
 		            </div>
 		        </div>

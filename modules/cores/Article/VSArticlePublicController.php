@@ -31,12 +31,16 @@ class VSArticlePublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model        = VSModel::load($this);
-        $this->modelBackend = VSModelBackend::getInstance()->load('Article');
-
+        $this->model         = VSModel::load($this);
+        $this->modelBackend  = VSModelBackend::getInstance()->load('Article');
         $this->modelFile     = VSFile::getInstance();
         $this->modelCategory = VSModel::load('Category');
         $this->modelTag      = VSModel::load('Tag');
+
+        // Load attribute model
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+        }
 
         // Module breadcrumb
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
@@ -93,21 +97,36 @@ class VSArticlePublicController extends VSControllerPublic
             VSFileHandler::requestFeatured('Category', VSArray::keys($categories));
         }
 
-        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
-            $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
-        }
-
-        if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'recent') {
+        /**
+         * Load articles
+         */
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
             // Getting recent articles
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
             $articles     = $this->model->virtualFilters(array($moduleName))
                 ->getRecent($limit, $loadCategory, array(), true);
         }
 
-        // Load attribute for this category
-        if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
-            $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects($articles);
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
+            $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
+        }
+
+        if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'order') {
+            $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+
+            $articles = $this->model->getAll([
+                'modules'       => [$moduleName],
+                'limit'         => $limit,
+                'load_category' => $loadCategory,
+                'sort'          => array('order' => 'DESC'),
+                'paging'        => true,
+            ]);
+        }
+
+        // Load attribute for articles
+        if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_index_load_attributes', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+            $this->modelAttribute->loadByObjects($articles);
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
@@ -155,27 +174,23 @@ class VSArticlePublicController extends VSControllerPublic
         $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
 
         // Load module categories
-        if (VSSetting::s($moduleName . 'public_category_load_categories', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_load_categories', 0)) {
             $vars['categories'] = $this->modelCategory->getByModule($moduleName);
             VSArray::shift($vars['categories']);
         }
 
-        if (VSSetting::s($this->request->vs(0) . '_category_file_image', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_file_image', 0)) {
             VSFileHandler::request('Category', $category->getId());
         }
 
         // Load attribute for this category
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load('Attribute');
+        if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+            $this->modelAttribute->loadByObjects(array($category->getId() => $category));
 
-            if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects(array($category->getId() => $category));
-
-                // if category has attribute pagesize then reset limit show list articles
-                if ($category->attribute('pagesize') instanceof VSAttribute) {
-                    if (!empty($category->attribute('pagesize')->value())) {
-                        $limit = intval($category->attribute('pagesize')->value());
-                    }
+            // if category has attribute pagesize then reset limit show list articles
+            if ($category->attribute('pagesize') instanceof VSAttribute) {
+                if (!empty($category->attribute('pagesize')->value())) {
+                    $limit = intval($category->attribute('pagesize')->value());
                 }
             }
         }
@@ -184,7 +199,7 @@ class VSArticlePublicController extends VSControllerPublic
         $cateIds = [$categoryId];
 
         // Load descendants categories
-        if (VSSetting::s($moduleName . '_category_load_descendants', 0)) {
+        if (VSSetting::s($moduleName . '_public_category_load_descendants', 0)) {
             $descendants = $this->modelCategory->getDescendants($categoryId);
             if (!empty($descendants)) {
                 $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
@@ -213,12 +228,9 @@ class VSArticlePublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         // Load attribute for articles of this category
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::load('Attribute');
-
-            if (VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects($articles);
-            }
+        if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_category_load_attributes', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+            $this->modelAttribute->loadByObjects($articles);
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_category_load_first_article_data', 0) && !empty($articles)) {
@@ -231,9 +243,9 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         // Set category nav
-        if (VSSetting::s($moduleName . '_category_show_category_breadcrumb', 1)) {
+        if (VSSetting::s($moduleName . '_public_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            if (VSSetting::s($moduleName . '_category_load_module_category', 0) == 0) {
+            if (VSSetting::s($moduleName . '_public_category_load_categories', 0) == 0) {
                 // Remove root category
                 VSArray::shift($categoryPath);
             }
@@ -289,7 +301,7 @@ class VSArticlePublicController extends VSControllerPublic
                     $modelAdmin = VSModel::load('Admin');
                     $author     = $modelAdmin->getItem($article->getAuthorId());
                     $article->setAuthor($author);
-                } catch(VSException $e) {}
+                } catch (VSException $e) {}
             }
 
             if (VSSetting::s($moduleName . '_has_related_product', 0)
@@ -298,9 +310,9 @@ class VSArticlePublicController extends VSControllerPublic
                 $modelProduct->loadRelatedProducts(array($article->getId() => $article));
             }
 
-            if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
-                $modelAttribute = VSModel::load('Attribute');
-                $modelAttribute->loadByObjects(array($article->getId() => $article));
+            if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_detail_load_attributes', 0)) {
+                $this->modelAttribute = VSModel::load('Attribute');
+                $this->modelAttribute->loadByObjects(array($article->getId() => $article));
             }
 
             $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
@@ -321,6 +333,26 @@ class VSArticlePublicController extends VSControllerPublic
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($recentArticles);
+                }
+            }
+
+            // Get newer articles
+            $newerArticles = array();
+            if (VSSetting::s($moduleName . '_public_detail_show_newer_article', 0)) {
+                $filters = array(
+                    'limit'        => $limit,
+                    'category_ids' => $article->parentIds(),
+                    'modules'      => array($this->request->vs(0)),
+                    'sort'         => ['id' => 'ASC'],
+                    'other'        => array(
+                        'id' => '>' . $article->getId(),
+                    ),
+                );
+
+                $newerArticles = $this->model->getAll($filters);
+
+                if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
+                    $this->modelTag->loadByObjects($olderArticles);
                 }
             }
 
@@ -354,6 +386,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
+                'newerArticles'        => $newerArticles,
                 'olderArticles'        => $olderArticles,
             );
 
@@ -465,6 +498,12 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+        // Load attribute for articles
+        if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_search_load_attributes', 0)) {
+            $this->modelAttribute = VSModel::load('Attribute');
+            $this->modelAttribute->loadByObjects($articles);
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_public_view_search_load_tags', 0)) {
             $this->modelTag->loadByObjects($articles);

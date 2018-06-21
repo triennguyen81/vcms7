@@ -8,7 +8,7 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once __DIR__.DS.'Trait'.DS.'VSModel.php';
+require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
 require_once 'VSAttribute.php';
 require_once 'VSAttributeType.php';
 
@@ -108,8 +108,8 @@ class VSAttributePublicModel extends VSModelPublic
                 $attributeItemIds[] = intval($row[$this->_objectPrefix . 'value']);
             }
 
-            $value = $row[$this->_objectPrefix.'value'];
-            if($attribute->getType() == VSAttributeType::NUMBER) {
+            $value = $row[$this->_objectPrefix . 'value'];
+            if ($attribute->getType() == VSAttributeType::NUMBER) {
                 $value = floatval($value);
             }
 
@@ -232,34 +232,27 @@ class VSAttributePublicModel extends VSModelPublic
     //     return $ids;
     // }
 
-    // /**
-    //  * get attribute by group attribute id
-    //  * @param  integer $groupId group attribute id
-    //  * @return array             return array object attribute entity, empty array if group attribute id empty
-    //  */
-    // public function getByGroupId($groupId = 0)
-    // {
-    //     if (empty($groupId)) {
-    //         VSDebug::logError('Get attributes by group id error: group id is empty');
-    //         return array();
-    //     }
-    //
-    //     $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-    //     'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
-    //     'WHERE ' . $this->_groupDataFieldPrefix . 'group_id = ' . intval($groupId) . ' ' .
-    //     'AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
-    //
-    //     $list = $this->query($joinSql);
-    //     $data = array();
-    //
-    //     foreach ($list as $k => $v) {
-    //         $item                         = clone $this->_entity->init($v);
-    //         $this->_items[$item->getId()] = $item;
-    //         $data[$item->getId()]         = $item;
-    //     }
-    //
-    //     return $data;
-    // }
+    /**
+     * get attribute by group attribute id
+     * @param  integer $groupId group attribute id
+     * @return array             return array object attribute entity, empty array if group attribute id empty
+     */
+    public function getByGroupId($groupId = 0)
+    {
+        if (empty($groupId)) {
+            VSDebug::logError('Get attributes by group id error: group id is empty');
+            return [];
+        }
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableAttributeGroup . '.' . $this->_attributeGroupPrefix . 'attribute_id ' .
+        'WHERE ' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId) . ' ' .
+        'AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
+
+        $list = $this->query($joinSql);
+
+        return $this->parseEntities($list);
+    }
 
     // /**
     //  * Get list of object id by specific values of an attribute.

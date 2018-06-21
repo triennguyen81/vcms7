@@ -1,7 +1,7 @@
 <script type="text/javascript">
 $(document).ready(function(){
 	// Add businesses process
-	$('.add-businesses').click(function(){
+	$('#add-businesses').click(function(){
 	    var $itemIds = $('#{{ businessContainerId }}').find('input[name="ignore_business_ids[]"]');
 	    if($itemIds.length > 0) {
 	        $(this).data('params','&'+$itemIds.serialize());

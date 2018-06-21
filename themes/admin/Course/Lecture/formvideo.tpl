@@ -11,7 +11,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm-video" name="frm" role="form" action="{{ MODULE_URL }}saveVideo/{{ lecture.getId }}" method="post" enctype="multipart/form-data">
+    <form id="frm-video" name="frm" role="form" action="{{ MODULE_URL }}saveVideo/{{ lecture.getId }}/{{ lecture.getSectionId }}" method="post" enctype="multipart/form-data">
     <div class="box">
       <div class="box-header with-border">
             {% if not lecture.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -67,22 +67,16 @@
                                   </label>
                               </div>
                          </div>     
-                      <div class="col-md-4 form-group">
-                              <label for="lecture_order">{% lang lecture_lecture_id = 'ID Chương' %}<small class="label bg-red">{% lang lecture_required = 'Bắt buộc' %}</small></label>
-                              <div class="input-group">
-                                  <input type="text" class="form-control inputSlug" id="lecture_section_id" name="section_id" value="{{ lecture.getSectionId }}" style="text-align: right;" />     
-                              </div>
-                      </div>
-                      <div class="col-md-4 form-group" style="text-align: center;">
+                      {# <div class="col-md-4 form-group" style="text-align: center;">
                               <label>{% lang lecture_type = 'Loại Bài học' %}</label>
                               <div class="checkbox">
-                              {% for types,value in constant('VSCourseLectureType::TYPES') %}
-                                  <label{{ loop.first ? ' class="no-padding"' }}>
-                                      <input type="radio" name="type" class="minimal" value="{{ TYPES }}"{{ (lecture.getId and lecture.getType == types) or (not lecture.getId and types == constant('VSCourseLectureType::ARTICLE')) ? ' checked' }}> {{ LANG.t('lecture_type_' ~ types, value) }}
-                                  </label>
-                              {% endfor %}
+                                {% for types,value in constant('VSCourseLectureType::TYPES') %}
+                                    <label{{ loop.first ? ' class="no-padding"' }}>
+                                        <input type="radio" name="type" class="minimal" value="{{ TYPES }}"{{ (lecture.getId and lecture.getType == types) or (not lecture.getId and types == constant('VSCourseLectureType::ARTICLE')) ? ' checked' }}> {{ LANG.t('lecture_type_' ~ types, value) }}
+                                    </label>
+                                {% endfor %}
                               </div>
-                        </div>
+                      </div> #}
                     </div>
                     <div class="col-md-12 form-group">
                      <div class="col-md-12 form-group">

@@ -40,8 +40,8 @@
                     <th style="width:200px">{% lang course_teacher = 'Tên giảng viên' %}</th>
                     <th style="width:150px">{% lang course_category = 'Danh mục' %}</th>
                     <th style="width:200px">{% lang course_price = 'Học phí' %}</th>
-                    <th style="width:220px">{% lang global_type = 'Loại' %}</th>
-                    <th style="width:150px">{% lang global_status = 'Trạng thái' %}</th>
+                    <th style="width:470px">{% lang global_type = 'Loại' %}</th>
+                    <th style="width:280px">{% lang global_status = 'Trạng thái' %}</th>
                     <th style="min-width:150px">{% lang course_manage = 'Quản lý' %}</th>
                     <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>

@@ -56,7 +56,6 @@ class VSValidate
 
     public static function filterHTML($html)
     {
-        require_once VS_VENDOR_PATH . 'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';
 
         $config = HTMLPurifier_Config::createDefault();
 
@@ -108,7 +107,7 @@ class VSValidate
             throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $langGroup  = VSString::toLower(VSModule::parseName($object));
+        $langGroup = VSString::toLower(VSModule::parseName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
         $errors    = self::$__validator->errors();

@@ -15,6 +15,29 @@ class VSSeoserviceWebsiteModel extends VSModelBackend {
      protected $_fieldPrefix    = 'seo_websites_';
      //protected $_multipleCategory = true;
 
+     /**
+      * Transfer all websites of a user to new owner.
+      * @param  VSAdminEntity      $owner  - Current owner to transfer his/her websites.
+      * @param  VSAdminEntity      $receiver  - New owner to transfer to.
+      * @return boolean
+      */
+     public function massTransfer(VSAdminEntity $owner, VSAdminEntity $receiver) {
+         // Update owner of all website of this client
+         $sql = 'UPDATE '.$this->_tableName.'
+             SET '.$this->_fieldPrefix.'owner_id = ?
+             WHERE '.$this->_fieldPrefix.'owner_id = ?';
+         $result = $this->query($sql, [$receiver->getId(), $owner->getId()]);
+
+         if(false === $result) {
+             throw new VSException(
+                 'Có lỗi xảy ra trong quá trình chuyển quyền sở hữu cho các website',
+                 'seoservice_client_transfer_website_fail'
+             );
+         }
+
+         return true;
+     }
+
      public function has($domain = "") {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'domain' => $domain

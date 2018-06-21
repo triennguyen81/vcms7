@@ -530,7 +530,7 @@ class VSFileModel extends VSFile
 
         $pageSize = 30;
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT ' . $start . ',30';
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . ' ORDER BY ' . $this->_primaryKey . ' DESC LIMIT ' . $start . ',30';
         $data = $this->query($sql);
 
         $files = [];

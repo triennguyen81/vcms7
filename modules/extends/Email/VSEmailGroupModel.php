@@ -25,11 +25,12 @@ class VSEmailGroupModel extends VSModelBackend
      * get all email groups in table
      * @param boolean $getDisabled just get any group with status=1 if false, otherwise get all
      * @param int     $limit       limit of result
+     * @param bool    $pagin       paging or not (default true)
      * @return array array object email group entity
      */
-    public function getAll($getDisabled = true, $limit = 0)
+    public function getAll($getDisabled = true, $limit = 0, $paging = true)
     {
-        $elements = ['order' => $this->_primaryKey . ' DESC'];
+        $elements = ['order' => $this->_primaryKey . ' DESC', 'paging' => $paging];
 
         if (empty($limit)) {
             $elements['paging'] = false;

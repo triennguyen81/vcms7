@@ -59,6 +59,12 @@ function ddd(...$vars)
 }
 Kint::$aliases[] = 'ddd';
 
+/**
+ * Viet Solution custom testing function from Kint.
+ * This one just make sure careless developers forget to remove the debug.
+ * Tester must input vstest value to make function running.
+ * @param  mixed $vars - List of variables
+ */
 function vt(...$vars)
 {
     if (empty($_GET['vstest'])) {

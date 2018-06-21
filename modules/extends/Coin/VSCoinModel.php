@@ -108,8 +108,8 @@ class VSCoinModel extends VSModelBackend
 
         // Update coin account
         $account->addAmount($coinAmount);
-        $data = $this->parseData($account);
-        parent::edit($account->getId(), $data);
+
+        parent::edit($account->getId(), $account->toArray());
         // Get coin using of order
         $modelCoinUsing  = VSModel::load($this, 'CoinUsing');
         $coinUsing       = $modelCoinUsing->getByOrderId($order->getId());

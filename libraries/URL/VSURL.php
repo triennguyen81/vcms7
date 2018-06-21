@@ -12,19 +12,8 @@
 
 class VSURL
 {
-    private static $__instance = null;
-
-    /**
-     * GetInstance
-     * @return $instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
+    public static function encode($url = '') {
+        return urlencode($url);
     }
 
     public static function serializeArray($param = '', $array = array())

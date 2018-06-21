@@ -20,9 +20,16 @@ trait VSLectureBackendControllerTrait
             $section = $this->modelSection->getItem($sectionId);
 
             $this->view->addNav($this->lang->t('course_content_index_header', 'Quản lý nội dung khóa học'), VSRequest::vs(0) . '/manage/' . $course->getId() . '/content');
-            $this->view->render('Course/Lecture/form', [
-                'section' => $section,
-            ]);
+            if ($type == constant('VSCourseLectureType::VIDEO')) {
+                $this->view->render('Course/Lecture/formvideo', [
+                    'section' => $section,
+                ]);
+            } else {
+                $this->view->render('Course/Lecture/form', [
+                    'section' => $section,
+                ]);
+            }
+
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0) . '/manage/' . $course->getId() . '/content');
@@ -38,9 +45,10 @@ trait VSLectureBackendControllerTrait
             'title'       => 'required',
             'introduce'   => 'required',
             'description' => 'required',
-            'section_id'  => 'required',
         ), false);
-
+        if (intval(VSRequest::vs(3)) != "") {
+            $data['section_id'] = intval(VSRequest::vs(3));
+        }
         $listFileIds = $this->request->post('hd_file_lecture_ids');
 
         if ($data === false) {
@@ -83,20 +91,22 @@ trait VSLectureBackendControllerTrait
     }
     public function postSaveLecture()
     {
-        $idsection = $this->request->vs(2);
 
-        $lecture = $this->_checkRequestId($this->modelLecture);
+        $lecture = $this->_checkRequestId($this->modelLecture, 2);
 
         $data = $this->validate->run($this->request->post(), array(
             'title'       => 'required',
             'introduce'   => 'required',
             'description' => 'required',
-            'section_id'  => 'required',
+            // 'section_id'  => 'required',
         ), false);
-        // ddd($this->request->post());
+        if (intval(VSRequest::vs(3)) != "") {
+            $data['section_id'] = intval(VSRequest::vs(3));
+        }
+
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Course/lecture/formlecture', array(
+            $this->view->render('Course/lecture/form', array(
                 'lecture' => $this->modelLecture->parseEntity($this->request->post()),
             ));
             return;
@@ -106,10 +116,11 @@ trait VSLectureBackendControllerTrait
             $this->modelLecture->start();
 
             if (false === $lecture) {
-                $lectureId = $this->modelLecture->add($data);
+                $lectureId = $this->modelLecture->addlecture($data);
                 $msg       = $this->lang->t('lecture_add_success', "Thêm Bài học mới thành công!");
             } else {
-                $this->modelLecture->edit($lecture->getId(), $data);
+
+                $this->modelLecture->editlecture($lecture->getId(), $data);
                 $lectureId = $lecture->getId();
                 $msg       = VSString::format(
                     $this->lang->t('lecture_edit_success', "Bài học %s (#%d) được cập nhật thành công!"),
@@ -124,58 +135,12 @@ trait VSLectureBackendControllerTrait
 
             VSAlert::setError($e->message());
 
-            $this->view->render('Course/lecture/formlecture', array(
+            $this->view->render('Course/lecture/form', array(
                 'lecture' => $this->modelLecture->parseEntity($data),
             ));
         }
     }
-    public function postSaveArticle()
-    {
 
-        $lecture = $this->_checkRequestId($this->modelLecture);
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title'       => 'required',
-            'introduce'   => 'required',
-            'description' => 'required',
-            'section_id'  => 'required',
-        ), false);
-        // ddd($this->request->post());
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Course/lecture/formlecture', array(
-                'lecture' => $this->modelLecture->parseEntity($this->request->post()),
-            ));
-            return;
-
-        }
-        try {
-            $this->modelLecture->start();
-
-            if (false === $lecture) {
-                $lectureId = $this->modelLecture->addarticle($data);
-                $msg       = $this->lang->t('lecture_add_success', "Thêm Bài học mới thành công!");
-            } else {
-                $this->modelLecture->edit($lecture->getId(), $data);
-                $lectureId = $lecture->getId();
-                $msg       = VSString::format(
-                    $this->lang->t('lecture_edit_success', "Bài học %s (#%d) được cập nhật thành công!"),
-                    $idlecture
-                );
-            }
-            $this->modelLecture->end();
-            VSAlert::setSuccess($msg);
-            VSRedirect::to(VSRequest::vs(0));
-        } catch (VSException $e) {
-            $this->modelLecture->back();
-
-            VSAlert::setError($e->message());
-
-            $this->view->render('Course/lecture/formlecture', array(
-                'lecture' => $this->modelLecture->parseEntity($data),
-            ));
-        }
-    }
     public function deletelecture()
     {
         $idlecture = $this->request->vs(2);
@@ -195,10 +160,13 @@ trait VSLectureBackendControllerTrait
     }
     public function editlecture()
     {
-        $idlecture = $this->request->vs(2);
+        // $sectionId = $this->request->vs(6);
+        $idlecture = $this->request->vs(4);
+
         try {
             $data = $this->modelLecture->getItem($idlecture);
-            $this->view->render('course/lecture/formarticle', array(
+
+            $this->view->render('course/lecture/form', array(
                 'lecture' => $data,
             ));
 

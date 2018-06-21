@@ -2,19 +2,16 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
 <script type="text/javascript">
 var $internalCheckin = false;
-$(document).ready(function() {
-    $vs.post('{{ apiURL }}attendance/internalvalidate', {
-        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
-        success: function($response) {
-            if($response.code == 300) {
-                $internalCheckin = true;
-                $('#note').remove();
-            }
-        },
-        fail: function($response) {
-            $('#note').show();
-        }
-    });
+var $needToValidate = {{ attendanceSid?'true':'false'}};
+$('#attend-validate-panel').ready(function() {
+    if(false == $needToValidate) {
+        $('#note').show();
+        $('#attend-validate-panel').remove();
+        $('#attend-panel').show();
+
+        return;
+    }
+    internalValidate();
 });
 
 window.RTCPeerConnection = window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection;   //compatibility for firefox and chrome
@@ -24,7 +21,7 @@ pc.createOffer(pc.setLocalDescription.bind(pc), noop);    // create offer and se
 pc.onicecandidate = function(ice){  //listen for candidate events
     if(!ice || !ice.candidate || !ice.candidate.candidate)  return;
     var clientLANIP = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(ice.candidate.candidate)[1];
-    $('#client_lan_ip').val(clientLANIP);
+    $('.client-lan-ip').val(clientLANIP);
     pc.onicecandidate = noop;
 };
 
@@ -37,7 +34,7 @@ $('#frm-attend').submit(function(e) {
             return;
         }
 
-        if($('#note').val().length < 5) {
+        if($('#note').val().length < 10) {
             $vsAdmin.showError('Lý do của bạn quá ngắn');
             return;
         }
@@ -52,9 +49,32 @@ $('#frm-attend').submit(function(e) {
             $('#attend-panel').html($response.html);
             setTimeout(reloadPanel, 5000);
         },
-        fail: function() {}
+        fail: function($response) {
+            console.log($response.message);
+        }
     });
 });
+
+var internalValidate = function() {
+    $vsAdmin.post('{{ apiURL }}attendance/internalvalidate', {
+        timeout: 5000,
+        data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId is not empty?attendanceSid.getUserId:0 }} },
+        success: function($response) {
+            if($response.code == 300) {
+                $internalCheckin = true;
+                $('#note').remove();
+            }
+        },
+        fail: function($response) {
+            $('#note').show();
+            $('#attend-footer-note').show();
+        },
+        always: function() {
+            $('#attend-validate-panel').remove();
+            $('#attend-panel').show();
+        }
+    });
+}
 
 var reloadPanel = function() {
     $url = '{{ MODULE_URL }}panel';
@@ -68,22 +88,11 @@ var reloadPanel = function() {
             pc.onicecandidate = function(ice){  //listen for candidate events
                 if(!ice || !ice.candidate || !ice.candidate.candidate)  return;
                 var clientLANIP = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(ice.candidate.candidate)[1];
-                $('#client_lan_ip').val(clientLANIP);
+                $('.client-lan-ip').val(clientLANIP);
                 pc.onicecandidate = noop;
             };
 
-            $vs.post('{{ apiURL }}attendance/internalvalidate', {
-                data: { id: '{{ attendanceSid.getSid }}', user_id: {{ attendanceSid.getUserId }} },
-                success: function($response) {
-                    if($response.code == 300) {
-                        $internalCheckin = true;
-                        $('#note').remove();
-                    }
-                },
-                fail: function($response) {
-                    $('#note').show();
-                }
-            });
+            internalValidate();
         },
         fail: function($response) {
         }
