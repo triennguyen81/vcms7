@@ -32,6 +32,7 @@ class VSSeoPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model = VSModel::load($this);
+        $this->__cacheLiveTime = VSSetting::s('seo_xml_sitemap_cache_time', 86400);
     }
 
     public function sitemap()
