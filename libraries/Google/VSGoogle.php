@@ -77,7 +77,7 @@ class VSGoogle {
     private function __getOAuthCredentialsFile()
     {
       // oauth2 creds
-      $oauth_creds = VS_VENDOR_PATH . 'Google/oauth-credentials.json';
+      $oauth_creds = VS_ROOT_PATH . 'config'.DS.'oauth-credentials.json';
 
       if (file_exists($oauth_creds)) {
         return $oauth_creds;
@@ -105,20 +105,32 @@ class VSGoogle {
         return $this;
     }
 
+    /**
+     * Get Google login URL. Check log when there is error.
+     * @param  string $callback - Callback module when login successfully.
+     * @return string - Google login URL or empty string if there is error.
+     */
     public function loginURL($callback="user") {
         // Make sure to ignore this process if the requested page isn't fblogin
         if (VSString::getLast(VSRequest::vs()) == 'glogin') {
             return;
         }
 
-        $redirectURI = VSURL::base() . $callback . "/glogin";
-        $this->__setRedirectUri($redirectURI);
-        $this->__google->setScopes(array('email','profile'));
+        try {
+            $instance = self::getInstance();
+            $redirectURI = VSURL::base() . $callback . "/glogin";
+            $instance->__setRedirectUri($redirectURI);
+            $instance->__google->setScopes(array('email','profile'));
 
-        $loginURL = $this->__google->createAuthUrl();
+            $loginURL = $instance->__google->createAuthUrl();
 
-        // Set called path to redirect later
-        $this->__setCalledPath();
+            // Set called path to redirect later
+            $instance->__setCalledPath();
+        }
+        catch(VSException $e) {
+            VSDebug::logError($e->message());
+            return '';
+        }
 
         return $loginURL;
     }

@@ -98,20 +98,33 @@ class VSFacebook
         return $this;
     }
 
-    public function loginURL($callback = "user")
+    /**
+     * Get Facebook Login URL. Check log when there is error.
+     * @param  string $callback - Call back module after login.
+     * @return string - URL to login Facebook or empty string if false.
+     */
+    public static function loginURL($callback = "user")
     {
         // Make sure to ignore this process if the requested page isn't fblogin
         if (VSString::getLast(VSRequest::vs()) == 'fblogin') {
             return;
         }
 
-        $helper = $this->__fb->getRedirectLoginHelper();
+        try {
+            $instance = self::getInstance();
+            $helper = $instance->__fb->getRedirectLoginHelper();
 
-        $permissions = ['email']; // Optional permissions
-        $loginUrl    = $helper->getLoginUrl(VSURL::base() . $callback . "/fblogin", $permissions);
+            $permissions = ['email']; // Optional permissions
+            $loginUrl    = $helper->getLoginUrl(VSURL::base() . $callback . "/fblogin", $permissions);
 
-        // Set called path to redirect later
-        $this->setCalledPath();
+            // Set called path to redirect later
+            $instance->setCalledPath();
+        }
+        catch(VSException $e) {
+            VSDebug::logError($e->message());
+            return '';
+        }
+
 
         return $loginUrl;
     }
