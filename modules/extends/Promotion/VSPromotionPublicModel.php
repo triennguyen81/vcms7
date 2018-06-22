@@ -320,18 +320,18 @@ class VSPromotionPublicModel extends VSModelPublic
     //      return $promotions;
     //  }
 
-    public function getAll($limit = 0)
+    public function getAll($limit = 10)
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND ' . $this->_fieldPrefix . 'status=1' .
-        ' AND ' . $this->_fieldPrefix . 'start<=' . date('Y-m-d H:i:s') .
-        ' AND ' . $this->_fieldPrefix . 'end>=' . date('Y-m-d H:i:s') .
-        ' ORDER BY ' . $this->_primaryKey . ' DESC';
+        $currentTimeString = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
 
-        $list = $this->getPagingByCustomSQL($sql, $limit, true);
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE '.$this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) .'
+                AND ' . $this->_fieldPrefix . 'status = 1
+            ORDER BY ' . $this->_primaryKey . ' DESC';
 
-        return $this->parseEntities($list);
+        $data = $this->getPagingByCustomSQL($sql, $limit, true);
+
+        return $this->parseEntities($data);
     }
 
     use VSPromotionModelTrait;

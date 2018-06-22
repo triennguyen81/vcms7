@@ -84,6 +84,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1')
             ->addTable('promotions')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
+                ->update('promotions', ['lang' => VSLanguage::DEFAULT_LANGUAGE])
         /**
          * Store limit number of public coupon code.
          */

@@ -133,11 +133,12 @@ trait VSPromotionModelTrait
     public function loadProducts(VSPromotionEntity $promotion)
     {
         $productPrefix = 'products_';
-        $sql           = 'SELECT * FROM ' . $this->_tableProduct .
-        ' LEFT JOIN ' . $this->_tableObject .
-        ' ON ' . $this->_productPrefix . 'id=' . $this->_objectPrefix . 'object_id' .
-        ' WHERE ' . $this->_objectPrefix . 'promotion_id = ?' .
-        ' AND ' . $this->_objectPrefix . 'object_type = ?';
+
+        $sql = 'SELECT * FROM ' . $this->_tableProduct .'
+            LEFT JOIN ' . $this->_tableObject .'
+                ON ' . $this->_productPrefix . 'id = ' . $this->_objectPrefix . 'object_id
+                WHERE ' . $this->_objectPrefix . 'promotion_id = ?
+                AND ' . $this->_objectPrefix . 'object_type = ?';
 
         $data = $this->query($sql, array($promotion->getId(), 'Product'));
 

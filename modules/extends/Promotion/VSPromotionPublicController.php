@@ -111,7 +111,7 @@ class VSPromotionPublicController extends VSControllerPublic
             $productImgs = array();
             $couponCodes = array();
             if ($promotion->getType() == VSPromotionType::COUPON_CODE) {
-                $productIds = VSArray::keys($promotion->couponCode()->products());
+                $productIds = VSArray::keys($promotion->typeEntity()->products());
                 VSFileHandler::requestFeatured('Promotion', $productIds);
                 // Build coupon codes list
                 foreach ($productIds as $productId) {
