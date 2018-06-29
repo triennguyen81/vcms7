@@ -9,7 +9,7 @@
         </div>
     </div>
     <div class="row tier-price">
-        {% for tierPrice in product.tierPrices %}
+        {% for tierPrice in shipping.tierPrices %}
         <div class="item">
             <div class="col-md-5 form-group">
                 <input data-type="quantity" data-id="{{ tierPrice.getId }}" value="{{ tierPrice.getQuantity }}" style="text-align: right;" data-v-min="0" data-v-max="1000000000000" type="text" class="tier-autosave vsnumber form-control">

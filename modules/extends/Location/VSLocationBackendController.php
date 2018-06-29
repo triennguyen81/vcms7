@@ -35,6 +35,9 @@ class VSLocationBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('location_nav', "Địa danh & Địa điểm"), 'location');
     }
 
+    /**
+     * Mass building area paths for search or suggestion algorithm
+     */
     public function buildPath()
     {
         $maxArea = 30;
@@ -43,7 +46,7 @@ class VSLocationBackendController extends VSControllerBackend
             'limit' => $maxArea,
         ));
 
-        if (empty($areas) || count($areas) < $maxArea) {
+        if (empty($areas)) {
             VSRedirect::to('location');
         }
 
@@ -52,15 +55,7 @@ class VSLocationBackendController extends VSControllerBackend
                 continue;
             }
 
-            $paths = $this->modelArea->getPath($area->getId());
-            $paths = array_reverse($paths);
-
-            $pathAreas = [];
-            foreach ($paths as $pathArea) {
-                $pathAreas[] = $pathArea->getTitle();
-            }
-
-            $path = VSString::implode(', ', $pathAreas);
+            $path = $this->modelArea->getPathString($area);
             $this->modelArea->updateField($area->getId(), 'path', $path);
 
             VSAlert::setSuccess(VSString::format(
@@ -394,10 +389,10 @@ class VSLocationBackendController extends VSControllerBackend
 
                 if (false === $area) {
                     $area = $this->modelArea->add($data);
-                    $msg  = sprintf($this->lang->t('location_add_area_success', "Thêm khu vực %s mới thành công!"), $area->getTitle());
+                    $msg  = sprintf($this->lang->t('location_add_area_success', "Thêm khu vực <b>%s</b> mới thành công!"), $area->getTitle());
                 } else {
                     $this->modelArea->edit($area->getId(), $data);
-                    $msg = sprintf($this->lang->t('location_edit_area_success', "Chỉnh sửa khu vực %s thành công!"), $area->getTitle());
+                    $msg = sprintf($this->lang->t('location_edit_area_success', "Chỉnh sửa khu vực <b>%s</b> thành công!"), $area->getTitle());
                 }
 
                 $this->modelArea->end();

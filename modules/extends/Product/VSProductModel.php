@@ -938,8 +938,8 @@ class VSProductModel extends VSModelBackend
 
         // Get tier price
         if (VSSetting::s(VSRequest::vs(0) . '_use_tier_price', 0)) {
-            $modelTierPrice = VSModel::load($this, 'TierPrice/');
-            $modelTierPrice->loadForProduct($item);
+            $modelTierPrice = VSModel::load('Product', 'TierPrice/');
+            $modelTierPrice->loadByProduct($item);
         }
 
         // Get user price

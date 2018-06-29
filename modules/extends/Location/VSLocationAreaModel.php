@@ -24,6 +24,20 @@ class VSLocationAreaModel extends VSBinaryTree
 
     use VSLocationAreaModelTrait;
 
+    public function getPathString(VSLocationAreaEntity $area) {
+        $paths = $this->getPath($area->getId());
+        $paths = array_reverse($paths);
+
+        $pathAreas = [];
+        foreach ($paths as $pathArea) {
+            $pathAreas[] = $pathArea->getTitle();
+        }
+
+        $path = VSString::implode(', ', $pathAreas);
+
+        return $path;
+    }
+
     public function getItem($areaId = 0, $reload = false)
     {
         $area       = parent::getItem($areaId);
@@ -58,6 +72,9 @@ class VSLocationAreaModel extends VSBinaryTree
             $result = $this->moveNodeAtIndex($oldItem, $parent);
         }
 
+        $area = $this->getItem($areaId);
+        $data['path'] = $this->getPathString($area);
+        
         $this->updateNode($areaId, $data);
     }
 
@@ -70,7 +87,10 @@ class VSLocationAreaModel extends VSBinaryTree
             $parentId = $parent->getId();
         }
 
+
         $area = $this->appendChild($parentId, $data);
+        $path = $this->getPathString($area);
+        $this->updateField($area->getId(), 'path', $path);
 
         return $area;
     }
@@ -88,7 +108,7 @@ class VSLocationAreaModel extends VSBinaryTree
           $data = $this->getPagingByCustomSQL($sql, $limit, true);
 
           $areas = $this->parseEntities($data);
-          
+
           return $areas;
       }
 

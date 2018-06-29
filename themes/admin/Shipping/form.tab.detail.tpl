@@ -73,7 +73,7 @@
                     </div>
                 </div>
                 {% if SETTING.s(REQUEST.vs(0)~'_use_tier_price', 0) %}
-                    {% include 'Product/TierPrice/form.tpl' %}
+                    {% include 'Shipping/TierPrice/form.tpl' %}
                 {% endif %}
             </div>
         </div>
