@@ -30,5 +30,7 @@ class VSScadaIndex
         $this->__text          = $data['Text'];
         $this->__textWithUnit  = $data['TextWithUnit'];
         $this->__color         = $data['Color'];
+        if($this->__color == "Black")
+			$this->__color         = "white";
     }
 }
