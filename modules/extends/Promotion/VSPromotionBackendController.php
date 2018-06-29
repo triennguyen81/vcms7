@@ -227,8 +227,6 @@ class VSPromotionBackendController extends VSControllerBackend
         try {
             $promotion = $this->model->getItem($id);
             // Get product images if type is coupon codes
-            // $productImgs = array();
-            // $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($promotion->products()));
             VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->products()));
 
             $collaborators = array();
@@ -239,8 +237,6 @@ class VSPromotionBackendController extends VSControllerBackend
             $this->view->render('Promotion/form', array(
                 'promotion'       => $promotion,
                 'discountProduct' => $this->model->getDiscountProduct($promotion->getId()),
-                // 'productImgs'     => $productImgs,
-                // 'listFiles'       => $this->modelFile->getDataByListIds('promotion', $id),
                 'couponCodes'     => $this->modelCouponCode->getAll($promotion->getId()),
                 'collaborators'   => $collaborators,
             ), $id);
