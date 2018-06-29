@@ -220,7 +220,7 @@ class VSAdminEntity extends VSEntity
             return $this->getId() == 1;
         }
 
-        return $this->getRestId() == 1 || $this->getRestId() == 55;
+        return in_array($this->getRestId(),[1,55,19]);
     }
 
     /**
