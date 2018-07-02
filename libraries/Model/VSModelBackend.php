@@ -80,7 +80,7 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if ($this->_entity->hasField('slug')) {
-            if (VSSetting::s(VSRequest::vs(0) . '_random_slug', 1)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_random_slug', 0)) {
                 $data['slug'] .= '-' . VSString::random(32);
             } else {
                 $checkCondition = $this->_fieldPrefix . 'slug = ' . $this->doQuote($data['slug']);
