@@ -80,7 +80,9 @@ class VSModelBackend extends VSModel
 
         // Check if slug existed
         if ($this->_entity->hasField('slug')) {
-            if (VSSetting::s(VSRequest::vs(0) . '_seo_auto_fix_slug_duplicated', 0) == 0) {
+            if (VSSetting::s(VSRequest::vs(0) . '_seo_auto_fix_duplicated_slug', 0)) {
+                $data['slug'] .= '-' . VSString::random(32);
+            } else {
                 $checkCondition = $this->_fieldPrefix . 'slug = ' . $this->doQuote($data['slug']);
                 if ($this->_entity->hasField('lang')) {
                     $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -94,8 +96,6 @@ class VSModelBackend extends VSModel
                         'global_slug_duplicated', $data['slug']
                     );
                 }
-            } else {
-                $data['slug'] .= '-' . VSString::random(32);
             }
 
         }
