@@ -291,14 +291,20 @@ class VSUserPublicController extends VSControllerPublic
         $this->view->make();
     }
 
+    /**
+     * User index page
+     */
     public function index()
     {
         $userLoggedIn = $this->__checkLogin();
 
         if (empty(VSSetting::s('user_use_index', 1))) {
+            // Some site don't use index page and use account page instead
             VSRedirect::to('user/account');
         }
 
+        VSEvent::trigger('user/info');
+        
         $this->view->make();
     }
 

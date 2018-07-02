@@ -20,10 +20,11 @@ VSDateTimeZone::setDefault($timeZone);
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
+
 // If null, set them to default controller & action
 $defaultModule = ucfirst(VSSetting::s('admin_default_module', 'Frontpage'));
 $defaultAction = VSSetting::s('admin_default_action', 'index');
-// ddd($defaultModule);
+// Identify controller and action
 $controllerName = $controllerName ? $controllerName : $defaultModule;
 $actionName     = $actionName ? $actionName : $defaultAction;
 

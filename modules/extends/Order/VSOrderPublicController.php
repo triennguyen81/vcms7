@@ -406,13 +406,12 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
-        $user = false;
+        $user = $this->modelUser->getLoggedIn();
         // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
             return $user;
         }
 
-        $user = $this->modelUser->getLoggedIn();
         if ($user === false) {
             VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
@@ -427,33 +426,33 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Must have ward, district, province element.
      * @return array - Data after built address.
      */
-    private function __buildAddress($data = array())
+    private function __buildFullAddress($data = array())
     {
-        if (empty($data['province'])) {
+        if (empty($data['address']['province'])) {
             return $data;
         }
 
         $shippingController = $this->__getShippingController();
 
         $provinces = $shippingController->getProvinces();
-        if (empty($provinces) && !isset($provinces[$data['province']])) {
+        if (empty($provinces) && !isset($provinces[$data['address']['province']])) {
             return $data;
         }
 
         $areas   = array();
-        $areas[] = $provinces[$data['province']]->getTitle();
+        $areas[] = $provinces[$data['address']['province']]->getTitle();
 
-        if (isset($data['district'])) {
-            $districts = $shippingController->getAreas($data['province'], 'district');
-            if (!empty($districts) && isset($districts[$data['district']])) {
-                $areas[] = $districts[$data['district']]->getTitle();
+        if (isset($data['address']['district'])) {
+            $districts = $shippingController->getAreas($data['address']['province'], 'district');
+            if (!empty($districts) && isset($districts[$data['address']['district']])) {
+                $areas[] = $districts[$data['address']['district']]->getTitle();
             }
         }
 
         if (isset($data['ward'])) {
-            $wards = $shippingController->getAreas($data['district'], 'ward');
-            if (!empty($wards) && isset($wards[$data['ward']])) {
-                $areas[] = $wards[$data['ward']]->getTitle();
+            $wards = $shippingController->getAreas($data['address']['district'], 'ward');
+            if (!empty($wards) && isset($wards[$data['address']['ward']])) {
+                $areas[] = $wards[$data['address']['ward']]->getTitle();
             }
         }
 
@@ -506,13 +505,13 @@ class VSOrderPublicController extends VSControllerPublic
         $typeText = $this->lang->t('order_validate_type_' . $type, "đặt hàng");
 
         $errors = array();
-        if (empty($data['province'])) {
+        if (empty($data['address']['province'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_province', 'Bạn chưa chọn Tỉnh thành cho thông tin %s'), $typeText);
         }
-        if (empty($data['district'])) {
+        if (empty($data['address']['district'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_district', 'Bạn chưa chọn Quận/Huyện cho thông tin %s'), $typeText);
         }
-        if (empty($data['ward'])) {
+        if (empty($data['address']['ward'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_ward', 'Bạn chưa chọn Phường/Xã thông tin %s'), $typeText);
         }
 
@@ -527,25 +526,28 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
         // Get data from post
         $data   = $this->request->post();
-        $errors = array();
-        $valid  = array(
+        $errors = [];
+        $valid  = [
             'name'  => 'required',
             'email' => 'required|valid_email',
-            // 'phone'   => 'required',
-            // 'address' => 'required',
-        );
-
+        ];
+ddd($data);
         // Validate user input info
         $userInfo = array();
         if (VSSetting::s('order_check_area', 1)) {
-            if (isset($data['user'])) {
+            // If user input info then validate
+            if (isset($data['user']['input_address'])
+                && ($data['user']['input_address']['province']
+                    || $data['user']['input_address']['district']
+                    || $data['user']['input_address']['ward'])) {
                 $errors = $this->__validateOrderAreas($data['user']);
             }
         }
 
+        // Auto fill user data if user is logged in
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
-                $userInfo['name'] = trim($user->getLastName() . ' ' . $user->getFirstName());
+                $userInfo['name'] = trim($user->name());
             }
 
             if (empty($userInfo['phone'])) {
@@ -557,7 +559,7 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             if (empty($userInfo['address'])) {
-                $userInfo['address'] = $user->getAddress();
+                $userInfo['fulladdress'] = $user->getAddress();
             }
 
             if (empty($userInfo['province'])) {
@@ -634,23 +636,23 @@ class VSOrderPublicController extends VSControllerPublic
         // Compile user info
         if (empty($errors)) {
             if (!isset($data['user'])) {
-                $userInfo = $this->__buildAddress($userInfo);
+                $userInfo = $this->__buildFullAddress($userInfo);
             } else {
-                $userInfo = $this->__buildAddress($data['user']);
+                $userInfo = $this->__buildFullAddress($data['user']);
             }
 
         }
 
         // Compile receiver info
         if (!empty($data['receiver_info'])) {
-            $receiver = $this->__buildAddress($data['receiver']);
+            $receiver = $this->__buildFullAddress($data['receiver']);
         } else {
             $receiver = $userInfo;
         }
 
         // Compile billing info
         if (!empty($data['billing_info'])) {
-            $billing = $this->__buildAddress($data['billing']);
+            $billing = $this->__buildFullAddress($data['billing']);
         } else {
             $billing = $userInfo;
         }

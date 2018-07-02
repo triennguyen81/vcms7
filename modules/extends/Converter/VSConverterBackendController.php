@@ -51,6 +51,39 @@ class VSConverterBackendController extends VSControllerBackend
         }
     }
 
+    public function parsing()
+    {
+        $moduleName  = VSString::toTitle($this->request->vs(2));
+        $version = $this->request->vs(3);
+        $process = $this->request->vs(4);
+        $page = empty($this->request->get('page'))?1:$this->request->get('page');
+
+        // Validating
+        if(!VSModule::checkInstall('User')) {
+            throw new VSException(__METHOD__.' - Module is not installed');
+        }
+
+        $modulePath = VSModule::getPath($moduleName);
+        $upgradePath = $modulePath.'Upgrade'.DS;
+        $parserPath = $upgradePath.'VSParser.'.$version.PHP_EXT;
+        if(!VSFile::exists($parserPath)) {
+            throw new VSException(__METHOD__.' - Parser file not found');
+        }
+
+        require_once $parserPath;
+        $parser = new VSParser();
+        if(method_exists($process, $parser)) {
+            throw new VSException(__METHOD__.' - The parser does not have request method');
+        }
+
+        $result = $parser->$process();
+        if($result) {
+            VSRedirect::to('converter');
+        }
+
+        $this->view->render('Converter/result', ['page' => $page]);
+    }
+
     public function custom()
     {
         $customToolPath = __DIR__ . DS . 'CustomTools' . DS;

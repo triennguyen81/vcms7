@@ -626,7 +626,7 @@ class VSControllerBackend extends VSController
         if (!method_exists($this, $method)) {
             if (DEBUG && DEBUG_TRACE) {
                 try {
-                    throw new VSException('Error detail');
+                    throw new VSException(__METHOD__.' - The called method '.$method.' does not exist');
                 } catch (VSException $e) {
                     VSAlert::setError($e->message());
                 }

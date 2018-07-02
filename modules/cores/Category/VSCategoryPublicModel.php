@@ -187,7 +187,7 @@ class VSCategoryPublicModel extends VSCategory
     public function getModuleTopLevelCategories($arg = null)
     {
         if (empty($arg)) {
-            throw new VSException('Argument must be specified to get categories');
+            throw new VSException(__METHOD__.' - Argument must be specified to get categories');
         }
 
         $moduleName = VSModule::parseName($arg);

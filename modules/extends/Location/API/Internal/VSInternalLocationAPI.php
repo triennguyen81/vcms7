@@ -10,7 +10,6 @@
 require_once __DIR__ . DS ."VSInternalLocation" . PHP_EXT;
 
 class VSInternalLocationAPI extends VSLocationAPI implements VSLocationAPIInterface {
-    const COUNTRY_LEVEL = 0;
     public $model = null;
 
     public function __construct() {

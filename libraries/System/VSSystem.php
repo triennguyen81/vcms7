@@ -24,6 +24,7 @@ class VSSystem {
 		// Register some process called when application shutdown
 		register_shutdown_function('VSSystem::shutdown');
 	}
+	
 	/**
 	 * Get server info for both Windows and Linux
 	 * @return [type] [description]
