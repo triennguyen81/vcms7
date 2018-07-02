@@ -35,9 +35,9 @@
                 <div class="nav-tabs-custom">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_tab', 1) %}
                     <ul class="nav nav-tabs">
-                        <li class="active"><a id="tab-product-info" href="#product-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a></li>
+                        <li class="active"><a id="tab-product-info" href="#shipping-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a></li>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
-                        <li><a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a></li>
+                        <li><a href="#shipping-attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a></li>
                         {% endif %}
                     </ul><!-- .nav nav-tabs -->
                     {% endif %}

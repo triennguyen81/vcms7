@@ -74,7 +74,7 @@ class VSParser
         if (count($users) < self::PAGE_SIZE) {
             return true;
         }
-        
+
         return false;
     }
 }

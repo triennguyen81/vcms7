@@ -10,5 +10,7 @@
  */
 
 class VSLocationAreaEntity extends VSBinaryTreeEntity {
-
+    public function __toString() {
+        return $this->getTitle();
+    }
 }
