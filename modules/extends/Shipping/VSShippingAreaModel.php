@@ -32,8 +32,8 @@ class VSShippingAreaModel extends VSModelBackend {
          }
 
          $this->massDelete([
-             'area_id' => $areaId,
-             'shipping_id' => $shippingId
+             $this->_fieldPrefix.'area_id' => $areaId,
+             $this->_fieldPrefix.'shipping_id' => $shippingId
          ]);
      }
 
