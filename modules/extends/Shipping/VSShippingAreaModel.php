@@ -27,7 +27,7 @@ class VSShippingAreaModel extends VSModelBackend {
      }
 
      public function removeShippingId($areaId = 0, $shippingId = 0) {
-         if(empty($areaId) || $shippingId) {
+         if(empty($areaId) || empty($shippingId)) {
              throw new VSException(__METHOD__.' - Neither area id or shipping id specified to remove');
          }
 
