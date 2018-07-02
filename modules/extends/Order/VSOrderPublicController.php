@@ -61,30 +61,6 @@ class VSOrderPublicController extends VSControllerPublic
         VSRedirect::to('order/info/' . $email);
     }
 
-    public function postShippingArea()
-    {
-        $areaId    = $this->request->post('areaId');
-        $customVar = $this->request->post('customVar');
-        $result    = array('status' => true, 'message' => '');
-
-        try {
-            $shippingController = $this->__getShippingController();
-            $areas              = $shippingController->getAreas($areaId, $customVar);
-
-            $data = array();
-            foreach ($areas as $area) {
-                $data[$area->getId()] = $area->getTitle();
-            }
-
-            $result['areas'] = $data;
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
     /**
      * User info confirmation before checking out.
      */
@@ -201,34 +177,6 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
-    private function __getShippingController()
-    {
-        $shippingName           = VSString::toTitle(VSSetting::s('order_shipping_api', 'Internal'));
-        $shippingClassName      = 'VS' . $shippingName . 'Shipping';
-        $shippingControllerPath = __DIR__ . DS . 'Shipping' . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
-
-        if (!VSFile::exists($shippingControllerPath)) {
-            throw new VSException(
-                'Hệ thống không hỗ trợ hình thức shipping mà bạn chọn',
-                'order_shipping_not_supported'
-            );
-        }
-
-        // Require necessary files
-        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingInterface' . PHP_EXT;
-        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShipping' . PHP_EXT;
-        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingEntity' . PHP_EXT;
-        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingEntityInterface' . PHP_EXT;
-        require_once $shippingControllerPath;
-
-        $shippingController = new $shippingClassName;
-        if (!$shippingController instanceof VSShippingInterface) {
-            throw new VSException('Hình thức shipping không hợp lệ', 'order_invalid_shipping');
-        }
-
-        return $shippingController;
-    }
-
     /**
      * Load cart informations.
      * Some process here commented temporary for upgrading of Sapakitchen.
@@ -306,10 +254,10 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __calculateCartItemTotal(VSCartItemEntity $cartItem)
     {
-        if (VSModule::checkInstall('Promotion')) {
-            $promotionHandler = VSPromotionHandler::getInstance();
-            return $promotionHandler->calculateCartItemTotal($cartItem);
-        }
+        // if (VSModule::checkInstall('Promotion')) {
+        //     $promotionHandler = VSPromotionHandler::getInstance();
+        //     return $promotionHandler->calculateCartItemTotal($cartItem);
+        // }
 
         return $cartItem->total();
     }
@@ -423,28 +371,30 @@ class VSOrderPublicController extends VSControllerPublic
             return $data;
         }
 
-        $shippingController = $this->__getShippingController();
+        $modelLocation = VSModel::load('Location');
+        $apiLocation   = $modelLocation->getAPIController();
 
-        $provinces = $shippingController->getProvinces();
-        if (empty($provinces) && !isset($provinces[$data['address']['province']])) {
-            return $data;
+        $province = $apiLocation->getArea($data['province']);
+
+        $areas = [];
+        if (null !== $province) {
+            $areas[] = $province->getTitle();
         }
 
-        $areas   = array();
-        $areas[] = $provinces[$data['province']]->getTitle();
-
         if (isset($data['district'])) {
-            $districts = $shippingController->getAreas($data['province'], 'district');
-            if (!empty($districts) && isset($districts[$data['district']])) {
-                $areas[] = $districts[$data['district']]->getTitle();
+            $district = $apiLocation->getArea($data['district']);
+            if (null !== $district) {
+                $areas[] = $district->getTitle();
             }
+
         }
 
         if (isset($data['ward'])) {
-            $wards = $shippingController->getAreas($data['district'], 'ward');
-            if (!empty($wards) && isset($wards[$data['ward']])) {
-                $areas[] = $wards[$data['ward']]->getTitle();
+            $ward = $apiLocation->getArea($data['ward']);
+            if (null !== $ward) {
+                $areas[] = $ward->getTitle();
             }
+
         }
 
         $areas[] = $data['address'];
@@ -471,8 +421,8 @@ class VSOrderPublicController extends VSControllerPublic
             return $code;
         }
 
-        $lastArea = $this->__getLastArea($data['address']);
-        if ($lastArea instanceof VSCategoryEntity) {
+        $lastArea = $this->__getLastArea($data['province']);
+        if (null !== $lastArea) {
             $areaCode = VSSetting::s('order_area_code_' . $lastArea->getId(), $lastArea->getId());
         } else {
             $areaCode = VSSetting::s('order_default_area_code', 1);
@@ -546,6 +496,10 @@ class VSOrderPublicController extends VSControllerPublic
             ];
 
             $data['user_id'] = $user->getId();
+            if (empty($data['user']['address'])) {
+                $data['user']['address'] = $user->getAddress();
+            }
+
             // Coin using
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
@@ -634,13 +588,13 @@ class VSOrderPublicController extends VSControllerPublic
         $userInfo = VSArray::trim($userInfo);
         $receiver = VSArray::trim($receiver);
         $billing  = VSArray::trim($billing);
-        ddd($userInfo, $receiver, $billing);
-        $data += $this->__compileInfo('', $userInfo);
-        $data += $this->__compileInfo('billing_', $billing);
-        $data += $this->__compileInfo('receiver_', $receiver);
+
+        $data += $this->__compileInfo($userInfo);
+        $data += $this->__compileInfo($billing, 'billing_');
+        $data += $this->__compileInfo($receiver, 'receiver_');
 
         if (!empty($data['need_invoice'])) {
-            $data += $this->__compileInfo('company_', $data['company']);
+            $data += $this->__compileInfo($data['company'], 'company_');
             $valid += array(
                 'company_name'     => 'required',
                 'company_address'  => 'required',
@@ -777,14 +731,14 @@ class VSOrderPublicController extends VSControllerPublic
             $order->addItems($items);
 
             // Calculate shipping fee
-            $shippingController = $this->__getShippingController();
+            $modelShipping = VSModel::load('Shipping');
             $shippingData       = array(
                 'wardId'     => $order->getReceiverWard(),
                 'districtId' => $order->getReceiverDistrict(),
                 'provinceId' => $order->getReceiverProvince(),
                 'amount'     => $order->getTotal(),
             );
-            $shippingFee = $shippingController->calculate($shippingData);
+            $shippingFee = $modelShipping->calculate($shippingData);
 
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
@@ -895,16 +849,17 @@ class VSOrderPublicController extends VSControllerPublic
             $this->modelCart->clear();
 
             // Update shipping fee & create order shipping service
-            if (VSSetting::s('order_shipping_tracking', 0)) {
-                $shippingController = $this->__getShippingController();
-                $shippingFee        = $shippingController->create($order);
-                $this->model->edit($order->getId(), array(
-                    'shipping_fee'  => $shippingFee,
-                    'tracking_code' => $order->getTrackingCode(),
-                ));
-
-                $order->setShippingFee($shippingFee);
-            }
+            // This can be reference shipchung api
+            // if (VSSetting::s('order_shipping_tracking', 0)) {
+            //     $shippingController = $this->__getShippingController();
+            //     $shippingFee        = $shippingController->create($order);
+            //     $this->model->edit($order->getId(), array(
+            //         'shipping_fee'  => $shippingFee,
+            //         'tracking_code' => $order->getTrackingCode(),
+            //     ));
+            //
+            //     $order->setShippingFee($shippingFee);
+            // }
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 VSAlert::setSuccess($this->lang->t('order_paid_success', 'Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất.'));
@@ -924,10 +879,10 @@ class VSOrderPublicController extends VSControllerPublic
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {
                 // Get last area
-                $lastArea = $this->__getLastArea($order->getReceiverAddress());
+                $lastArea = $this->__getLastArea($data['receiver_province']);
 
                 $areaEmail = VSSetting::s('order_default_area_email', 'tuananh@vietsol.net');
-                if ($lastArea instanceof VSCategoryEntity) {
+                if (null !== $lastArea) {
                     // Send mail with specific area
                     $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'tuananh@vietsol.net');
                 }
@@ -953,34 +908,22 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
-     * Get last area object from address.
-     * @param  string $address - Address to get last area.
-     * @return VSCategoryEntity
+     * Get last area object by an area.
+     * @param  int $areaId - Id of area to get last area.
+     * @return VSLocationAreaEntity
      */
-    private function __getLastArea($address = '')
+    private function __getLastArea($areaId = 0)
     {
-        $lastAreaName = trim(VSString::getLast($address, ','));
-        // Get root
-        $root  = $this->modelCategory->getModuleRoot('location');
-        $areas = $this->modelCategory->search($lastAreaName, array(), array(
-            'left >'  => $root->getLeft(),
-            'right <' => $root->getRight(),
-        ));
+        if (empty($areaId)) {
+            return null;
+        }
+
+        $modelLocation     = VSModel::load('Location');
+        $modelLocationArea = VSModel::load($modelLocation, 'Area');
 
         $lastArea = null;
-        $area     = current($areas);
-        if (!empty($areas) || $area->getParentId() != $root->getId()) {
-            $paths = $this->modelCategory->getPath($area->getId());
-            $paths = array_reverse($paths);
-            foreach ($paths as $item) {
-                if ($item->getId() == $area->getId()
-                    || $item->getId() == $root->getId()) {
-                    continue;
-                }
-
-                $lastArea = $item;
-            }
-        }
+        $area     = $modelLocationArea->getItem($areaId);
+        $lastArea = VSArray::first($modelLocationArea->getPath($area->getId()));
 
         return $lastArea;
     }

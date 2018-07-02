@@ -41,7 +41,7 @@ trait VSLocationModelTrait {
     }
 
     /**
-     * Get API Controller.
+     * Get location API Controller.
      * @return VSLocationAPI
      */
     public function getAPIController()

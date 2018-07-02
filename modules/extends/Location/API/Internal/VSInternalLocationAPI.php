@@ -18,6 +18,12 @@ class VSInternalLocationAPI extends VSLocationAPI implements VSLocationAPIInterf
         $this->modelArea = VSModel::load($this->model,"Area");
     }
 
+    public function getArea($areaId = 0) {
+        if(empty($areaId)) return null;
+
+        return $this->modelArea->getItem($areaId);
+    }
+
     /**
      * Get list of provinces.
      * Currently the data using provinces as first level in country.
