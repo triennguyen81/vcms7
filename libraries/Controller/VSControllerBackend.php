@@ -522,7 +522,7 @@ class VSControllerBackend extends VSController
     {
         $requestVS = intval($requestVS);
         $id        = intval($this->request->vs($requestVS));
-ddd($requestVS, $id);
+
         if (empty($id)) {
             return false;
         }
