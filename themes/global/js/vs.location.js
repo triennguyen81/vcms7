@@ -10,6 +10,7 @@ var $vsLocation = {
         var $child = $($data.child);
 
         $('body').on('change', $data.select, function(){
+            $child.trigger('change');
             if($select.val() == 0) {
         		$child.prop('disabled',true);
         		return;
