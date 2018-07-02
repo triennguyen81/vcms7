@@ -29,11 +29,11 @@ class VSEnvironmentInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Chỉ số môi trường");
-        $this->_setDescription("Module quản lý thông tin chỉ số môi trường");
+        $this->_setTitle('Chỉ số môi trường');
+        $this->_setDescription('Module quản lý thông tin chỉ số môi trường');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Category');
         parent::__construct();
@@ -48,7 +48,7 @@ class VSEnvironmentInstall extends VSInstaller implements VSInstallerInterface
         ;
 
         // Table schema
-        $this->_installerData->addVersion("1.0");
+        $this->_installerData->addVersion('1.0');
             // ->addTable('emails')
             // ->setPrimaryKey('id')->setInt(11)->unsigned()
             // ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
