@@ -410,21 +410,10 @@ class VSShippingBackendController extends VSControllerBackend
                 $this->model->start();
                 if (false !== $shipping) {
                     $updatedShipping = $this->model->edit($shippingId, $data);
-                    // Set real path of Shipping
-                    $realPath = $this->request->vs(0) . '/detail/' . $shipping->getId();
-                    // Deleting cache
-                    VSCache::delete($realPath);
-                    // Get public URL
-                    $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('shipping_edit_success', 'Phí ship <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
-                        $shipping->getTitle(), $shipping->getId(), $publicURL
+                        $this->lang->t('shipping_edit_success', 'Phí ship <b>%s (#%d)</b> được cập nhật thành công!'),
+                        $shipping->getTitle(), $shipping->getId()
                     ));
-
-                    if (VSSetting::s('path_auto_add', 1)) {
-                        $modelPath = VSModel::load('Path');
-                        $modelPath->editPath($shipping, $updatedShipping);
-                    }
                 } else {
                     $shippingId = $this->model->add($data);
                     $shipping   = $this->model->getItem($shippingId);
