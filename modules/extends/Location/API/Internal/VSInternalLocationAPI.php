@@ -5,7 +5,7 @@
  * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @since VCMS 7.5, Location 1.0
  */
 require_once __DIR__ . DS ."VSInternalLocation" . PHP_EXT;
 
@@ -18,6 +18,12 @@ class VSInternalLocationAPI extends VSLocationAPI implements VSLocationAPIInterf
         $this->modelArea = VSModel::load($this->model,"Area");
     }
 
+    /**
+     * Get list of provinces.
+     * Currently the data using provinces as first level in country.
+     * @param  boolean $getDisabled - Force to get disabled provinces.
+     * @return array - List of VSLocationAreaEntity.
+     */
     public function getProvinces($getDisabled = false) {
         $provinces = $this->modelArea->getChildren(null, $getDisabled);
 
@@ -25,51 +31,11 @@ class VSInternalLocationAPI extends VSLocationAPI implements VSLocationAPIInterf
     }
 
     /**
-     * Get shipping object by address.
-     * @param  mixed $address - String of address or array of partials address.
-     * @return VSShippingEntity          - Shipping Entity instance as shipping object.
+     * Get children areas by an area id.
+     * @param  integer $areaId
+     * @param  string  $customVar - This one just for matching with Shipchung currently.
+     * @return array - List of VSLocationAreaEntity
      */
-    public function getByAddress($address = null) {
-        // Partialize address string
-        if(is_string($address)) {
-            $areas = VSString::explode($address,",");
-            // Remove the number and street
-            VSArray::shift($areas);
-            krsort($areas);
-        }
-        else {
-            $areas = $address;
-        }
-
-        $areas = VSArray::trim($areas);
-        if(empty($areas)) return false;
-
-        $modelCategory = VSModel::load("Category");
-        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
-
-        if(empty($categories)) return false;
-
-        $modelProduct = VSModel::load("Product");
-        $filters = array(
-            'limit' => 1,
-            'sort' => array('price' => "ASC")
-        );
-
-        $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
-        if(empty($product)) return false;
-
-        $modelTierPrice = VSModel::load($modelProduct,"TierPrice/");
-        $modelTierPrice->loadForProduct($product);
-
-
-        $shipping = new VSInternalShippingEntity($product);
-
-        return $shipping;
-    }
-
-    public function calculate($data = array()){
-    }
-
     public function getAreas($areaId = 0, $customVar = null){
         return $this->modelArea->getChildren($areaId);
     }

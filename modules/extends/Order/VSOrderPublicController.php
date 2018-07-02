@@ -12,7 +12,7 @@ class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;
     const ORDER_IMG_PATH       = VS_UPLOAD_PATH . 'orders' . DS;
-    const ORDER_IMG_URL        = VS_UPLOAD_URL . "orders/";
+    const ORDER_IMG_URL        = VS_UPLOAD_URL . 'orders/';
 
     /**
      * getInstance
@@ -35,7 +35,7 @@ class VSOrderPublicController extends VSControllerPublic
         VSDir::make(self::ORDER_IMG_PATH);
 
         $this->model         = VSModel::load($this);
-        $this->modelItem     = VSModel::load($this->model, "Item");
+        $this->modelItem     = VSModel::load($this->model, 'Item');
         $this->modelProduct  = VSModel::load('Product');
         $this->modelCategory = VSModel::load('category');
         $this->modelCart     = VSModel::load('cart');
@@ -48,7 +48,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Module breadcrumb
         if (!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0) . '_show_module_breadcrumb', 1)) {
             $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . '_nav', ucfirst($this->request->vs(0))), $link);
         }
     }
 
@@ -59,24 +59,6 @@ class VSOrderPublicController extends VSControllerPublic
     {
         $email = $this->request->post('email');
         VSRedirect::to('order/info/' . $email);
-    }
-
-    public function postCalculateShipping()
-    {
-        $data   = $this->request->post();
-        $result = array('status' => true);
-
-        try {
-            $shippingController = $this->__getShippingController();
-            $shippingFee        = $shippingController->calculate($data);
-            $result['number']   = $shippingFee;
-            $result['text']     = number_format($shippingFee) . " " . $this->lang->t('global_currency', "đ");
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
     }
 
     public function postShippingArea()
@@ -115,7 +97,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && false === $user) {
-            VSAlert::setError(array($this->lang->t('order_require_email_message', "Bạn phải nhập vào địa chỉ email")));
+            VSAlert::setError(array($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email')));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }
@@ -123,14 +105,16 @@ class VSOrderPublicController extends VSControllerPublic
         $cart = $this->__loadCart($user);
 
         // Make captcha
-        $captchaImg = "";
+        $captchaImg = '';
         if (empty($user)) {
             $captchaImg = VSCaptcha::create()->imageURL();
         }
 
         try {
-            VSEvent::trigger('order/receiver/info', $user);
-            // Clean all checking out cart
+            // This one just currently use for sites that save receiver info
+            VSEvent::trigger('order/info', $cart, $user);
+            // Clean all checking out cart to prevent some garbage
+            // In case user check out but not submit payment yet
             $this->model->cleanCheckingOut();
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -160,21 +144,21 @@ class VSOrderPublicController extends VSControllerPublic
             // Get & checking if order is valid
             $order = $this->model->getItem($id);
             if ($order->getUserId() != $user->getId()) {
-                throw new VSException("Đơn hàng mà bạn muốn xem không tồn tại", 'order_not_exist');
+                throw new VSException('Đơn hàng mà bạn muốn xem không tồn tại', 'order_not_exist');
             }
             // Get order items
             $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::load($this->model, "SubItem");
+            $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
             $vars['order'] = $order;
 
-            if (VSModule::checkInstall("Coin")) {
+            if (VSModule::checkInstall('Coin')) {
                 // Get coin account
-                $modelCoin           = VSModel::load("Coin");
+                $modelCoin           = VSModel::load('Coin');
                 $vars['coinAccount'] = $modelCoin->getByUser($user);
 
-                $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
+                $modelCoinUsing    = VSModel::load($modelCoin, 'CoinUsing');
                 $vars['coinUsing'] = $modelCoinUsing->getByOrderId($order->getId());
             }
         } catch (VSException $e) {
@@ -198,17 +182,17 @@ class VSOrderPublicController extends VSControllerPublic
         $filters   = array('paging' => true);
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
-            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
+            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');
             $filters['order_from'] = $from->toDateTimeString();
         }
 
         $orderTo = $this->request->get('order_to');
         if (!empty($orderTo)) {
-            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
+            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . ' 24:00:00');
             $filters['order_to'] = $to->toDateTimeString();
         }
 
-        $limit  = VSSetting::s("order_history_pagesize", 25);
+        $limit  = VSSetting::s('order_history_pagesize', 25);
         $orders = $this->model->getByUser($user, $filters, $limit);
 
         $this->view->addNav($this->lang->t('order_history_nav', 'Lịch sử đơn hàng'));
@@ -220,37 +204,44 @@ class VSOrderPublicController extends VSControllerPublic
     private function __getShippingController()
     {
         $shippingName           = VSString::toTitle(VSSetting::s('order_shipping_api', 'Internal'));
-        $shippingClassName      = "VS" . $shippingName . "Shipping";
-        $shippingControllerPath = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
+        $shippingClassName      = 'VS' . $shippingName . 'Shipping';
+        $shippingControllerPath = __DIR__ . DS . 'Shipping' . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
 
         if (!VSFile::exists($shippingControllerPath)) {
             throw new VSException(
-                "Hệ thống không hỗ trợ hình thức shipping mà bạn chọn",
+                'Hệ thống không hỗ trợ hình thức shipping mà bạn chọn',
                 'order_shipping_not_supported'
             );
         }
 
         // Require necessary files
-        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingInterface" . PHP_EXT;
-        require_once __DIR__ . DS . "Shipping" . DS . "VSShipping" . PHP_EXT;
-        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntity" . PHP_EXT;
-        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
+        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingInterface' . PHP_EXT;
+        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShipping' . PHP_EXT;
+        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingEntity' . PHP_EXT;
+        require_once __DIR__ . DS . 'Shipping' . DS . 'VSShippingEntityInterface' . PHP_EXT;
         require_once $shippingControllerPath;
 
         $shippingController = new $shippingClassName;
         if (!$shippingController instanceof VSShippingInterface) {
-            throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
+            throw new VSException('Hình thức shipping không hợp lệ', 'order_invalid_shipping');
         }
 
         return $shippingController;
     }
 
+    /**
+     * Load cart informations.
+     * Some process here commented temporary for upgrading of Sapakitchen.
+     * Because it messed up with new flow of VCMS 7.5 standard.
+     * @param  VSUserEntity $user - User to identify the group price.
+     * @return VSCartEntity
+     */
     private function __loadCart($user = null)
     {
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            VSAlert::setError($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_cart_empty', 'Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng'));
             VSRedirect::to('cart');
         }
 
@@ -259,35 +250,35 @@ class VSOrderPublicController extends VSControllerPublic
         $cart->addProducts($products);
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
-        if (VSModule::checkInstall("Promotion")
-            && !empty($products)) {
-            $modelPromotion = VSModel::load("Promotion");
-            $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
-        }
+        // if (VSModule::checkInstall('Promotion')
+        //     && !empty($products)) {
+        //     $modelPromotion = VSModel::load('Promotion');
+        //     $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
+        // }
 
         if ($user instanceof VSUserEntity) {
             if (!empty($products)) {
-                $modelUserGroupPrice = VSModel::load($this->modelProduct, "UserGroupPrice");
+                $modelUserGroupPrice = VSModel::load($this->modelProduct, 'UserGroupPrice');
                 $modelUserGroupPrice->loadForProducts($products);
             }
 
-            if (VSModule::checkInstall("Coin")) {
-                // Get coin account
-                $modelCoin   = VSModel::load("Coin");
-                $coinAccount = $modelCoin->getByUser($user);
-                $this->view->addGlobal('coinAccount', $coinAccount);
-
-                // Get coin using of user
-                $modelCoinUsing = VSModel::load($modelCoin, "CoinUsing");
-                $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
-                $this->view->addGlobal('coinUsing', $coinUsing);
-            }
+            // if (VSModule::checkInstall('Coin')) {
+            //     // Get coin account
+            //     $modelCoin   = VSModel::load('Coin');
+            //     $coinAccount = $modelCoin->getByUser($user);
+            //     $this->view->addGlobal('coinAccount', $coinAccount);
+            //
+            //     // Get coin using of user
+            //     $modelCoinUsing = VSModel::load($modelCoin, 'CoinUsing');
+            //     $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
+            //     $this->view->addGlobal('coinUsing', $coinUsing);
+            // }
         }
 
         // Load product attributes
         if (!empty($products) && VSModule::checkInstall('Attribute')) {
-            $attributeModel = VSModel::load('Attribute');
-            $attributeModel->loadByObjects($products);
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadByObjects($products);
         }
 
         $cart->calculateTotal();
@@ -344,7 +335,7 @@ class VSOrderPublicController extends VSControllerPublic
                 continue;
             }
 
-            $orderImgName = "";
+            $orderImgName = '';
             if ($fileHandler->getFeatured('Product', 'image', $productId)) {
                 $productImgPath = $fileHandler->getFeatured('Product', 'image', $productId)->file()->getPath();
 
@@ -353,7 +344,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $orderImgPath = self::ORDER_IMG_PATH . $orderImgName;
 
                     if (!copy($productImgPath, $orderImgPath)) {
-                        VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
+                        VSDebug::logError('Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.');
                         VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                         VSRedirect::to(VSRequest::vs(0));
                     }
@@ -369,13 +360,13 @@ class VSOrderPublicController extends VSControllerPublic
                 $desc   = array();
                 $desc[] = $subItem->product()->getSku();
                 foreach ($subItem->product()->attributes() as $attribute) {
-                    $desc[] = $attribute->entity()->publicTitle() . ": " . $attribute->name();
+                    $desc[] = $attribute->entity()->publicTitle() . ': ' . $attribute->name();
                 }
 
                 $subItems[] = array(
                     'product_id'  => $subProductId,
                     'title'       => $subItem->product()->getTitle(),
-                    'description' => VSString::implode(". ", $desc),
+                    'description' => VSString::implode('. ', $desc),
                     'sku'         => $subItem->product()->getSku(),
                     'image'       => $orderImgName,
                     'price'       => $subItem->product()->getPrice(),
@@ -413,7 +404,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         if ($user === false) {
-            VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
+            VSAlert::setError($this->lang->t('order_require_login', 'Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng'));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
         }
@@ -426,9 +417,9 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Must have ward, district, province element.
      * @return array - Data after built address.
      */
-    private function __buildFullAddress($data = array())
+    private function __buildAddress($data = array())
     {
-        if (empty($data['address']['province'])) {
+        if (empty($data['province'])) {
             return $data;
         }
 
@@ -440,25 +431,25 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $areas   = array();
-        $areas[] = $provinces[$data['address']['province']]->getTitle();
+        $areas[] = $provinces[$data['province']]->getTitle();
 
-        if (isset($data['address']['district'])) {
-            $districts = $shippingController->getAreas($data['address']['province'], 'district');
-            if (!empty($districts) && isset($districts[$data['address']['district']])) {
-                $areas[] = $districts[$data['address']['district']]->getTitle();
+        if (isset($data['district'])) {
+            $districts = $shippingController->getAreas($data['province'], 'district');
+            if (!empty($districts) && isset($districts[$data['district']])) {
+                $areas[] = $districts[$data['district']]->getTitle();
             }
         }
 
         if (isset($data['ward'])) {
-            $wards = $shippingController->getAreas($data['address']['district'], 'ward');
-            if (!empty($wards) && isset($wards[$data['address']['ward']])) {
-                $areas[] = $wards[$data['address']['ward']]->getTitle();
+            $wards = $shippingController->getAreas($data['district'], 'ward');
+            if (!empty($wards) && isset($wards[$data['ward']])) {
+                $areas[] = $wards[$data['ward']]->getTitle();
             }
         }
 
         $areas[] = $data['address'];
         krsort($areas);
-        $data['address'] = VSString::implode(", ", $areas);
+        $data['address'] = VSString::implode(', ', $areas);
 
         return $data;
     }
@@ -496,22 +487,22 @@ class VSOrderPublicController extends VSControllerPublic
      * Validate order info like name, email, phone, address and areas.
      * @return array - Error list.
      */
-    private function __validateOrderAreas($data = array(), $type = "")
+    private function __validateOrderAreas($data = [], $type = '')
     {
         if (empty($type)) {
-            $type = "user";
+            $type = 'user';
         }
 
-        $typeText = $this->lang->t('order_validate_type_' . $type, "đặt hàng");
+        $typeText = $this->lang->t('order_validate_type_' . $type, 'đặt hàng');
 
-        $errors = array();
-        if (empty($data['address']['province'])) {
+        $errors = [];
+        if (empty($data['province'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_province', 'Bạn chưa chọn Tỉnh thành cho thông tin %s'), $typeText);
         }
-        if (empty($data['address']['district'])) {
+        if (empty($data['district'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_district', 'Bạn chưa chọn Quận/Huyện cho thông tin %s'), $typeText);
         }
-        if (empty($data['address']['ward'])) {
+        if (empty($data['ward'])) {
             $errors[] = sprintf($this->lang->t('order_empty_' . $type . '_ward', 'Bạn chưa chọn Phường/Xã thông tin %s'), $typeText);
         }
 
@@ -531,48 +522,28 @@ class VSOrderPublicController extends VSControllerPublic
             'name'  => 'required',
             'email' => 'required|valid_email',
         ];
-ddd($data);
+
         // Validate user input info
-        $userInfo = array();
+        // If user just input one of address field, all other related fields must be input
         if (VSSetting::s('order_check_area', 1)) {
             // If user input info then validate
-            if (isset($data['user']['input_address'])
-                && ($data['user']['input_address']['province']
-                    || $data['user']['input_address']['district']
-                    || $data['user']['input_address']['ward'])) {
+            if (isset($data['user'])) {
                 $errors = $this->__validateOrderAreas($data['user']);
             }
         }
 
         // Auto fill user data if user is logged in
+        $userInfo = [];
         if ($user instanceof VSUserEntity) {
-            if (empty($userInfo['name'])) {
-                $userInfo['name'] = trim($user->name());
-            }
-
-            if (empty($userInfo['phone'])) {
-                $userInfo['phone'] = $user->getPhone();
-            }
-
-            if (empty($userInfo['email'])) {
-                $userInfo['email'] = $user->getEmail();
-            }
-
-            if (empty($userInfo['address'])) {
-                $userInfo['fulladdress'] = $user->getAddress();
-            }
-
-            if (empty($userInfo['province'])) {
-                $userInfo['province'] = $user->getProvince();
-            }
-
-            if (empty($userInfo['district'])) {
-                $userInfo['district'] = $user->getDistrict();
-            }
-
-            if (empty($userInfo['ward'])) {
-                $userInfo['ward'] = $user->getWard();
-            }
+            $userInfo = [
+                'name'     => trim($user->name()),
+                'phone'    => $user->getPhone(),
+                'email'    => $user->getEmail(),
+                'address'  => $user->getAddress(),
+                'province' => $user->getProvince(),
+                'district' => $user->getDistrict(),
+                'ward'     => $user->getWard(),
+            ];
 
             $data['user_id'] = $user->getId();
             // Coin using
@@ -606,13 +577,14 @@ ddd($data);
             }
         } // If user not logged in, verify captcha
         elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
-            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
         // Validate receiver input info
+        // If receiver is not set, mean there are some sites doesn't need to use these fields in form
         if (isset($data['receiver'])) {
             if (VSSetting::s('order_check_area', 1)) {
-                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver'], 'receiver'));
             }
 
             $valid['receiver_name']    = 'required';
@@ -622,9 +594,10 @@ ddd($data);
         }
 
         // Validate billing input info
+        // If billing is not set, mean there are some sites doesn't need to use these fields in form
         if (isset($data['billing'])) {
             if (VSSetting::s('order_check_area', 1)) {
-                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver']));
+                $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['billing'], 'billing'));
             }
 
             $valid['billing_name']    = 'required';
@@ -636,37 +609,38 @@ ddd($data);
         // Compile user info
         if (empty($errors)) {
             if (!isset($data['user'])) {
-                $userInfo = $this->__buildFullAddress($userInfo);
+                $userInfo = $this->__buildAddress($userInfo);
             } else {
-                $userInfo = $this->__buildFullAddress($data['user']);
+                $userInfo = $this->__buildAddress($data['user']);
             }
-
         }
 
         // Compile receiver info
+        // If receiver info has not been input, use user info
         if (!empty($data['receiver_info'])) {
-            $receiver = $this->__buildFullAddress($data['receiver']);
+            $receiver = $this->__buildAddress($data['receiver']);
         } else {
             $receiver = $userInfo;
         }
 
         // Compile billing info
+        // If billing info has not been input, user user info
         if (!empty($data['billing_info'])) {
-            $billing = $this->__buildFullAddress($data['billing']);
+            $billing = $this->__buildAddress($data['billing']);
         } else {
             $billing = $userInfo;
         }
-
+        // Trim all elements
         $userInfo = VSArray::trim($userInfo);
         $receiver = VSArray::trim($receiver);
         $billing  = VSArray::trim($billing);
-
-        $data += $this->__compileInfo("", $userInfo);
-        $data += $this->__compileInfo("billing_", $billing);
-        $data += $this->__compileInfo("receiver_", $receiver);
+        ddd($userInfo, $receiver, $billing);
+        $data += $this->__compileInfo('', $userInfo);
+        $data += $this->__compileInfo('billing_', $billing);
+        $data += $this->__compileInfo('receiver_', $receiver);
 
         if (!empty($data['need_invoice'])) {
-            $data += $this->__compileInfo("company_", $data['company']);
+            $data += $this->__compileInfo('company_', $data['company']);
             $valid += array(
                 'company_name'     => 'required',
                 'company_address'  => 'required',
@@ -687,8 +661,8 @@ ddd($data);
             );
             // For version 1.1
             if (!isset($data['first_name']) && !isset($data['last_name'])) {
-                $userData['first_name'] = VSString::getLast($userInfo['name'], " ");
-                $userData['last_name']  = VSString::removeLast($userInfo['name'], " ");
+                $userData['first_name'] = VSString::getLast($userInfo['name'], ' ');
+                $userData['last_name']  = VSString::removeLast($userInfo['name'], ' ');
             } else {
                 $userData['first_name'] = $data['first_name'];
                 $userData['last_name']  = $data['last_name'];
@@ -708,7 +682,7 @@ ddd($data);
 
         // Get cart
         if (empty($receiver['address'])) {
-            $receiver['address'] = "";
+            $receiver['address'] = '';
         }
 
         $cart = $this->__loadCart($user);
@@ -759,7 +733,7 @@ ddd($data);
         }
 
         if (!empty($errors)) {
-            $captchaImg = "";
+            $captchaImg = '';
             if ($user === false) {
                 $captchaImg = VSCaptcha::create()->imageURL();
             }
@@ -777,7 +751,7 @@ ddd($data);
         }
     }
 
-    private function __compileInfo($prefix, $data)
+    private function __compileInfo($data, $prefix = '')
     {
         $result = array();
         foreach ($data as $k => $v) {
@@ -823,7 +797,7 @@ ddd($data);
             }
             // Calculate coin value with promotion
             // if (VSModule::checkInstall('Promotion')) {
-            //     $modelPromotion = VSModel::load("Promotion");
+            //     $modelPromotion = VSModel::load('Promotion');
             //     $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDateTime::create()->toDateTimeString());
             //     $promotion      = current($promotions);
             // }
@@ -933,9 +907,9 @@ ddd($data);
             }
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                VSAlert::setSuccess($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_paid_success', 'Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất.'));
             } else {
-                VSAlert::setSuccess($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
+                VSAlert::setSuccess($this->lang->t('order_unpaid_success', 'Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất.'));
             }
 
             $message = $this->view->render('Order/email', array(
@@ -961,7 +935,7 @@ ddd($data);
                 $mail->addTo($areaEmail, 'Sapa Kitchen');
             }
 
-            $subject = VSSetting::s('order_email_title', 'Thông tin đặt hàng') . ": " . $order->getCode();
+            $subject = VSSetting::s('order_email_title', 'Thông tin đặt hàng') . ': ' . $order->getCode();
             $mail->setSubject($subject);
             $mail->setMessage($message);
             $mail->send();
@@ -983,9 +957,9 @@ ddd($data);
      * @param  string $address - Address to get last area.
      * @return VSCategoryEntity
      */
-    private function __getLastArea($address = "")
+    private function __getLastArea($address = '')
     {
-        $lastAreaName = trim(VSString::getLast($address, ","));
+        $lastAreaName = trim(VSString::getLast($address, ','));
         // Get root
         $root  = $this->modelCategory->getModuleRoot('location');
         $areas = $this->modelCategory->search($lastAreaName, array(), array(
@@ -1015,7 +989,7 @@ ddd($data);
      * @param  string $gatewayName - Gateway name.
      * @return VSPaymentGateway
      */
-    private function __getGateway($gatewayName = "")
+    private function __getGateway($gatewayName = '')
     {
         $gatewayName      = ucfirst($gatewayName);
         $gatewayClassName = 'VS' . $gatewayName;
@@ -1055,7 +1029,7 @@ ddd($data);
             $gateway->process($this);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to("order/payment");
+            VSRedirect::to('order/payment');
         }
     }
 }

@@ -31,6 +31,31 @@
             </select>
             <p class="help-block">{% lang area_parent_help = "Để trống nếu là khu vực gốc."%}</p>
         </div>
+        <div class="form-group">
+            <label>Chuyển đến vị trí</label>
+            <div class="checkbox">
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="1" class="minimal" /> Đầu tiên
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="2" class="minimal" /> Cuối cùng
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="3" class="minimal" /> Trước
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="status" value="4" class="minimal" /> Sau
+                    </label>
+                </div>
+            </div>
+        </div>
         {% if SETTING.s('location_area_enable_intro',0) %}
         <div class="form-group">
             <label for="intro">{% lang area_intro = 'Intro' %}</label>

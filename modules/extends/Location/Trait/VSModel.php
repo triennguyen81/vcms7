@@ -21,7 +21,7 @@ trait VSLocationModelTrait {
 
     public function loadByObject($object = null) {
         if(empty($object)) {
-            throw new VSException(__METHOD__." - Object is not specified to get location");
+            throw new VSException(__METHOD__.' - Object is not specified to get location');
         }
 
         $objectType = VSModule::parseName($object);
@@ -47,27 +47,27 @@ trait VSLocationModelTrait {
     public function getAPIController()
     {
         $apiName           = VSString::toTitle(VSSetting::s('location_api', 'Internal'));
-        $apiClassName      = "VS" . $apiName . "LocationAPI";
-        $apiPath = VS_EXTEND_PATH . "Location".DS . "API" . DS;
+        $apiClassName      = 'VS' . $apiName . 'LocationAPI';
+        $apiPath = VS_EXTEND_PATH . 'Location'.DS . 'API' . DS;
         $apiControllerPath = $apiPath. $apiName . DS . $apiClassName . PHP_EXT;
 
         if (!VSFile::exists($apiControllerPath)) {
             throw new VSException(
-                "Hệ thống không hỗ trợ hình thức api mà bạn chọn",
+                'Hệ thống không hỗ trợ hình thức api mà bạn chọn',
                 'location_api_not_supported'
             );
         }
 
         // Require necessary files
-        require_once $apiPath. "VSLocationAPIInterface" . PHP_EXT;
-        require_once $apiPath. "VSLocationAPI" . PHP_EXT;
-        require_once $apiPath. "VSLocation" . PHP_EXT;
-        require_once $apiPath. "VSLocationInterface" . PHP_EXT;
+        require_once $apiPath. 'VSLocationAPIInterface' . PHP_EXT;
+        require_once $apiPath. 'VSLocationAPI' . PHP_EXT;
+        require_once $apiPath. 'VSLocation' . PHP_EXT;
+        require_once $apiPath. 'VSLocationInterface' . PHP_EXT;
         require_once $apiControllerPath;
 
         $apiController = new $apiClassName;
         if (!$apiController instanceof VSLocationAPIInterface) {
-            throw new VSException("Hình thức api không hợp lệ", 'location_invalid_api');
+            throw new VSException('Hình thức api không hợp lệ', 'location_invalid_api');
         }
 
         return $apiController;
@@ -93,6 +93,6 @@ trait VSLocationModelTrait {
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->modelArea = VSModel::load($this, "Area");
+        $this->modelArea = VSModel::load($this, 'Area');
     }
 }

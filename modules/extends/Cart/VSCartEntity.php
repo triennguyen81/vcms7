@@ -66,7 +66,7 @@ class VSCartEntity
             return 0;
         }
 
-        return $this->__shipping->fee();
+        return $this->__shipping->fee($this->total());
     }
 
     /**
@@ -100,7 +100,7 @@ class VSCartEntity
      * Apply shipping to cart.
      * @param  VSShippingEntity $shipping
      */
-    public function applyShipping(VSShippingEntityInterface $shipping)
+    public function applyShipping(VSShippingEntity $shipping = null)
     {
         $this->__shipping = $shipping;
     }

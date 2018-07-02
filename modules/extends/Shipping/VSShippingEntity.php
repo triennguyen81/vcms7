@@ -10,4 +10,20 @@
 
 require_once VS_EXTEND_PATH.'Product'.DS.'VSProductEntity'.PHP_EXT;
 
-class VSShippingEntity extends VSProductEntity {}
+class VSShippingEntity extends VSProductEntity {
+    /**
+     * Get shipping fee.
+     * @param  integer $cartTotal - Cart total to calculate fee.
+     * @return float
+     */
+     public function fee($cartTotal = 0) {
+         $fee = $this->sellPrice();
+         foreach($this->tierPrices() as $price) {
+             if($cartTotal >= $price->getQuantity()) {
+                 $fee = $price->getPrice();
+             }
+         }
+
+         return $fee;
+     }
+}

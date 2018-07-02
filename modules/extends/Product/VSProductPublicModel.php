@@ -719,9 +719,7 @@ class VSProductPublicModel extends VSModelPublic
     /**
      * Get list of products by list of categories' id.
      * @param  array   $ids          list category id
-     * @param  integer $limit        limit of number result return
-     * @param  integer $ignoreId     product id don't need return
-     * @param  boolean $loadCategory load categories in result return or not
+     * @param  array   $filters
      * @return array                 return array of object product entity
      */
     public function getByCategoryIds($ids = [], $filters = [])
