@@ -372,7 +372,7 @@ class VSShippingBackendController extends VSControllerBackend
         if ($shipping instanceof VSShippingEntity) {
             $shippingId = $shipping->getId();
         }
-
+ddd($shipping);
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',

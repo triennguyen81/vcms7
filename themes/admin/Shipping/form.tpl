@@ -10,18 +10,18 @@
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
-    <form id="frm-product" name="frm-product" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
+    <form id="frm-product" name="frm-product" role="form" action="{{ MODULE_URL }}save/{{ shipping.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
         {# Shipping is actually a virtual product #}
         <input type="hidden" name="type" value="{{ constant('VSProductType::VIRTUAL') }}" />
         <input type="hidden" name="has_weight" value="0" />
         <input type="hidden" name="visibility" value="{{ constant('VSProductVisibility::NOT_INDIVIDUALLY') }}" />
         <div class="box box-info">
             <div class="box-header with-border">
-            	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
+            	{% if not shipping.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
                 {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
                 <h3 class="box-title">
-                    {% if not product.getId %}<b>{% lang product_create_title = 'Tạo Sản phẩm mới' %}</b>
-                    {% else %}{% lang product_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ product.getTitle }}</b>{% endif %}
+                    {% if not shipping.getId %}<b>{% lang product_create_title = 'Tạo Sản phẩm mới' %}</b>
+                    {% else %}{% lang product_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ shipping.getTitle }}</b>{% endif %}
                 </h3>
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
