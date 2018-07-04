@@ -176,6 +176,7 @@ class VSFileModel extends VSFile
 
         if (!defined('VS_ADMIN')) {
             $sql .= ' AND fd.' . $this->_prefixData . 'is_approved = 1';
+            $sql .= ' AND fd.'.$this->_prefixData.'visible = 1';
         }
 
         $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';

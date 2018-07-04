@@ -22,13 +22,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
 .icon-folder { color: #EAD946 }
 
 .list-files .featured { background: #E6C736; box-shadow: 5px 1px 10px 0 #343434; }
-.list-files .file-featured, .list-files .file-remove { position: absolute; top: -8px; }
+.list-files .file-featured, .list-files .file-remove { z-index: 2; position: absolute; top: -8px; }
 .list-files .file-featured { left: -8px; }
 .list-files .file-featured .iradio_minimal-blue { box-shadow: 2px 2px 5px #888; border-radius: 10px; background-color: #fff; }
 .list-files .file-remove { right: -8px; }
 .list-files .file-not-approved { opacity: 0.5; }
 .list-files .file-approving-container { position: absolute; top: 10%; width: 90%; text-align: center; z-index: 1 }
 .list-files .file-approving-container .file-approving-text { border-radius: 5px; background: rgba(255,255,255,0.6); width: 85%; margin: 0 auto; padding: 10px; }
+.list-files .file-toolbar-container { color: #666; border: 1px solid #ccc; bottom: 5px; right: 5px; padding: 3px 10px; background: rgba(255, 255, 255, 0.8); z-index: 1; position: absolute; }
+.list-files .file-toolbar-container i { cursor: pointer; }
 
 div.picker-container div.col-md-1 div.btn-group {
     right: 10px;

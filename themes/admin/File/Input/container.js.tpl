@@ -1,4 +1,26 @@
 <script type="text/javascript">
+$('body').on('click', '.file-visible', function($event){
+    var $fileDataId = $(this).data('id');
+    var $target = $(this);
+
+    $vsAdmin.post('{{ BASE_URL }}file/data/visible', {
+        data: { file_data_id: $fileDataId },
+        success: function($response) {
+            // Just change css calss
+            if($target.hasClass('fa-eye')) {
+                $target.removeClass('fa-eye');
+                $target.addClass('fa-eye-slash');
+            } else {
+                $target.removeClass('fa-eye-slash');
+                $target.addClass('fa-eye');
+            }
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
+    });
+});
+
 $('body').on('click', '.file-btn-approve', function($event) {
     var $fileDataId = $(this).data('id');
     var $target = $(this);

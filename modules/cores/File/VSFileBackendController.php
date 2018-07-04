@@ -110,6 +110,19 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
+    private function __visibleFileData() {
+        VSJson::process(function(){
+            $fileDataId = $this->request->post('file_data_id');
+            $fileData = $this->modelData->getItem($fileDataId);
+            $value = 1;
+            if($fileData->getVisible()) $value = 0;
+
+            $this->modelData->start();
+            $this->modelData->updateField($fileDataId, 'visible', $value);
+            $this->modelData->end();
+        });
+    }
+
     private function __approveFileData() {
         VSJson::process(function(){
             $fileDataId = $this->request->post('file_data_id');
@@ -129,6 +142,8 @@ class VSFileBackendController extends VSControllerBackend
 
         switch ($action) {
             case 'approve': $this->__approveFileData();
+                break;
+            case 'visible': $this->__visibleFileData();
                 break;
             case 'delete':$this->__deleteFileData();
                 break;
@@ -991,7 +1006,7 @@ class VSFileBackendController extends VSControllerBackend
                 'object'     => $this->request->get('object'),
                 'group'      => $this->request->get('group'),
                 'alternate'  => $this->request->get('alternate'),
-                'responsive' => $this->request->has('reponsive') ? $this->request->get('responsive') : false,
+                'responsive' => $this->request->get('responsive') ? $this->request->get('responsive') : false,
             );
 
             $browserSetting = new VSFileBrowserSetting($options);
@@ -1014,7 +1029,7 @@ class VSFileBackendController extends VSControllerBackend
             'object'     => $this->request->get('object'),
             'group'      => $this->request->get('group'),
             'alternate'  => $this->request->get('alternate'),
-            'responsive' => $this->request->has('responsive') ? $this->request->get('responsive') : false,
+            'responsive' => $this->request->get('responsive') ? $this->request->get('responsive') : false,
         );
         if ($return == 'url') {
             $options['limit'] = 1;

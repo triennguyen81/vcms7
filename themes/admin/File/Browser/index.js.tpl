@@ -82,34 +82,17 @@ $(document).ready(function() {
                 return false;
             }
 
-            /*$vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}',
+            $vsAdmin.post('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&responsive={{ browserSetting.responsive }}&alternate={{ browserSetting.alternate }}',
                 {
                     data: $('.chk-file:checked').serialize(),
                     success: function($response) {
-                        console.log('test');
                         window.parent.$('#file-list-'+$object+'-'+$group).append($response.html);
                     },
                     fail: function($response) {
                         $vsAdmin.showError($response.message);
                     }
                 }
-            );*/
-
-            $.ajax('{{ MODULE_URL }}browser&object={{ browserSetting.object }}&group={{ browserSetting.group }}&alternate={{ browserSetting.alternate }}', {
-                method: 'post',
-                data: $('.chk-file:checked').serialize(),
-            })
-            .done(function($response) {
-                if($response.status == false) {
-                    $vsAdmin.showError($response.message);
-                }
-                else {
-                    window.parent.$('#file-list-' + $object + '-' + $group).append($response.html);
-                }
-            })
-            .fail(function($response) {
-                $vsAdmin.showError($response.message);
-            });
+            );
         }
 
         // Close the box

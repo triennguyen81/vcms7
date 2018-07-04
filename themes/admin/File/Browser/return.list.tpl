@@ -18,7 +18,7 @@
 	{% if fileData.isApproved == 0 and browserSetting.show_approve(0) %}
 		<div class="file-approving-container">
 			<div class="file-approving-text">
-				<h4 class="text-red">File đang chờ xét duyệt</h4>
+				<h4 class="text-red">File chờ xét duyệt</h4>
 				{% if canApprove %}
 					<button type="button" data-id="{{ fid }}" class="file-btn-approve btn btn-info"><i class="fa fa-check-circle"></i> Duyệt</button>
 				{% endif %}
@@ -49,6 +49,9 @@
 					<button class="file-data-btn-delete btn btn-danger btn-xs" title="{% lang file_delete_file = 'Xóa file' %}" data-id="{{ fileData.id }}" type="button">
 						<i class="fa fa-close"></i>
 					</button>
+				</div>
+				<div class="file-toolbar-container">
+					{% if fileData.visible %}<i data-id="{{ fid }}" class="file-visible fa fa-eye"></i>{% else %}<i data-id="{{ fid }}" class="file-visible fa fa-eye-slash"></i>{% endif %}
 				</div>
 			</div>
 			{% if browserSetting.data(0) %}

@@ -71,31 +71,6 @@
                 </div>
             </div>
             {% fileinput REQUEST.vs(0) = banner.getId group = 'image' key = banner.getKey %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
-                <div class="form-group">
-                    <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
-                    <div class="input-group">
-                        <input id="banner_{{ banner.getId }}" type="text" name="url" value="{{ banner.getUrl }}" class="form-control">
-                        <span class="input-group-btn">
-                            <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ banner.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                                <i class="fa fa-file-video-o"></i>
-                            </a>
-                        </span>
-                    </div>
-                    <p class="help-block">
-                        {{ LANG.t(REQUEST.vs(0) ~ '_url_helper', 'Chọn file video từ danh sách hoặc nhập link url của video') }}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
-                            <br/>{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') ~ '_extension_allow') }}</small>
-                        {% endif %}
-                    </p>
-                    {% if banner.getUrl and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
-                        <video controls>
-                            <source src="{{ banner.getUrl }}" type="video/{{ STRING.getLast(banner.getData('video'), '.') }}">
-                            {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
-                        </video>
-                    {% endif %}
-                </div>
-            {% endif %}
         </div><!-- /.box-body -->
         <div class="box-footer"></div><!-- /.box-footer-->
     </div><!-- /.box -->
@@ -108,32 +83,4 @@
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
-<script type="text/javascript">
-$('#list_files_banner').on('select','.image-autosave',function(){
-    updateTime($(this));
-});
-$('#list_files_banner').on('change','.image-autosave',function(){
-    if($(this).val().length < 1) {
-        updateTime($(this));
-    }
-});
-function updateTime($obj) {
-    var $url = "{{ MODULE_URL }}updatetime";
-    var $id = $obj.data('id');
-    var $field = $obj.data('field');
-    var $value = $obj.val();
-    $.post($url,{ id: $id, field: $field, value: $value })
-    .done(function(result) {
-        if(result.status == true)
-            $obj.parent().addClass('has-feedback has-success');
-        else {
-            $obj.addClass('has-feedback has-error');
-            notie.alert(3, result.status, 3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus, 3);
-    });
-}
-</script>
 {% endblock %}

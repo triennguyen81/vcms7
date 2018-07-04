@@ -17,13 +17,17 @@ class VSFileBrowserSetting
     private $__alternate = null;
     private $__key       = null;
 
-    private $limit      = null;
-    private $responsive = true;
+    private $__limit      = null;
+    private $__responsive = true;
 
     public function toURL()
     {
         return 'browser[object]=' . $this->__object . '&browser[object_id]=' . $this->__objectId .
-        '&browser[group]=' . $this->__group . '&browser[responsive]=' . $this->responsive;
+        '&browser[group]=' . $this->__group . '&browser[responsive]=' . $this->__responsive;
+    }
+
+    public function responsive() {
+        return $this->__responsive;
     }
 
     public function alternate()
@@ -143,11 +147,11 @@ class VSFileBrowserSetting
         }
 
         if (isset($properties['limit'])) {
-            $this->limit = $properties['limit'];
+            $this->__limit = $properties['limit'];
         }
 
         if (isset($properties['responsive'])) {
-            $this->responsive = $properties['responsive'];
+            $this->__responsive = $properties['responsive'];
         }
 
         if (isset($properties['key'])) {
