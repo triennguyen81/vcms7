@@ -24,13 +24,13 @@ class VSBannerModel extends VSModelBackend
         $this->__modelImage = VSModel::load($this, "Image");
     }
 
-    public function loadByKey($key = '', $varName = '')
+    public function loadByKey($key = '', $varName = '', $title = '')
     {
         if (empty($key) || empty($varName)) {
             return false;
         }
 
-        $banner = $this->publicGet($key);
+        $banner = $this->publicGet($key, $title);
         if (false === $banner) {
             return false;
         }
