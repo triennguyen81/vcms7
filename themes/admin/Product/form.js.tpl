@@ -1,3 +1,5 @@
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 {# Related articles #}
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
     {% include 'partials/ajax.modal.tpl'%}
@@ -79,8 +81,6 @@ $('#frm-product').submit(function(){
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
     {% include 'Tag/input.js.tpl' %}
 {% endif %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
     // Initialize for special price start and end date

@@ -1,8 +1,14 @@
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 {# Area check list functions #}
 {% include 'Shipping/area.checklist.js.tpl' %}
 {# Attributes #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
+{% endif %}
+{# Tier pricing #}
+{% if SETTING.s(REQUEST.vs(0)~'_use_tier_price',0) %}
+    {% include 'Product/TierPrice/js.tpl' %}
 {% endif %}
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
@@ -10,8 +16,6 @@
     {% include 'partials/rte.tpl' %}
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
     // Initialize for special price start and end date

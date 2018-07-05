@@ -8,7 +8,9 @@
  * @since VCMS 7.5, Shipping 1.4.2
  */
 
-class VSShippingBackendController extends VSControllerBackend
+require_once VS_EXTEND_PATH.'Product'.DS.'VSProductBackendController'.PHP_EXT;
+
+class VSShippingBackendController extends VSProductBackendController
 {
     private static $__instance = null;
 
@@ -108,7 +110,7 @@ class VSShippingBackendController extends VSControllerBackend
         $id     = $this->request->post('id');
         $result = array('status' => true);
         try {
-            $modelTierPrice = VSModel::load($this->model, 'TierPrice/');
+            $modelTierPrice = VSModel::load('Product', 'TierPrice/');
             $modelTierPrice->deleteItem($id);
         } catch (VSException $e) {
             $result['status']  = false;

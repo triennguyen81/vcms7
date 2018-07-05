@@ -40,7 +40,7 @@ class VSProductTierPriceModel extends VSModelBackend {
 
          $tierData = array('product_id' => $productId);
          foreach($data['tier_quantities'] as $key => $quantity) {
-             if(empty($quantity)) continue;
+             if(empty(intval($quantity))) continue;
 
              $tierData['quantity'] = $quantity;
              $tierData['price'] = $data['tier_prices'][$key];
