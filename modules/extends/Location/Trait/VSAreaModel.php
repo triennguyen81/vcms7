@@ -23,7 +23,8 @@ trait VSLocationAreaModelTrait {
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'path LIKE '.$this->doQuote('%'.$keyword.'%').'
             AND '.$this->_fieldPrefix.'left > '.$area->getLeft().'
-            AND '.$this->_fieldPrefix.'right < '.$area->getRight();
+            AND '.$this->_fieldPrefix.'right < '.$area->getRight().'
+            ORDER BY '.$this->_fieldPrefix.'left';
 
         $data = $this->query($sql);
 

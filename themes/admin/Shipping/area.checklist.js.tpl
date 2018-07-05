@@ -33,7 +33,7 @@ $('body').on('click','.area-expand', function(){
     {% endfor %}
 {% endif %}
 
-    var $url = "{{ BASE_URL }}location/loadAreaChildren{{ areaString|raw }}";
+    var $url = "{{ BASE_URL }}location/loadareachildren{{ areaString|raw }}";
     var $button = $(this);
 
     $vsAdmin.post($url, {
