@@ -10,10 +10,11 @@
             <div class="box-body">
                 <div class="col-md-12">
                  	<h3> {% lang contact_view_name = 'Tên: ' %}{{ data.getName}} </h3>
+                    <p> {% lang contact_view_from = 'Nơi liên hệ' %}: <a href="{{ BASE_URL }}{{ data.getPath }}">{{ data.getPageTitle }}</a></p>
                  	<p> {% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone}} </p>
                  	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
                  	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
-                 	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
+                 	<p> {% lang contact_view_title = 'Tiêu đề' %}: {{ data.getTitle}} </p>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_content', 1) %}
                         <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
                     {% endif %}
