@@ -77,7 +77,7 @@ class VSGoogle {
     private function __getOAuthCredentialsFile()
     {
       // oauth2 creds
-      $oauth_creds = VS_ROOT_PATH . 'config'.DS.'oauth-credentials.json';
+      $oauth_creds = VS_ROOT_PATH . 'api'.DS.'google.json';
 
       if (file_exists($oauth_creds)) {
         return $oauth_creds;
