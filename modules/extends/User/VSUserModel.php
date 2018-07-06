@@ -444,14 +444,14 @@ class VSUserModel extends VSModelBackend
         $userId = VSSession::get($this->_primaryKey);
 
         if (empty($userId)) {
-            return false;
+            return null;
         }
 
         try {
             return $this->getItem($userId);
         } catch (VSException $e) {
             VSSession::forget($this->_primaryKey);
-            return false;
+            return null;
         }
     }
 
