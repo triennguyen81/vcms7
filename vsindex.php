@@ -59,7 +59,7 @@ if (!empty($moduleName)) {
     if (!VSModule::publicCheck($moduleName)) {
         // If requested module is not valid for public
         // Check if module is virtual
-        if (VSVirtual::getInstance()->publicCheck($moduleName)) {
+        if (VSVirtual::publicCheck($moduleName)) {
             $controllerName = 'Virtual';
             $actionName     = $moduleName;
         } else {

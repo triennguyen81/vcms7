@@ -206,20 +206,20 @@ class VSVirtual extends VSModelBackend
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is activated.
      */
-    public function publicCheck($moduleClass = '')
+    public static function publicCheck($moduleClass = '')
     {
         if (empty($moduleClass)) {
             return false;
         }
 
-        $result = $this->count(
-            $this->_fieldPrefix . 'class = ' . $this->doQuote($moduleClass)
-            . ' AND ' . $this->_fieldPrefix . 'status = 1'
+        $instance = self::getInstance();
+
+        $result = $instance->count(
+            $instance->_fieldPrefix . 'class = ' . $instance->doQuote($moduleClass)
+            . ' AND ' . $instance->_fieldPrefix . 'status = 1'
         );
 
-        if ($result > 0) {
-            return true;
-        }
+        return $result > 0;
     }
 
     public function hasModule($moduleName = '')

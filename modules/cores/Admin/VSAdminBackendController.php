@@ -160,16 +160,19 @@ class VSAdminBackendController extends VSControllerBackend
         if (count($pathParts) < 2) {
             if (empty($path)) {
                 $key = 'home';
-            } else {
+            } elseif(!VSModule::checkInstall($pathParts[0])
+            || VSVirtual::publicCheck($pathParts[0])) {
                 $key = $pathParts[0] . '_public';
             }
 
-            $lang = VSLanguagePublic::getInstance($langCode);
-            $seo  = array(
-                'title'       => $lang->t($key . '_title_tag'),
-                'keywords'    => $lang->t($key . '_meta_keyword'),
-                'description' => $lang->t($key . '_meta_description'),
-            );
+            if(!empty($key)) {
+                $lang = VSLanguagePublic::getInstance($langCode);
+                $seo  = array(
+                    'title'       => $lang->t($key . '_title_tag'),
+                    'keywords'    => $lang->t($key . '_meta_keyword'),
+                    'description' => $lang->t($key . '_meta_description'),
+                );
+            }
         } else {
             if ($pathParts[1] == 'detail') {
                 if ($pathParts[0] == 'tag') {
