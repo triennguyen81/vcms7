@@ -53,12 +53,14 @@ class VSCoinPublicModel extends VSModelBackend {
       * @param  VSUserEntity $user
       * @return VSCoinEntity
       */
-     public function getByUser(VSUserEntity $user) {
+     public function getByUser(VSUserEntity $user = null) {
+         if(null === $user) return null;
+
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'user_id' => $user->getId()
          ));
 
-         if(empty($data)) return false;
+         if(empty($data)) return null;
 
          return $this->parseEntity(current($data));
      }

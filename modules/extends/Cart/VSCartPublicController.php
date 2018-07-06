@@ -72,12 +72,15 @@ class VSCartPublicController extends VSControllerPublic
                         // Get coin account
                         $modelCoin           = VSModel::load("Coin");
                         $coinAccount         = $modelCoin->getByUser($user);
-                        $vars['coinAccount'] = $coinAccount;
 
-                        // Get coin using of user
-                        $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
-                        $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
-                        $vars['coinUsing'] = $coinUsing;
+                        if(null !== $coinAccount) {
+                            $vars['coinAccount'] = $coinAccount;
+
+                            // Get coin using of user
+                            $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
+                            $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
+                            $vars['coinUsing'] = $coinUsing;
+                        }
                     }
                     // Get cart recommended bought products
                     if (VSSetting::s('cart_recommended_bought_product', 0) == 1) {
