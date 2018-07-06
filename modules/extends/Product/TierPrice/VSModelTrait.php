@@ -9,7 +9,9 @@
  */
 
 trait VSTierPriceModelTrait {
-    public function loadByProduct(VSProductEntity $product) {
+    public function loadByProduct($product = null) {
+        if(!$product instanceof VSProductEntity) return [];
+        
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'product_id' => $product->getId()
         ),"ORDER BY ".$this->_fieldPrefix.'quantity');
@@ -18,5 +20,7 @@ trait VSTierPriceModelTrait {
 
         $prices = $this->parseEntities($data);
         $product->addTierPrices($prices);
+
+        return $prices;
     }
 }
