@@ -72,7 +72,7 @@ class VSOrderPublicController extends VSControllerPublic
         $email = $this->request->vs(2);
 
         if (VSSetting::s('order_info_require_email', 0) == 1
-            && empty($email) && false === $user) {
+            && empty($email) && null === $user) {
             VSAlert::setError(array($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email')));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
@@ -536,7 +536,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate receiver input info
         // If receiver is not set, mean there are some sites doesn't need to use these fields in form
-        if (isset($data['receiver'])) {
+        if (isset($data['receiver']) && !empty($data['receiver']['province'])) {
             if (VSSetting::s('order_check_area', 1)) {
                 $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['receiver'], 'receiver'));
             }
@@ -741,7 +741,7 @@ class VSOrderPublicController extends VSControllerPublic
             $shippingFee = $modelShipping->calculate($shippingData);
 
             $coinUsingAmount = 0;
-            if (VSModule::checkInstall('Coin')) {
+            if (VSModule::checkInstall('Coin') && null !== $user) {
                 $modelCoin      = VSModel::load('Coin');
                 $modelCoinUsing = VSModel::load($modelCoin, 'CoinUsing');
                 $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
