@@ -21,7 +21,7 @@ class VSPaymentGateway {
         if($controller->request->vs(2) != "ipn") {
             $user = $controller->checkLogin();
 
-            if($user !== false && $order->getUserId() != $user->getId()) {
+            if(null !== $user && $order->getUserId() != $user->getId()) {
                 throw new VSException(
                     "Tài khoản của bạn không khớp với thông tin đơn hàng cần truy xuất",
                     'order_user_not_match'

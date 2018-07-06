@@ -66,7 +66,7 @@ class VSCartPublicController extends VSControllerPublic
                 $modelUser = VSModel::load("User");
                 $user      = $modelUser->getLoggedIn();
                 // Process with logged in user
-                if (false !== $user) {
+                if (null !== $user) {
                     // Loading coin
                     if (VSModule::checkInstall("Coin")) {
                         // Get coin account

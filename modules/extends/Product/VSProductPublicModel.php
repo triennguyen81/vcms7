@@ -85,7 +85,7 @@ class VSProductPublicModel extends VSModelPublic
         if (VSSetting::s('product_use_user_group_price', 0) == 1) {
             $modelUser = VSModel::load('User');
             $user      = $modelUser->getLoggedIn();
-            if (false !== $user) {
+            if (null !== $user) {
                 $sql .= 'LEFT JOIN ' . $this->_tableUserGroupPrice . ' up ' .
                 'ON up.' . $this->_userGroupPricePrefix . 'product_id=p.' . $this->_primaryKey . ' ';
                 $userPriceSql = '(up.' . $this->_userGroupPricePrefix . 'price >= ' . $range[0];
