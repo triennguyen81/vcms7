@@ -45,6 +45,7 @@ class VSShippingPublicModel extends VSModelPublic
     }
 
     public function getByAreaIds($ids = [], $filters = []) {
+        $ids = VSArray::removeEmpty($ids);
         if(empty($ids)) return [];
 
         $limit = 10;
