@@ -89,7 +89,10 @@ class VSShippingPublicModel extends VSModelPublic
 
         $areaIds = [$user->getWard(), $user->getDistrict(), $user->getProvince()];
 
-        $shipping = VSArray::first($this->getByAreaIds($areaIds));
+        $shippings = $this->getByAreaIds($areaIds);
+        if(empty($shippings)) return null;
+
+        $shipping = VSArray::first($shippings);
 
         $modelProduct   = VSModel::load('Product');
         $modelTierPrice = VSModel::load($modelProduct, 'TierPrice/');
