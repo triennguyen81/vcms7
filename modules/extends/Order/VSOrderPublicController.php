@@ -688,7 +688,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             $captchaImg = '';
-            if ($user === false) {
+            if (empty($user)) {
                 $captchaImg = VSCaptcha::create()->imageURL();
             }
 
