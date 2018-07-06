@@ -26,10 +26,13 @@ class VSCaptcha
 
     /**
      * Verify an input captcha.
+     * If captcha is not enabled in /config/site.constants.php, always return true.
      * @param  string $code - Captcha code.
      * @return boolean
      */
     public static function verify($code = "") {
+        if(!CAPTCHA) return true;
+
         $captchaData = VSSession::get('captcha');
         if($code == $captchaData['code']) return true;
 
