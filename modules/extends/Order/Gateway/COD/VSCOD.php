@@ -10,6 +10,25 @@
 
 class VSCod extends VSPaymentGateway implements VSGatewayInterface
 {
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    private function __construct()
+    {
+    }
+
     public function finalize(VSOrderPublicController $controller)
     {
         $orderCode = $controller->request->vs(3);

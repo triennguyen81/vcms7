@@ -10,6 +10,7 @@
  */
 
 interface VSGatewayInterface {
+    public static function getInstance();
     public function ipnProcess(VSOrderPublicController $controller);
     public function process(VSOrderPublicController $controller);
     public function finalize(VSOrderPublicController $controller);

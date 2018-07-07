@@ -948,7 +948,8 @@ class VSOrderPublicController extends VSControllerPublic
         require_once __DIR__ . DS . 'Gateway' . DS . 'VSGatewayInterface' . PHP_EXT;
         require_once __DIR__ . DS . 'Gateway' . DS . 'VSPaymentGateway' . PHP_EXT;
         require_once $gatewayPath;
-        $gateway = new $gatewayClassName;
+        $gateway = $gatewayClassName::getInstance();
+        
         if (!$gateway instanceof VSGatewayInterface) {
             throw new VSException('Cổng thanh toán không hợp lệ', 'order_invalid_payment_gateway');
         }
