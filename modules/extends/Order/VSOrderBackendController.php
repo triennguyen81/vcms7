@@ -161,7 +161,7 @@ class VSOrderBackendController extends VSControllerBackend
             $order = $this->model->getItem($orderId);
 
             // Get order items
-            $items        = $this->modelItem->getByOrderId($order->getId());
+            $items        = $this->modelItem->loadByOrder($order);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
@@ -178,7 +178,7 @@ class VSOrderBackendController extends VSControllerBackend
     // public function ecounttest() {
     //     $order = $this->model->getItem('192');
     //     // Get order items
-    //     $items = $this->modelItem->getByOrderId($order->getId());
+    //     $items = $this->modelItem->loadByOrder($order);
     //     $modelSubItem = VSModel::load($this->model,"SubItem");
     //     $modelSubItem->loadSubItems($items);
     //
@@ -202,10 +202,9 @@ class VSOrderBackendController extends VSControllerBackend
 
         try {
             $order        = $this->model->getItem($orderId);
-            $items        = $this->modelItem->getByOrderId($order->getId());
+            $items        = $this->modelItem->loadByOrder($order);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
-            $order->addItems($items);
             // Some process for finished status
             if ($newStatus == VSOrderStatus::FINISHED) {
                 // Coin update
@@ -222,7 +221,7 @@ class VSOrderBackendController extends VSControllerBackend
                 $modelProduct         = VSModel::load('Product');
                 $modelProductTracking = VSModel::load($modelProduct, 'Tracking');
                 // Get order items
-                $items        = $this->modelItem->getByOrderId($order->getId());
+                $items        = $this->modelItem->loadByOrder($order);
                 $modelSubItem = VSModel::load($this->model, 'SubItem');
                 $modelSubItem->loadSubItems($items);
 
@@ -256,7 +255,7 @@ class VSOrderBackendController extends VSControllerBackend
     {
         $orderId      = intval($this->request->get('orderId'));
         $order        = $this->model->getItem($orderId);
-        $items        = $this->modelItem->getByOrderId($order->getId());
+        $items        = $this->modelItem->loadByOrder($order);
         $modelSubItem = VSModel::load($this->model, 'SubItem');
         $modelSubItem->loadSubItems($items);
         $order->addItems($items);

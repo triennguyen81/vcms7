@@ -123,10 +123,9 @@ class VSOrderPublicController extends VSControllerPublic
                 throw new VSException('Đơn hàng mà bạn muốn xem không tồn tại', 'order_not_exist');
             }
             // Get order items
-            $items        = $this->modelItem->getByOrderId($order->getId());
+            $items        = $this->modelItem->loadByOrder($order);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
-            $order->addItems($items);
             $vars['order'] = $order;
 
             if (VSModule::checkInstall('Coin')) {
@@ -672,6 +671,13 @@ class VSOrderPublicController extends VSControllerPublic
                 }
 
                 $data['token'] = VSCookie::system();
+                // Calculate shipping fee
+                $modelShipping = VSModel::load('Shipping');
+                $data['shipping_fee'] = $modelShipping->calculate([
+                    'province' => $data['receiver']['province'],
+                    'district' => $data['receiver']['district'],
+                    'ward'     => $data['receiver']['ward'],
+                ]);
 
                 $this->model->start();
                 $orderId = $this->model->add($data);
@@ -723,16 +729,15 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
         try {
             $order = $this->model->getLastCheckingOut();
-            $items = $this->modelItem->getByOrderId($order->getId());
+            $items = $this->modelItem->loadByOrder($order);
             $cart  = $this->__loadCart($user);
 
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
-            $order->addItems($items);
 
             // Calculate shipping fee
             $modelShipping = VSModel::load('Shipping');
-            $shippingData       = array(
+            $shippingData  = array(
                 'wardId'     => $order->getReceiverWard(),
                 'districtId' => $order->getReceiverDistrict(),
                 'provinceId' => $order->getReceiverProvince(),
@@ -836,7 +841,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
 
-            $items        = $this->modelItem->getByOrderId($order->getId());
+            $items        = $this->modelItem->loadByOrder($order);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
@@ -949,7 +954,7 @@ class VSOrderPublicController extends VSControllerPublic
         require_once __DIR__ . DS . 'Gateway' . DS . 'VSPaymentGateway' . PHP_EXT;
         require_once $gatewayPath;
         $gateway = $gatewayClassName::getInstance();
-        
+
         if (!$gateway instanceof VSGatewayInterface) {
             throw new VSException('Cổng thanh toán không hợp lệ', 'order_invalid_payment_gateway');
         }
