@@ -17,13 +17,6 @@ class VSShippingEntity extends VSProductEntity {
      * @return float
      */
      public function fee($cartTotal = 0) {
-         $fee = $this->sellPrice();
-         foreach($this->tierPrices() as $price) {
-             if($cartTotal >= $price->getQuantity()) {
-                 $fee = $price->getPrice();
-             }
-         }
-
-         return $fee;
+         return $this->sellPrice($cartTotal);
      }
 }

@@ -20,6 +20,11 @@ class VSShippingPublicModel extends VSModelPublic
     protected $_tableShippingArea  = TABLE_PREFIX . 'shippings_areas';
     protected $_prefixShippingArea = 'shippings_areas_';
 
+    /**
+     * Calculate the shipping fee by area data.
+     * @param  array  $data - Usually include ids of province, district, ward.
+     * @return float - The shipping fee, -1 mean unidentified.
+     */
     public function calculate($data = []) {
         if(empty($data)) return -1;
 
@@ -40,7 +45,7 @@ class VSShippingPublicModel extends VSModelPublic
         $modelCart = VSModel::load('Cart');
         $cart = $modelCart->get();
         $cart->applyShipping($shipping);
-
+// var_dump($shipping->fee($cart->total()));
         return $shipping->fee($cart->total());
     }
 

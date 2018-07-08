@@ -197,18 +197,21 @@ class VSProductEntity extends VSEntity
             }
         }
 
+        $this->__sellPrice = $this->getPrice();
         if ($this->__tierPrices && $quantity) {
+            $tierPrice = null;
             foreach ($this->__tierPrices as $price) {
                 if ($quantity >= $price->getQuantity()) {
                     $tierPrice = $price->getPrice();
                 }
             }
 
-            $this->__sellPrice = $tierPrice;
-            return $this->__sellPrice;
+            if(null !== $tierPrice) {
+                $this->__sellPrice = $tierPrice;
+                return $this->__sellPrice;
+            }
         }
 
-        $this->__sellPrice = $this->getPrice();
         return $this->__sellPrice;
     }
 
