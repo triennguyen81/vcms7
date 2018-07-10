@@ -674,9 +674,9 @@ class VSOrderPublicController extends VSControllerPublic
                 // Calculate shipping fee
                 $modelShipping = VSModel::load('Shipping');
                 $data['shipping_fee'] = $modelShipping->calculate([
-                    'province' => $data['receiver']['province'],
-                    'district' => $data['receiver']['district'],
-                    'ward'     => $data['receiver']['ward'],
+                    'province' => $data['receiver_province'],
+                    'district' => $data['receiver_district'],
+                    'ward'     => $data['receiver_ward'],
                 ]);
 
                 $this->model->start();
