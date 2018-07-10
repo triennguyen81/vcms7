@@ -301,7 +301,7 @@ class VSArray
             }
 
             if (empty($element)) {
-                self::remove($array, $key);
+                self::remove($key, $array);
             }
 
         }
