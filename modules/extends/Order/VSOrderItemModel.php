@@ -54,17 +54,32 @@ class VSOrderItemModel extends VSModelBackend
         return $item;
     }
 
-    public function loadByOrder(VSOrderEntity $order)
+    public function loadByOrder(VSOrderEntity $order, $loadProduct = false)
     {
         $data = $this->get(array(), array(
             $this->_fieldPrefix . "order_id" => $order->getId(),
         ));
 
         if(empty($data)) return [];
-        $items = $this->parseEntities($data);
+        $items = [];
+        $productIds = [];
+        foreach($data as $row) {
+            $item = $this->parseEntity($row);
+            $productIds[] = $item->getProductId();
+            $items[$item->getId()] = $item;
+        }
+
+        if($loadProduct) {
+            $modelProduct = VSModel::load('Product');
+            $products = $modelProduct->getByIds($productIds);
+            foreach($items as $item) {
+                if(!isset($products[$item->getProductId()])) continue;
+                $item->setProduct($products[$item->getProductId()]);
+            }
+        }
 
         $order->addItems($items);
-        
+
         return $items;
     }
 

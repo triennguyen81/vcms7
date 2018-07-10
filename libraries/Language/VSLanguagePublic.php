@@ -11,7 +11,7 @@ class VSLanguagePublic extends VSLanguage
 {
     private static $__instance = null;
 
-    public function getAll() {
+    public function getAll($isActive = true) {
         return parent::getAll(true);
     }
 

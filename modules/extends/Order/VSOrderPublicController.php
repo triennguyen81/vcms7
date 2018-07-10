@@ -123,7 +123,7 @@ class VSOrderPublicController extends VSControllerPublic
                 throw new VSException('Đơn hàng mà bạn muốn xem không tồn tại', 'order_not_exist');
             }
             // Get order items
-            $items        = $this->modelItem->loadByOrder($order);
+            $items        = $this->modelItem->loadByOrder($order, true);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $vars['order'] = $order;
