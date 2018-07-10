@@ -548,7 +548,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Validate billing input info
         // If billing is not set, mean there are some sites doesn't need to use these fields in form
-        if (isset($data['billing'])) {
+        if (isset($data['billing']) && !empty($data['receiver']['province'])) {
             if (VSSetting::s('order_check_area', 1)) {
                 $errors = VSArray::merge($errors, $this->__validateOrderAreas($data['billing'], 'billing'));
             }
