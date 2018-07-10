@@ -43,9 +43,9 @@ class VSMenuPublicModel extends VSMenu
             $rootId = $this->getRoot();
             $childrenIds = $this->_getChildren($rootId);
         }
-        catch(VSException $e) { return array(); }
+        catch(VSException $e) { return []; }
 
-        $menus = array();
+        $menus = [];
         foreach($childrenIds as $id) {
             $menus[$id] = $this->_items[$id];
         }
@@ -62,9 +62,9 @@ class VSMenuPublicModel extends VSMenu
         try {
             $levels = $this->getLevels($menuId);
         }
-        catch(VSException $e) { return array(); }
+        catch(VSException $e) { return []; }
 
-        $menuItems = array();
+        $menuItems = [];
         foreach($levels as $id => $level) {
             if($id == $menuId) continue;
             $node = $this->_items[$id];
@@ -80,11 +80,11 @@ class VSMenuPublicModel extends VSMenu
             $root = $this->getRoot();
             $levels = $this->getLevels($root->getId());
         }
-        catch(VSException $e) { return array(); }
+        catch(VSException $e) { return []; }
 
-        $menuItems = array();
+        $menuItems = [];
         foreach($levels as $item) {
-            if($item->getLevel() < 2) continue;
+            if($item->getLevel() < 2 && $item->getVisible() != 2) continue;
             $item->setLevel($item->getLevel()-1);
             $menuItems[$item->getId()] = $item;
         }
