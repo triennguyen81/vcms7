@@ -17,6 +17,8 @@ class VSShippingEntity extends VSProductEntity {
      * @return float
      */
      public function fee($cartTotal = 0) {
+         if($cartTotal > floatval(VSSetting::s('shipping_free_amount', 300000))) return 0;
+         
          return $this->sellPrice($cartTotal);
      }
 }

@@ -45,7 +45,7 @@ class VSShippingPublicModel extends VSModelPublic
         $modelCart = VSModel::load('Cart');
         $cart = $modelCart->get();
         $cart->applyShipping($shipping);
-// var_dump($shipping->fee($cart->total()));
+
         return $shipping->fee($cart->total());
     }
 
