@@ -841,7 +841,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
 
-            $items        = $this->modelItem->loadByOrder($order);
+            $items        = $this->modelItem->loadByOrder($order, true);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
