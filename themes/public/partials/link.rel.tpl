@@ -5,6 +5,7 @@
 * 3. Remember to remove the <link href="{{ CANONICAL }}" rel="canonical"> in layout.tpl.
 #}
 <link href="{{ CANONICAL }}" rel="canonical">
+<link href="{{ AMP_URL }}" rel="amphtml">
 {# for prev & next #}
 {% if paging is not empty %}
     {% set pagingURL = BASE_URL~REQUEST.get('vs') %}
