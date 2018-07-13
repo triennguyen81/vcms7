@@ -50,7 +50,7 @@ class VSAttendanceBackendController extends VSControllerERP
             if(!$this->user->hasPermission('attendance/report/manage')) {
                 $userId = $this->user->getId();
             }
-            
+
             $modelReport = VSModel::load($this->model,'Report');
             $report = $modelReport->generateByUserId($userId, $dt);
         }
@@ -65,6 +65,7 @@ class VSAttendanceBackendController extends VSControllerERP
         $modelReport = VSModel::load($this->model, 'Report');
         $reports = $modelReport->getAll();
 
+        $this->model = $modelReport;
         $this->view->render('Attendance/report', [
             'reports' => $reports
         ]);
