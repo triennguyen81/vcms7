@@ -65,6 +65,7 @@ class VSAttendanceBackendController extends VSControllerERP
         $modelReport = VSModel::load($this->model, 'Report');
         $reports = $modelReport->getAll();
 
+        // Trick for auto paging
         $this->model = $modelReport;
         $this->view->render('Attendance/report', [
             'reports' => $reports
