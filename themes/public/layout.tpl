@@ -3,7 +3,7 @@
 <!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
 <!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
 <!--[if gt IE 8]><!-->
-<html>
+<html lang="{{ LANG.getLanguage.getCode }}">
 <!--<![endif]-->
     <head>
         <title>{{ TITLETAG }}</title>
@@ -20,7 +20,6 @@
         {% include 'partials/footer.tpl' %}
         {% include 'partials/footer.js.tpl' %}
         {% block custom_js %}{% endblock %}
-        {% include 'partials/notification.tpl' %}
-        {% include 'partials/ga.tpl' %}
+        {% include 'partials/google.analytics.tpl' %}
     </body>
 </html>

@@ -11,13 +11,14 @@
 class VSMenuJsonCacheEntity {
     public $id = 0;
     public $level = 0;
-    public $moduleSlug = "";
-    public $path = "";
-    public $title = "";
-    public $target = "";
+    public $moduleSlug = '';
+    public $path = '';
+    public $title = '';
+    public $target = '';
     public $left = 0;
     public $right = 0;
-    public $objectType = "";
+    public $objectType = '';
+    public $objectId = 0;
     public $_object = null;
 
     public function hasChildren() {
@@ -42,15 +43,15 @@ class VSMenuJsonCacheEntity {
             $objectType = $this->getObjectType();
             // Special case
             if ($objectType == 'CustomLink') {
-                $modelName = "VSMenuModel";
+                $modelName = 'VSMenuModel';
                 $menuModel = VSModel::load($modelName);
-                $model     = VSModel::load($menuModel, "VSMenuCustomLinkModel");
+                $model     = VSModel::load($menuModel, 'VSMenuCustomLinkModel');
             } else {
                 $modelName = VS . ucfirst($objectType) . MODEL;
                 $model     = VSModel::load($modelName);
             }
 
-            $item          = $model->getItem($this->getItemId(), true);
+            $item          = $model->getItem($this->getObjectId(), true);
             $this->_object = $item;
         } catch (VSException $e) {return null;}
 
@@ -67,6 +68,7 @@ class VSMenuJsonCacheEntity {
         $this->setLeft($data['left']);
         $this->setRight($data['right']);
         $this->setObjectType($data['objectType']);
+        $this->setObjectId($data['objectId']);
     }
     /**
      * Just php magic method.

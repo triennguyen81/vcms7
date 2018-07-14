@@ -41,9 +41,9 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Thuộc tính', 'attribute')->setIcon('product-hunt')
-            ->addMenu('Nhóm thuộc tính', 'attribute/group')->setIcon('angle-right')
-            ->addMenu('Danh sách', 'attribute/index')->setIcon('angle-right');
+        $this->addMenu('Thuộc tính', 'attribute')->setIcon('pagelines')
+            ->addMenu('Nhóm thuộc tính', 'attribute/group')->setIcon('th-list')
+            ->addMenu('Danh sách', 'attribute/index')->setIcon('pagelines');
         // Adding settings
 
         // Table schema

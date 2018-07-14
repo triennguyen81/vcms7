@@ -43,8 +43,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
 	public function init() {
 		// Adding menu
 		$this->addMenu('Sản phẩm', 'product')->setIcon('product-hunt')
-			->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
-			->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
+			->addMenu('Danh mục', 'category/index/product')->setIcon('th-list')
+			->addMenu('Danh sách', 'product/index')->setIcon('product-hunt')
             ->addMenu('Cấu hình', 'setting/product')->setIcon('cog');
 		// Adding settings
 
