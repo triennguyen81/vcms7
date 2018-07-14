@@ -226,6 +226,12 @@ class VSContactPublicController extends VSControllerPublic
                 }
 
                 VSAlert::setSuccess($message, $this->lang->t(VSRequest::vs(0) . '_success_title', 'Gửi thông tin thành công'));
+
+                $return = $this->request->post('return');
+                if(!empty($return)) {
+                    VSRedirect::to($return);
+                }
+                
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $this->model->back();
