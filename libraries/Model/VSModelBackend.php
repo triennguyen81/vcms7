@@ -143,14 +143,14 @@ class VSModelBackend extends VSModel
         $item = $this->getItem($itemId);
 
         $attributeGroupId    = $data['attribute_group_select'];
-        $attributeModel      = VSModel::load('Attribute', '', true);
-        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup', true);
-        $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
+        $modelAttribute      = VSModel::load('Attribute', '', true);
+        $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup', true);
+        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
-        $attributes = $attributeModel->getByGroupId($attributeGroupId);
+        $attributes = $modelAttribute->getByGroupId($attributeGroupId);
 
         $attributeValues = array();
         foreach ($attributes as $attribute) {
@@ -193,7 +193,7 @@ class VSModelBackend extends VSModel
             }
         }
 
-        $attributeModel->addObjectValues($item, null, $attributeValues);
+        $modelAttribute->addObjectValues($item, null, $attributeValues);
     }
 
     /**

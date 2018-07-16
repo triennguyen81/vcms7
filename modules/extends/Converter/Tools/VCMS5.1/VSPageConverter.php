@@ -43,7 +43,7 @@ class VSPageConverter extends VSModelBackend
         $DB          = new VSConverterDB();
         $categorySql = 'SELECT * FROM ' . $this->_tableCategory . '
             WHERE ' . $this->_prefixCateogry . 'IsAdmin = -1
-            AND ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('pages');
+            AND (' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('knownledge').')';
         $dataCategory = $DB->query($categorySql);
         $DB           = null;
 
@@ -96,7 +96,7 @@ class VSPageConverter extends VSModelBackend
             $this->__mapCategories();
             return;
         }
-ddd(exit);
+
         $dataMap     = VSSession::get('converter_map_data');
         $languageMap = VSSession::get('converter_article_language_data');
         $pageSize    = 30;
@@ -141,7 +141,7 @@ ddd(exit);
             $hasFileName = $modelFile->hasName($fileName);
             if (!empty($row[$this->_prefixFile . 'Id']) && !$hasFileName) {
                 $fileExtension = $row[$this->_prefixFile . 'Type'];
-                $fileSource    = VS_UPLOAD_PATH . $row[$this->_prefixFile . 'Path'] . $fileName . '_'
+                $fileSource    = VS_UPLOAD_PATH . 'backups'.DS.$row[$this->_prefixFile . 'Path'] . $fileName . '_'
                     . $row[$this->_prefixFile . 'UploadTime'] . '.' . $fileExtension;
                 $fileDestination = $directory . $fileName . '.' . $fileExtension;
 

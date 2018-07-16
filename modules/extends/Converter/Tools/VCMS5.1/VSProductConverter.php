@@ -9,24 +9,26 @@
  * @since VCMS 7.5, Converter 1.0
  */
 
-class VSProductConverter extends VSModelBackend {
-    const TABLE_PREFIX = 'vsf_';
-    protected $_sourceTableName = self::TABLE_PREFIX.'product';
-    protected $_sourcePrefix = 'product';
+class VSProductConverter extends VSModelBackend
+{
+    const TABLE_PREFIX          = 'vsf_';
+    protected $_sourceTableName = self::TABLE_PREFIX . 'product';
+    protected $_sourcePrefix    = 'product';
 
     protected $_tableFile  = self::TABLE_PREFIX . 'file';
     protected $_prefixFile = 'file';
 
-    protected $_tableNameA = TABLE_PREFIX.'articles';
+    protected $_tableNameA   = TABLE_PREFIX . 'articles';
     protected $_fieldPrefixA = 'articles_';
 
-    protected $_tableNameP = TABLE_PREFIX.'products';
+    protected $_tableNameP   = TABLE_PREFIX . 'products';
     protected $_fieldPrefixP = 'products_';
 
     protected $_tableCategory  = self::TABLE_PREFIX . 'menu';
     protected $_prefixCateogry = 'menu';
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->run();
     }
@@ -36,8 +38,8 @@ class VSProductConverter extends VSModelBackend {
         $DB          = new VSConverterDB();
         $categorySql = 'SELECT * FROM ' . $this->_tableCategory . '
             WHERE ' . $this->_prefixCateogry . 'IsAdmin = -1
-            AND (' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('products').'
-            OR ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('products/').')';
+            AND (' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('products') . '
+            OR ' . $this->_prefixCateogry . 'Url = ' . $this->doQuote('products/') . ')';
         $dataCategory = $DB->query($categorySql);
         $DB           = null;
 
@@ -57,7 +59,7 @@ class VSProductConverter extends VSModelBackend {
             $rootCategory = $modelCategory->getRoot();
             $children     = $modelCategory->getChildren($rootCategory->getId());
             foreach ($children as $child) {
-                if ($child->getKey() == 'products') {
+                if ($child->getKey() == 'product') {
                     $languageCategories = $modelCategory->getLevels($child->getId());
                     VSArray::shift($languageCategories);
                     foreach ($languageCategories as $languageCategory) {
@@ -79,7 +81,8 @@ class VSProductConverter extends VSModelBackend {
         ));
     }
 
-    public function run() {
+    public function run()
+    {
         $page = intval(VSRequest::get('page'));
 
         if (empty($page)) {
@@ -88,30 +91,30 @@ class VSProductConverter extends VSModelBackend {
         }
 
         $pageSize = 50;
-        $startRow = $pageSize*($page-1);
+        $startRow = $pageSize * ($page - 1);
 
         $destinationModule = VSSession::get('converter_destination_module');
-        $dataMap     = VSSession::get('converter_map_data');
-        $languageMap = VSSession::get('converter_products_language_data');
+        $dataMap           = VSSession::get('converter_map_data');
+        $languageMap       = VSSession::get('converter_products_language_data');
 
         // For first time, create virtual module base from Contact module
-        $isCreatedVirtualModule = VSSession::get('converter_is_first_time');
-        if(null === $isCreatedVirtualModule) {
-            $modelVirtual = VSModel::load('Virtual');
-            if(!$modelVirtual->hasModule('Products')) {
-                $modelVirtual->add(array(
-                    'name' => 'Sản phẩm',
-                    'class' => 'Consult',
-                    'parent_class' => 'Article',
-                    'description' => 'Quản lý sản phẩm',
-                    'status' => 1
-                ));
-            }
+        // $isCreatedVirtualModule = VSSession::get('converter_is_first_time');
+        // if(null === $isCreatedVirtualModule) {
+        //     $modelVirtual = VSModel::load('Virtual');
+        //     if(!$modelVirtual->hasModule('Products')) {
+        //         $modelVirtual->add(array(
+        //             'name' => 'Sản phẩm',
+        //             'class' => 'Consult',
+        //             'parent_class' => 'Article',
+        //             'description' => 'Quản lý sản phẩm',
+        //             'status' => 1
+        //         ));
+        //     }
+        //
+        //     VSSession::set('converter_is_first_time', true);
+        // }
 
-            VSSession::set('converter_is_first_time', true);
-        }
-
-        $DB = new VSConverterDB();
+        $DB        = new VSConverterDB();
         $sourceSql = 'SELECT f.*, n.* FROM ' . $this->_sourceTableName . ' n
             LEFT JOIN ' . $this->_tableFile . ' f
                 ON f.' . $this->_prefixFile . 'Id = n.' . $this->_sourcePrefix . 'Image
@@ -122,7 +125,7 @@ class VSProductConverter extends VSModelBackend {
         if (empty($data)) {
             VSAlert::setSuccess(VSString::format(
                 'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
-                'Product', 'Article'
+                'Product', 'Product'
             ));
 
             VSSession::forget('converter_destination_module');
@@ -134,21 +137,28 @@ class VSProductConverter extends VSModelBackend {
         $modelFile           = VSModel::load('File');
         $modelCategory       = VSModel::load('Category');
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-        $modelArticle        = VSModel::load('Article');
+        $modelProduct        = VSModel::load('Product');
+        $modelAttribute      = VSModel::load('Attribute');
+        // List attribute value with old fields
+        $attributeMaps = [
+            'Capacity'      => 4,
+            'Year'          => 5,
+            'Concentration' => 6
+        ];
 
         $time      = VSDateTime::create();
         $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
         VSDir::make($directory);
 
         foreach ($data as $row) {
-            $modelArticle->start();
+            $modelProduct->start();
             $fileName = ltrim($row[$this->_prefixFile . 'Name'], '~');
             // Process moving file
             $fileId      = null;
             $hasFileName = $modelFile->hasName($fileName);
             if (!empty($row[$this->_prefixFile . 'Id']) && !$hasFileName) {
                 $fileExtension = $row[$this->_prefixFile . 'Type'];
-                $fileSource    = VS_UPLOAD_PATH . $row[$this->_prefixFile . 'Path'] . $fileName . '_'
+                $fileSource    = VS_UPLOAD_PATH . 'backups' . DS . $row[$this->_prefixFile . 'Path'] . $fileName . '_'
                     . $row[$this->_prefixFile . 'UploadTime'] . '.' . $fileExtension;
                 $fileDestination = $directory . $fileName . '.' . $fileExtension;
 
@@ -187,49 +197,57 @@ class VSProductConverter extends VSModelBackend {
                 $langCode = $languageMap[$categoryId];
             }
 
-            $content = VSHTML::decode($row[$this->_sourcePrefix.'Content']);
-            $title = $row[$this->_sourcePrefix . 'Title'];
-            $slug = VSString::slugify($title);
-            if(empty($slug) && !empty(trim($title))) $slug = $title;
+            $content = VSHTML::decode($row[$this->_sourcePrefix . 'Content']);
+            $title   = $row[$this->_sourcePrefix . 'Title'];
+            $slug    = VSString::slugify($title);
+            if (empty($slug) && !empty(trim($title))) {
+                $slug = $title;
+            }
 
             $publishedAt = VSDateTime::createFromFormat('U', $row[$this->_sourcePrefix . 'PostDate']);
-            $dataArticle = array(
-                'virtual'    => 'Products',
+            $dataProduct = array(
                 'title'      => $row[$this->_sourcePrefix . 'Title'],
                 'slug'       => $slug,
+                'sku'        => $row[$this->_sourcePrefix . 'Code'],
                 'intro'      => $row[$this->_sourcePrefix . 'Intro'],
                 'content'    => $content,
+                'price'      => $row[$this->_sourcePrefix . 'Price'],
+                'order'      => $row[$this->_sourcePrefix . 'Index'],
                 'status'     => 1,
-                'author_id'  => 1,
-                'publish'    => true,
-                'start_date' => $publishedAt->format('d/m/Y'),
-                'hour'       => $publishedAt->format('H'),
-                'minute'   => $publishedAt->format('i'),
-                'lang'       => $langCode,
+                'created_at' => $publishedAt->format(VSDateTime::DB_DATETIME),
+                'type'       => VSProductType::SIMPLE,
+                'has_weight' => 1,
+                'visibility' => VSProductVisibility::CATALOG_SEARCH,
             );
 
             try {
-                $articleId = $modelArticle->add($dataArticle);
+                $productId     = $modelProduct->add($dataProduct);
+                $dataAttribute = [
+                    $attributeMaps['Capacity']      => $row[$this->_sourcePrefix . 'Capacity'],
+                    $attributeMaps['Year']          => $row[$this->_sourcePrefix . 'Year'],
+                    $attributeMaps['Concentration'] => $row[$this->_sourcePrefix . 'Concentration'],
+                ];
+                $modelAttribute->addObjectValues('Product', $productId, $dataAttribute);
             } catch (VSException $e) {
-                $modelArticle->back();
+                $modelProduct->back();
                 continue;
             }
 
-            $article = $modelArticle->getItem($articleId);
+            $product = $modelProduct->getItem($productId);
             if (null !== $fileId) {
-                $modelFile->addData($article, array(
+                $modelFile->addData($product, array(
                     'object'   => array(
-                        'Article' => array(
+                        'Product' => array(
                             'image' => array(
                                 array(
                                     'file_id' => $fileId,
                                     'link'    => $row[$this->_prefixFile . 'Url'],
-                                )
+                                ),
                             ),
                         ),
                     ),
                     'featured' => array(
-                        'Article' => array(
+                        'Product' => array(
                             'image' => $fileId,
                         ),
                     ),
@@ -237,10 +255,10 @@ class VSProductConverter extends VSModelBackend {
             }
 
             if (!empty($categoryId)) {
-                $modelCategoryObject->addToItem(array($categoryId), $article);
+                $modelCategoryObject->addToItem(array($categoryId), $product);
             }
 
-            $modelArticle->end();
+            $modelProduct->end();
         }
 
         $totalRows = count($data);
@@ -249,10 +267,10 @@ class VSProductConverter extends VSModelBackend {
             $totalRows
         ));
 
-        if($totalRows < $pageSize) {
+        if ($totalRows < $pageSize) {
             VSAlert::setSuccess(VSString::format(
                 'Quá trình chuyển đổi dữ liệu hoàn tất cho module %s (%s)',
-                'Product','Article'
+                'Product', 'Product'
             ));
 
             VSSession::forget('converter_is_first_time');
@@ -261,7 +279,7 @@ class VSProductConverter extends VSModelBackend {
 
         $view = VSView::getInstance();
         $view->render('Converter/result', array(
-            'page' => $page
+            'page' => $page,
         ));
     }
 }
