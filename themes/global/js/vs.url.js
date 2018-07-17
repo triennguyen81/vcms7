@@ -4,6 +4,23 @@
  * @since 7.5
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
+/**
+ * Checking if JQuery is loaded and declare some global functions using Jquery.
+ */
+window.onload = function() {
+    if (!window.jQuery) {
+        console.log("Jquery is not included. Please include it before using this script to have full VCMS' Javasript functions.");
+    }
+    else {
+        /**
+         * Jquery global action
+         */
+        if(typeof $vsString == 'undefined') {
+            console.log('VS String script is not included. Please include it while using this');
+        }
+    }
+}
+
 $vsURL = {
     remove: function($param) {
         var $qsa = this.queryString().split('&');
@@ -31,8 +48,10 @@ $vsURL = {
         if($count == 0) {
             $qsa.push($param+'='+$value);
         }
-        
-        window.location.search = '?'+$qsa.join('&');
+
+        var $queryString = $qsa.join('&');
+        $queryString = $vsString.trim($queryString,'&');
+        window.location.search = '?'+$queryString;
     },
     queryString: function() {
         return window.location.search.substring(1);
