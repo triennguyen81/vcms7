@@ -187,6 +187,14 @@ class VSCartEntity
     }
 
     /**
+     * Cart empty state.
+     * @return boolean
+     */
+    public function isEmpty() {
+        return empty($this->__items);
+    }
+
+    /**
      * Get total number of cart items.
      * @return integer
      */
