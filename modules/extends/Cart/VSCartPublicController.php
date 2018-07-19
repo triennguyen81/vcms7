@@ -52,7 +52,7 @@ class VSCartPublicController extends VSControllerPublic
         );
         //check empty cart
         if (empty($cart->items())) {
-            VSAlert::setSuccess($this->lang->t('cart_empty_message', "Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này"));
+            VSAlert::setSuccess($this->lang->t('cart_empty_message', 'Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này'));
             VSRedirect::to($this->request->vs(2));
 
         }
@@ -62,29 +62,29 @@ class VSCartPublicController extends VSControllerPublic
             // Cart recommended bought product
             $productLimit   = VSSetting::s('cart_recommended_bought_product_limit', 8);
             $boughtProducts = array();
-            if (VSModule::checkInstall("User")) {
-                $modelUser = VSModel::load("User");
+            if (VSModule::checkInstall('User')) {
+                $modelUser = VSModel::load('User');
                 $user      = $modelUser->getLoggedIn();
                 // Process with logged in user
                 if (null !== $user) {
                     // Loading coin
-                    if (VSModule::checkInstall("Coin")) {
+                    if (VSModule::checkInstall('Coin')) {
                         // Get coin account
-                        $modelCoin           = VSModel::load("Coin");
+                        $modelCoin           = VSModel::load('Coin');
                         $coinAccount         = $modelCoin->getByUser($user);
 
                         if(null !== $coinAccount) {
                             $vars['coinAccount'] = $coinAccount;
 
                             // Get coin using of user
-                            $modelCoinUsing    = VSModel::load($modelCoin, "CoinUsing");
+                            $modelCoinUsing    = VSModel::load($modelCoin, 'CoinUsing');
                             $coinUsing         = $modelCoinUsing->getByUserId($user->getId());
                             $vars['coinUsing'] = $coinUsing;
                         }
                     }
                     // Get cart recommended bought products
                     if (VSSetting::s('cart_recommended_bought_product', 0) == 1) {
-                        $modelOrder     = VSModel::load("Order");
+                        $modelOrder     = VSModel::load('Order');
                         $productIds     = $modelOrder->getUserBoughtProductIds($user);
                         $boughtProducts = $this->modelProduct->getByIds($productIds, array('limit' => $productLimit));
                     }
@@ -106,13 +106,6 @@ class VSCartPublicController extends VSControllerPublic
                 }
 
                 $vars['boughtProducts'] = $boughtProducts;
-            }
-
-            // Load promotion for products
-            if (VSModule::checkInstall('Promotion')) {
-                $modelPromotion = VSModel::load('Promotion');
-                $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
-                $vars['promotionHandler'] = VSPromotionHandler::getInstance();
             }
 
             $allProducts = $boughtProducts + $products + $this->modelProduct->getItems();
@@ -139,6 +132,11 @@ class VSCartPublicController extends VSControllerPublic
         $this->view->make($vars);
     }
 
+    /**
+     * Add an item to cart. This is pool function use array of data to process
+     * for both get and post method.
+     * @param  array $data
+     */
     private function __addItem($data = array())
     {
         $productId = intval($data['product_id']);
@@ -169,7 +167,7 @@ class VSCartPublicController extends VSControllerPublic
                         VSJson::response($result);
                     } else {
                         // Throw exception
-                        throw new VSException("Bạn chưa chọn chi tiết sản phẩm cần mua", 'cart_configuration_empty');
+                        throw new VSException('Bạn chưa chọn chi tiết sản phẩm cần mua', 'cart_configuration_empty');
                     }
                 }
 
@@ -190,14 +188,17 @@ class VSCartPublicController extends VSControllerPublic
                     'cart_add_quantity_over_limit',
                     'Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép.'
                 ));
-                VSRedirect::to($this->request->vs(0));
+                VSRedirect::to('cart');
             }
 
             // Add to cart
             $cartItem   = $this->model->add($product, $quantity, $productItems);
-            $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
+            $successMsg = VSString::format(
+                $this->lang->t('cart_add_product_success', 'Thêm sản phẩm <b>%s</b> vào giỏ hàng thành công.'),
+                $product->getTitle()
+            );
             // Trigger post add to cart
-            VSEvent::trigger("cart/postAdd");
+            VSEvent::trigger('cart/postAdd');
 
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
@@ -213,7 +214,7 @@ class VSCartPublicController extends VSControllerPublic
             // If request is ajax calling
             $result['message']    = $successMsg;
             $result['quantity']   = $cart->quantity();
-            $result['totalitems'] = $cart->totalItems();
+            $result['totalItems'] = $cart->totalItems();
             VSJson::response($result);
         } catch (VSUnauthenticatedUserException $e) {
             $errorMsg = $e->message();
@@ -270,8 +271,9 @@ class VSCartPublicController extends VSControllerPublic
     {
         // One click clear all cart
         $this->model->clear();
+        VSEvent::trigger('cart/remove');
         // Set alert message
-        VSAlert::setSuccess($this->lang->t('cart_clearAll_success', "Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công."));
+        VSAlert::setSuccess($this->lang->t('cart_clearAll_success', 'Đã xóa toàn bộ sản phẩm trong giỏ hàng thành công.'));
         // Redirect to parrent page
         VSRedirect::to($this->request->vs(0));
     }
@@ -313,7 +315,7 @@ class VSCartPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $this->model->update($data['product_amount']);
-        VSAlert::setSuccess($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
+        VSAlert::setSuccess($this->lang->t('cart_update_product_amount_success', 'Cập nhập số lượng sản phẩm trong giỏ hàng thành công.'));
 
         VSRedirect::to($this->request->vs(0));
     }

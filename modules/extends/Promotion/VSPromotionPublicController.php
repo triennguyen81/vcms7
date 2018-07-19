@@ -30,7 +30,7 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->model           = VSModel::load($this);
         $this->modelCouponCode = VSModel::load($this->model, 'CouponCode/');
         $this->modelUser       = VSModel::load('User');
-        $this->modelCategory   = VSModel::load('VSCategoryModel');
+        $this->modelCategory   = VSModel::load('Category');
         $this->modelProduct    = VSModel::load('Product');
     }
 
@@ -39,7 +39,7 @@ class VSPromotionPublicController extends VSControllerPublic
         $code = $this->request->post('coupon_code');
 
         try {
-            $couponCode = $this->model->applyCouponCode($code);
+            $couponCode = VSPromotionHandler::getInstance()->applyCouponCode($code);
 
             VSAlert::setSuccess(sprintf($this->lang->t('promotion_use_private_coupon_code', 'Bạn đã sử dụng mã %s cho giỏ hàng'), $couponCode->getCode()));
             VSRedirect::to($this->request->referrer());

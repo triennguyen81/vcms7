@@ -11,10 +11,10 @@
 trait VSPromotionModelTrait
 {
     protected $_tableObject  = TABLE_PREFIX . 'promotions_objects';
-    protected $_objectPrefix = 'promotions_objects_';
+    protected $_prefixObject = 'promotions_objects_';
 
     protected $_tableCouponCode  = TABLE_PREFIX . 'promotion_coupon_codes';
-    protected $_couponCodePrefix = 'promotion_coupon_codes_';
+    protected $_prefixCouponCode = 'promotion_coupon_codes_';
 
     protected $_tableProduct  = TABLE_PREFIX . 'products';
     protected $_productPrefix = 'products_';
@@ -33,15 +33,15 @@ trait VSPromotionModelTrait
 
     protected $_promotions = array();
 
-    private $__modelCouponCode = null;
-    private $__modelQuantity   = null;
+    public $modelCouponCode = null;
+    public $modelQuantity   = null;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::load($this, "CouponCode/");
-        $this->__modelQuantity   = VSModel::load($this, "Quantity/");
+        $this->modelCouponCode = VSModel::load($this, "CouponCode/");
+        $this->modelQuantity   = VSModel::load($this, "Quantity/");
     }
 
     /**
@@ -78,12 +78,12 @@ trait VSPromotionModelTrait
         $typeEntity = null;
         switch ($promotion->getType()) {
             case VSPromotionType::COUPON_CODE:
-                $typeEntity = $this->__modelCouponCode->getByPromotion($promotion);
+                $typeEntity = $this->modelCouponCode->getByPromotion($promotion);
                 break;
 
             case VSPromotionType::PRODUCT_GROUP:
             case VSPromotionType::QUANTITY:
-                $typeEntity = $this->__modelQuantity->getByPromotion($promotion);
+                $typeEntity = $this->modelQuantity->getByPromotion($promotion);
                 break;
         }
 
@@ -136,9 +136,9 @@ trait VSPromotionModelTrait
 
         $sql = 'SELECT * FROM ' . $this->_tableProduct .'
             LEFT JOIN ' . $this->_tableObject .'
-                ON ' . $this->_productPrefix . 'id = ' . $this->_objectPrefix . 'object_id
-                WHERE ' . $this->_objectPrefix . 'promotion_id = ?
-                AND ' . $this->_objectPrefix . 'object_type = ?';
+                ON ' . $this->_productPrefix . 'id = ' . $this->_prefixObject . 'object_id
+                WHERE ' . $this->_prefixObject . 'promotion_id = ?
+                AND ' . $this->_prefixObject . 'object_type = ?';
 
         $data = $this->query($sql, array($promotion->getId(), 'Product'));
 
@@ -183,9 +183,9 @@ trait VSPromotionModelTrait
         $userPrefix = 'users_';
         $sql        = 'SELECT u.* FROM ' . TABLE_PREFIX . 'users u ' .
         'LEFT JOIN ' . $this->_tableObject . ' cco ' .
-        'ON u.' . $userPrefix . 'id=cco.' . $this->_objectPrefix . 'object_id ' .
-        'WHERE cco.' . $this->_objectPrefix . 'promotion_id=? ' .
-        'AND cco.' . $this->_objectPrefix . 'object_type=? ' .
+        'ON u.' . $userPrefix . 'id=cco.' . $this->_prefixObject . 'object_id ' .
+        'WHERE cco.' . $this->_prefixObject . 'promotion_id=? ' .
+        'AND cco.' . $this->_prefixObject . 'object_type=? ' .
             'ORDER BY u.' . $userPrefix . 'first_name,u.' . $userPrefix . 'last_name';
 
         $data = $this->query($sql, array($promotion->getId(), 'User'));

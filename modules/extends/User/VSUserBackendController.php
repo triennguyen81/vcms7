@@ -52,30 +52,21 @@ class VSUserBackendController extends VSControllerBackend
      */
     public function postSelectList()
     {
-        $itemIds = $this->request->post('chkId');
-        $items   = $this->model->getByIds($itemIds);
+        VSJson::process(function(){
+            $itemIds = $this->request->post('chkId');
+            $items   = $this->model->getByIds($itemIds);
 
-        $customTemplate = $this->request->post('template');
-        if (empty($customTemplate)) {
-            $template = 'User/list.users';
-        } else {
-            $template = $customTemplate;
-        }
+            $customTemplate = $this->request->post('template');
+            if (empty($customTemplate)) {
+                $template = 'User/list.users';
+            } else {
+                $template = $customTemplate;
+            }
 
-        // $optionId = $this->request->post('option_id');
-        // $addType  = $this->request->post('add_type');
+            $result['html'] = $this->view->render($template, ['items' => $items], false);
 
-        // Add items to saved option
-        // if ($addType == 'edit') {
-        //     $optionItemModel = VSModel::load($this->model, 'Bundle/BundleOptionItem');
-        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-        //     $items           = $optionItemModel->getByIds($itemIds);
-        // }
-
-        $this->view->render($template, array(
-            'items' => $items,
-            'ajax'  => true,
-        ));
+            return $result;
+        });
     }
 
     public function selectList()

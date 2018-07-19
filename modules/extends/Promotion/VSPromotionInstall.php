@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Tung Le <tung.lct@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.1
+ * @version 1.3
  */
 
 class VSPromotionInstall extends VSInstaller implements VSInstallerInterface

@@ -12,10 +12,15 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
 {
     private $__usedUserIds = array();
 
+    private $__promotion = null;
     private $__limit        = 0;
     private $__usedQuantity = 0;
     private $__objects      = array();
     private $__orders       = array(); // array of Order Entities
+    
+    public function setPromotion(VSPromotionEntity $promotion) {
+        $this->__promotion = $promotion;
+    }
 
     /**
      * Get private var objects
@@ -108,7 +113,7 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
      */
     public function promotion()
     {
-        return $this->firstParent();
+        return $this->__promotion;
     }
 
     /**

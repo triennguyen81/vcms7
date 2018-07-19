@@ -226,6 +226,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion = $this->model->getItem($id);
+            // ddd($promotion);
             // Get product images if type is coupon codes
             VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->products()));
 

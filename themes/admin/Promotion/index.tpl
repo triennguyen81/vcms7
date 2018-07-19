@@ -121,7 +121,11 @@
                             {% endif %}
                         </td>
                         <td><a title="{% lang promotion_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang promotion_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td>
+                            <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang promotion_delete_confirm_title = 'Bạn có chắc muốn xoá chương trình này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu chương trình khuyến mãi sẽ bị xoá.' %}">
+                                <i class="text-red fa-2x fa fa-close"></i>
+                            </a>
+                        </td>
                     </tr>
                 {% endfor %}
             </table>

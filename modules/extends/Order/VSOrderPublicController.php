@@ -243,10 +243,10 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem)
     {
-        // if(VSModule::checkInstall('Promotion')) {
-        //     $promotionHandler = VSPromotionHandler::getInstance();
-        //     return $promotionHandler->calculateCartItemTotal($cartItem);
-        // }
+        if(VSModule::checkInstall('Promotion')) {
+            $promotionHandler = VSPromotionHandler::getInstance();
+            return $promotionHandler->calculateCartItemTotal($cartItem);
+        }
 
         return $cartItem->sellPrice();
     }
@@ -267,7 +267,6 @@ class VSOrderPublicController extends VSControllerPublic
      */
     private function __buildOrderItems(VSCartEntity $cart)
     {
-        // $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
         VSFileHandler::requestFeatured('Product', $cart->productIds());
         $fileHandler = VSFileHandler::load();
 
@@ -291,7 +290,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $orderImgPath = self::ORDER_IMG_PATH . $orderImgName;
 
                     if (!copy($productImgPath, $orderImgPath)) {
-                        VSDebug::logError('Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.');
+                        VSDebug::logError('Lỗi copy file '.$productImg.' của sản phẩm ['.$item->product()->getName().'] khi lưu đơn hàng.');
                         VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                         VSRedirect::to(VSRequest::vs(0));
                     }
