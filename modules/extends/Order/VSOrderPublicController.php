@@ -885,7 +885,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {
                 // Get last area
-                $lastArea = $this->__getLastArea($data['receiver_province']);
+                $lastArea = $this->__getLastArea($order->getReceiverProvince());
 
                 $areaEmail = VSSetting::s('order_default_area_email', 'tuananh@vietsol.net');
                 if (null !== $lastArea) {

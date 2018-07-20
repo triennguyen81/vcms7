@@ -81,10 +81,6 @@ class VSCoinModel extends VSModelBackend
      */
     public function addByOrder(VSOrderEntity $order, VSUserEntity $user)
     {
-        // Starting transaction
-        $this->start();
-        parent::setNoCommit();
-
         // Get user account
         try {
             $account = $this->getByUser($user);
@@ -116,8 +112,6 @@ class VSCoinModel extends VSModelBackend
         $coinUsingAmount = $coinUsing instanceof VSCoinUsingEntity ? $coinUsing->getAmount() : 0;
 
         $this->__modelLog->addByOrder($order, $user, $account, $coinAmount, $coinUsingAmount);
-
-        $this->end();
 
         return $account;
     }
