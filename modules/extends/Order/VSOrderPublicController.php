@@ -343,6 +343,8 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
+        if(!VSModule::checkInstall('User')) return null;
+
         $user = $this->modelUser->getLoggedIn();
         // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
