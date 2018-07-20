@@ -231,7 +231,7 @@ class VSContactPublicController extends VSControllerPublic
                 if(!empty($return)) {
                     VSRedirect::to($return);
                 }
-                
+
                 VSRedirect::to(VSRequest::vs(0));
             } catch (VSException $e) {
                 $this->model->back();
@@ -252,7 +252,7 @@ class VSContactPublicController extends VSControllerPublic
                 }
             }
 
-            $result['message'] = $message;
+            $result['errors'] = $errors;
             $result['status']  = false;
             VSJson::response($result);
         }

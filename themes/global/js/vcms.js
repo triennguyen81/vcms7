@@ -27,6 +27,36 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    hideMessage: function() {
+        $('.ajax-message').hide('slow');
+    },
+    showSuccess: function($message, $title) {
+        if(!$vsSystem.isEmpty($title)) {
+            $('#ajax-success-title').text($title);
+        }
+        $('#ajax-success-msg').html($message);
+        $('#ajax-success').show('slow');
+    },
+    showInfo: function($message, $title) {
+        if(!$vsSystem.isEmpty($title)) {
+            $('#ajax-info-title').text($title);
+        }
+
+        $('#ajax-info-msg').html($message);
+        $('#ajax-info').show('slow');
+    },
+    /**
+     * Show error box.
+     * @param  {String} $message
+     * @param  {String} $title
+     */
+    showError: function($message, $title) {
+        if(!$vsSystem.isEmpty($title)) {
+            $('#ajax-error-title').text($title);
+        }
+        $('#ajax-error-msg').html($message);
+        $('#ajax-error').show('slow');
+    },
     popUp: function($selector) {
         if(typeof sessionStorage.poppedUp == 'undefined') sessionStorage.poppedUp = 0;
         // No need to display if it already displayed
