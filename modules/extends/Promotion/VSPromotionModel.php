@@ -95,13 +95,13 @@ class VSPromotionModel extends VSModelBackend
                 for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
                     $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
 
-                    $this->__modelCouponCode->add($data['coupon_code']);
+                    $this->modelCouponCode->add($data['coupon_code']);
                 }
             } else {
-                $couponCode = $this->__modelCouponCode->getByPromotionId($promotionId);
+                $couponCode = $this->modelCouponCode->getByPromotionId($promotionId);
 
                 if ($couponCode instanceof VSPromotionCouponCodeEntity) {
-                    $this->__modelCouponCode->edit($couponCode->getId(), $data);
+                    $this->modelCouponCode->edit($couponCode->getId(), $data);
                 }
             }
         }
@@ -143,12 +143,12 @@ class VSPromotionModel extends VSModelBackend
                 $data['coupon_code']['promotion_id'] = $promotionId;
 
                 if ($data['coupon_code']['type'] != VSPromotionCouponCodeType::MULTI_CODE) {
-                    $this->__modelCouponCode->add($data['coupon_code']);
+                    $this->modelCouponCode->add($data['coupon_code']);
                 } else {
                     for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
                         $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
 
-                        $this->__modelCouponCode->add($data['coupon_code']);
+                        $this->modelCouponCode->add($data['coupon_code']);
                     }
                 }
 
