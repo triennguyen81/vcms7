@@ -375,6 +375,7 @@ class VSPromotionHandler
     {
         $discountByQuantity   = $this->discountByQuantity($cartItem);
         $discountByCouponCode = $this->discountByCouponCode($cartItem);
+        
         $total                = $cartItem->total() - $discountByQuantity - $discountByCouponCode;
 
         return $total;
