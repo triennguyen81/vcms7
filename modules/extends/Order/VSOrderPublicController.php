@@ -271,8 +271,9 @@ class VSOrderPublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Product', $cart->productIds());
         $fileHandler = VSFileHandler::load();
 
-        VSPromotionHandler::getInstance()->mapProducts($cart->getProducts());
-        
+        if(VSModule::checkInstall('Promotion'))
+            VSPromotionHandler::getInstance()->mapProducts($cart->getProducts());
+
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
             // Prevent null errors
