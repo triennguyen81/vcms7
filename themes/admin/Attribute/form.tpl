@@ -304,12 +304,12 @@ $(document).ready(function() {
         $("#attribute-type").val(id);
         $('.attribute_item_new').remove();
 
-        if (id < {{ constant('VSAttributeType::DROPDOWN') }}) {
+        if ($.inArray(parseInt(id), [{{ constant('VSAttributeType::HAS_ITEM')|join(',') }}]) > -1 ) {
+            $('#box-items').show();
+        } else {
             $('#box-items').hide();
             $('#item-th-value').hide();
             $('#item-th-image').hide();
-        } else {
-            $('#box-items').show();
         }
 
         if ($.inArray(id, ['{{ constant('VSAttributeType::DROPDOWN') }}', '{{ constant('VSAttributeType::COLOR') }}', '{{ constant('VSAttributeType::IMAGE') }}']) == -1) {
