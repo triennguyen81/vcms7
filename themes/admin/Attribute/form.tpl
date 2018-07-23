@@ -158,7 +158,7 @@
         <div class="box-footer"></div>
     </div>
     {% endif %}
-    <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] or attribute is not defined ? ' style="display:none"' }}>
+    <div id="box-items" class="box"{{ attribute.getType not in constant('VSAttributeType::HAS_ITEM') or attribute is not defined ? ' style="display:none"' }}>
         <div class="box-header with-border">
             <h3 class="box-title">
                 <strong>{% lang attribute_item_header = 'Danh sách các giá trị của thuộc tính' %}</strong>
