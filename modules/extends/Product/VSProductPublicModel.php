@@ -296,7 +296,9 @@ class VSProductPublicModel extends VSModelPublic
         $this->loadConfigurableData($item);
 
         // Get related products
-        $this->loadRelatedProducts(array($item->getId() => $item));
+        if (VSSetting::s('product_has_related_product', 0)) {
+            $this->loadRelatedProducts(array($item->getId() => $item));
+        }
 
         // Get related articles
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
@@ -355,8 +357,10 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $products = $this->parseEntities($data);
-        foreach ($products as $key => $value) {
-            $this->loadRelatedProducts(array($value->getId() => $value));
+        if (VSSetting::s('product_has_related_product', 0)) {
+            foreach ($products as $key => $value) {
+                $this->loadRelatedProducts(array($value->getId() => $value));
+            }
         }
 
         return $products;
