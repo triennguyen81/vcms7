@@ -926,7 +926,8 @@ class VSProductModel extends VSModelBackend
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
         // Add product options
-        if ($item->getType() != VSProductType::GROUPED) {
+        if ($item->getType() != VSProductType::GROUPED
+        && VSSetting::s('product_use_option',0)) {
             $optionModel = VSModel::load('Product', 'Option/');
             $item->addOptions($optionModel->getByProductId($item->getId()));
         }
