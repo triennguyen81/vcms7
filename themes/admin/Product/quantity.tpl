@@ -51,10 +51,6 @@
                     </span>
                 </div>
             </form>
-            <div class="pull-right btn-group">
-                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = "Xuất sản phẩm ra file Excel" %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
-                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = "Nhập sản phẩm qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
-            </div>
         </div><!-- .box-body -->
     </div><!-- .box.box-info -->
     <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
@@ -201,18 +197,15 @@ $('.vsnumber').autoNumeric('init',{ mDec:'0' });
 $('.vsnumber').change(function(){
     var $url = "{{ MODULE_URL }}updatequantity";
     var $obj = $(this);
-    $.post($url,{ id: $(this).data('id'), quantity: $(this).autoNumeric('get') })
-    .done(function(data){
-        if(data.status == true) {
+    $vsAdmin.post($url, {
+        data: { id: $(this).data('id'), quantity: $(this).autoNumeric('get') },
+        success: function($response) {
             $obj.parent().addClass('has-success');
             $obj.next().addClass('fa-check');
-            return;
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
         }
-
-        notie.alert(3, data.message, 3);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Ajax request failed: " + textStatus, 3);
     });
 });
 jQuery(function ($) {

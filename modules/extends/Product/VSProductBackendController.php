@@ -170,18 +170,11 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateQuantity()
     {
-        $id       = $this->request->post('id');
-        $quantity = $this->request->post('quantity');
-        $result   = array('status' => true);
-
-        try {
+        VSJson::process(function(){
+            $id       = $this->request->post('id');
+            $quantity = $this->request->post('quantity');
             $this->model->updateField($id, 'quantity', $quantity);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+        });
     }
 
     public function quantity()
