@@ -17,6 +17,9 @@
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
+		{% if types[attr.getType] == 'number' %}
+			<input type="number" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
 		{% if types[attr.getType] == 'textarea' %}
 			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
@@ -147,7 +150,9 @@
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-
+		{% if types[attr.getType] == 'number' %}
+			<input type="number" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
 		{% if types[attr.getType] == 'textarea' %}
 			<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}

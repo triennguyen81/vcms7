@@ -34,6 +34,7 @@ trait VSAttributeModelTrait
     protected $_groupObjectPrefix = 'attribute_groups_objects_';
 
     public $typeText       = 1;
+    public $typeNumber       = 2;
     public $typeTextarea   = 5;
     public $typeRte        = 10;
     public $typeBoolean    = 15;
@@ -51,6 +52,7 @@ trait VSAttributeModelTrait
     {
         return array(
             $this->typeText       => 'text',
+            $this->typeNumber       => 'number',
             $this->typeTextarea   => 'textarea',
             $this->typeRte        => 'rte',
             $this->typeBoolean    => 'boolean',
