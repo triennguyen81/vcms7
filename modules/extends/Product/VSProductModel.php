@@ -932,7 +932,10 @@ class VSProductModel extends VSModelBackend
             $item->addOptions($optionModel->getByProductId($item->getId()));
         }
 
-        $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
+        if (VSSetting::s('product_has_related_product', 0)) {
+            $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
+        }
+        
         if ($item->getType() == VSProductType::CONFIGURABLE) {
             $this->loadConfigurableData($item);
         }
