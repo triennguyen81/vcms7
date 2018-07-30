@@ -30,29 +30,27 @@ class VSCategoryPublicModel extends VSCategory
     use VSCategoryModelTrait;
     /**
      * Get categories by an attribute value.
-     * @param  integer $attributeId    - Attribute id.
-     * @param  string  $attributeValue - Value of attribute.
-     * @param  array   $filters    - Data filters.
-     * @return array                  - List of VSProductEntity.
+     * @param  VSAttributeEntity $attribute - Attribute to get by its value.
+     * @param  string  $attributeValue      - Value of attribute.
+     * @param  array   $filters             - Data filters.
+     * @return array                        - List of VSCategoryEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = '', $filters = array())
+    public function getByAttributeValue(VSAttributeEntity $attribute = null, $attributeValue = '', $filters = array())
     {
-        if (empty($attributeId) || empty($attributeValue)) {
+        if (null === $attribute || empty($attributeValue)) {
             throw new VSException(__METHOD__ . ' - Attribute id or item value is empty');
         }
 
-        $attributeId = intval($attributeId);
-
         $tableAttributeObject      = TABLE_PREFIX . 'attributes_objects';
         $attribtributeObjectPrefix = 'attributes_objects_';
-        $sql                       = 'SELECT c.* FROM ' . $this->_tableName . ' c ' .
-        'LEFT JOIN ' . $tableAttributeObject . ' ao ON c.' . $this->_primaryKey . '=ao.' . $attribtributeObjectPrefix . 'object_id ';
+        $sql                       = 'SELECT c.* FROM ' . $this->_tableName . ' c
+            LEFT JOIN ' . $tableAttributeObject . ' ao ON c.' . $this->_primaryKey . ' = ao.' . $attribtributeObjectPrefix . 'object_id';
 
         $condition = array();
         // Main condition filter
-        $condition[] = 'c.' . $this->_fieldPrefix . 'status=1 AND ao.' . $attribtributeObjectPrefix . 'attribute_id=' . $attributeId .
-        ' AND ao.' . $attribtributeObjectPrefix . 'value=' . $this->doQuote($attributeValue) .
-        ' AND ao.' . $attribtributeObjectPrefix . 'object_type=' . $this->doQuote('Category');
+        $condition[] = 'c.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $attribtributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .'
+            AND ao.' . $attribtributeObjectPrefix . 'value = ' . $this->doQuote($attributeValue) .'
+            AND ao.' . $attribtributeObjectPrefix . 'object_type = ' . $this->doQuote('Category');
 
         if (!empty($filters['parent'])) {
             $parent = $filters['parent'];
@@ -64,14 +62,14 @@ class VSCategoryPublicModel extends VSCategory
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
-            $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $attribtributeObjectPrefix . 'object_id ';
+            $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr
+                ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $attribtributeObjectPrefix . 'object_id ';
 
             $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
             unset($filters['attribute_groups']);
         }
 
-        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $condition);
 
         // Ordering
         if (empty($filters['sort'])) {
@@ -79,7 +77,7 @@ class VSCategoryPublicModel extends VSCategory
         } else {
             $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
-
+        
         $data       = $this->query($sql);
         $categories = $this->parseEntities($data);
 
@@ -187,7 +185,7 @@ class VSCategoryPublicModel extends VSCategory
     public function getModuleTopLevelCategories($arg = null)
     {
         if (empty($arg)) {
-            throw new VSException(__METHOD__.' - Argument must be specified to get categories');
+            throw new VSException(__METHOD__ . ' - Argument must be specified to get categories');
         }
 
         $moduleName = VSModule::parseName($arg);
