@@ -10,7 +10,7 @@
         </div>
     </div>
     <div id="article-list" class="row connected-related">
-        {% set items = product.articles %}
+        {% set articleItems = product.articles %}
         {% set objectId = product.getId %}
         {% include 'Article/list.articles.tpl' %}
     </div>

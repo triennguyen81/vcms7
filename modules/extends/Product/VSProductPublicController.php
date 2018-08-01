@@ -476,7 +476,20 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
-            $this->view->setMetaDescription($product->getMetaDescription());
+            // Generate meta description
+            $metaDescription = $product->getDescription();
+            // If user not input meta description, get article introduction
+            if (empty($metaDescription)) {
+                $metaDescription = $product->getIntro();
+            }
+
+            // If user also not input introduction, cut it from the beginning of content
+            if (empty($metaDescription)) {
+                $metaDescription = VSString::safeTruncate(
+                    VSString::stripTags($product->getContent()), 320, ''
+                );
+            }
+            $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($product->getMetaKeyword());
             // Set canonical URL
             $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/detail/' . $product->getId()));
