@@ -29,7 +29,7 @@ class VSCoinPublicController extends VSControllerPublic {
         parent::__construct();
 
         $this->model         = VSModel::load($this);
-        $this->modelLog = VSModel::load($this->model,"CoinLog");
+        $this->modelLog = VSModel::load($this->model,'CoinLog');
         $this->modelUser     = VSModel::load('User');
     }
 
@@ -42,31 +42,31 @@ class VSCoinPublicController extends VSControllerPublic {
             $coinAccount = $this->model->getByUser($user);
 
             if(false === $coinAccount) {
-                throw new VSException("Bạn không có tài khoản điểm để sử dụng",'coin_use_no_account');
+                throw new VSException('Bạn không có tài khoản điểm để sử dụng','coin_use_no_account');
             }
 
             if($coinAccount->getStatus() == 0) {
-                throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
+                throw new VSException('Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng','coin_use_account_disabled');
             }
 
             if($coinAccount->getAmount() < VSSetting::s('coin_min_to_use',0)) {
-                throw new VSException("Bạn phải có ít nhất %s để sử dụng cho giỏ hàng",'coin_min_to_use',VSSetting::s('coin_min_to_use',0));
+                throw new VSException('Bạn phải có ít nhất %s để sử dụng cho giỏ hàng','coin_min_to_use',VSSetting::s('coin_min_to_use',0));
             }
 
             if($usingAmount > $coinAccount->getAmount()) {
-                throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
+                throw new VSException('Bạn đang sử dụng Sapa Xu quá giới hạn đang có!','coin_over_use');
             }
 
-            $modelCart = VSModel::load("Cart");
+            $modelCart = VSModel::load('Cart');
             $cart = $modelCart->get();
-            $modelProduct = VSModel::load("Product");
+            $modelProduct = VSModel::load('Product');
             $products = $modelProduct->getByIds($cart->productIds());
-            $modelUserGroupPrice = VSModel::load($modelProduct,"UserGroupPrice");
+            $modelUserGroupPrice = VSModel::load($modelProduct,'UserGroupPrice');
             $modelUserGroupPrice->loadForProducts($products);
             $cart->addProducts($products);
             $cart->calculateTotal();
 
-            $modelPromotion = VSModel::load("Promotion");
+            $modelPromotion = VSModel::load('Promotion');
             $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
 
             $promotionHandler = VSPromotionHandler::getInstance();
@@ -76,7 +76,7 @@ class VSCoinPublicController extends VSControllerPublic {
             }
 
             // Get coin using entity
-            $modelCoinUsing = VSModel::load($this->model,"CoinUsing");
+            $modelCoinUsing = VSModel::load($this->model,'CoinUsing');
             $coinUsing = $modelCoinUsing->getByUserId($user->getId());
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
@@ -85,7 +85,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $maxCoin = VSNumber::roundDown($finalTotal/$coinAccount->coinToValue());
             if($usingAmount > $maxCoin) {
                 throw new VSException(
-                    "Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này",
+                    'Bạn chỉ được phép sử dụng tối đa %s cho giỏ hàng này',
                     'coin_cart_max_use', VSNumber::format($maxCoin));
             }
 
@@ -107,9 +107,9 @@ class VSCoinPublicController extends VSControllerPublic {
         VSRedirect::to(VSRequest::referrer());
     }
 
-    private function __checkLogin($return = "") {
+    private function __checkLogin($return = '') {
         if(!($user = $this->modelUser->getLoggedIn())) {
-            VSAlert::setError($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
+            VSAlert::setError($this->lang->t('coin_require_login', 'Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác'));
             VSSession::set('login_return', $return);
             VSRedirect::to('user/login');
         }
@@ -118,22 +118,22 @@ class VSCoinPublicController extends VSControllerPublic {
     }
 
     public function history() {
-        $user = $this->__checkLogin("coin/history");
+        $user = $this->__checkLogin('coin/history');
 
         $filters   = array();
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
-            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
+            $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');
             $filters['order_from'] = $from->toDateTimeString();
         }
 
         $orderTo = $this->request->get('order_to');
         if (!empty($orderTo)) {
-            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
+            $to                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderTo . ' 24:00:00');
             $filters['order_to'] = $to->toDateTimeString();
         }
 
-        $limit  = VSSetting::s("coin_history_pagesize", 25);
+        $limit  = VSSetting::s('coin_history_pagesize', 25);
         $logs = $this->modelLog->getByUser($user,$filters,$limit);
         try{
             $account = $this->model->getByUser($user);
@@ -153,12 +153,10 @@ class VSCoinPublicController extends VSControllerPublic {
      * Coin account information.
      */
     public function account() {
-        $user = $this->__checkLogin("coin/account");
+        $user = $this->__checkLogin('coin/account');
 
-        try {
-            $account = $this->model->getByUser($user);
-        }
-        catch(VSException $e) {
+        $account = $this->model->getByUser($user);
+        if(null === $account && VSSetting::s('coin_auto_create_account',1)) {
             $account = $this->model->addAccount($user);
         }
 

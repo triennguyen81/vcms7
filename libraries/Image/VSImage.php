@@ -12,6 +12,7 @@
 class VSImage
 {
     private static $__instance = null;
+    private $__tool = null;
 
     const BOXED             = 0;
     const NOT_BOXED         = 1;
@@ -43,6 +44,9 @@ class VSImage
     {
         // create images cache folders
         VSDir::make(self::CACHE_PATH);
+        $this->__tool = new Zebra_Image();
+        $this->__tool->jpeg_quality = 80;
+        $this->__tool->png_compression = 8;
     }
 
     public static function createThumb($sourcePath, $savePath = '', $width = 0, $height = 0, $method = 0, $backgroundColor = '#fff')
@@ -60,15 +64,15 @@ class VSImage
 
         if(empty($backgroundColor)) $backgroundColor = '#fff';
 
-        $zImage              = new Zebra_Image();
-        $zImage->source_path = $sourcePath;
-        $zImage->target_path = $savePath;
+        $instance = self::getInstance();
+        $instance->__tool->source_path = $sourcePath;
+        $instance->__tool->target_path = $savePath;
 
-        if ($zImage->resize($width, $height, $method, $backgroundColor)) {
+        if ($instance->__tool->resize($width, $height, $method, $backgroundColor)) {
             return true;
         }
 
-        switch ($zImage->error) {
+        switch ($instance->__tool->error) {
             case 1:
                 VSDebug::logError('Source file \'' . $sourcePath . '\' could not be found!');
                 break;

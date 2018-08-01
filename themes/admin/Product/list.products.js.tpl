@@ -2,7 +2,7 @@
 $(document).ready(function(){
 	// Add products process
 	$('#add-products').click(function(){
-	    var $itemIds = $('#{{ productContainerId }}').find('input[name="ignore_product_ids[]"]');
+	    var $itemIds = $('#{{ productContainerId }}').find('input[name="i_ids[]"]');
 	    if($itemIds.length > 0) {
 	        $(this).data('params','&'+$itemIds.serialize());
 	    }
