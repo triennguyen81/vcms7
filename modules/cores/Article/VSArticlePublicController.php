@@ -258,7 +258,14 @@ class VSArticlePublicController extends VSControllerPublic
         // set page title
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
-        $this->view->setMetaDescription($category->getDescription());
+        // Generate meta description
+        $metaDescription = $category->getDescription();
+        // If user not input meta description, get article introduction
+        if (empty($metaDescription)) {
+            $metaDescription = $category->getIntro();
+        }
+
+        $this->view->setMetaDescription($metaDescription);
         $this->view->setMetaKeyword($category->getKeyword());
         // Set canonical URL
         $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
