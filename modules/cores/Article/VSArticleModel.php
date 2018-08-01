@@ -451,15 +451,7 @@ class VSArticleModel extends VSModelBackend
             $whereSql .= VSString::implode(' AND ', $whereArr);
         }
 
-        // Default sorting
-		$orderSetting = 'published_at';
-		if (!empty(VSRequest::vs(0))) {
-			$orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
-		}
-
-		$order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
-			
-        $result = $this->getPagingByCustomSQL($sql . $whereSql . $order, $pageSize, $paging);
+        $result = $this->getPagingByCustomSQL($sql . $whereSql, $pageSize, $paging);
         $items  = $this->parseEntities($result);
 
         // Get categories

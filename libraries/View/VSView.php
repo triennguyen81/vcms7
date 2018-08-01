@@ -74,6 +74,10 @@ class VSView
         self::$__metaKeyword = $kw;
     }
 
+    public static function getCanonical() {
+        return self::$__canonical;
+    }
+
     /**
      * Set canonical URL. For Google SEO.
      * @param  string $url - URL to set as canonical.
