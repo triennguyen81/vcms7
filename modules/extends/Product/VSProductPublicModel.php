@@ -265,13 +265,14 @@ class VSProductPublicModel extends VSModelPublic
 
         $data = $this->query($sql);
 
+        $products = [];
         foreach ($data as $row) {
-            $product = clone $this->_entity->init($row);
+            $product = $this->parseEntity($row);
             $objects[$row['id']]->addRelatedProduct($product);
-            $this->_items[$product->getId()] = $product;
+            $products[$product->getId()] = $product;
         }
 
-        return $objects;
+        return $products;
     }
 
     /**

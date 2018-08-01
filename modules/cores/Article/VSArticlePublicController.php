@@ -314,7 +314,8 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($moduleName . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 $modelProduct = VSModel::load('Product');
-                $modelProduct->loadRelatedProducts(array($article->getId() => $article));
+                $products     = $modelProduct->loadRelatedProducts(array($article->getId() => $article));
+                VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
             if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_detail_load_attributes', 0)) {
