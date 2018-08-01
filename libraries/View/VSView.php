@@ -54,6 +54,10 @@ class VSView
         return VSLanguagePublic::getInstance()->t(VSRequest::vs(0) . '_title', $moduleName);
     }
 
+    public static function getTitleTag() {
+        return self::$__titleTag;
+    }
+
     public function setTitleTag($titleTag = '')
     {
         self::$__titleTag = $titleTag;
@@ -67,6 +71,10 @@ class VSView
     public function setMetaDescription($desc = '')
     {
         self::$__metaDescription = $desc;
+    }
+
+    public function getMetaKeyword() {
+        return self::$__metaKeyword;
     }
 
     public function setMetaKeyword($kw = '')
