@@ -55,9 +55,3 @@ allow from all
 <Files simple-php-captcha.php>
 allow from all
 </Files>
-<Files maps.php>
-allow from all
-</Files>
-<Files mobile_detect.php>
-allow from all
-</Files>
