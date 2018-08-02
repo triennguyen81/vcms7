@@ -315,7 +315,6 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get category path to build breadcrumb
         $categoryPath = $this->modelCategory->getPath($id);
-        VSArray::shift($categoryPath);
         // Build breadcrumb
         foreach ($categoryPath as $pathItem) {
             $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
@@ -460,10 +459,6 @@ class VSProductPublicController extends VSControllerPublic
                 // Get category path to build breadcrumb
                 $categoryPath = $this->modelCategory->getPath($lastCategory->getId());
 
-                if (!VSSetting::s(VSRequest::vs(0) . '_public_detail_show_same_categories', 0) || !VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_load_category', 0)) {
-                    VSArray::shift($categoryPath);
-                }
-
                 // Build breadcrumb
                 foreach ($categoryPath as $pathItem) {
                     $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
@@ -480,7 +475,7 @@ class VSProductPublicController extends VSControllerPublic
             $metaDescription = $product->getDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = $product->getIntro();
+                $metaDescription = VSString::stripTags(VSString::htmlDecode($product->getIntro()));
             }
 
             // If user also not input introduction, cut it from the beginning of content
