@@ -53,7 +53,7 @@ class VSTagPublicController extends VSControllerPublic
             $titleTag = empty($tag->getTitleTag()) ? $tag->getName() : $tag->getTitleTag();
             $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ') . $titleTag;
             $this->view->setTitleTag($titleTag);
-            
+
             // Generate meta description
             $metaDescription = $tag->getDescription();
             // If user not input meta description, get article introduction
@@ -70,7 +70,7 @@ class VSTagPublicController extends VSControllerPublic
 			if (empty($metaDescription)) {
                 $metaDescription = $titleTag. " - ". $this->lang->t('seo_default_meta_description', 'Viet Solution');
             }
-            
+
             $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12));
 
             $templatePath = $this->__getTemplatePath($moduleName);
@@ -85,7 +85,7 @@ class VSTagPublicController extends VSControllerPublic
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
             ));
-        } catch (VSException $e) {
+        } catch (VSException $e) {ddd($e->message());
             $this->error404();
         }
     }
