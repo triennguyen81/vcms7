@@ -299,7 +299,9 @@ class VSFileHandler
             return false;
         }
 
-        return isset($this->__featuredFiles[$objectType][$group][$itemId]);
+        if(!isset($this->__featuredFiles[$objectType][$group][$itemId])) return false;
+
+        return $this->__featuredFiles[$objectType][$group][$itemId]->getId() > 0;
     }
 
     /**
