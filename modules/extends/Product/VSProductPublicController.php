@@ -839,43 +839,6 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
-    public function attribute()
-    {
-        if (!VSModule::checkInstall('Attribute')) {
-            VSRedirect::to('product');
-        }
-
-        $attributeParam = $this->request->vs(2);
-        $attributeValue = $this->request->vs(3);
-
-        $modelAttribute = VSModel::load('Attribute');
-
-        if (is_numeric($attributeParam)) {
-            $attributeId = $attributeParam;
-        } elseif (!($attributeId = $modelAttribute->getByKey($attributeParam)->getId())) {
-            VSDebug::logError('attribute key not exist');
-            VSRedirect::to('product');
-        }
-
-        $limit      = VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 12);
-        $productIds = $modelAttribute->getObjectIdsById($attributeId, $this, $attributeValue, $limit);
-        $products   = $this->model->getByIds($productIds, array(
-            'pagesize'   => $limit,
-            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-        ));
-
-        $this->model->setPagingElements($modelAttribute->getPagingElements());
-
-        $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
-
-        $modelAttribute->loadByObjects($products);
-
-        $this->view->make(array(
-            'products'    => $products,
-            'productImgs' => $productImgs,
-        ));
-    }
-
     public function attributeitem()
     {
         if (!VSModule::checkInstall('Attribute')) {

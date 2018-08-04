@@ -35,7 +35,7 @@ class VSControllerBackend extends VSController
     {
         parent::__construct();
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin = VSAdmin::getAuthenticated();
         $this->lang  = VSLanguageBackend::getInstance();
 
         $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
@@ -51,7 +51,8 @@ class VSControllerBackend extends VSController
 
         $this->view->addGlobal('LANG', $this->lang);
         // Get all enabled languages
-        $this->view->addGlobal('LANGUAGES', $this->lang->getAll(true));
+        $languages = $this->__checkLanguagePermission($this->lang->getContentLanguage());
+        $this->view->addGlobal('LANGUAGES', $languages);
 
         $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
@@ -88,6 +89,31 @@ class VSControllerBackend extends VSController
         }
 
         $this->view->addGlobal('totalNewContact', $totalNewContacts);
+    }
+
+    private function __checkLanguagePermission(VSLanguageEntity $contentLanguage) {
+        $languages = $this->lang->getAll(true);
+        if(empty(VSSetting::s('permission_enable_by_language', 0))) return $languages;
+
+        $admin = VSAdmin::getAuthenticated();
+        if(null === $admin || $admin->hasPermission('language-permission/all')) return $languages;
+
+        $hasLanguagePermission = false;
+        foreach($languages as $language) {
+            if(!$admin->hasPermission('language-permission/'.$language->getId())) {
+                unset($languages[$language->getId()]);
+                continue;
+            }
+
+            $hasLanguagePermission = true;
+            $contentLanguage = $language;
+            VSSession::set('content_language_code', $contentLanguage->getCode());
+        }
+
+        if(!$hasLanguagePermission && VSRequest::vs() != 'permission/denied') VSRedirect::to('permission/denied');
+
+        $this->lang->setContentLanguage($contentLanguage);
+        return $languages;
     }
 
     private function __attributeInit()
