@@ -113,7 +113,7 @@
 {% endblock %}
 
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'partials/stick_button_save.js.tpl' %}
 <script type="text/javascript">
 </script>

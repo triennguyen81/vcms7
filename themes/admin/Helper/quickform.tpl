@@ -8,4 +8,3 @@
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-{% include 'partials/rte.tpl' %}

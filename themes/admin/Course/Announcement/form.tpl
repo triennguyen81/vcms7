@@ -95,7 +95,7 @@
         {% endblock %}
         {% block custom_js %}
         {% include 'File/Input/container.js.tpl' %}
-        {% include 'partials/rte.tpl' %}
+        
         {% include 'partials/date.picker.tpl' %}
         {% include 'partials/stick_button_save.js.tpl' %}
         <script type="text/javascript">

@@ -50,7 +50,7 @@
 
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 {% endblock %}

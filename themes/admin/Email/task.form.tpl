@@ -115,7 +115,7 @@
 {% endblock %}
 
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 <script type="text/javascript">
 $(document).on('click', '#list-selected .close', function() {
     $vsAdmin.post('{{ MODULE_URL }}unselect', {

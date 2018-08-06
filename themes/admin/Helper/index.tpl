@@ -35,6 +35,6 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'partials/confirm.tpl' %}
 {% endblock %}

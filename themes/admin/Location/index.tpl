@@ -26,7 +26,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% if not area.getId %}{% include 'partials/slug.tpl' %}{% endif %}
-{% if SETTING.s('location_area_enable_intro',0) %}{% include 'partials/rte.tpl' %}{% endif %}
+{% if SETTING.s('location_area_enable_intro',0) %}{% endif %}
 {% if SETTING.s('location_area_file_image' , '0') %}{% include 'File/Input/container.js.tpl' %}{% endif %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Location/list.areas.js.tpl' %}

@@ -75,7 +75,7 @@ $(document).ready(function(){
 });
 var rteHeight = 500;
 </script>
-{% include 'partials/rte.tpl' %}
+
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
 {% if not edit %}

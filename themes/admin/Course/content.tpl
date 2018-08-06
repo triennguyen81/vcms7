@@ -118,7 +118,7 @@
 {% endblock %}
 
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}

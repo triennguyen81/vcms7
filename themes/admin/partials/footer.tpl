@@ -31,6 +31,7 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.string.js" type="text/javascript"></script>
 <script src="{{ ADMIN_THEME_URL }}assets/js/vsmain.js" type="text/javascript"></script>
+{% include 'partials/rte.tpl' %}
 <!-- Global js -->
 
 <script type="text/javascript">

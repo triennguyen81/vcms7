@@ -13,7 +13,7 @@
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
-    {% include 'partials/rte.tpl' %}
+    
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript">

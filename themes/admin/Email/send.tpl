@@ -72,7 +72,7 @@
 {% endblock %}
 
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 <script type="text/javascript">
 /*function nl2br (str, is_xhtml) {
     var breakTag = (is_xhtml || typeof is_xhtml === 'undefined') ? '<br />' : '<br>';
