@@ -50,26 +50,31 @@ class VSTagPublicController extends VSControllerPublic
         try {
             $tag = $this->model->getBySlug($tagSlug);
 
-            $titleTag = empty($tag->getTitleTag()) ? $tag->getName() : $tag->getTitleTag();
-            $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ') . $titleTag;
+            $titleTag = $tag->getTitleTag();
+            if (empty($titleTag)) {
+                $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ')
+                . $tag->getName() . $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_suffix', '');
+            }
+
             $this->view->setTitleTag($titleTag);
 
             // Generate meta description
-            $metaDescription = $tag->getDescription();
+            $metaDescription = $tag->getMetaDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = $tag->getIntro();
+                $metaDescription = VSString::stripTags($tag->getDescription());
             }
 
             // If user also not input introduction, cut it from the beginning of content
             if (empty($metaDescription)) {
                 $metaDescription = VSString::safeTruncate(
-                    VSString::stripTags($tag->getContent()), 160, ''
+                    VSString::stripTags($tag->getContent()), 320, ''
                 );
             }
-			if (empty($metaDescription)) {
-                $metaDescription = $titleTag. " - ". $this->lang->t('seo_default_meta_description', 'Viet Solution');
+            if (empty($metaDescription)) {
+                $metaDescription = $titleTag . " - " . $this->lang->t('seo_default_meta_description', 'Viet Solution');
             }
+            $this->view->setMetaDescription($metaDescription);
 
             $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12));
 
@@ -85,7 +90,7 @@ class VSTagPublicController extends VSControllerPublic
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
             ));
-        } catch (VSException $e) {ddd($e->message());
+        } catch (VSException $e) {
             $this->error404();
         }
     }

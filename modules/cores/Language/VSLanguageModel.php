@@ -126,9 +126,7 @@ class VSLanguageModel extends VSLanguage
         if (empty($itemId)) {
             throw new VSException('Không xác định được đoạn văn bản để thực hiện thay đổi', 'language_save_itemid_empty');
         }
-        if (empty($itemValue)) {
-            throw new VSException('Văn bản yêu cầu rỗng', 'language_save_value_empty');
-        }
+
         if (empty($languageId)) {
             throw new VSException('Không xác định được ngôn ngữ', 'language_save_language_empty');
         }

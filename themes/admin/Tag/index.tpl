@@ -25,12 +25,12 @@
             </div>
             <div class="form-group">
                 <label for="tags_description">{% lang tag_description = 'Mô tả' %}</label>
-                <textarea rows="3" class="form-control" id="tags_description" name="description">{{ data.getDescription }}</textarea>
+                <textarea rows="3" class="vcms-rte form-control" id="tags_description" name="description">{{ data.getDescription }}</textarea>
                 <p class="help-block">{% lang tag_description_help = "Nội dung mô tả trên web, xuất hiện trên web cho người dùng." %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang tag_meta_title = "Thẻ HTML title" %}</label>
-                <input type="text" class="form-control" name="meta_title" value="{{ data.getMetaTitle }}" />
+                <input type="text" class="form-control" name="title_tag" value="{{ data.getMetaTitle }}" />
                 <p class="help-block">{% lang tag_title_help = "Thẻ tiêu đề (HTML title tag) hiển thị trên trình duyệt." %}</p>
             </div>
             <div class="form-group">
