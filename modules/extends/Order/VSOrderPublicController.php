@@ -243,10 +243,10 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem)
     {
-        if(VSModule::checkInstall('Promotion')) {
+        if (VSModule::checkInstall('Promotion')) {
             $promotionHandler = VSPromotionHandler::getInstance();
-            $cartItemTotal = $promotionHandler->calculateCartItemTotal($cartItem);
-            return $cartItemTotal/$cartItem->quantity();
+            $cartItemTotal    = $promotionHandler->calculateCartItemTotal($cartItem);
+            return $cartItemTotal / $cartItem->quantity();
         }
 
         return $cartItem->sellPrice();
@@ -271,8 +271,9 @@ class VSOrderPublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Product', $cart->productIds());
         $fileHandler = VSFileHandler::load();
 
-        if(VSModule::checkInstall('Promotion'))
+        if (VSModule::checkInstall('Promotion')) {
             VSPromotionHandler::getInstance()->mapProducts($cart->getProducts());
+        }
 
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
@@ -294,7 +295,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $orderImgPath = self::ORDER_IMG_PATH . $orderImgName;
 
                     if (!copy($productImgPath, $orderImgPath)) {
-                        VSDebug::logError('Lỗi copy file '.$productImg.' của sản phẩm ['.$item->product()->getName().'] khi lưu đơn hàng.');
+                        VSDebug::logError('Lỗi copy file ' . $productImg . ' của sản phẩm [' . $item->product()->getName() . '] khi lưu đơn hàng.');
                         VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                         VSRedirect::to(VSRequest::vs(0));
                     }
@@ -347,7 +348,9 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
-        if(!VSModule::checkInstall('User')) return null;
+        if (!VSModule::checkInstall('User')) {
+            return null;
+        }
 
         $user = $this->modelUser->getLoggedIn();
         // Check if order not require login
@@ -474,6 +477,7 @@ class VSOrderPublicController extends VSControllerPublic
         $errors = [];
         $valid  = [
             'name'  => 'required',
+            'phone' => 'required',
             'email' => 'required|valid_email',
         ];
 
@@ -677,7 +681,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $data['token'] = VSCookie::system();
                 // Calculate shipping fee
-                $modelShipping = VSModel::load('Shipping');
+                $modelShipping        = VSModel::load('Shipping');
                 $data['shipping_fee'] = $modelShipping->calculate([
                     'province' => $data['receiver_province'],
                     'district' => $data['receiver_district'],
