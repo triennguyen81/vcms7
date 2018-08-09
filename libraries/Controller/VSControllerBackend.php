@@ -106,6 +106,10 @@ class VSControllerBackend extends VSController
             }
 
             $hasLanguagePermission = true;
+            if($admin->hasPermission('language-permission/'.$contentLanguage->getId())) {
+                break;
+            }
+
             $contentLanguage = $language;
             VSSession::set('content_language_code', $contentLanguage->getCode());
         }
