@@ -97,8 +97,8 @@ $(document).ready(function() {
     });
 
     // autoNumeric with defaults
-    // $('.vsnumber').autoNumeric('init');
-    new AutoNumeric.multiple('.vsnumber', {
+    // $('#product-weight').autoNumeric('init');
+    new AutoNumeric.multiple('.vsprice', {
         decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
     });
 
