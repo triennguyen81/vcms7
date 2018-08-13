@@ -30,7 +30,7 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_intro', 1) %}
                 <div class="form-group col-md-6">
                     <label for="intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
-                    <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ article.getIntro }}</textarea>
+                    <textarea rows="3" class="form-control{{ SETTING.s(REQUEST.vs(0)~'_enable_intro_rte')?' vcms-rte' }}" id="intro" name="intro" placeholder="">{{ article.getIntro }}</textarea>
                     <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
                 </div>
             {% endif %}

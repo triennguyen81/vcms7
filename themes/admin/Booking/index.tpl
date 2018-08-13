@@ -66,7 +66,7 @@
 {% include 'Booking/view.tpl' %}
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 $vsAdmin.initCheckAll('#form_multi_update_bookings', '#chkAllBooking', '.chkBooking');

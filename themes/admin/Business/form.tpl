@@ -131,7 +131,7 @@
 {% endblock %}
 {% block custom_js %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
-    {% include 'partials/rte.tpl' %}
+    
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 {% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}

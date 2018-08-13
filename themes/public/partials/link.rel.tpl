@@ -8,7 +8,7 @@
 <link href="{{ AMP_URL }}" rel="amphtml">
 {# for prev & next #}
 {% if paging is not empty %}
-    {% set pagingURL = BASE_URL~REQUEST.get('vs') %}
+    {% set pagingURL = CANONICAL|replace({'?page=':'',currentPage:''}) %}
     {% set currentPage = REQUEST.get('page') is not empty?REQUEST.get('page'):1 %}
     {% if currentPage > 2 %}<link rel="prev" href="{{ pagingURL }}?page={{ currentPage-1 }}" />{% endif %}
     {# First page doesn't have `page` parameter #}

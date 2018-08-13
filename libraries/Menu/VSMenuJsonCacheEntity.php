@@ -68,7 +68,7 @@ class VSMenuJsonCacheEntity {
         $this->setLeft($data['left']);
         $this->setRight($data['right']);
         $this->setObjectType($data['objectType']);
-        $this->setObjectId($data['objectId']);
+        if(isset($data['objectId'])) $this->setObjectId($data['objectId']);
     }
     /**
      * Just php magic method.

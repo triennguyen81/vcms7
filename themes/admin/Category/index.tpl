@@ -36,7 +36,7 @@
 {% if not category.getId %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}

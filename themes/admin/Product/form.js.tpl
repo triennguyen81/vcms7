@@ -74,7 +74,7 @@ $('#frm-product').submit(function(){
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) or SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
-{% include 'partials/rte.tpl' %}
+
 {% endif %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
@@ -97,8 +97,8 @@ $(document).ready(function() {
     });
 
     // autoNumeric with defaults
-    // $('.vsnumber').autoNumeric('init');
-    new AutoNumeric.multiple('.vsnumber', {
+    // $('#product-weight').autoNumeric('init');
+    new AutoNumeric.multiple('.vsprice', {
         decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
     });
 

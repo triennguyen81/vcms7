@@ -16,7 +16,7 @@
         <div class="form-group col-md-3">
             <label for="product-price">{% lang product_price = 'Giá bán' %}</label>
             <div class="input-group">
-                <input type="text" class="form-control vsnumber" id="product-price" name="price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
+                <input type="text" class="form-control vsprice vsnumber" id="product-price" name="price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
                 <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
             </div>
         </div>
@@ -25,7 +25,7 @@
         <div class="form-group col-md-3">
             <label for="product-special_price">{% lang product_special_price = 'Giá khuyến mãi/đặc biệt' %}</label>
             <div class="input-group">
-                <input type="text" class="form-control vsnumber" id="product-special_price" name="special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
+                <input type="text" class="form-control vsprice vsnumber" id="product-special_price" name="special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
                 <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
             </div>
         </div>
@@ -89,7 +89,7 @@
                         <label for="user-group_price">{% lang product_user_group_price = "Giá thành viên" %}</label>
                         <div class="input-group">
                             <input type="hidden" name="user_group_price[id]" value="{{ product.userGroupPrice.getId }}" />
-                            <input id="user-group_price" type="text" class="form-control vsnumber" name="user_group_price[price]" placeholder="" value="{{ product.userGroupPrice.getPrice }}" style="text-align: right;" />
+                            <input id="user-group_price" type="text" class="form-control vsprice vsnumber" name="user_group_price[price]" placeholder="" value="{{ product.userGroupPrice.getPrice }}" style="text-align: right;" />
                             <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
                         </div>
                         <p class="help-block">{% lang product_user_group_price_hint = "Giá ưu đãi dành cho thành viên" %}.</p>

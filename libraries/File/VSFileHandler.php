@@ -276,6 +276,24 @@ class VSFileHandler
         return $this;
     }
 
+    public function has($item = null, $group = 'image', $itemId = 0) {
+        if ($item instanceof VSEntity) {
+            $objectType = VSString::toLower($item->getModuleName());
+            $itemId     = $item->getId();
+        } else {
+            $objectType = VSString::toLower($item);
+        }
+
+        if (!isset($this->__files[$objectType])) {
+            return false;
+        }
+
+        if (!isset($this->__files[$objectType][$group])) {
+            return false;
+        }
+
+        return isset($this->__files[$objectType][$group][$itemId]);
+    }
     /**
      * Check if an object has featured file.
      * @param  mixed  $item   - String or instance of Object.
@@ -301,7 +319,7 @@ class VSFileHandler
 
         if(!isset($this->__featuredFiles[$objectType][$group][$itemId])) return false;
 
-        return $this->__featuredFiles[$objectType][$group][$itemId]->getId() > 0;
+        return $this->__featuredFiles[$objectType][$group][$itemId]->id() > 0;
     }
 
     /**

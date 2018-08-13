@@ -40,7 +40,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Ngôn ngữ', 'language')->setIcon('language');
+        $this->addMenu('Ngôn ngữ', 'language')->setIcon('language/all');
         // Adding settings
 
         // Table schema

@@ -39,7 +39,7 @@
 <script type="text/javascript">
 var rteHeight = 200;
 </script>
-{% include 'partials/rte.tpl' %}
+
 {% include 'File/Input/container.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js"></script>
 <script type="text/javascript">

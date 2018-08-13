@@ -96,7 +96,7 @@ class VSAdmin extends VSModelBackend
             return '';
         }
 
-        return '<script type="text/javascript">
+        return '<script>
         var $baseURL = \'' . BASE_URL . '\';
         var $path = \'' . VSRequest::get('vs') . '\';
         var $langCode = \'' . VSLanguagePublic::getInstance()->getLanguage()->getCode() . '\';

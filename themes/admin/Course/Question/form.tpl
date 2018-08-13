@@ -81,7 +81,7 @@
 
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
+
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>

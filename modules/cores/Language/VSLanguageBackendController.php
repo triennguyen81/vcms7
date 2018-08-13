@@ -428,11 +428,13 @@ class VSLanguageBackendController extends VSControllerBackend
         }
     }
 
-    public function index()
+    public function index() {}
+
+    public function all()
     {
         $languages = $this->model->getAll();
 
-        $this->view->make(array('languages' => $languages));
+        $this->view->render('Language/index', array('languages' => $languages));
     }
 
     public function postIndex()

@@ -241,5 +241,5 @@ $(document).ready(function() {
 	initVSSelect();
 });
 </script>
-{% include 'partials/rte.tpl' %}
+
 {% endif %}
