@@ -487,7 +487,10 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($product->getMetaKeyword());
             // Set canonical URL
-            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(VSRequest::vs(0) . '/detail/' . $product->getId()));
+            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(
+                VSRequest::vs(0) . '/detail/' . $product->getId(),
+                VSPath::NON_REDIRECT
+            ));
 
             // Increase view
             if (VSSetting::s(VSRequest::vs(0) . 'public_detail_view_tracking', 0)) {
