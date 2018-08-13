@@ -9,8 +9,23 @@
  * @since 7.4
  */
 
+use PHPHtmlParser\Dom;
+
 class VSHTML
 {
+    /**
+     * Load string with HTML format to DOM object.
+     * @param  string $html
+     * @return [type]       [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public static function domLoad($html = '') {
+        $dom = new Dom;
+        $dom->load($html);
+
+        return $dom;
+    }
+
     public static function clean($content = '', $pureTag = false) {
         $config = HTMLPurifier_Config::createDefault();
         if($pureTag) {

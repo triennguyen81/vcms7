@@ -26,7 +26,8 @@
         "jaybizzle/crawler-detect": "^1.2",
         "rmccue/requests": "^1.7",
         "ezyang/htmlpurifier": "^4.10",
-        "php-curl-class/php-curl-class": "^8.0"
+        "php-curl-class/php-curl-class": "^8.0",
+        "paquettg/php-html-parser": "^1.7"
     },
     "scripts": {
         "post-package-install": [
