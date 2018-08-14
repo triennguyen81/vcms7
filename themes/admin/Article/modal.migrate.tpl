@@ -26,7 +26,7 @@
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 </form>
-<script type="text/javascript">
+<script>
 $('#frm-migrate').submit(function(e){
     var $url = $(this).attr('action')+'&'+$('#form_multi_update_articles').serialize();
     $(this).attr('action',$url);
