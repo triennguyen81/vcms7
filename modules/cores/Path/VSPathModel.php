@@ -889,6 +889,7 @@ class VSPathModel extends VSPath
         if (false !== $destinationPath) {
             // ddd($destinationPath);
             $this->updateField($destinationPath->getId(), 'redirect', self::NON_REDIRECT);
+            $this->replaceContent();
             return $destinationPath;
         }
 
@@ -904,8 +905,26 @@ class VSPathModel extends VSPath
 
         $pathId = parent::add($dataPath);
         $path   = $this->getItem($pathId);
+        $this->replaceContent();
 
         return $path;
+    }
+
+    public function replaceContent($data) {
+        if(empty($data['replace'])) return;
+
+        try {
+            // Replacing content
+            $modelArticle = VSModel::load('Article');
+            $rowNumber = $modelArticle->replace($data['input_real'], $data['input_alias']);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
+                $data['input_real'], $data['input_alias'], $rowNumber
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
     }
 
     public function getConflictPaths($real = '', $alias = '')

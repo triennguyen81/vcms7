@@ -71,6 +71,10 @@ table .destination { font-weight: bold; color: #00a65a !important; }
                         <td><input id="chkAllPaths" type="checkbox" class="minimal" /></td>
                     </tr>
                     <tr>
+                        <td colspan="6" align="right">Sửa tất cả liên kết trong nội dung:</td>
+                        <td><input name="replace" type="checkbox" class="minimal" /></td>
+                    </tr>
+                    <tr>
                         <td colspan="7">
                             <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> Vui lòng cân nhắc kỹ trước khi thực hiện giải pháp trên để tránh lỗi chuyển hướng không như ý muốn hoặc chuyển hướng vòng tròn. Chỉ chọn <b>Xử lý</b> những đường dẫn mà bạn muốn cập nhật lại.</p>
                             <p class="help-block">- <b class="text-blue">Alias:</b> Đường dẫn ảo được thiết lập. </p>
