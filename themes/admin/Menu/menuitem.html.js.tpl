@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $(document).click(function(e){
     if($(e.target).closest('.dropdown-menu-items').length != 0
     || $(e.target).closest('.menu-dropdown').length != 0) return;

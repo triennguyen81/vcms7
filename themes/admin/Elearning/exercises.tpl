@@ -99,7 +99,7 @@
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
         $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
@@ -129,7 +129,7 @@ jQuery(function ($) {
 
 </script>
 
-<script type="text/javascript">
+<script>
 function setStatus(itemId, status, suffix) {
     blockPage();
 

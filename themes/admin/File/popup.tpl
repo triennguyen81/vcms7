@@ -202,7 +202,7 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#form_popup_multi_update_file', '#chk_all_file', '.chk_file');
 $vsAdmin.initCheckAll('#form_popup_multi_update_file_data', '#chk_all_file_data', '.chk_file_data');
 </script>

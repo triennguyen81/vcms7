@@ -30,7 +30,7 @@
 {% if SETTING.s('location_area_file_image' , '0') %}{% include 'File/Input/container.js.tpl' %}{% endif %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Location/list.areas.js.tpl' %}
-<script type="text/javascript">
+<script>
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 $(document).ready(function() {
     $vsAdmin.selectSearch({

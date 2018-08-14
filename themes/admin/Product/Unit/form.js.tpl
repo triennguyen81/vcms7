@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 var $productSearchData = {
     container: $('.select-product'),
     url: '{{ BASE_URL }}product/suggest',

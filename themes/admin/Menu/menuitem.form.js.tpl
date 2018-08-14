@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 {% if menuItem.getObjectType == 'Category' %}
 $vsAdmin.selectSearch({
     container: $('.menu-select-category'),

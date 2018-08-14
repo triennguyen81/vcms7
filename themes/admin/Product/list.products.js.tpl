@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	// Add products process
 	$('#add-products').click(function(){

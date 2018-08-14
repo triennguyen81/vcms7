@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	$(".input-tags").select2({
 		tags: true,

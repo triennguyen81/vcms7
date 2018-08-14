@@ -86,7 +86,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 // Filter button process
 $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-articles').find('.filter-input');

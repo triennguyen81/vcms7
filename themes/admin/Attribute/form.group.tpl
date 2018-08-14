@@ -142,7 +142,7 @@
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
-<script type="text/javascript">
+<script>
 $('#add-child').click(function(){
     var item = $('#children-container .child-item:first').clone();
     item.find('input').each(function(){ $(this).val('') });

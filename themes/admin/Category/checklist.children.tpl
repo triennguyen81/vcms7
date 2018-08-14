@@ -4,7 +4,7 @@
     {% if not row.isLeaf %}<i data-level="{{ level }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
 </li>
 {% endfor %}
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({

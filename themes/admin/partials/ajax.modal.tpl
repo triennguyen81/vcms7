@@ -16,7 +16,7 @@
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-<script type="text/javascript">
+<script>
 $('#modal-ajax').on('show.bs.modal', function (event) {
     var $button = $(event.relatedTarget); // Button that triggered the modal
     var $url = $button.data('url');

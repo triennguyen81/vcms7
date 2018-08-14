@@ -1,5 +1,5 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
-<script type="text/javascript">
+<script>
 // Initialize select search for user
 var $formUserSearchData = {
     container: $('.attendance-select-user'),

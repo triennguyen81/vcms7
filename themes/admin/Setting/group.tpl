@@ -36,13 +36,13 @@
 
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 var rteHeight = 200;
 </script>
 
 {% include 'File/Input/container.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.setting_number').bootstrapNumber();
 

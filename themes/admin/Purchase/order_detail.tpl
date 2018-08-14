@@ -79,7 +79,7 @@
     {% endif %}
 </table>
 {% endif %}
-<script type="text/javascript">
+<script>
     $('.vsnumber').autoNumeric('init');
 
     $('.deletePurchaseDetail').on('click', function(){

@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('.btn-cancel').click(function() {
     var id = $(this).attr('data-id');
     var url = "{{ MODULE_URL }}labelitem";

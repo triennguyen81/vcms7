@@ -90,7 +90,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     {% for question in questions %}
         $vsAdmin.initCheckAll('#form_multi_update_{{ question.getId }}', '#chkAllQuestion_{{ question.getId }}', '.chkQuestion');

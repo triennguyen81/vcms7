@@ -1,5 +1,5 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+<script>
 $('#warehouse-target-pos').change(function(){
     window.location.href = '{{ MODULE_URL }}target/'+$(this).val();
 });

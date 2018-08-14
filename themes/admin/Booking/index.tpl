@@ -68,15 +68,15 @@
 {% block custom_js %}
 
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#form_multi_update_bookings', '#chkAllBooking', '.chkBooking');
 </script>
 {% if view %}
-<script type="text/javascript">
+<script>
 $('#frm-project').modal('show');
 </script>
 {% endif %}
-<script type="text/javascript">
+<script>
     $( "#edit_info" ).click(function() {
        $('#frm-booking').modal('show');
     });

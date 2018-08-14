@@ -2,7 +2,7 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script src="{{ VENDOR_THEME_URL }}Chart.js/Chart.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $vsAdmin.activateMenu('pos/statistic');
     $vsAdmin.selectSearch({

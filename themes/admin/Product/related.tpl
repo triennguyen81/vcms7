@@ -69,7 +69,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 // Pagination trigger
 $('.paginate_button a').on('click',function(){
     var url = $(this).attr('href');

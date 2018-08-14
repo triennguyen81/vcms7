@@ -1,5 +1,5 @@
 {% include 'partials/slug.tpl' %}
-<script type="text/javascript">
+<script>
 // Reset form when modal hide
 $('#modal-warehouse-product').on('hide.bs.modal', function ($event) {
     $('#frm-warehouse-product').trigger('reset');
@@ -79,7 +79,7 @@ $('#frm-warehouse-product').validate({
 });
 </script>
 {% if SETTING.s('product_sku_auto_input',1) %}
-<script type="text/javascript">
+<script>
     // Make sku auto input
     var triggerSkuInput = false;
     $('#warehouse-product-title').change(function(){

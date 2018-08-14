@@ -117,7 +117,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     $vsAdmin.initCheckAll('#form_multi_update_courses', '#chkAllCourses', '.chkCourse');
 

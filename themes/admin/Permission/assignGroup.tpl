@@ -85,7 +85,7 @@
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 $('#box-new-assign').sticky({topSpacing: 60, zIndex: 999});
 $('.table input').on('ifUnchecked',(function() {
     var permissionId = $(this).val();

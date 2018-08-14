@@ -145,7 +145,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/date.picker.tpl' %}
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
     

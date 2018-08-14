@@ -14,7 +14,7 @@
     {% include 'Language/form.import.tpl' %}
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $('#modal-import').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var id = button.data('id') // Extract info from data-* attributes

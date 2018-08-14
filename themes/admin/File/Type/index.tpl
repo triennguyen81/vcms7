@@ -78,7 +78,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker-iconset-all.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#form_multi_update_type', '#chkAllType', '.chkType');
 $(document).ready(function() {
     $('#file-type-icon').iconpicker('setIcon', '{{ type.getIcon }}');

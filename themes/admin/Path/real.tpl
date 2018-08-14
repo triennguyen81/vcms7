@@ -55,7 +55,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $('#radio_new').change(function() {
     if($(this).is(':checked')) {
         $('#input_new').focus();

@@ -1,7 +1,7 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $vsAdmin.selectSearch({
         container: $('#warehouse-tracking-view-warehouse'),

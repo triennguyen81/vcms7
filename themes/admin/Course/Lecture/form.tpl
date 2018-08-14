@@ -115,6 +115,6 @@
 {% block custom_js %}
 
 {% include 'partials/stick_button_save.js.tpl' %}
-<script type="text/javascript">
+<script>
 </script>
 {% endblock %}

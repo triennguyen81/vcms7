@@ -83,7 +83,7 @@
 <div id="admin-bar-collapse" style="display: none;">
     <a class="admin-bar-toggle" href="#" title="{% lang noedit admin_bar_expand_title = 'Mở rộng admin bar' %}"><i class="fa fa-bars"></i></a>
 </div>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     adminBarInit();
 });

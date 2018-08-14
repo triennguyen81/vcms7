@@ -57,7 +57,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 function setStatus(itemId, status, suffix) {
     blockPage();
 
@@ -88,7 +88,7 @@ function setStatus(itemId, status, suffix) {
 
 </script>
 
-<script type="text/javascript">
+<script>
 $('#modal-confirm').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var objid = button.data('objid') // Extract info from data-* attributes

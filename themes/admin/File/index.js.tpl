@@ -1,6 +1,6 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
-<script type="text/javascript">
+<script>
 blockPage();
 
 var $page = 1;

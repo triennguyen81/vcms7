@@ -1,7 +1,7 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
-<script type="text/javascript">
+<script>
 // For date range
 $('#pos-sale-view-date').daterangepicker({
     maxDate: new Date,

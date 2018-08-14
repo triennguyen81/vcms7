@@ -99,7 +99,7 @@
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
         $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');

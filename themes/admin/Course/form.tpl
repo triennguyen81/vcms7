@@ -120,7 +120,7 @@
 {% set data = course %}
 {% include 'Category/checklist.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     new AutoNumeric.multiple('.vsnumber', {
         decimalPlaces: {{ SETTING.s('course_price_number_decimal', 0) }}

@@ -30,7 +30,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
   setInterval(function(){
     $(location).attr('href', '{{ MODULE_URL }}import/{{ REQUEST.vs(2) }}&quantity={{ REQUEST.get('quantity') }}&refresh=10');

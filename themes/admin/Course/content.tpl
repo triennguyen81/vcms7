@@ -123,7 +123,7 @@
 {% include 'partials/editable.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-<script type="text/javascript">
+<script>
 var $options = {
     placeholderClass: 'section-item-placeholder',
     hintClass: 'section-item-hint',

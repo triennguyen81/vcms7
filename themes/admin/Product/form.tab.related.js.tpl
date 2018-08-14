@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 // Trigger add product function
 $('#product_related').on('click','.add-related-product',function(){
     var itemIds = $('#related-product-items')

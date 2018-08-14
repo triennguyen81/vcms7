@@ -65,7 +65,7 @@
   <!-- datepicker -->
   <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
   <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/pages/dashboard.js"></script>
-  <script type="text/javascript">
+  <script>
   $.widget.bridge('uibutton', $.ui.button);
   var rteHeight = 200;
   </script>

@@ -116,7 +116,7 @@
 
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 function refreshTaskProgressing() {
     /*$vsAdmin.get('{{ MODULE_URL }}showTaskProgressing', {
         success: function($response) {

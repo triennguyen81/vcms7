@@ -1,5 +1,5 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-ui/jquery-ui.min.js"></script>
-<script type="text/javascript">
+<script>
 var $currentMapId = {{ map.getId }};
 /**
  * Initialize script

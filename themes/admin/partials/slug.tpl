@@ -1,6 +1,6 @@
 <!-- jQuery.filer -->
 <script src="{{ VENDOR_THEME_URL }}TypeWatch/jquery.typewatch.js"></script>
-<script type="text/javascript">
+<script>
 function doSlug(){
 	if($isSlugModified) return;
 

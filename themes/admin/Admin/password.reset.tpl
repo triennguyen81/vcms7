@@ -48,7 +48,7 @@
 <!-- /.login-box -->
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 // Reload captcha
 $('#reload-captcha').click(function(e){
     $.get("{{ MODULE_URL }}captcha", function(data, status){

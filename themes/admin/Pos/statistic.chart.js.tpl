@@ -1,5 +1,5 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.string.js"></script>
-<script type="text/javascript">
+<script>
 // Get context with jQuery - using jQuery's .get() method.
 var salesChartCanvas = $('#salesChart').get(0).getContext('2d');
 // This will get the first returned node in the jQuery collection.

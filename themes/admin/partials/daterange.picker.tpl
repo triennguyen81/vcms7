@@ -8,7 +8,7 @@
 {% if LANG.getContentLanguage.getCode != 'en' %}
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/locales/bootstrap-datepicker.{{ LANG.getContentLanguage.getCode }}.js"></script>
 {% endif %}
-<script type="text/javascript">
+<script>
 function initDateRangePicker($container,$pickers) {
 	$container.datepicker({
 		inputs: $pickers,

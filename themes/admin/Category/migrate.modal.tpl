@@ -32,7 +32,7 @@
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 </form>
-<script type="text/javascript">
+<script>
 $('#modal-migrate').on('show.bs.modal', function (event) {
     var $url = "{{ MODULE_URL }}modules";
     $.get($url)

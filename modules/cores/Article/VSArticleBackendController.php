@@ -37,6 +37,26 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
+    public function postReplace() {
+        $from = $this->request->post('from');
+        $to = $this->request->post('to');
+
+        try {
+            $this->model->start();
+            $rowNumber = $this->model->replace($from, $to);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
+                $from, $to, $rowNumber
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+        VSRedirect::to(VSRequest::referrer());
+    }
+
     public function suggest()
     {
         $keyword = $this->request->get('keyword');

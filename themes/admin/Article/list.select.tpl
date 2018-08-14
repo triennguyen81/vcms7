@@ -82,7 +82,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 {% set ignoreIds = '' %}
 {% for id in filters.ignore_ids %}
     {% set ignoreIds = ignoreIds ~ '&ignore_article_ids[]=' ~ id %}

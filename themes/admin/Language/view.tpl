@@ -36,7 +36,7 @@
 {% include 'partials/confirm.tpl' %}
 {% set languageid = language.getId %}
 {% include 'Language/saveitem.js.tpl' %}
-<script type="text/javascript">
+<script>
 function viewgroup(group) {
     url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
     $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})

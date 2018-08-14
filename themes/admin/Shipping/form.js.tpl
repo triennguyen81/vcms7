@@ -16,7 +16,7 @@
     
 {% endif %}
 {% include 'partials/daterange.picker.tpl' %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     // Initialize for special price start and end date
     initDateRangePicker($(".special-container"),$('.special-picker'));
@@ -68,7 +68,7 @@ $(document).ready(function() {
 </script>
 {% if not shipping.getId %}
     {% if SETTING.s('shipping_sku_auto_input',1) %}
-    <script type="text/javascript">
+    <script>
         // Make sku auto input
         var triggerSkuInput = false;
         $('#shipping-title').change(function(){

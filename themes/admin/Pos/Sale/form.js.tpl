@@ -1,6 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+<script>
 $(".datepicker").datepicker({
     format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}",
     endDate: 'now'

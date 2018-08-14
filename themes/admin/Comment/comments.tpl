@@ -46,7 +46,7 @@
     </div>
     </form>
 </div>
-<script type="text/javascript">
+<script>
 $("#frm-comment").submit(function() {
     event.preventDefault();
     var $form = $( this ),

@@ -131,7 +131,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#form_multi_update_emails', '#chkAllEmails', '.chkEmail');
 
 $('.chkEmail').on('ifChecked',function(event){

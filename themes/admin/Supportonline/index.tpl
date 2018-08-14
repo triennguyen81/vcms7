@@ -79,11 +79,11 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if edit or error %}
-<script type="text/javascript">
+<script>
 $('#frm-support').modal('show');
 </script>
 {% endif %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll();
 </script>
 {% endblock %}

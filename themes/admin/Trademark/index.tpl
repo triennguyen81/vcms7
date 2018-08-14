@@ -145,7 +145,7 @@
 {% include 'partials/slug.tpl' %}
 {% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
         $vsAdmin.initCheckAll('#form_multi_update_trademarks', '#chkAllTrademarks', '.chkTrademark');

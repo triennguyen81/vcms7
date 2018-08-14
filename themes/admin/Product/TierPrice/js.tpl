@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('body').on('click','.remove-price',function(){
     var $html = $(this).parent().parent();
 

@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('.is-default').on('ifChecked ifUnchecked',function(e){
     if(e.type == 'ifChecked') {
         var $url = '{{ MODULE_URL }}setdefault';

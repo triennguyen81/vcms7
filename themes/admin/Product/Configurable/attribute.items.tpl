@@ -14,7 +14,7 @@
         <input type="checkbox" name="attribute_{{ attribute.getId }}[]" class="attribute-item" value="{{ attributeItem.getId }}" /> {{ attributeItem.getTitle }}
     </div>
     {% endfor %}
-    <script type="text/javascript">
+    <script>
     $('input[type="checkbox"].attribute-item').iCheck({
         checkboxClass: 'icheckbox_minimal-blue'
     });

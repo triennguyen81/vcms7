@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 {% if not isSingleUser %}
 $(document).ready(function(){
     $vsAdmin.selectSearch({

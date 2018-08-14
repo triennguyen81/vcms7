@@ -91,7 +91,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'Purchase/form.js.tpl' %}
-<script type="text/javascript">
+<script>
 
     $('#stores_id').on('change',function(){
         blockPage();

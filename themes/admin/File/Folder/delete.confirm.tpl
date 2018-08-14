@@ -31,7 +31,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 // Apply select2 remote search
 $(document).ready(function(){
     $vsAdmin.selectSearch({

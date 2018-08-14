@@ -14,7 +14,7 @@
 </tr>
 </script>
 
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
        

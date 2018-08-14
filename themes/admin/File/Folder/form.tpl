@@ -6,7 +6,7 @@
 </div>
 <p id="folder-name-message" class="text-red"></p>
 <!-- <p><a id="folder-advance-link" href="#">Thêm tuỳ chọn</a></p> <div id="folder-advance" class="row" style="display: none;"> <div class="col-md-12">Test</div> </div> -->
-<script type="text/javascript">
+<script>
     // $('#folder-advance-link').on('click', function(){
     //     $('#folder-advance').show('slow');
     // });

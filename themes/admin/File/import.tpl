@@ -28,7 +28,7 @@
     </div>
 </div>
 </form>
-<script type="text/javascript">
+<script>
 initVSSelect();
 //iCheck for checkbox and radio inputs
 $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({

@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('body').on('ifChecked ifUnchecked','.category-autosave',function(e){
     var $categoryId = $(this).data('id');
     var $object = $(this).data('object');

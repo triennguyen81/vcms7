@@ -116,7 +116,7 @@
 
 {% block custom_js %}
 
-<script type="text/javascript">
+<script>
 $(document).on('click', '#list-selected .close', function() {
     $vsAdmin.post('{{ MODULE_URL }}unselect', {
         data: {

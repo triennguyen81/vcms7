@@ -34,7 +34,7 @@
 {% include 'partials/rte.tpl' %}
 <!-- Global js -->
 
-<script type="text/javascript">
+<script>
 var $baseURL = '{{ BASE_URL }}';
 var $moduleURL = '{{ MODULE_URL }}';
 var $languageCode = '{{ LANG.getLanguage.getCode }}';

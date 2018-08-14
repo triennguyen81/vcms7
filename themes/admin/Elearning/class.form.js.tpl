@@ -1,7 +1,7 @@
 
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 
-<script type="text/javascript">
+<script>
 // Add articles process
 $('.add-users').click(function(){
     var $itemIds = $('#user-list').find('input[name="ignore_user_ids[]"]');
@@ -25,7 +25,7 @@ $('.add-exercises').click(function(){
 });
 </script>
 
-<script type="text/javascript">
+<script>
 	$(document).ready(function(){
 	    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 	});
@@ -100,7 +100,7 @@ $('.add-exercises').click(function(){
 </script>
 
 {% include 'partials/date.picker.tpl' %}
-<script type="text/javascript">
+<script>
 {% set langCode = Lang.getContentLanguage.getCode %}
 jQuery(function ($) {
     $(document).ready(function() {

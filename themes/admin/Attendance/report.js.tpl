@@ -1,6 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
-<script type="text/javascript">
+<script>
 // Initialize select search for user and product
 var $userIgnoreIds = '{{ (pos.users|keys)|join(',') }}';
 var $userSearchData = {

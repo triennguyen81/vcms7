@@ -1,6 +1,6 @@
 <!-- Tinymce -->
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
-<script type="text/javascript">
+<script>
 if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
     menubar: {{ SETTING.s(REQUEST.vs(0)~'_rte_use_menubar', 1)?'true':'false' }},

@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	$('.chkFile, #chkAllFile').iCheck({
         checkboxClass: 'icheckbox_square-blue',

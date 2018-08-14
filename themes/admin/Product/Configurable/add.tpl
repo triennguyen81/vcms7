@@ -32,7 +32,7 @@
         </div>
     </div>
 </form>
-<script type="text/javascript">
+<script>
 initVSSelect();
 $('#attribute-group').change(function() {
     // Trigger first time selected

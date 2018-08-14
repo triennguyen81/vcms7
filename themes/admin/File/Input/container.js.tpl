@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('body').on('click', '.file-visible', function($event){
     var $fileDataId = $(this).data('id');
     var $target = $(this);

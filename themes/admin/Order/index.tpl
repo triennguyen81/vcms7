@@ -68,7 +68,7 @@
 {% if SETTING.s('order_allow_export',0) %}{% include 'Order/export.form.tpl' %}{% endif %}
 {% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
-<script type="text/javascript">
+<script>
 {% if REQUEST.get('page') is empty or REQUEST.get('page') < 2 %}
 var $timer = setInterval(function(){ refreshOrder(); },$('#refresh').val()*1000);
 $('#refresh').change(function(){

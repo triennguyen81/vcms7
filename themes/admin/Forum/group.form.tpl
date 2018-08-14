@@ -44,7 +44,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/ajax.modal.tpl'%}
-<script type="text/javascript">
+<script>
     // Add articles process
     $('.add-users').click(function(){
         var $itemIds = $('#user-list').find('input[name="ignore_user_ids[]"]');

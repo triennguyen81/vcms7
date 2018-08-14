@@ -49,7 +49,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $("#frm-category-delete").validate({
     rules: {
         destination: {

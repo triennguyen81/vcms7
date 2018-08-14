@@ -4,7 +4,7 @@
 {% endif %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Menu/menuitem.html.js.tpl' %}
-<script type="text/javascript">
+<script>
 // Drag & drop
 var $options = {
     placeholderClass: 'menu-item-placeholder',
@@ -43,7 +43,7 @@ var $options = {
 };
 $('#menu-items').sortableLists( $options );
 </script>
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
 $vsAdmin.initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 

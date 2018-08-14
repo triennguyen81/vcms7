@@ -98,7 +98,7 @@
         
         {% include 'partials/date.picker.tpl' %}
         {% include 'partials/stick_button_save.js.tpl' %}
-        <script type="text/javascript">
+        <script>
             // $('#list_files_banner').on('select','.image-autosave',function(){
             //     updateTime($(this));
             // });

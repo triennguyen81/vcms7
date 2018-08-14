@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 /** Filter functions **/
 $('#no-filter').on('ifChecked', function(e){
     $('#attribute-filter').hide('slow');

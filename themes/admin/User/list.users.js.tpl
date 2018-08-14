@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 // Add products process
 $('#add-users').click(function(){
     var $itemIds = $('#{{ userContainerId }}').find('input[name="ignore_user_ids[]"]');

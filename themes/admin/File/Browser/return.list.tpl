@@ -97,7 +97,7 @@
 {% endif %}
 {% endfor %}
 {% if isReload %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheck();
 </script>
 {% endif %}

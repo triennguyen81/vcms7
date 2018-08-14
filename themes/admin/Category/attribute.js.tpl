@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 {% if attributeSets is not empty %}
 $('#select-attribute-group').change(function() {
     blockPage();

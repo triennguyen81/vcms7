@@ -119,7 +119,7 @@
     </form>
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	initSettingsFieldType();
 

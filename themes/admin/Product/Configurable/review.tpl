@@ -52,7 +52,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 // Trigger form submit
 $('#frm-create-configurable-product').submit(function(e){
     var $url = $(this).attr('action');

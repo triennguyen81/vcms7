@@ -11,7 +11,7 @@
     {% set articleContainerId = "article-list" %}
     {% include 'Article/list.articles.js.tpl' %}
 
-<script type="text/javascript">
+<script>
 $('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
@@ -37,7 +37,7 @@ $('#article-list').on('click','.remove-article',function(){
     {% set productContainerId = "product-list" %}
     {% include 'Product/list.products.js.tpl' %}
 
-<script type="text/javascript">
+<script>
 $('#product-list').on('click','.remove-product',function(){
     var $articleItem = $(this).parents('.product-item');
     {% if data.getId %}
@@ -63,7 +63,7 @@ $('#product-list').on('click','.remove-product',function(){
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('#date_choose').change(function() {
         if($(this).is(':checked')) {

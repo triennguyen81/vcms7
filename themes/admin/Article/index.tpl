@@ -37,12 +37,15 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang article_list = 'Danh sách Bài viết' %}</h3>
             <div class="pull-right">
-                {% hasperm 'full' %}
                 <div class="btn-group">
+                    {% hasperm 'article/full' %}
+                    <button data-toggle="modal" data-target="#modal-replace" class="btn btn-default" type="button" title="{% lang noedit article_replace_content = "Thay thế nội dung" %}"><i class="fa fa-terminal"></i></button>
+                    {% endperm %}
+                    {% hasperm 'full' %}
                     <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
                     <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
+                    {% endperm %}
                 </div>
-                {% endperm %}
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
                         <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
@@ -259,8 +262,11 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% hasperm 'article/full' %}
+{% include 'Article/modal.replace.tpl' %}
+{% endperm %}
 {% hasperm 'full' %}
-{% include 'Article/migrate.modal.tpl' %}
+{% include 'Article/modal.migrate.tpl' %}
 {% include 'Path/reset.modal.tpl' %}
 {% endperm %}
 {% include 'partials/daterange.picker.tpl' %}
@@ -270,7 +276,7 @@
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% endif %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
         $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');

@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 var rteHeight = 150;
 $('.seo-position-autosave').change(function() {
     var $achieveId = $(this).data('id');

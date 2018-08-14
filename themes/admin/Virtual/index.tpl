@@ -6,7 +6,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
-<script type="text/javascript">
+<script>
 $('#frm-import').submit(function(){
     if($('#import-file').val()=='') {
         $('#file-msg').html("{% lang language_import_file_empty = "Bạn chưa chọn file nào để upload" %}");

@@ -1,6 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
-<script type="text/javascript">
+<script>
 // For date range
 $('#accounting-view-date').daterangepicker({
     maxDate: new Date,

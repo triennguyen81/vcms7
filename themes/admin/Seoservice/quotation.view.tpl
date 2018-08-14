@@ -112,7 +112,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $('.position-check-item').on('ifChecked ifUnchecked', function() {
     window.location.href = '{{ MODULE_URL }}viewquotation/{{ website.getId }}/{{ quotationTime }}/&'+$('.position-check-item').serialize();
 });

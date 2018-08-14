@@ -75,7 +75,7 @@
 {% endblock %}
 {% block custom_js %}
 
-<script type="text/javascript">
+<script>
 
 $(document).ready(function(){
     $(".cost_show").click(function(){

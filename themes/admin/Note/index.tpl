@@ -32,7 +32,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
-<script type="text/javascript">
+<script>
 tinymce.init({ selector: 'textarea.vcms-note', menubar: false, statusbar: false });
 $('#frm-add-list').submit(function(e) {
     $.post($(this).attr('action'),$(this).serialize())

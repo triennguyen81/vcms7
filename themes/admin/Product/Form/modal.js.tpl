@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $vsAdmin.makeSelectOnEnter();
 // Reset form when modal hide
 $('#modal-product').on('hide.bs.modal', function ($event) {
@@ -79,7 +79,7 @@ $('#frm-product').validate({
 });
 </script>
 {% if SETTING.s('product_sku_auto_input',1) %}
-<script type="text/javascript">
+<script>
     // Make sku auto input
     var triggerSkuInput = false;
     $('#product-title').change(function(){

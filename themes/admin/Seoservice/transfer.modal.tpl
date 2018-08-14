@@ -44,7 +44,7 @@
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 </form>
-<script type="text/javascript">
+<script>
 $('#modal-client-transfer').on('show.bs.modal', function (e) {
     var $modal = $(this);
     var $button = $(e.relatedTarget); // Button that triggered the modal

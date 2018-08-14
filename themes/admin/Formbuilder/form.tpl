@@ -244,7 +244,7 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'Filter/form.js.tpl' %}
-<script type="text/javascript">
+<script>
 {# Script for editing #}
 {% if filter.getId %}
 $('.item-autosave').change(function(){

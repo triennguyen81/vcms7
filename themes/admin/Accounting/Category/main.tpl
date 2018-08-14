@@ -42,7 +42,7 @@
 {% endif %}
 {% include 'Category/list.categories.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 $("#frm").validate({
     rules: {
         title: {

@@ -1,5 +1,5 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-<script type="text/javascript">
+<script>
 // Drag & drop
 var options = {
     placeholderClass: 'menu-item-placeholder',

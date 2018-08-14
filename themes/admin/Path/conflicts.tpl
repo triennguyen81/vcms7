@@ -93,7 +93,7 @@ table .destination { font-weight: bold; color: #00a65a !important; }
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#frm-conflict', '#chkAllPaths', '.chkPath');
 </script>
 {% endblock %}

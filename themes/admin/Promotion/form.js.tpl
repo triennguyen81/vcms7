@@ -12,7 +12,7 @@
 {# List user javascript #}
 {% set userContainerId = "user-list" %}
 {% include 'User/list.users.js.tpl' %}
-<script type="text/javascript">
+<script>
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
 

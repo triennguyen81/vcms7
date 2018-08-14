@@ -5,7 +5,7 @@
     padding: 10px;
 }
 </style>
-<script type="text/javascript">
+<script>
 $('#menu-method').on('change',function() {
     var cUrl = '{{ REQUEST.vs() }}';
     var method = $(this).val();

@@ -1,6 +1,6 @@
 <!-- Datepicker -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
-<script type="text/javascript">
+<script>
 {% set langCode = Lang.getContentLanguage.getCode %}
 jQuery(function ($) {
     $(document).ready(function() {

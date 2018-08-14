@@ -39,7 +39,7 @@
 <!-- /.login-box -->
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $("#frm").validate({
     rules: {
         password: {

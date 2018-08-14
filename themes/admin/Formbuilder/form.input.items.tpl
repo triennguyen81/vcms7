@@ -283,7 +283,7 @@
 </div>
 
 {% if callByAjax is defined %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	initVSBox();
 	$vsAdmin.initCheck();

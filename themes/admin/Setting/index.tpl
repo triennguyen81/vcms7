@@ -58,7 +58,7 @@
 </div><!-- .col-md-8 -->
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.quick_update_single').click(function(){
         blockPage();

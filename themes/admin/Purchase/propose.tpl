@@ -103,7 +103,7 @@
 </tr>
 </script>
 
-<script type="text/javascript">
+<script>
     $('#stores_id').on('change',function(){
         blockPage();
         var store = $(this).val();

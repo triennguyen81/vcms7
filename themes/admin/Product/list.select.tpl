@@ -90,7 +90,7 @@
 }
 </style>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+<script>
 $('.vsnumber').autoNumeric('init');
 // Filter button process
 $('#btn-filter').click(function(){

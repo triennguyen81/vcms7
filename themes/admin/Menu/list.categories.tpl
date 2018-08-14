@@ -8,7 +8,7 @@
 {% endfor %}
 </ul>
 {% if loadScript %}
-<script type="text/javascript">
+<script>
 //iCheck for checkbox and radio inputs
 $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     checkboxClass: 'icheckbox_minimal-blue',

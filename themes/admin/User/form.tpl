@@ -151,7 +151,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 {% if data.getId %}
 $('.group-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';

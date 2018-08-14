@@ -1,7 +1,7 @@
 <script src="{{ VENDOR_THEME_URL }}moment/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-daterangepicker/daterangepicker.js"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.url.js"></script>
-<script type="text/javascript">
+<script>
 $vsAdmin.initSelect();
 // Initialize select search for user and product
 var $userIgnoreIds = '{{ (pos.users|keys)|join(',') }}';

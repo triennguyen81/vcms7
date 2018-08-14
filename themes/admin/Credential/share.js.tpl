@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $vsAdmin.initSelect();
 // Initialize select search for user and product
 var $userIgnoreIds = '{{ (pos.users|keys)|join(',') }}';

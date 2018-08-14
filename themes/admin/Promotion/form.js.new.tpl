@@ -1,5 +1,5 @@
 {% include 'partials/slug.tpl' %}
-<script type="text/javascript">
+<script>
 initPromotionValueType('#promotion-value-type');
 initPromotionType('#promotion-type');
 initPromotionCouponCode('#promotion-coupon-code-type');

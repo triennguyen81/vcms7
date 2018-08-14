@@ -6,7 +6,7 @@
 	</span>
 </div>
 
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	$('#coupon_code').focus();
 

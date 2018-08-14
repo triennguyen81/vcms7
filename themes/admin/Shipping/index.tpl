@@ -147,7 +147,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#form_multi_update_shippings', '#chkAllShippings', '.chkShipping');
 
 var callbackShippingMultiDelete = function() {

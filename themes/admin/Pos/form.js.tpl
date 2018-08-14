@@ -1,6 +1,6 @@
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.string.js" type="text/javascript"></script>
-<script type="text/javascript">
+<script>
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 // Initialize select search for user and product
 var $userIgnoreIds = '{{ (pos.users|keys)|join(',') }}';

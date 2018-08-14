@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 /**
  * For quick edit form. Save button process.
  */

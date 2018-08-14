@@ -19,7 +19,7 @@
     " type="submit" title="{{ LANG.t('global_save', 'Lưu') }}">{{ LANG.t('global_save', 'Lưu') }}</button>
 </div>
 
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	$('#file_title').focus();
 

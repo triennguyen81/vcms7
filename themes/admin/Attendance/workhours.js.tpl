@@ -1,5 +1,5 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-timepicker/js/bootstrap-timepicker.min.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.workhour-time').timepicker({
         showMeridian: false

@@ -14,7 +14,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 /* Generate secure */
 $('#generate-btn').click(function(){
     var $url = '{{ MODULE_URL }}generatesecure';

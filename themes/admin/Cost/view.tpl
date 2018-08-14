@@ -17,7 +17,7 @@
     </div>
     {% endfor %}
 </div>
-<script type="text/javascript">
+<script>
     $('.vsnumber').autoNumeric('init');
 </script>
 {% else %}

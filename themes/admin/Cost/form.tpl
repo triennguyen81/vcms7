@@ -101,7 +101,7 @@
 {% endblock %}
 {% block custom_js %}
 
-<script type="text/javascript">
+<script>
 $('#frm').submit(function(){
         $('.vsnumber').each(function(){
             $(this).val($(this).autoNumeric('get'));
@@ -119,7 +119,7 @@ $(document).ready(function(){
 });
 </script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
 $('.vsnumber').autoNumeric('init');
     $(document).ready(function() {
@@ -147,14 +147,14 @@ $('.vsnumber').autoNumeric('init');
 });
 
 </script>
-<script type="text/javascript">
+<script>
     $(document).ready(function(){
     $("body").on("click",".delete_costs",function(){
         $(this).parent().parent().remove();
     });
 })
 </script>
-<script type="text/javascript">
+<script>
     $(".costs_delete").click(function(){
         cost_id=$(this).attr('data-cost');
         label_id=$("#label_id").val();

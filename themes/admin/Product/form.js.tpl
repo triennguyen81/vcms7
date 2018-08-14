@@ -8,7 +8,7 @@
     {% set items = product.articles %}
     {% set objectId = product.getId %}
     {% include 'Article/list.articles.js.tpl' %}
-<script type="text/javascript">
+<script>
 /*$('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
@@ -38,7 +38,7 @@
 {# Product option. Only grouped product don't have option #}
 {% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
-<script type="text/javascript">
+<script>
 // Process before sumitting
 $('#frm-product').submit(function(){
     // Remove template
@@ -81,7 +81,7 @@ $('#frm-product').submit(function(){
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
     {% include 'Tag/input.js.tpl' %}
 {% endif %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     // Initialize for special price start and end date
     initDateRangePicker($(".special-container"),$('.special-picker'));
@@ -165,7 +165,7 @@ $(document).ready(function(){
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
     {% if SETTING.s('product_sku_auto_input',1) %}
-    <script type="text/javascript">
+    <script>
         // Make sku auto input
         var triggerSkuInput = false;
         $('#product-title').change(function(){

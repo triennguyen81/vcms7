@@ -1,6 +1,6 @@
 {% include 'Profile/form.modal.tpl' %}
 {% include 'Profile/form.modal.js.tpl' %}
-<script type="text/javascript">
+<script>
 // Select2 remote search config for deliver
 var $deliverSearchData = {
     container: $('.warehouse-deliver'),

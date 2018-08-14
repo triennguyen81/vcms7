@@ -19,7 +19,7 @@
     {% set productContainerId = "product-list" %}
     {% include 'Product/list.products.js.tpl' %}
 
-<script type="text/javascript">
+<script>
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
     {% if article.getId %}
@@ -46,7 +46,7 @@ $('#product-list').on('click','.remove-product',function(){
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.ch-count').keyup(function(){
         var $id = $(this).attr('id');

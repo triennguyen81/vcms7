@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('body').on('ifChecked ifUnchecked','.area-autosave',function(e){
     var $areaId = $(this).data('id');
     var $object = $(this).data('object');

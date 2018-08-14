@@ -81,7 +81,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 $vsAdmin.initCheckAll('#frm-business-list','#chkAllBusinesses', '.chkBusiness');
 </script>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% include 'partials/ajax.modal.tpl' %}
-<script type="text/javascript">
+<script>
 // Tabbing
 $vsAdmin.tabs($('#credential-tab'));
 $vsAdmin.initCheckAll('#form_multi_update_cres', '#chkAllCres', '.chkCre');

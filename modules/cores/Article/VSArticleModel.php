@@ -33,6 +33,24 @@ class VSArticleModel extends VSModelBackend
     public $virtualFilter = true;
 
     /**
+     * Replace all content.
+     * @param  string $from
+     * @param  string $to
+     * @return integer - Number of articles affected.
+     */
+    public function replace($from = '', $to = '') {
+        if(empty($from)) {
+            throw new VSException('Bạn chưa nhập vào nội dung cần thay thế', 'article_replace_empty_from');
+        }
+
+        $sql = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'content = REPLACE('
+            .$this->_fieldPrefix.'content,?,?)';
+        $result = $this->query($sql,[$from, $to]);
+
+        return $result;
+    }
+    /**
      * For product suggestion.
      * @param  string  $keyword
      * @param  string  $ignoreIds

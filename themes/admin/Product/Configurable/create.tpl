@@ -40,7 +40,7 @@
         </div>
     </div>
 </form>
-<script type="text/javascript">
+<script>
 initVSSelect();
 var $checkedAttributeItemCount = 0;
 $('#configurable-attributes').on("ifChecked ifUnchecked",'.attribute-item', function(e) {

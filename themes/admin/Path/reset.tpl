@@ -5,7 +5,7 @@
 {% block body %}
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
   setInterval(function(){
     $(location).attr('href', '{{ MODULE_URL }}reset&module={{ module }}&page={{ page+1 }}');

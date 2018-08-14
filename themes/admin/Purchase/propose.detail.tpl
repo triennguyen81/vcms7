@@ -28,6 +28,6 @@
         <td align="right" class="vsnumber">{{total}}</td>
     </tr>
 </table>
-<script type="text/javascript">
+<script>
     $('.vsnumber').autoNumeric('init');
 </script>

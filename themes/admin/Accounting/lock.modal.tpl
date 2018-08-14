@@ -19,7 +19,7 @@
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-<script type="text/javascript">
+<script>
 $('#modal-accounting-lock').on('show.bs.modal', function (e) {
     var $modal = $(this);
     var $button = $(e.relatedTarget); // Button that triggered the modal

@@ -1,5 +1,5 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-number/jquery.number.min.js"></script>
-<script type="text/javascript">
+<script>
 // Trigger select files to uploads
 $('#file-upload').change(function(){
 	var $input = document.getElementById("file-upload");
