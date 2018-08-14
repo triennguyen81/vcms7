@@ -130,21 +130,18 @@ class VSTagPublicModel extends VSTag
     {
         $tag = $this->getBySlug($slug);
 
-        $objModel   = VSModel::load($moduleName);
-        $tblName    = $objModel->getTableName();
-        $primaryKey = $objModel->getPrimaryKey();
+        $modelObj   = VSModel::load($moduleName);
+        $tblName    = $modelObj->getTableName();
+        $primaryKey = $modelObj->getPrimaryKey();
+        $fieldPrefix = $modelObj->getFieldPrefix();
 
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
             RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
-            WHERE tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
+            WHERE c.'.$fieldPrefix.'status = 1 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
             AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName);
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
-        $contents = array();
-        foreach ($data as $k => $v) {
-            $item                     = $objModel->parseEntity($v);
-            $contents[$item->getId()] = $item;
-        }
+        $contents = $modelObj->parseEntities($data);
 
         return $contents;
     }

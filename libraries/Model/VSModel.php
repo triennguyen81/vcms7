@@ -100,6 +100,13 @@ class VSModel
     }
 
     /**
+     * Get field prefix for tag module to get object.
+     * @return string
+     */
+    public function getFieldPrefix() {
+        return $this->_fieldPrefix;
+    }
+    /**
      * Get primary key property
      * @return string
      */

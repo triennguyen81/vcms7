@@ -19,6 +19,8 @@ VSDateTimeZone::setDefault($timeZone);
 $startTime = microtime();
 function td()
 {
+    if(empty($_GET['test'])) return;
+
     global $startTime;
     echo ((microtime() - $startTime) * 1000);
     exit();
