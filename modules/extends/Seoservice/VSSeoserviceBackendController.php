@@ -375,14 +375,14 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $excel->setActiveSheetIndex(0)
                 ->setCellValue('A' . $rowCount, $rowCount - 1)
                 ->setCellValue('B' . $rowCount, $price->keyword()->getKeyword())
-                ->setCellValue('C' . $rowCount, VSNumber::format($price->getVolume()))
-                ->setCellValue('D' . $rowCount, VSNumber::format($price->getCpc()))
+                ->setCellValue('C' . $rowCount, $price->getVolume())
+                ->setCellValue('D' . $rowCount, $price->getCpc())
                 ->setCellValue('E' . $rowCount, $price->getDifficulty() * 2)
                 ->setCellValue('F' . $rowCount, $price->getPosition())
-                ->setCellValue('G' . $rowCount, VSNumber::format($price->getPositionPrice()))
-                ->setCellValue('H' . $rowCount, VSNumber::format($price->maintainPrice()))
-                ->setCellValue('I' . $rowCount, VSNumber::format($price->priceAtPosition(5)))
-                ->setCellValue('J' . $rowCount, VSNumber::format($price->maintainPrice(5)));
+                ->setCellValue('G' . $rowCount, $price->getPositionPrice())
+                ->setCellValue('H' . $rowCount, $price->maintainPrice())
+                ->setCellValue('I' . $rowCount, $price->priceAtPosition(5))
+                ->setCellValue('J' . $rowCount, $price->maintainPrice(5));
             $rowCount++;
         }
 
