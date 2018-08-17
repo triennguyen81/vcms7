@@ -668,7 +668,7 @@ class VSProductPublicController extends VSControllerPublic
     private function __buildFilterPath($filters = array())
     {
         $path   = '';
-        $ignore = array('visibility', 'sort', 'limit');
+        $ignore = ['visibility', 'sort', 'limit','paging'];
         foreach ($filters as $key => $filter) {
             if (in_array($key, $ignore)) {
                 continue;
@@ -677,7 +677,7 @@ class VSProductPublicController extends VSControllerPublic
             if (is_array($filter)) {
                 $path .= '/' . $key . ':' . VSString::implode(',', $filter);
             } else {
-                $path .= '/' . $key . ':' . $filter;
+                $path .= '/' . $key . (!is_bool($filter)?':' . $filter:'');
             }
 
         }
@@ -764,6 +764,10 @@ class VSProductPublicController extends VSControllerPublic
 
         // Build filter path
         $filterPath = $this->__buildFilterPath($filters);
+
+        $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
+        $this->view->setCanonical(VSURL::base().$canonicalPath);
+        
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
