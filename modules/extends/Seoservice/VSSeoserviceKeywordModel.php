@@ -37,13 +37,15 @@
           $name = trim($name);
           if(empty($name)) return true;
 
-          $data = $this->get(array(),array(
-              $this->_fieldPrefix.'keyword' => $name
-          ));
+          $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'keyword = '.$this->doQuote($name).' COLLATE utf8_bin
+            LIMIT 0,1';
+
+          $data = $this->query($sql);
 
           if(empty($data)) return false;
 
-          return $this->parseEntity(current($data));
+          return $this->parseEntity(VSArray::first($data));
       }
 
       /**
