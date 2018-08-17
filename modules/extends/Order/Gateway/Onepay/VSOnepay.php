@@ -182,11 +182,12 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             $order->setStatus(VSOrderStatus::PENDING_PAID);
             if ($amount != $responseAmount
                 && !empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
-                $lang = VSLanguagePublic::getInstance();
-                $notes = [
-                    $order->getNote(),
-                    $lang->t('order_onepay_promotion_note', 'Đơn hàng có áp dụng khuyến mãi Onepay');
-                ];
+                $lang    = VSLanguagePublic::getInstance();
+                $notes[] = $lang->t('order_onepay_promotion_note', 'Đơn hàng có áp dụng khuyến mãi Onepay');
+                if (!empty($order->getNote())) {
+                    $notes[] = $order->getNote();
+                }
+
                 $order->setNote(VSString::implode($notes, '<br />'));
                 $order->setTotal($responseAmount / 100);
             }
@@ -260,15 +261,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $this->__init($type);
 
         // Processing response data and return order if success
-        $order = $this->__processResponse($controller, $type);
-        $data = [];
-        $data = $order->toArray(true);
+        $order                = $this->__processResponse($controller, $type);
+        $data                 = [];
+        $data                 = $order->toArray(true);
         $data['payment_type'] = $paymentType;
 
-        if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-            // Change status from checking out to avoid order cleaning checking out later
-            $data['status'] = VSOrderStatus::PENDING_UNPAID;
-        }
+        // if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
+        //     // Change status from checking out to avoid order cleaning checking out later
+        //     $data['status'] = VSOrderStatus::PENDING_UNPAID;
+        // }
 
         // Update payment type
         $controller->model->edit($order->getId(), $data);
