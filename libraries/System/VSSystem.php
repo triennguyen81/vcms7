@@ -13,6 +13,15 @@
 require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
 	/**
+	 * Check if system has function.
+	 * @param  string  $name
+	 * @return boolean
+	 */
+	public static function hasFunction($name = '') {
+		return function_exists($name);
+	}
+
+	/**
 	 * Initialize for system.
 	 */
 	public static function init() {
@@ -24,7 +33,7 @@ class VSSystem {
 		// Register some process called when application shutdown
 		register_shutdown_function('VSSystem::shutdown');
 	}
-	
+
 	/**
 	 * Get server info for both Windows and Linux
 	 * @return [type] [description]

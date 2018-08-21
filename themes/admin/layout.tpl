@@ -60,15 +60,10 @@
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
-        <footer class="main-footer">
-            <div class="pull-right hidden-xs">
-                <b>Version</b> {{ constant('VERSION') }}
-            </div>
-            <strong>Copyright &copy; 2004-{{ now|date('Y') }} <a href="https://www.vietsol.net/" title="Công ty TNHH TMDT Giải Pháp Việt">Viet Solution</a></strong>. <span class="hidden-xs">All rights reserved.</span>
-        </footer>
+        {% include 'partials/footer.tpl' %}
     </div>
     <!-- ./wrapper -->
-    {% include 'partials/footer.tpl' %}
+    {% include 'partials/footer.js.tpl' %}
     {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>

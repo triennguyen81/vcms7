@@ -57,10 +57,10 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
         // Permission schema
             ->addTable('permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addTitle('Tên quyền')->notNull()->addDescription()
-            ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(['title', 'path'])->fullText()
+                ->addTitle('Tên quyền')->notNull()->addDescription()
+                ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(['title', 'path'])->fullText()
         // Group & Permission relationship
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
