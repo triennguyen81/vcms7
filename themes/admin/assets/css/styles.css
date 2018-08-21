@@ -40,6 +40,13 @@ div.picker-container div.col-md-1 div.btn-group ul.dropdown-menu {
     right : -26px !important;
 }
 
+.vs-select-list { position: relative; border: 1px solid #d2d6de; height: 34px; padding: 6px 12px; }
+.vs-select-list label { color: #999999; font-weight: normal; }
+.vs-select-list::after { right: 6px; content: ''; border-color: #888 transparent transparent transparent; border-style: solid; border-width: 5px 4px 0 4px; height: 0; margin-left: -4px; margin-top: -2px; position: absolute; top: 50%; width: 0; }
+.vs-select-list ul { z-index: 1; min-width: calc(100% + 2px); left: -1px; top: 32px; position: absolute; list-style: none; margin: 0; padding: 6px 12px; border: 1px solid #d2d6de; background: #fff; display: none; }
+.vs-select-list ul li { white-space: nowrap; padding: 3px 0; }
+.vs-select-list .icheckbox_minimal-blue { margin-right: 6px; }
+
 @media only screen and (max-width: 768px) {
     div.picker-container div.btn-group {
         float: right;

@@ -205,39 +205,79 @@ class VSOrderModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
-        $elements = array();
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
-        if (empty($filters['pagesize'])) {
-            $elements['pagesize'] = VSSetting::s('order_admin_pagesize', 20);
-        } else {
-            $elements['pagesize'] = $filters['pagesize'];
+        $conditions = [];
+        $isSearch = false;
+        if (isset($filters['search']) && !empty($keyword = $filters['search'])) {
+            $searchConditions = [];
+            if(is_numeric($keyword)) {
+                $searchConditions[] = $this->_primaryKey.' = '.$keyword;
+            }
+
+            $searchConditions[] = 'MATCH(' . $this->_fieldPrefix . 'code,'
+                . $this->_fieldPrefix . 'name,'.$this->_fieldPrefix.'billing_name,'.$this->_fieldPrefix.'receiver_name,'
+                . $this->_fieldPrefix . 'email, '.$this->_fieldPrefix.'billing_email, '.$this->_fieldPrefix.'receiver_email,'
+                . $this->_fieldPrefix . 'phone, '.$this->_fieldPrefix.'billing_phone, '.$this->_fieldPrefix.'receiver_phone,'
+                . $this->_fieldPrefix . 'address, '.$this->_fieldPrefix.'billing_address, '.$this->_fieldPrefix.'receiver_address)
+                AGAINST(' . $this->doQuote($keyword) . ' IN NATURAL LANGUAGE MODE)';
+
+            $isSearch = true;
+            $conditions[] = '('.VSString::implode(' OR ', $searchConditions).')';
+        }
+
+        // Status condition
+        if(isset($filters['status']) && !empty($statuses = $filters['status'])) {
+            if(is_array($statuses)) {
+                $conditions[] = $this->_fieldPrefix.'status IN('.VSString::implode(',', $statuses).')';
+            } else {
+                $conditions[] = $this->_fieldPrefix.'status='.$statuses;
+            }
+        }
+
+        if (!empty($filters['from'])) {
+            // Converting datetime input value
+            $from = VSDateTime::createFromFormat('d/m/Y', $filters['from']);
+            $conditions[] = $this->_fieldPrefix . 'created_at >= ' . $this->doQuote($from->format(VSDateTime::DB_DATETIME));
+        }
+
+        if (!empty($filters['to'])) {
+            // Converting datetime input value
+            $to = VSDateTime::createFromFormat('d/m/Y', $filters['to']);
+            $conditions[] = $this->_fieldPrefix . 'created_at <= ' . $this->doQuote($to->format(VSDateTime::DB_DATETIME));
         }
 
         /**
          * For sorting
          */
-        $orderBy = '';
-        $sc      = '';
-        if (empty($filters['sort'])) {
+        $order = '';
+        if ($isSearch === false) {
             // Default sorting
-            $elements['order'] = $this->_fieldPrefix . 'status ASC,'
-            . $this->_fieldPrefix . 'created_at DESC';
-        } else {
-            if ($this->_entity->hasField($filters['sort'])) {
-                $orderBy = $this->_fieldPrefix . $filters['sort'];
-            } else {
-                $orderBy = $this->_fieldPrefix . 'status';
-            }
+            $order = ' ORDER BY ' . $this->_fieldPrefix . 'status DESC, ' . $this->_fieldPrefix . 'created_at DESC';
+            if (!empty($filters['sort'])) {
+                $orderString = '';
+                foreach ($filters['sort'] as $field => $type) {
+                    if ($this->_entity->hasField($field)) {
+                        $orderString .= $this->_fieldPrefix . $field . ' ' . $type . ',';
+                    }
+                }
 
-            $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
-            if ($order == 'DESC') {
-                $sc = ' DESC';
+                if (!empty($orderString)) {
+                    $order = ' ORDER BY ' . trim($orderString, ',');
+                }
             }
-
-            $elements['order'] = $orderBy . $sc;
         }
 
-        $data = $this->getPaging($elements);
+        if(!empty($conditions)) $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        $sql .= $order;
+
+        if (empty($filters['limit'])) {
+            $pageSize = VSSetting::s('order_admin_pagesize', 20);
+        } else {
+            $pageSize = $filters['limit'];
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $pageSize, true);
 
         $orders = $this->parseEntities($data);
 

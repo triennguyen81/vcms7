@@ -20,10 +20,9 @@
 	<div class="row">
 		<div class="col-md-6 order-type">
 			<label class="col-sm-4 control-label">{% lang order_status = "Tình trạng đơn hàng" %}: </label>
-			<span class="label label-info">{{ LANG.t('order_status_' ~ order.getStatus) }}</span>
-			{#<div class="col-sm-6">
+			<div class="col-sm-6">
 				{% set orderStatuses = constant("VSOrderStatus::STATUS") %}
-				<select data-id="{{ order.getId }}" class="order-status form-control">
+				<select data-id="{{ order.getId }}" class="vs-select order-status form-control">
 					{% for value,status in orderStatuses %}
 					<option value="{{ value }}"
 					{% if order.getStatus == value %} selected{% endif %}
@@ -31,7 +30,7 @@
 					{{ LANG.t('order_status_'~value,status) }}</option>
 					{% endfor %}
 				</select>
-			</div>#}
+			</div>
 		</div>
 		{% if SETTING.s('order_admin_detail_view_payment_method', 1)==1 %}
 		<div class="col-md-6 order-type">
@@ -178,3 +177,6 @@
 	</div>
 	{% endif %}
 </div><!-- .table-responsive -->
+<script>
+$vsAdmin.initSelect();
+</script>
