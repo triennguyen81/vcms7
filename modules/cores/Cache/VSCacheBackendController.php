@@ -32,8 +32,24 @@ class VSCacheBackendController extends VSControllerBackend
     }
 
     public function opCacheReset() {
-        if(VSOpCache::isEnabled()) return;
+        if(!VSOpCache::isEnabled()) {
+            VSAlert::setInfo($this->lang->t(
+                'cache_opcache_disabled', 'Hệ thống chưa cài hoặc không kích hoạt Opcache'
+            ));
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        if(false === VSOpcache::reset()) {
+            VSAlert::setError($this->lang-t(
+                'cache_opcache_reset_fail', 'Reset Opcache thất bại! Vui lòng thử lại'
+            ));
+        } else {
+            VSAlert::setSuccess($this->lang->t(
+                'cache_opcache_reset_success', 'Opcache đã được reset thành công'
+            ));
+        }
 
 
+        VSRedirect::to(VSRequest::referrer());
     }
 }

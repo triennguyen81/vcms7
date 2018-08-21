@@ -11,6 +11,10 @@
 class VSOpCache {
     private static $__status = null;
 
+    public static function reset() {
+        return opcache_reset();
+    }
+
     public static function status($getScript = true) {
         if(null === self::$__status) $__status = opcache_get_status($getScript);
 
@@ -22,6 +26,6 @@ class VSOpCache {
 
         $status = self::status();
 
-        ddd($status);
+        return $status['opcache_enabled'];
     }
 }
