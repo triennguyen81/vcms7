@@ -19,8 +19,8 @@ class VSOpCache {
 
     public static function isEnabled() {
         if(!VSSystem::hasFunction('opcache_get_status')) return false;
-        
-        $status = self::getStatus();
+
+        $status = self::status();
 
         ddd($status);
     }
