@@ -242,8 +242,8 @@ class VSPromotionHandler
             return $discount;
         }
 
-        $discountByQuantity = $this->discountByQuantity($item);
-        $total -= $discountByQuantity;
+        // $discountByQuantity = $this->discountByQuantity($item);
+        // $total -= $discountByQuantity;
 
         $discount                                          = $total * $promotion->getValue() / 100;
         $discount                                          = VSNumber::roundDown($discount);
@@ -375,7 +375,7 @@ class VSPromotionHandler
     {
         $discountByQuantity   = $this->discountByQuantity($cartItem);
         $discountByCouponCode = $this->discountByCouponCode($cartItem);
-        
+
         $total                = $cartItem->total() - $discountByQuantity - $discountByCouponCode;
 
         return $total;

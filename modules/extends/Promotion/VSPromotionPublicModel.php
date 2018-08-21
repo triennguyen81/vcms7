@@ -254,6 +254,7 @@ class VSPromotionPublicModel extends VSModelPublic
             $products[$row[$this->_prefixObject.'object_id']]
                 ->addPromotion($promotions[$row[$this->_prefixObject.'promotion_id']]);
         }
+        
     }
 
     public function getActivePublicCouponCodes(VSDateTime $dt = null)
