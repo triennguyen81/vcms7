@@ -77,13 +77,16 @@ class VSCache
             if(in_array(VSRequest::vs(1), $config['ignoreActions'])) return;
         }
 
-        // Module ignore configuration
-        $moduleName = VSVirtual::translateModule(VSString::ucFirst(VSRequest::vs(0)));
-        $modulePath = VSModule::getPath($moduleName);
-        $moduleCacheConfigPath = $modulePath.'cache.json';
-        if(VSFile::exists($moduleCacheConfigPath)) {
-            $moduleConfig = VSJson::decodeFile($moduleCacheConfigPath);
-            if(true === $moduleConfig['moduleIgnore']) return;
+        $requestModuleName = VSString::ucFirst(VSRequest::vs(0));
+        if(!empty($requestModuleName)) {
+            // Module ignore configuration
+            $moduleName = VSVirtual::translateModule($requestModuleName);
+            $modulePath = VSModule::getPath($moduleName);
+            $moduleCacheConfigPath = $modulePath.'cache.json';
+            if(VSFile::exists($moduleCacheConfigPath)) {
+                $moduleConfig = VSJson::decodeFile($moduleCacheConfigPath);
+                if(true === $moduleConfig['moduleIgnore']) return;
+            }
         }
 
         $filePath = $this->getFilePath();
