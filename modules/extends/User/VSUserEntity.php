@@ -7,21 +7,21 @@ class VSUserEntity extends VSEntity
 {
     public function ward()
     {
-        $modelLocation = VSModel::load("Location");
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getWardName($this->getWard(), $this->getDistrict());
     }
 
     public function district()
     {
-        $modelLocation = VSModel::load("Location");
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getDistrictName($this->getDistrict(), $this->getProvince());
     }
 
     public function province()
     {
-        $modelLocation = VSModel::load("Location");
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getProvinceName($this->getProvince());
     }
@@ -103,6 +103,6 @@ class VSUserEntity extends VSEntity
 
     public function getName()
     {
-        return $this->getLastName() . " " . $this->getFirstName();
+        return $this->getLastName() . ' ' . $this->getFirstName();
     }
 }

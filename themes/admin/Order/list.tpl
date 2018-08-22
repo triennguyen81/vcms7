@@ -28,14 +28,12 @@
     <td>{{ order.getAddress }}</td>
     <td style="text-align: right;">{{ order.getTotal|number_format }} đ</td>
     <td>{{ order.getCreatedAt|date('d/m/Y H:i:s') }}</td>
-    <td>
-        <div class="form-group">
-            <select data-id="{{ order.getId }}" class="order-status vs-select form-control">
-                {% for value,status in orderStatuses %}
-                <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
-                {% endfor %}
-            </select>
-        </div>
+    <td class="order-action">
+        <select data-id="{{ order.getId }}" class="order-status vs-select form-control">
+            {% for value,status in orderStatuses %}
+            <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+            {% endfor %}
+        </select>
         <div class="btn-group">
             <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ BASE_URL }}order/detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
                 <i class="fa fa-shopping-cart"></i>

@@ -10,6 +10,7 @@
  */
 
 require_once __DIR__.DS.'Exception'.DS.'VSUnauthenticatedUserException'.PHP_EXT;
+require_once __DIR__.DS.'Type'.DS.'VSUserType'.PHP_EXT;
 
 class VSUserModel extends VSModelBackend
 {

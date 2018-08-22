@@ -12,6 +12,14 @@
 
 require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
+
+	public static function hasMethod($object, $name)  {
+		return method_exists($object, $name);
+	}
+	
+	public static function hasClass($name = '') {
+		return class_exists($name);
+	}
 	/**
 	 * Check if system has function.
 	 * @param  string  $name

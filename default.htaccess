@@ -13,6 +13,10 @@ RewriteEngine on
 # For loading the admin public bar
 RewriteRule ^publicbar$ vsadmin.php?vs=admin/publicbar [L,QSA]
 
+# For JSON data handler
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*).json$ vsindex.php?vs=json/$1 [L,QSA]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.*)$ vsindex.php?vs=$1 [L,QSA]
 </IfModule>

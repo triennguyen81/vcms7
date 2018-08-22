@@ -11,6 +11,10 @@
     font-style:italic;
     clear: both;
 }
+.order-action .btn-group { display: none; margin-top: 5px; }
+tbody tr { height: 90px; }
+tr:hover .btn-group { display: block; }
+
 </style>
 {% endblock %}
 {% block header %}{% lang order_index_header = "Quản lý đơn hàng" %} {% endblock %}
