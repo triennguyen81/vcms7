@@ -554,9 +554,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
                         }
 
                         if ($currentCell == 5) {
-                            $rowData['position'] = $cell->getCalculatedValue();
-                            if (empty($rowData['position'])) {
-                                $rowData['position'] = 300;
+                            $position = $cell->getCalculatedValue();
+                            if (!empty($position)) {
+                                $rowData['position'] = $position;
                             }
 
                         }
@@ -572,8 +572,12 @@ class VSSeoserviceBackendController extends VSControllerBackend
                         break;
                     }
 
-                    $rowData['price']          = VSSeoQuotation::calculatePrice($rowData);
-                    $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
+                    // No need to calculate price if position is not set this time
+                    if(isset($rowData['position'])) {
+                        $rowData['price']          = VSSeoQuotation::calculatePrice($rowData);
+                        $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
+                    }
+
                     $rowData['time']           = $quotationTime;
 
                     $this->modelKeywordPrice->add($rowData);
@@ -629,7 +633,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
     }
 
     public function create()
-    {
+    {ddd('here');
         $clients = $this->model->getSimpleList();
         $this->view->render('Seoservice/quotation.form', array(
             'clients' => $clients,
