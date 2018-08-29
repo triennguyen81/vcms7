@@ -121,14 +121,16 @@
     <div id="control-sidebar-theme-demo-options-tab" class="tab-pane active">
         {% hasperm 'cache' %}
         <div><h4 class="control-sidebar-heading">System Controls</h4></div>
+            {% if not constant('TEMPLATE_DEBUG') or SETTING.s('cache_html_enable') %}
             <div class="form-group">
                 <label class="control-sidebar-subheading"> VCMS cache</label>
                 <p>Reset toàn bộ cache hệ thống thuộc VCMS: Template cache, HTML cache.</p>
                 <div class="btn-group">
-                    <a href="{{ BASE_URL }}cache/reset/template" class="btn btn-primary"><i class="fa fa-clone"></i> Template</a>
+                    {% if not constant('TEMPLATE_DEBUG') %}<a href="{{ BASE_URL }}cache/reset/template" class="btn btn-primary"><i class="fa fa-clone"></i> Template</a>{% endif %}
                     {% if SETTING.s('cache_html_enable') %}<a href="{{ BASE_URL }}cache/reset/html" class="btn btn-primary"><i class="fa fa-html5"></i> HTML</a>{% endif %}
                 </div>
             </div>
+            {% endif %}
             {% hasperm 'cache/opcache' %}
             <div class="form-group">
                 <label class="control-sidebar-subheading"> Reset PHP Opcache</label>
