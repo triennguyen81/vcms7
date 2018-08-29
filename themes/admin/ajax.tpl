@@ -53,6 +53,7 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
+    {% include 'partials/footer.js.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>
