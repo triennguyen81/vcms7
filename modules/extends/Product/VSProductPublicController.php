@@ -767,7 +767,7 @@ class VSProductPublicController extends VSControllerPublic
 
         $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
         $this->view->setCanonical(VSURL::base().$canonicalPath);
-        
+
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
