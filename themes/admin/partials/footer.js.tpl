@@ -43,6 +43,30 @@ var $language = {
     errorHeader: '{% lang error_header = 'Có lỗi xảy ra' %}'
 };
 
+$(document).ready(function(){
+    if(!$vsSystem.isDefined(localStorage.adminSkin)) {
+        localStorage.adminSkin = '{{ ADMIN.getSkin }}';
+        if($vsSystem.isEmpty(localStorage.adminSkin)) {
+            localStorage.adminSkin = 'blue';
+        }
+    }
+
+    $('.vs-skin').click(function() {
+        var $name = $(this).data('skin');
+        $vsAdmin.post($baseURL+'admin/changeskin', {
+            data: { name: $name },
+            success: function($response){
+                $('body').removeClass('skin-'+localStorage.adminSkin);//+$from);
+                $('body').addClass('skin-'+$name);
+                localStorage.adminSkin = $name;
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
+            }
+        });
+    });
+});
+
 $vsAdmin.toggleStatus({
     selector: '.vs-status',
     enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',

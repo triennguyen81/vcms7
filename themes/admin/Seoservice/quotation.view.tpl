@@ -79,6 +79,7 @@
                 </thead>
                 <tbody>
                     {% for price in prices %}
+                    {% set isChecking = (REQUEST.get('google') is not empty and price.getPosition is empty) %}
                     <tr>
                         <td>
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
@@ -87,8 +88,8 @@
                         <td style="text-align:right;">{{ price.getVolume|number_format }}</td>
                         <td style="text-align:right;">{{ price.getCpc|number_format }}</td>
                         <td style="text-align:right;">{{ price.getDifficulty*2 }}</td>
-                        <td style="text-align:right;">{{ price.getPosition }}</td>
-                        <td style="text-align:right;">{{ price.getPositionPrice|number_format }} đ</td>
+                        <td style="text-align:right;"{% if isChecking %} class="rank-checking" data-id="{{ price.getId }}"{% endif %}>{% if isChecking %}<img src="{{ ADMIN_THEME_URL }}Seoservice/assets/img/vs-spinner-loading-200px.svg" width="40" />{% else %}{{ price.getPosition }}{% endif %}</td>
+                        <td style="text-align:right;"{% if isChecking %} id="price-{{ price.getId }}-10"{% endif %}>{% if isChecking %}<img src="{{ ADMIN_THEME_URL }}Seoservice/assets/img/vs-spinner-loading-200px.svg" width="40" />{% else %}{{ price.getPositionPrice|number_format }} đ{% endif %}</td>
                         {% for checkedPosition in checkedPositions %}
                         <td style="text-align:right;">{{ price.priceAtPosition(checkedPosition)|number_format }} đ</td>
                         {% endfor %}
@@ -113,6 +114,27 @@
 {% endblock %}
 {% block custom_js %}
 <script>
+$(document).ready(function() {
+    console.log(document.write("<font class=spy2>:<\/font>"+(SixOneOneFive^One0One)+(ThreeEightSevenTwo^TwoSevenSix)+(One9ThreeOne^TwoNineSeven)+(ZeroEightZeroZero^Zero0Two)));
+    $('.rank-checking').each(function(){
+        var $object = $(this);
+        var $url = '{{ MODULE_URL }}rankingcheck';
+        // $object.html('');
+        $vsAdmin.post($url, {
+            data: {
+                id: $(this).data('id'),
+                google: '{{ REQUEST.get('google') }}',
+                language: '{{ REQUEST.get('language') }}'
+            },
+            success: function($response) {
+                $object.text($response.position);
+            },
+            fail: function($response) {
+                $object.html('<i class="fa fa-close text-red"></i>');
+            }
+        });
+    });
+});
 $('.position-check-item').on('ifChecked ifUnchecked', function() {
     window.location.href = '{{ MODULE_URL }}viewquotation/{{ website.getId }}/{{ quotationTime }}/&'+$('.position-check-item').serialize();
 });

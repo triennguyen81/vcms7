@@ -283,7 +283,8 @@ $(document).ready(function() {
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     {% endif %}
-
+    {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
+        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
     // Apply select2 remote search
     $vsAdmin.selectSearch({
         container: $('.select-categories'),
@@ -291,6 +292,8 @@ $(document).ready(function() {
         tags: false,
         multiple: true
     });
+        {% endif %}
+    {% endperm %}
 });
 </script>
 {% endblock custom_js %}
