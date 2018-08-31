@@ -5,8 +5,8 @@
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.2.2
- * @since VCMS 7.0, Admin 1.0
+ * @version 1.2.4
+ * @since VCMS 7.0
  */
 class VSAdminInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -31,7 +31,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Admin');
         $this->_setDescription('Module quản lý Admin dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion('1.2.3'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2.4'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Language');
         parent::__construct();
@@ -116,6 +116,9 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('first_name','ft_first_name')->fullText()
                 ->addIndex('last_name','ft_last_name')->fullText()
                 ->addIndex('phone')
+        ->addVersion('1.2.4')
+            ->addTable('admin')
+                ->addColumn('skin')->setVarchar(30)->notNull()->defaultValue('blue')->addComment('Giao diện sử dụng')
         ;
 
         parent::_init();
