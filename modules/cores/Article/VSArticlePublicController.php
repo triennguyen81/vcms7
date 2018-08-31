@@ -482,7 +482,7 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function search()
     {
-        $keyword = $this->request->vs(2);
+        $keyword = $this->request->get('keyword');
 
         try {
             $articles = $this->model->searchTitle($keyword, array(
