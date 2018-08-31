@@ -31,6 +31,15 @@ class VSCacheBackendController extends VSControllerBackend
         // $this->model = VSModel::load($this);
     }
 
+    public function opCacheStatus() {
+        ddd(
+            // opcache_compile_file(),
+            opcache_get_configuration(),
+            opcache_get_status()
+            // opcache_invalidate(),
+            // opcache_is_script_cached(),
+        );
+    }
     public function opCacheReset() {
         if(!VSOpCache::isEnabled()) {
             VSAlert::setInfo($this->lang->t(
