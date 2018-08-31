@@ -10,6 +10,7 @@
 
 class VSSeoserviceKeywordPriceEntity extends VSEntity {
     private $__keyword = null;
+    private $__website = null;
 
     const MAINTAIN_SCALE = 0.15; // Maintain price scale from standard price
     const POSITION_SCALE = array(
@@ -51,6 +52,15 @@ class VSSeoserviceKeywordPriceEntity extends VSEntity {
             return $this->getPrice()*(self::POSITION_SCALE[$position]-self::POSITION_SCALE[$currentPosition]);
 
         return $this->getPositionPrice()+(self::POSITION_SCALE[$position]-1)*$this->getPrice();
+    }
+
+    public function website() {
+        return $this->__website;
+    }
+    
+    public function setWebsite(VSEntity $website) {
+        $this->__website = $website;
+        return $this;
     }
 
     public function keyword() {

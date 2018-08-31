@@ -30,7 +30,17 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::load($this);
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin = VSAdmin::getAuthenticated();
+    }
+
+    public function postChangeSkin() {
+        VSJson::process(function(){
+            $name = $this->request->post('name');
+            
+            $this->model->start();
+            $this->model->updateField($this->admin->getId(), 'skin', $name);
+            $this->model->end();
+        });
     }
 
     /**

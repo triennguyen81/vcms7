@@ -42,7 +42,7 @@ class VSSeoQuotation {
      * @return float
      */
     public static function calculatePrice($data = array()) {
-        $words = explode(" ", trim($data['keyword']));
+        $words = explode(' ', trim($data['keyword']));
         $shortedDifficulty = 8-count($words);
 
         $volume = (intval($data['volume']) < 1)?1:$data['volume'];

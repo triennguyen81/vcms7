@@ -29,12 +29,12 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Kế toán");
-        $this->_setDescription("Module quản lý thu chi, quỹ trong VCMS");
+        $this->_setTitle('Kế toán');
+        $this->_setDescription('Module quản lý thu chi, quỹ trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
-        $this->_setDependencies(array('Currency'));
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setDependencies(['Currency','Profile']);
         parent::__construct();
     }
 
@@ -47,7 +47,7 @@ class VSAccountingInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('accountings')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addTitle()->addDescription()
                 ->addColumn('owner_id')->setInt(11)->unsigned()->addComment('Id chủ tài khoản')
