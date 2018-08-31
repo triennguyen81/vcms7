@@ -17,8 +17,22 @@ class VSDateTime extends DateTime
     const DB_DATETIME = 'Y-m-d H:i:s';
 
     private static $__instance = null;
-    private static $__lang     = null;
     private static $__dto      = null;
+
+    /**
+     * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
+     * Initialize in constructor will make error because of overload by recursion.
+     * This why we declare private property here without double low hyphen and use get magic method to initialize it.
+     * @var VSLanguage
+     */
+    private $lang = null;
+
+    public function toWeekDay() {
+        return $this->lang->t(
+            'datetime_weekday_'.VSString::toLower($this->format('N')),
+            $this->format('D')
+        );
+    }
 
     public function diff($dt, $absolute = NULL) {
         $dti = parent::diff($dt, $absolute);
@@ -243,6 +257,7 @@ class VSDateTime extends DateTime
     public function __construct($time = "now", $timeZone = null)
     {
         parent::__construct($time, $timeZone);
+        $this->lang = VSLanguage::loadLanguage();
     }
 
     public static function getYearNow()
