@@ -130,7 +130,7 @@
                     <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
-                      <small>{{ ADMIN.getLastlogin }}</small>
+                      <small>{{ ADMIN.lastLogin }}</small>
                     </p>
                   </li>
                   <!-- Menu Body -->

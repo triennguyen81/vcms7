@@ -137,20 +137,9 @@ class VSDateTime extends DateTime
         return $lastDay;
     }
 
-    public static function create($time = "now", $timeZone = null)
+    public static function create($time = 'now', $timeZone = null)
     {
         return new self($time, $timeZone);
-    }
-
-    public static function lang()
-    {
-        if (self::$__lang !== null) {
-            return self::$__lang;
-        }
-
-        self::$__lang = VSLanguage::loadLanguage();
-
-        return self::$__lang;
     }
 
     /**
@@ -191,48 +180,51 @@ class VSDateTime extends DateTime
     }
 
     /**
+     * Get human different of this instance.
+     * @return string - String of human readable difference.
+     */
+    public function humanDiff() {
+        return self::getHumanDiffOf($this);
+    }
+
+    /**
      * Get human readable different of time from now.
      * @param  string $strTime - Time to compare from now.
      * @return string          - String of human readable difference.
      */
-    public static function getHumanDiff($strTime = "")
+    public static function getHumanDiffOf(VSDateTime $dt = null)
     {
-        $dt1 = new DateTime();
-        $dt2 = new DateTime($strTime);
+        // Get current time
+        $dt1 = self::create();
+        $interval = $dt1->diff($dt);
 
-        // If time is not set
-        if ($dt2->format('U') == '-62170009600') {
-            return false;
-        }
-
-        $interval = $dt1->diff($dt2);
-
+        $lang = VSLanguage::loadLanguage();
         if ($interval->y > 1) {
             return $interval->format(
-                "%Y " . self::lang()->t('datetime_year', "năm") . " " .
-                self::lang()->t('datetime_ago', "trước")
+                '%Y ' . $lang->t('datetime_year', 'năm') . ' ' .
+                $lang->t('datetime_ago', 'trước')
             );
         }
 
         if ($interval->y > 0) {
             $months = 12 + $interval->format('%M');
 
-            return $months . " " . self::lang()->t('datetime_month', "tháng") . " " . self::lang()->t('datetime_ago', "trước");
+            return $months . ' ' . $lang->t('datetime_month', 'tháng') . ' ' . $lang->t('datetime_ago', 'trước');
         }
 
         if ($interval->d > 0) {
-            return $interval->format('%a') . " " . self::lang()->t('datetime_day', "ngày") . " " . self::lang()->t('datetime_ago', "trước");
+            return $interval->format('%a') . ' ' . $lang->t('datetime_day', 'ngày') . ' ' . $lang->t('datetime_ago', 'trước');
         }
 
         if ($interval->h > 0) {
-            return $interval->format('%H') . " " . self::lang()->t('datetime_hour', "giờ") . " " . self::lang()->t('datetime_ago', "trước");
+            return $interval->format('%H') . ' ' . $lang->t('datetime_hour', 'giờ') . ' ' . $lang->t('datetime_ago', 'trước');
         }
 
         if ($interval->m > 0) {
-            return $interval->format('%I') . " " . self::lang()->t('datetime_minute', "phút") . " " . self::lang()->t('datetime_ago', "trước");
+            return $interval->format('%I') . ' ' . $lang->t('datetime_minute', 'phút') . ' ' . $lang->t('datetime_ago', 'trước');
         }
 
-        return $interval->format('%S') . " " . self::lang()->t('datetime_second', "giây") . " " . self::lang()->t('datetime_ago', "trước");
+        return $interval->format('%S') . ' ' . $lang->t('datetime_second', 'giây') . ' ' . $lang->t('datetime_ago', 'trước');
     }
 
     /**
@@ -254,7 +246,7 @@ class VSDateTime extends DateTime
         return new static($dt->format('Y-m-d H:i:s.u'), $dt->getTimeZone());
     }
 
-    public function __construct($time = "now", $timeZone = null)
+    public function __construct($time = 'now', $timeZone = null)
     {
         parent::__construct($time, $timeZone);
         $this->lang = VSLanguage::loadLanguage();
@@ -292,7 +284,7 @@ class VSDateTime extends DateTime
         return self::getYearNow() . DS . self::getMonthNow() . DS . self::getDayNow();
     }
 
-    public static function parseOutputDate($dateString = "")
+    public static function parseOutputDate($dateString = '')
     {
         try {
             $dt        = self::createFromFormat(self::DB_DATETIME, $dateString);
@@ -313,7 +305,7 @@ class VSDateTime extends DateTime
      * @param  string $inputDate - The input date string.
      * @return string            - Date converted to format yyyy-mm-dd.
      */
-    public static function parseInputDate($inputDate = "")
+    public static function parseInputDate($inputDate = '')
     {
         $inputDate = self::getDateString(VSSetting::s('datetime_date_input_format', 'd/m/Y'), $inputDate);
         return $inputDate;

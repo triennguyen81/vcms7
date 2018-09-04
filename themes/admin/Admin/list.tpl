@@ -63,7 +63,7 @@
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>
                             <td>{{ row.getPhone }}</td>
-                            <td>{% if row.hasFailedLogin %}<a href="{{ MODULE_URL }}unlock/{{ row.getId }}" title="{% lang noedit admin_is_locked_until = 'Tài khoản này bị khoá cho đến khi: %s' row.lastFailedLogin.lockUntil.format('d/m/Y') %}"><i class="fa fa-lock"></i></a>{% else %}<i class="fa fa-check-circle-o text-green"></i>{% endif %} {{ row.getLastLogin }}</td>
+                            <td>{% if row.hasFailedLogin %}<a href="{{ MODULE_URL }}unlock/{{ row.getId }}" title="{% lang noedit admin_is_locked_until = 'Tài khoản này bị khoá cho đến khi: %s' row.lastFailedLogin.lockUntil.format('d/m/Y') %}"><i class="fa fa-lock"></i></a>{% else %}<i class="fa fa-check-circle-o text-green"></i>{% endif %} {{ row.lastLogin.humanDiff }}</td>
                             {% event 'admin/list/row' row %}
                             {% hasperm 'admin/edit' %}
                             <td>
