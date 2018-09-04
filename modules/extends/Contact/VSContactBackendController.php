@@ -39,7 +39,8 @@ class VSContactBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
-    public function download() {
+    public function download()
+    {
         // Get contact list
         $contacts = $this->model->getForDownload();
 
@@ -57,8 +58,7 @@ class VSContactBackendController extends VSControllerBackend
             ->setCellValue("F1", $this->lang->t('contact_download_excel_column6', 'Ngày nhận'))
             ->setCellValue("G1", $this->lang->t('contact_download_excel_column7', 'Tình trạng'))
             ->setCellValue("H1", $this->lang->t('contact_download_excel_column8', 'Tiêu đề'))
-            ;
-
+        ;
 
         $rowCount = 2;
         foreach ($contacts as $contact) {
@@ -77,7 +77,7 @@ class VSContactBackendController extends VSControllerBackend
         $excel->getActiveSheet()->setTitle($this->lang->t('contact_download_excel_title', "Danh sách liên hệ"));
 
         $currentTime = VSDateTime::create();
-        $fileName = $currentTime->format('Ymd').' - '.$_SERVER['HTTP_HOST'] . " - " . $this->lang->t('contact_download_excel_filename', "Danh sách liên hệ");
+        $fileName    = $currentTime->format('Ymd') . ' - ' . $_SERVER['HTTP_HOST'] . " - " . $this->lang->t('contact_download_excel_filename', "Danh sách liên hệ");
         VSFileTypeExcel::download($fileName, $excel);
     }
 
@@ -96,63 +96,62 @@ class VSContactBackendController extends VSControllerBackend
     public function department()
     {
         $filters = array(
-            'author'   => $this->request->get('author'),
-            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
-            'category' => $this->request->get('category'),
-            'paging'   => true,
+            // 'author'   => $this->request->get('author'),
+            'sort'   => array($this->request->get('sort') => $this->request->get('order')),
+            'paging' => true,
         );
 
-        $list = $this->model->getAll($filters);
+        $modelInformation = VSModel::load($this->model, 'Information');
+        $informations = $modelInformation->getAll($filters);
 
-        $authorIds = array();
-        foreach ($list as $article) {
-            $authorIds[] = intval($article->getAuthorId());
-        }
-        $authorIds  = array_unique($authorIds);
-        $adminModel = VSModel::load('Admin');
-        $authors    = $adminModel->getAdmins($authorIds);
-        $users      = $adminModel->getAll(array(
-            'active' => true,
-            'paging' => false,
-        ));
-
-        VSFileHandler::requestFeatured('article', array_keys($list));
-
-        $this->view->make(array(
-            'list'    => $list,
-            'authors' => $authors,
-            'users'   => $users,
-        ));
+        $this->view->make([
+            'informations' => $informations,
+        ]);
     }
+
     public function create()
     {
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
-        $this->view->render('Contact/create', array(
-            'categories' => $categories,
-        ));
+        $this->view->render('Contact/department.form');
     }
-    public function postNew()
-    {
-        $data = $this->validate->run($this->request->post(), array(
-            'name'    => 'required',
-            'postion' => 'required',
-            'phone'   => 'required',
-            'email'   => 'required',
-            'skype'   => 'required',
 
+    public function postSaveInformation()
+    {
+        $information = $this->_checkRequestId();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
         ), false);
 
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
-        // ddd($data, categories);
+        $modelInformation = VSModel::load($this->model, 'Information');
+        if (false !== $data) {
+            try {
+                $modelInformation->start();
 
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Contact/department', array(
-                'data'       => $this->model->parseEntity($this->request->post(), 'contact_'),
-                'categories' => $categories,
-            ));
-            return;
+                if (false === $information) {
+                    $information = $modelInformation->add($data);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('contact_department_add_success', 'Bộ phận <b>%s</b> (#%d) đã được tạo thành công!'),
+                        $information->getTitle(), $information->getId()
+                    ));
+                } else {
+                    $modelInformation->edit($information->getId(), $data);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('contact_department_edit_success', 'Bộ phận <b>%s</b> (#%d) đã được cập nhật thành công!'),
+                        $information->getTitle(), $information->getId()
+                    ));
+                }
+
+                $modelInformation->end();
+
+                VSRedirect::to(VSRequest::vs(0) . '/department' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
         }
+    }
+
+    public function postNew()
+    {
 
         $categoryIds = $this->request->post('categories');
         if (!empty($categoryIds)) {
