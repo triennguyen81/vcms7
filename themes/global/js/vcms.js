@@ -255,3 +255,4 @@ var $vs = {
  * VS global function call.
  */
 $vs.autoActivateMenu();
+$vs.AdminPanel();

@@ -513,15 +513,16 @@ class VCMSInstallController
         // try catch block start
         try {
             // use native pdo class and connect
-            $this->__pdo = new PDO('mysql:host=$host; dbname=$name', $user, $pass, array(
+            $this->__pdo = new PDO('mysql:host='.$host.'; dbname='.$name, $user, $pass, array(
                 PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8',
             ));
             // set pdo error mode silent
             $this->__pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
             /** If you want to Show Class exceptions on Screen, Uncomment below code **/
             $this->__pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            /** Use this setting to force PDO to either always emulate prepared statements (if TRUE),
-            or to try to use native prepared statements (if FALSE). **/
+            /* Use this setting to force PDO to either always emulate prepared statements (if TRUE),
+            or to try to use native prepared statements (if FALSE).
+            */
             $this->__pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
             // set default pdo fetch mode as fetch assoc
             $this->__pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
