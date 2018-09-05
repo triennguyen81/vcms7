@@ -68,7 +68,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.2')
             ->addTable('contact_informations')->setPrimaryKey('id')->setSmallInt()->unsigned()
                 ->addTitle('Tiêu đề phòng ban/văn phòng')->addDescription()->addStatus()
-                ->addColumn('order')->setSmallInt()->addColumn('Sắp xếp')
+                ->addColumn('order')->setSmallInt()->addComment('Sắp xếp')
             ->addTable('contact_information_strings')->setPrimaryKey('id')->setSmallInt()->unsigned()
                 ->addColumn('information_id')->setSmallInt()->unsigned('Id thông phòng ban/văn phòng')
                 ->addColumn('key')->setVarchar(32)->addComment('Khóa')
