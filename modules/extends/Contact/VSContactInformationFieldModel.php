@@ -31,6 +31,8 @@ class VSContactInformationFieldModel extends VSModelBackend
     }
 
     public function loadValues($informations = []) {
+        if(empty($informations)) return;
+        
         $informationIds = VSString::implode(VSArray::keys($informations), ',');
         // Load string fields
         $sqlString = 'SELECT * FROM '.$this->_tableString.'
