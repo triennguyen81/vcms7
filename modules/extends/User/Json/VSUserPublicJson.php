@@ -55,18 +55,24 @@ class VSUserPublicJson extends VSControllerPublic
             $modelLocation = VSModel::load('Location');
             $locController = $modelLocation->getAPIController();
 
-            $data['province'] = [
-                'id' => $data['province'],
-                'name' => $locController->getArea($data['province'])->__toString()
-            ];
-            $data['district'] = [
-                'id' => $data['district'],
-                'name' => $locController->getArea($data['district'])->__toString()
-            ];
-            $data['ward'] = [
-                'id' => $data['ward'],
-                'name' => $locController->getArea($data['ward'])->__toString()
-            ];
+            if(isset($data['province']) && $data['province']){
+				$data['province'] = [
+					'id' => $data['province'],
+					'name' => $locController->getArea($data['province'])->__toString()
+				];
+			}
+			if(isset($data['district']) && $data['district']){
+				$data['district'] = [
+					'id' => $data['district'],
+					'name' => $locController->getArea($data['district'])->__toString()
+				];
+			}
+			if(isset($data['ward']) && $data['ward']){
+				$data['ward'] = [
+					'id' => $data['ward'],
+					'name' => $locController->getArea($data['ward'])->__toString()
+				];
+			}
         }
 
         $data['html'] = $this->view->render('User/Json/loggedin', ['user' => $user], false);
