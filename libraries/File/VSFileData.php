@@ -16,6 +16,10 @@ class VSFileData
     private $__file            = null;
     private $__data            = array();
 
+    public function __toString() {
+        return $this->getURL();
+    }
+    
     /**
      * Check if file is featured one.
      * @return boolean

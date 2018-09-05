@@ -46,7 +46,7 @@
                             <a class="vs-status" data-extend='information' data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td class="btn-group">
-                            <a class="btn btn-primary" title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
+                            <a class="btn btn-primary" title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editdepartment/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
                             {% hasperm REQUEST.vs(0)~'/delete' %}<a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>{% endperm %}
                         </td>
                     </tr>

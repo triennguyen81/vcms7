@@ -56,7 +56,8 @@ class VSBusinessPublicController extends VSControllerPublic
                 'business' => $business,
             );
 
-            VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))->request('Business', $business->getId());
+            VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))
+                ->request('Business', $business->getId());
 
             // Setting title & title tag
             $this->view->setTitle($business->getTitle());

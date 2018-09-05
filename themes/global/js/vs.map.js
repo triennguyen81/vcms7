@@ -9,6 +9,12 @@ var $vsMap = {
         latitude: 0,
         longitude: 0
     },
+    autoComplete: function($inputElementId, $options) {
+        var $element = document.getElementById($inputElementId);
+        var $autoComplete = new google.maps.places.Autocomplete($element, $options);
+
+        return $autoComplete;
+    },
     setMarkers: function($positions) {
         $.each($positions, function(index, position) {
             var $dataMarker = {
@@ -72,6 +78,39 @@ var $vsMap = {
             new google.maps.LatLng(startPosition.latitude, startPosition.longitude),
             new google.maps.LatLng(endPosition.latitude, endPosition.longitude)
         );
+    },
+    createLocation: function($latitude, $longitude) {
+        return new google.maps.LatLng({ lat: $latitude, lng: $longitude });
+    },
+    route: function($departure, $destination, $map) {
+        var $directionService = new google.maps.DirectionsService;
+        var $directionDisplay = new google.maps.DirectionsRenderer;
+
+		$directionService.route(
+			{
+				origin: $departure,
+				destination: $destination,
+				travelMode: 'DRIVING'
+			},
+			function(response, status) {
+				if (status === 'OK') {
+					$directionDisplay.setMap($map);
+					$directionDisplay.setDirections(response);
+				} else {
+					alert('Directions request failed due to ' + status);
+				}
+			}
+		);
+    },
+    getLatLngByAddress: function($address, $callback) {
+        var $geocoder = new google.maps.Geocoder();
+        $geocoder.geocode({'address': $address}, function(results, status) {
+            if (status === 'OK') {
+                $callback(results[0].geometry.location);
+                return;
+            }
+            console.log('Geocode was not successful for the following reason: ' + status);
+        });
     },
     getPositionByAddress: function(address, callback) {
         var geocoder = new google.maps.Geocoder();

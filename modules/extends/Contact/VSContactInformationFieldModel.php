@@ -12,11 +12,23 @@ class VSContactInformationFieldModel extends VSModelBackend
 {
     private static $__instance = null;
 
+    protected $_primaryKey = 0;
+    protected $_tableName = '';
+    protected $_fieldPrefix = '';
+
     protected $_tableString  = TABLE_PREFIX . 'contact_information_strings';
     protected $_prefixString = 'contact_information_strings_';
 
     protected $_tableLocation  = TABLE_PREFIX . 'contact_information_locations';
     protected $_prefixLocation = 'contact_information_locations_';
+
+    public function updateLocationField($id = 0, $field = '', $value = '') {
+        $this->_tableName = $this->_tableLocation;
+        $this->_fieldPrefix = $this->_prefixLocation;
+        $this->_primaryKey = $this->_prefixLocation.'id';
+
+        $this->updateField($id, $field, $value);
+    }
 
     public function loadValues($informations = []) {
         $informationIds = VSString::implode(VSArray::keys($informations), ',');
@@ -72,11 +84,11 @@ class VSContactInformationFieldModel extends VSModelBackend
         foreach($data['location'] as $location) {
             if(empty($location['address'])) continue;
 
-            $locationFieldData['address'] = $location['address'];
-            $locationFieldData['latitude'] = $location['latitude'];
-            $locationFieldData['longitude'] = $location['longitude'];
+            $locationFieldData[$this->_prefixLocation.'address'] = $location['address'];
+            $locationFieldData[$this->_prefixLocation.'latitude'] = $location['latitude'];
+            $locationFieldData[$this->_prefixLocation.'longitude'] = $location['longitude'];
 
-            $this->insert($locationFieldData, $this->_tableString);
+            $this->insert($locationFieldData, $this->_tableLocation);
         }
     }
 
