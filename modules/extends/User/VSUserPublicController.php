@@ -362,11 +362,11 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             $day = intval($postData['day']);
             if ($day < 10) {
-                $postData['day'] = '0{$day}';
+                $postData['day'] = '0'.$day;
             }
             $month = intval($postData['month']);
             if ($month < 10) {
-                $postData['month'] = '0{$month}';
+                $postData['month'] = '0'.$month;
             }
 
             $postData['birthday'] = $postData['year'] . '-' . $postData['month'] . '-' . $postData['day'];
