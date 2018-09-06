@@ -9,5 +9,7 @@
  */
 
 class VSProfileEntity extends VSEntity {
-    
+    public function fullname() {
+        return $this->getFirstName().' '.$this->getLastName();
+    }
 }

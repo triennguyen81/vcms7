@@ -267,9 +267,9 @@ class VSArticleBackendController extends VSControllerBackend
             $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds  = array_unique($authorIds);
-        $adminModel = VSModel::load('Admin');
-        $authors    = $adminModel->getAdmins($authorIds);
-        $users      = $adminModel->getAll(array(
+        $modelAdmin = VSModel::load('Admin');
+        $authors    = $modelAdmin->getAdmins($authorIds);
+        $users      = $modelAdmin->getAll(array(
             'active' => true,
             'paging' => false,
         ));
@@ -423,7 +423,7 @@ class VSArticleBackendController extends VSControllerBackend
             $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
             $modelCategoryObject->mapItems($list, $categories);
 
-            $adminModel = VSModel::load('Admin');
+            $modelAdmin = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
                 $authorIds = array();
@@ -431,10 +431,10 @@ class VSArticleBackendController extends VSControllerBackend
                     $authorIds[] = intval($article->getAuthorId());
                 }
                 $authorIds = array_unique($authorIds);
-                $authors   = $adminModel->getAdmins($authorIds);
+                $authors   = $modelAdmin->getAdmins($authorIds);
             }
 
-            $users = $adminModel->getAll(array(
+            $users = $modelAdmin->getAll(array(
                 'paging' => false,
             ));
 
@@ -488,7 +488,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSFileHandler::request('Article', $article->getId());
             VSFileHandler::requestFeatured('Product', VSArray::keys($article->products()));
 
-            $this->view->render('Article/form', $arrData, $articleId);
+            $this->view->render('Article/form', $arrData);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));

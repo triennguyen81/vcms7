@@ -52,7 +52,7 @@ class VSCategoryModel extends VSCategory
     public function getByItem(VSEntity $object)
     {
         // Identify module name
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         // Build the query
         $sql = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' co
             LEFT JOIN ' . $this->_tableName . ' c

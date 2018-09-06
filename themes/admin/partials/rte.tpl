@@ -1,12 +1,12 @@
 <!-- Tinymce -->
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
 <script>
-if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
+// if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
     menubar: {{ SETTING.s(REQUEST.vs(0)~'_rte_use_menubar', 1)?'true':'false' }},
     fontsize_formats: '{{ SETTING.s(REQUEST.vs(0) ~ "_rte_fontsize_formats", "8pt 10pt 11pt 12pt 14pt 18pt 24pt 36pt") }}',
     selector: 'textarea.vcms-rte',
-    height: rteHeight,
+    // height: rteHeight, // Make height dynamic using style
     plugins: [
         'advlist autolink link image lists charmap print preview hr anchor pagebreak',
         'searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking',
