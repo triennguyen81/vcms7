@@ -21,7 +21,10 @@
                 <thead>
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th>ID</th>
+                        <th>ID</th>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_information_show_image', 1) %}
+                        <th style="width: 120px">{% lang contact_information_image = 'Hình' %}</th>
                         {% endif %}
                         <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang contact_department_title = 'Bộ phận' %}</a></th>
                         <th><a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=phone{{ REQUEST.get('order') == '' ? '&order=asc' }}">{% lang contact_email = 'Email' %}</a></th>
@@ -35,6 +38,15 @@
                     {% for key, row in informations %}
                     <tr>
                         <td>{{ row.getId }}</td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_information_show_image', 1) %}
+                        <td>
+                        {% if FILE.getFeatured(article) is not empty %}
+                            <a href="{{ FILE.getFeatured(article).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(article).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
+                            </a>
+                        {% endif %}
+                        </td>
+                        {% endif %}
                         <td><a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="name" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td><a>{{ row.email }}</a></td>
                         <td><a>{{ row.phone }}</a></td>
