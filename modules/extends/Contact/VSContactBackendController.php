@@ -113,6 +113,8 @@ class VSContactBackendController extends VSControllerBackend
         $modelInformation = VSModel::load($this->model, 'Information');
         $informations = $modelInformation->getAll($filters);
 
+        VSFileHandler::requestFeatured('contact_information', VSArray::keys($informations));
+        
         $this->view->make([
             'informations' => $informations,
         ]);
@@ -133,7 +135,7 @@ class VSContactBackendController extends VSControllerBackend
             $modelInformationField->updateLocationField($fieldId, $type, $value);
 
             $result['type'] = $type;
-            
+
             return $result;
         });
     }

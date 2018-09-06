@@ -39,10 +39,11 @@
                     <tr>
                         <td>{{ row.getId }}</td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_information_show_image', 1) %}
+                        {% set imageInformation = FILE.getFeatured('contact_information', 'image', row.getId) %}
                         <td>
-                        {% if FILE.getFeatured(article) is not empty %}
-                            <a href="{{ FILE.getFeatured(article).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(article).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
+                        {% if  is not empty %}
+                            <a href="{{ imageInformation.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ imageInformation.getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ imageInformation.getThumbURL(100, 90) }}" alt="{{ imageInformation.file.getName }}" />
                             </a>
                         {% endif %}
                         </td>
