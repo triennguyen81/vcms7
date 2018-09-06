@@ -61,7 +61,7 @@
                         </div>
                         <div class="col-md-5">
                             <label>Tọa độ Longitude{% if SETTING.s('contact_information_require_latlng', 0) %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                            <input {% if information.location.getId is empty %} name="fields[location][0][logitude]"{% else %} data-type="longitude" data-id="{{ information.location.getId }}"{% endif %}  value="{{ information.location.getLongitude }}" data-field-id="0" type="text" name="fields[location][0][longitude]" class="{{ information.location.getId is not empty?'field-location-autoupdate ' }}check-latlng form-control" />
+                            <input {% if information.location.getId is empty %} name="fields[location][0][longitude]"{% else %} data-type="longitude" data-id="{{ information.location.getId }}"{% endif %}  value="{{ information.location.getLongitude }}" data-field-id="0" type="text" name="fields[location][0][longitude]" class="{{ information.location.getId is not empty?'field-location-autoupdate ' }}check-latlng form-control" />
                         </div>
                         <div class="col-md-2">
                             <label>&nbsp;</label>
