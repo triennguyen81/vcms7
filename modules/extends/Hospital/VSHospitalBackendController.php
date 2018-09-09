@@ -60,7 +60,7 @@ class VSHospitalBackendController extends VSControllerBackend
                     ));
                 }
                 else {
-                    $this->modelDoctor->edit($doctor->getId(), $data);
+                    $doctor = $this->modelDoctor->edit($doctor->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('hospital_doctor_edit_success', 'Chỉnh sửa thông tin bác sĩ <b>%s</b> (#%d) thành công!'),
                         $doctor->fullname(), $doctor->getId()

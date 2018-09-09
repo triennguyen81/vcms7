@@ -29,6 +29,26 @@ class VSHospitalDoctorModel extends VSModelBackend
         return $doctor;
     }
 
+    public function getByProfile(VSProfileEntity $profile) {
+        $data = $this->first([], [
+            $this->_fieldPrefix.'profile_id' => $profile->getId()
+        ]);
+
+        $doctor = $this->parseEntity($data);
+        $doctor->setProfile($profile);
+
+        return $doctor;
+    }
+
+    public function edit($doctorId = 0, $data = []) {
+        $profile = $this->modelProfile->edit($doctorId, $data);
+        $doctor = $this->getByProfile($profile);
+
+        parent::edit($doctor->getId(), $data);
+
+        return $doctor;
+    }
+
     public function add($data = [])
     {
         $profileId = $this->modelProfile->add($data);

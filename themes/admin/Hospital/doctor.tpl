@@ -169,7 +169,7 @@
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td id="td-{{ doctor.getId }}">
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == doctor.getAuthorId %}
-                                <a class="vs-status" data-id="{{ doctor.getId }}" data-status={{ doctor.getStatus?'true':'false' }} href="#" title="{% if doctor.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ doctor.getStatus?'on':'off' }}"></i></a>
+                                <a class="vs-status" data-extend='doctor' data-id="{{ doctor.getId }}" data-status={{ doctor.getStatus?'true':'false' }} href="#" title="{% if doctor.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ doctor.getStatus?'on':'off' }}"></i></a>
                             {% endif %}
                             </td>
                         {% endperm %}
