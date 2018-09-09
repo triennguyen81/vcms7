@@ -272,7 +272,7 @@ class VSAdminLastLogin {
     }
 
     public function humanDiff() {
-        if(null === seff::$__dt) {
+        if(null === self::$__dt) {
             return VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
         }
 
