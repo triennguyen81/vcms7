@@ -65,6 +65,14 @@ class VSHospitalPublicController extends VSControllerPublic
         ]);
     }
 
+    public function doctors() {
+        $doctors = $this->modelDoctor->getAll();
+
+        $this->view->make([
+            'doctors' => $doctors
+        ]);
+    }
+
     public function services() {
         $categories = $this->modelCategory->getByModule('Hospital');
         $rootCategory = VSArray::shift($categories);

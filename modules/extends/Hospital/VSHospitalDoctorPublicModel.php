@@ -69,6 +69,63 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
         return $doctor;
     }
 
+    public function getAll($filters = []) {
+        $sql = 'SELECT * FROM '.$this->_tableName;
+
+        /**
+         * For sorting
+         */
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $orderSetting = 'created_at';
+            // if (!empty(VSRequest::vs(0))) {
+            //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            // }
+
+            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+            }
+
+            if (!empty($filters['sort'])) {
+                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            }
+        }
+
+        $sql .= $order;
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $doctors = $this->parseEntities($data);
+        $profileIds = [];
+        foreach($doctors as $doctorId => $doctor) {
+            $profileIds[$doctor->getProfileId()] = $doctorId;
+        }
+
+        $profiles = $this->modelProfile->getByIds(VSArray::keys($profileIds));
+        foreach($profiles as $profile) {
+            $doctors[$profileIds[$profile->getId()]]->setProfile($profile);
+        }
+
+        $modelCategory = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
+        $categories = $modelCategory->getByModule('Hospital');
+        $modelCategoryObject->mapItems($doctors, $categories);
+
+        return $doctors;
+    }
+    
     public function __construct()
     {
         parent::__construct();
