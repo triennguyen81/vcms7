@@ -75,6 +75,10 @@ class VSHospitalPublicController extends VSControllerPublic
             $this->modelAttribute->loadByObjects(array($category->getId() => $category));
         }
 
+        $subCategories = $this->modelCategory->getDescendants($category->getId());
+        $limit = VSSetting::s('hospital_category_service_public_limit', 10);
+        $services = $this->modelService->loadByCategories($subCategories, $limit);
+
         $doctors = $this->modelDoctor->getByCategory($category, [
             'load_category' => true
         ]);
@@ -82,7 +86,9 @@ class VSHospitalPublicController extends VSControllerPublic
 
         $this->view->render('Hospital/category', [
             'category' => $category,
-            'doctors' => $doctors
+            'subCategories' => $subCategories,
+            'doctors' => $doctors,
+            'services' => $services
         ]);
     }
 
