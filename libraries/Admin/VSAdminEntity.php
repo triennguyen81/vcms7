@@ -272,11 +272,11 @@ class VSAdminLastLogin {
     }
 
     public function humanDiff() {
-        if(null === $this->__dt) {
+        if(null === seff::$__dt) {
             return VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
         }
 
-        return $this->__dt->humanDiff();
+        return self::__dt->humanDiff();
     }
 
     public static function create($stringTime = '') {
