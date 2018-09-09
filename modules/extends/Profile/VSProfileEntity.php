@@ -10,6 +10,12 @@
 
 class VSProfileEntity extends VSEntity {
     public function fullname() {
-        return $this->getFirstName().' '.$this->getLastName();
+        $lang = VSLanguageBackend::getInstance();
+        $fullnameString = $lang->t('profile_fullname_var', '{last_name} {first_name}');
+        
+        return strtr($fullnameString, [
+            '{last_name}' => $this->getLastName(),
+            '{first_name}' => $this->getFirstName()
+        ]);
     }
 }
