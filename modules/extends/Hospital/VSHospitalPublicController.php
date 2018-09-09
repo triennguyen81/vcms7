@@ -65,7 +65,7 @@ class VSHospitalPublicController extends VSControllerPublic
         ]);
     }
 
-    public function service() {
+    public function services() {
         $categories = $this->modelCategory->getByModule('Hospital');
         $rootCategory = VSArray::shift($categories);
 
