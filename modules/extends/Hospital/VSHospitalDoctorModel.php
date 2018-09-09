@@ -41,7 +41,9 @@ class VSHospitalDoctorModel extends VSModelBackend
     }
 
     public function edit($doctorId = 0, $data = []) {
-        $profile = $this->modelProfile->edit($doctorId, $data);
+        $doctor = $this->getItem($doctorId);
+
+        $profile = $this->modelProfile->edit($doctor->getProfileId(), $data);
         $doctor = $this->getByProfile($profile);
 
         parent::edit($doctor->getId(), $data);
