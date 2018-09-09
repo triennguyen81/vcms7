@@ -14,23 +14,23 @@ class VSAdminEntity extends VSEntity
      * Group that entity belong to
      * @var array
      */
-    private $__groups = array();
+    private $__groups = [];
     /**
      * Roles that entity has
      * @var array
      */
-    private $__roles = array();
+    private $__roles = [];
     /**
      * Permission storage for entity
      * @var array
      */
-    private $__permissions = array();
+    private $__permissions = [];
 
     /**
      * Store failed login entity.
      * @var array
      */
-    private $__failedLogins = array();
+    private $__failedLogins = [];
 
     /**
      * Path to ignore when checking for permission
@@ -276,7 +276,7 @@ class VSAdminLastLogin {
             return VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
         }
 
-        return self::__dt->humanDiff();
+        return self::$__dt->humanDiff();
     }
 
     public static function create($stringTime = '') {
