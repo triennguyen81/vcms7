@@ -68,6 +68,8 @@ class VSHospitalPublicController extends VSControllerPublic
     public function doctors() {
         $doctors = $this->modelDoctor->getAll();
 
+        VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
+        
         $this->view->make([
             'doctors' => $doctors
         ]);
