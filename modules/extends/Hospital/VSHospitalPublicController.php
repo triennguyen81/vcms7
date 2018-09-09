@@ -74,7 +74,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $limit = VSSetting::s('hospital_service_public_limit', 5);
         $services = $this->modelService->loadByCategories($categories, $limit);
 
-        $this->view->render('Hospital/service', [
+        $this->view->render('Hospital/services', [
             'categories' => $categories,
             'services' => $services,
             'totalFirstLevelCategory' => $totalFirstLevelCategory
