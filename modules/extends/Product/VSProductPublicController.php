@@ -48,34 +48,10 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    /**
-     * Build filter parameters from url.
-     * @param  integer $index - Index of vs param to extract from till the end.
-     * @return array         - List of filter params and its value.
-     */
-    private function __buildFiltersFromUrl($index = 0)
-    {
-        $filters        = array();
-        $filterPartials = $this->request->from($index);
-        foreach ($filterPartials as $partial) {
-            $parts = VSString::explode($partial, ':');
-            if (!isset($parts[1])) {
-                $filters[$parts[0]] = true;
-            } elseif ($parts[1] == '') {
-                continue;
-            } else {
-                $filters[$parts[0]] = VSString::explode($parts[1], ',');
-            }
-
-        }
-
-        return $filters;
-    }
-
     public function priceRange()
     {
         $rangeString = $this->request->vs(2);
-        $filters     = $this->__buildFiltersFromUrl(3);
+        $filters     = $this->_buildFiltersFromUrl(3);
 
         if (!empty($rangeString)) {
             $range = VSArray::parseInt(VSString::explode($rangeString, '-'), false);
@@ -646,7 +622,7 @@ class VSProductPublicController extends VSControllerPublic
             }
         }
 
-        $filters = $this->__buildFiltersFromUrl(2);
+        $filters = $this->_buildFiltersFromUrl(2);
         $filters = VSArray::add($filters, $data);
         $filters = VSArray::removeNull($filters, true);
 
@@ -658,31 +634,13 @@ class VSProductPublicController extends VSControllerPublic
         $filters = VSArray::removeKeys($filters, array('price_range'));
         }*/
 
-        $filterPath = $this->__buildFilterPath($filters);
+        $filterPath = $this->_buildFilterPath($filters, [
+            'visibility', 'sort', 'limit','paging'
+        ]);
 
         // if(!empty($this->request->post())) $filterPath .= '?'.$this->__buildParameters($this->request->post());
 
         VSRedirect::to('product/filter' . $filterPath);
-    }
-
-    private function __buildFilterPath($filters = array())
-    {
-        $path   = '';
-        $ignore = ['visibility', 'sort', 'limit','paging'];
-        foreach ($filters as $key => $filter) {
-            if (in_array($key, $ignore)) {
-                continue;
-            }
-
-            if (is_array($filter)) {
-                $path .= '/' . $key . ':' . VSString::implode(',', $filter);
-            } else {
-                $path .= '/' . $key . (!is_bool($filter)?':' . $filter:'');
-            }
-
-        }
-
-        return $path;
     }
 
     private function __parseSorting($sort)
@@ -703,7 +661,7 @@ class VSProductPublicController extends VSControllerPublic
      */
     public function filter()
     {
-        $filters = $this->__buildFiltersFromUrl(2);
+        $filters = $this->_buildFiltersFromUrl(2);
 
         if (isset($filters['tpl'])) {
             $template  = current($filters['tpl']);
@@ -763,7 +721,9 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         // Build filter path
-        $filterPath = $this->__buildFilterPath($filters);
+        $filterPath = $this->_buildFilterPath($filters, [
+            'visibility', 'sort', 'limit','paging'
+        ]);
 
         $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
         $this->view->setCanonical(VSURL::base().$canonicalPath);

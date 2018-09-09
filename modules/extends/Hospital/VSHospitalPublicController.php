@@ -45,6 +45,27 @@ class VSHospitalPublicController extends VSControllerPublic
         }
     }
 
+    public function doctorSearch() {
+        $name = $this->request->get('name');
+
+        $categories = $this->modelCategory->getByModule('Hospital');
+        $rootCategory = VSArray::shift($categories);
+
+        $doctors = $this->modelDoctor->getAll([
+            'name' => $name,
+        ]);
+
+        $this->view->render('Hospital/doctors', [
+            'categories' => $categories,
+            'doctors' => $doctors
+        ]);
+    }
+
+    public function postDoctorSearch() {
+        $params = VSArray::removeEmpty($this->request->post());
+        VSRedirect::to('hospital/doctorsearch?' . VSURL::serialize($params));
+    }
+
     public function category() {
         $categoryId = intval($this->request->vs(2));
         $category   = $this->modelCategory->getItem($categoryId);
@@ -65,12 +86,47 @@ class VSHospitalPublicController extends VSControllerPublic
         ]);
     }
 
+    public function doctorFilter() {
+        $filters = $this->_buildFiltersFromUrl(2);
+
+        $categories = $this->modelCategory->getByModule('Hospital');
+        $rootCategory = VSArray::shift($categories);
+
+        $doctors = $this->modelDoctor->getAll($filters);
+
+        VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
+
+        $this->view->render('Hospital/doctors', [
+            'categories' => $categories,
+            'doctors' => $doctors,
+            'filterItems' => $filters
+        ]);
+    }
+
+    public function postDoctorFilter() {
+        $data = $this->request->post();
+
+        $filters = $this->_buildFiltersFromUrl(2);
+        $filters = VSArray::add($filters, $data);
+        $filters = VSArray::removeNull($filters, true);
+
+        $filterPath = $this->_buildFilterPath($filters, [
+            'sort', 'limit','paging'
+        ]);
+
+        VSRedirect::to('hospital/doctorfilter' . $filterPath);
+    }
+
     public function doctors() {
+        $categories = $this->modelCategory->getByModule('Hospital');
+        $rootCategory = VSArray::shift($categories);
+
         $doctors = $this->modelDoctor->getAll();
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
-        
+
         $this->view->make([
+            'categories' => $categories,
             'doctors' => $doctors
         ]);
     }

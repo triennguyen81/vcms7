@@ -63,6 +63,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.0.1')
             ->addTable('profiles')
                 ->addColumn('slug')->setVarchar(128)->addComment('Slug profile')
+                ->addIndex(['first_name', 'last_name'], 'ft_name')->fullText()
             ->addTable('profile_languages')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('profile_id')->setInt(11)->unsigned()->addComment('Id profile')
                 ->addColumn('language_id')->setTinyInt(3)->unsigned()->addComment('Id ngôn ngữ')

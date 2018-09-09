@@ -70,8 +70,30 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
     }
 
     public function getAll($filters = []) {
-        $sql = 'SELECT * FROM '.$this->_tableName;
+        $sql = 'SELECT d.* FROM '.$this->_tableName.' d ';
 
+        $conditions = [];
+
+        // Sku & title search
+        $isSearch = false;
+        if (!empty($filters['name'])) {
+            $profiles = $this->modelProfile->getAll([
+                'name' => $filters['name']
+            ]);
+            $conditions[] = $this->_fieldPrefix.'profile_id IN('.VSString::implode(',', VSArray::keys($profiles)).')';
+        }
+
+        // Add category filters
+        if (!empty($filters['categories']) && $categoryIds = $filters['categories']) {
+            $categoryIds = VSArray::removeEmpty($categoryIds);
+            if (!empty($categoryIds)) {
+                $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+                'ON co.' . $this->_prefixCategory . 'object_id = d.' . $this->_primaryKey . ' ';
+                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ') ';
+            }
+
+            unset($filters['categories']);
+        }
         /**
          * For sorting
          */
@@ -83,7 +105,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
 
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            $order = 'ORDER BY d.' . $this->_fieldPrefix . $orderSetting . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
@@ -93,7 +115,10 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
             }
         }
 
-        $sql .= $order;
+        $where = '';
+        if(!empty($conditions)) $where = ' WHERE '.VSString::implode(' AND ', $conditions);
+        $sql .= $where.$order;
+
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];
@@ -125,7 +150,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
 
         return $doctors;
     }
-    
+
     public function __construct()
     {
         parent::__construct();
