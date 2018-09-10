@@ -81,7 +81,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('object_type','object_id','category_id'))->unique()
         ->addVersion('1.0.4')
             ->addTable('categories')
-                ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
+                ->modifyColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
         ;
         parent::_init();
     }
