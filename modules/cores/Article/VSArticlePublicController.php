@@ -332,7 +332,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Get recent articles
             $recentArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_recent_article', 0)) {
-                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
+                $recentArticles = $this->model->virtualFilters([$this->request->vs(0)])
+                    ->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($recentArticles);
