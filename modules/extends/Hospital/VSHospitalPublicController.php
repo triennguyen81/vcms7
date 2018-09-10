@@ -73,6 +73,8 @@ class VSHospitalPublicController extends VSControllerPublic
             'name' => $name,
         ]);
 
+        VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
+        
         $this->view->render('Hospital/doctors', [
             'categories' => $categories,
             'doctors' => $doctors
