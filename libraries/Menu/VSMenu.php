@@ -72,6 +72,7 @@ class VSMenu extends VSBinaryTree
         foreach ($menuItems as $item) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->setId($item->getId());
+            $jsonCacheEntity->setParentId($item->getParentId());
             $jsonCacheEntity->setLevel($item->getLevel());
             $jsonCacheEntity->setModuleSlug($item->getModuleSlug());
             $jsonCacheEntity->setPath($item->getPath());

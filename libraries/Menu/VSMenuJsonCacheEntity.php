@@ -10,6 +10,7 @@
 
 class VSMenuJsonCacheEntity {
     public $id = 0;
+    public $parentId = 0;
     public $level = 0;
     public $moduleSlug = '';
     public $path = '';
@@ -60,6 +61,7 @@ class VSMenuJsonCacheEntity {
 
     public function init($data = array()) {
         $this->setId($data['id']);
+        $this->setParentId($data['parentId']);
         $this->setLevel($data['level']);
         $this->setModuleSlug($data['moduleSlug']);
         $this->setPath($data['path']);
