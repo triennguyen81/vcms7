@@ -47,6 +47,22 @@ class VSHospitalPublicController extends VSControllerPublic
         }
     }
 
+    public function doctorDetail() {
+        $doctorId = $this->request->vs(2);
+
+        try {
+            $doctor = $this->modelDoctor->getItem($doctorId);
+            VSFileHandler::requestFeatured('Hospital_doctor', [ $doctor->getId() ]);
+            
+            $this->view->render('Hospital/doctor', [
+                'doctor' => $doctor
+            ]);
+        }
+        catch(VSException $e) {
+            $this->error404();
+        }
+    }
+
     public function doctorSearch() {
         $name = $this->request->get('name');
 

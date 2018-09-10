@@ -9,6 +9,10 @@
  */
 class VSHospitalDoctorEntity extends VSEntity {
     private $__profile = null;
+    
+    public function getRealPath() {
+        return 'hospital/doctordetail/'.$this->getId();
+    }
 
     public function getLastName() {
         return $this->__profile->getLastName();
