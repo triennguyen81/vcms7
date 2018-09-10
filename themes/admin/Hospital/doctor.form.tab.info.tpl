@@ -17,6 +17,16 @@
                     <input type="text" class="doctor-return-slug form-control" id="slug" name="slug" placeholder="" value="{{ doctor.getSlug }}">
                     <p class="help-block">{% lang hospital_doctor_slug_help = 'Đường dẫn ứng dụng public' %}</p>
                 </div>
+                <div class="col-lg-6 col-xs-6 form-group">
+                    <label>Học vị</label>
+                    <input type="text" class="form-control" name="degree" placeholder="" value="{{ doctor.getDegree }}">
+                    <p class="help-block">{% lang hospital_doctor_degree_help = 'Ví dụ: TS, GS, PGS,...' %}</p>
+                </div>
+                <div class="col-lg-6 col-xs-6 form-group">
+                    <label>Chức vụ</label>
+                    <input type="text" class="form-control" name="position" placeholder="" value="{{ doctor.getPosition }}">
+                    <p class="help-block">{% lang hospital_doctor_position_help = 'Ví dụ: Trưởng khoa, Phó khoa,...' %}</p>
+                </div>
                 <div class="col-lg-12 form-group">
                     <label>Chứng nhận</label>
                     <textarea name="certificate" class="vcms-rte" style="height: 200px;">{{ doctor.getCertificate }}</textarea>

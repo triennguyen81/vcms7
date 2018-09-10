@@ -58,6 +58,10 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('profile_id')->unique()
                 ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('doctors')
+                ->addColumn('degree')->setVarchar(32)->addComment('Học vị')
+                ->addColumn('position')->setVarchar(32)->addComment('Chức vụ')
         ;
 
         parent::_init();
