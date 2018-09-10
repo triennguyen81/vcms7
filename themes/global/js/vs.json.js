@@ -5,9 +5,6 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
 $vsJson = {
-    render: function($templateId, $data) {
-        
-    },
     load: function() {
         $('.vs-json').each(function(){
             if(typeof $(this).attr('data-name') == 'undefined') return;
