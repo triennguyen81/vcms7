@@ -124,7 +124,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic {
             $paging = $filters['paging'];
         }
 
-        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        $limit = VSSetting::s('hospital_doctor_public_limit', 15);
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
         }

@@ -53,7 +53,7 @@ class VSHospitalPublicController extends VSControllerPublic
         try {
             $doctor = $this->modelDoctor->getItem($doctorId);
             VSFileHandler::requestFeatured('Hospital_doctor', [ $doctor->getId() ]);
-            
+
             $this->view->render('Hospital/doctor', [
                 'doctor' => $doctor
             ]);
@@ -147,10 +147,14 @@ class VSHospitalPublicController extends VSControllerPublic
         $categories = $this->modelCategory->getByModule('Hospital');
         $rootCategory = VSArray::shift($categories);
 
-        $doctors = $this->modelDoctor->getAll();
+        $doctors = $this->modelDoctor->getAll([
+            'paging' => true
+        ]);
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
 
+        $this->model = $this->modelDoctor;
+        // ddd($this->modelDoctor->getPagingElements());
         $this->view->make([
             'categories' => $categories,
             'doctors' => $doctors

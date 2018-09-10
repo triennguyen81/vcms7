@@ -36,7 +36,10 @@ class VSHospitalPublicJson extends VSControllerPublic
      * @return array
      */
     public function doctors() {
-        $doctors = $this->modelDoctor->getAll();
+        $doctors = $this->modelDoctor->getAll([
+            'paging' => true
+        ]);
+
         VSFileHandler::requestFeatured('Hospital_doctor', VSArray::keys($doctors));
 
         $data['html'] = $this->view->render('Hospital/Json/doctors', ['doctors' => $doctors], false);
