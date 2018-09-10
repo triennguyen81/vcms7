@@ -31,7 +31,7 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bệnh viện');
         $this->_setDescription('Module quản lý các vấn đề và nội dung liên quan đến bệnh viện.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies(['Category', 'Article', 'Profile']);
