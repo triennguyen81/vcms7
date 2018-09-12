@@ -318,11 +318,20 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelAttribute->loadByObjects(array($article->getId() => $article));
             }
 
-            $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $limit    = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $ignoreId = false;
+            if (VSSetting::s($moduleName . '_public_detail_other_ignore_current', 1)) {
+                $ignoreId = $article->getId();
+            }
+
             // Getting same category article
             $sameCategoryArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_same_category', 0)) {
-                $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
+                $sameCategoryArticles = $this->model->getSameCategory($article, [
+                    'load_category' => false,
+                    'limit'         => $limit,
+                    'ignore_id'     => $ignoreId,
+                ]);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($sameCategoryArticles);
