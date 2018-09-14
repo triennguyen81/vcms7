@@ -74,7 +74,7 @@ class VSHospitalPublicController extends VSControllerPublic
         ]);
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
-        
+
         $this->view->render('Hospital/doctors', [
             'categories' => $categories,
             'doctors' => $doctors
@@ -105,6 +105,9 @@ class VSHospitalPublicController extends VSControllerPublic
             'load_category' => true
         ]);
         VSFileHandler::requestFeatured('Hospital_doctor', VSArray::keys($doctors));
+
+        $this->view->addNav($this->lang->t('hospital_nav_services', 'Dịch vụ y khoa'), 'hospital/services');
+        $this->view->addNav($category->getTitle(), $category->getItemSlug());
 
         $this->view->render('Hospital/category', [
             'category' => $category,
@@ -156,7 +159,9 @@ class VSHospitalPublicController extends VSControllerPublic
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
 
         $this->model = $this->modelDoctor;
-        // ddd($this->modelDoctor->getPagingElements());
+
+        $this->view->addNav($this->lang->t('hospital_nav_doctors', 'Danh sách bác sĩ'), 'hospital/doctors');
+
         $this->view->make([
             'categories' => $categories,
             'doctors' => $doctors
