@@ -48,6 +48,23 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    public function printPreview() {
+        $productId = $this->request->vs(2);
+
+        try {
+            $product = $this->model->getItem($productId);
+            VSFileHandler::request('Product', $productId);
+
+            $this->view->render('Product/print', [
+                'product' => $product,
+            ]);
+        }
+        catch(VSExcepion $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::referrer());
+        }
+    }
+
     public function priceRange()
     {
         $rangeString = $this->request->vs(2);
@@ -412,7 +429,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->error404();
         }
         // Set viewed
-        $this->model->setViewed($product->getId());
+        $this->model->setViewed($product);
 
         // Load attribute for products
         if (VSModule::checkInstall('Attribute')) {
@@ -445,6 +462,11 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
+            if(VSSetting::s(VSRequest::vs(0).'_has_reviews', 0)) {
+                $modelReview = VSModel::load('Review');
+                $modelReview->loadByObject($product);
+            }
+
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
             // Generate meta description
@@ -469,7 +491,7 @@ class VSProductPublicController extends VSControllerPublic
             ));
 
             // Increase view
-            if (VSSetting::s(VSRequest::vs(0) . 'public_detail_view_tracking', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_view_tracking', 0)) {
                 $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
             }
@@ -478,22 +500,6 @@ class VSProductPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSRedirect::to(VSRequest::vs(0));
         }
-    }
-
-    public function view()
-    {
-        $id = intval($this->request->vs(2));
-
-        try {
-            $product = $this->model->getItem($id);
-        } catch (VSException $e) {
-            $this->error404();
-        }
-
-        $this->view->make(array(
-            'product'     => $product,
-            'productImgs' => VSFile::getInstance()->getDataByListIds('Product', $id),
-        ));
     }
 
     public function postSearch()

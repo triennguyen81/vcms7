@@ -21,7 +21,7 @@ var $vsMap = {
      *                      {string} geoType    (optional)  : geoType of info window, 'location' or 'address'
      *                      }
      */
-    gmapRender: function() {
+    gmapRender: function($data) {
         // Basic checking
         if (!$vs.isDefined($data) || !$vs.isDefined($data.container) || !$vs.isDefined($data.latitude) || !$vs.isDefined($data.longitude)) {
             console.log('Not enough data to load Google Map. ' + 'The following json data are mandatory to pass to function: '

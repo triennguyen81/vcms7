@@ -829,7 +829,7 @@ class VSProductPublicModel extends VSModelPublic
      * Set a product to list of viewed products.
      * @param  integer $productId - Product id.
      */
-    public function setViewed($productId = 0)
+    public function setViewed(VSProductEntity $product)
     {
         $viewedProducts = VSCookie::get(self::VIEWED);
 
@@ -837,8 +837,8 @@ class VSProductPublicModel extends VSModelPublic
             $viewedProducts = [];
         }
 
-        if (!in_array($productId, $viewedProducts)) {
-            $viewedProducts[] = $productId;
+        if (!in_array($product->getId(), $viewedProducts)) {
+            $viewedProducts[] = $product->getId();
         }
 
         $expireTime = 1 * 365 * 24 * 60; // One year
