@@ -75,12 +75,12 @@ $('body').on('click','.btn-warehouse-tracking-delete', function(){
 });
 // Process when click add button for new warehouse tracking product
 $('body').on('click','.warehouse-tracking-btn-add',function(){
-     var $differ = $.Deferred();
+     var $defer = $.Deferred();
      var $selector = $(this);
      var $selectProduct = null;
      var $selectUnit = null;
 
-     $differ.done(function(){
+     $defer.done(function(){
          var $row = $selector.parents('tr');
          var $newRow = $row.clone();
          // Make select function for select product
@@ -111,7 +111,7 @@ $('body').on('click','.warehouse-tracking-btn-add',function(){
          $vsAdmin.selectSearch($warehouseUnitSearchData);
      });
 
-     $differ.resolve();
+     $defer.resolve();
 
      // Change plus button to delete button
      $(this).replaceWith($('<button title="{% lang pos_btn_delete_product_title = 'Xoá sản phẩm này' %}" type="button" class="btn-warehouse-tracking-delete btn btn-danger"><i class="fa fa-close"></i></button>'));

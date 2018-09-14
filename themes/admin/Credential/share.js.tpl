@@ -25,12 +25,12 @@ $(document).ready(function(){
  * Action called when click on add new row for sharing.
  */
 $('body').on('click','.share-btn-add',function(){
-    var $differ = $.Deferred();
+    var $defer = $.Deferred();
     var $selector = $(this);
     var $selectUser = null;
     var $selectPermission = null;
 
-    $differ.done(function(){
+    $defer.done(function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
@@ -57,7 +57,7 @@ $('body').on('click','.share-btn-add',function(){
         $selectPermission.select2();
     });
 
-    $differ.resolve();
+    $defer.resolve();
 
     // Change plus button to delete button
     $(this).replaceWith($('<button title="{% lang credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" type="button" class="share-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));

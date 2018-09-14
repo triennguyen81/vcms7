@@ -152,11 +152,11 @@ $('body').on('click','.pos-target-btn-delete', function(){
 });
 
 $('body').on('click','.pos-target-btn-add',function(){
-    var $differ = $.Deferred();
+    var $defer = $.Deferred();
     var $selector = $(this);
     var $selectProduct = null;
 
-    $differ.done(function(){
+    $defer.done(function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
@@ -175,7 +175,7 @@ $('body').on('click','.pos-target-btn-add',function(){
         $vsAdmin.selectSearch($productSearchData);
     });
 
-    $differ.resolve();
+    $defer.resolve();
 
     // Change plus button to delete button
     $(this).replaceWith($('<button title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="pos-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
@@ -285,12 +285,12 @@ $('body').on('click','.pos-role-btn-delete', function(){
  * Action called when click on add new row for assign role.
  */
 $('body').on('click','.pos-role-btn-add',function(){
-    var $differ = $.Deferred();
+    var $defer = $.Deferred();
     var $selector = $(this);
     var $selectUser = null;
     var $selectGroup = null;
 
-    $differ.done(function(){
+    $defer.done(function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
@@ -317,7 +317,7 @@ $('body').on('click','.pos-role-btn-add',function(){
         $selectGroup.select2();
     });
 
-    $differ.resolve();
+    $defer.resolve();
 
     // Change plus button to delete button
     $(this).replaceWith($('<button title="{% lang pos_btn_delete_role_title = 'Xoá vai trò này trong cửa hàng' %}" type="button" class="pos-role-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
