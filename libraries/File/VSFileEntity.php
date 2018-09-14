@@ -115,7 +115,7 @@ class VSFileEntity extends VSEntity
      * @param  string  $backgroundColor - Background color of resized image.
      * @return string                   - URL of thumbnail.
      */
-    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         if (null === $this->__type) {
             return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);

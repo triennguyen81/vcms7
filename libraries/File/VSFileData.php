@@ -19,7 +19,7 @@ class VSFileData
     public function __toString() {
         return $this->getURL();
     }
-    
+
     /**
      * Check if file is featured one.
      * @return boolean
@@ -45,7 +45,7 @@ class VSFileData
      * Shortcut to get file thumb URL.
      * @return string
      */
-    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         if (!$this->isApproved() && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
             return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
