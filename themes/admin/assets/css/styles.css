@@ -46,6 +46,8 @@ div.picker-container div.col-md-1 div.btn-group ul.dropdown-menu {
 .vs-select-list ul { z-index: 1; min-width: calc(100% + 2px); left: -1px; top: 32px; position: absolute; list-style: none; margin: 0; padding: 6px 12px; border: 1px solid #d2d6de; background: #fff; display: none; }
 .vs-select-list ul li { white-space: nowrap; padding: 3px 0; }
 .vs-select-list .icheckbox_minimal-blue { margin-right: 6px; }
+/** Make default height for RTE **/
+.vcms-rte { height: 300px; }
 
 @media only screen and (max-width: 768px) {
     div.picker-container div.btn-group {

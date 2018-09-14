@@ -5,7 +5,9 @@
 * 3. Remember to remove the <link href="{{ CANONICAL }}" rel="canonical"> in layout.tpl.
 #}
 <link href="{{ CANONICAL }}" rel="canonical">
+{# Uncomment this if there is AMP version enabled
 <link href="{{ AMP_URL }}" rel="amphtml">
+#}
 {# for prev & next #}
 {% if paging is not empty %}
     {% set pagingURL = CANONICAL|replace({'?page=':'',currentPage:''}) %}

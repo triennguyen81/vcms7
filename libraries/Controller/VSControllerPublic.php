@@ -78,6 +78,49 @@ class VSControllerPublic extends VSController
     }
 
     /**
+     * Build filter parameters from url.
+     * @param  integer $index - Index of vs param to extract from till the end.
+     * @return array         - List of filter params and its value.
+     */
+    protected function _buildFiltersFromUrl($index = 0)
+    {
+        $filters        = [];
+        $filterPartials = $this->request->from($index);
+        foreach ($filterPartials as $partial) {
+            $parts = VSString::explode($partial, ':');
+            if (!isset($parts[1])) {
+                $filters[$parts[0]] = true;
+            } elseif ($parts[1] == '') {
+                continue;
+            } else {
+                $filters[$parts[0]] = VSString::explode($parts[1], ',');
+            }
+
+        }
+
+        return $filters;
+    }
+
+    protected function _buildFilterPath($filters = [], $ignores = [])
+    {
+        $path   = '';
+        foreach ($filters as $key => $filter) {
+            if (in_array($key, $ignores)) {
+                continue;
+            }
+
+            if (is_array($filter)) {
+                $path .= '/' . $key . ':' . VSString::implode(',', $filter);
+            } else {
+                $path .= '/' . $key . (!is_bool($filter)?':' . $filter:'');
+            }
+
+        }
+
+        return $path;
+    }
+
+    /**
      * Initialize for public processing.
      */
     public function init()

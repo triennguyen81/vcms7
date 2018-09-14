@@ -82,7 +82,7 @@ class VSCategoryObjectModel extends VSModelBackend
         }
 
         // Identify class name
-        $moduleName = VSModule::parseName($object);
+        $moduleName = is_string($object)?$object:$object->getModuleName();
         // If module name is category, no thing to do next
         if ($moduleName == 'Category') {
             return;

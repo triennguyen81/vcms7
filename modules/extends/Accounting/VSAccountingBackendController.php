@@ -508,6 +508,15 @@ class VSAccountingBackendController extends VSControllerERP
         ));
     }
 
+    public function create() {
+        $modelCurrency = VSModel::load('Currency');
+        $currencies = $modelCurrency->getAll();
+
+        $this->view->render('Accounting/form',[
+            'currencies' => $currencies
+        ]);
+    }
+
     public function edit() {
         $accountingId = $this->request->vs(2);
 

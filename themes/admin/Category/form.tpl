@@ -36,7 +36,7 @@
             </select>
         </div>
         <div class="form-group">
-            <label for="intro">{% lang category_intro = 'Intro' %}</label>
+            <label for="intro">{{ LANG.t(REQUEST.vs(2)~'_category_intro', 'Mô tả') }}</label>
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_fileinput_show_image', 0) %}

@@ -1,6 +1,7 @@
 {{ item.getTitle }}
 <div class="btn-group btn-group-xs pull-right">
     <a title="{{ LANG.t('menu_object_type',"Loại đối tượng liên kết") }}" disabled class="btn-default btn">{{ item.getObjectType }}</a>
+    <a data-toggle="lightbox" data-remote="{{ MODULE_URL }}image/{{ item.getId }}" data-title="{% lang menu_image = 'Hình đại diện' %}" title="{% lang menu_image = 'Hình đại diện' %}" class="clickable btn btn-info" href="#"><i class="fa fa-photo clickable"></i></a>
     <a title="{% lang menu_visible = 'Hiển thị' %}" class="clickable btn btn-info menu-dropdown" href="#" data-target="#menu-visible-{{ item.getId }}"><i class="clickable fa fa-eye"></i></a>
     <ul id="menu-visible-{{ item.getId }}" class="dropdown-menu-items dropdown-menu">
       <li role="presentation"><a data-id="{{ item.getId }}" data-visible="0" class="menu-visible clickable" role="menuitem" tabindex="-1" href="#"><i class="fa fa-check{% if item.getVisible == 0 %} text-green{% else %} text-white{% endif %}"></i> {% lang menu_visible_none = 'Không' %}</a></li>

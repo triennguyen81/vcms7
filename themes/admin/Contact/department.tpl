@@ -1,22 +1,16 @@
 {% extends 'layout.tpl' %}
 {% block header %}
-    {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
+    {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý thông tin liên hệ') }}
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang contact_department_list = 'Danh sách nhân viên' %}</h3>
+            <h3 class="box-title">{% lang contact_department_list = 'Bộ phận' %}</h3>
             <div class="pull-right">
-                {% if ADMIN.isRoot %}
-                <div class="btn-group">
-                    <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
-                    <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
-                </div>
-                {% endif %}
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    {% lang article_btn_create = "Thêm mới" %}
+                    <i class="fa fa-plus"></i> {% lang article_btn_create = "Thêm mới" %}
                 </a>
             </div>
         </div>
@@ -27,71 +21,49 @@
                 <thead>
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th>ID</th>
+                        <th>ID</th>
                         {% endif %}
-                        <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang contact_title = 'Họ và Tên' %}</a></th>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                            <th>
-                                <a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang contact_author = 'Chức vụ' %}
-                                </a>
-                            </th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_information_show_image', 1) %}
+                        <th style="width: 120px">{% lang contact_information_image = 'Hình' %}</th>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <th>{% lang contact_category = "Phòng Ban " %}</th>
-                        {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <th>
-                                <a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
-                                    {% lang contact_published = 'Số Điện Thoại' %}
-                                </a>
-                            </th>
-                        {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <th style="width: 100px">
-                            <a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang global_order = 'Thứ tự' %}
-                            </a>
-                        </th>
-                        {% endif %}
-                        <th style="width: 40px">{% lang contact_edit = 'Sửa' %}</th>
-                        {% hasperm REQUEST.vs(0)~'/delete' %}<th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>{% endperm %}
+                        <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang contact_department_title = 'Bộ phận' %}</a></th>
+                        <th><a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=phone{{ REQUEST.get('order') == '' ? '&order=asc' }}">{% lang contact_email = 'Email' %}</a></th>
+                        <th><a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=phone{{ REQUEST.get('order') == '' ? '&order=asc' }}">{% lang contact_phone = 'Điện thoại' %}</a></th>
+                        {#<th style="width: 100px"><a title="{% lang noedit contact_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}department&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></th>#}
+                        <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
+                        <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
                 <tbody>
-                {% set languageBase = '' %}
-                {% if not LANG.getContentLanguage.isDefault %}
-                    {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
-                {% endif %}
-                {% for key, row in list %}
+                    {% for key, row in informations %}
                     <tr>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <td>{{ row.getId }}</td>
+                        <td>{{ row.getId }}</td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_information_show_image', 1) %}
+                        {% set imageInformation = FILE.getFeatured('contact_information', 'image', row.getId) %}
+                        <td>
+                        {% if imageInformation is not empty %}
+                            <a href="{{ imageInformation.getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ imageInformation.getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ imageInformation.getThumbURL(100, 90) }}" alt="{{ imageInformation.file.getName }}" />
+                            </a>
                         {% endif %}
-                        <td>
-                            <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="name" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getName }}</a>
                         </td>
-                        <td>
-                            <a>{{ row.getPostion }}</a>
-                        </td>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <td>
-                                {% for category in row.getParents %}
-                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" ><i class="fa fa-external-link"></i></a>{% endif %}
-                                <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                    <span class="label label-default">{{ category.getTitle }}</span>
-                                </a><br>
-                                {% endfor %}
-                            </td>
                         {% endif %}
-
-                        <td>
-                            <a>{{ row.getPhone }}</a>
+                        <td><a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="name" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a>{{ row.email }}</a></td>
+                        <td><a>{{ row.phone }}</a></td>
+                        {#<td>
+                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                        </td>#}
+                        <td id="td-{{ row.getId }}">
+                            <a class="vs-status" data-extend='information' data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
-                        <td><a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        {% hasperm REQUEST.vs(0)~'/delete' %}<td><hasperm><a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>{% endperm %}
+                        <td class="btn-group">
+                            <a class="btn btn-primary" title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editdepartment/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
+                            {% hasperm REQUEST.vs(0)~'/delete' %}<a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>{% endperm %}
+                        </td>
                     </tr>
-                {% endfor %}
+                    {% endfor %}
                 </tbody>
             </table>
             </form>

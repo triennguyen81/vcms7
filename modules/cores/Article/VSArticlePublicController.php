@@ -245,11 +245,6 @@ class VSArticlePublicController extends VSControllerPublic
         // Set category nav
         if (VSSetting::s($moduleName . '_public_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            if (VSSetting::s($moduleName . '_public_category_load_categories', 0) == 0) {
-                // Remove root category
-                VSArray::shift($categoryPath);
-            }
-
             foreach ($categoryPath as $c) {
                 $this->view->addNav($c->getTitle(), $c->getItemSlug());
             }
@@ -323,11 +318,20 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelAttribute->loadByObjects(array($article->getId() => $article));
             }
 
-            $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $limit    = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $ignoreId = false;
+            if (VSSetting::s($moduleName . '_public_detail_other_ignore_current', 1)) {
+                $ignoreId = $article->getId();
+            }
+
             // Getting same category article
             $sameCategoryArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_same_category', 0)) {
-                $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
+                $sameCategoryArticles = $this->model->getSameCategory($article, [
+                    'load_category' => false,
+                    'limit'         => $limit,
+                    'ignore_id'     => $ignoreId,
+                ]);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($sameCategoryArticles);
@@ -337,7 +341,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Get recent articles
             $recentArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_recent_article', 0)) {
-                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
+                $recentArticles = $this->model->virtualFilters([$this->request->vs(0)])
+                    ->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($recentArticles);
@@ -487,7 +492,7 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function search()
     {
-        $keyword = $this->request->vs(2);
+        $keyword = $this->request->get('keyword');
 
         try {
             $articles = $this->model->searchTitle($keyword, array(

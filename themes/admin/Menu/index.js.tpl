@@ -4,6 +4,7 @@
 {% endif %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Menu/menuitem.html.js.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 <script>
 // Drag & drop
 var $options = {

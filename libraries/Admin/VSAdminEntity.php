@@ -9,28 +9,28 @@
  */
 class VSAdminEntity extends VSEntity
 {
-    private static $__instance = null;
+    private $__lastLogin = null;
     /**
      * Group that entity belong to
      * @var array
      */
-    private $__groups = array();
+    private $__groups = [];
     /**
      * Roles that entity has
      * @var array
      */
-    private $__roles = array();
+    private $__roles = [];
     /**
      * Permission storage for entity
      * @var array
      */
-    private $__permissions = array();
+    private $__permissions = [];
 
     /**
      * Store failed login entity.
      * @var array
      */
-    private $__failedLogins = array();
+    private $__failedLogins = [];
 
     /**
      * Path to ignore when checking for permission
@@ -84,31 +84,16 @@ class VSAdminEntity extends VSEntity
 
     /**
      * Get last login information of this entity
-     * @return string - Last login time
+     * @return VSAdminLastLogin - Last login time
+     * @see Class included below in this file for more info.
      */
-    public function getLastLogin()
+    public function lastLogin()
     {
-        $lastLogin = parent::getLastLogin();
-        $lastLogin = VSDateTime::getHumanDiff($lastLogin);
-
-        if (!$lastLogin) {
-            $lastLogin = VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
+        if(null === $this->__lastLogin) {
+            $this->__lastLogin = VSAdminLastLogin::create(parent::getLastLogin());
         }
 
-        return $lastLogin;
-    }
-
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
+        return $this->__lastLogin;
     }
 
     public function __construct()
@@ -276,5 +261,31 @@ class VSAdminEntity extends VSEntity
     public function addGroup(VSPermissionGroupEntity $group)
     {
         $this->__groups[$group->getId()] = $group;
+    }
+}
+
+class VSAdminLastLogin {
+    private static $__dt = null;
+
+    public function __toString() {
+        return $this->humanDiff();
+    }
+
+    public function humanDiff() {
+        if(null === self::$__dt) {
+            return VSLanguageBackend::getInstance()->t('admin_not_login', 'Chưa đăng nhập');
+        }
+
+        return self::$__dt->humanDiff();
+    }
+
+    public static function create($stringTime = '') {
+        $instance = new self();
+
+        if($stringTime != '0000-00-00 00:00:00') {
+            $instance->__dt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $stringTime);
+        }
+
+        return $instance;
     }
 }

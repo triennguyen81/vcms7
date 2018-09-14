@@ -6,7 +6,7 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
  * @version 1.0.1
- * @since VCMS 7.2, Business 1.0
+ * @since VCMS 7.2
  */
 class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
 {

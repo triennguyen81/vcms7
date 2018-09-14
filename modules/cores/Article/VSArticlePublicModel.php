@@ -478,17 +478,11 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer $limit        - Quantity of articles.
      * @return array of VSArticleEntity.
      */
-    public function getSameCategory(VSArticleEntity $article, $loadCategory = false, $limit = 0)
+    public function getSameCategory(VSArticleEntity $article, $filters = [])
     {
         if (empty($article->parentIds())) {
             return [];
         }
-
-        $filters = array(
-            'limit'         => $limit,
-            'load_category' => $loadCategory,
-            'ignore_id'     => $article->getId(),
-        );
 
         return $this->getByCategories($article->parentIds(), $filters);
     }

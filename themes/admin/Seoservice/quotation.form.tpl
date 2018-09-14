@@ -11,7 +11,7 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-md-4 form-group">
-                    <label>{% lang seoservice_new_client_name = "Nhập tên khách hàng mới" %}</label>
+                    <label>{% lang seoservice_new_client_name = "Nhập tên khách hàng mới" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input name="client_name" type="text" class="form-control" />
                 </div>
                 <div class="col-md-4 form-group">
@@ -24,11 +24,27 @@
                     </select>
                 </div>
                 <div class="col-md-4 form-group">
-                    <label>{% lang seoservice_website_domain = "Tên miền" %}</label>
+                    <label>{% lang seoservice_website_domain = "Tên miền" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" name="website_domain" />
                 </div>
-                <div class="col-md-12 form-group">
-                    <label>{% lang seoservice_file = "Upload file excel" %}</label>
+                <div class="col-md-4 form-group">
+                    <label>Google</label>
+                    <select name="google" class="vs-select form-control">
+                        <option value="com">Google.com</option>
+                        <option value="com.vn" selected>Google.com.vn</option>
+                    </select>
+                    <p class="help-block">Không cần quan tâm nếu file upload đã có vị trí từ khóa.</p>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>Ngôn ngữ</label>
+                    <select name="language" class="vs-select form-control">
+                        <option value="vi">Tiếng Việt</option>
+                        <option value="en">Tiếng Anh</option>
+                    </select>
+                    <p class="help-block">Không cần quan tâm nếu file upload đã có vị trí từ khóa.</p>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>{% lang seoservice_file = "Upload file excel" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input name="keyword_file" type="file" class="form-control" />
                 </div>
             </div>

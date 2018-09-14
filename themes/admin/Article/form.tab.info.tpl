@@ -47,7 +47,7 @@
                 <div class="row">
                     <div class="col-md-12 form-group">
                         <label for="content">{% lang article_content = 'Nội dung' %}</label>
-                        <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ article.getContent }}</textarea>
+                        <textarea style="height: 500px;" rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ article.getContent }}</textarea>
                     </div>
                 </div>
             {% endif %}

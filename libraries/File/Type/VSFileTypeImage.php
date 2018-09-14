@@ -11,7 +11,7 @@
 
 class VSFileTypeImage implements VSFileTypeInterface
 {
-    public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         $baseURL = BASE_URL;
         if (VSGoogleAmp::isValid()) {
@@ -48,7 +48,7 @@ class VSFileTypeImage implements VSFileTypeInterface
      * @param  string  $backgroundColor - Background color.
      * @return string - Thumb URL of file want to get.
      */
-    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
+    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1) {
         $filePath = trim($filePath, './');
         $folderPath = VSString::removeLast($filePath, '/');
         $fileName = VSString::getLast($filePath, '/');

@@ -36,6 +36,7 @@ class VSArticleEntity extends VSEntity
      * @var array( key => value )
      */
     private $__attributes = array();
+    private $__publishedAt = null;
 
     public function getContent($length = null, $raw = false, $substr = '...') {
         $content = parent::getContent();
@@ -218,16 +219,14 @@ class VSArticleEntity extends VSEntity
     {
     }
 
-    public function getCreatedDate()
-    {
-        $arr = explode(' ', $this->getCreatedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
-    }
+    public function publishedAt() {
+        if(null === $this->__publishedAt) {
+            $this->__publishedAt = VSDateTime::createFromFormat(
+                VSDateTime::DB_DATETIME, parent::getPublishedAt()
+            );
+        }
 
-    public function getPublishDate()
-    {
-        $arr = explode(' ', $this->getPublishedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
+        return $this->__publishedAt;
     }
 
     public function getMetaDescription()
