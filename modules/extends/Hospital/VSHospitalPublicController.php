@@ -177,6 +177,8 @@ class VSHospitalPublicController extends VSControllerPublic
         $limit = VSSetting::s('hospital_service_public_limit', 5);
         $services = $this->modelService->loadByCategories($categories, $limit);
 
+        $this->view->addNav($this->lang->t('hospital_nav_services', 'Dịch vụ y khoa'), 'hospital/services');
+        
         $this->view->render('Hospital/services', [
             'categories' => $categories,
             'services' => $services,
