@@ -102,12 +102,13 @@ class VSHospitalPublicController extends VSControllerPublic
         $services = [];
         if(!empty($subCategories)) {
             $limit = VSSetting::s('hospital_category_service_public_limit', 10);
-            $this->modelService->loadByCategories($subCategories, $limit);
+            $services = $this->modelService->loadByCategories($subCategories, $limit);
         } else {
             $services = $this->modelService->getByCategories([$category->getId()], [
                 'object' => 'HospitalService'
             ]);
         }
+        VSFileHandler::requestFeatured('Article', VSArray::keys($services));
 
         $doctors = $this->modelDoctor->getByCategory($category, [
             'load_category' => true
@@ -174,6 +175,20 @@ class VSHospitalPublicController extends VSControllerPublic
             'categories' => $categories,
             'doctors' => $doctors
         ]);
+    }
+
+    public function serviceDetail() {
+        $serviceId = $this->request->vs(2);
+
+        try {
+            $service = $this->modelService->getItem($serviceId);
+            $this->view->render('Hospital/service', [
+                'service' => $service
+            ]);
+        }
+        catch(VSException $e) {
+            $this->error404();
+        }
     }
 
     public function services() {
