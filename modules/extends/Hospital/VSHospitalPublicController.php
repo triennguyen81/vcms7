@@ -182,6 +182,15 @@ class VSHospitalPublicController extends VSControllerPublic
 
         try {
             $service = $this->modelService->getItem($serviceId);
+
+            // Add navigation
+            $this->view->addNav($this->lang->t('hospital_nav_services', 'Dịch vụ y khoa'), 'hospital/services');
+            foreach($service->parents() as $category) {
+                $this->view->addNav($category->getTitle(), $category->getItemSlug());
+            }
+
+            $this->view->addNav($service->getTitle(), $service->getItemSlug());
+
             $this->view->render('Hospital/service', [
                 'service' => $service
             ]);
