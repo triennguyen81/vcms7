@@ -98,8 +98,14 @@ class VSHospitalPublicController extends VSControllerPublic
         }
 
         $subCategories = $this->modelCategory->getDescendants($category->getId());
-        $limit = VSSetting::s('hospital_category_service_public_limit', 10);
-        $services = $this->modelService->loadByCategories($subCategories, $limit);
+
+        $services = [];
+        if(!empty($subCategories)) {
+            $limit = VSSetting::s('hospital_category_service_public_limit', 10);
+            $this->modelService->loadByCategories($subCategories, $limit);
+        } else {
+            $services = $this->modelService->getByCategories([$category->getId()]);
+        }
 
         $doctors = $this->modelDoctor->getByCategory($category, [
             'load_category' => true
@@ -178,7 +184,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $services = $this->modelService->loadByCategories($categories, $limit);
 
         $this->view->addNav($this->lang->t('hospital_nav_services', 'Dịch vụ y khoa'), 'hospital/services');
-        
+
         $this->view->render('Hospital/services', [
             'categories' => $categories,
             'services' => $services,
