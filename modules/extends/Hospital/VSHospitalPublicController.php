@@ -104,7 +104,9 @@ class VSHospitalPublicController extends VSControllerPublic
             $limit = VSSetting::s('hospital_category_service_public_limit', 10);
             $this->modelService->loadByCategories($subCategories, $limit);
         } else {
-            $services = $this->modelService->getByCategories([$category->getId()]);
+            $services = $this->modelService->getByCategories([$category->getId()], [
+                'object' => 'HospitalService'
+            ]);
         }
 
         $doctors = $this->modelDoctor->getByCategory($category, [

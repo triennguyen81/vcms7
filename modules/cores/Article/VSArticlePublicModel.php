@@ -498,10 +498,11 @@ class VSArticlePublicModel extends VSModelPublic
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
         }
 
+        $objectType = empty($filters['object'])?'Article':$filters['object'];
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
         'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . ' ' .
+        'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote($objectType) . ' ' .
         'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
         'AND ' . $this->_fieldPrefix . 'status > 0';
