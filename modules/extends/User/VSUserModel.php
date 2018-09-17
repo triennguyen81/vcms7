@@ -21,11 +21,13 @@ class VSUserModel extends VSModelBackend
     protected $_tableGroup = TABLE_PREFIX.'users_groups';
     protected $_groupPrefix = 'users_groups_';
     protected $users = array();
+    
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+
     public function getByIds($ids=array(), $pageSize = 0){
         if(empty($ids)) return array();
 

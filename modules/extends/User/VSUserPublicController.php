@@ -929,7 +929,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         $user = $this->__checkLogin();
 
-        $vars = [];
+        $vars = [ 'user' => $user ];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {
                 $modelLocation     = VSModel::load('Location');
