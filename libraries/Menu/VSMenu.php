@@ -108,7 +108,9 @@ class VSMenu extends VSBinaryTree
             $menuItems[$jsonCacheEntity->getId()] = $jsonCacheEntity;
         }
 
-        if($loadImages) VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
+        if ($loadImages) {
+            VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
+        }
 
         $view = VSView::getInstance();
         $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
@@ -134,7 +136,8 @@ class VSMenu extends VSBinaryTree
         $cacheType    = VSSetting::s('menu_cache_type', 'json');
         // For caching
         if ($cacheSetting == 1) {
-            $fileCachePath = self::CACHE_PATH . $menuKey . '.' . $cacheType;
+            $languageCode  = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+            $fileCachePath = self::CACHE_PATH . $languageCode . DS . $menuKey . '.' . $cacheType;
             if (VSFile::exists($fileCachePath)) {
                 switch ($cacheType) {
                     case 'html':
@@ -175,7 +178,9 @@ class VSMenu extends VSBinaryTree
                 return;
             }
 
-            if($loadImages) VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
+            if ($loadImages) {
+                VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
+            }
 
             $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
             // Creating cache
