@@ -223,7 +223,7 @@ class VSUserPublicController extends VSControllerPublic
             VSSessionFlash::set('forgot_error_messages', $errors);
             VSRedirect::to(VSRequest::referrer());
         }
-        
+
         VSAlert::setError($errors);
         VSRedirect::to('user/forgotpassword');
     }
@@ -409,12 +409,16 @@ class VSUserPublicController extends VSControllerPublic
             'password'         => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
         );
+
         // Other custom validation rules
-        if (isset($postData['birthday'])) {
+        if(VSSetting::s('user_birthday_required', 0)) {
+            $valid['birthday'] = 'required|date';
+        }
+        elseif(isset($postData['birthday'])) {
             $valid['birthday'] = 'date';
         }
 
-        if (isset($postData['name'])) {
+        if (VSSetting::s('user_name_required', 1)) {
             $valid['name'] = 'required';
         }
 
@@ -426,6 +430,10 @@ class VSUserPublicController extends VSControllerPublic
             $valid['last_name'] = 'required';
         }
 
+        if(VSSeting::s('user_phone_required', 0)) {
+            $valid['phone'] = 'required';
+        }
+        
         if (isset($postData['province']) && empty($postData['province'])) {
             $valid['province'] = 'required';
         }
