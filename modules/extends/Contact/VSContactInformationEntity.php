@@ -16,11 +16,11 @@ class VSContactInformationEntity extends VSEntity {
 
         return VSArray::first($this->__data['locations']);
     }
-    
+
     public function fax() {
         if(empty($this->__data['faxes'])) return null;
 
-        return VSArray::first($this->__data['phones']);
+        return VSArray::first($this->__data['faxes']);
     }
 
     public function phone() {
