@@ -430,10 +430,10 @@ class VSUserPublicController extends VSControllerPublic
             $valid['last_name'] = 'required';
         }
 
-        if(VSSeting::s('user_phone_required', 0)) {
+        if(VSSetting::s('user_phone_required', 0)) {
             $valid['phone'] = 'required';
         }
-        
+
         if (isset($postData['province']) && empty($postData['province'])) {
             $valid['province'] = 'required';
         }
