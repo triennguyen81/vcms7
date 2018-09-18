@@ -1,6 +1,16 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.map.js"></script>
 <script src="https://maps.googleapis.com/maps/api/js?key={{ SETTING.s('google_map_api_key', 'AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM') }}&libraries=places" type="text/javascript"></script>
 <script>
+$('.field-string-autoupdate').change(function() {
+    $vsAdmin.post('{{ MODULE_URL }}updatestringfield', {
+        data: {
+            id: $(this).data('id'),
+            value: $(this).val()
+        },
+        success: function($response) {},
+        fail: function($response) {}
+    });
+});
 $('.field-location-autoupdate').change(function(){
     $vsAdmin.post('{{ MODULE_URL }}updatelocationfield', {
         data: {

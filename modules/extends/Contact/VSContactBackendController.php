@@ -114,7 +114,7 @@ class VSContactBackendController extends VSControllerBackend
         $informations = $modelInformation->getAll($filters);
 
         VSFileHandler::requestFeatured('contact_information', VSArray::keys($informations));
-        
+
         $this->view->make([
             'informations' => $informations,
         ]);
@@ -123,6 +123,16 @@ class VSContactBackendController extends VSControllerBackend
     public function create()
     {
         $this->view->render('Contact/department.form');
+    }
+
+    public function postUpdateStringField() {
+        VSJson::process(function() {
+            $fieldId = $this->request->post('id');
+            $value = $this->request->post('value');
+
+            $modelInformationField = VSModel::load($this->model, 'InformationField');
+            $modelInformationField->updateStringField($fieldId, $value);
+        });
     }
 
     public function postUpdateLocationField() {

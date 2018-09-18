@@ -33,17 +33,17 @@
                 </div>
                 <div class="form-group col-md-3">
                     <label for="email">{% lang contact_department_email = 'Email' %}</label>
-                    <input type="text" class="form-control" id="email" name="fields[string][emails][0]" value="{{ information.email }}">
+                    <input type="text" class="{{ information.email is not empty?'field-string-autoupdate ' }}form-control" id="email" {% if information.email.getId is empty %}name="fields[string][emails][0]"{% else %}data-id="{{ information.email.getId }}"{% endif %} value="{{ information.email }}">
                     <p class="help-block">{% lang contact_department_email_help = "Ví dụ: sales@vietsol.net" %}.</p>
                 </div>
                 <div class="form-group col-md-3">
                     <label for="phone">{% lang contact_department_phone = 'Điện thoại' %}</label>
-                    <input type="text" class="form-control" id="phone" name="fields[string][phones][0]" value="{{ information.phone }}">
+                    <input type="text" class="{{ information.phone is not empty?'field-string-autoupdate ' }}form-control" id="phone" {% if information.phone.getId is empty %}name="fields[string][phones][0]"{% else %}data-id="{{ information.phone.getId }}"{% endif %} value="{{ information.phone }}">
                     <p class="help-block">{% lang contact_department_phone_help = "Ví dụ: +84-28-6296 2066" %}.</p>
                 </div>
                 <div class="form-group col-md-3">
                     <label for="fax">{% lang contact_department_fax = 'Fax' %}</label>
-                    <input type="text" class="form-control" id="fax" name="fields[string][faxes][0]" value="{{ information.fax }}">
+                    <input type="text" class="{{ information.fax is not empty?'field-string-autoupdate ' }}form-control" id="fax" {% if information.fax.getId is empty %}name="fields[string][faxes][0]"{% else %}data-id="{{ information.fax.getId }}"{% endif %} value="{{ information.fax }}">
                     <p class="help-block">{% lang contact_department_phone_help = "Ví dụ: +84-28-6296 2066" %}.</p>
                 </div>
             </div>

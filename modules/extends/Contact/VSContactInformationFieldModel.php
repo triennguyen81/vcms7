@@ -22,6 +22,14 @@ class VSContactInformationFieldModel extends VSModelBackend
     protected $_tableLocation  = TABLE_PREFIX . 'contact_information_locations';
     protected $_prefixLocation = 'contact_information_locations_';
 
+    public function updateStringField($id = 0, $value = '') {
+        $this->_tableName = $this->_tableString;
+        $this->_fieldPrefix = $this->_prefixString;
+        $this->_primaryKey = $this->_prefixString.'id';
+
+        $this->updateField($id, 'value', $value);
+    }
+
     public function updateLocationField($id = 0, $field = '', $value = '') {
         $this->_tableName = $this->_tableLocation;
         $this->_fieldPrefix = $this->_prefixLocation;
@@ -32,7 +40,7 @@ class VSContactInformationFieldModel extends VSModelBackend
 
     public function loadValues($informations = []) {
         if(empty($informations)) return;
-        
+
         $informationIds = VSString::implode(VSArray::keys($informations), ',');
         // Load string fields
         $sqlString = 'SELECT * FROM '.$this->_tableString.'

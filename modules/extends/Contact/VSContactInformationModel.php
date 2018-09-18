@@ -35,6 +35,9 @@ class VSContactInformationModel extends VSModelBackend {
      public function edit($informationId = 0, $data = []) {
          $information = parent::edit($informationId, $data);
 
+         $this->_modelField->addValues($information, $data['fields']);
+
+         return $information;
      }
 
      /**
