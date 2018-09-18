@@ -80,7 +80,7 @@
         </ul>
     </div>
 </div>
-<div id="admin-bar-collapse" style="display: none;">
+<div id="admin-bar-collapse">
     <a class="admin-bar-toggle" href="#" title="{% lang noedit admin_bar_expand_title = 'Mở rộng admin bar' %}"><i class="fa fa-bars"></i></a>
 </div>
 <script>
@@ -91,20 +91,19 @@ $(document).ready(function(){
 function adminBarInit() {
     if(typeof localStorage.adminBarDisplay == 'undefined') localStorage.adminBarDisplay = 1;
     if(localStorage.adminBarDisplay == 1) {
-        $('.admin-panel').show();
-        $('#admin-bar-collapse').hide();
+        $('body').removeClass('adminbar-collapse').addClass('adminbar-expand');
     } else {
-        $('.admin-panel').hide();
-        $('#admin-bar-collapse').show();
+        $('body').removeClass('adminbar-expand').addClass('adminbar-collapse');
     }
 }
 $('.admin-bar-toggle').click(function(){
     if(localStorage.adminBarDisplay == 1) {
         localStorage.adminBarDisplay = 0;
-    } else localStorage.adminBarDisplay = 1;
-
-    $('.admin-panel').toggle('slow');
-    $('#admin-bar-collapse').toggle();
+        $('body').removeClass('adminbar-expand').addClass('adminbar-collapse');
+    } else {
+        localStorage.adminBarDisplay = 1;
+        $('body').removeClass('adminbar-collapse').addClass('adminbar-expand');
+    }
 });
 $('#new-link').hover(function(){
     $('#new-panel').show()

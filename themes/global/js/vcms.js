@@ -167,7 +167,10 @@ var $vs = {
         // Loading admin panel
         var $adminPanelURL = $baseURL + 'publicbar?path=' + $path + '&code=' + $langCode;
         $.get($adminPanelURL).done(function(data) {
-            if (data.status == true) $('body').append(data.html);
+            if (data.status == true) {
+                $('body').append(data.html);
+                $('body').addClass('adminbar-expand');
+            }
             else console.log(data.message);
         }).fail(function(jqXHR, textStatus) {
             console.log(textStatus);
