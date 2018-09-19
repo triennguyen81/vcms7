@@ -38,6 +38,8 @@ class VSBannerModel extends VSModelBackend
         VSFileHandler::request('Banner', $banner->getId());
         $view = VSView::getInstance();
         $view->addGlobal($varName, $banner);
+
+        return $banner;
     }
 
     public function getItem($itemId = 0, $reload = false)

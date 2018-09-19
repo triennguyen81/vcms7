@@ -38,6 +38,10 @@ class VSArticleEntity extends VSEntity
     private $__attributes = array();
     private $__publishedAt = null;
 
+    public function __toString() {
+        return $this->getTitle();
+    }
+    
     public function getContent($length = null, $raw = false, $substr = '...') {
         $content = parent::getContent();
 
