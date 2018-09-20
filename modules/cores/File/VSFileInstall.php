@@ -44,7 +44,8 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Quản lý file', 'file')->setIcon('file')
             ->addMenu('Thư mục gốc', 'file/index')->setIcon('folder')
-            ->addMenu('Loại file', 'file/type')->setIcon('list');
+            ->addMenu('Loại file', 'file/type')->setIcon('list')
+            ->addMenu('Cấu hình', 'setting/file')->setIcon('gear');
         // Adding settings
 
         // Table schema
@@ -221,9 +222,11 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $fileModel = VSFileType::getInstance();
+        VSSetting::s('file_default_thumbnail_url', 'themes/global/img/no-image-available.gif');
 
-        $fileModel->add(
+        $modelFile = VSFileType::getInstance();
+
+        $modelFile->add(
             array(
                 'name'      => 'Image jpeg',
                 'icon'      => 'fa-file-image-o',
@@ -234,7 +237,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             )
         );
 
-        $fileModel->add(
+        $modelFile->add(
             array(
                 'name'      => 'Image jpg',
                 'icon'      => 'fa-file-image-o',
@@ -244,7 +247,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 'order'     => 1,
             )
         );
-        $fileModel->add(
+        $modelFile->add(
             array(
                 'name'      => 'Image png',
                 'icon'      => 'fa-file-image-o',
@@ -254,7 +257,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 'order'     => 2,
             )
         );
-        $fileModel->add(
+        $modelFile->add(
             array(
                 'name'      => 'Image gif',
                 'icon'      => 'fa-file-image-o',
