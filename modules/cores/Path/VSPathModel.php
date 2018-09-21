@@ -889,7 +889,7 @@ class VSPathModel extends VSPath
         if (false !== $destinationPath) {
             // ddd($destinationPath);
             $this->updateField($destinationPath->getId(), 'redirect', self::NON_REDIRECT);
-            $this->replaceContent();
+            $this->replaceContent($data);
             return $destinationPath;
         }
 
@@ -905,12 +905,12 @@ class VSPathModel extends VSPath
 
         $pathId = parent::add($dataPath);
         $path   = $this->getItem($pathId);
-        $this->replaceContent();
+        $this->replaceContent($data);
 
         return $path;
     }
 
-    public function replaceContent($data) {
+    public function replaceContent($data = []) {
         if(empty($data['replace'])) return;
 
         try {
