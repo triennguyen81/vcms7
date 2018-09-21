@@ -33,10 +33,16 @@ class VSBannerPublicController extends VSControllerPublic
     }
 
     public function view() {
-        $bannerId = $this->request->vs(2);
+        $bannerKey = trim($this->request->vs(2));
 
         try {
-            $banner = $this->model->getItem($bannerId);
+            if(is_int($bannerKey)) {
+                $banner = $this->model->getItem($bannerKey);
+            }
+            else {
+                $banner = $this->model->publicGet($bannerKey);
+            }
+
             VSFileHandler::request('Banner', $banner->getId());
 
             $this->view->render('Banner/view', [
