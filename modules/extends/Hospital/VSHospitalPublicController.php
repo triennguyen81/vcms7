@@ -8,6 +8,8 @@
  * @since VCMS 7.5
  */
 
+require_once __DIR__.DS.'Type'.DS.'autoload'.PHP_EXT;
+
 class VSHospitalPublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -45,6 +47,50 @@ class VSHospitalPublicController extends VSControllerPublic
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
         }
+    }
+
+    public function postBooking() {
+        ddd($this->request->post());
+        $this->validate->run($this->request->post(), [
+
+        ]);
+    }
+
+    public function postSendCode() {
+        VSJson::process(function(){
+            $data = $this->validate->run($this->request->post(), [
+                'email' => 'required|valid_email'
+            ]);
+
+            $errors = $this->validate->getErrors($this);
+            if(!empty($errors)) {
+                throw new VSException(VSString::implode('<br />', $errors));
+            }
+
+            // Create authentication code
+            $data['code'] = VSString::random(6);
+            // Currently fixed type
+            $data['type'] = VSHospitalAuthType::EMAIL;
+
+            $modelAuth = VSModel::load($this->model, 'Auth');
+            $modelAuth->start();
+            $modelAuth->add($data);
+            $modelAuth->end();
+
+            $mail = VSMail::getInstance();
+            $mail->addTo($data['email']);
+            $mail->setSubject(
+                '['.VSSetting::s('global_website_name', 'Viet Solution').'] '.
+                $this->lang->t('hospital_auth_email_title', 'Xác thực thông tin')
+            );
+
+            $mail->setMessage($this->view->render('Hospital/booking.auth.email', $data, false));
+            $mail->send();
+
+            $result['code'] = $data['code'];
+
+            return $result;
+        });
     }
 
     public function doctorDetail() {

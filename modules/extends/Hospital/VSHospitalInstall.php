@@ -31,10 +31,10 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bệnh viện');
         $this->_setDescription('Module quản lý các vấn đề và nội dung liên quan đến bệnh viện.');
         $this->_setClass($this);
-        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies(['Category', 'Article', 'Profile']);
+        $this->_setDependencies(['Category', 'Article', 'User', 'Profile']);
         parent::__construct();
     }
 
@@ -62,6 +62,25 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('doctors')
                 ->addColumn('degree')->setVarchar(32)->addComment('Học vị')
                 ->addColumn('position')->setVarchar(32)->addComment('Chức vụ')
+        ->addVersion('1.1')
+            ->addTable('hospital_booking_auths')
+                ->addColumn('code')->setChar(6)->addComment('Mã xác thực')
+                ->addEmail()->addPhone()
+                ->addColumn('type')->setTinyInt(1)->unsigned()->addComment('Phương thức xác thực')
+                ->addCreatedAt()
+                ->addIndex('code')->unique()
+            ->addTable('hospital_bookings')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('user_id')->setInt()->unsigned()->addComment('Id người book')
+                ->addColumn('first_name')->setVarchar(32)->addComment('Tên')
+                ->addColumn('last_name')->setVarchar(32)->addComment('Họ')
+                ->addColumn('gender')->setTinyInt(2)->defaultValue(1)->addComment('Giới tính: 1-Nam | 2-Nữ | 3-Khác')
+                ->addColumn('birthday')->setDate()->addComment('Ngày sinh')
+                ->addColumn('time')->setDateTime()->addComment('Thời gian book')
+                ->addColumn('doctor_id')->setInt()->unsigned()->addComment('Id bác sĩ')
+                ->addColumn('doctor_name')->setVarchar(64)->addComment('Tên bác sĩ')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('doctor_id', 'id', 'doctors')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

@@ -76,7 +76,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
         $sql = 'SELECT d.* FROM ' . $this->_tableName . ' d ';
 
         $conditions = [];
-
+        $conditions[] = $this->_fieldPrefix.'status > 0';
         // Sku & title search
         $isSearch = false;
         if (!empty($filters['name'])) {
@@ -112,13 +112,13 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
 
-            $order = 'ORDER BY d.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            $order = ' ORDER BY d.' . $this->_fieldPrefix . $orderSetting . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 
