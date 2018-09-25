@@ -628,7 +628,11 @@ class VSArticlePublicModel extends VSModelPublic
         $langCode     = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
             AND a.' . $this->_fieldPrefix . 'status > 0
-            AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
+            AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
+
+        if(!empty($filters['date'])) {
+            $conditions[] = 'DATE(a.'.$this->_fieldPrefix.'published_at) = '.$this->doQuote($filters['date']);
+        }
 
         // Get request module
         $requestModule = VSRequest::vs(0);

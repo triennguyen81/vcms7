@@ -486,19 +486,40 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function postSearch()
     {
-        $keyword = $this->request->post('keyword');
-        VSRedirect::to($this->request->vs(0) . '/search?keyword=' . $keyword);
+        $data = $this->request->post();
+
+        $date = '';
+        if(isset($data['year'])) {
+            $date = $data['year'];
+            unset($data['year']);
+        }
+        if(isset($data['month'])) {
+            $date .= '-'.$data['month'];
+            unset($data['month']);
+        }
+        if(isset($data['day'])) {
+            $date .= '-'.$data['day'];
+            unset($data['day']);
+        }
+
+        if(!empty($date)) $data['date'] = trim($date,'-');
+
+        VSRedirect::to($this->request->vs(0) . '/search?' . VSURL::serialize($data));
     }
 
     public function search()
     {
-        $keyword = $this->request->get('keyword');
+        $filters = VSArray::removeKeys($this->request->get(), ['vs','page']);
+
+        if(isset($filters['type'])) {
+            $filters['modules'] = [ $filters['type'] ];
+            unset($filters['type']);
+        }
 
         try {
-            $articles = $this->model->searchTitle($keyword, array(
-                'pagesize' => VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10),
-                'paging'   => VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1),
-            ));
+            $filters['limit'] = VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10);
+            $filters['paging'] = VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1);
+            $articles = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -524,7 +545,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->view->render('Article/search', array(
             'articles' => $articles,
-            'keyword'  => $keyword,
+            'filters'  => $filters,
         ));
     }
 }
