@@ -93,7 +93,16 @@ class VSControllerPublic extends VSController
             } elseif ($parts[1] == '') {
                 continue;
             } else {
-                $filters[$parts[0]] = VSString::explode($parts[1], ',');
+                if(VSString::has($parts[1],'|')) {
+                    $subParts = VSString::explode($parts[1], ',');
+                    foreach($subParts as $subPart) {
+                        $values = VSString::explode($subPart, '|');
+                        $filters[$parts[0]][$values[0]] = $values[1];
+                    }
+                }
+                else {
+                    $filters[$parts[0]] = VSString::explode($parts[1], ',');
+                }
             }
 
         }

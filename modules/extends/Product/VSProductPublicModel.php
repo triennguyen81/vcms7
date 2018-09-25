@@ -376,8 +376,10 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = [];
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND p.' . $this->_fieldPrefix . 'status = 1';
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+
+        $status = 'p.' . $this->_fieldPrefix . 'status > 0';
+        if(!empty($filters['status'])) $status = 'p.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
 
         // Sku & title search
         $isSearch = false;

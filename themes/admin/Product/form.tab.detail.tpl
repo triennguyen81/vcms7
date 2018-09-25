@@ -110,16 +110,13 @@
                 {% endif %}
                 <div class="form-group col-md-6">
                     <label>{% lang product_status = "Trạng thái" %}</label>
+                    {% for status, statusText in constant('VSProductStatus::LIST') %}
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="1"{{ product.getStatus or product.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                            <input type="radio" name="status" value="{{ status }}"{{ product.getStatus == status or (product.getStatus is not defined and status == constant('VSProductStatus::ENABLE'))? 'checked="checked"' }} class="minimal" /> {{ LANG.t('product_status_'~status, statusText ) }}
                         </label>
                     </div>
-                    <div class="radio">
-                        <label class="no-padding">
-                            <input type="radio" name="status" value="0"{{ product.getStatus is defined and product.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                        </label>
-                    </div>
+                    {% endfor %}
                 </div>
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <div class="form-group col-md-6">

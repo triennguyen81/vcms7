@@ -641,7 +641,7 @@ class VSProductPublicController extends VSControllerPublic
         }*/
 
         $filterPath = $this->_buildFilterPath($filters, [
-            'visibility', 'sort', 'limit','paging'
+            'visibility', 'limit','paging'
         ]);
 
         // if(!empty($this->request->post())) $filterPath .= '?'.$this->__buildParameters($this->request->post());
@@ -728,7 +728,7 @@ class VSProductPublicController extends VSControllerPublic
 
         // Build filter path
         $filterPath = $this->_buildFilterPath($filters, [
-            'visibility', 'sort', 'limit','paging'
+            'visibility', 'limit','paging'
         ]);
 
         $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
