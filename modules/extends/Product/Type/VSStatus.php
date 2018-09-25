@@ -13,7 +13,7 @@ class VSProductStatus {
     const ENABLE = 1;
     const FEATURED = 10;
 
-    const LIST = [
+    const ITEMS = [
         self::DISABLE => 'Vô hiệu hóa',
         self::ENABLE => 'Kích hoạt',
         self::FEATURED => 'Nổi bật'

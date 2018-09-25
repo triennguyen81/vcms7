@@ -110,7 +110,7 @@
                 {% endif %}
                 <div class="form-group col-md-6">
                     <label>{% lang product_status = "Trạng thái" %}</label>
-                    {% for status, statusText in constant('VSProductStatus::LIST') %}
+                    {% for status, statusText in constant('VSProductStatus::ITEMS') %}
                     <div class="radio">
                         <label class="no-padding">
                             <input type="radio" name="status" value="{{ status }}"{{ product.getStatus == status or (product.getStatus is not defined and status == constant('VSProductStatus::ENABLE'))? 'checked="checked"' }} class="minimal" /> {{ LANG.t('product_status_'~status, statusText ) }}
