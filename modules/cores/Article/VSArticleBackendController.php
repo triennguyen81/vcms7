@@ -354,7 +354,7 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->model->end();
 
                 if (!empty(VSRequest::get('return'))) {
-                    VSRedirect::to(VSURL::base() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+                    VSRedirect::to(VSURL::base() .'&'.VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
                 }
 
                 VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
