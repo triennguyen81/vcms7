@@ -48,7 +48,6 @@ class VSVisitModel extends VSModelBackend {
             ORDER BY '.$this->_fieldPrefix.'updated_at DESC LIMIT 0,1';
 
          $data = $this->query($sql, [ $this->__sessionTimeout ]);
-         $this->showQuery();
 
          if(empty($data)) return null;
 
@@ -71,6 +70,11 @@ class VSVisitModel extends VSModelBackend {
              $visit = $this->getItem($visitId);
          } else {
              $visit = $this->getActiveByCookie($cookie);
+             $views = $visit->getViews()+1;
+
+             $this->edit($visit->getId(), [
+                 'views' => $views // Currently the view just for triggering session update
+             ]);
          }
 
          $dataPage = [

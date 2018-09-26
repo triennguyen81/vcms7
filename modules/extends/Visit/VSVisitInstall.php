@@ -47,6 +47,7 @@ class VSVisitInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->addVersion('1.0')
             ->addTable('visits')->setPrimaryKey('id')->setBigInt()->unsigned()
                 ->addColumn('user_id')->setInt()->unsigned()->addComment('Id người dùng')
+                ->addColumn('views')->setSmallInt()->unsigned()->defaultValue(1)->addComment('Số lần xem trang')
                 ->addColumn('cookie')->setVarchar(64)->addComment('Cookie người dùng')
                 ->addColumn('ip')->setVarchar(39)->addComment('Ip người dùng')
                 ->addColumn('user_agent')->setText()->addComment('UA trình duyệt')
