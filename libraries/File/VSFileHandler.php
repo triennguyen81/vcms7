@@ -50,6 +50,15 @@ class VSFileHandler
     private $__requestedNotApprovedFiles = [];
 
     /**
+     * Get thumbnail URL by specified file path.
+     * If file does not exist, it will be auto generated from specified file.
+     * @see VSFileTypeImage::getThumbURLFromFilePath()
+     */
+    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
+        return VSFileTypeImage::getThumbURLFromFilePath($filePath, $width, $height, $cropMethod, $backgroundColor);
+    }
+
+    /**
      * Get featured file by specified object.
      * @param  string  $object   - Name of object.
      * @param  integer $objectId - Id of object.

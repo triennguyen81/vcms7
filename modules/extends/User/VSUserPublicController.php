@@ -173,52 +173,59 @@ class VSUserPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
 
-        try {
-            // Verify captcha
-            if (!VSCaptcha::verify($data['captcha'])) {
-                throw new VSException('Mã bảo mật bạn nhập không đúng', 'error_wrong_captcha');
-            }
-            // Validate email
-            $valid = $this->validate->run($this->request->post(), array(
-                'email' => 'required|valid_email',
-            ));
+        // Validate email
+        $this->validate->run($this->request->post(), array(
+            'email' => 'required|valid_email',
+        ));
 
-            if ($valid === false) {
-                VSAlert::setError($this->validate->getErrors($this));
-                VSRedirect::to('user/forgotpassword');
-            }
-            // Create token
-            $token = VSString::random(64);
-            $user  = $this->model->getByEmail($data['email']);
-
-            $resetData = array(
-                'user_id' => $user->getId(),
-                'email'   => $user->getEmail(),
-                'token'   => VSPassword::hash($token),
-            );
-
-            $modelPasswordReset = VSModel::load($this->model, 'PasswordReset');
-            $modelPasswordReset->add($resetData);
-
-            $mail = VSMail::getInstance();
-            $mail->addTo($user->getEmail(), $user->getName());
-            $mail->setSubject(
-                $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu') .
-                ' - ' . VSSetting::s('global_website_name', 'Viet Solution')
-            );
-            $mail->setMessage($this->view->render('user/password.forgot.email', array(
-                'user'  => $user,
-                'token' => $token,
-            ), false));
-            $mail->send();
-
-            $this->view->render('user/password.forgot.success', array(
-                'user' => $user,
-            ));
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('user/forgotpassword');
+        $errors = $this->validate->getErrors($this);
+        // Verify captcha
+        if (VSSetting::s('user_forgot_password_require_captcha', 0) && !VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
+
+        if(empty($errors)) {
+            try {
+                // Create token
+                $token = VSString::random(64);
+                $user  = $this->model->getByEmail($data['email']);
+
+                $resetData = array(
+                    'user_id' => $user->getId(),
+                    'email'   => $user->getEmail(),
+                    'token'   => VSPassword::hash($token),
+                );
+
+                $modelPasswordReset = VSModel::load($this->model, 'PasswordReset');
+                $modelPasswordReset->add($resetData);
+
+                $mail = VSMail::getInstance();
+                $mail->addTo($user->getEmail(), $user->getName());
+                $mail->setSubject(
+                    '['.VSSetting::s('global_website_name', 'Viet Solution').'] '.
+                    $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
+                );
+
+                $mail->setMessage($this->view->render('user/password.forgot.email', array(
+                    'user'  => $user,
+                    'token' => $token,
+                ), false));
+                $mail->send();
+
+                $this->view->render('user/password.forgot.success', array(
+                    'user' => $user,
+                ));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+        if (VSSetting::s('user_use_modal_forgot', 1)) {
+            VSSessionFlash::set('forgot_error_messages', $errors);
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        VSAlert::setError($errors);
+        VSRedirect::to('user/forgotpassword');
     }
 
     /**
@@ -362,11 +369,11 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             $day = intval($postData['day']);
             if ($day < 10) {
-                $postData['day'] = '0{$day}';
+                $postData['day'] = '0'.$day;
             }
             $month = intval($postData['month']);
             if ($month < 10) {
-                $postData['month'] = '0{$month}';
+                $postData['month'] = '0'.$month;
             }
 
             $postData['birthday'] = $postData['year'] . '-' . $postData['month'] . '-' . $postData['day'];
@@ -402,12 +409,16 @@ class VSUserPublicController extends VSControllerPublic
             'password'         => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
         );
+
         // Other custom validation rules
-        if (isset($postData['birthday'])) {
+        if(VSSetting::s('user_birthday_required', 0)) {
+            $valid['birthday'] = 'required|date';
+        }
+        elseif(isset($postData['birthday'])) {
             $valid['birthday'] = 'date';
         }
 
-        if (isset($postData['name'])) {
+        if (VSSetting::s('user_name_required', 1)) {
             $valid['name'] = 'required';
         }
 
@@ -417,6 +428,10 @@ class VSUserPublicController extends VSControllerPublic
 
         if (isset($postData['last_name'])) {
             $valid['last_name'] = 'required';
+        }
+
+        if(VSSetting::s('user_phone_required', 0)) {
+            $valid['phone'] = 'required';
         }
 
         if (isset($postData['province']) && empty($postData['province'])) {
@@ -929,7 +944,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         $user = $this->__checkLogin();
 
-        $vars = [];
+        $vars = [ 'user' => $user ];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {
                 $modelLocation     = VSModel::load('Location');

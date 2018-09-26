@@ -9,26 +9,11 @@
  */
 class VSLanguageEntity extends VSEntity
 {
-    private static $__instance = null;
+    public function getItemSlug() {
+        if($this->isDefault()) return BASE_URL;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
+        return BASE_URL.$this->getCode().'/';
     }
-
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
     /**
      * Check if language is active
      * @return boolean
@@ -48,7 +33,7 @@ class VSLanguageEntity extends VSEntity
      */
     public function isDefault()
     {
-        if(!defined("VS_ADMIN")) {
+        if(!defined('VS_ADMIN')) {
             $defaultLangCode = VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE);
         }
         else $defaultLangCode = VSSetting::s('global_language_default_admin', VSLanguage::DEFAULT_LANGUAGE);

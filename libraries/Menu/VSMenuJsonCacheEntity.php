@@ -8,8 +8,9 @@
  * @version 1.0
  */
 
-class VSMenuJsonCacheEntity {
+class VSMenuJsonCacheEntity extends VSEntity {
     public $id = 0;
+    public $parentId = 0;
     public $level = 0;
     public $moduleSlug = '';
     public $path = '';
@@ -20,6 +21,22 @@ class VSMenuJsonCacheEntity {
     public $objectType = '';
     public $objectId = 0;
     public $_object = null;
+
+    /**
+     * The get and set id function for this object to make overwrite method of VSEntity
+     * @param  integer $id
+     */
+    public function setId($id = 0) {
+        return $this->id = $id;
+    }
+
+    public function getId() {
+        return $this->id;
+    }
+
+    public function getModuleName() {
+        return 'Menu';
+    }
 
     public function hasChildren() {
         return !$this->isLeaf();
@@ -60,6 +77,7 @@ class VSMenuJsonCacheEntity {
 
     public function init($data = array()) {
         $this->setId($data['id']);
+        $this->setParentId($data['parentId']);
         $this->setLevel($data['level']);
         $this->setModuleSlug($data['moduleSlug']);
         $this->setPath($data['path']);

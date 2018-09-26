@@ -478,17 +478,11 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer $limit        - Quantity of articles.
      * @return array of VSArticleEntity.
      */
-    public function getSameCategory(VSArticleEntity $article, $loadCategory = false, $limit = 0)
+    public function getSameCategory(VSArticleEntity $article, $filters = [])
     {
         if (empty($article->parentIds())) {
             return [];
         }
-
-        $filters = array(
-            'limit'         => $limit,
-            'load_category' => $loadCategory,
-            'ignore_id'     => $article->getId(),
-        );
 
         return $this->getByCategories($article->parentIds(), $filters);
     }
@@ -504,10 +498,11 @@ class VSArticlePublicModel extends VSModelPublic
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
         }
 
+        $objectType = empty($filters['object'])?'Article':$filters['object'];
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
         'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . ' ' .
+        'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote($objectType) . ' ' .
         'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
         'AND ' . $this->_fieldPrefix . 'status > 0';
@@ -633,7 +628,11 @@ class VSArticlePublicModel extends VSModelPublic
         $langCode     = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
             AND a.' . $this->_fieldPrefix . 'status > 0
-            AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
+            AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
+
+        if(!empty($filters['date'])) {
+            $conditions[] = 'DATE(a.'.$this->_fieldPrefix.'published_at) = '.$this->doQuote($filters['date']);
+        }
 
         // Get request module
         $requestModule = VSRequest::vs(0);

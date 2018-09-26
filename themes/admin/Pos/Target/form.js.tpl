@@ -125,12 +125,12 @@ $('.target-day-autosave').change(function(){
 });
 
 $('body').on('click','.pos-target-btn-add',function(){
-    var $differ = $.Deferred();
+    var $defer = $.Deferred();
     var $selector = $(this);
     var $selectProduct = null;
     var $type = $(this).data('type');
 
-    $differ.done(function(){
+    $defer.done(function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
@@ -148,7 +148,7 @@ $('body').on('click','.pos-target-btn-add',function(){
         $vsAdmin.selectSearch($productSearchData);
     });
 
-    $differ.resolve();
+    $defer.resolve();
 
     // Change plus button to delete button
     $(this).replaceWith($('<button data-type="'+$type+'" title="{% lang pos_btn_delete_target_title = 'Xoá chỉ tiêu cho sản phẩm này' %}" type="button" class="pos-target-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));

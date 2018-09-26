@@ -33,6 +33,27 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('menu_nav', 'Quản lý menu'));
     }
 
+    public function postSaveImage() {
+        VSJson::process(function() {
+            $data = $this->request->post();
+            $menu = $this->model->getItem($data['id']);
+
+            $modelFile = VSModel::load('File');
+            $modelFile->addData($menu, $data['files']);
+        });
+    }
+
+    public function image() {
+        $menuId = $this->request->vs(2);
+
+        $menu = $this->model->getItem($menuId);
+        VSFileHandler::request('Menu', $menuId);
+
+        $this->view->render('Menu/menuitem.image', [
+            'menu' => $menu
+        ]);
+    }
+
     public function reset()
     {
         try {
@@ -484,7 +505,7 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting module root categories
             $modelCategory    = VSModel::load('Category');
             $moduleCategories = $modelCategory->getModuleRootCategories();
-            
+
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
                 $firstModuleCategory = VSArray::first($moduleCategories);

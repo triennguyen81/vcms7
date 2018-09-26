@@ -1,7 +1,11 @@
 <?php
 /**
- * Class VSProductPublicController
- * @author Nam Nguyen (nam.nv@vietsol.net)
+ * Class VSBannerPublicController
+ * @category Module
+ * @package Banner
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @since VCMS 7.0
  */
 
 class VSBannerPublicController extends VSControllerPublic
@@ -26,44 +30,27 @@ class VSBannerPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::load("Banner");
-        // $this->modelCategory = VSModel::load("Category");
     }
 
-    public function category()
-    {
-        $slug = $this->request->vs(2);
-
-        // $products = $this->modelCategory->getItemsBySlug("Banner", $slug);
-        $items = array();
-
-        // foreach ($products as $key => $row) {
-        //     $items[] = $row['categories_objects_item_id'];
-        // }
-
-        $products = array();
-        foreach ($items as $key => $row) {
-            $products[] = $this->model->getItem($row);
-        }
-
-        $this->view->make(array(
-            'list' => $products,
-        ));
-    }
-
-    public function detail()
-    {
-        $id = $this->request->vs(2);
+    public function view() {
+        $bannerKey = trim($this->request->vs(2));
 
         try {
-            $data = $this->model->getItem($id);
-            //s($data);exit;
+            if(!empty(intval($bannerKey))) {
+                $banner = $this->model->getItem($bannerKey);
+            }
+            else {
+                $banner = $this->model->publicGet($bannerKey);
+            }
 
-            $this->view->make(array(
-                'data' => $data,
-            ));
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('/');
+            VSFileHandler::request('Banner', $banner->getId());
+
+            $this->view->render('Banner/view', [
+                'banner' => $banner
+            ]);
+        }
+        catch(VSException $e) {
+            $this->error404();
         }
     }
 }

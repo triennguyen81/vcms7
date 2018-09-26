@@ -42,11 +42,11 @@ $('body').on('click','.pos-sale-product-btn-delete', function(){
 });
 // Process when click add button for new warehouse tracking product
 $('body').on('click','.btn-pos-sale-product-add',function(){
-     var $differ = $.Deferred();
+     var $defer = $.Deferred();
      var $selector = $(this);
      var $selectProduct = null;
 
-     $differ.done(function(){
+     $defer.done(function(){
          var $row = $selector.parents('tr');
          var $newRow = $row.clone();
          // Make select function for select product
@@ -72,7 +72,7 @@ $('body').on('click','.btn-pos-sale-product-add',function(){
          $vsAdmin.selectSearch($posProductSearchData);
      });
 
-     $differ.resolve();
+     $defer.resolve();
      // Change plus button to delete button
      $(this).replaceWith($('<button title="{% lang pos_btn_delete_product_title = 'Xoá sản phẩm này' %}" type="button" class="pos-sale-product-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));
      $vsAdmin.resetNumber('.pos-sale-product-no');

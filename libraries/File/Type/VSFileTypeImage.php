@@ -11,7 +11,7 @@
 
 class VSFileTypeImage implements VSFileTypeInterface
 {
-    public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         $baseURL = BASE_URL;
         if (VSGoogleAmp::isValid()) {
@@ -38,6 +38,40 @@ class VSFileTypeImage implements VSFileTypeInterface
         return '';
     }
 
+    /**
+     * Get thumbnail URL by specified file path.
+     * If file does not exist, it will be auto generated from specified file.
+     * @param  string  $filePath        - Path to file to get its thumbnail.
+     * @param  integer $width           - File width.
+     * @param  integer $height          - File height.
+     * @param  integer $cropMethod      - @see: VSImage constants.
+     * @param  string  $backgroundColor - Background color.
+     * @return string - Thumb URL of file want to get.
+     */
+    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1) {
+        $filePath = trim($filePath, './');
+        $folderPath = VSString::removeLast($filePath, '/');
+        $fileName = VSString::getLast($filePath, '/');
+
+        $thumbPathName = self::generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
+        $thumbPath = $folderPath.DS.IMAGE_THUMBS.'-'.$thumbPathName;
+        $thumbURL      = $folderPath . '/' . IMAGE_THUMBS . '-' . $thumbPathName;
+
+        $imgThumbPath = $thumbPath . DS . $fileName;
+        $imgThumbURL = $thumbURL . '/' . $fileName;
+        if (VSFile::isValid($imgThumbPath)) {
+            return $imgThumbURL;
+        }
+
+        VSDir::make($thumbPath);
+        $result = VSImage::getInstance()->createThumb($filePath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
+
+        if (true === $result) {
+            return $imgThumbURL;
+        }
+
+        return '';
+    }
     /**
      * Gernerate thumbnail path from file and specified options.
      * @param  integer      $width

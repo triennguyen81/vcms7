@@ -14,6 +14,9 @@ class VSTagPublicModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
+    protected $_tableObject = TABLE_PREFIX.'tags_objects';
+    protected $_prefixObject = 'tags_objects_';
+
     /**
      * Get instance of object for Singleton.
      * @return $__instance - Instance of object.
@@ -38,7 +41,16 @@ class VSTagPublicModel extends VSTag
 
     public function getForSitemap()
     {
-        $data = $this->get();
+        $moduleName = VSString::removeLast(VSString::removeFirst(VSRequest::vs(2)));
+        if(empty($moduleName)) return [];
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_primaryKey.' IN(
+                SELECT '.$this->_prefixObject.'tags_id FROM '.$this->_tableObject.'
+                WHERE '.$this->_prefixObject.'object_type = '.$this->doQuote($moduleName).'
+            )';
+
+        $data = $this->query($sql);
 
         return $this->parseEntities($data);
     }

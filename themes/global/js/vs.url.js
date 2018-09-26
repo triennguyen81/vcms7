@@ -22,6 +22,9 @@ window.onload = function() {
 }
 
 $vsURL = {
+    hash: function() {
+        return window.location.hash;
+    },
     remove: function($param) {
         var $qsa = this.queryString().split('&');
         $.each($qsa, function($index, $value) {

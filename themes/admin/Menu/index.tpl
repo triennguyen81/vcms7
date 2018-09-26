@@ -5,6 +5,9 @@
 #article-result, #categories {
     padding: 5px 0;
 }
+.modal-backdrop { z-index: 1020; }
+.modal { z-index: 1030; }
+
 </style>
 {% endblock %}
 {% block header %}{% lang menu_header = "Quản lý Menu" %}{% endblock %}

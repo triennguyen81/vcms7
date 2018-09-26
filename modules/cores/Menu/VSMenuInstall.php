@@ -5,7 +5,7 @@
  * @package Menu
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.1.1
+ * @version 1.2
  * @since VCMS 7.5, Menu 1.0
  */
 
@@ -32,7 +32,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Menu');
         $this->_setDescription('Module quản lý menu frontend dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Setting');
         parent::__construct();

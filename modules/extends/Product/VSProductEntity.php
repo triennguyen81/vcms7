@@ -61,6 +61,18 @@ class VSProductEntity extends VSEntity
     protected $_wishList = false;
     protected $_like     = false;
 
+    private $__review = null;
+
+    public function review() {
+        return $this->__review;
+    }
+
+    public function setReview(VSReview $review) {
+        $this->__review = $review;
+
+        return $this;
+    }
+
     public function getPromotions($type = 0) {
         if(!$this->hasPromotion($type)) return null;
 

@@ -41,7 +41,7 @@ class VSSeoPublicController extends VSControllerPublic
         $fileExtension = VSString::getLast($sitemapFile, '.');
 
         $methodName = '__' . $fileExtension . 'Sitemap';
-        if (!method_exists($this, $methodName)) {
+        if (!VSSystem::hasMethod($this, $methodName)) {
             $this->__sitemapError();
         }
 
@@ -76,7 +76,13 @@ class VSSeoPublicController extends VSControllerPublic
 
     private function __xmlSitemap($fileName = '')
     {
-        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName) . '.xml';
+        $extend   = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
+        if($extend == 'xml') $extend = '';
+
+        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName);
+        if(!empty($extend)) $sitemapCachePath .= '.'.$extend;
+        $sitemapCachePath .= '.xml';
+
         $this->__loadCache($sitemapCachePath);
 
         $moduleName = ucfirst($fileName);
@@ -86,20 +92,18 @@ class VSSeoPublicController extends VSControllerPublic
 
         $model = VSModel::load($moduleName);
 
-        if (!method_exists($model, 'getForSitemap')) {
+        if (!VSSystem::hasMethod($model, 'getForSitemap')) {
             $this->__sitemapError();
         }
 
         $items = $model->getForSitemap();
 
-        $extend      = '';
         $priority    = 0.7; // Default for all other content
         $setPriority = false;
         if ($fileName == 'menu') {
             $setPriority = true;
         } elseif ($fileName == 'tag') {
             $priority = 0.8;
-            $extend   = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
         }
 
         $xml = $this->view->render('Seo/sitemap.xml', array(

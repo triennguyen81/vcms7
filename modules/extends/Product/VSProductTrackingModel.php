@@ -52,6 +52,11 @@ class VSProductTrackingModel extends VSModelBackend {
       * @return VSArticleViewEntity
       */
      public function increaseView(VSProductEntity $product) {
+         // Update product total views
+         $modelProduct = VSModel::load('Product', '', true);
+         $productViews = intval($product->getViews())+1;
+         $modelProduct->updateField($product->getId(), 'views', $productViews);
+
          $tracking = $this->getTodayByProduct($product);
          $tracking->setViews($tracking->getViews()+1);
          $this->edit($tracking->getId(), array('views' => $tracking->getViews()));

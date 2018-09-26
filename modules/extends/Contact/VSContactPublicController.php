@@ -28,6 +28,17 @@ class VSContactPublicController extends VSControllerPublic
         $this->__initAttribute();
     }
 
+    public function route() {
+        $modelInformation = VSModel::load($this->model, 'Information');
+        $informations = $modelInformation->getAll([
+            'status' => 1
+        ]);
+
+        $this->view->make([
+            'informations' => $informations
+        ]);
+    }
+
     private function __initAttribute()
     {
         $moduleName = VSRequest::vs(0);
@@ -109,9 +120,17 @@ class VSContactPublicController extends VSControllerPublic
             $captchaImg = $captcha->imageURL();
         }
 
+        // Get contact informations
+        $modelInformation = VSModel::load($this->model, 'Information');
+        $informations = $modelInformation->getAll(
+            ['status' => 1]
+        );
+        VSFileHandler::requestFeatured(VSRequest::vs(0).'_information', VSArray::keys($informations));
+
         $this->view->make(array(
             'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
             'captcha'        => $captchaImg,
+            'informations' => $informations
         ));
     }
 

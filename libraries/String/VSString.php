@@ -13,26 +13,6 @@ use Stringy\Stringy as S;
 class VSString
 {
     private static $__instance = null;
-    private static $langCode   = null;
-
-    /**
-     * Get magic method.
-     * @param  string $name - Name of inaccessible property.
-     * @return mixed
-     */
-    public function __get($name = '')
-    {
-        if ($name === 'lang') {
-            if (null === self::$langCode) {
-                if (defined('VS_ADMIN')) {
-                    self::$langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-                } else {
-                    self::$langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-                }
-            }
-            return self::$langCode;
-        }
-    }
 
     /**
      * GetInstance
@@ -67,17 +47,17 @@ class VSString
      * @param  string $string   - The input string.
      * @return sting            - The resulting string.
      */
-    public static function ucFirst($string = "")
+    public static function ucFirst($string = '')
     {
         return mb_strtoupper(mb_substr($string, 0, 1)) . mb_substr($string, 1);
     }
 
-    public static function valid($value = "")
+    public static function valid($value = '')
     {
         return is_string($value);
     }
 
-    public static function rightTrim($string = "", $characterMask = " \t\n\r\0\x0B")
+    public static function rightTrim($string = '', $characterMask = ' \t\n\r\0\x0B')
     {
         return rtrim($string, $characterMask);
     }
@@ -147,8 +127,8 @@ class VSString
 
     public static function cleanNumericInput($string = '')
     {
-        $string = str_replace(",", "", $string);
-        $parts  = explode(" ", $string);
+        $string = str_replace(',', '', $string);
+        $parts  = explode(' ', $string);
         $number = 0;
         foreach ($parts as $part) {
             if (is_numeric($part)) {
@@ -166,7 +146,7 @@ class VSString
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeLast($string = "", $sep = ".")
+    public static function removeLast($string = '', $sep = '.')
     {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {
@@ -214,7 +194,7 @@ class VSString
      * @param $sep (string) - separated characters.
      * @return string - last element of string.
      */
-    public static function getLast($string = "", $sep = "/")
+    public static function getLast($string = '', $sep = '/')
     {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {
@@ -224,7 +204,7 @@ class VSString
         return substr($string, $lpos + strlen($sep));
     }
 
-    public static function explode($string = "", $sep = "/")
+    public static function explode($string = '', $sep = '/')
     {
         return explode($sep, $string);
     }
@@ -249,7 +229,7 @@ class VSString
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
      * @return string - String wrapped with prefix.
      */
-    public static function implode($sep = "", $values = array(), $format = "")
+    public static function implode($sep = '', $values = array(), $format = '')
     {
         if (empty($format)) {
             return implode($sep, $values);
@@ -279,7 +259,7 @@ class VSString
      */
     public static function filterDataKey($key)
     {
-        return self::toLower(preg_replace("/[^a-zA-Z0-9_]+/", '_', $key));
+        return self::toLower(preg_replace('/[^a-zA-Z0-9_]+/', '_', $key));
     }
 
     /**
@@ -289,8 +269,8 @@ class VSString
      */
     public static function unicodeAlphaNumeric($string)
     {
-        $clean = preg_replace("/[^\p{L}|\p{N}]+/u", " ", $string);
-        $clean = preg_replace("/[\p{Z}]{2,}/u", " ", $clean);
+        $clean = preg_replace('/[^\p{L}|\p{N}]+/u', ' ', $string);
+        $clean = preg_replace('/[\p{Z}]{2,}/u', ' ', $clean);
 
         return $clean;
     }
@@ -332,9 +312,9 @@ class VSString
     /**
      * [convertStr2ListOption convert data string to array list option, use for setting]
      * @param  string $s [string need convert, ex:
-     * "one = 1
+     * 'one = 1
      * two = 2
-     * three = 3"]
+     * three = 3']
      * @return array    [array list option, ex:
      * array(
      *     'one' => 1,
@@ -380,8 +360,18 @@ class VSString
     public static function slugify($string, $replacement = '-')
     {
         // Don't do slugify for non-latin language
-        $ignoreSlugify = explode(",", VSSetting::s('global_slugify_ignore_langcode', "zh,ko,ja"));
-        if (in_array(self::$langCode, $ignoreSlugify)) {
+        $ignoreSlugify = explode(',', VSSetting::s('global_slugify_ignore_langcode', 'zh,ko,ja'));
+
+        $languageCode = null;
+        // Make sure language type is public for public application
+        if (!defined('VS_ADMIN')) {
+            $languageCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        }
+        else {
+            $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
+
+        if (in_array($languageCode, $ignoreSlugify)) {
             return $string;
         }
 
@@ -443,7 +433,7 @@ class VSString
             'Y' => 'Ý|Ỳ|Ỷ|Ỹ|Ỵ',
         );
         foreach ($unicode as $nonUnicode => $uni) {
-            $str = preg_replace("/($uni)/i", $nonUnicode, $str);
+            $str = preg_replace('/($uni)/i', $nonUnicode, $str);
         }
 
         return $str;
@@ -502,7 +492,7 @@ class VSString
 
     public static function trimLines($Str = '')
     {
-        $parseStr = explode("\r\n", $Str);
+        $parseStr = explode('\r\n', $Str);
 
         $totalLines = count($parseStr);
 
@@ -510,7 +500,7 @@ class VSString
 
         for ($i = 0; $i < $totalLines; $i++) {
             if ($parseStr[$i] != '') {
-                $strResult .= trim($parseStr[$i]) . "\r\n";
+                $strResult .= trim($parseStr[$i]) . '\r\n';
             }
 
         }
@@ -533,17 +523,17 @@ class VSString
 
     public static function utf8ToLower($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_LOWER, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_LOWER, 'UTF-8');
     }
 
     public static function utf8ToUpper($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_UPPER, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_UPPER, 'UTF-8');
     }
 
     public static function utf8ToTitle($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, 'UTF-8');
     }
 
     public static function split($Char = '', $Str = '')
@@ -702,7 +692,7 @@ class VSString
             $string .= implode(' ', $words);
         }
 
-        $string = ucfirst(mb_convert_case(trim($string), MB_CASE_LOWER, "UTF-8"));
+        $string = ucfirst(mb_convert_case(trim($string), MB_CASE_LOWER, 'UTF-8'));
 
         $string = preg_replace('/(.*?) một$/i', '$1 mốt', $string);
 
@@ -710,7 +700,7 @@ class VSString
     }
 
     /**
-     * Returns a "safe" version of the given string - basically only US-ASCII and
+     * Returns a 'safe' version of the given string - basically only US-ASCII and
      * numbers. Needed because filenames and titles and such, can't use all characters.
      *
      * @param string  $str
@@ -719,21 +709,21 @@ class VSString
      *
      * @return string
      */
-    public static function makeSafe($str, $strict = false, $extrachars = "")
+    public static function makeSafe($str, $strict = false, $extrachars = '')
     {
         $slugify = Slugify::create('/([^a-zA-Z0-9] |-)+/u');
         $str     = $slugify->slugify($str);
-        $str     = str_replace("&amp;", "", $str);
+        $str     = str_replace('&amp;', '', $str);
 
         $delim = '/';
-        if ($extrachars != "") {
+        if ($extrachars != '') {
             $extrachars = preg_quote($extrachars, $delim);
         }
         if ($strict) {
-            $str   = strtolower(str_replace(" ", "-", $str));
-            $regex = "[^a-zA-Z0-9_" . $extrachars . "-]";
+            $str   = strtolower(str_replace(' ', '-', $str));
+            $regex = '[^a-zA-Z0-9_' . $extrachars . '-]';
         } else {
-            $regex = "[^a-zA-Z0-9 _.," . $extrachars . "-]";
+            $regex = '[^a-zA-Z0-9 _.,' . $extrachars . '-]';
         }
 
         $str = preg_replace($delim . $regex . $delim, '', $str);
@@ -834,7 +824,7 @@ class VSString
             0x111, 0x111, 0x0, 0x111, 0x110, 0x110, 0x0, 0x110,
         );
 
-        return mb_encode_numericentity($str, $convmap, "UTF-8");
+        return mb_encode_numericentity($str, $convmap, 'UTF-8');
     }
 
     public static function decimalToUni($str)
@@ -887,7 +877,7 @@ class VSString
             0x111, 0x111, 0x0, 0x111, 0x110, 0x110, 0x0, 0x110,
         );
 
-        return mb_decode_numericentity($str, $convmap, "UTF-8");
+        return mb_decode_numericentity($str, $convmap, 'UTF-8');
     }
 
     /**
@@ -917,12 +907,12 @@ class VSString
     /*-------------------------------------------------------------------------*/
     public static function makePassword()
     {
-        $pass  = "";
+        $pass  = '';
         $chars = array(
-            "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
-            "a", "A", "b", "B", "c", "C", "d", "D", "e", "E", "f", "F", "g", "G", "h", "H", "i", "I", "j", "J",
-            "k", "K", "l", "L", "m", "M", "n", "N", "o", "O", "p", "P", "q", "Q", "r", "R", "s", "S", "t", "T",
-            "u", "U", "v", "V", "w", "W", "x", "X", "y", "Y", "z", "Z");
+            '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
+            'a', 'A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F', 'g', 'G', 'h', 'H', 'i', 'I', 'j', 'J',
+            'k', 'K', 'l', 'L', 'm', 'M', 'n', 'N', 'o', 'O', 'p', 'P', 'q', 'Q', 'r', 'R', 's', 'S', 't', 'T',
+            'u', 'U', 'v', 'V', 'w', 'W', 'x', 'X', 'y', 'Y', 'z', 'Z');
 
         $count = count($chars) - 1;
 

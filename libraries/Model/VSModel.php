@@ -72,12 +72,6 @@ class VSModel
     protected $_useCategory = false;
 
     /**
-     * Flag to prevent commitment of VSModel & its inheritance in their process.
-     * @var boolean
-     */
-    protected $_noCommit = false;
-
-    /**
      * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
      * Initialize in constructor will make error because of overload by recursion.
      * This why we declare private property here without double low hyphen and use get magic method to initialize it.
@@ -103,7 +97,8 @@ class VSModel
      * Get field prefix for tag module to get object.
      * @return string
      */
-    public function getFieldPrefix() {
+    public function getFieldPrefix()
+    {
         return $this->_fieldPrefix;
     }
     /**
@@ -172,7 +167,7 @@ class VSModel
             if (empty($key) || !$this->_entity->hasField($key)) {
                 continue;
             }
-            $arrayOrder[] = $alias.$this->_fieldPrefix . $key . ' ' . $order;
+            $arrayOrder[] = $alias . $this->_fieldPrefix . $key . ' ' . $order;
         }
 
         if (empty($arrayOrder)) {
@@ -739,12 +734,59 @@ class VSModel
     }
 
     /**
+     * Show current queries.
+     */
+    protected function lineDebug() {
+        $this->showQuery();
+        exit();
+    }
+
+    /**
      * Show Query method
      * @return string
      */
     protected function showQuery()
     {
         return $this->__db->showQuery();
+    }
+
+    /**
+     * Build SQL search string depend on configuration.
+     * @param  array  $fields  - List of fields to search.
+     * @param  mixed  $matches - String or array of keywords.
+     * @param  boolean $begin   - Specify whether searching begin with or end with keyword. NULL will be both.
+     * @return string
+     */
+    public function buildSearchString($fields = [], $matches = [], $begin = null)
+    {
+        $string = '';
+
+        if (empty($fields) || empty($matches)) {
+            return $string;
+        }
+
+        foreach($fields as $key => $field) {
+            $fields[$key] = $this->_fieldPrefix.$field;
+        }
+
+        $moduleName = VSString::toLower(empty(VSRequest::vs(0)) ? 'admin' : VSRequest::vs(0));
+        $searchType = VSSetting::s($moduleName . '_search_type', 0);
+
+        switch ($searchType) {
+            case VSDBSearchType::NORMAL:
+                $string = $this->__db->buildNormalSearchString($fields, $matches, $begin);
+                break;
+
+            case VSDBSearchType::FT_BINARY:
+                $string = $this->__db->buildBinaryFulltextSearchString($fields, $matches, $begin);
+                break;
+
+            case VSDBSearchType::FT_NATURAL:
+            default:
+                $string = $this->__db->buildNaturalFulltextSearchString($fields, $matches);
+        }
+
+        return $string;
     }
 
     /**

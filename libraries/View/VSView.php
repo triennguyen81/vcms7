@@ -343,7 +343,7 @@ class VSView
             }
         }
 
-        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
+        if (defined('VS_VCMS') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
