@@ -36,7 +36,7 @@ class VSBannerPublicController extends VSControllerPublic
         $bannerKey = trim($this->request->vs(2));
 
         try {
-            if(is_int($bannerKey)) {
+            if(!empty(intval($bannerKey))) {
                 $banner = $this->model->getItem($bannerKey);
             }
             else {
